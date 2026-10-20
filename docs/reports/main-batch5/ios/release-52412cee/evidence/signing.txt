@@ -1,0 +1,27 @@
+Executable=/Users/josh/Projects/rora-main-b4/.b5-builds/release-52412cee/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app/App
+Identifier=com.rorasocial.app
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=918 flags=0x0(none) hashes=18+7 location=embedded
+VersionPlatform=2
+VersionMin=983040
+VersionSDK=1704448
+Hash type=sha256 size=32
+CandidateCDHash sha256=cb353531675c3eb92cc655b7aeade423d6ba828b
+CandidateCDHashFull sha256=cb353531675c3eb92cc655b7aeade423d6ba828b47a09a0fc53610603ab1fd46
+Hash choices=sha256
+CMSDigest=cb353531675c3eb92cc655b7aeade423d6ba828b47a09a0fc53610603ab1fd46
+CMSDigestType=2
+Executable Segment base=0
+Executable Segment limit=49152
+Executable Segment flags=0x11
+Page size=4096
+CDHash=cb353531675c3eb92cc655b7aeade423d6ba828b
+Signature size=4797
+Authority=Apple Development: JOSHUA JAMES NYAMORI (LAG3MMFRQ9)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+Signed Time=Oct 19, 2026 at 6:46:39 PM
+Info.plist entries=43
+TeamIdentifier=9W8CN9V8NR
+Sealed Resources version=2 rules=10 files=190
+Internal requirements count=1 size=188

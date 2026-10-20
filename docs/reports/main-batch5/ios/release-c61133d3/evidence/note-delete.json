@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "B5020000-0000-0000-EC50-010000000000",
+  "label": "Delete",
+  "rect": {
+   "y": 468,
+   "x": 145,
+   "width": 250,
+   "height": 42
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

@@ -1,0 +1,112 @@
+{
+ "ok": true,
+ "activated": "com.apple.mobilenotes"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-c61133d3/evidence/link-cold-post-notes.png",
+ "bytes": 151691,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+21:14:50  Acquired tunnel connection to device.
+21:14:50  Enabling developer disk image services.
+21:14:50  Acquired usage assertion.
+Sent signal to terminate process sent to pid 87098
+{
+ "ok": true,
+ "tap": [
+  166.0,
+  164.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-c61133d3/evidence/link-cold-post.png",
+ "bytes": 1672985,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "activated": "com.apple.mobilenotes"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-c61133d3/evidence/link-cold-verse-notes.png",
+ "bytes": 149587,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+21:15:07  Acquired tunnel connection to device.
+21:15:07  Enabling developer disk image services.
+21:15:07  Acquired usage assertion.
+Sent signal to terminate process sent to pid 87182
+{
+ "ok": true,
+ "tap": [
+  166.0,
+  189.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-c61133d3/evidence/link-cold-verse.png",
+ "bytes": 1212840,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "activated": "com.apple.mobilenotes"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-c61133d3/evidence/link-cold-profile-notes.png",
+ "bytes": 159056,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+21:15:18  Acquired tunnel connection to device.
+21:15:18  Enabling developer disk image services.
+21:15:18  Acquired usage assertion.
+Sent signal to terminate process sent to pid 87190
+{
+ "ok": true,
+ "tap": [
+  166.0,
+  215.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-c61133d3/evidence/link-cold-profile.png",
+ "bytes": 1004880,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "activated": "com.apple.mobilenotes"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-c61133d3/evidence/link-cold-custom-notes.png",
+ "bytes": 154977,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+21:15:29  Acquired tunnel connection to device.
+21:15:29  Enabling developer disk image services.
+21:15:29  Acquired usage assertion.
+Sent signal to terminate process sent to pid 87196
+{
+ "ok": true,
+ "tap": [
+  166.0,
+  242.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-c61133d3/evidence/link-cold-custom.png",
+ "bytes": 1004880,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

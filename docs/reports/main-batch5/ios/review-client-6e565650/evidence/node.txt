@@ -1,0 +1,208 @@
+TAP version 13
+# Subtest: Verse writing depends on server access, and refresh keeps that decision
+ok 1 - Verse writing depends on server access, and refresh keeps that decision
+  ---
+  duration_ms: 3.205705
+  type: 'test'
+  ...
+# Subtest: background reread preserves the opened root/reply window and current continuation
+ok 2 - background reread preserves the opened root/reply window and current continuation
+  ---
+  duration_ms: 3.821759
+  type: 'test'
+  ...
+# Subtest: a closed/replaced resource retires reads before more pages and no partial data publishes
+ok 3 - a closed/replaced resource retires reads before more pages and no partial data publishes
+  ---
+  duration_ms: 0.246969
+  type: 'test'
+  ...
+# Subtest: denial in a reply continuation rejects the whole refresh, not a partial authorized cache
+ok 4 - denial in a reply continuation rejects the whole refresh, not a partial authorized cache
+  ---
+  duration_ms: 0.70953
+  type: 'test'
+  ...
+# Subtest: generic/Profile reads keep their own normalizer and return a fresh collection for deletion reconciliation
+ok 5 - generic/Profile reads keep their own normalizer and return a fresh collection for deletion reconciliation
+  ---
+  duration_ms: 0.274569
+  type: 'test'
+  ...
+# Subtest: all recipients start before any response; completion keeps each row and retry preserves original ID/body
+ok 6 - all recipients start before any response; completion keeps each row and retry preserves original ID/body
+  ---
+  duration_ms: 8.87321
+  type: 'test'
+  ...
+# Subtest: uncertain status forbids resend; a committed status reconciles without another write
+ok 7 - uncertain status forbids resend; a committed status reconciles without another write
+  ---
+  duration_ms: 2.823437
+  type: 'test'
+  ...
+# Subtest: account reset does not acknowledge or start another recipient
+ok 8 - account reset does not acknowledge or start another recipient
+  ---
+  duration_ms: 2.47125
+  type: 'test'
+  ...
+# Subtest: publication comments keep exact Verse identity, Main author projection and body wire shape
+ok 9 - publication comments keep exact Verse identity, Main author projection and body wire shape
+  ---
+  duration_ms: 4.855474
+  type: 'test'
+  ...
+# Subtest: a publication without a receipt contract never offers resubmission or receipt lookup
+ok 10 - a publication without a receipt contract never offers resubmission or receipt lookup
+  ---
+  duration_ms: 0.814208
+  type: 'test'
+  ...
+# Subtest: catalog pages preserve authoritative shelves, progress, exact IDs and fail closed on incomplete contracts
+ok 11 - catalog pages preserve authoritative shelves, progress, exact IDs and fail closed on incomplete contracts
+  ---
+  duration_ms: 2.749358
+  type: 'test'
+  ...
+# Subtest: shelf membership and order come only from server; visibility/recipe guesses never add entries
+ok 12 - shelf membership and order come only from server; visibility/recipe guesses never add entries
+  ---
+  duration_ms: 13.748653
+  type: 'test'
+  ...
+# Subtest: admission remains separate from shelving; search filters keep existing contract
+ok 13 - admission remains separate from shelving; search filters keep existing contract
+  ---
+  duration_ms: 0.351049
+  type: 'test'
+  ...
+# Subtest: all four content types dispatch cold/warm separately from OAuth and acknowledge exact account/target
+ok 14 - all four content types dispatch cold/warm separately from OAuth and acknowledge exact account/target
+  ---
+  duration_ms: 5.090268
+  type: 'test'
+  ...
+# Subtest: malformed handoffs never enter product routing or OAuth
+ok 15 - malformed handoffs never enter product routing or OAuth
+  ---
+  duration_ms: 0.320861
+  type: 'test'
+  ...
+# Subtest: authenticated destinations use published routes; no signed-out profile mode or guessed Verse slug
+ok 16 - authenticated destinations use published routes; no signed-out profile mode or guessed Verse slug
+  ---
+  duration_ms: 0.284462
+  type: 'test'
+  ...
+# Subtest: DM-bound reads never fall back to a by-ID route when message binding is malformed
+ok 17 - DM-bound reads never fall back to a by-ID route when message binding is malformed
+  ---
+  duration_ms: 0.504598
+  type: 'test'
+  ...
+# Subtest: inner scroll only cancels native movement at an edge, not within its scroll range
+ok 18 - inner scroll only cancels native movement at an edge, not within its scroll range
+  ---
+  duration_ms: 0.169333
+  type: 'test'
+  ...
+# Subtest: iOS X retains prefilled web composer and copies before handoff; completion is not delivery
+ok 19 - iOS X retains prefilled web composer and copies before handoff; completion is not delivery
+  ---
+  duration_ms: 1.034075
+  type: 'test'
+  ...
+# Subtest: share URL refuses credentials, fragments, foreign origins and oversized input
+ok 20 - share URL refuses credentials, fragments, foreign origins and oversized input
+  ---
+  duration_ms: 2.022143
+  type: 'test'
+  ...
+# Subtest: every social target copies, toasts and paints before opening on both phones
+ok 21 - every social target copies, toasts and paints before opening on both phones
+  ---
+  duration_ms: 1.417601
+  type: 'test'
+  ...
+# Subtest: failed copy offers native sheet without opening an app; cancellation is not Sent
+ok 22 - failed copy offers native sheet without opening an app; cancellation is not Sent
+  ---
+  duration_ms: 0.553212
+  type: 'test'
+  ...
+# Subtest: failure report excludes message content and narrows diagnostic metadata
+ok 23 - failure report excludes message content and narrows diagnostic metadata
+  ---
+  duration_ms: 0.70136
+  type: 'test'
+  ...
+# Subtest: Android launcher fallback copies and paints first; absent/failed apps use native share sheet
+ok 24 - Android launcher fallback copies and paints first; absent/failed apps use native share sheet
+  ---
+  duration_ms: 0.874504
+  type: 'test'
+  ...
+# Subtest: lost edit response retries PATCH only after typed absence with same ID and payload
+ok 25 - lost edit response retries PATCH only after typed absence with same ID and payload
+  ---
+  duration_ms: 2.761844
+  type: 'test'
+  ...
+# Subtest: status unavailable blocks edit resend; committed status returns receipt without another PATCH
+ok 26 - status unavailable blocks edit resend; committed status returns receipt without another PATCH
+  ---
+  duration_ms: 1.710864
+  type: 'test'
+  ...
+# Subtest: simultaneously mounted duplicate cards share batched reads, capped at 50
+ok 27 - simultaneously mounted duplicate cards share batched reads, capped at 50
+  ---
+  duration_ms: 13.370099
+  type: 'test'
+  ...
+# Subtest: one like flight, authoritative counts, uncertain toggle is checked without resending
+ok 28 - one like flight, authoritative counts, uncertain toggle is checked without resending
+  ---
+  duration_ms: 1.030604
+  type: 'test'
+  ...
+# Subtest: in-flight duplication is suppressed and vanished/private cards discard stale permissions
+ok 29 - in-flight duplication is suppressed and vanished/private cards discard stale permissions
+  ---
+  duration_ms: 0.417194
+  type: 'test'
+  ...
+# Subtest: disposed account never accepts late data
+ok 30 - disposed account never accepts late data
+  ---
+  duration_ms: 2.808179
+  type: 'test'
+  ...
+# Subtest: all six external taps send exactly one counter request each; failed counts never retry
+ok 31 - all six external taps send exactly one counter request each; failed counts never retry
+  ---
+  duration_ms: 0.67456
+  type: 'test'
+  ...
+# Subtest: anonymous inbox identity keeps its projected picture and name but has no profile
+ok 32 - anonymous inbox identity keeps its projected picture and name but has no profile
+  ---
+  duration_ms: 0.341837
+  type: 'test'
+  ...
+# Subtest: empty legacy page preserves server continuation instead of inventing a last-row cursor
+ok 33 - empty legacy page preserves server continuation instead of inventing a last-row cursor
+  ---
+  duration_ms: 0.192137
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 532.104104

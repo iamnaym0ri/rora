@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "73000000-0000-0000-EC50-010000000000",
+  "label": "Done",
+  "rect": {
+   "y": 52,
+   "x": 354,
+   "width": 36,
+   "height": 36
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

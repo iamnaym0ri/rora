@@ -1,0 +1,24 @@
+PASS before D9 (the live rule): owner and member read; the DM recipient who never joined does not
+PASS after D9: the DM recipient reads a members-tier post and a predefined public post; others are unchanged
+{"message":801,"visibility":"visible","decision":"pending_review","recipientGrantedMedia":true}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: held DM must not grant media
+
+true !== false
+
+    at file:///Users/josh/Projects/rora-main-b4/.b5-builds/review-server-7e2350ac/backend-logic/tests/review7ePendingDm.pgproof.mjs:80:12
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async check (file:///Users/josh/Projects/rora-main-b4/.b5-builds/review-server-7e2350ac/backend-logic/tests/review7ePendingDm.pgproof.mjs:16:38)
+    at async file:///Users/josh/Projects/rora-main-b4/.b5-builds/review-server-7e2350ac/backend-logic/tests/review7ePendingDm.pgproof.mjs:76:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: true,
+  expected: false,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.3

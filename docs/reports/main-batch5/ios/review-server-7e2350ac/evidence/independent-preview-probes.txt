@@ -1,0 +1,89 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-7e2350ac/backend-logic
+
+{"creator":{"userId":null,"username":"username","displayName":"username","profilePicture":null,"anonymous":true},"canonical":"https://rorasocial.com/s/verse-post/5001/hidden-owner-marker","slug":"hidden-owner-marker","ogUrl":"<meta property=\"og:url\" content=\"https://rorasocial.com/s/verse-post/5001/hidden-owner-marker\" />"}
+{"chunksConsumedMiB":32,"cancelled":false}
+ × tests/review7ePreviewProbes.test.mjs > independent review: real share resolver and anonymous-author rule > anonymous owner never appears in a blank post canonical URL or OG page 44ms
+   → expected '{"type":"verse-post","id":5001,"canon…' not to match /hidden[_ -]owner[_ -]marker/i
+ × tests/review7ePreviewProbes.test.mjs > independent review: real share resolver and anonymous-author rule > source stream stops at 8 MiB even without Content-Length 87ms
+   → expected 32 to be less than or equal to 10
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/review7ePreviewProbes.test.mjs > independent review: real share resolver and anonymous-author rule > anonymous owner never appears in a blank post canonical URL or OG page
+AssertionError: expected '{"type":"verse-post","id":5001,"canon…' not to match /hidden[_ -]owner[_ -]marker/i
+
+- Expected:
+/hidden[_ -]owner[_ -]marker/i
+
++ Received:
+"{\"type\":\"verse-post\",\"id\":5001,\"canonicalUrl\":\"https://rorasocial.com/s/verse-post/5001/hidden-owner-marker\",\"slug\":\"hidden-owner-marker\",\"verseType\":\"self_verse\",\"verseSlug\":\"my-liblary\",\"verseId\":303,\"verseKind\":\"self_verse\",\"defaultSurface\":null,\"creator\":{\"userId\":null,\"username\":\"username\",\"displayName\":\"username\",\"profilePicture\":null,\"anonymous\":true},\"title\":\"username · Rora my-liblary\",\"description\":\"Aesthetic post on Rora\",\"text\":null,\"previewImage\":null,\"media\":[],\"contentFamily\":null,\"layoutFamily\":null,\"counts\":{\"likeCount\":0,\"commentCount\":0,\"saveCount\":0,\"shareCount\":0},\"createdAt\":null,\"destination\":{\"type\":\"verse-post\",\"id\":5001,\"verseType\":\"self_verse\",\"verseSlug\":\"my-liblary\",\"verseId\":303,\"verseKind\":\"self_verse\",\"defaultSurface\":null,\"inAppPath\":\"/verse/my-liblary/feed?focusPostId=5001\"}}<!DOCTYPE html>
+<html lang=\"en\">
+  <head>
+    <meta charset=\"utf-8\" />
+    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />
+    <title>username · Rora my-liblary</title>
+    <link rel=\"canonical\" href=\"https://rorasocial.com/s/verse-post/5001/hidden-owner-marker\" />
+    <meta name=\"description\" content=\"Aesthetic post on Rora\" />
+    <meta name=\"theme-color\" content=\"#000000\" />
+
+    <meta property=\"og:site_name\" content=\"Rora\" />
+    <meta property=\"og:type\" content=\"article\" />
+    <meta property=\"og:title\" content=\"username · Rora my-liblary\" />
+    <meta property=\"og:description\" content=\"Aesthetic post on Rora\" />
+    <meta property=\"og:url\" content=\"https://rorasocial.com/s/verse-post/5001/hidden-owner-marker\" />
+    <meta property=\"og:image\" content=\"https://api.rorasocial.com/api/share/preview/verse-post/5001.jpg?v=77b846ccee3e49cb\" />
+    <meta property=\"og:image:width\" content=\"1200\" />
+    <meta property=\"og:image:height\" content=\"630\" />
+    <meta property=\"og:image:type\" content=\"image/jpeg\" />
+    <meta property=\"og:image:alt\" content=\"username · Rora my-liblary\" />
+    <meta name=\"twitter:image\" content=\"https://api.rorasocial.com/api/share/preview/verse-post/5001.jpg?v=77b846ccee3e49cb\" />
+    <meta name=\"twitter:image:alt\" content=\"username · Rora my-liblary\" />
+
+    <meta name=\"twitter:card\" content=\"summary_large_image\" />
+    <meta name=\"twitter:title\" content=\"username · Rora my-liblary\" />
+    <meta name=\"twitter:description\" content=\"Aesthetic post on Rora\" />
+    <meta property=\"al:ios:url\" content=\"https://rorasocial.com/s/verse-post/5001/hidden-owner-marker\" />
+    <meta property=\"al:ios:app_name\" content=\"Rora\" />
+    <meta property=\"al:android:url\" content=\"https://rorasocial.com/s/verse-post/5001/hidden-owner-marker\" />
+    <meta property=\"al:android:package\" content=\"com.rorasocial.app\" />
+    <meta property=\"al:android:app_name\" content=\"Rora\" />
+    <meta property=\"al:web:url\" content=\"https://rorasocial.com/s/verse-post/5001/hidden-owner-marker?rora_web=1\" />
+  </head>
+  <body>
+    <p><a href=\"roratrial://link/s/verse-post/5001\">Open in the Rora app</a></p>
+    <p><a href=\"https://rorasocial.com/s/verse-post/5001/hidden-owner-marker?rora_web=1\">Open this on Rora</a></p>
+    <script>
+      try { window.location.replace(\"https://rorasocial.com/s/verse-post/5001/hidden-owner-marker?rora_web=1\"); } catch (_) {}
+    </script>
+  </body>
+</html>"
+
+ ❯ tests/review7ePreviewProbes.test.mjs:98:53
+     96|     process.stdout.write(JSON.stringify({creator:payload.creator,canon…
+     97|       ogUrl:page.text.match(/<meta property="og:url"[^>]*>/)?.[0]})+'\…
+     98|     expect(JSON.stringify(payload) + page.text).not.toMatch(/hidden[_ …
+       |                                                     ^
+     99|   });
+    100|   test('source stream stops at 8 MiB even without Content-Length', asy…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/review7ePreviewProbes.test.mjs > independent review: real share resolver and anonymous-author rule > source stream stops at 8 MiB even without Content-Length
+AssertionError: expected 32 to be less than or equal to 10
+ ❯ tests/review7ePreviewProbes.test.mjs:107:20
+    105|       fetchImpl: async () => new Response(stream, {headers:{'content-t…
+    106|     process.stdout.write(JSON.stringify({chunksConsumedMiB:chunks,canc…
+    107|     expect(chunks).toBeLessThanOrEqual(10);
+       |                    ^
+    108|     expect(cancelled).toBe(true);
+    109|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:03:45
+   Duration  2.08s (transform 1.12s, setup 0ms, import 1.71s, tests 133ms, environment 0ms)
+

@@ -1,0 +1,14 @@
+{
+  "source": "7e2350aca7cb52f8923fa4f8348fbd0ce32f8b0f",
+  "base": "8fd1c40ce2f10f7aef517ff36cff9437d9794a62",
+  "archiveTrackedBlobsChecked": 2069,
+  "mismatches": [],
+  "sha256": {
+    "backend-logic/scripts/sql/MAIN_B5R2_2026-10-19_dm_shared_post_media.sql": "12b004f1d6858f929210a661147409f7550de8f66463beac007ebfb0f590b705",
+    "backend-logic/scripts/sql/MAIN_B5R2_2026-10-19_dm_shared_post_media.rollback.sql": "e1e809be476e305f443566856c3bdaba01df2a7376fb156efe3ac01386ea7f85",
+    "backend-logic/tests/fixtures/mainBatch5R2LiveMediaAuthority.sql": "444dcd6e344ec896ee52453719871fc54c9d673671139ecb11d7c07e7d53db19"
+  },
+  "reviewBranch": "ios/main-batch5",
+  "ownHeadAtStart": "f4aafde736f78a3c7f1e57f8166e3c69b014428e",
+  "mutations": "local isolated fixtures/proofs and review docs only"
+}

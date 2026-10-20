@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "source": "c61133d3176fd063ba97c455ebded0f5de874ad4",
+  "account": 28,
+  "preserved": "29 drafts + 3 failed actions; all rows/durable/push hashes equal this turn",
+  "historicalDraftCountMismatch": "31 -> 29 before first input; documented separately",
+  "installedAssets": "160/160",
+  "libraryAestheticGap": 21.140625,
+  "nativeFrames": 122,
+  "motionEvidence": "qualitative, not FPS benchmark",
+  "implementedFixes": 0,
+  "ownerAcceptanceClaimed": false
+}

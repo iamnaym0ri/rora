@@ -1,0 +1,537 @@
+{
+  "releaseFix": {
+    "passed": 25,
+    "results": [
+      {
+        "label": "Visible search and Send Android inset",
+        "value": {
+          "input": {
+            "x": 64.671875,
+            "y": 205.71875,
+            "width": 278.328125,
+            "height": 44,
+            "top": 205.71875,
+            "right": 343,
+            "bottom": 249.71875,
+            "left": 64.671875
+          },
+          "send": {
+            "x": 30,
+            "y": 440.71875,
+            "width": 324,
+            "height": 49,
+            "top": 440.71875,
+            "right": 354,
+            "bottom": 489.71875,
+            "left": 30
+          },
+          "list": {
+            "x": 30,
+            "y": 260.71875,
+            "width": 324,
+            "height": 170,
+            "top": 260.71875,
+            "right": 354,
+            "bottom": 430.71875,
+            "left": 30
+          },
+          "rows": [
+            56,
+            56,
+            56,
+            56,
+            56,
+            56,
+            56,
+            56
+          ],
+          "sheet": {
+            "x": 0,
+            "y": 24,
+            "width": 384,
+            "height": 484,
+            "top": 24,
+            "right": 384,
+            "bottom": 508,
+            "left": 0
+          },
+          "bodyScroll": 296,
+          "remaining": 0
+        }
+      },
+      {
+        "label": "Exactly three rows",
+        "value": 170
+      },
+      {
+        "label": "Inner scrolling keeps sheet fixed"
+      },
+      {
+        "label": "Blur while keyboard remains keeps Send visible"
+      },
+      {
+        "label": "Keyboard hide restores sheet viewport"
+      },
+      {
+        "label": "Visible search and Send iOS viewport",
+        "value": {
+          "input": {
+            "x": 64.671875,
+            "y": 205.71875,
+            "width": 278.328125,
+            "height": 44,
+            "top": 205.71875,
+            "right": 343,
+            "bottom": 249.71875,
+            "left": 64.671875
+          },
+          "send": {
+            "x": 30,
+            "y": 440.71875,
+            "width": 324,
+            "height": 49,
+            "top": 440.71875,
+            "right": 354,
+            "bottom": 489.71875,
+            "left": 30
+          },
+          "list": {
+            "x": 30,
+            "y": 260.71875,
+            "width": 324,
+            "height": 170,
+            "top": 260.71875,
+            "right": 354,
+            "bottom": 430.71875,
+            "left": 30
+          },
+          "rows": [
+            56,
+            56,
+            56,
+            56,
+            56,
+            56,
+            56,
+            56
+          ],
+          "sheet": {
+            "x": 0,
+            "y": 24,
+            "width": 384,
+            "height": 484,
+            "top": 24,
+            "right": 384,
+            "bottom": 508,
+            "left": 0
+          },
+          "bodyScroll": 296,
+          "remaining": 0
+        }
+      },
+      {
+        "label": "Exactly three rows",
+        "value": 170
+      },
+      {
+        "label": "Inner scrolling keeps sheet fixed"
+      },
+      {
+        "label": "Blur while keyboard remains keeps Send visible"
+      },
+      {
+        "label": "Keyboard hide restores sheet viewport"
+      },
+      {
+        "label": "Share above centre: reader",
+        "value": {
+          "top": true,
+          "centreInert": true,
+          "focus": true
+        }
+      },
+      {
+        "label": "Closing share restores centre: reader"
+      },
+      {
+        "label": "Share above centre: showcase_wall",
+        "value": {
+          "top": true,
+          "centreInert": true,
+          "focus": true
+        }
+      },
+      {
+        "label": "Closing share restores centre: showcase_wall"
+      },
+      {
+        "label": "Share above centre: aesthetics",
+        "value": {
+          "top": true,
+          "centreInert": true,
+          "focus": true
+        }
+      },
+      {
+        "label": "Closing share restores centre: aesthetics"
+      },
+      {
+        "label": "Share above centre: channel_hub",
+        "value": {
+          "top": true,
+          "centreInert": true,
+          "focus": true
+        }
+      },
+      {
+        "label": "Closing share restores centre: channel_hub"
+      },
+      {
+        "label": "Share above centre: collection_atlas",
+        "value": {
+          "top": true,
+          "centreInert": true,
+          "focus": true
+        }
+      },
+      {
+        "label": "Closing share restores centre: collection_atlas"
+      },
+      {
+        "label": "Share above centre: discovery_loop",
+        "value": {
+          "top": true,
+          "centreInert": true,
+          "focus": true
+        }
+      },
+      {
+        "label": "Closing share restores centre: discovery_loop"
+      },
+      {
+        "label": "Share above centre: tech",
+        "value": {
+          "top": true,
+          "centreInert": true,
+          "focus": true
+        }
+      },
+      {
+        "label": "Closing share restores centre: tech"
+      },
+      {
+        "label": "No runtime errors",
+        "value": []
+      }
+    ]
+  },
+  "timingAdjustment": "Owner fixture sampling windows extended to900ms on this host; intermediate-frame and endpoint assertions unchanged.",
+  "ownerExtras": {
+    "passed": 21,
+    "results": [
+      {
+        "label": "Saved tile exposes Unsave and Report: "
+      },
+      {
+        "label": "Menu does not open centre: "
+      },
+      {
+        "label": "Saved Report opens actual report form: "
+      },
+      {
+        "label": "Opening menu/report performs no social mutation"
+      },
+      {
+        "label": "Saved tile exposes Unsave and Report: ?media"
+      },
+      {
+        "label": "Menu does not open centre: ?media"
+      },
+      {
+        "label": "Saved Report opens actual report form: ?media"
+      },
+      {
+        "label": "Opening menu/report performs no social mutation"
+      },
+      {
+        "label": "Own Reader unsave uses desired-state endpoint once",
+        "value": [
+          {
+            "method": "get",
+            "url": "/rora/main/feed/posts/9991/packet"
+          },
+          {
+            "method": "put",
+            "url": "/verses/999/reader/works/9991/save",
+            "body": {
+              "saved": false
+            }
+          }
+        ]
+      },
+      {
+        "label": "Saving from another profile retains its tile"
+      },
+      {
+        "label": "Viewer state read precedes generic save",
+        "value": [
+          {
+            "method": "get",
+            "url": "/rora/main/feed/posts/9991/packet"
+          },
+          {
+            "method": "post",
+            "url": "/rora/main/saved/toggle",
+            "body": {
+              "contentId": "9991",
+              "contentType": "verse_post",
+              "sourceVerseKey": "aesthetics",
+              "titleSnapshot": "Isolated saved work",
+              "mediaSnapshot": {
+                "version": 2,
+                "preview": {
+                  "url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22240%22%3E%3Crect%20width%3D%22400%22%20height%3D%22240%22%20fill%3D%22%23543b6a%22%2F%3E%3C%2Fsvg%3E",
+                  "kind": "image"
+                },
+                "packet": {
+                  "packetId": "fixture-9991",
+                  "verse": {
+                    "verseId": 999,
+                    "verseKey": "aesthetics",
+                    "recipeKey": "aesthetics",
+                    "verseName": "Fixture Verse"
+                  },
+                  "content": {
+                    "contentId": "9991",
+                    "contentType": "verse_post",
+                    "authorUsername": "fixture-author"
+                  },
+                  "packetType": "media",
+                  "enterVerseUrl": null,
+                  "payload": {
+                    "text": "Isolated saved work",
+                    "media": [
+                      {
+                        "url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22240%22%3E%3Crect%20width%3D%22400%22%20height%3D%22240%22%20fill%3D%22%23543b6a%22%2F%3E%3C%2Fsvg%3E",
+                        "kind": "image"
+                      }
+                    ],
+                    "extra": {
+                      "recipeContent": {
+                        "title": "Fixture work",
+                        "excerpt": "Fixture excerpt"
+                      }
+                    },
+                    "stats": {
+                      "likeCount": 2,
+                      "commentCount": 3
+                    },
+                    "actions": []
+                  },
+                  "meta": {
+                    "authorUserId": 880,
+                    "isSaved": false
+                  }
+                }
+              },
+              "authorUsername": "fixture-author"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Lost acknowledgment retry reads status without another toggle",
+        "value": [
+          {
+            "method": "get",
+            "url": "/rora/main/feed/posts/9991/packet"
+          },
+          {
+            "method": "post",
+            "url": "/rora/main/saved/toggle",
+            "body": {
+              "contentId": "9991",
+              "contentType": "verse_post",
+              "sourceVerseKey": "aesthetics",
+              "titleSnapshot": "Isolated saved work",
+              "mediaSnapshot": {
+                "version": 2,
+                "preview": {
+                  "url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22240%22%3E%3Crect%20width%3D%22400%22%20height%3D%22240%22%20fill%3D%22%23543b6a%22%2F%3E%3C%2Fsvg%3E",
+                  "kind": "image"
+                },
+                "packet": {
+                  "packetId": "fixture-9991",
+                  "verse": {
+                    "verseId": 999,
+                    "verseKey": "aesthetics",
+                    "recipeKey": "aesthetics",
+                    "verseName": "Fixture Verse"
+                  },
+                  "content": {
+                    "contentId": "9991",
+                    "contentType": "verse_post",
+                    "authorUsername": "fixture-author"
+                  },
+                  "packetType": "media",
+                  "enterVerseUrl": null,
+                  "payload": {
+                    "text": "Isolated saved work",
+                    "media": [
+                      {
+                        "url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22240%22%3E%3Crect%20width%3D%22400%22%20height%3D%22240%22%20fill%3D%22%23543b6a%22%2F%3E%3C%2Fsvg%3E",
+                        "kind": "image"
+                      }
+                    ],
+                    "extra": {
+                      "recipeContent": {
+                        "title": "Fixture work",
+                        "excerpt": "Fixture excerpt"
+                      }
+                    },
+                    "stats": {
+                      "likeCount": 2,
+                      "commentCount": 3
+                    },
+                    "actions": []
+                  },
+                  "meta": {
+                    "authorUserId": 880,
+                    "isSaved": false
+                  }
+                }
+              },
+              "authorUsername": "fixture-author"
+            }
+          },
+          {
+            "method": "get",
+            "url": "/rora/main/feed/posts/9991/packet"
+          }
+        ]
+      },
+      {
+        "label": "Opening fades through intermediate frames",
+        "value": [
+          0,
+          0,
+          0.135467,
+          0.488243,
+          0.590797,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "label": "Circular white-border X is centred and right aligned",
+        "value": {
+          "width": 40,
+          "height": 40,
+          "rightGap": 0,
+          "dx": 0,
+          "dy": 0,
+          "border": "1px",
+          "color": "rgb(255, 255, 255)",
+          "radius": "50%"
+        }
+      },
+      {
+        "label": "Delayed content expands through intermediate sizes",
+        "value": [
+          105,
+          105,
+          105,
+          241.28125,
+          251.6875,
+          254.953125,
+          261.953125,
+          262,
+          262,
+          262,
+          262,
+          262,
+          262,
+          262,
+          262,
+          262,
+          262,
+          262,
+          262
+        ]
+      },
+      {
+        "label": "Later content expansion is smooth",
+        "value": [
+          262,
+          262,
+          262,
+          461.4375,
+          472.140625,
+          479.6875,
+          480.875,
+          482,
+          482,
+          482,
+          482,
+          482,
+          482,
+          482,
+          482,
+          482,
+          482
+        ]
+      },
+      {
+        "label": "Close retains mounted exit animation"
+      },
+      {
+        "label": "Background interaction restored after exit"
+      },
+      {
+        "label": "Escape also uses animated exit"
+      },
+      {
+        "label": "Reduced motion uses short fade without zoom or resizing animation",
+        "value": {
+          "transform": "none",
+          "transition": "0s",
+          "animation": "main-shared-verse-fade-in"
+        }
+      },
+      {
+        "label": "No runtime errors",
+        "value": []
+      }
+    ]
+  },
+  "independent": {
+    "passed": 10,
+    "results": [
+      "Current viewer already saved: GET-only confirmation",
+      "No write for nonmember",
+      "No write for missing-state",
+      "No write for mismatched-id",
+      "Denied read cannot write",
+      "Double invocation during read cannot duplicate write",
+      "Session change during GET prevents old-account write/callback",
+      "Session change during write suppresses stale callback",
+      "Uncertain retry is status-only",
+      "Reader uses exact desired-state route after viewer read"
+    ]
+  },
+  "outboundNetworkBlocked": []
+}

@@ -1,0 +1,58 @@
+{
+  "pass": true,
+  "assertions": 14,
+  "results": [
+    {
+      "label": "Delayed engagement labels use an en dash",
+      "value": [
+        "Like Verse, – likes",
+        "– comments, open Verse comments",
+        "Share Verse, – shares"
+      ]
+    },
+    {
+      "label": "Like remains disabled during the delayed read"
+    },
+    {
+      "label": "Resolved engagement replaces the dash with the count"
+    },
+    {
+      "label": "Delayed Saved/DM centre shows the intended ellipsis",
+      "value": "Opening post…"
+    },
+    {
+      "label": "Opening label disappears once the packet arrives"
+    },
+    {
+      "label": "save pending label uses an ellipsis and remains disabled",
+      "value": "Saving…"
+    },
+    {
+      "label": "save fixture holds the write before completion"
+    },
+    {
+      "label": "save release completes exactly one fixture write"
+    },
+    {
+      "label": "archive pending label uses an ellipsis and remains disabled",
+      "value": "Updating…"
+    },
+    {
+      "label": "archive fixture holds the write before completion"
+    },
+    {
+      "label": "archive release completes exactly one fixture write"
+    },
+    {
+      "label": "remove pending label uses an ellipsis and remains disabled",
+      "value": "Updating…"
+    },
+    {
+      "label": "remove fixture holds the write before completion"
+    },
+    {
+      "label": "remove release completes exactly one fixture write"
+    }
+  ],
+  "pageErrors": []
+}

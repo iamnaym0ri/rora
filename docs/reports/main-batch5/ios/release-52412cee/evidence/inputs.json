@@ -1,0 +1,16 @@
+{
+  "release": "52412cee98a93b871658fb7da05a26f795028267",
+  "trees": {
+    "rora-frontend": "6924b5defd7fbce15388aaf533276ca370529e11",
+    "rora-frontend/src": "2fd8edb1eab601da33cad314d4cd19dbb4df09a3",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "c11fbb695395640a0fb68637c6e05638e60932c4",
+    "shared": "641311969d4eed8fbbfeb7bb7d7ecd056309d4fc",
+    "rora-admin-portal": "32ac791c2dc61f4450a10686bf4bae081a98016f"
+  },
+  "currentInstalledSource": "6e565650f62ac1ce3ee313ad2bc72ddec332621e",
+  "currentBundleContainer": "AF546E68-1AC2-44C3-9E41-17CF4084F7BD",
+  "supersededRound1BundleContainer": "C7F56E01-1C50-4464-9401-B92C60A880CA",
+  "availability": "owner443/directive42",
+  "deployVerified": "454"
+}
