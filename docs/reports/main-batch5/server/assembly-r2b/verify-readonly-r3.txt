@@ -1,0 +1,23 @@
+# MAIN_B5R2_verify_readonly.sql (sha256 99c140fe...e80e88, from R3) against production in a READ ONLY transaction (first line SHOW transaction_read_only), 2026-10-20T01:41:02Z
+on
+D10|authorize_owned_media_v4 carries verse_engagement_settings|t|
+D10|media_safety_install_slot_v1 carries verse_engagement_settings|t|
+D10|media_safety_slot_target_check_v1 carries verse_engagement_settings|t|
+D8|RLS on, no policy|t|rls=true policies=0
+D8|columns|t|verse_id:integer!,comments_members_only:boolean!,anonymous_name:text,anonymous_picture:text,updated_by:bigint,updated_at:timestamp with time zone!
+D8|constraints (pk, two checks, two fks)|t|verse_engagement_settings_anonymous_name_check:c,verse_engagement_settings_anonymous_picture_check:c,verse_engagement_settings_pkey:p,verse_engagement_settings_updated_by_fkey:f:rora:n,verse_engagement_settings_verse_id_fkey:f:verses:c
+D8|grants: service_role S/I/U/D; anon and authenticated none|t|{postgres=arwdDxtm/postgres,service_role=arwd/postgres}
+D8|table verse_engagement_settings exists|t|verse_engagement_settings
+D9|authorize_owned_media_v4 calls the helper|t|
+D9|helper media_post_shared_with_v1: SECURITY DEFINER; no EXECUTE for anon, authenticated|t|secdef=true acl={postgres=X/postgres}
+D9|index main_messages_shared_content_idx|t|CREATE INDEX main_messages_shared_content_idx ON public.main_messages USING btree ((((meta -> 'sharedContent'::text) ->> 'contentId'::text))) WHERE ((meta ->> 'type'::text) = 'shared_content'::text)
+INV|authorize_owned_media_v4: SECURITY DEFINER, owner postgres, ACL unchanged|t|{postgres=X/postgres,service_role=X/postgres}
+INV|media_safety_install_slot_v1: SECURITY DEFINER, owner postgres, ACL unchanged|t|{postgres=X/postgres}
+INV|media_safety_slot_target_check_v1: SECURITY DEFINER, owner postgres, ACL unchanged|t|{postgres=X/postgres}
+P|D10 anchors in authorize_owned_media_v4|t|applied
+P|D10 anchors in media_safety_install_slot_v1|t|applied
+P|D10 anchors in media_safety_slot_target_check_v1|t|applied
+P|D9 anchor in authorize_owned_media_v4|t|applied
+P|no carriage return in authorize_owned_media_v4|t|16548
+P|no carriage return in media_safety_install_slot_v1|t|4584
+P|no carriage return in media_safety_slot_target_check_v1|t|4106
