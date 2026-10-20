@@ -1,0 +1,29 @@
+# W1 checks for R3, both hosts, read-only (profile and Verse links only), 2026-10-20T01:57:38Z
+## rorasocial.com
+TikTok in-app iPhone (musical_ly) /s/profile/rora: 200 loc=None | SPA entry=/assets/index-BHjUKczy.js
+TikTok in-app Android (wv) /s/profile/rora: 200 loc=None | SPA entry=/assets/index-BHjUKczy.js
+WhatsApp preview bot /s/profile/rora: 200 loc=None | CARD og:title="@rora · Rora" twitter:card=summary_large_image og:image=https://api.rorasocial.com/api/share/preview/profile/rora.jpg?v=800b26223684b476
+Discordbot /s/profile/rora: 200 loc=None | CARD og:title="@rora · Rora" twitter:card=summary_large_image og:image=https://api.rorasocial.com/api/share/preview/profile/rora.jpg?v=800b26223684b476
+iPhone Safari /s/profile/rora: 200 loc=None | SPA entry=/assets/index-BHjUKczy.js
+Discordbot /s/profile/rora?rora_web=1: 200 | SPA entry=/assets/index-BHjUKczy.js
+Discordbot /s/verse/303: 200 | CARD og:title="MY LIBLARY on Rora" twitter:card=summary_large_image og:image=https://api.rorasocial.com/api/share/preview/verse/303.jpg?v=59b9200eca818285
+  og:image: 200 image/jpeg cache=public, max-age=900 bytes=90941 dims=(1080, 1080)
+/.well-known/apple-app-site-association: 200 application/json byte-identical-to-R=True sha256=ef68f6b2683b5288 rora_web=True fp4B7C=False fp2883=False
+/.well-known/assetlinks.json: 200 application/json; charset=utf-8 byte-identical-to-R=True sha256=25eec099270020e5 rora_web=False fp4B7C=True fp2883=True
+index.html: 200 sha256=5cabd0e562f6621bdc391658d8925ccae00f8cfd83d8c94bb0f5d4138ac3f0fa bytes=1447
+asset graph: 63 assets (61 JS, 2 CSS), missing=[]; entry ['/assets/index-BHjUKczy.js'] sha256=['9820892cb36f0c973588830f468c8bffe30e62fce18ce63f70ba5f644a739409'] bytes=[4426846]; my receipt sha256(sorted "sha256  path" lines)=e7b0541d9fb1e8663fb611bdfcb7dd186c67088bc1e1beaf3f9d651c3f583eff
+## app.rorasocial.com
+TikTok in-app iPhone (musical_ly) /s/profile/rora: 200 loc=None | SPA entry=/assets/index-BHjUKczy.js
+TikTok in-app Android (wv) /s/profile/rora: 200 loc=None | SPA entry=/assets/index-BHjUKczy.js
+WhatsApp preview bot /s/profile/rora: 200 loc=None | CARD og:title="@rora · Rora" twitter:card=summary_large_image og:image=https://api.rorasocial.com/api/share/preview/profile/rora.jpg?v=800b26223684b476
+Discordbot /s/profile/rora: 200 loc=None | CARD og:title="@rora · Rora" twitter:card=summary_large_image og:image=https://api.rorasocial.com/api/share/preview/profile/rora.jpg?v=800b26223684b476
+iPhone Safari /s/profile/rora: 200 loc=None | SPA entry=/assets/index-BHjUKczy.js
+Discordbot /s/profile/rora?rora_web=1: 200 | SPA entry=/assets/index-BHjUKczy.js
+Discordbot /s/verse/303: 200 | CARD og:title="MY LIBLARY on Rora" twitter:card=summary_large_image og:image=https://api.rorasocial.com/api/share/preview/verse/303.jpg?v=59b9200eca818285
+  og:image: 200 image/jpeg cache=public, max-age=900 bytes=90941 dims=(1080, 1080)
+/.well-known/apple-app-site-association: 200 application/json byte-identical-to-R=True sha256=ef68f6b2683b5288 rora_web=True fp4B7C=False fp2883=False
+/.well-known/assetlinks.json: 200 application/json; charset=utf-8 byte-identical-to-R=True sha256=25eec099270020e5 rora_web=False fp4B7C=True fp2883=True
+index.html: 200 sha256=5cabd0e562f6621bdc391658d8925ccae00f8cfd83d8c94bb0f5d4138ac3f0fa bytes=1447
+asset graph: 63 assets (61 JS, 2 CSS), missing=[]; entry ['/assets/index-BHjUKczy.js'] sha256=['9820892cb36f0c973588830f468c8bffe30e62fce18ce63f70ba5f644a739409'] bytes=[4426846]; my receipt sha256(sorted "sha256  path" lines)=e7b0541d9fb1e8663fb611bdfcb7dd186c67088bc1e1beaf3f9d651c3f583eff
+
+# R3 local build (assembly client-build-check, code tree = R3) vs served: 63 vs 63 assets, same chunk names with content hashes stripped: True
