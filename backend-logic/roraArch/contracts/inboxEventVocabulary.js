@@ -173,25 +173,33 @@ export const INBOX_EVENT_TYPES = {
     label: "New member",
     icon: "UsersRound",
   },
-  // There is deliberately no `verse_join_approved`: approving a request mints
-  // a single-use invite and delivers it as a `verse_invite_received`
-  // INVITATION, so the requester still chooses, lands on the Verse preview,
-  // and joins through the one `/verses/join/:token` authority. A separate
-  // "approved" notice would be a second card announcing the same thing.
+  // MAIN-B5 C5-3.04 (owner answers B1, B2): Accept makes the requester a
+  // member at once and tells them with `verse_join_accepted`; Decline is
+  // silent. There is still no `verse_join_approved`, and approval no longer
+  // mints an invitation.
   verse_join_requested: {
     bucket: "requests",
     setting: "verseJoinRequests",
     actionable: true,
     actions: ["approve", "decline"],
-    actionLabels: { approve: "Approve", decline: "Decline" },
+    actionLabels: { approve: "Accept", decline: "Decline" },
     label: "Join request",
     icon: "DoorOpen",
   },
+  verse_join_accepted: {
+    bucket: "social",
+    setting: "verseMembership",
+    label: "Join request",
+    icon: "DoorOpen",
+  },
+  // Retired by owner answer B2 (a decline is silent). Rows written before
+  // round 3 stay renderable.
   verse_join_declined: {
     bucket: "social",
     setting: "verseJoinRequests",
     label: "Join request",
     icon: "DoorClosed",
+    retired: true,
   },
 
   // ── Self-Verse: the Verse's own lifecycle ───────────────────────────

@@ -1,0 +1,33 @@
+  PASS  every event declares a valid bucket
+  PASS  every gated event names a real notification category
+  PASS  actionable events declare a non-empty, deduped action list
+  PASS  a Verse invite offers decline, never reject
+  PASS  a join request offers approve/decline
+  PASS  unknown event types are rejected, not silently bucketed
+  PASS  platform and moderation notices are ungated
+  PASS  Verse post engagement files under Content
+  PASS  every event's setting is a declared notification category
+  PASS  the widened categories cover the concerns that used to share a switch
+  PASS  asks file under Requests, outcomes under Social
+  PASS  mentions file under Mentions and are gated by the mentions setting
+  PASS  accepting a join request tells the requester once; a decline tells them nothing
+  PASS  legacy post/tweet events and the silent decline are marked retired but still renderable
+  PASS  inboxModel no longer carries its own bucket map
+  PASS  inboxService no longer carries its own setting map
+  PASS  createInboxEvent refuses an unknown event type before the DB sees it
+  PASS  the LATEST migration's CHECK lists exactly the vocabulary
+  PASS  the migration drops BOTH historical event_type constraints
+  PASS  the migration's bucket CHECK lists exactly the buckets
+  PASS  the frontend registry parses (guard against a silent no-op test)
+  PASS  frontend and backend list the SAME event types
+  PASS  frontend and backend agree on bucket, actionable and actions
+  PASS  the inbox row builds its buttons from the registry
+  PASS  every registry icon is imported by the row that renders it
+  PASS  the filter tabs cover every bucket
+  PASS  Verse post likes and comments emit inbox events
+  PASS  a reply can find the comment author it is replying to
+  PASS  joining a Verse notifies its owner
+  PASS  mentions resolve case-insensitively
+  PASS  the join-request decision has exactly one authority
+
+31/31 checks passed

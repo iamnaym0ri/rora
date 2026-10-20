@@ -1,0 +1,15 @@
+--- /home/iamnaym0ri/projects/rora-main-b4/rora-frontend/src/main/inbox/inboxEventRegistry.js	2026-10-15 21:41:19.512824726 -0700
++++ rora-frontend/src/main/inbox/inboxEventRegistry.js	2026-10-19 23:44:52.467496596 -0700
+@@ -71,9 +71,10 @@
+     bucket: "requests",
+     actionable: true,
+     actions: ["approve", "decline"],
+-    actionLabels: { approve: "Approve", decline: "Decline" },
++    actionLabels: { approve: "Accept", decline: "Decline" },
+   },
+-  verse_join_declined: { label: "Join request", icon: "DoorClosed", bucket: "social" },
++  verse_join_accepted: { label: "Join request", icon: "DoorOpen", bucket: "social" },
++  verse_join_declined: { label: "Join request", icon: "DoorClosed", bucket: "social", retired: true },
+ 
+   // The Verse's own lifecycle. A member used to get no signal at all when a
+   // Verse they were in was put away or removed.

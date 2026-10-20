@@ -278,7 +278,16 @@ export const VERSE_ACCESS_SURFACES = Object.freeze([
     site: "createJoinRequest",
     accessClass: ACCESS_CLASS.JOIN,
     gate: GATE_MECHANISM.CALL_SITE,
-    covers: "Requesting to join a private Verse. Approval mints an invitation, so this is an admission path.",
+    covers: "Requesting to join a private Verse. An accepted request makes a member at once (MAIN-B5 C5-3.04), so this is an admission path.",
+  },
+  {
+    surface: "verse_join_request_accept",
+    mount: "/rora/main",
+    file: "roraArch/services/inboxService.js",
+    site: "handleInboxAction",
+    accessClass: ACCESS_CLASS.JOIN,
+    gate: GATE_MECHANISM.CALL_SITE,
+    covers: "The Verse owner accepting a join request from their inbox, which creates the membership (MAIN-B5 C5-3.04).",
   },
   // ── Verse entry resolution ──────────────────────────────────────────────
   {

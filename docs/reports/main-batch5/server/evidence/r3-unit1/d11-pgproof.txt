@@ -1,0 +1,10 @@
+PASS before D11 the live constraint refuses verse_join_accepted (23514)
+PASS after D11: verse_join_accepted is accepted; every earlier value still is; unknown values are still refused
+PASS the extended constraint keeps every live value (another track's additions survive)
+PASS D11 is idempotent: a second run changes nothing
+PASS rollback refuses while a verse_join_accepted notification exists, and changes nothing
+PASS with none present, rollback restores a constraint equivalent to the live one; it is idempotent
+PASS join requests: one open ask per person and Verse; decided rows are history
+PASS a failed accept can reopen its own claim, but never over a newer open ask (23505, the service keeps the newer)
+
+8 checks passed (D11 on disposable PostgreSQL 17.6)
