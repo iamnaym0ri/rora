@@ -1,0 +1,8 @@
+{
+  "application-identifier": "9W8CN9V8NR.com.rorasocial.app.NotificationService",
+  "com.apple.developer.team-identifier": "9W8CN9V8NR",
+  "get-task-allow": true,
+  "keychain-access-groups": [
+    "9W8CN9V8NR.com.rorasocial.app.notifications"
+  ]
+}

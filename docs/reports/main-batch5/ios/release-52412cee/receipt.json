@@ -1,0 +1,189 @@
+{
+  "source": {
+    "repo": "github.com/iamnaym0ri/rora",
+    "ref": "server/main-batch5-r",
+    "commit": "52412cee98a93b871658fb7da05a26f795028267"
+  },
+  "task": "ios-release",
+  "execution": "imac-mvfwh12s-oyug7",
+  "deploymentVerifiedMessage": 454,
+  "phonesAvailableMessage": 443,
+  "artifact": {
+    "uri": "receipt://imac/52412cee98a93b871658fb7da05a26f795028267/App.app",
+    "sha256": "c3a5943c86367594ab172cc20119724ae99e5fba84b942aa7e65a3722db87eb6",
+    "path": "/Users/josh/Projects/rora-main-b4/.b5-builds/release-52412cee-evidence/Rora-B5-R-52412cee.app.zip"
+  },
+  "build": {
+    "source": "52412cee98a93b871658fb7da05a26f795028267",
+    "configuration": "Debug iPhoneOS; release-channel bundle",
+    "client": "02929ff8504badd805316a9df5fdaf63407088c9",
+    "native": "6a5282e00e3e999ee7dad1f399ee8a0a54f89a49",
+    "archiveSha256": "c3a5943c86367594ab172cc20119724ae99e5fba84b942aa7e65a3722db87eb6",
+    "certificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "entitlements": {
+      "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+      "aps-environment": "development",
+      "com.apple.developer.associated-domains": [
+        "applinks:app.rorasocial.com",
+        "applinks:rorasocial.com"
+      ],
+      "com.apple.developer.team-identifier": "9W8CN9V8NR",
+      "com.apple.developer.usernotifications.communication": true,
+      "get-task-allow": true,
+      "keychain-access-groups": [
+        "9W8CN9V8NR.com.rorasocial.app",
+        "9W8CN9V8NR.com.rorasocial.app.notifications"
+      ]
+    },
+    "assetCount": 160,
+    "executableSha256": "d665e65f3c77469fa44c5932f211e6f1b354d8b8232dc54345a28442e6571735",
+    "dylibSha256": "8ff73cd20dadb655672f449c11b515af966a0f5c6817d5547db4a951c84fe225"
+  },
+  "installationCount": 1,
+  "installationEvidence": "evidence/install.json",
+  "installedBundleContainer": "14D1BAD2-963B-4C3C-9B87-3F256B51C912",
+  "preservation": {
+    "before-build": {
+      "account": true,
+      "journalHash": true,
+      "rows": true,
+      "durable": true,
+      "push": true,
+      "counts": true
+    },
+    "postinstall": {
+      "account": true,
+      "journalHash": true,
+      "rows": true,
+      "durable": true,
+      "push": true,
+      "counts": true
+    },
+    "final-preservation": {
+      "account": true,
+      "journalHash": true,
+      "rows": true,
+      "durable": true,
+      "push": true,
+      "counts": true
+    },
+    "nativeHandoffs": {
+      "instagram": true,
+      "discord": true,
+      "tiktok": true,
+      "shareSheetCancellation": true
+    },
+    "finalFeed": {
+      "at": "2026-10-20T00:00:24.050Z",
+      "account": 28,
+      "counts": {
+        "drafts": 31,
+        "actions": 3,
+        "mutations": 0
+      },
+      "journalHash": "c88680ff67180bc91fb1dfb3d909ced6bce04bd26cf00e9f77d352244b893bbc",
+      "path": "/main/feed",
+      "visibility": "visible",
+      "focus": "BODY",
+      "dialogs": 0,
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "scale": 1,
+        "vvHeight": 896,
+        "offsetTop": 0
+      }
+    }
+  },
+  "installedAssets": {
+    "count": 160,
+    "matching": 160,
+    "mismatches": []
+  },
+  "physicalLinks": [
+    {
+      "mode": "warm",
+      "target": "post",
+      "path": "/profile/iamnaym0ri",
+      "query": "?post=72",
+      "timeOrigin": 1792453667555,
+      "pass": true
+    },
+    {
+      "mode": "warm",
+      "target": "verse",
+      "path": "/main/my-liblary/preview",
+      "query": "",
+      "timeOrigin": 1792453667555,
+      "pass": true
+    },
+    {
+      "mode": "warm",
+      "target": "profile",
+      "path": "/profile/rora",
+      "query": "",
+      "timeOrigin": 1792453667556,
+      "pass": true
+    },
+    {
+      "mode": "warm",
+      "target": "custom",
+      "path": "/profile/rora",
+      "query": "",
+      "timeOrigin": 1792453667556,
+      "pass": true
+    },
+    {
+      "mode": "cold",
+      "target": "post",
+      "path": "/profile/iamnaym0ri",
+      "query": "?post=72",
+      "timeOrigin": 1792454219214,
+      "pass": true
+    },
+    {
+      "mode": "cold",
+      "target": "verse",
+      "path": "/main/my-liblary/preview",
+      "query": "",
+      "timeOrigin": 1792454234071,
+      "pass": true
+    },
+    {
+      "mode": "cold",
+      "target": "profile",
+      "path": "/profile/rora",
+      "query": "",
+      "timeOrigin": 1792454242900,
+      "pass": true
+    },
+    {
+      "mode": "cold",
+      "target": "custom",
+      "path": "/profile/rora",
+      "query": "",
+      "timeOrigin": 1792454253662,
+      "pass": true
+    }
+  ],
+  "physicalEvidence": {
+    "keyboard": "evidence/keyboard-scroll.json",
+    "inlineComments": "evidence/comments-after.json",
+    "savedCentre": "evidence/saved-centre.json",
+    "refreshOwn": "evidence/refresh-own.json",
+    "refreshOther": "evidence/refresh-other.json",
+    "appHandoffs": "evidence/share-native.log"
+  },
+  "outstanding": [
+    "owner cold/warm links inside chat apps",
+    "owner admin-portal visual acceptance",
+    "fresh X/Safari path",
+    "broader recipe/slideshow cases",
+    "Android same-R reconciliation"
+  ],
+  "noRealSocialMutations": true,
+  "productionChanges": false,
+  "ownerAccepted": false,
+  "verseLaneFilesTouched": [],
+  "verseLaneContact": "none"
+}
