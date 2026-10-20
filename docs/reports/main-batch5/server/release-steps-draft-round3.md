@@ -28,10 +28,10 @@ There is no new table, so no D-066 read applies.
 
 ## Backend
 
-The backend changed in round 3, so the API is deployed from the round-3 R, after D11. Probes:
+The API is deployed **only because the backend changed** in round 3 (`backend-logic` differs from the deployed `52412cee`: join requests, card identity, notification identity, the own-description rule). It is deployed from the round-3 R, after D11. If assembly finds `backend-logic`, `shared` and `infra` equal to `52412cee`'s, there is no API step. Probes:
 - `GET /rora/main/verses/:id/join-request` (signed in) answers `joinState`;
 - `GET /rora/main/verses/engagement?ids=1` items carry `identity`.
 
 ## Items for the owner's decision (not in the recorded answers; not done)
 
-- **O1, adult message-setting default:** 36 of 43 accounts store `privacy.directMessagePolicy = friends` and 2 are unset (treated as friends only by privacy repair A01–A10). Profile share (B5-3.06.2) therefore greys most strangers ("Can't receive"). Changing stored settings or the unset default would be a data and privacy change. It is not proposed unless the owner asks.
+- **O1, adult message-setting default** (with the owner; C1 stays the default, and no alternative is built): 36 of 43 accounts store `privacy.directMessagePolicy = friends` and 2 are unset (treated as friends only by privacy repair A01–A10). Profile share (B5-3.06.2) therefore greys most strangers ("Can't receive"). Changing stored settings or the unset default would be a data and privacy change. It is not proposed unless the owner asks.

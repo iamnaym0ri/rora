@@ -48,7 +48,7 @@ vi.mock('../verseArch/selfVerse/selfVerseIdentity.js', async (importOriginal) =>
 
 const { createMemoryTables } = await import('./helpers/memoryTables.mjs');
 const joinRequests = await import('../roraArch/services/verseJoinRequestService.js');
-const { handleInboxAction } = await import('../roraArch/services/inboxService.js');
+const { handleInboxAction, getInbox } = await import('../roraArch/services/inboxService.js');
 
 const AUTHOR = 28, MEMBER = 30, REQUESTER = 41, STRANGER = 52, BLOCKED = 63;
 const INVITE_ONLY = 404, PUBLIC = 405, FIRST_GEN = 11, TECH = 2, AESTHETIC = 1;
@@ -61,7 +61,8 @@ function seed() {
     rora: Object.entries(users).map(([id, username]) => ({ id: Number(id), username, name: username.replace('fixture_', '') })),
     user_profiles: [{ user_id: REQUESTER, profile_picture: '/media/requester.jpg', banner_picture: null, bio: 'hi' }],
     verses: [
-      { verse_id: INVITE_ONLY, owner_user_id: AUTHOR, slug: 'my-liblary', template_key: 'aesthetic_club', visibility: 'invite_only', status: 'active', is_predefined: false, compiled_payload: recipeVerse('MY LIBLARY') },
+      // The card query's projected font alias is seeded directly (the memory double ignores select aliases).
+      { verse_id: INVITE_ONLY, owner_user_id: AUTHOR, slug: 'my-liblary', template_key: 'aesthetic_club', visibility: 'invite_only', status: 'active', is_predefined: false, compiled_payload: recipeVerse('MY LIBLARY'), designFontDisplay: '"Source Serif Pro", Georgia, serif' },
       { verse_id: PUBLIC, owner_user_id: AUTHOR, slug: 'open-room', template_key: 'aesthetic_club', visibility: 'public', status: 'active', is_predefined: false, compiled_payload: recipeVerse('Open Room') },
       { verse_id: FIRST_GEN, owner_user_id: AUTHOR, slug: 'phase8-intimate-1775434347968', template_key: 'aesthetic_club', visibility: 'invite_only', status: 'active', is_predefined: false, compiled_payload: { name: 'Phase 8 Intimate' } },
       { verse_id: TECH, owner_user_id: null, slug: 'tech', template_key: 'tech', visibility: 'invite_only', status: 'active', is_predefined: true, compiled_payload: { name: 'Tech Verse' } },
@@ -89,12 +90,14 @@ app.get('/verses/:verseId/join-request', joinRequests.getMyJoinRequest);
 app.post('/verses/:verseId/join-request', joinRequests.createJoinRequest);
 app.delete('/verses/:verseId/join-request', joinRequests.cancelJoinRequest);
 app.post('/inbox/action', handleInboxAction);
+app.get('/inbox', getInbox);
 
 const as = (userId) => ({
   state: (verseId) => request(app).get(`/verses/${verseId}/join-request`).set('x-user', String(userId)),
   ask: (verseId) => request(app).post(`/verses/${verseId}/join-request`).set('x-user', String(userId)).send({}),
   cancel: (verseId) => request(app).delete(`/verses/${verseId}/join-request`).set('x-user', String(userId)),
   act: (eventId, action) => request(app).post('/inbox/action').set('x-user', String(userId)).send({ eventId, action }),
+  inbox: () => request(app).get('/inbox').set('x-user', String(userId)),
 });
 const events = (filter = {}) => h.store.tables.inbox_events.filter((row) => Object.entries(filter).every(([k, v]) => row[k] === v));
 const requestCard = () => events({ user_id: AUTHOR, event_type: 'verse_join_requested' }).at(-1);
@@ -207,6 +210,17 @@ describe('accept = member at once (B5-3.04.4, 04.5, owner answer B1)', () => {
     // The requester's late cancel says they are a member.
     const late = await as(REQUESTER).cancel(INVITE_ONLY);
     expect([late.status, late.body.code, late.body.joinState]).toEqual([409, 'join_request_decided', 'member']);
+  });
+  test('U11: both inbox rows carry the Verse identity (name and native font) for the reader, read through the real inbox list', async () => {
+    await as(REQUESTER).ask(INVITE_ONLY);
+    const identity = { verseId: INVITE_ONLY, name: 'MY LIBLARY', fontClass: null, nativeFontFamily: '"Source Serif Pro", Georgia, serif' };
+    const ownerRows = (await as(AUTHOR).inbox()).body.events;
+    expect(ownerRows.find((e) => e.event_type === 'verse_join_requested').verse_identity).toEqual(identity);
+    await as(AUTHOR).act(requestCard().id, 'approve');
+    const mine = (await as(REQUESTER).inbox()).body.events;
+    const notice = mine.find((e) => e.event_type === 'verse_join_accepted');
+    expect(notice).toMatchObject({ message: 'MY LIBLARY invitation request accepted', verse_identity: identity });
+    expect(notice.verse_identity).not.toHaveProperty('description');
   });
   test('a failed membership write hands the request back to the author; Accept then works', async () => {
     await as(REQUESTER).ask(INVITE_ONLY);

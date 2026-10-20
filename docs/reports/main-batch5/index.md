@@ -15,6 +15,7 @@ Each role keeps its own section current on its own branch. The server merges the
 - **Unit 1:** [report](server/round3-unit-1-join-requests-identity-share.md), [evidence](server/evidence/r3-unit1/).
 - **Migrations, written and proven, not applied:** D11 `MAIN_B5R3_2026-10-20_verse_join_accepted_event.sql` (low). [Release draft](server/release-steps-draft-round3.md). Rollback targets: Railway `446995f5` and Vercel `dpl_EMF5…`.
 - **Unit 2 (2026-10-20):** [review of ios-source `795bfbe4`](server/reviews/ios-795bfbe4.md): **pass** (docs only; trees equal R3; 155/155 evidence re-hash; preservation 29+3 explained by the 7-day draft TTL). The own-description rule (`verseOwnDescription`, the preview info's showcase-first rule) is now used by identity, the hub, recommended and share cards; #485 audit answered in C5-3.01. The release draft's order is D11, then the API, then the website. [Evidence](server/evidence/r3-unit2/).
+- **Unit 3 (2026-10-20):** `verse_identity` (name, `fontClass`, `nativeFontFamily`) on every Verse inbox event the reader can see as a card, in v1 and v2 (U11, C5-3.04). The release draft says the API is deployed only because the backend changed, after D11. O1 stays with the owner, with C1 kept. Full backend vitest has no new failure. [Evidence](server/evidence/r3-unit3/).
 - **For android:** the frontend inbox registry entry (`verse_join_accepted`, the Accept label, `verse_join_declined` retired). See the contract.
 
 ### Round 2 (manifest revision 2)

@@ -939,7 +939,13 @@ After the cool-down, a new ask is a new card in the owner's inbox. The decline i
   - `nav_target`: `{ route: "verse_preview", verseId, slug, verseSlug, verseName }`, which opens the preview, now reading Enter.
   - `action_payload`: `{ requestId, verseId, verseSlug, verseName }`.
   - The push is "Join request" / "Your request to join a Verse was accepted." and is re-checked against the requester's membership before sending.
-  - For the **native font** (U11), read the Verse's `identity` from C5-3.01 by `verseId`.
+  - For the **native font** (U11), every inbox row carries it (next bullet).
+- **`verse_identity` on every Verse notification (unit 3, U11).** Both inbox reads (`GET /rora/main/inbox` and `/inbox/v2`) add `verse_identity: { verseId, name, fontClass, nativeFontFamily }` to every event about a Verse (`target_type` `"verse"` or `"verse_post"`), when the reader can see that Verse as a card.
+  - It covers `verse_join_requested`, `verse_join_accepted`, `verse_member_joined`, invites, lifecycle, and Verse-post likes, comments and replies.
+  - Render "<name> invitation request accepted" with `name` in `fontClass`, else `nativeFontFamily`, else the Rora default.
+  - The data comes from the same one card read per page (no per-row query), and the snapshot is never stored, so a font change shows on the next read.
+  - A `"verse"` event whose card the reader can't see (for example `verse_removed`) is passed through unchanged, with no `verse_identity`. Withholding is exactly as in round 2.
+  - The description is never included.
 - **`verse_join_declined`** is retired: never written again, and old rows still render.
 - **The frontend registry must mirror this** (`tests/inboxEventVocabulary.contract.mjs` checks it). The exact entry is below; with it the contract passes 31/31 (proved on a scratch copy):
 

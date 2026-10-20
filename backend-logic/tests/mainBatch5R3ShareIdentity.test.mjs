@@ -123,3 +123,25 @@ describe('B5-3.01.5 / 03.1 card identity: own description, display name, native 
     expect(normalizeSelfVerseCandidate(bare).description).toBe('');
   });
 });
+
+describe('U11 in notifications: verse_identity on every Verse event the reader can see as a card', async () => {
+  const { projectVerseNotifications } = await import('../roraArch/services/inboxVerseAccess.js');
+  const card = { verseId: 404, isRora: false, anonymous: false, commentAccess: 'read_write', ownerUserId: 28,
+    identity: { name: 'MY LIBLARY', description: 'not for notifications', descriptionState: 'present', fontClass: null, nativeFontFamily: 'Fraunces, serif' } };
+  const load = async (ids) => new Map(ids.filter((id) => id === 404).map((id) => [id, card]));
+  test('verse and verse_post events gain the name and font; an unseen Verse event passes unchanged; nothing is withheld that was not before', async () => {
+    const events = [
+      { id: 1, event_type: 'verse_join_accepted', target_type: 'verse', target_id: '404', actor_id: null, message: 'MY LIBLARY invitation request accepted' },
+      { id: 2, event_type: 'verse_post_liked', target_type: 'verse_post', target_id: '404', actor_id: 9 },
+      { id: 3, event_type: 'verse_removed', target_type: 'verse', target_id: '777', actor_id: null },
+      { id: 4, event_type: 'friend_request_received', target_type: 'user', target_id: '9', actor_id: 9 },
+    ];
+    const out = await projectVerseNotifications(events, 30, { load });
+    expect(out.map((e) => e.id)).toEqual([1, 2, 3, 4]);
+    const identity = { verseId: 404, name: 'MY LIBLARY', fontClass: null, nativeFontFamily: 'Fraunces, serif' };
+    expect(out[0].verse_identity).toEqual(identity);
+    expect(out[1].verse_identity).toEqual(identity);
+    expect(out[2]).toEqual(events[2]);
+    expect(out[3]).toEqual(events[3]);
+  });
+});
