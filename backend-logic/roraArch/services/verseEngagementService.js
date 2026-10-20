@@ -48,7 +48,10 @@ import { resolveProfilePicture } from "../contracts/profileDefaults.js";
 import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
 import { containedVerseIds } from "../../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS, blockStatesFor } from "../../verseSupportArch/verseAccessRegistry.js";
-import { catalogGeneration } from "../../verseArch/shared/legacyVerseCatalog.js";
+import { catalogGeneration, catalogOnlyListing } from "../../verseArch/shared/legacyVerseCatalog.js";
+import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
+import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
+import { nativeFontFamilyOf } from "../contracts/verseNativeFont.js";
 
 export const COMMENT_ACCESS = Object.freeze({
   READ_WRITE: "read_write",
@@ -72,7 +75,9 @@ export const CARD_VERSE_SELECT = `verse_id, slug, owner_user_id, template_key, v
   compiledName:compiled_payload->>name, recipeKey:compiled_payload->manifest->recipe->>key,
   surfaceAuthority:compiled_payload->manifest->>configAuthority,
   builderSurface:compiled_payload->manifest->builderSurface,
-  heroUi:compiled_payload->routes->feed->features->0->props->ui`;
+  heroUi:compiled_payload->routes->feed->features->0->props->ui,
+  designFontDisplay:compiled_payload->manifest->runtime->designTokens->>fontDisplay,
+  themeFontDisplay:compiled_payload->manifest->runtime->themeTokens->>fontDisplay`;
 
 /** Rora's own Verses (Aesthetic, Tech, Anime, Car): predefined, no owner. */
 export function isRoraVerse(verse) {
@@ -186,6 +191,48 @@ function rebuildCompiled(row) {
   };
 }
 
+const clean = (value) => String(value ?? "").trim();
+
+/**
+ * MAIN-B5 C5-3.01 (B5-3.01.5, B5-3.03.1, U11): what a card shows of the Verse
+ * itself, from one place for every card source.
+ *   - name: the display name, never the slug (Rora's own Verses: their
+ *     registry display name);
+ *   - description: the Verse's OWN description, with nothing put in front of
+ *     it. Rora's own Verses (no other) carry their built-in one. `null` with
+ *     descriptionState "none" when there is none, so the client shows its quiet
+ *     "No description yet", never a server placeholder; "withheld" for a
+ *     catalog-only listing seen by a non-member (owner decision 2026-10-17:
+ *     identification metadata only);
+ *   - the native title font: `fontClass` (Rora's own Verses) or
+ *     `nativeFontFamily` (the Verse's compiled display font), else null.
+ */
+export function cardIdentity(card, metadataByKey = new Map()) {
+  const verse = card.verse;
+  if (card.isRora) {
+    const key = clean(verse.template_key || verse.slug).toLowerCase();
+    const meta = metadataByKey.get(key === "aesthetic" ? "aesthetics" : key) || null;
+    const description = clean(meta?.description) || null;
+    return {
+      name: clean(meta?.displayName) || clean(verse.compiled_payload?.name) || verse.slug,
+      description,
+      descriptionState: description ? "present" : "none",
+      fontClass: meta?.fontClass && meta.fontClass !== "default" ? meta.fontClass : null,
+      nativeFontFamily: null,
+    };
+  }
+  const surface = effectiveBuilderSurface(verse);
+  const withheld = catalogOnlyListing(verse) && !card.isOwner && !card.activeMember;
+  const description = withheld ? null : clean(surface.description) || null;
+  return {
+    name: clean(verse.compiled_payload?.name) || clean(surface.name) || verse.slug,
+    description,
+    descriptionState: withheld ? "withheld" : description ? "present" : "none",
+    fontClass: null,
+    nativeFontFamily: nativeFontFamilyOf(verse),
+  };
+}
+
 /**
  * Every fact the card rules need for these Verses and this viewer, read once
  * for the page. Returns Map(verseId → card). A Verse the viewer cannot see as
@@ -204,6 +251,7 @@ export async function loadVerseCards(verseIds, viewerId, {
   blocked = getBidirectionalBlockedIds,
   visibilityOf = getEffectiveProfileVisibilityMany,
   contained = containedVerseIds,
+  metadata = null,
 } = {}) {
   const ids = unique((Array.isArray(verseIds) ? verseIds : [verseIds]).map(positiveId).filter(Boolean)).slice(0, 200);
   const cards = new Map();
@@ -288,7 +336,18 @@ export async function loadVerseCards(verseIds, viewerId, {
   ]) : [[], []];
   const pictureByUser = new Map(pictures.map((row) => [Number(row.user_id), row.profile_picture]));
   const ownerById = new Map(ownerRows.map((row) => [Number(row.id), { ...row, profile_picture: pictureByUser.get(Number(row.id)) }]));
+  // Rora's own Verses read the (cached) registry once; no per-card query. The
+  // card's words are presentation: a registry failure never fails the card.
+  let metadataByKey = new Map();
+  if ([...cards.values()].some((card) => card.isRora)) {
+    try {
+      metadataByKey = await (metadata || (() => getAllVerseMetadata()))();
+    } catch (err) {
+      logger.warn({ err, context: "verseEngagement.cardIdentity" }, "Verse metadata unavailable; card identity falls back");
+    }
+  }
   for (const card of cards.values()) {
+    card.identity = cardIdentity(card, metadataByKey);
     const owner = card.anonymous || card.isRora ? null : ownerById.get(card.ownerUserId) || null;
     card.author = projectVerseAuthor({ rora: card.isRora, anonymous: card.anonymous || !owner, owner, settings: card.settings });
     // An owner whose account row is missing is shown as anonymous, never guessed.
@@ -371,6 +430,8 @@ export function projectCardEngagement(card, stats = EMPTY_STATS) {
     commentsMembersOnly: card.membersOnly,
     anonymous: card.anonymous,
     author: card.author,
+    // MAIN-B5 C5-3.01: name, own description and native font (additive).
+    ...(card.identity ? { identity: card.identity } : {}),
     ...(card.isOwner ? { ownerTools: ownerTools(card) } : {}),
   };
 }

@@ -67,6 +67,8 @@ export function projectVerseShareCard(card, stats = {}, verseMeta = null) {
       shareCount: engagement.stats.shareCount,
     },
     viewer: engagement.viewer,
+    // MAIN-B5 C5-3.01 (U11): the native title font for the share and DM card.
+    ...(engagement.identity ? { identity: engagement.identity } : {}),
     previewPath: verse.slug ? `/main/${encodeURIComponent(verse.slug)}/preview` : null,
     // C5-2.04: the canonical link for Copy link and the external share row.
     shareUrl: buildCanonicalUrl({ type: SHARE_TYPES.VERSE, id: card.verseId, slug: buildSlug(name || "") }),

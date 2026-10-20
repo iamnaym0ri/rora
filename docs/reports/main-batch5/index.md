@@ -4,6 +4,18 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ## Server
 
+### Round 3 (manifest revision 3)
+
+- **Branch:** `server/main-batch5`, a delta on R3 `c61133d3`. `server/main-batch5-r` `353dd5bf` was fast-forward merged first, and the code trees then equalled R3's. Production at start (read-only): `/health` `52412cee`, Railway `446995f5`, Vercel `dpl_EMF5SaHSRMuSiyk2x1c5eTtpth8W` on both hosts.
+- **Contracts:** [contracts.md, round 3](contracts.md#round-3-manifest-revision-3):
+  - C5-3.04: join requests; Accept makes a member at once; silent Decline with a 24-hour cool-down; Cancel; `joinState`; the `verse_join_accepted` notice;
+  - C5-3.01: the card's `identity`, with own description, display name and native font; the placeholder causes;
+  - C5-3.06: profile share and the 10 cap, no server change;
+  - D11.
+- **Unit 1:** [report](server/round3-unit-1-join-requests-identity-share.md), [evidence](server/evidence/r3-unit1/).
+- **Migrations, written and proven, not applied:** D11 `MAIN_B5R3_2026-10-20_verse_join_accepted_event.sql` (low). [Release draft](server/release-steps-draft-round3.md). Rollback targets: Railway `446995f5` and Vercel `dpl_EMF5…`.
+- **For android:** the frontend inbox registry entry (`verse_join_accepted`, the Accept label, `verse_join_declined` retired). See the contract.
+
 ### Round 2 (manifest revision 2)
 
 - **Branch:** `server/main-batch5`, a delta on R `28f1646a` (deployed on Railway `8877da0d`, installed on both phones). `server/main-batch5-r` `cee77187` merged at `3f6d947d`; code trees equalled R before round-2 work.

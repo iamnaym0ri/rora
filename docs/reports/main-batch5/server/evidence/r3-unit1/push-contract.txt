@@ -1,0 +1,25 @@
+✔ every inbox event type has an explicit push decision (2.089885ms)
+✔ a new vocabulary entry fails loudly rather than defaulting (0.422997ms)
+✔ retired event types never push (0.185499ms)
+✔ a refusal is never pushed (0.230098ms)
+✔ payload copy names a kind of event and never what happened (0.517596ms)
+✔ the payload carries a version, an opaque reference and a tag — and nothing else (1.42859ms)
+✔ a payload carrying an extra field is refused before any adapter sees it (0.225199ms)
+✔ a payload whose visible copy was interpolated is refused (0.264799ms)
+✔ a non-pushable event produces no payload at all (0.199599ms)
+✔ the collapse id is stable per event, so an uncertain retry folds (0.273698ms)
+✔ the thread id groups by category and never by account or Verse (0.125499ms)
+✔ time-sensitive categories expire sooner (0.151299ms)
+✔ the attachment tag changes with the revision and nothing else (0.318497ms)
+✔ a tap destination is a Verse or the app, never anything invented (0.231599ms)
+✔ only an invalid token retires a registration (0.1246ms)
+✔ a bad payload is terminal; everything recoverable retries (0.130499ms)
+✔ membership is re-checked for in-Verse events and never for a removal notice (0.173099ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.303977

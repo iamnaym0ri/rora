@@ -1,0 +1,31 @@
+# MAIN-B5 round 3: release steps draft (server)
+
+This is a draft. The one release proposal (`release-proposal-round3.md`) is written at assembly on `server/main-batch5-r`. **Nothing here is applied or deployed.**
+
+## Rollback targets (unchanged)
+
+- **API:** Railway `446995f5` (`52412cee`).
+- **Website:** Vercel `dpl_EMF5SaHSRMuSiyk2x1c5eTtpth8W`.
+- **Never redeploy** `79b56524` or `4d2327da`.
+
+## Database (apply under the owner's grant, before the API)
+
+| Step | File | sha256 | Sensitivity | Risk | Rollback |
+|---|---|---|---|---|---|
+| D11 | `backend-logic/scripts/sql/MAIN_B5R3_2026-10-20_verse_join_accepted_event.sql` | `ca604eb954c7bd98dea83d3e8fc4877df8d0e3f9332110dd61eb7d1ef7c84918` | **Low.** Widens one CHECK on `inbox_events`. Pre-approved under E3 (implements B1). | No row is read or rewritten. `ALTER TABLE … DROP/ADD CONSTRAINT` validates existing rows under a brief exclusive lock on `inbox_events`. Idempotent. | `…event.rollback.sql`, sha256 `5afba3a75830fe489091b483279a009319cc26b4f23ed8015401ed7c8b3c7ba6`. It refuses while any `verse_join_accepted` row exists. It is not needed to roll the API back. |
+
+**Verify after D11** (read-only):
+- `pg_get_constraintdef` of `inbox_events_valid_event_type` contains `'verse_join_accepted'` **and** still contains `'direct_message_received'` and every earlier value;
+- `verse_join_requests` is unchanged.
+
+There is no new table, so no D-066 read applies.
+
+## Backend
+
+The backend changed in round 3, so the API is deployed from the round-3 R, after D11. Probes:
+- `GET /rora/main/verses/:id/join-request` (signed in) answers `joinState`;
+- `GET /rora/main/verses/engagement?ids=1` items carry `identity`.
+
+## Items for the owner's decision (not in the recorded answers; not done)
+
+- **O1, adult message-setting default:** 36 of 43 accounts store `privacy.directMessagePolicy = friends` and 2 are unset (treated as friends only by privacy repair A01–A10). Profile share (B5-3.06.2) therefore greys most strangers ("Can't receive"). Changing stored settings or the unset default would be a data and privacy change. It is not proposed unless the owner asks.

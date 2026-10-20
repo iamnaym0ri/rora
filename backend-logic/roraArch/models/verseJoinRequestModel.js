@@ -100,6 +100,64 @@ export async function decideRequest(requestId, { status, decidedByUserId }) {
   return data;
 }
 
+/**
+ * MAIN-B5 C5-3.04 (owner answer B2): the requester's most recent decline, for
+ * the silent cool-down. Decided rows are history, so this never races the
+ * pending-unique index.
+ */
+export async function findLatestDeclined(verseId, requesterUserId) {
+  const { data, error } = await supabase
+    .from("verse_join_requests")
+    .select(SELECT)
+    .eq("verse_id", Number(verseId))
+    .eq("requester_user_id", Number(requesterUserId))
+    .eq("status", "declined")
+    .order("decided_at", { ascending: false })
+    .limit(1);
+
+  if (error) throw error;
+  return (data || [])[0] || null;
+}
+
+/**
+ * Undo a claim whose membership write failed, so the owner can press Accept
+ * again. Guarded on `approved`: it only ever reverses the claim it follows.
+ */
+export async function reopenApprovedRequest(requestId) {
+  const { data, error } = await supabase
+    .from("verse_join_requests")
+    .update({ status: "pending", decided_at: null, decided_by_user_id: null })
+    .eq("id", Number(requestId))
+    .eq("status", "approved")
+    .select(SELECT)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * A declined request inside its cool-down looks pending to the requester (the
+ * decline is silent). Withdrawing it, or asking again, only moves this flag:
+ * the decline and its cool-down stay exactly as the owner left them.
+ */
+export async function setDeclinedWithdrawn(request, withdrawn) {
+  const metadata = { ...(request?.metadata || {}) };
+  if (withdrawn) metadata.requester_withdrew_at = new Date().toISOString();
+  else delete metadata.requester_withdrew_at;
+  const { data, error } = await supabase
+    .from("verse_join_requests")
+    .update({ metadata })
+    .eq("id", Number(request.id))
+    .eq("requester_user_id", Number(request.requester_user_id))
+    .eq("status", "declined")
+    .select(SELECT)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
 export async function cancelRequest(requestId, requesterUserId) {
   const { data, error } = await supabase
     .from("verse_join_requests")

@@ -16,10 +16,13 @@ import {
   OWNER_AUDIT_ACTIONS,
 } from "../../verseArch/controlPlane/ownerAuditService.js";
 import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
-import { generateInviteToken, inviteTokenColumns, inviteTokenHash, revealInviteTokenForRecipient, sealInviteTokenForRecipient } from "../contracts/inviteToken.js";
+import { inviteTokenHash, revealInviteTokenForRecipient, sealInviteTokenForRecipient } from "../contracts/inviteToken.js";
 import { listInboxV2, unreadInboxV2, actInboxV2 } from "./inboxConversationService.js";
 import { presentableInboxEvent } from "../contracts/inboxV2.js";
 import { friendRequestAvailable, FRIEND_REQUEST_UNAVAILABLE_MESSAGE } from "./inboxFriendRequestAvailability.js";
+import { refuseIfContained } from "../../verseSupportArch/verseContainmentGate.js";
+import { ACCESS_CLASS, blockStatesFor } from "../../verseSupportArch/verseAccessRegistry.js";
+import { isFirstGenerationVerse } from "../../verseArch/shared/firstGenerationAdmission.js";
 
 // ─── Moderation gating for content-related events ────────────
 // Suppresses inbox events for content that has been moderated.
@@ -118,10 +121,6 @@ async function gateEvent({ eventType, recipientId, actorId = null, verseId = nul
 }
 
 // ─── Shared shaping helpers ──────────────────────────────────
-
-// An approved join request mints a single-use invite. Its window is short on
-// purpose: it answers a specific ask, not a standing offer.
-const JOIN_REQUEST_INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * Absolute URL for an invite token.
@@ -1084,8 +1083,17 @@ export async function emitVerseJoinRequested({
   });
 }
 
-export async function emitVerseJoinDeclined({
-  declinerId,
+/**
+ * MAIN-B5 C5-3.04 (owner answer B1): the requester's "<Verse> invitation
+ * request accepted". They are already a member when it is written; tapping it
+ * opens the Verse preview, whose button now reads Enter.
+ *
+ * Actor-less, like every outcome of a request: it names the Verse, never the
+ * person who pressed Accept, so an anonymous Verse (C5-2.09) stays anonymous.
+ * There is no counterpart for a decline: a decline is silent (owner answer B2).
+ */
+export async function emitVerseJoinAccepted({
+  accepterId,
   requesterId,
   verseId,
   verseSlug,
@@ -1093,25 +1101,28 @@ export async function emitVerseJoinDeclined({
   requestId,
 }) {
   const gate = await gateEvent({
-    eventType: "verse_join_declined",
+    eventType: "verse_join_accepted",
     recipientId: requesterId,
-    actorId: declinerId,
+    actorId: accepterId,
+    verseId,
   });
   if (!gate.allowed) return null;
 
-  // Deliberately actor-less in presentation: a decline names the Verse, not
-  // the person who pressed the button.
+  const label = verseLabel({ verseName, verseSlug });
   return inboxModel.createInboxEvent({
     userId: requesterId,
     actorId: null,
-    eventType: "verse_join_declined",
+    eventType: "verse_join_accepted",
     status: "unread",
-    message: `Your request to join ${verseLabel({ verseName, verseSlug })} was not accepted.`,
+    message: `${label} invitation request accepted`,
     ...versePreviewTargets({ verseId, verseSlug, verseName }),
+    parentType: "verse",
+    parentId: String(verseId),
     actorUsername: null,
     actorPfp: null,
-    actorDisplayName: verseLabel({ verseName, verseSlug }),
-    idempotencyKey: `verse_join_declined_${requestId}`,
+    actorDisplayName: label,
+    actionPayload: { requestId, verseId, verseSlug, verseName },
+    idempotencyKey: `verse_join_accepted_${requestId}`,
   });
 }
 
@@ -1523,6 +1534,47 @@ function verseEntryResponse(verse, fallbackName = null) {
   };
 }
 
+/**
+ * MAIN-B5 C5-3.04: who the requester is, for the member identity an accepted
+ * request creates. The same fields the joiner's own session would give
+ * `subAccCreation` (name, handle, picture, banner, bio), read for them.
+ */
+async function loadJoinerIdentity(userId) {
+  const [{ data: account, error: accountError }, { data: profile, error: profileError }] = await Promise.all([
+    supabase.from("rora").select("id, username, name").eq("id", Number(userId)).maybeSingle(),
+    supabase.from("user_profiles").select("profile_picture, banner_picture, bio").eq("user_id", Number(userId)).maybeSingle(),
+  ]);
+  if (accountError) throw accountError;
+  if (profileError) throw profileError;
+  if (!account) return null;
+  return {
+    id: Number(account.id),
+    username: account.username,
+    name: account.name,
+    pfp: profile?.profile_picture ?? null,
+    banner: profile?.banner_picture ?? null,
+    bio: profile?.bio ?? null,
+  };
+}
+
+/**
+ * Why an open request can no longer become a membership, or null. Checked at
+ * the moment of Accept, because any of these can change after the ask:
+ * first-generation admission is by invitation only (B4), a block either way,
+ * a ban in this Verse, or an account that is gone or hidden.
+ */
+async function joinRequestAcceptRefusal({ verse, requesterId, ownerId }) {
+  if (await isFirstGenerationVerse(verse)) return "first_generation";
+  if (await blockModel.isBlocked(ownerId, requesterId)) return "blocked";
+  const { data: membership, error } = await supabase.from("verse_memberships").select("status")
+    .eq("verse_id", verse.verse_id).eq("user_id", requesterId).maybeSingle();
+  if (error) throw error;
+  if (String(membership?.status || "").toLowerCase() === "banned") return "banned";
+  const { isAccountHiddenForShare } = await import("../../shareArch/shareModel.js");
+  if (await isAccountHiddenForShare(requesterId)) return "account_unavailable";
+  return null;
+}
+
 export async function handleInboxAction(req, res) {
   try {
     const userId = req.user.id;
@@ -1843,16 +1895,38 @@ export async function handleInboxAction(req, res) {
         }
 
         if (action === "approve") {
-          // Approving does NOT force a membership. It mints a single-use
-          // invite scoped to the requester and delivers it as an invitation
-          // in their inbox, so the person who asked still gets the last word
-          // and lands on the Verse preview to see what they are joining.
-          // The token then flows through the SAME `/verses/join/:token`
-          // authority every other invite uses.
+          // MAIN-B5 C5-3.04 (owner answer B1): Accept makes the requester a
+          // member AT ONCE. Round 2's "approval mints an invitation the
+          // requester must accept" step is gone for requests; invitation
+          // links and tokens are untouched and keep working.
           //
+          // Containment first, and without deciding anything: a contained
+          // Verse admits no one, and the card stays for when it is lifted.
+          if (await refuseIfContained(res, verse.verse_id, { blockAt: blockStatesFor(ACCESS_CLASS.JOIN) })) {
+            return undefined;
+          }
+
+          const refusal = await joinRequestAcceptRefusal({ verse, requesterId, ownerId: userId });
+          if (refusal) {
+            // The ask can no longer become a membership (first generation, a
+            // block, a ban, an account that is gone or hidden). It ends as a
+            // silent decline: the requester is told nothing, as for Decline.
+            await joinRequestModel.decideRequest(requestId, { status: "declined", decidedByUserId: userId });
+            await inboxModel.dismissEvent(event.id, userId);
+            logger.info(
+              { context: "inbox.acceptJoinRequest", verseId: verse.verse_id, requestId, reason: refusal },
+              "Join request could not be accepted; closed silently"
+            );
+            return res.status(409).json({
+              code: "join_request_unavailable",
+              message: "This request can no longer be accepted.",
+            });
+          }
+
           // Claim the request FIRST: the `status = 'pending'` guard inside
-          // decideRequest is the concurrency point, so two taps on Approve
-          // mint one invite, not two.
+          // decideRequest is the concurrency point, so two taps on Accept make
+          // one membership, not two, and a requester's cancel and the owner's
+          // accept cannot both win.
           const decided = await joinRequestModel.decideRequest(requestId, {
             status: "approved",
             decidedByUserId: userId,
@@ -1864,55 +1938,88 @@ export async function handleInboxAction(req, res) {
             return res.status(200).json({ resolved: true, action, alreadyDecided: true });
           }
 
-          const token = generateInviteToken();
-          const expiresAt = new Date(Date.now() + JOIN_REQUEST_INVITE_TTL_MS).toISOString();
+          let attached;
+          try {
+            const requester = await loadJoinerIdentity(requesterId);
+            if (!requester) throw Object.assign(new Error("requester unavailable"), { code: "REQUESTER_UNAVAILABLE" });
+            const identityMod = await import("../models/identityModel.js");
+            attached = await attachMemberToVerse({ user: requester, verse, verseModel, identityMod });
+            if (!attached.ok) throw Object.assign(new Error("verse identity unavailable"), { code: attached.code });
+          } catch (attachErr) {
+            // Hand the request back to the owner rather than leave it approved
+            // with no membership behind it. A newer pending ask (23505) wins.
+            await joinRequestModel.reopenApprovedRequest(requestId).catch((reopenErr) => logger.error(
+              { err: reopenErr, requestId }, "Reopening a join request after a failed accept failed"
+            ));
+            logger.error(
+              { err: attachErr, context: "inbox.acceptJoinRequest", verseId: verse.verse_id, requestId, requesterId },
+              "Join request accept could not create the membership"
+            );
+            return res.status(503).json({
+              code: "join_request_accept_failed",
+              message: "This request could not be accepted right now. Try again.",
+            });
+          }
 
-          const invite = await verseModel.insertVerseInvite({
-            verse_id: verse.verse_id,
-            created_by: userId,
-            ...inviteTokenColumns(token),
-            expires_at: expiresAt,
-            max_uses: 1,
-            use_count: 0,
-          });
+          if (attached.created) {
+            // PHASE 11A Task 4 — owner audit: a new member, by request.
+            recordOwnerAuditEvent({
+              verseId: verse.verse_id,
+              actorUserId: userId,
+              actionType: OWNER_AUDIT_ACTIONS.MEMBER_JOINED,
+              targetType: "user",
+              targetId: String(requesterId),
+              summary: `User ${requesterId} joined verse via an accepted join request`,
+              metadata: {
+                joinPath: "join_request_accept",
+                requestId: Number(requestId),
+                eventId: event.id,
+                templateKey: verse.template_key || null,
+              },
+            }).catch((auditErr) => logger.error(
+              { err: auditErr, verseId: verse.verse_id, requesterId, where: "inbox.acceptJoinRequest.audit" },
+              "Failed to record owner audit MEMBER_JOINED event"
+            ));
+          }
 
-          await emitVerseInviteReceived({
-            inviterId: userId,
-            inviterUsername: user.username,
-            inviterPfp: user.pfp,
-            inviterDisplayName: user.name || user.username,
-            recipientId: requesterId,
+          // The requester's Joined list and preview change now.
+          const { invalidateSnapshotCache } = await import("./recommendationService.js");
+          invalidateSnapshotCache(requesterId);
+
+          await emitVerseJoinAccepted({
+            accepterId: userId,
+            requesterId,
             verseId: verse.verse_id,
             verseSlug: verse.slug,
             verseName,
-            verseTemplateKey: verse.template_key,
-            verseTagline: verse.builder_config?.tagline || null,
-            inviteToken: token,
-            inviteUrl: buildInviteUrl(req, token),
-            expiresAt,
+            requestId: Number(requestId),
           }).catch((emitErr) => logger.error(
-            { err: emitErr, requesterId, verseId: verse.verse_id, inviteId: invite?.id },
-            "emitVerseInviteReceived after join-request approval failed"
+            { err: emitErr, requesterId, verseId: verse.verse_id },
+            "emitVerseJoinAccepted failed"
           ));
 
           await inboxModel.resolveEvent(event.id, userId, {
-            resolvedMessage: `You invited ${requesterHandle} to join ${verseName}.`,
+            resolvedMessage: `You accepted ${requesterHandle}'s request to join ${verseName}.`,
           });
 
           logger.info(
-            { context: "inbox.approveJoinRequest", verseId: verse.verse_id, requestId, requesterId, inviteId: invite?.id },
-            "Join request approved; invitation issued"
+            { context: "inbox.acceptJoinRequest", verseId: verse.verse_id, requestId, requesterId, created: attached.created },
+            "Join request accepted; requester is a member"
           );
 
           return res.status(200).json({
             resolved: true,
             action: "approve",
-            invitationSent: true,
+            membershipCreated: attached.created === true,
+            requester: { userId: requesterId, username: event.actor_username || null },
             verse: verseEntryResponse(verse, verseName),
           });
         }
 
         if (action === "decline") {
+          // MAIN-B5 C5-3.04 (owner answer B2): silent. The request disappears
+          // from the owner's inbox, the requester is not notified, and their
+          // request keeps reading as sent through the cool-down.
           const decided = await joinRequestModel.decideRequest(requestId, {
             status: "declined",
             decidedByUserId: userId,
@@ -1924,23 +2031,8 @@ export async function handleInboxAction(req, res) {
             return res.status(200).json({ resolved: true, action, alreadyDecided: true });
           }
 
-          await emitVerseJoinDeclined({
-            declinerId: userId,
-            requesterId,
-            verseId: verse.verse_id,
-            verseSlug: verse.slug,
-            verseName,
-            requestId,
-          }).catch((emitErr) => logger.error(
-            { err: emitErr, requesterId, verseId: verse.verse_id },
-            "emitVerseJoinDeclined failed"
-          ));
-
-          await inboxModel.resolveEvent(event.id, userId, {
-            resolvedMessage: `You declined ${requesterHandle}'s request to join ${verseName}.`,
-          });
-
-          return res.status(200).json({ resolved: true, action: "decline" });
+          await inboxModel.dismissEvent(event.id, userId);
+          return res.status(200).json({ resolved: true, action: "decline", dismissed: true });
         }
       } catch (err) {
         logger.error(
