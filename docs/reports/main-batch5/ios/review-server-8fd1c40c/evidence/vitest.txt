@@ -1,0 +1,160 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-8fd1c40c/backend-logic
+
+ ✓ tests/mainBatch5ShareSend.test.mjs > a friend without a seat (joinable) receives the share; the stored message is a reference only 8ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > a friend without a seat (locked) receives the share; the stored message is a reference only 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-2.02: parallel sends to several friends are independent operations; one refusal leaves the others sent 3ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > a recipient who holds a seat but may not read the post is still refused before any send 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > a private author keeps the explicit post-access refusal 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > the sender must still read the post, and blocks and friendship still decide first 5ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > a Verse share (contentType verse) requires every recipient to be able to see the Verse card (C5-2.05) 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > Joined Verse group destinations still cannot bypass the current-friend picker 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > a non-friend whose messaging policy accepts the sender receives a profile reference; no feed-share friend marker 3ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > messaging policy refuses is refused before any conversation or message 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > a block between sender and recipient is refused before any conversation or message 1ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > a hidden profile is refused before any conversation or message 1ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > a profile the sender may not open is refused before any conversation or message 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > sending a profile to yourself is refused 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone TikTok in-app (iMac #402 fixture) is a person 3ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone TikTok in-app (musical_ly) is a person 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Android TikTok in-app WebView is a person 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone Instagram in-app is a person 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Android Instagram in-app is a person 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone Snapchat in-app is a person 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone Pinterest in-app is a person 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Android WhatsApp in-app is a person 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone Facebook in-app is a person 1ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone X in-app is a person 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone Safari is a person 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Android Chrome is a person 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Desktop Chrome is a person 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Discord gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > X / Twitter gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Facebook gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iMessage previews gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Slack gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Telegram gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > WhatsApp gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Snapchat gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Pinterest gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Pinterestbot gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Google desktop gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Google smartphone gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > LinkedIn gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Bluesky gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Mastodon gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > ByteDance gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Reddit gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Tumblr gets the preview card 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > the web copy (rora_web=1) is never proxied, for crawlers or people; other paths never get a card 2ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > automatic deploys stay off 1ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > https://rorasocial.com/s/post/123 → roratrial://link/s/post/123 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > https://app.rorasocial.com/s/verse-post/3452/my-slug → roratrial://link/s/verse-post/3452 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > https://rorasocial.com/s/verse/303 → roratrial://link/s/verse/303 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > https://rorasocial.com/s/profile/fixture_owner → roratrial://link/s/profile/fixture_owner 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > https://rorasocial.com/s/profile/R%C3%B6ra → roratrial://link/s/profile/R%C3%B6ra 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > https://rorasocial.com/s/post/123?rora_web=1#x → roratrial://link/s/post/123 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://evil.example/s/post/1 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses http://rorasocial.com/s/post/1 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://rorasocial.com:8443/s/post/1 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://user@rorasocial.com/s/post/1 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://rorasocial.com/s/board/1 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://rorasocial.com/s/post/0 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://rorasocial.com/s/post/12a 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://rorasocial.com/s/profile/a/b/c 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://rorasocial.com/main/feed 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses roratrial://oauth/return 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses javascript:alert(1) 0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses  0ms
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > the card page offers the handoff above the web link and keeps the web redirect 1ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true} → read_write 3ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true,"inviteOnly":true,"membersOnly":true} → read_write 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true,"banned":true} → read_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true,"banned":true,"inviteOnly":true} → counts_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {} → read_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"membersOnly":true} → counts_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"inviteOnly":true} → counts_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > anonymous to a viewer outside the post audience, default or chosen 1ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > owner: real author, read-write everywhere, owner tools; pencil only while hidden from someone 40ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > member (a friend of the owner): reads and writes; sees the owner where the post reaches them 8ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > non-member friend of the owner: reads public comments only; invite-only and first generation are counts only 6ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > non-friend: the invite-only Verse is anonymous (friends-only post by default); no owner identity anywhere in the reply 5ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > blocked user: the owner's Verses are not returned at all; Rora's still are 7ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > left, dormant and banned: ever joined writes; a ban ends it 9ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > ids are bounded and validated; a contained Verse is hidden from non-members 15ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > a page costs a fixed number of reads, whatever the number of Verses (no per-row N+1) 2ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > public Verse: a non-member reads; only someone who ever joined writes 138ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > invite-only: counts only for a non-member friend, through the card AND the profile post (no comment text sent) 9ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > a member who left writes on the card; the comment is the same row the profile post lists 8ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > members-only setting: one switch; non-members of a public Verse drop to counts only 18ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > anonymous Verse: the owner's own comment carries the anonymous author, never the owner 6ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > Rora's own Verse: comments live in the same store and notify no owner 4ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.2 likes: one store per Verse kind; anyone who sees the card > a non-member friend likes an invite-only card (profile_verse_likes); the blocked user cannot 6ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.2 likes: one store per Verse kind; anyone who sees the card > Rora's own Verse keeps verse_likes, keyed by template 3ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 the owner edits the anonymous author > owner only; 1–30 characters; null returns to "username"; others get 404 22ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.05 the Verse share card, as each viewer may see it > the profile post shape with the member count; anonymous to a non-friend; Rora for Rora's Verses 21ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.05 the Verse share card, as each viewer may see it > a Verse shared in a DM is rebuilt for each reader; the stored snapshot never returns 2ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > B5-2.12.3 the verse post settings sheet: every setting, server side > audience: public, friends, only me, and back to "Follows Verse visibility"; archive and remove 22ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > B5-2.12.3 the verse post settings sheet: every setting, server side > turning the post off makes the Verse anonymous to everyone but the owner; back on, it is not 14ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > B5-2.12.3 the verse post settings sheet: every setting, server side > owner only; the database guard (never broader than the Verse) answers 400 9ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.10 Library shelves > owner order: Predefined, Public, Invite-only, recipe shelves A–Z, First generation last 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.10 Library shelves > a public or invite-only Verse is also on its recipe shelf; Predefined and First generation stand alone 1ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > member: the post, as before, marked member 10ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > C5-2.11.3: a members-only post shared in a DM shows in full to a non-member, with the public Verse's join prompt 3ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > joinable, public post: the post itself plus the join prompt data 1ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > C5-2.11.3 (supersedes the locked card): an invite-only Verse post shared in a DM shows in full; Join is not offered 3ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > unavailable: deleted, held for a member, or a contained Verse; never content 2ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > a member's card costs no extra Verse read beyond the ordinary one 2ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > member gets the Joined-feed packet with the feed's actions and route 23ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > joinable stranger: identity and join; packet only for the public post 9ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > an invite-only post by id (no DM): the Verse and Preview only, never the post; unavailable carries nothing; bad ids are refused 9ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > a participant who never joined gets the invite-only post in full, read-only, without Join 7ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > bound to the message: not a participant, a hidden message, or a wrong thread is not found 10ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > held and contained posts stay unavailable through the DM too 8ms
+[14:49:44.690] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[14:49:44.693] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+[14:49:44.698] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+[14:49:44.703] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[14:49:44.706] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+[14:49:44.709] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > an excluded Verse: no packet, no DM content, for members and non-members alike 24ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > when the draft set cannot be read, the owner fallback hides the operator's Verse (owner_user_id is read) 7ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > a guard that excludes some other Verse changes nothing here 5ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > an excluded Verse: the JSON resolver and the human entry answer 404, the crawler gets only the generic card 74ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > the draft set cannot be read: the operator-owner fallback hides it on every route too 11ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > control: the same public post resolves when the guard hides some other Verse or nothing 9ms
+
+ Test Files  4 passed (4)
+      Tests  116 passed (116)
+   Start at  14:49:42
+   Duration  2.68s (transform 1.59s, setup 0ms, import 3.85s, tests 658ms, environment 1ms)

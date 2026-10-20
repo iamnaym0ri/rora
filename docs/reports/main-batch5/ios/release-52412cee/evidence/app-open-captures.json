@@ -1,0 +1,20 @@
+[
+  {
+    "name": "discord-open.png",
+    "sha256": "1c4cfad48659e5b859378e0a5e8b7f4180701c46912c3400ac8dc25074dfa148",
+    "path": "/Users/josh/Projects/rora-main-b4/.b5-builds/release-52412cee-evidence/private-captures/discord-open.png",
+    "reason": "Native capture retained locally; third-party app content omitted from repository. No recipient selected."
+  },
+  {
+    "name": "instagram-open.png",
+    "sha256": "fb71c75ebc7c9ae35e58b672411487602a7c13400adefbc8eebba77262fe2f1c",
+    "path": "/Users/josh/Projects/rora-main-b4/.b5-builds/release-52412cee-evidence/private-captures/instagram-open.png",
+    "reason": "Native capture retained locally; third-party app content omitted from repository. No recipient selected."
+  },
+  {
+    "name": "share-sheet.png",
+    "sha256": "86ef9216d1407d240108d256108eb607b6a18148cded4e6c28ddc611fae20d15",
+    "path": "/Users/josh/Projects/rora-main-b4/.b5-builds/release-52412cee-evidence/private-captures/share-sheet.png",
+    "reason": "Native share-sheet suggestions retained locally; no recipient chosen; cancellation traced."
+  }
+]

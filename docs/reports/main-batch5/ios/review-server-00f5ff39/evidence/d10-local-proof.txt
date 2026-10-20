@@ -1,0 +1,12 @@
+PASS before D10 the target is unsupported and nobody else may view the picture
+PASS D10 is refused, changing nothing, until D8 exists
+PASS after D10 the slot check admits exactly the owner's anonymous_picture target
+PASS release installs the picture by upsert (owner only); a second release replaces it
+PASS the released picture is viewable by anyone who can see the Verse, signed out included
+PASS earlier refusals still win: a block with the owner, an unavailable Verse, a copyright restriction
+PASS re-running D10 changes nothing; D8's rollback is refused while D10 is applied
+PASS with D9 too: both grants work; rolling D10 back leaves D9 intact; rolling D9 back restores the original
+PASS D10 rollback alone restores all three functions byte for byte; then D8 rolls back
+PASS drift: one missing anchor refuses the whole of D10 (nothing patched)
+
+10 checks passed

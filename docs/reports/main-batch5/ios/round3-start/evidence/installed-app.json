@@ -1,0 +1,46 @@
+{
+  "info": {
+    "arguments": [
+      "devicectl",
+      "device",
+      "info",
+      "apps",
+      "--device",
+      "2DC98319-C439-5E32-8993-AB992FE43FB9",
+      "--filter",
+      "bundleIdentifier == \"com.rorasocial.app\"",
+      "--json-output",
+      "docs/reports/main-batch5/ios/round3-start/evidence/installed-app.json"
+    ],
+    "commandType": "devicectl.device.info.apps",
+    "environment": {
+      "TERM": "dumb"
+    },
+    "jsonVersion": 3,
+    "outcome": "success",
+    "version": "506.7"
+  },
+  "result": {
+    "apps": [
+      {
+        "appClip": false,
+        "builtByDeveloper": true,
+        "bundleIdentifier": "com.rorasocial.app",
+        "bundleVersion": "1",
+        "defaultApp": false,
+        "hidden": false,
+        "internalApp": false,
+        "name": "Rora",
+        "removable": true,
+        "url": "file:///private/var/containers/Bundle/Application/7FD5D1E7-DD47-4732-AB58-3BE4D27BABCB/App.app/",
+        "version": "1.0.0"
+      }
+    ],
+    "defaultAppsIncluded": false,
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "hiddenAppsIncluded": false,
+    "internalAppsIncluded": false,
+    "removableAppsIncluded": true
+  },
+  "evidenceNote": "Only requested Rora app retained; unrelated app records omitted."
+}

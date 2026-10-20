@@ -1,0 +1,156 @@
+{
+ "ok": true,
+ "tap": [
+  240.0,
+  489.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "/tmp/b5-r524-notes-clean.png",
+ "bytes": 50573,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "activated": "com.rorasocial.app"
+}
+{
+ "ok": true,
+ "tap": [
+  66.0,
+  828.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-52412cee/evidence/share-fixture.png",
+ "bytes": 514565,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "tap": [
+  180.0,
+  229.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-52412cee/evidence/instagram-open.png",
+ "bytes": 532582,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "tap": [
+  30.0,
+  38.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-52412cee/evidence/instagram-return.png",
+ "bytes": 512721,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "tap": [
+  180.0,
+  363.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-52412cee/evidence/discord-open.png",
+ "bytes": 643054,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "tap": [
+  30.0,
+  38.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-52412cee/evidence/discord-return.png",
+ "bytes": 512721,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "tap": [
+  180.0,
+  295.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+/tmp/b5-r524-tiktok-open-s.png
+{
+ "ok": true
+}
+{
+ "ok": true,
+ "file": "/tmp/b5-r524-springboard.png",
+ "bytes": 1132021,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "tap": [
+  160.0,
+  615.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-52412cee/evidence/tiktok-return.png",
+ "bytes": 512819,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "tap": [
+  180.0,
+  496.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "/tmp/b5-r524-share-sheet.png",
+ "bytes": 512819,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "tap": [
+  24.0,
+  90.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "tap": [
+  66.0,
+  828.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-52412cee/evidence/final-feed.png",
+ "bytes": 672895,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

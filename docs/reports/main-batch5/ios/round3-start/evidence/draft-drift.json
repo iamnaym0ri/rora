@@ -1,0 +1,32 @@
+{
+  "missing": [
+    {
+      "account": 28,
+      "key": "draft:comment:/rora/main/feed/posts/3440/interaction",
+      "type": "draft",
+      "at": 1791868416668,
+      "state": null,
+      "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "rowHash": "8b290d98279e74c0cf28fe444ab486126bd877854f62f8087354b9dc7a6bff78",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:comment:/rora/main/feed/posts/3440/interaction:reply",
+      "type": "draft",
+      "at": 1791868416668,
+      "state": null,
+      "valueHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "rowHash": "1a54ff10ce49377311b61eac7d5aab30da1ab8de593e6608405f1d43566c8d16",
+      "textChars": null,
+      "files": 0
+    }
+  ],
+  "added": [],
+  "changed": [
+    "draft:comment:214:showcase_wall:2898",
+    "draft:comment:214:showcase_wall:2898:reply"
+  ],
+  "beforeAnyInput": true
+}

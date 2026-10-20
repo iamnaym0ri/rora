@@ -1,0 +1,53 @@
+{
+  "before-build": {
+    "account": true,
+    "journalHash": true,
+    "rows": true,
+    "durable": true,
+    "push": true,
+    "counts": true
+  },
+  "postinstall": {
+    "account": true,
+    "journalHash": true,
+    "rows": true,
+    "durable": true,
+    "push": true,
+    "counts": true
+  },
+  "final-preservation": {
+    "account": true,
+    "journalHash": true,
+    "rows": true,
+    "durable": true,
+    "push": true,
+    "counts": true
+  },
+  "nativeHandoffs": {
+    "instagram": true,
+    "discord": true,
+    "tiktok": true,
+    "shareSheetCancellation": true
+  },
+  "finalFeed": {
+    "at": "2026-10-20T00:00:24.050Z",
+    "account": 28,
+    "counts": {
+      "drafts": 31,
+      "actions": 3,
+      "mutations": 0
+    },
+    "journalHash": "c88680ff67180bc91fb1dfb3d909ced6bce04bd26cf00e9f77d352244b893bbc",
+    "path": "/main/feed",
+    "visibility": "visible",
+    "focus": "BODY",
+    "dialogs": 0,
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "scale": 1,
+      "vvHeight": 896,
+      "offsetTop": 0
+    }
+  }
+}

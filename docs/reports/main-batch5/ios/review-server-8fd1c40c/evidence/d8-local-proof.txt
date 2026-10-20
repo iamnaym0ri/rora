@@ -1,0 +1,8 @@
+PASS table, primary key, foreign keys and defaults exist; no row means defaults
+PASS anonymous name: 1-30 trimmed characters or NULL; empty, untrimmed and 31 characters refused
+PASS picture URL bounded; one row per Verse; unknown Verse refused; Verse delete cascades; account delete keeps the row
+PASS RLS on with no policy; only service_role is granted (anon and authenticated have nothing)
+PASS the runtime identity (service_role) reads and writes; authenticated cannot read
+PASS migration re-runs unchanged; rollback drops only the table
+
+6 checks passed

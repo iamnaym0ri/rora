@@ -1,0 +1,18 @@
+{
+  "definitions": {
+    "import.meta.env.VITE_API_BASE_URL": "\"https://api.rorasocial.com\"",
+    "import.meta.env.VITE_BACKEND_URL": "\"https://api.rorasocial.com\"",
+    "import.meta.env.VITE_MOBILE_APP_BUILD": "\"1\"",
+    "import.meta.env.VITE_MOBILE_APP_VERSION": "\"1.0.0\"",
+    "import.meta.env.VITE_MOBILE_BUNDLED": "\"1\"",
+    "import.meta.env.VITE_MOBILE_CONFIGURED": "\"1\"",
+    "import.meta.env.VITE_MOBILE_IOS_HOST": "\"app.rorasocial.com\"",
+    "import.meta.env.VITE_MOBILE_LINK_ORIGIN": "\"https://app.rorasocial.com\"",
+    "import.meta.env.VITE_MOBILE_SITE_ORIGIN": "\"https://rorasocial.com\"",
+    "import.meta.env.VITE_MOBILE_TRIAL": "\"0\"",
+    "import.meta.env.VITE_RORA_REALTIME": "\"1\""
+  },
+  "sha256": "efc7e343a057e4dc76d943f3f0229cbc4e965700d35e007003d2aca394d6d277",
+  "source": "c61133d3176fd063ba97c455ebded0f5de874ad4",
+  "note": "Same public build.sh inputs and byte-identical vite.mobile.config as reviewed04d828ef; source binding updated to exact combined R3."
+}

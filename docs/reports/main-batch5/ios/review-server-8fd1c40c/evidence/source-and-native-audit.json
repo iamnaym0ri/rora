@@ -1,0 +1,31 @@
+{
+  "reviewedSource": "8fd1c40ce2f10f7aef517ff36cff9437d9794a62",
+  "baseline": "28f1646a64f980bfbb9711d3cdc1727168102e94",
+  "ownBranch": "ios/main-batch5",
+  "ownStartCommit": "6a5282e00e3e999ee7dad1f399ee8a0a54f89a49",
+  "legalChangedBindingsMatch": [
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/verseArch/verseModel.js",
+    "backend-logic/verseArch/verseService.js",
+    "backend-logic/roraArch/contracts/librarySections.js"
+  ],
+  "legalTopLevelActivation": {
+    "activationAllowed": false
+  },
+  "sourceNativeDelta": "",
+  "ownSceneInfoAndLinkDispatcherDelta": "",
+  "sqlSHA256": "3f0a503c960d5dc5ff9fb1ce7fab91a9f93d46648e990356983596bd669f03ff",
+  "postgresVersion": "18.4.0-beta.17",
+  "vitestVersion": "4.1.11",
+  "nativeDependencies": {
+    "@capacitor/ios": {
+      "version": "8.5.2",
+      "matchesReviewedLock": true
+    },
+    "@capacitor/app": {
+      "version": "8.1.1",
+      "matchesReviewedLock": true
+    }
+  },
+  "archiveFilesByteIdentical": 2059
+}

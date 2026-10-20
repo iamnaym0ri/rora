@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "source": "04d828ef2e0606d8c1128870f0678163665768bb",
+  "finalAt": "2026-10-20T01:34:01.347Z",
+  "account": 28,
+  "drafts": 31,
+  "failedActions": 3,
+  "rows": 34,
+  "journalHash": "c88680ff67180bc91fb1dfb3d909ced6bce04bd26cf00e9f77d352244b893bbc",
+  "checkpointEquality": [
+    "before-build.json",
+    "preinstall.json",
+    "postinstall.json",
+    "final-preservation.json"
+  ],
+  "matchesPriorR524Preservation": true,
+  "fullRowsDurableAndPushEqual": true,
+  "nativeNestedShareFamilies": [
+    "Reader",
+    "Aesthetic"
+  ],
+  "installedAssetsMatch": 160,
+  "browserAssertions": 56,
+  "nativeXGeometry": {
+    "rect": {
+      "x": 341,
+      "y": 346.5,
+      "width": 40,
+      "height": 40,
+      "top": 346.5,
+      "right": 381,
+      "bottom": 386.5,
+      "left": 341
+    },
+    "svg": {
+      "x": 351,
+      "y": 356.5,
+      "width": 20,
+      "height": 20,
+      "top": 356.5,
+      "right": 371,
+      "bottom": 376.5,
+      "left": 351
+    },
+    "border": "1px solid rgb(255, 255, 255)",
+    "radius": "50%"
+  },
+  "observedLoadHeights": [
+    107.8,
+    109.106,
+    109.366,
+    109.601,
+    109.747,
+    109.836,
+    109.9,
+    109.943,
+    109.97,
+    109.988,
+    109.997,
+    110.0,
+    136.406,
+    165.328,
+    187.875,
+    202.375,
+    212.75,
+    219.891,
+    224.688,
+    228.438,
+    231.172,
+    233.078,
+    234.562,
+    235.609,
+    236.297,
+    236.734,
+    236.953,
+    237
+  ],
+  "keyboard": {
+    "rowsVisible": 3,
+    "rowHeight": 56,
+    "listClient": 168,
+    "innerScroll": [
+      0,
+      110
+    ],
+    "outerScroll": [
+      304,
+      304
+    ],
+    "sendBottom": 498.109375,
+    "viewportBottom": 508
+  },
+  "finalPath": "/main/feed",
+  "probesRemoved": true,
+  "temporaryTextCleared": true
+}

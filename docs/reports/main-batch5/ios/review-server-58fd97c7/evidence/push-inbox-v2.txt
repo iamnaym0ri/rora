@@ -1,0 +1,268 @@
+TAP version 13
+# (node:5438) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b5-builds/review-server-58fd97c7/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: count wording: 1-9 as is, then 9+, with proper singular and plural
+ok 1 - count wording: 1-9 as is, then 9+, with proper singular and plural
+  ---
+  duration_ms: 8.220571
+  type: 'test'
+  ...
+# Subtest: iOS hidden previews: the count travels as one of eleven fixed categories, never as a notification count
+ok 2 - iOS hidden previews: the count travels as one of eleven fixed categories, never as a notification count
+  ---
+  duration_ms: 0.758505
+  type: 'test'
+  ...
+# Subtest: a conversation payload carries only opaque keys, numbers and the generic text
+ok 3 - a conversation payload carries only opaque keys, numbers and the generic text
+  ---
+  duration_ms: 0.963308
+  type: 'test'
+  ...
+# Subtest: the privacy assertion refuses anything outside the v2 grammar
+ok 4 - the privacy assertion refuses anything outside the v2 grammar
+  ---
+  duration_ms: 1.787807
+  type: 'test'
+  ...
+# Subtest: protocol 1: the APNs body and FCM message are byte for byte what they were
+ok 5 - protocol 1: the APNs body and FCM message are byte for byte what they were
+  ---
+  duration_ms: 0.29756
+  type: 'test'
+  ...
+# Subtest: protocol 2: APNs carries the alert decision and the badge; FCM is data-only
+ok 6 - protocol 2: APNs carries the alert decision and the badge; FCM is data-only
+  ---
+  duration_ms: 0.419728
+  type: 'test'
+  ...
+# [15:42:11.812] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:1"
+#     requestTimeoutMs: 10000
+# [15:42:12.003] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+#     service: "rora-backend"
+#     context: "rateLimit"
+# Subtest: APNs on the wire: the conversation key is the collapse id; the body is the v2 body
+ok 7 - APNs on the wire: the conversation key is the collapse id; the body is the v2 body
+  ---
+  duration_ms: 37.53945
+  type: 'test'
+  ...
+# Subtest: FCM on the wire: a v2 message has no notification block and no collapse key
+ok 8 - FCM on the wire: a v2 message has no notification block and no collapse key
+  ---
+  duration_ms: 41.708208
+  type: 'test'
+  ...
+# Subtest: the cohort: unset is off, 'all' is everyone, a list is exactly those accounts
+ok 9 - the cohort: unset is off, 'all' is everyone, a list is exactly those accounts
+  ---
+  duration_ms: 0.63733
+  type: 'test'
+  ...
+# Subtest: a registration asks for at most what the server speaks; anything else is protocol 1
+ok 10 - a registration asks for at most what the server speaks; anything else is protocol 1
+  ---
+  duration_ms: 2.596039
+  type: 'test'
+  ...
+# Subtest: the stored protocol: read, written only on change, and a missing column is protocol 1
+ok 11 - the stored protocol: read, written only on change, and a missing column is protocol 1
+  ---
+  duration_ms: 0.881649
+  type: 'test'
+  ...
+# Subtest: effective protocol: the cohort is checked first, and off costs no query
+ok 12 - effective protocol: the cohort is checked first, and off costs no query
+  ---
+  duration_ms: 0.4321
+  type: 'test'
+  ...
+# Subtest: a credential verifies for its own binding and nothing else
+ok 13 - a credential verifies for its own binding and nothing else
+  ---
+  duration_ms: 1.176526
+  type: 'test'
+  ...
+# Subtest: a credential cannot be forged, edited, carried across secrets, or used past 30 days
+ok 14 - a credential cannot be forged, edited, carried across secrets, or used past 30 days
+  ---
+  duration_ms: 0.809555
+  type: 'test'
+  ...
+# Subtest: the conversation key is opaque, per installation binding, and computable by the app from its secret
+ok 15 - the conversation key is opaque, per installation binding, and computable by the app from its secret
+  ---
+  duration_ms: 0.65033
+  type: 'test'
+  ...
+# Subtest: protocol 2: a DM is sent as the conversation's current notification
+ok 16 - protocol 2: a DM is sent as the conversation's current notification
+  ---
+  duration_ms: 1.578368
+  type: 'test'
+  ...
+# Subtest: protocol 2: a quiet update, an unknown badge, a superseded push and a read conversation
+ok 17 - protocol 2: a quiet update, an unknown badge, a superseded push and a read conversation
+  ---
+  duration_ms: 0.801133
+  type: 'test'
+  ...
+# Subtest: protocol 2: a failed conversation read retries; it never sends a guess
+ok 18 - protocol 2: a failed conversation read retries; it never sends a guess
+  ---
+  duration_ms: 0.956098
+  type: 'test'
+  ...
+# Subtest: protocol 2: a stale binding is suppressed before any conversation work
+ok 19 - protocol 2: a stale binding is suppressed before any conversation work
+  ---
+  duration_ms: 0.331224
+  type: 'test'
+  ...
+# Subtest: protocol 1 (old builds, or activation off): exactly the v1 payload, no conversation reads
+ok 20 - protocol 1 (old builds, or activation off): exactly the v1 payload, no conversation reads
+  ---
+  duration_ms: 0.794311
+  type: 'test'
+  ...
+# Subtest: protocol 2, other categories: v1 copy, plus the badge on an iPhone only
+ok 21 - protocol 2, other categories: v1 copy, plus the badge on an iPhone only
+  ---
+  duration_ms: 1.44395
+  type: 'test'
+  ...
+# Subtest: payloadFor hands the run decision the delivery and the installation
+ok 22 - payloadFor hands the run decision the delivery and the installation
+  ---
+  duration_ms: 0.773608
+  type: 'test'
+  ...
+# Subtest: a capable build in the cohort is answered protocol 2 with the display bundle
+ok 23 - a capable build in the cohort is answered protocol 2 with the display bundle
+  ---
+  duration_ms: 4.803859
+  type: 'test'
+  ...
+# Subtest: protocol 1 answers: cohort off, no capability (a downgrade), no column, a failed write, no key
+ok 24 - protocol 1 answers: cohort off, no capability (a downgrade), no column, a failed write, no key
+  ---
+  duration_ms: 0.975951
+  type: 'test'
+  ...
+# Subtest: relaunch and token rotation keep the revision, so an issued credential stays valid
+ok 25 - relaunch and token rotation keep the revision, so an issued credential stays valid
+  ---
+  duration_ms: 0.798942
+  type: 'test'
+  ...
+# Subtest: an account switch on the phone is a new binding: the old credential is revoked
+ok 26 - an account switch on the phone is a new binding: the old credential is revoked
+  ---
+  duration_ms: 0.619833
+  type: 'test'
+  ...
+# Subtest: negotiateProtocol without protocol dependencies (pre-v2 harness) is protocol 1
+ok 27 - negotiateProtocol without protocol dependencies (pre-v2 harness) is protocol 1
+  ---
+  duration_ms: 0.153208
+  type: 'test'
+  ...
+# Subtest: display details: a DM names the counterpart the way the Messages list does
+ok 28 - display details: a DM names the counterpart the way the Messages list does
+  ---
+  duration_ms: 1.744086
+  type: 'test'
+  ...
+# Subtest: display details: a group uses its own identity and count, never the latest sender
+ok 29 - display details: a group uses its own identity and count, never the latest sender
+  ---
+  duration_ms: 1.375561
+  type: 'test'
+  ...
+# Subtest: display details: read elsewhere is unread 0 with nothing to show
+ok 30 - display details: read elsewhere is unread 0 with nothing to show
+  ---
+  duration_ms: 2.008289
+  type: 'test'
+  ...
+# Subtest: display details: every refusal is the same 404, and a failed authority read is 503
+ok 31 - display details: every refusal is the same 404, and a failed authority read is 503
+  ---
+  duration_ms: 0.717312
+  type: 'test'
+  ...
+# Subtest: avatar objects: only Rora-hosted pictures this viewer may see; never a proxy
+ok 32 - avatar objects: only Rora-hosted pictures this viewer may see; never a proxy
+  ---
+  duration_ms: 0.481679
+  type: 'test'
+  ...
+# Subtest: the badge: one total, unknown when any part fails, never a fake zero
+ok 33 - the badge: one total, unknown when any part fails, never a fake zero
+  ---
+  duration_ms: 0.72272
+  type: 'test'
+  ...
+# Subtest: routes: the credential is required, and its failures are the documented 401s
+ok 34 - routes: the credential is required, and its failures are the documented 401s
+  ---
+  duration_ms: 1.658606
+  type: 'test'
+  ...
+# Subtest: routes: details are answered for the credential's own account only
+ok 35 - routes: details are answered for the credential's own account only
+  ---
+  duration_ms: 0.491081
+  type: 'test'
+  ...
+# Subtest: routes: avatar is 204 without a picture, private bytes with one, and passes refusals through
+ok 36 - routes: avatar is 204 without a picture, private bytes with one, and passes refusals through
+  ---
+  duration_ms: 1.758932
+  type: 'test'
+  ...
+# Subtest: routes: the badge route reads the session account and reports unknown honestly
+ok 37 - routes: the badge route reads the session account and reports unknown honestly
+  ---
+  duration_ms: 0.374149
+  type: 'test'
+  ...
+# Subtest: routes: a store failure is a 503, never a crash
+ok 38 - routes: a store failure is a 503, never a crash
+  ---
+  duration_ms: 0.46848
+  type: 'test'
+  ...
+# [15:42:12.172] WARN: Conversation state unavailable; retrying
+#     service: "rora-backend"
+#     code: "08006"
+#     context: "push.send"
+# [15:42:12.181] WARN: Notification capability could not be stored; answering protocol 1
+#     service: "rora-backend"
+#     context: "push.register"
+#     code: "08006"
+# [15:42:12.190] WARN: Badge total unavailable; reporting it as unknown
+#     service: "rora-backend"
+#     context: "push.badge"
+# [15:42:12.191] WARN: Badge total unavailable; reporting it as unknown
+#     service: "rora-backend"
+#     context: "push.badge"
+# [15:42:12.196] WARN: Display request failed; the phone falls back to the generic notification
+#     service: "rora-backend"
+#     context: "push.display"
+#     code: "08006"
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 713.539552

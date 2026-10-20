@@ -1,0 +1,18 @@
+{
+  "target": {
+    "x": 207,
+    "y": 500.921875,
+    "tag": "DIV",
+    "label": "Open saved content: Drafts",
+    "text": "READER\nOCT 14 AT 3:47 AM\nDrafts\n\nDrafts\n\n1 MIN READ\n0\n0\nShare\nEnter",
+    "hit": true
+  },
+  "native": {
+    "ok": true,
+    "tap": [
+      207.0,
+      500.921875
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  }
+}

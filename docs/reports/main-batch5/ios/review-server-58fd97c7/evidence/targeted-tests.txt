@@ -1,0 +1,98 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-58fd97c7/backend-logic
+
+{"version":"v1","legacy":false,"actorId":null}
+{"version":"v1","legacy":false,"actorId":null}
+{"version":"v2","legacy":false,"actorId":null}
+{"version":"v2","legacy":false,"actorId":null}
+{"version":"v1","legacy":true,"actorId":null}
+{"version":"v1","legacy":true,"actorId":null}
+{"version":"v2","legacy":true,"actorId":null}
+{"version":"v2","legacy":true,"actorId":null}
+{"case":"counts-only-first-page","events":[{"id":99,"user_id":43,"event_type":"friend_request","target_type":"user","target_id":"41","actor_id":41,"message":"ordinary allowed request","created_at":"2026-10-19T01:00:00Z","status":"unread"}],"hasMore":false,"nextCursor":null}
+{"case":"counts-only-first-page","events":[{"id":99,"user_id":43,"event_type":"friend_request","target_type":"user","target_id":"41","actor_id":41,"message":"ordinary allowed request","created_at":"2026-10-19T01:00:00Z","status":"unread"}],"hasMore":false,"nextCursor":null}
+ ✓ tests/reviewInboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=false) 51ms
+ ✓ tests/reviewInboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=false) 8ms
+ ✓ tests/reviewInboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=true) 10ms
+ ✓ tests/reviewInboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=true) 6ms
+ ✓ tests/reviewInboxStoredRows.test.mjs > v1 filtering a counts-only first page preserves a usable continuation 3ms
+ ✓ tests/reviewInboxStoredRows.test.mjs > push stays generic even when the caller has actor/text fields 1ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=false) 50ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=false) 8ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=true) 10ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=true) 6ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > v1 filtering a counts-only first page preserves a usable continuation 3ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > push stays generic even when the caller has actor/text fields 1ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > #428 R1: the stored dedupe key is unchanged, so a retried emission is still deduplicated 5ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > #428 R1: no event of any kind carries the server-only key on v1 or v2 6ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > #428 R7: a withheld run longer than the bounded scan returns a usable cursor that reaches the next permitted event 19ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > member: the post, as before, marked member 14ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > C5-2.11.3: a members-only post shared in a DM shows in full to a non-member, with the public Verse's join prompt 3ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > joinable, public post: the post itself plus the join prompt data 2ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > C5-2.11.3 (supersedes the locked card): an invite-only Verse post shared in a DM shows in full; Join is not offered 3ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > unavailable: deleted, held for a member, or a contained Verse; never content 2ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > a member's card costs no extra Verse read beyond the ordinary one 2ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > member gets the Joined-feed packet with the feed's actions and route 24ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > joinable stranger: identity and join; packet only for the public post 15ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > an invite-only post by id (no DM): the Verse and Preview only, never the post; unavailable carries nothing; bad ids are refused 15ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > a participant who never joined gets the invite-only post in full, read-only, without Join 8ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > bound to the message: not a participant, a hidden message, or a wrong thread is not found 15ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > C5-2.11.3 Showcase cover: a non-member reads it through the message only; the card and packet point there 23ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > held and contained posts stay unavailable through the DM too 19ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > an excluded Verse: no packet, no DM content, for members and non-members alike 17ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > when the draft set cannot be read, the owner fallback hides the operator's Verse (owner_user_id is read) 9ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > a guard that excludes some other Verse changes nothing here 8ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > reply by the owner on an anonymous Verse: written and delivered (v2 and v1) without the owner 52ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > mention by the owner on an anonymous Verse 8ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > control: inside the post audience the owner is the owner (a friend who is a member, friends-only post) 7ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > read-time: an event written BEFORE the fix (real owner, profile link) is projected anonymous on read 2ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 304 → user 42 (false, members-only invite-only, non-member friend) 35ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 304 → user 43 (false, members-only invite-only, non-friend) 12ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 145 → user 43 (false, members-only first generation, non-member) 10ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 303 → user 43 (true, members-only public with members-only on, non-member) 8ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 303 → user 44 (false, members-only blocked by the owner, not by the commenter) 8ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > read-time: turning on members-only later withholds an earlier readable mention 6ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > controls: a readable public mention keeps its ordinary member actor and text; a block with the commenter still suppresses 8ms
+[15:40:57.847] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > an excluded Verse: the JSON resolver and the human entry answer 404, the crawler gets only the generic card 148ms
+[15:40:57.861] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > the draft set cannot be read: the operator-owner fallback hides it on every route too 8ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > control: the same public post resolves when the guard hides some other Verse or nothing 18ms
+{"case":"closed-seat","status":404,"streamed":null}
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > control: an open participant can receive the cover 26ms
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > a closed seat no longer authorizes the shared cover 5ms
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny no-seat before streaming 3ms
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny sender-blocked before streaming 3ms
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny message-held before streaming 3ms
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny message-pending before streaming 3ms
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny resource-moderated before streaming 3ms
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny resource-other-verse before streaming 3ms
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny resource-removed before streaming 5ms
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > #428 R6: a successful read, then the reader closes the conversation: packet and cover refuse; reopening restores them 25ms
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > the existing participant lookup keeps its contract for its other callers (forward, reply): a closed seat still finds the message 2ms
+{"case":"closed-seat","status":404,"streamed":null}
+ ✓ tests/reviewSharedCoverSeat.test.mjs > control: an open participant can receive the cover 29ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > a closed seat no longer authorizes the shared cover 5ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny no-seat before streaming 3ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny sender-blocked before streaming 3ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny message-held before streaming 4ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny message-pending before streaming 3ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny resource-moderated before streaming 3ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny resource-other-verse before streaming 3ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny resource-removed before streaming 5ms
+
+ Test Files  6 passed (6)
+      Tests  65 passed (65)
+   Start at  15:40:55
+   Duration  3.66s (transform 3.05s, setup 0ms, import 6.93s, tests 848ms, environment 1ms)
+

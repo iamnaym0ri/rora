@@ -1,0 +1,42 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-00f5ff39/backend-logic
+
+{"case":"closed-seat","status":200,"streamed":"verse-resources/cover.jpg"}
+ ✓ tests/reviewSharedCoverSeat.test.mjs > control: an open participant can receive the cover 31ms
+ × tests/reviewSharedCoverSeat.test.mjs > a closed seat no longer authorizes the shared cover 13ms
+   → expected 200 to be 404 // Object.is equality
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny no-seat before streaming 4ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny sender-blocked before streaming 3ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny message-held before streaming 4ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny message-pending before streaming 3ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny resource-moderated before streaming 3ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny resource-other-verse before streaming 3ms
+ ✓ tests/reviewSharedCoverSeat.test.mjs > deny resource-removed before streaming 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reviewSharedCoverSeat.test.mjs > a closed seat no longer authorizes the shared cover
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ tests/reviewSharedCoverSeat.test.mjs:116:26
+    114|  const response=await request(app).get(route);
+    115|  process.stdout.write(JSON.stringify({case:'closed-seat',status:respon…
+    116|  expect(response.status).toBe(404); expect(h.streamed).toBeNull();
+       |                          ^
+    117| });
+    118| test.each(['no-seat','sender-blocked','message-held','message-pending'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  15:24:47
+   Duration  2.55s (transform 1.56s, setup 0ms, import 2.24s, tests 72ms, environment 0ms)
+
