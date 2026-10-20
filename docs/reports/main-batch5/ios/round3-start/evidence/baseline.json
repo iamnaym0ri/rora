@@ -1,0 +1,44 @@
+{
+  "R3": "c61133d3176fd063ba97c455ebded0f5de874ad4",
+  "merge": "b8e9d6c122aa79e27612413f7d6c521750be698b",
+  "trees": {
+    "rora-frontend/src": {
+      "HEAD": "1db2efc029e8f3900c624ff05598711c378a3cd2",
+      "c61133d3176fd063ba97c455ebded0f5de874ad4": "1db2efc029e8f3900c624ff05598711c378a3cd2"
+    },
+    "rora-frontend/ios": {
+      "HEAD": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "c61133d3176fd063ba97c455ebded0f5de874ad4": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+    },
+    "rora-frontend/android": {
+      "HEAD": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "c61133d3176fd063ba97c455ebded0f5de874ad4": "406850ec8e4d3f0f1789c454b279e5499e0f20ea"
+    },
+    "backend-logic": {
+      "HEAD": "c11fbb695395640a0fb68637c6e05638e60932c4",
+      "c61133d3176fd063ba97c455ebded0f5de874ad4": "c11fbb695395640a0fb68637c6e05638e60932c4"
+    },
+    "rora-admin-portal": {
+      "HEAD": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+      "c61133d3176fd063ba97c455ebded0f5de874ad4": "32ac791c2dc61f4450a10686bf4bae081a98016f"
+    }
+  },
+  "allTreesEqual": true,
+  "installed": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/7FD5D1E7-DD47-4732-AB58-3BE4D27BABCB/App.app/",
+    "version": "1.0.0"
+  },
+  "sameExecutableBundleAsRelease": true,
+  "archiveSha256": "5c43c0c2664959268b986a6385a2e95505ba6c5da6c7c815bac77ae206e0946f",
+  "archivedCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+  "certificateEvidence": "No new install; unchanged executable bundle plus matching assets binds current app to prior signed receipt. No fresh certificate extraction from device."
+}

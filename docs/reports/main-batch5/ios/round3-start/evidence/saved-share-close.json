@@ -1,0 +1,18 @@
+{
+  "target": {
+    "x": 376.8125,
+    "y": 194.40625,
+    "tag": "BUTTON",
+    "label": "Close share sheet",
+    "text": "",
+    "hit": true
+  },
+  "native": {
+    "ok": true,
+    "tap": [
+      376.8125,
+      194.40625
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  }
+}
