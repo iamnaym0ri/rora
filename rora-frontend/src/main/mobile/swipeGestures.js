@@ -294,8 +294,8 @@ function listen() {
       if (!element || !(target instanceof Node) || !element.contains(target)) return false;
       // On the website the browser's own edge swipe already goes back.
       if (!isNativeTrial() && touch.clientX < 24) return false;
-      const fromEdge = isNativeTrial() && touch.clientX <= BACK_EDGE_PX;
-      if (overlayOpen() || startsOnSideways(target, element, fromEdge ? "" : page.ignore)) return false;
+      if (touch.clientX > BACK_EDGE_PX) return false;
+      if (overlayOpen() || startsOnSideways(target, element, page.ignore)) return false;
       const rect = element.getBoundingClientRect();
       active = { page, element, width: rect.width || window.innerWidth, left: rect.left };
       return true;

@@ -1,5 +1,6 @@
+import PostOpenView, { postOpenState } from '../feed/PostOpenView.jsx';
 import JoinedFeedPost from '../feed/JoinedFeedPost.jsx';
-import { getPacketAction, normalizeMediaItem, isVideoMedia, normalizeVerseKey } from '../feed/packetMedia.js';
+import { getPacketAction, normalizeMediaItem, normalizeVerseKey } from '../feed/packetMedia.js';
 import JoinedPostChrome from '../feed/JoinedPostChrome.jsx';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
@@ -7,10 +8,7 @@ import useServiceReadRecovery from "../../platform/useServiceReadRecovery.js";
 import RecoveryActions from '../../platform/RecoveryActions.jsx';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
-import useDismissLayer from "../../platform/useDismissLayer.js";
 import { createPacketActionVersions, preserveNewerPacketActions, reconcilePacketAction } from "../feed/packetReconciliation.js";
-import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
-import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -31,13 +29,9 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { confirmRora, failRora } from "../../platform/confirmRora.js";
-import { exitMs } from "../../platform/motionPreference.js";
 import MainCommentsSheet from "../feed/MainCommentsSheet.jsx";
-import { RecipeActions } from "../components/renderers/RecipePacketCards.jsx";
 import { readFriendsReturn, rememberFriendsReturn, forgetFriendsReturn } from "../feed/friendsReturn.js";
 import { createFriendsScrollRestore } from "../feed/friendsScrollRestore.js";
-import VerseName from "../feed/VerseName.jsx";
-import useVersePresentation from "../feed/useVersePresentation.js";
 import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
@@ -55,7 +49,6 @@ import {
 } from "../feed/joinedVerseBundles.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet, MobileOverlayLayer } from "../mobile/MobileOverlayPrimitives.jsx";
-import useModalFocus from "../mobile/useModalFocus.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
@@ -77,14 +70,6 @@ const TRAPDOOR_CLOSE_MS = 340;
 const FEED_AUTO_LOAD_END_THRESHOLD = 280;
 const APPEALABLE_MODERATION_STATES = new Set(["soft_hidden", "quarantined", "removed"]);
 
-
-function renderFeedFocusOverlay(content) {
-  if (typeof document === "undefined") return content;
-  return createPortal(
-    content,
-    document.querySelector(".main-shell-root") || document.body
-  );
-}
 
 function logFriendsCornerDebug(method, ...args) {
   if (!import.meta.env.DEV) return;
@@ -409,11 +394,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     void reconcilePacket(packet, "comments");
   }, [advancePacket, reconcilePacket]);
   const [postOverlayState, setPostOverlayState] = useState(null);
-  const previewPresentation = useVersePresentation(postOverlayState?.packet, postOverlayState?.recipeKey === 'reader', { workTitle: true });
-  const [postOverlayIndex, setPostOverlayIndex] = useState(0);
-  const overlayViewportRef = useRef(null);
-  const [postOverlayClosing, setPostOverlayClosing] = useState(false);
-  const postOverlayCloseTimerRef = useRef(null);
+
   const tabletActionPillRef = useRef(null);
   const [tabletFriendsOpen, setTabletFriendsOpen] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
@@ -580,10 +561,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       window.clearTimeout(trapdoorTimerRef.current);
       trapdoorTimerRef.current = null;
     }
-    if (postOverlayCloseTimerRef.current) {
-      window.clearTimeout(postOverlayCloseTimerRef.current);
-      postOverlayCloseTimerRef.current = null;
-    }
+
   }, []);
 
   const loadMetadata = useCallback(async () => {
@@ -1134,95 +1112,11 @@ export default function FeedSection({ versePriorityContext = null }) {
     setAppealDraft("");
   }, [appealSubmitting]);
 
-  // The shared modal contract leaves Escape to the top layer, including
-  // comments or Share opened over this preview.
-  const postOverlayShellRef = useRef(null);
-
-  const closePostOverlay = useCallback(() => {
-    if (!postOverlayState || postOverlayCloseTimerRef.current) return;
-    setPostOverlayClosing(true);
-    postOverlayCloseTimerRef.current = window.setTimeout(() => {
-      setPostOverlayState(null);
-      setPostOverlayIndex(0);
-      setPostOverlayClosing(false);
-      postOverlayCloseTimerRef.current = null;
-    }, exitMs(240));
-  }, [postOverlayState]);
-  useModalFocus({ active: Boolean(postOverlayState), containerRef: postOverlayShellRef, onEscape: closePostOverlay });
-
   const openPostOverlay = useCallback((packet, startIndex = 0) => {
-    const presentation = getPacketFeedPresentation(packet);
-    const recipeKey = String(presentation.recipeKey || "").toLowerCase();
-    const nativeContent = packet?.payload?.extra?.recipeContent || {};
-    const mediaRows = Array.isArray(packet?.payload?.mediaPresentation?.mediaItems)
-      ? packet.payload.mediaPresentation.mediaItems
-      : [];
-    const mediaItems = mediaRows
-      .map((row, index) => normalizeMediaItem(row, index))
-      .filter((item) => !!item.url);
-    if (mediaItems.length === 0 && recipeKey !== "reader") return;
-
-    const boundedIndex = Math.max(0, Math.min(Number(startIndex || 0), mediaItems.length - 1));
-    if (postOverlayCloseTimerRef.current) {
-      window.clearTimeout(postOverlayCloseTimerRef.current);
-      postOverlayCloseTimerRef.current = null;
-    }
-    setPostOverlayClosing(false);
-    setPostOverlayState({
-      postKey: String(packet?.packetId || packet?.content?.contentId || ""),
-      text: String(packet?.payload?.text || "Shared on Main."),
-      mediaItems,
-      recipeKey,
-      nativeContent,
-      verseName: String(packet?.verse?.verseName || "Verse"),
-      packet,
-    });
-    setPostOverlayIndex(boundedIndex);
+    const state = postOpenState(packet, startIndex);
+    if (!state.mediaItems.length && state.recipeKey !== 'reader') return;
+    setPostOverlayState(state);
   }, []);
-
-  const overlayMediaItems = Array.isArray(postOverlayState?.mediaItems) ? postOverlayState.mediaItems : [];
-  const overlayMediaCount = overlayMediaItems.length;
-  const overlayActiveIndex = overlayMediaCount > 0
-    ? Math.min(Number(postOverlayIndex || 0), overlayMediaCount - 1)
-    : 0;
-
-  const scrollOverlayToIndex = useCallback((nextIndex, behavior = "smooth") => {
-    if (overlayMediaCount <= 1) return;
-    const viewport = overlayViewportRef.current;
-    if (!viewport) return;
-    const bounded = ((Number(nextIndex) % overlayMediaCount) + overlayMediaCount) % overlayMediaCount;
-    const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
-    viewport.scrollTo({ left: bounded * width, behavior });
-    setPostOverlayIndex((prev) => (prev === bounded ? prev : bounded));
-  }, [overlayMediaCount]);
-
-  const shiftPostOverlay = useCallback((delta) => {
-    if (overlayMediaCount <= 1) return;
-    scrollOverlayToIndex(overlayActiveIndex + delta);
-  }, [overlayActiveIndex, overlayMediaCount, scrollOverlayToIndex]);
-
-  const onOverlayViewportScroll = useCallback((event) => {
-    if (overlayMediaCount <= 1) return;
-    const viewport = event.currentTarget;
-    const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
-    const maxIndex = overlayMediaCount - 1;
-    const nextIndex = Math.max(0, Math.min(maxIndex, Math.round(viewport.scrollLeft / width)));
-    setPostOverlayIndex((prev) => (prev === nextIndex ? prev : nextIndex));
-  }, [overlayMediaCount]);
-
-  // Hardware back closes the focused post and lands back on the stream at the
-  // same scroll position; it never leaves the feed.
-  useDismissLayer(Boolean(postOverlayState), closePostOverlay);
-
-  useEffect(() => {
-    if (!postOverlayState) return;
-    if (overlayMediaCount <= 0) return;
-    const viewport = overlayViewportRef.current;
-    if (!viewport) return;
-    const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
-    const bounded = Math.max(0, Math.min(overlayMediaCount - 1, Number(postOverlayIndex || 0)));
-    viewport.scrollTo({ left: bounded * width, behavior: "auto" });
-  }, [overlayMediaCount, postOverlayIndex, postOverlayState]);
 
   const _sharePacketToFriend = useCallback(async (friendId) => {
     const packet = shareModalState.packet;
@@ -1827,129 +1721,10 @@ export default function FeedSection({ versePriorityContext = null }) {
         target={shareModalState.target}
         onClose={closeShareModal}
       />
-      {postOverlayState ? renderFeedFocusOverlay(
-        <div
-          className={`main-feed-post-overlay-backdrop${postOverlayClosing ? " is-closing" : ""}`}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Post"
-          onMouseDown={closePostOverlay}
-        >
-          <div
-            ref={postOverlayShellRef}
-            className={`main-feed-post-overlay-shell${postOverlayState.recipeKey === "reader" ? " is-reader-preview" : ""}`}
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            {postOverlayState.recipeKey === "reader" ? <header className="main-reader-preview-header">
-              <strong><VerseName packet={postOverlayState.packet} presentation={previewPresentation} /></strong>
-              <button type="button" className="main-subtle-close" aria-label="Close preview" onClick={closePostOverlay}><X size={17} /></button>
-            </header> : null}
-            <div className={`main-feed-post-overlay-frame${postOverlayState.recipeKey === "reader" ? " is-reader-work" : ""}${postOverlayState.recipeKey === "showcase_wall" ? " is-showcase-work" : ""}`}>
-              {postOverlayState.recipeKey === "reader" ? (
-                <article className="main-feed-reader-overlay">
-                  <span>{postOverlayState.nativeContent?.topic || "Reader work"}</span>
-                  <h3 style={{ fontFamily: previewPresentation.workFont }}>{postOverlayState.nativeContent?.title || "Untitled work"}</h3>
-                  {postOverlayState.nativeContent?.sourceLabel ? <small>{postOverlayState.nativeContent.sourceLabel}</small> : null}
-                  <div>{postOverlayState.text}</div>
-                </article>
-              ) : null}
-              {postOverlayState.recipeKey !== "reader" && overlayMediaCount > 0 ? (
-                <div
-                  ref={overlayViewportRef}
-                  className="main-feed-post-overlay-viewport"
-                  onScroll={onOverlayViewportScroll}
-                >
-                  {overlayMediaItems.map((item, index) => (
-                    <div key={`overlay-media-${postOverlayState?.postKey}-${index}`} className="main-feed-post-overlay-slide">
-                      {isVideoMedia(item) ? (
-                        <ProtectedVideo
-                          src={item.url}
-                          controls
-                          autoPlay={index === overlayActiveIndex}
-                          preload="metadata"
-                          className="main-feed-post-overlay-media"
-                        />
-                      ) : (
-                        <ProtectedImage
-                          src={item.url}
-                          alt={postOverlayState.text || "Focused post"}
-                          className="main-feed-post-overlay-media"
-                        />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              ) : postOverlayState.recipeKey !== "reader" ? (
-                <div className="main-media-empty">Media unavailable</div>
-              ) : null}
-
-              {overlayMediaCount > 1 ? (
-                <>
-                  <button
-                    type="button"
-                    className="main-feed-post-overlay-nav is-left"
-                    onClick={() => shiftPostOverlay(-1)}
-                    aria-label="Previous media"
-                    title="Previous media"
-                  >
-                    <ChevronLeft size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    className="main-feed-post-overlay-nav is-right"
-                    onClick={() => shiftPostOverlay(1)}
-                    aria-label="Next media"
-                    title="Next media"
-                  >
-                    <ChevronRight size={18} />
-                  </button>
-                  <div className="main-feed-post-overlay-indicator">{overlayActiveIndex + 1}/{overlayMediaCount}</div>
-                  <div className="main-feed-post-overlay-dots">
-                    {overlayMediaItems.map((_, index) => (
-                      <button
-                        key={`overlay-dot-${postOverlayState?.postKey}-${index}`}
-                        type="button"
-                        className={`main-feed-post-overlay-dot${index === overlayActiveIndex ? " is-active" : ""}`}
-                        onClick={() => scrollOverlayToIndex(index)}
-                        aria-label={`Go to media ${index + 1}`}
-                      />
-                    ))}
-                  </div>
-                </>
-              ) : null}
-            </div>
-            {postOverlayState.recipeKey === "showcase_wall" ? (
-              <div className="main-feed-showcase-overlay-meta">
-                <div>
-                  <span>{postOverlayState.verseName}</span>
-                  <h3>{postOverlayState.nativeContent?.title || "Untitled work"}</h3>
-                  {[postOverlayState.nativeContent?.medium, postOverlayState.nativeContent?.year, postOverlayState.nativeContent?.series].filter(Boolean).length ? (
-                    <p>{[postOverlayState.nativeContent?.medium, postOverlayState.nativeContent?.year, postOverlayState.nativeContent?.series].filter(Boolean).join(" · ")}</p>
-                  ) : null}
-                  {postOverlayState.nativeContent?.statement ? <p>{postOverlayState.nativeContent.statement}</p> : null}
-                  {postOverlayState.nativeContent?.credits ? <small>Credits · {postOverlayState.nativeContent.credits}</small> : null}
-                </div>
-                <button type="button" onClick={() => { enterVerseFromPacket(postOverlayState.packet); closePostOverlay(); }}>
-                  Enter Verse <ExternalLink size={14} />
-                </button>
-              </div>
-            ) : postOverlayState.recipeKey === "reader" ? (
-              <div className="main-feed-reader-overlay-footer">
-                <RecipeActions packet={packets.find((packet) => packet.packetId === postOverlayState.packet.packetId) || postOverlayState.packet}
-                  onToggleLike={togglePacketLike}
-                  onComment={openComments} onSave={toggleSave} onShare={openShareModal} onEnterVerse={enterVerseFromPacket} hideEnter compact />
-                <button type="button" onClick={() => { enterVerseFromPacket(postOverlayState.packet); closePostOverlay(); }}>
-                  Enter Verse <ExternalLink size={14} />
-                </button>
-              </div>
-            ) : (
-              <p className="main-feed-post-overlay-caption">
-                <MentionRichText text={postOverlayState.text || "Shared on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
-              </p>
-            )}
-          </div>
-        </div>
-      ) : null}
+      {postOverlayState ? <PostOpenView state={postOverlayState}
+        packet={packets.find(packet => packet.packetId === postOverlayState.packet.packetId) || postOverlayState.packet}
+        onClose={() => setPostOverlayState(null)} onToggleLike={togglePacketLike} onComment={openComments}
+        onSave={toggleSave} onShare={openShareModal} onEnterVerse={enterVerseFromPacket} onMention={openMentionProfile} /> : null}
 
       <MainSurfaceModal
         open={appealModalState.open}

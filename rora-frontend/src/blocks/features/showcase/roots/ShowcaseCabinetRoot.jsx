@@ -14,7 +14,7 @@ import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 import { useMemo, useRef, useState } from "react";
 import {
   ArrowRight, File as FileIcon, FileText, Filter,
-  Link2, Lock, PencilLine, Plus, Share2, Users, X,
+  Link2, Lock, PencilLine, Plus, Send as Share2, Users, X,
 } from "lucide-react";
 import ShowcaseDialog from "../presentation/ShowcaseDialog.jsx";
 import {

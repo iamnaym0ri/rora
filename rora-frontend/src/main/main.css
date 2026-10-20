@@ -37611,8 +37611,8 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab { min-width: 0; padding: 8px 5px; gap: 5px; font-size: 11px; letter-spacing: 0; white-space: nowrap; }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab[data-panel="connections"] { flex: 0 0 42px; }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab-label { display: inline-flex; align-items: center; overflow: visible; }
-.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-live { background: #b6ee48; box-shadow: 0 0 0 3px rgba(182,238,72,.15); }
-.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-live::after { border-color: rgba(182,238,72,.5); }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-live { background: #46d46f; box-shadow: 0 0 0 3px rgba(70,212,111,.15); }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-live::after { border-color: rgba(70,212,111,.5); }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-verse-card { gap: 8px; }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-verse-timeline-list { gap: 4px; max-height: none; overflow: visible; }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-verse-timeline-row { padding: 3px 0; }
@@ -37802,3 +37802,10 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-verse-engagement > button[aria-pressed=true] { color: #FF2400; }
 
 .main-shell-root .vf-like-btn.is-on { color: #FF2400; }
+
+/* Round 3: active presence uses the same green as the active-session dot. */
+.profile-friends-presence.is-active, .main-profile-friend-presence.status-active,
+.profile-verse-live-dot,
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-recent {
+  background: #46d46f; box-shadow: 0 0 0 3px rgba(70,212,111,.15);
+}

@@ -18,7 +18,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft, Share2, BookOpen, ExternalLink, FileText, Link2, File, Image as ImageIcon,
+  ArrowLeft, Send as Share2, BookOpen, ExternalLink, FileText, Link2, File, Image as ImageIcon,
   Newspaper, Quote, Lock, Users,
   PenLine, Archive, RotateCcw, Loader2, Bookmark, ChevronLeft, ChevronRight,
   MessageCircle, Trash2, User,

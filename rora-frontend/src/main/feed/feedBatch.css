@@ -224,15 +224,12 @@
 .main-share-sheet-card.is-profile-sheet .main-share-sheet-profile-panel { margin-bottom: 0; padding-bottom: 0; }
 .main-share-sheet-card.is-profile-sheet .main-share-sheet-profile-section { gap: 10px; }
 .main-share-sheet-card.is-profile-sheet .main-share-send-island { padding: 10px 0 0; }
-.main-shell-root.is-phone[data-mobile-keyboard="open"] .main-share-sheet-card.is-profile-sheet { max-height: 100%; }
-.main-shell-root.is-phone[data-mobile-keyboard="open"] .main-share-sheet-card.is-profile-sheet .main-share-sheet-head { padding: 4px 14px 8px; }
 @media (prefers-reduced-motion: reduce) { .main-share-selection-count { transition: none; } }
 .main-shell-root.is-phone .main-share-sheet-card,
 .rora-verse-runtime.is-phone .main-share-sheet-card { animation-fill-mode: backwards; max-height: min(85dvh, 100%); }
 .main-shell-root.is-phone .main-share-sheet-overlay,
-.rora-verse-runtime.is-phone .main-share-sheet-overlay { top: var(--mobile-visible-top, 0px); bottom: auto; height: var(--mobile-visible-height, 100dvh); box-sizing: border-box; padding-top: calc(var(--mobile-safe-top, 0px) + 12px); }
-.main-shell-root.is-phone[data-mobile-keyboard="open"] .main-share-sheet-card,
-.rora-verse-runtime.is-phone[data-mobile-keyboard="open"] .main-share-sheet-card { padding-bottom: 8px; }
+.rora-verse-runtime.is-phone .main-share-sheet-overlay { top: 0; bottom: auto; height: var(--sheet-layout-height, 100svh); box-sizing: border-box; padding-top: calc(var(--mobile-safe-top, 0px) + 12px); }
+
 .main-shell-root.is-phone .main-share-sheet-overlay.is-closing .main-share-sheet-card,
 .rora-verse-runtime.is-phone .main-share-sheet-overlay.is-closing .main-share-sheet-card { transform: translateY(calc(100% + 32px)); }
 .main-shell-root.is-phone .main-share-sheet-handle,
@@ -252,8 +249,8 @@
 .main-mobile-sheet-viewport {
   /* Anchor once in the fixed viewport's coordinates. WKWebView may already
      shrink that viewport while offsetTop reports the keyboard displacement. */
-  position: fixed; inset: auto 0 var(--mobile-keyboard-inset, 0px);
-  height: var(--mobile-visible-height, 100dvh); padding: max(8px, var(--mobile-safe-top, 0px)) 0 0;
+  position: fixed; inset: 0 0 auto;
+  height: var(--sheet-layout-height, 100svh); padding: max(8px, var(--mobile-safe-top, 0px)) 0 0;
   box-sizing: border-box; display: flex; align-items: flex-end; pointer-events: none;
 }
 .main-mobile-sheet-viewport > .main-comments-sheet { pointer-events: auto; }
@@ -301,7 +298,7 @@
   background: var(--rora-page-base, #111);
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-.main-shell-root[data-mobile-keyboard="open"] .main-mobile-sheet.main-comments-sheet { padding-bottom: 8px; }
+
 .main-comments-sheet .main-mobile-sheet-header { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; gap: 10px; }
 .main-comments-sheet .main-mobile-sheet-header h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
 .main-comments-sheet .main-mobile-sheet-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-top: 8px; }
@@ -377,3 +374,24 @@
 .main-recipe-media-pages { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
 .main-recipe-media-pages > div { flex:0 0 100%; min-width:0; scroll-snap-align:start; }
 .main-recipe-media-pages img, .main-recipe-media-pages video { width:100%; height:auto; max-height:65dvh; object-fit:contain; }
+
+/* Round 3: the full surface stays behind the keyboard, while its field/Send
+   form a small toolbar. Fixed children must not inherit an animation-created
+   containing block or the sheet's translucent backdrop filter. */
+@media (max-width: 599.98px) {
+  .main-shell-root.is-phone .main-share-sheet-overlay,
+  .rora-verse-runtime.is-phone .main-share-sheet-overlay { z-index: calc(var(--mobile-overlay-z, 3200) + 30); }
+  .main-share-sheet-card.is-keyboard-anchored,
+  .main-shell-root.is-phone .main-mobile-sheet.is-keyboard-anchored {
+    height: var(--anchored-sheet-height); min-height: var(--anchored-sheet-height); max-height: var(--anchored-sheet-height);
+    animation: none; transform: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+    margin-bottom: 0;
+  }
+  [data-keyboard-toolbar="true"] { background: #000; border-radius: 12px; box-shadow: 0 0 0 8px #000; }
+  .main-share-recipient-picker:has(> [data-keyboard-toolbar="true"]) { padding-top: 54px; }
+  .main-mobile-sheet-layer.is-bottom {
+    height: var(--sheet-layout-height, 100svh);
+    --mobile-keyboard-inset: 0px;
+  }
+}
+.main-share-cannot-receive { color: #999; font-size: 11px; }

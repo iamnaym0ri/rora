@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Heart, MessageCircle, Share2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, MessageCircle, Send as Share2, X } from "lucide-react";
 import axios from "../../../axios.jsx";
 import toast from "react-hot-toast";
 import { normalizeMedia } from "../lib/messageNormalize.js";

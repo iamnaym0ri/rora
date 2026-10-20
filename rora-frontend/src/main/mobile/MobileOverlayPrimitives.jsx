@@ -5,6 +5,7 @@ import useBodyScrollLock from "./useBodyScrollLock.js";
 import { registerNativeDismiss } from "../../platform/backStack.js";
 import { exitMs, prefersReducedMotion } from "../../platform/motionPreference.js";
 import useModalFocus from "./useModalFocus.js";
+import useAnchoredSheetKeyboard from "./useAnchoredSheetKeyboard.js";
 import useSheetHandle from "./useSheetHandle.js";
 
 const SHEET_EXIT_MS = 260;
@@ -93,6 +94,7 @@ export function MobileBottomSheet({
   const phaseRef = useRef(open ? "open" : "closed");
   const [phase, setPhase] = useState(open ? "open" : "closed");
   const overlayRoot = useMobileOverlayRoot();
+  useAnchoredSheetKeyboard(sectionRef, phase === "open" && placement === "bottom", overlayRoot.mountNode);
   const canExpand = expandable && placement === "bottom";
   const canSwipe = (dismissible && swipeToClose) || canExpand;
   const resizeDetents = canExpand && resizeWithHandle;
@@ -102,18 +104,7 @@ export function MobileBottomSheet({
     if (!layer) return { half: 0, full: 0 };
     const style = getComputedStyle(layer);
     const full = Math.max(0, layer.clientHeight - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0));
-    const typing = section.closest('[data-mobile-keyboard="open"]');
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const body = section.querySelector('.main-mobile-sheet-body');
-    const threads = section.querySelector('.main-comments-threads');
-    const rows = [...(threads?.children || [])].slice(0, 2);
-    const gap = threads ? parseFloat(getComputedStyle(threads).rowGap) || 0 : 0;
-    // Reserve two ordinary rows when the keyboard leaves enough room. Very
-    // long/expanded threads remain scrollable; they do not dictate a detent.
-    const ordinaryRow = rows.length ? Math.min(10 * rem, Math.max(...rows.map(row => row.getBoundingClientRect().height))) : 10 * rem;
-    const chrome = body ? section.getBoundingClientRect().height - body.getBoundingClientRect().height : 9 * rem;
-    const typingMinimum = Math.max(minimumTypingHeight * rem, chrome + ordinaryRow * 2 + gap + 16);
-    return { half: Math.min(full, Math.max(full * .5, typing ? typingMinimum : 0)), full };
+    return { half: full * .5, full };
   };
   useLayoutEffect(() => {
     if (!resizeDetents || phase === "closed" || !overlayRoot.ready) return undefined;
@@ -136,7 +127,6 @@ export function MobileBottomSheet({
     sync();
     return () => { observer.disconnect(); mutations.disconnect(); };
     // Sizes are measured against the live portal host, not a retiring sheet.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resizeDetents, minimumTypingHeight, phase, overlayRoot.ready, overlayRoot.mountNode]);
 
   // The latest close handler, read at dismiss time. Registering once per open

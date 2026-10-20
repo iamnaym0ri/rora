@@ -19,7 +19,7 @@ import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 
 import { useRef, useState } from "react";
 import {
-  ArrowLeft, BookOpen, Bookmark, ChevronRight, Clock, Loader2, PenLine, Share2, Star, User, Users,
+  ArrowLeft, BookOpen, Bookmark, ChevronRight, Clock, Loader2, PenLine, Send as Share2, Star, User, Users,
 } from "lucide-react";
 
 import ReaderComposer from "../ReaderComposer.jsx";

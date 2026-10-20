@@ -17,7 +17,7 @@
 // It receives the already-authorized grouped model from `ReaderArchiveHost`.
 
 import {
-  Archive, Bookmark, Library, ListFilter, Loader2, PenLine, Share2, Star, User,
+  Archive, Bookmark, Library, ListFilter, Loader2, PenLine, Send as Share2, Star, User,
 } from "lucide-react";
 
 import ReaderComposer from "../ReaderComposer.jsx";

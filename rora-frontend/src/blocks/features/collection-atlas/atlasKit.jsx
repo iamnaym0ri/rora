@@ -6,7 +6,7 @@
 // icons come from lucide-react (the app's icon set).
 
 import {
-  Compass, Star, Pin, Map as MapIcon, LayoutGrid, Archive, Plus, Share2,
+  Compass, Star, Pin, Map as MapIcon, LayoutGrid, Archive, Plus, Send as Share2,
   PencilLine, X, Check, Clock, ArrowLeft, ExternalLink, Paperclip, MapPin,
   Image as ImageIcon, Layers, Ruler, Quote, Lock, Users, Globe, Type, Link2,
   File as FileIcon, FileText, FolderOpen, Bookmark, Crosshair, Maximize2, Inbox,

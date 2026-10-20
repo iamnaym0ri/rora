@@ -18,7 +18,7 @@ import {
   Loader2,
   MessageCircle,
   ArrowUp,
-  Share2,
+  Send as Share2,
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";

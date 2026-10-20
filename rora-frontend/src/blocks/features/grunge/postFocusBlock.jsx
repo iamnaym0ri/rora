@@ -1,7 +1,7 @@
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { toLayoutLength } from "../../../displayScale/displayScale.js";
-import { Pencil, Share2, Trash2 } from "lucide-react";
+import { Pencil, Send as Share2, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
 import { useVerse, useVerseRuntime } from "../../../verseContext.js";

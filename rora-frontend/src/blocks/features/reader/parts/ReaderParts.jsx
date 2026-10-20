@@ -22,7 +22,7 @@ import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 import { useRef } from "react";
 import {
   Archive, BookOpen, Bookmark, ChevronRight, Clock, CloudOff, ExternalLink, FileText, Library, Link2,
-  ListFilter, Loader2, Lock, MessageCircle, PenLine, Plus, RotateCcw, Share2, Star, TriangleAlert,
+  ListFilter, Loader2, Lock, MessageCircle, PenLine, Plus, RotateCcw, Send as Share2, Star, TriangleAlert,
   Trash2, User, Users, X,
 } from "lucide-react";
 

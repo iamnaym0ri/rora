@@ -25,7 +25,7 @@ import { confirmRora } from "../../platform/confirmRora.js";
 import { recoveryOwner } from "../../platform/browserRecovery.js";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import { exitMs } from "../../platform/motionPreference.js";
-import { nativeKeyboardCover, nativeKeyboardReports, onNativeKeyboard } from "../../platform/nativeKeyboard.js";
+import useAnchoredSheetKeyboard from "../mobile/useAnchoredSheetKeyboard.js";
 import useSheetHandle from "../mobile/useSheetHandle.js";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
@@ -390,49 +390,7 @@ function ShareSheetContent({
     return () => controller.abort();
   }, [open, target?.type, target?.id, verseCardAttempt]);
 
-  useLayoutEffect(() => {
-    const card = sheetCardRef.current;
-    if (!open || !isProfileShare || !card) return undefined;
-    const viewport = window.visualViewport;
-    const overlay = card.parentElement;
-    let frame;
-    const reset = () => {
-      overlay.style.removeProperty('top');
-      overlay.style.removeProperty('height');
-      card.style.removeProperty('max-height');
-    };
-    const reveal = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        // Android keeps the WebView full-height and reports its IME overlap.
-        // iOS resizes visualViewport. Bound just this sheet to the visible area.
-        const covered = nativeKeyboardReports() ? nativeKeyboardCover() : 0;
-        const keyboardVisible = covered > 0 || window.innerHeight - (viewport?.height || window.innerHeight) > 80;
-        if (!keyboardVisible && !card.querySelector('.is-profile-picker input:focus')) { reset(); return; }
-        const top = viewport?.offsetTop || 0;
-        const bottom = Math.min(top + (viewport?.height || window.innerHeight),
-          nativeKeyboardReports() ? window.innerHeight - covered : Infinity);
-        const height = Math.max(0, bottom - top);
-        overlay.style.top = `${top}px`;
-        overlay.style.height = `${height}px`;
-        card.style.maxHeight = `${Math.max(0, height - 24)}px`;
-        const body = card.querySelector('.main-share-sheet-body');
-        if (body) body.scrollTop = body.scrollHeight - body.clientHeight;
-      });
-    };
-    const unsubscribe = onNativeKeyboard(reveal);
-    card.addEventListener('focusin', reveal); card.addEventListener('focusout', reveal);
-    viewport?.addEventListener('resize', reveal); viewport?.addEventListener('scroll', reveal);
-    window.addEventListener('resize', reveal);
-    const resize = new ResizeObserver(reveal); resize.observe(card);
-    reveal();
-    return () => {
-      cancelAnimationFrame(frame); resize.disconnect(); unsubscribe(); reset();
-      card.removeEventListener('focusin', reveal); card.removeEventListener('focusout', reveal);
-      viewport?.removeEventListener('resize', reveal); viewport?.removeEventListener('scroll', reveal);
-      window.removeEventListener('resize', reveal);
-    };
-  }, [open, isProfileShare, portalNode]);
+  useAnchoredSheetKeyboard(sheetCardRef, open && !closing, portalNode);
   const isBoardShare = String(target?.type || "").trim().toLowerCase() === "board";
   const isTrackerShare = String(target?.type || "").trim().toLowerCase() === "tracker";
   // A Verse invite is not content, and the fallthrough preview below is a POST

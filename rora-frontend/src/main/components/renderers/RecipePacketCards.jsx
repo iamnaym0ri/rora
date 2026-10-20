@@ -5,7 +5,7 @@ import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { useRef, useState } from "react";
 import {
-  ArrowUpRight,
+  Send,
   Bookmark,
   BookOpen,
   ExternalLink,
@@ -119,7 +119,7 @@ export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVe
         <Bookmark size={13} fill={packet?.meta?.isSaved ? "currentColor" : "none"} />
         <span className={compact ? 'rora-sr-only' : undefined}>{packet?.meta?.isSaved ? "Saved" : "Save"}</span>
       </button>
-      <button type="button" onClick={() => onShare?.(packet)}><ArrowUpRight size={13} /><span className={compact ? 'rora-sr-only' : undefined}>Share</span></button>
+      <button type="button" onClick={() => onShare?.(packet)}><Send size={13} /><span className={compact ? 'rora-sr-only' : undefined}>Share</span></button>
       {report ? <button type="button" aria-label="Report post" onClick={event => { event.stopPropagation(); void openReport(report); }}><Flag size={13} /><span className={compact ? 'rora-sr-only' : undefined}>Report</span></button> : null}
       {hideEnter ? null : <button type="button" onClick={() => onEnterVerse?.(packet)}><ExternalLink size={13} /> Enter</button>}
     </div>

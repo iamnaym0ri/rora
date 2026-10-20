@@ -1,7 +1,7 @@
 import { verseDisplayName, verseDisplayPacket } from '../utils/verseDisplay.js';
 import { postAudienceLabel } from '../components/sharePresentation.js';
 import ProtectedImage from '../../components/media/ProtectedImage.jsx';
-import { EllipsisVertical, Users, Heart, MessageCircle, Share2 } from 'lucide-react';
+import { EllipsisVertical, Users, Heart, MessageCircle, Send as Share2 } from 'lucide-react';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import roraStar from '../../assets/star.png';
 

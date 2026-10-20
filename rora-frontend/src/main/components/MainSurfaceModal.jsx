@@ -15,6 +15,7 @@ export default function MainSurfaceModal({
   overlayClassName = "",
   cardClassName = "",
   bodyClassName = "",
+  dismissOnOutside = true,
   children,
 }) {
   const [present, setPresent] = useState(open);
@@ -72,7 +73,13 @@ export default function MainSurfaceModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? titleId : undefined}
-      onMouseDown={closing ? undefined : onClose}
+      onMouseDown={event => {
+        if (closing || !dismissOnOutside || event.target !== event.currentTarget) return;
+        if (/^\s*(delete|leave|block)\b/i.test(String(title || ""))) return;
+        if ([...cardRef.current.querySelectorAll('textarea, input:not([type=checkbox]):not([type=radio])')]
+          .some(field => field.value.trim())) return;
+        onClose?.();
+      }}
     >
       <div
         ref={cardRef}
