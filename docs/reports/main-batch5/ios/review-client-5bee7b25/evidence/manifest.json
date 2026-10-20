@@ -1,0 +1,25 @@
+{
+  "source": "5bee7b25893ceb6afab38d94cd7753b2b2037c8b",
+  "files": [
+    {
+      "path": "evidence/browser-result.json",
+      "sha256": "208c9245358b63d876ee3f1e7e2d75774506b0685e9d6069dff7ee05aacb6fff"
+    },
+    {
+      "path": "evidence/inputs.json",
+      "sha256": "09cf0b4fd5cc104aaa6eb8f5c80659dacdf0cb4e3b16a5ec08731d63c77651cc"
+    },
+    {
+      "path": "evidence/run-browser.mjs",
+      "sha256": "28f1d21c6bc0d69a673de5984ec3fd4aabe566bdbdbcf645ecf8d5001075c58d"
+    },
+    {
+      "path": "evidence/source-diff.json",
+      "sha256": "3a8b9a55c963f1c67cb0b982181feacec3914c9d1160cdf38617014ec360c4a2"
+    },
+    {
+      "path": "report.md",
+      "sha256": "9037c597efbb8244e15e470d4ed3ad42295d8f81f79c8f18e3d69a3ddbec99f8"
+    }
+  ]
+}
