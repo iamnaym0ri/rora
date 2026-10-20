@@ -49,6 +49,10 @@ Each role keeps its own section current on its own branch. The server merges the
     - D12 runtime call `missing` / `42501`;
     - §5 reads pass (write guard, 0 refused);
     - Vercel `gitSource.sha` = R on both hosts, §4 24/24.
+- **Correction to `deploy-verified` #540:**
+  - its artifact field carried a placeholder sha256 (`000…0`) by mistake, and its body wrongly said the hash was in the evidence directory;
+  - the real sha256 of [deploy-verification-round3.md](server/deploy-verification-round3.md) at `92d98eb3` is `fed9381f77d18ecac4dcc29e01686ddd94ded796b0558d94da1951797df559ad`;
+  - the verification itself is unaffected.
 - **For android:** the frontend inbox registry entry (`verse_join_accepted`, the Accept label, `verse_join_declined` retired). See the contract.
 
 ### Round 2 (manifest revision 2)
