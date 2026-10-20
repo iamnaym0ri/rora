@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: source drift names the offending file; a reviewed fingerprint repairs the build without activating policies
+ok 1 - source drift names the offending file; a reviewed fingerprint repairs the build without activating policies
+  ---
+  duration_ms: 18.099183
+  type: 'test'
+  ...
+# Subtest: missing sources and changed policy bodies still fail with specific diagnostics
+ok 2 - missing sources and changed policy bodies still fail with specific diagnostics
+  ---
+  duration_ms: 11.425749
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 178.009042
