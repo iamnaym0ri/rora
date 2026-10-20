@@ -1086,6 +1086,46 @@ Proved again with the real policy code (`tests/mainBatch5R3ShareIdentity.test.mj
 
 No send path takes several recipients at once. `shareContentSchema` is strict and names **exactly one** destination (`friendId` or `threadId`); a list (`friendIds`, an array `friendId`, `recipients`) is refused with `400`, so 11 can never go in one request (tested). The client sends one reliable request per selected person, so the cap of 10 per send is the client's selection rule (B5-3.06.3).
 
+## C5-3.04.2 Every Verse can be previewed (android contract request #513; B5-3.04.1, 04.2, E1)
+
+**Cause** (production, read-only, 2026-10-20: [diagnosis](server/evidence/r3-unit6/production-diagnosis-anime-preview.md)):
+- `GET /verses/preview/anime` resolved Verse 3 (active, invite-only, Rora's own, first generation).
+- The access contract denied the signed-in non-member (account 30 has no Anime persona), and the handler answered 404.
+- The same 404 met every non-member preview of an invite-only Verse.
+
+**Contract.** `GET /verses/preview/:slug` (the route and its `versePreviewAccess` decision are unchanged):
+
+| Viewer | Answer |
+|---|---|
+| Owner or member (Tech, Anime and Car members: account 28) | The **full** preview, as before. Read `GET /rora/main/verses/:id/join-request` for `joinState: "member"` + `inDevelopment: true` (greyed Enter). |
+| Public or unlisted, or a valid invite | As before (full, or the invitation card). |
+| **Signed in, full preview refused** (invite-only, first generation, Tech/Anime/Car) | **`200` card-only preview**, `access: "catalog"`. See below. |
+| Signed out, or the Verse is not visible as a card (blocked by its owner, a draft, contained, not active) | `404`, as before. U9: no signed-out content view. |
+
+**The card-only preview:**
+
+```
+{ access: "catalog",
+  verse: { verse_id, slug, name, template_key, visibility, status, is_predefined },
+  identity: { name, description, descriptionState, fontClass, nativeFontFamily },
+  showcase: { title, tagline, description, heroImageUrl, backgroundImageUrl, heroImagePosition, backgroundImagePosition, stats: [] },
+  author,                                   // the card's author (anonymity rules), or null
+  viewer: { authenticated: true, isMember: false, isOwner: false, cta: "invite_required",
+            joinState: "in_development" | "requestable" | "requested" | "locked", inDevelopment } }
+```
+
+- **Nothing new is disclosed.** This is the Verse's card exactly as this viewer may already get it (C5-2.05 share card: active, not a draft, not contained, no block with the owner, anonymity, owner-image and catalog-only rules), plus their join state. The Library already lists these Verses.
+- **What it never includes:** member, room or activity counts, routes, a manifest, contents, or owner tools.
+- **For each Verse:**
+  - Tech, Anime and Car show the registry name and built-in description, and `joinState: "in_development"`: a greyed Join with `failRora("This verse is in development. Coming soon.")`.
+  - An invite-only Verse shows `requestable` or `requested`.
+  - A first-generation Verse shows `locked` ("This verse is locked").
+  - Aesthetic stays public and complete (the full preview, `joinable`).
+- **Client:** render the hero, the name (native font) and the description from this payload, and the button from `viewer.joinState`, which `GET …/join-request` also answers. Show no stats.
+- **Files:**
+  - `roraArch/services/verseCatalogPreview.js` (Main);
+  - **`verseArch/verseService.js` `getVersePreview`: a minimal Verse-lane edit**, 8 lines in the `denied` branch only.
+
 ## D11 `verse_join_accepted` (inbox event type)
 
 - **Files:**

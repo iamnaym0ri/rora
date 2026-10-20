@@ -22,6 +22,13 @@ vi.mock('../roraArch/services/recommendationService.js',()=>({recordVerseSignal:
 vi.mock('../roraArch/services/verseEventService.js',()=>({recordEventSafe:async()=>{}}));
 vi.mock('../roraArch/contracts/verseMetadataRegistry.js',()=>({getVerseMetadata:async()=>({isEnabled:true,isPublic:true,status:'active'})}));
 vi.mock('../verseArch/designStudio/designStudioService.js',()=>({designStudioService:{}}));
+// MAIN-B5 round 3 (C5-3.04.2): a signed-in outsider gets the Verse's card, never
+// the full preview. Recorded here; real behaviour in mainBatch5R3PreviewCatalog.
+vi.mock('../roraArch/services/verseCatalogPreview.js',()=>({catalogVersePreview:async(verse,viewer)=>{
+ if(!(Number(viewer)>0)||verse.status!=='active')return null;
+ (f.catalog||=[]).push({verseId:verse.verse_id,viewer:Number(viewer)});
+ return {access:'catalog',verse:{verse_id:verse.verse_id,visibility:verse.visibility},viewer:{isMember:false,joinState:'locked'}};
+}}));
 vi.mock('../verseArch/controlPlane/supportPolicyStore.js',()=>({loadSupportPolicy:async()=>({})}));
 vi.mock('../verseArch/verseModel.js',async original=>({...await original(),
  resolveVerseIdByName:async slug=>f.rows.verses.find(v=>v.slug===slug)?.verse_id,
@@ -84,7 +91,9 @@ test('starter onboarding does not automatically join first-generation Verses',as
  expect(await listActiveStarterVerses()).toEqual([]);expect(f.writes).toEqual([]);
 });
 test('first-generation preview denies outsider and preserves member-only full preview through legacy persona',async()=>{
- const r=req({});r.params.slug='aesthetics';let res=response();await getVersePreview(r,res);expect(res.statusCode).toBe(404);
+ // Round 3: the outsider's answer is the card-only preview (access "catalog"), never the full one.
+ f.catalog=[];const r=req({});r.params.slug='aesthetics';let res=response();await getVersePreview(r,res);
+ expect(res.statusCode).toBe(200);expect(res.body.access).toBe('catalog');expect(res.body.viewer.isMember).toBe(false);expect(f.catalog).toEqual([{verseId:1,viewer:28}]);
  f.rows.verse_sub_accounts=[{id:8,user_id:28,versetype:'aesthetics'}];
  res=response();await getVersePreview(r,res);expect(res.statusCode).toBe(200);expect(res.body.viewer).toMatchObject({isMember:true,cta:'enter'});expect(res.body.verse.visibility).toBe('invite_only');
  expect(f.writes).toEqual([]);

@@ -25,6 +25,11 @@ Each role keeps its own section current on its own branch. The server merges the
   - The iMac's `takeover-case.mjs` passes verbatim.
   - D12 is proved 9/9 on disposable PostgreSQL, including a real lock race.
   - Release order: D11, D12, then the API.
+- **Unit 6 (2026-10-20): android #513.** [report](server/round3-unit-6-preview-513.md), [evidence](server/evidence/r3-unit6/).
+  - Every Verse can be previewed: a signed-in viewer the full preview refuses gets the card-only preview (`access: "catalog"`) with `joinState`.
+  - Tech, Anime and Car read `in_development`; invite-only reads `requestable`; first generation reads `locked`.
+  - Members keep the full preview. Signed out and blocked viewers keep 404.
+  - Verse-lane edit: `verseArch/verseService.js` (8 lines).
 - **For android:** the frontend inbox registry entry (`verse_join_accepted`, the Accept label, `verse_join_declined` retired). See the contract.
 
 ### Round 2 (manifest revision 2)
