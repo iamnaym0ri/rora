@@ -217,8 +217,13 @@ Each role keeps its own section current on its own branch. The server merges the
   control removed; existing dismissal, focus, outage and reconnect semantics.
 - [Evidence](android/round4-evidence/), [live ledger](ledger.md#round-4-manifest-revision-4).
   Store/presentation 23/23 and Chromium/WebKit 16/16 pass; client build passes.
-  Physical development check is recorded in the report; exact R4 delivery,
-  independent iMac review and owner acceptance remain separate.
+- **Source/dev install:** `c64ac0cb004486732a3029a01db05e5ee43b8b9c`.
+  APK `31afa827799d00e08ec7b40579e9e7199431ef63864cbd6096767a3c18c9f8ff`,
+  original signer; all 12 drafts, account 30 and zero actions preserved.
+  All three variants have exact black/white/pink pixel samples; native Close
+  restores focus with zero layers/resume/inert/locks. Normal web/mobile bundles
+  exclude the fixture. The final candidate adds only evidence/docs to this code.
+  Exact R4 delivery, independent iMac review and owner acceptance remain separate.
 
 ### Round 3 (manifest revision 3)
 

@@ -1,0 +1,50 @@
+{
+  "rora-frontend/ios": {
+    "1805fe28588588fc8b744c73ba0c0ca0f8d701da": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "c64ac0cb004486732a3029a01db05e5ee43b8b9c": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+  },
+  "rora-frontend/android": {
+    "1805fe28588588fc8b744c73ba0c0ca0f8d701da": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "c64ac0cb004486732a3029a01db05e5ee43b8b9c": "406850ec8e4d3f0f1789c454b279e5499e0f20ea"
+  },
+  "backend-logic": {
+    "1805fe28588588fc8b744c73ba0c0ca0f8d701da": "f294d25656cb1e5129b14b049d3d63490eb20bb8",
+    "c64ac0cb004486732a3029a01db05e5ee43b8b9c": "f294d25656cb1e5129b14b049d3d63490eb20bb8"
+  },
+  "rora-admin-portal": {
+    "1805fe28588588fc8b744c73ba0c0ca0f8d701da": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+    "c64ac0cb004486732a3029a01db05e5ee43b8b9c": "32ac791c2dc61f4450a10686bf4bae081a98016f"
+  },
+  "rora-frontend/vercel.json": {
+    "1805fe28588588fc8b744c73ba0c0ca0f8d701da": "7309c0ca04ae68bfbf2c4ea827ef30b3398627f6",
+    "c64ac0cb004486732a3029a01db05e5ee43b8b9c": "7309c0ca04ae68bfbf2c4ea827ef30b3398627f6"
+  },
+  "rora-frontend/public/.well-known": {
+    "1805fe28588588fc8b744c73ba0c0ca0f8d701da": "732447ca3839eb8e03ee9778a9ba20dc090ae3f8",
+    "c64ac0cb004486732a3029a01db05e5ee43b8b9c": "732447ca3839eb8e03ee9778a9ba20dc090ae3f8"
+  },
+  "backend-logic/priv-portal-dist": {
+    "1805fe28588588fc8b744c73ba0c0ca0f8d701da": "6d8a91bef7cd40ae1e421b30f04076de606108ff",
+    "c64ac0cb004486732a3029a01db05e5ee43b8b9c": "6d8a91bef7cd40ae1e421b30f04076de606108ff"
+  },
+  "rora-frontend/src/api/servicePresentation.js": {
+    "1805fe28588588fc8b744c73ba0c0ca0f8d701da": "282270fe6fab240282c0115f4757b970b23ef598",
+    "c64ac0cb004486732a3029a01db05e5ee43b8b9c": "282270fe6fab240282c0115f4757b970b23ef598"
+  },
+  "rora-frontend/src/api/serviceNoticeStore.js": {
+    "1805fe28588588fc8b744c73ba0c0ca0f8d701da": "9b5648cb6b3314558c3bacba152eeaaf374f3bc1",
+    "c64ac0cb004486732a3029a01db05e5ee43b8b9c": "9b5648cb6b3314558c3bacba152eeaaf374f3bc1"
+  },
+  "rora-frontend/src/blocks/features": {
+    "1805fe28588588fc8b744c73ba0c0ca0f8d701da": "1be34bfca23d2790698a7fea5a2f743f9c7cddbf",
+    "c64ac0cb004486732a3029a01db05e5ee43b8b9c": "1be34bfca23d2790698a7fea5a2f743f9c7cddbf"
+  },
+  "rora-frontend/src/commands": {
+    "1805fe28588588fc8b744c73ba0c0ca0f8d701da": "c41a0205ca244cb99373371e9c43f119ee1479ee",
+    "c64ac0cb004486732a3029a01db05e5ee43b8b9c": "c41a0205ca244cb99373371e9c43f119ee1479ee"
+  },
+  "rora-frontend/src/designStudio": {
+    "1805fe28588588fc8b744c73ba0c0ca0f8d701da": "98e08322b96990c980e0e0d2a7fa30e5fec294ab",
+    "c64ac0cb004486732a3029a01db05e5ee43b8b9c": "98e08322b96990c980e0e0d2a7fa30e5fec294ab"
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "source": "c64ac0cb004486732a3029a01db05e5ee43b8b9c",
+  "apkSha256": "31afa827799d00e08ec7b40579e9e7199431ef63864cbd6096767a3c18c9f8ff",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "installedOnceInPlace": true,
+  "installedArtifactMatches": true,
+  "preservation": [
+    {
+      "at": "2026-10-20T15:28:48.135Z",
+      "account": 30,
+      "drafts": 12,
+      "actions": 0,
+      "journalHash": "6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a",
+      "originalRowsAndSessionAndPushPreserved": true
+    },
+    {
+      "at": "2026-10-20T15:37:07.039Z",
+      "account": 30,
+      "drafts": 12,
+      "actions": 0,
+      "journalHash": "6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a",
+      "originalRowsAndSessionAndPushPreserved": true
+    },
+    {
+      "at": "2026-10-20T15:37:46.888Z",
+      "account": 30,
+      "drafts": 12,
+      "actions": 0,
+      "journalHash": "6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a",
+      "originalRowsAndSessionAndPushPreserved": true
+    },
+    {
+      "at": "2026-10-20T15:40:28.302Z",
+      "account": 30,
+      "drafts": 12,
+      "actions": 0,
+      "journalHash": "6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a",
+      "originalRowsAndSessionAndPushPreserved": true
+    }
+  ],
+  "pixels": {
+    "uncertain": {
+      "screenshot": "C:\\rw\\main-b4\\output\\main-b5-round4\\uncertain-open.png",
+      "sha256": "0682286e2c75f7afd116a8a8cb83db4de48bf8fb847d32366012845b1315e133",
+      "size": {
+        "width": 1080,
+        "height": 2340
+      },
+      "black": {
+        "x": 90,
+        "y": 970,
+        "rgb": [
+          0,
+          0,
+          0
+        ]
+      },
+      "white": {
+        "x": 540,
+        "y": 773,
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pink": {
+        "x": 536,
+        "y": 874,
+        "rgb": [
+          216,
+          58,
+          123
+        ]
+      },
+      "solidPinkPixelsInIcon": 2473,
+      "borderWhiteDeviceRows": 2,
+      "computedBorderWidth": "0.711111px",
+      "closeScreenshotSha256": "f2fe440cda65cf43d3bcd9fc73abc164c9764e7cfc95dbdf9b960b5dbeb59df5",
+      "cleanupPassed": true,
+      "focusReturned": true
+    },
+    "offline": {
+      "screenshot": "C:\\rw\\main-b4\\output\\main-b5-round4\\offline-open.png",
+      "sha256": "a1381b7afeb17bbcc7305078510296c2611782e26437b8cae00beb44bffc8812",
+      "size": {
+        "width": 1080,
+        "height": 2340
+      },
+      "black": {
+        "x": 90,
+        "y": 970,
+        "rgb": [
+          0,
+          0,
+          0
+        ]
+      },
+      "white": {
+        "x": 540,
+        "y": 773,
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pink": {
+        "x": 477,
+        "y": 856,
+        "rgb": [
+          216,
+          58,
+          123
+        ]
+      },
+      "solidPinkPixelsInIcon": 3203,
+      "borderWhiteDeviceRows": 2,
+      "computedBorderWidth": "0.711111px",
+      "closeScreenshotSha256": "4aa9502b8764f7fa68ef186362899cd6d196198fb187387b800adeef693d58b8",
+      "cleanupPassed": true,
+      "focusReturned": true
+    },
+    "service": {
+      "screenshot": "C:\\rw\\main-b4\\output\\main-b5-round4\\service-open.png",
+      "sha256": "5fdefd12fa12214ce47abb9f2ea103defe2271c82284e67a66f8fc6978dca1e1",
+      "size": {
+        "width": 1080,
+        "height": 2340
+      },
+      "black": {
+        "x": 90,
+        "y": 933,
+        "rgb": [
+          0,
+          0,
+          0
+        ]
+      },
+      "white": {
+        "x": 540,
+        "y": 736,
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pink": {
+        "x": 538,
+        "y": 825,
+        "rgb": [
+          216,
+          58,
+          123
+        ]
+      },
+      "solidPinkPixelsInIcon": 1817,
+      "borderWhiteDeviceRows": 2,
+      "computedBorderWidth": "0.711111px",
+      "closeScreenshotSha256": "2b9d76d1cb5ff0c7887a97b2880a66e53e368e6e472df928436e872141e3f473",
+      "cleanupPassed": true,
+      "focusReturned": true
+    }
+  },
+  "cleanup": {
+    "fixtures": 0,
+    "layers": 0,
+    "resume": 0,
+    "inert": 0,
+    "lock": null,
+    "forwards": null
+  },
+  "privateArtifacts": [
+    {
+      "name": "app-debug.apk",
+      "sha256": "31afa827799d00e08ec7b40579e9e7199431ef63864cbd6096767a3c18c9f8ff"
+    },
+    {
+      "name": "before.png",
+      "sha256": "797ec1726370f5e42e9cd3f03708d9fbdd2ec0099406eba0411bca008490d27b"
+    },
+    {
+      "name": "final.png",
+      "sha256": "1df43cc6273b5fdea41d4273e782b3afe1e4980da1009ffbabf04860eea1f1cb"
+    },
+    {
+      "name": "gradle-jdk21.txt",
+      "sha256": "eab3ce56d73e67c64d2c4d2b4a7c5e0ea07dc8f0aaf08cc2ecfda4fd62df7230"
+    },
+    {
+      "name": "gradle.txt",
+      "sha256": "a0a8986b4aa5564cfaddc347092be147a65008abf85d63c6af11870435e443da"
+    },
+    {
+      "name": "installed-after.apk",
+      "sha256": "31afa827799d00e08ec7b40579e9e7199431ef63864cbd6096767a3c18c9f8ff"
+    },
+    {
+      "name": "installed-before.apk",
+      "sha256": "8ca3c6ad50ac3fbeabf28bee807e6d81a8b6f1a3c4ec87fc1f0f2fce3b9a51e3"
+    },
+    {
+      "name": "installed-neutral.png",
+      "sha256": "bae43a4d54f8062843c9ef4697f9bbf228c0ea813329ee350cef0e26034b4b21"
+    },
+    {
+      "name": "mobile-fixture-build.txt",
+      "sha256": "2f7d484571d064348390286e657d42d4547cd914a5f061f17146268666ba083c"
+    },
+    {
+      "name": "mobile-release-build.txt",
+      "sha256": "c67fef876437a668e8c45bb322d7bd71db62e9654563683cf4c47971717e79a5"
+    },
+    {
+      "name": "offline-closed.png",
+      "sha256": "4aa9502b8764f7fa68ef186362899cd6d196198fb187387b800adeef693d58b8"
+    },
+    {
+      "name": "offline-open.png",
+      "sha256": "a1381b7afeb17bbcc7305078510296c2611782e26437b8cae00beb44bffc8812"
+    },
+    {
+      "name": "preinstall.png",
+      "sha256": "60932aa513c1fed641069d4c6ac31b3fb5285d4e70574260ddd7348d1941ae84"
+    },
+    {
+      "name": "service-closed.png",
+      "sha256": "2b9d76d1cb5ff0c7887a97b2880a66e53e368e6e472df928436e872141e3f473"
+    },
+    {
+      "name": "service-open.png",
+      "sha256": "5fdefd12fa12214ce47abb9f2ea103defe2271c82284e67a66f8fc6978dca1e1"
+    },
+    {
+      "name": "signer.txt",
+      "sha256": "85c0cbb3ffd24d15bbdff386750484031ea04a0f571ded724e733dbb97448800"
+    },
+    {
+      "name": "sync.txt",
+      "sha256": "2cde634d22accb98e336422ab46848ba04b8b942c0ef37c810c3d397f359f2bd"
+    },
+    {
+      "name": "uncertain-closed.png",
+      "sha256": "f2fe440cda65cf43d3bcd9fc73abc164c9764e7cfc95dbdf9b960b5dbeb59df5"
+    },
+    {
+      "name": "uncertain-open.png",
+      "sha256": "0682286e2c75f7afd116a8a8cb83db4de48bf8fb847d32366012845b1315e133"
+    },
+    {
+      "name": "web-build.txt",
+      "sha256": "00b7d955beccab0f81cea1e4c706054423bd643f267db257625b23839064d486"
+    }
+  ]
+}

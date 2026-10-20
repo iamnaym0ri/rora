@@ -1,0 +1,192 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T15:38:38.658Z",
+  "ok": true,
+  "pid": "20844",
+  "value": {
+    "route": "/profile/mr.jj",
+    "dpr": 2.8125,
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "scale": 1,
+      "offset": 0
+    },
+    "entry": [
+      "https://localhost/assets/index-CZuOZkxw.js"
+    ],
+    "dialog": {
+      "kind": "offline",
+      "title": "You’re offline",
+      "body": "Check your Wi-Fi or mobile data, then try again.",
+      "rect": {
+        "x": 20,
+        "y": 274.8166809082031,
+        "width": 344,
+        "height": 270.3611145019531,
+        "right": 364,
+        "bottom": 545.1777954101562
+      },
+      "background": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "borderColor": "rgb(255, 255, 255)",
+      "borderWidth": "0.711111px",
+      "outlineColor": "rgb(255, 255, 255)",
+      "icon": {
+        "class": "lucide lucide-wifi-off",
+        "name": null,
+        "count": 1,
+        "rect": {
+          "x": 166,
+          "y": 301.52777099609375,
+          "width": 52,
+          "height": 52,
+          "right": 218,
+          "bottom": 353.52777099609375
+        },
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(216, 58, 123)",
+        "borderColor": "rgb(216, 58, 123)",
+        "borderWidth": "0px",
+        "outlineColor": "rgb(216, 58, 123)"
+      },
+      "buttons": [
+        {
+          "text": "Try again",
+          "rect": {
+            "x": 42.71111297607422,
+            "y": 479.0444641113281,
+            "width": 144.2888946533203,
+            "height": 45.42222213745117,
+            "right": 187.00000762939453,
+            "bottom": 524.4666862487793
+          },
+          "background": "rgb(0, 0, 0)",
+          "color": "rgb(255, 255, 255)",
+          "borderColor": "rgb(255, 255, 255)",
+          "borderWidth": "0.711111px",
+          "outlineColor": "rgb(255, 255, 255)"
+        },
+        {
+          "text": "Close",
+          "rect": {
+            "x": 197,
+            "y": 479.0444641113281,
+            "width": 144.2888946533203,
+            "height": 45.42222213745117,
+            "right": 341.2888946533203,
+            "bottom": 524.4666862487793
+          },
+          "background": "rgb(0, 0, 0)",
+          "color": "rgb(255, 255, 255)",
+          "borderColor": "rgb(255, 255, 255)",
+          "borderWidth": "0.711111px",
+          "outlineColor": "rgb(255, 255, 255)"
+        }
+      ]
+    },
+    "layers": 1,
+    "resume": 0,
+    "inert": [
+      {
+        "tag": "DIV",
+        "id": "root",
+        "class": "main-shell-viewport-lock"
+      },
+      {
+        "tag": "SCRIPT",
+        "id": "",
+        "class": ""
+      },
+      {
+        "tag": "ASIDE",
+        "id": "",
+        "class": ""
+      }
+    ],
+    "lock": {
+      "html": "hidden",
+      "body": "hidden",
+      "touch": ""
+    },
+    "active": {
+      "tag": "BUTTON",
+      "fixtureKind": null
+    },
+    "fixtures": 1,
+    "controls": [
+      {
+        "text": "Fixture uncertain",
+        "rect": {
+          "x": 20.711111068725586,
+          "y": 128.57777404785156,
+          "width": 121.17222595214844,
+          "height": 44,
+          "right": 141.88333702087402,
+          "bottom": 172.57777404785156
+        },
+        "inert": true
+      },
+      {
+        "text": "Fixture offline",
+        "rect": {
+          "x": 147.88333129882812,
+          "y": 128.57777404785156,
+          "width": 101.6611099243164,
+          "height": 44,
+          "right": 249.54444122314453,
+          "bottom": 172.57777404785156
+        },
+        "inert": true
+      },
+      {
+        "text": "Fixture service",
+        "rect": {
+          "x": 255.54444885253906,
+          "y": 128.57777404785156,
+          "width": 106.86111450195312,
+          "height": 44,
+          "right": 362.4055633544922,
+          "bottom": 172.57777404785156
+        },
+        "inert": true
+      },
+      {
+        "text": "Hide fixtures",
+        "rect": {
+          "x": 20.711111068725586,
+          "y": 178.57778930664062,
+          "width": 95.727783203125,
+          "height": 44,
+          "right": 116.43889427185059,
+          "bottom": 222.57778930664062
+        },
+        "inert": true
+      },
+      {
+        "text": "Try again",
+        "rect": {
+          "x": 42.71111297607422,
+          "y": 479.0444641113281,
+          "width": 144.2888946533203,
+          "height": 45.42222213745117,
+          "right": 187.00000762939453,
+          "bottom": 524.4666862487793
+        },
+        "inert": false
+      },
+      {
+        "text": "Close",
+        "rect": {
+          "x": 197,
+          "y": 479.0444641113281,
+          "width": 144.2888946533203,
+          "height": 45.42222213745117,
+          "right": 341.2888946533203,
+          "bottom": 524.4666862487793
+        },
+        "inert": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T15:39:32.084Z",
+  "ok": true,
+  "pid": "20844",
+  "value": {
+    "route": "/profile/mr.jj",
+    "dpr": 2.8125,
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "scale": 1,
+      "offset": 0
+    },
+    "entry": [
+      "https://localhost/assets/index-CZuOZkxw.js"
+    ],
+    "dialog": null,
+    "layers": 0,
+    "resume": 0,
+    "inert": [],
+    "lock": {
+      "html": "",
+      "body": "",
+      "touch": ""
+    },
+    "active": {
+      "tag": "BUTTON",
+      "fixtureKind": "offline"
+    },
+    "fixtures": 1,
+    "controls": [
+      {
+        "text": "Fixture uncertain",
+        "rect": {
+          "x": 20.711111068725586,
+          "y": 128.57777404785156,
+          "width": 121.17222595214844,
+          "height": 44,
+          "right": 141.88333702087402,
+          "bottom": 172.57777404785156
+        },
+        "inert": false
+      },
+      {
+        "text": "Fixture offline",
+        "rect": {
+          "x": 147.88333129882812,
+          "y": 128.57777404785156,
+          "width": 101.6611099243164,
+          "height": 44,
+          "right": 249.54444122314453,
+          "bottom": 172.57777404785156
+        },
+        "inert": false
+      },
+      {
+        "text": "Fixture service",
+        "rect": {
+          "x": 255.54444885253906,
+          "y": 128.57777404785156,
+          "width": 106.86111450195312,
+          "height": 44,
+          "right": 362.4055633544922,
+          "bottom": 172.57777404785156
+        },
+        "inert": false
+      },
+      {
+        "text": "Hide fixtures",
+        "rect": {
+          "x": 20.711111068725586,
+          "y": 178.57778930664062,
+          "width": 95.727783203125,
+          "height": 44,
+          "right": 116.43889427185059,
+          "bottom": 222.57778930664062
+        },
+        "inert": false
+      }
+    ]
+  }
+}

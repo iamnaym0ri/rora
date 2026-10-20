@@ -59,7 +59,11 @@ admin-portal or deployment change.
   `activationAllowed=false` remains. Neither affected production file is bound.
 - Build gate: `client-build-check` was rejected as the wrong action name for
   this task; no build ran under it. The permitted `android-build` gate passed.
-- Physical Android development check and artifact receipts follow below.
+- Normal mobile build passed (67 text assets, zero forbidden findings).
+  [Web fixture-absence proof](round4-evidence/web-fixture-absence.json) and
+  [mobile fixture-absence proof](round4-evidence/mobile-fixture-absence.json)
+  scan every HTML/JS/CSS/JSON artifact, with file hashes. Both normal bundles
+  exclude the dev marker, synthetic path, fixture labels and entry name.
 
 ## Development-only fixture
 
@@ -73,6 +77,84 @@ absence is checked by the supplied artifact scanner.
 The [fixture instructions](../../../../rora-frontend/tests/fixtures/service-notice-README.md)
 give the iMac the identical build procedure for its physical check. A fixture
 build is development evidence only; final phone delivery must use combined R4.
+
+## Physical Android development evidence — B5-4.P.1
+
+**Installed source `c64ac0cb004486732a3029a01db05e5ee43b8b9c`, once in place.**
+The candidate publication adds only reports/evidence after this source commit.
+[Machine receipt](round4-evidence/receipt.json), [build proof](round4-evidence/build-verify.json),
+[verification script](round4-evidence/verify-evidence.mjs).
+
+| Artifact | Value |
+|---|---|
+| APK SHA256 | `31afa827799d00e08ec7b40579e9e7199431ef63864cbd6096767a3c18c9f8ff` |
+| Package/version | `com.rorasocial.app`, `1.0.0`, build 2 |
+| Signer SHA256 | `2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556` — unchanged |
+| Loaded entry | `/assets/index-CZuOZkxw.js` |
+| Bundled assets | 160/160 match sync; 158/158 distribution files match APK |
+| Installed artifact | Pulled `base.apk` equals the built APK byte-for-byte |
+| Previous installed APK | `8ca3c6ad…` exactly matches R3's receipt #543 |
+| API | `https://api.rorasocial.com`, unchanged and reachable |
+
+The first Gradle attempt used the inherited Java 25 and could not locate
+toolchain 21. After a fresh build GO, the existing local JDK
+`C:\Users\Joshua\AppData\Local\Programs\rora-toolchain\jdk-21.0.12.1+1`
+passed **277 tasks (27 executed, 250 up-to-date)**. SDK/JDK/profile variables
+were process-local; no tracked environment/native file changed. Android sync
+and the fixture bundle's private-data-plane guard passed.
+
+Fresh connected/unlocked/idle checks and matching Library screenshots preceded
+`check_go(android-install)`. One `adb install -r` succeeded. Cold launch used
+the app's normal Profile landing. Native fixture-button taps drove the real
+host on that screen; native **Close** was tapped separately for each variant.
+Each target was freshly re-read and located; no coordinates were reused.
+No unexpected tap, real action, keyboard text, API outage, network-setting
+change, uninstall, storage clearing, logout or account switch occurred.
+
+Pixel samples are from native **1080×2340 PNGs**, at device coordinates:
+
+| Variant | Background `#000000` | Border `#FFFFFF` | Icon `#D83A7B` |
+|---|---|---|---|
+| Can't reach Rora | (90,970) | (540,773) | (536,874), 2473 exact pink icon pixels |
+| You're offline | (90,970) | (540,773) | (477,856), 3203 exact pink icon pixels |
+| Rora is temporarily unavailable | (90,933) | (540,736) | (538,825), 1817 exact pink icon pixels |
+
+All three icon boxes measure 52×52 CSS pixels, with one SVG. The white authored
+1px border snaps to two physical rows at this device's DPR 2.8125 (WebView
+computed width `0.711111px`); the source and DPR-1 browser tests confirm 1px.
+The longer service title wraps naturally without clipping.
+
+For **each** variant the post-Close screenshot shows the same underlying
+Profile screen, with no bottom resume box. The corresponding DOM receipt has
+**zero `.rora-service-layer`, zero `.rora-service-resume`, zero inert elements**,
+the original empty html/body overflow and touch-action values, and focus
+returned to the exact fixture trigger. No request was retried or resolved by
+Close. Browser evidence separately covers Escape, outside tap, successor
+sheet/keyboard interruptions, repeated failure suppression, recovery/page
+changes and quiet online checks. **Those interruption simulations are not
+physical iPhone or keyboard-gesture certification.**
+
+| Preservation snapshot (UTC) | Account | Drafts | Pending actions |
+|---|---:|---:|---:|
+| 15:28:48 before build | 30 | 12 | 0 |
+| 15:37:07 immediately before install | 30 | 12 | 0 |
+| 15:37:46 after install | 30 | 12 | 0 |
+| 15:40:28 after observations | 30 | 12 | 0 |
+
+All draft rows and the whole journal hash are identical:
+`6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a`.
+Original session and push-cookie hashes match in all four snapshots; ordinary
+CSRF rotation changes the aggregate cookie hash. No TTL expiry occurred.
+
+Fixture controls were removed with their native **Hide fixtures** button,
+then the app was returned to Library, keyboard closed. Final DOM has no
+fixture, notice, inert background or lock; device lock released and no debug
+forward remains. The authorized dev APK stays installed; its fixture controls
+can reappear on a fresh launch until combined R4 replaces it.
+
+Private PNGs/APKs/logs remain at `C:\rw\main-b4\output\main-b5-round4`; hashes,
+coordinates and read-only DOM/native-tap receipts are committed. The evidence
+verifier passes all pixel, focus/cleanup, preservation and artifact assertions.
 
 ## Remaining delivery
 
