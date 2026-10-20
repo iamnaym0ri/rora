@@ -31776,6 +31776,9 @@ body.main-shell-viewport-lock {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
+  :is(.main-shell-root.is-phone, .main-settings-shell.is-phone-settings) .main-surface-modal-card [data-keyboard-toolbar="true"] {
+    background: #000;
+  }
   :is(.main-shell-root.is-phone, .main-settings-shell.is-phone-settings) .main-surface-modal-card[data-dragging="true"] {
     will-change: transform;
   }
