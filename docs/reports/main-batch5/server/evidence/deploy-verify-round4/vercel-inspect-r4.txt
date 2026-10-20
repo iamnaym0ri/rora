@@ -1,0 +1,15 @@
+# vercel inspect (read-only), 2026-10-20T16:28:24Z
+== https://rorasocial.com
+    id		dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN
+    name	rora
+    target	production
+    status	● Ready
+    url		https://rora-lgu08gujh-joshua-nyamoris-projects.vercel.app
+    created	Tue Oct 20 2026 09:16:20 GMT-0700 (Pacific Daylight Time) [12m ago]
+== https://app.rorasocial.com
+    id		dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN
+    name	rora
+    target	production
+    status	● Ready
+    url		https://rora-lgu08gujh-joshua-nyamoris-projects.vercel.app
+    created	Tue Oct 20 2026 09:16:20 GMT-0700 (Pacific Daylight Time) [12m ago]

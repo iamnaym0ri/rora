@@ -1,0 +1,23 @@
+# Git checks (read-only), 2026-10-20T16:29:03Z
+origin/server/main-batch5-r = a2626899720839d901f41d591789906614a605a4
+R4 = 55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3 is an ancestor of the tip: yes
+commits after R4:
+  a2626899720839d901f41d591789906614a605a4 docs(b5-r4): release application receipt for R4 55a42b25 (website only, W1)
+files changed R4..receipt a2626899720839d901f41d591789906614a605a4:
+  A	docs/reports/main-batch5/server/evidence/release-application-round4.md
+code change outside docs/ R4..receipt: 0 files
+receipt sha256 (git show a2626899720839d901f41d591789906614a605a4:docs/reports/main-batch5/server/evidence/release-application-round4.md): a259488a0bb29c17311cbe5110ad723b88e5e34d9d45563ad927d277126a2d35
+receipt names the website deployment: dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN
+
+## Trees, R 1805fe28 (served by Railway 9df352ba) vs R4
+backend-logic R=f294d25656cb1e5129b14b049d3d63490eb20bb8 R4=f294d25656cb1e5129b14b049d3d63490eb20bb8 EQUAL
+backend-logic/priv-portal-dist R=6d8a91bef7cd40ae1e421b30f04076de606108ff R4=6d8a91bef7cd40ae1e421b30f04076de606108ff EQUAL
+shared R=7a758096bac4617fc474acd0c2b5187ff972b4ff R4=7a758096bac4617fc474acd0c2b5187ff972b4ff EQUAL
+infra R=05c948f48cb9ef0021620d19a472168e042663d6 R4=05c948f48cb9ef0021620d19a472168e042663d6 EQUAL
+embed-worker R=4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770 R4=4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770 EQUAL
+rora-admin-portal R=32ac791c2dc61f4450a10686bf4bae081a98016f R4=32ac791c2dc61f4450a10686bf4bae081a98016f EQUAL
+rora-frontend/ios R=0ca57431b1b3e46836bf024da81d11236228c8cc R4=0ca57431b1b3e46836bf024da81d11236228c8cc EQUAL
+rora-frontend/android R=406850ec8e4d3f0f1789c454b279e5499e0f20ea R4=406850ec8e4d3f0f1789c454b279e5499e0f20ea EQUAL
+rora-frontend/vercel.json R=7309c0ca04ae68bfbf2c4ea827ef30b3398627f6 R4=7309c0ca04ae68bfbf2c4ea827ef30b3398627f6 EQUAL
+rora-frontend/public/.well-known R=732447ca3839eb8e03ee9778a9ba20dc090ae3f8 R4=732447ca3839eb8e03ee9778a9ba20dc090ae3f8 EQUAL
+rora-frontend/vercel.json at R4: git={"deploymentEnabled": false}

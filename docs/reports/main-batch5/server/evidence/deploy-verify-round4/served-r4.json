@@ -1,0 +1,166 @@
+{
+  "at_utc": "2026-10-20T16:28:03.733Z",
+  "r4": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+  "markers": [
+    "MAIN-B5-R4-DEV-ONLY",
+    "/__fixture__/service-notice",
+    "Development notice fixtures",
+    "Fixture uncertain",
+    "service-notice-controls"
+  ],
+  "html": {
+    "https://rorasocial.com": {
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "sha256": "fad669dcf31aa3da0003542487878d392f6e3909e8da11f1c691626484630f2b",
+      "bytes": 1447
+    },
+    "https://app.rorasocial.com": {
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "sha256": "fad669dcf31aa3da0003542487878d392f6e3909e8da11f1c691626484630f2b",
+      "bytes": 1447
+    }
+  },
+  "entryJs": "index-CtX2Don9.js",
+  "entryJsSha256": "c31a84651cb99b96afd3cd12709f3dc4109d4fb62ed941b1c1225115e8f7d3f4",
+  "entryCss": "index-Bxu_8q-S.css",
+  "entryCssSha256": "034c41629e4e1433488eec7f91e50ed3aae8ce6d8899f60d725f49d937d69b20",
+  "assetCount": 63,
+  "receiptSha256": "c6d367bc3e5c1eec81e12f48500dc01ec5efa3d293b9e3aad0ef69a1bdca1959",
+  "served": {
+    "dialog": ".rora-service-dialog{box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow-y:auto;padding:26px 22px 20px;border:1px solid #FFFFFF;border-radius:22px;background:#000;color:#fff;text-align:center;font-family:inherit;box-shadow:0 16px 60px #0000004d;transform:translateY(8px);transition:transform .18s ease}",
+    "icon": ".rora-service-icon{width:52px;height:52px;margin:0 auto 18px;color:#d83a7b}",
+    "button": ".rora-service-actions button{flex:1 1 100px;min-height:44px;padding:10px 14px;border:1px solid #FFFFFF;border-radius:12px;color:#fff;background:#000;font:inherit;cursor:pointer}",
+    "focus": ".rora-service-actions button:focus-visible{outline:2px solid #D83A7B;outline-offset:3px}"
+  },
+  "checks": [
+    {
+      "name": "index.html 200 on both hosts",
+      "ok": true,
+      "detail": "https://rorasocial.com 200; https://app.rorasocial.com 200"
+    },
+    {
+      "name": "index.html identical on both hosts",
+      "ok": true,
+      "detail": "fad669dcf31aa3da0003542487878d392f6e3909e8da11f1c691626484630f2b / fad669dcf31aa3da0003542487878d392f6e3909e8da11f1c691626484630f2b"
+    },
+    {
+      "name": "graph assets all byte-identical on both hosts",
+      "ok": true,
+      "detail": "63 assets (61 JS, 2 CSS); non-assets referenced: 0"
+    },
+    {
+      "name": "dialog: background #000, border 1px solid #FFFFFF, color #fff",
+      "ok": true,
+      "detail": ".rora-service-dialog{box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow-y:auto;padding:26px 22px 20px;border:1px solid #FFFFFF;border-radius:22px;background:#000;color:#fff;text-align:center;font-family:inherit;box-shadow:0 16px 60px #0000004d;transform:translateY(8px);transition:transform .18s ease}"
+    },
+    {
+      "name": "icon: color #d83a7b",
+      "ok": true,
+      "detail": ".rora-service-icon{width:52px;height:52px;margin:0 auto 18px;color:#d83a7b}"
+    },
+    {
+      "name": "buttons: black, 1px white border, white text",
+      "ok": true,
+      "detail": ".rora-service-actions button{flex:1 1 100px;min-height:44px;padding:10px 14px;border:1px solid #FFFFFF;border-radius:12px;color:#fff;background:#000;font:inherit;cursor:pointer}"
+    },
+    {
+      "name": "focus ring #D83A7B",
+      "ok": true,
+      "detail": ".rora-service-actions button:focus-visible{outline:2px solid #D83A7B;outline-offset:3px}"
+    },
+    {
+      "name": "none of R's old colours in the modal's rules",
+      "ok": true,
+      "detail": "15 modal rules read; old colours found: none"
+    },
+    {
+      "name": "rora-service-resume nowhere served",
+      "ok": true,
+      "detail": "absent from 73 files"
+    },
+    {
+      "name": "rora-service-warning nowhere served",
+      "ok": true,
+      "detail": "absent from 73 files"
+    },
+    {
+      "name": "R4 fixture markers absent from every served file",
+      "ok": true,
+      "detail": "5 markers, 73 files (all 200)"
+    },
+    {
+      "name": "positive: new dialog string in served entry CSS",
+      "ok": true,
+      "detail": "index-Bxu_8q-S.css"
+    }
+  ],
+  "pass": 12,
+  "fail": 0,
+  "files": [
+    "6523f994d60145715bc74257f394f5aa2b41ccfad752cdeaceea8bcd9da46d0f  assets/artistPreview-D5qHyqyt.js",
+    "fd7d7c27cfd1a050453fe0d4b4a8254e04b45a0c53d7065fee62e17350b208e2  assets/boolean.toggle.v1-CELcAuok.js",
+    "1d49a83f3b2c1fc7238c7ceb447576a1eaf4bd7165bc5978d6b7ca17d1eea3ba  assets/channelHubPreviewPrimitives-AbWP6z91.js",
+    "01eb487f7a83fe1b67b03f59da3ae7ddb55df6cd48fbdd010afb729e0abf2f3e  assets/channelNodePreview-ByS_L0pH.js",
+    "fc635806da59f6b726cdbef7797ae8d18ca4db3561eb459c83f875425388f31c  assets/color.palette.v1-DKHhoTo9.js",
+    "5b7d24dfc18391174d3ab798f832bd6e3ce10bc90e2d78e49a88153b747589a6  assets/color.solid.v1-BbnaT5wn.js",
+    "5e7ac852cc5b402abe0b8a875baef44510a0eafc10487bbe157d7ac703ad3344  assets/colorControls-_-cc95OZ.js",
+    "3871d67f9ec1af9c15e5b7e8cdc39ac6c7e32df09f40f0978235a2d48ef2f1be  assets/composerPreview-CNyIAB1V.js",
+    "d297fa2ca9b274a0d48b3c8faa6e9f55005fedc466774beab77fcef45ff8e51b  assets/composerPreview-D1jkIVhT.js",
+    "c9a0e751d1820da94ef6d188270cf718f8d3a7c5bc38b22817725e8fb122f3d2  assets/compositionPreview-Bhx1TVxT.js",
+    "49ca53dcc88e5d95a44ba6f2148982084a9d5952d50721616cfd13b132f80e80  assets/compositionPreview-DAEb9s5e.js",
+    "d7d1831b82d251708142d6a82b3731562c4eace8fb939ed50977e0ac9c5f7e7d  assets/compositionSurfacePreview-BZMtxKN6.js",
+    "cc88485c183a67c1bc3cc59e810652b7833776cddff1aa2f07fa9f79405704a7  assets/contextPanePreview-QOkVIw-c.js",
+    "45fdb3a82e77056de97b3fdb3a322b450d5cb492f6e74f3b44630a2e1c61a73d  assets/controlPrimitives-ol3190ox.js",
+    "7a0fa428f996694d1f51a90559f73c1e97479f241e89e061fd9c8b4e2bdac720  assets/DesignStudioRuntime-6dKivn3X.js",
+    "e90d8a949c9defa6ff5c0683b6ed457c8b573a93d1557df7f2d2411479774c5d  assets/DesignStudioRuntime-s-_s0vOR.css",
+    "43fdb278cbe9f2eb9e64dedb02ce2056d2dde521fccee7ea91f036183ddc4b11  assets/domainMastPreview-vv9-mDFr.js",
+    "20f071df4613293c42b75b70b3b1454b7145a8496bc8d9b2431439e60e100609  assets/DraftPreviewRoute-dxIOSccu.js",
+    "0b3b136163f419899c959b835330589ca1de304c819a51ad656475462d64d941  assets/enum.segmented.v1-CkClDJnV.js",
+    "44f6ffeb8e13dba2e246d7996ccb9da01462fab7ee0fdeea6a89bacde6ee2a90  assets/enum.select.v1-C5RGTBWX.js",
+    "229107e65d7d6fea146b88d2821eab709fce97525d5a7ea020f1164f654f6b22  assets/enumControls-BLMH6vFI.js",
+    "da186cc6b7d2c3b76d3c1b5d8db0a0386e8de7d7bcf5d3b2ff75ae867afc4741  assets/featuringHeadingPreview-BfAytnq5.js",
+    "268cf01d73e3eb233616cece4e30461c7216ec03bdad97bcec8ed633551ded25  assets/floorPreview-v5dBsYUy.js",
+    "bc79fb5fcfd4b56bf180b9d36f166773846c60a79f37e87ca996a57575a4de88  assets/homeRailPreview-sW3UBFHB.js",
+    "034c41629e4e1433488eec7f91e50ed3aae8ce6d8899f60d725f49d937d69b20  assets/index-Bxu_8q-S.css",
+    "c31a84651cb99b96afd3cd12709f3dc4109d4fb62ed941b1c1225115e8f7d3f4  assets/index-CtX2Don9.js",
+    "5ab7f8b6b648d446946b333c5e53dc25a0e563d8eaaee97a6b2eaa65c20197f1  assets/inherit.reset.v1-DsxXADiu.js",
+    "c9e3ff2a6c4c8714f454e0f97a7913077b0ebfaaa73f3be7be442bb89b761c12  assets/length.range.v1-D7gia3mG.js",
+    "ce04321e4c080694546b1e5045d04dc4f0ca2702e8d994b043dcc7cebc442d8f  assets/number.range.v1--vMAZPTP.js",
+    "5b674a65b6aa228ef04d93719c0628a3e7ef9194e3dd0f4ee72edb7f2378c038  assets/paint.surface.v1-9v7G2lEN.js",
+    "4d98e4866944030db3aaae8156ed8bc16d14aa1a7ddd3e7402f8bd52025a1f68  assets/profileOverlayPreview-DIE438dd.js",
+    "cd5474191572a5883e350031ac234209fc7204c2c6ae1b8c1513f83a961cef4c  assets/radius.range.v1-DE_GHYLp.js",
+    "4715ff5922196b7919a0d6efda6d1257f6423a424e0e8c76e09475bf70a4bb9f  assets/railSectionsPreview-3rvQIwLT.js",
+    "fe3c107cd0f970044a16f4d71df0e051c21db55b86faeb316381da443702a242  assets/rangeControls-ZoPjZLfB.js",
+    "9c387eaafff7b45de5ec891819fa573a61cb2bcf19989a6b3937306a4c990f7d  assets/readerCompositionPreview-B8sDTyHh.js",
+    "2e15905e6aa953175f54e870d2f0e95eb47922d8b6089005a91e1671a267ea2e  assets/readerCuratorPreview-CmuGCnVl.js",
+    "96a92f913a3de667e4214f8b3ba7b94e05331d4d045d87d1b63c1097a6f67ef7  assets/readerDiscussionPreview-CIfT9Yi2.js",
+    "91204391dc74c016da14f5272b884fc89dcb52e34eb3e07d5bdacb0840a8f6c6  assets/readerFeaturedPreview-BGqwDg7-.js",
+    "dea4ecb4ebd9d81b08bd790309d913d75e5e6d645f42ff6087060c9409fde903  assets/readerIdentityPreview-BGi8z0nu.js",
+    "3d09daab9f7b4ee47d5fb7f07d03b2879a374711a66195067b11aae4131faf0e  assets/readerMastPreview-Bra6WuB5.js",
+    "1d33d49c69644312f37df99dc797c471e148ca008563499d0c8f42a247802fd8  assets/readerPreviewPrimitives-CeIs_eHc.js",
+    "02f32b5fa37edf603994548f5bca604d40b77fb54148600765c0fa41ea0126cb  assets/readerShellPreview-D7Bq-3hM.js",
+    "395fbe027c038b8f8460340b858a72b1426829348e388eb65cef190c8fd2b874  assets/readerTopicRailPreview-DLpfTl_r.js",
+    "36666fe066cc19af64e8c89c780442373e89ee308a11789cdedafb082d6ded29  assets/readerWorksPreview-C9cWacKc.js",
+    "158179c66b5cd74cf67886fc0ca016389687b77ce129af9d8462b5e6f887c5cd  assets/resource.image.v1-BI40duPr.js",
+    "e6241ab89688141218001589ffed4ee12faa676d659de6e0ed827d53802ba0d2  assets/seriesPreview-Cn0_Gwou.js",
+    "b69c4a780c8935378c559f18a0a375834d0f39ac70fc58f5eaa885fcf4b2f38d  assets/shadow.preset.v1-Bufd8PAw.js",
+    "de3288459731c4a007323d5fc66220dae0457f5232656c1d45d9ebac986306db  assets/showcasePreviewPrimitives-ChLFY4II.js",
+    "916166831eb4eba3e3ec130c67393c91bdedd5e65f6c3c1c7656163f8a9b3c03  assets/showcaseShellPreview-BZ1FkDvV.js",
+    "eea4ebb7ec8c2f00c118df2c1e25164058e40137bd42b9e1715eaa944e70b512  assets/spacing.range.v1-DkHdhXFl.js",
+    "487dbf1d2adfe994543ff236645b2c69a335232610ca122c4bd9fb4dfe2de286  assets/stagePreview-BNOWtc0V.js",
+    "3015fe147cae1c0401a81a04bb0ad5b8253a2a255251e113a4d0a6b175262244  assets/studioMaterialsPreview-B5PPQFRw.js",
+    "a10b69a99fefa3c0d40bc0ef4efa6a9bd0187888d0e009030bff46146cc63a1f  assets/typography.family.v1-DeKr6Br0.js",
+    "d546f80ef7ce32d2bc5cda236d8096f90bcc4e504d907af319617ddee8c16011  assets/typography.weight.v1-Dr3PTeJ2.js",
+    "6643f6c44e3fe1f607853aea217b5f0953f7bf89b053176b6809194c9f3cbc91  assets/typographyControls-BqDME_3m.js",
+    "18fce31219916bfb9840e10a718cc7ee14c2c8605381cf54ed97ed5867a30760  assets/vendor-DZA-e4qj.js",
+    "326b2dfa0e1e63bb7678b94e03a2ff490ad32bfd4058a771c88899025c63b583  assets/verseIdentityPreview-B99PqDrz.js",
+    "6a68cf7541ceebdf273d550922ac6c1a8471e1ac8715440df83a6e4f1b2faca8  assets/verseShellPreview-CrZQ-Odk.js",
+    "63edd4e90391de04162acd3592ae4345ed0f9029f2a6af0e780b80974c06cad3  assets/wallCanvasPreview-D_T8NCTQ.js",
+    "9adc3eaff84207a1fb6e5000e6318858387176f911afda615a48c91d0131c3c5  assets/workDetailStoryPreview-BNOXzpJw.js",
+    "453f224e5305ce6354ad52055efbad1f8f38bd5d506f1be9079db506451b4b16  assets/workDiscussionPreview-B_eh2gYA.js",
+    "9377ba306f8b66d71ea2022fe40044d24f02fdba9138f7e30548c02e1e7fc138  assets/workPlatePreview-Dw1cT-Dk.js",
+    "74a94c540e340f07629d95d1238a4f4c84e1e8682218b19f0ba6311a94d98243  assets/worksHeadingPreview-xs3jkT9z.js"
+  ]
+}

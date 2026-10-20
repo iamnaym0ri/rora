@@ -1,0 +1,14 @@
+PASS index.html 200 on both hosts | https://rorasocial.com 200; https://app.rorasocial.com 200
+PASS index.html identical on both hosts | fad669dcf31aa3da0003542487878d392f6e3909e8da11f1c691626484630f2b / fad669dcf31aa3da0003542487878d392f6e3909e8da11f1c691626484630f2b
+PASS graph assets all byte-identical on both hosts | 63 assets (61 JS, 2 CSS); non-assets referenced: 0
+PASS dialog: background #000, border 1px solid #FFFFFF, color #fff | .rora-service-dialog{box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow-y:auto;padding:26px 22px 20px;border:1px solid #FFFFFF;border-radius:22px;background:#000;color:#fff;text-align:center;font-family:inherit;box-shadow:0 16px 60px #0000004d;transform:translateY(8px);transition:transform .18s ease}
+PASS icon: color #d83a7b | .rora-service-icon{width:52px;height:52px;margin:0 auto 18px;color:#d83a7b}
+PASS buttons: black, 1px white border, white text | .rora-service-actions button{flex:1 1 100px;min-height:44px;padding:10px 14px;border:1px solid #FFFFFF;border-radius:12px;color:#fff;background:#000;font:inherit;cursor:pointer}
+PASS focus ring #D83A7B | .rora-service-actions button:focus-visible{outline:2px solid #D83A7B;outline-offset:3px}
+PASS none of R's old colours in the modal's rules | 15 modal rules read; old colours found: none
+PASS rora-service-resume nowhere served | absent from 73 files
+PASS rora-service-warning nowhere served | absent from 73 files
+PASS R4 fixture markers absent from every served file | 5 markers, 73 files (all 200)
+PASS positive: new dialog string in served entry CSS | index-Bxu_8q-S.css
+entry index-CtX2Don9.js c31a84651cb99b96afd3cd12709f3dc4109d4fb62ed941b1c1225115e8f7d3f4; css index-Bxu_8q-S.css 034c41629e4e1433488eec7f91e50ed3aae8ce6d8899f60d725f49d937d69b20; assets 63; receipt c6d367bc3e5c1eec81e12f48500dc01ec5efa3d293b9e3aad0ef69a1bdca1959
+TOTAL pass=12 fail=0

@@ -13,6 +13,11 @@ Each role keeps its own section current on its own branch. The server merges the
   - Build check, fixture absence, tests and legal pass.
   - [Release proposal round 4](server/release-proposal-round4.md): **website only** (P0, W1, V); rollback Vercel `dpl_BKe7XBwkYmdSMHTPaGoEDfFpzrjs`; the API stays on Railway `9df352ba` (R).
   - [Assembly receipt and evidence](server/assembly-r4/assembly-r4.md). **Nothing deployed.**
+- **R4 released (2026-10-20, website only)** under the owner's grant ([receipt](server/evidence/release-application-round4.md), `a2626899`): W1 Vercel `dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN` from R4; no Railway deploy, no SQL. Owner `backend-live` #555.
+- **Deployment verified (read-only, 16:28Z):** [deploy-verification-round4.md](server/deploy-verification-round4.md).
+  - Both hosts serve `dpl_5zYtrzG7…`, with `gitSource.sha` = R4.
+  - §4 passes 18/18; the served build and modal checks pass 12/12; the served entry CSS is byte-identical to R4's local build.
+  - The API is unchanged: `/health` `1805fe28` ok 14/14, `9df352ba` is the only active deployment, and the backend tree equals R4's.
 
 ### Round 3 (manifest revision 3)
 

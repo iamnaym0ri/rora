@@ -1,0 +1,36 @@
+{
+  "checked_at_utc": "2026-10-20T16:28:31.916Z",
+  "project": {
+    "id": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "name": "rora",
+    "rootDirectory": "rora-frontend",
+    "repoId": 1120928789,
+    "productionTarget": "dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN"
+  },
+  "deployment": {
+    "id": "dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN",
+    "readyState": "READY",
+    "target": "production",
+    "url": "rora-lgu08gujh-joshua-nyamoris-projects.vercel.app",
+    "createdAt": 1792512980494,
+    "ready": 1792513035833,
+    "alias": [
+      "rorasocial.com",
+      "app.rorasocial.com",
+      "rora-iota.vercel.app",
+      "www.rorasocial.com",
+      "rora-joshua-nyamoris-projects.vercel.app",
+      "rora-git-server-main-batch5-r-joshua-nyamoris-projects.vercel.app"
+    ],
+    "gitSource": {
+      "type": "github",
+      "repoId": 1120928789,
+      "ref": "server/main-batch5-r",
+      "sha": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3"
+    },
+    "meta": {
+      "githubCommitSha": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+      "githubCommitRef": "server/main-batch5-r"
+    }
+  }
+}

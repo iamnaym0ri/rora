@@ -1,0 +1,48 @@
+### W1 §4 checks (after-W1-server-verify) 2026-10-20T16:28:09Z expected entry=index-CtX2Don9.js
+# UAs: TikTok in-app iPhone = Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22A3354 musical_ly_47.1.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US RevealType/Dialog isDarkMode/0 WKWebView/1 BytedanceWebview/d8a21c6 FalconTag/ TikTok/47.1.0
+#      TikTok in-app Android = Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A.240805.005; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/129.0.6668.100 Mobile Safari/537.36 trill_370104 JsSdk/1.0 NetType/WIFI Channel/googleplay AppName/musical_ly app_version/37.1.4 ByteLocale/en Region/US BytedanceWebview/d8a21c6 TikTok/37.1.4
+#      WhatsApp = WhatsApp/2.23.20.0; Discordbot = Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)
+#      iPhone Safari = Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1
+## rorasocial.com
+/.well-known/apple-app-site-association: HTTP 200 content-type=application/json bytes=816 sha256=ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2 R-file=ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2 rora_web=1
+  => PASS
+/.well-known/assetlinks.json: HTTP 200 content-type=application/json; charset=utf-8 bytes=445 sha256=25eec099270020e50d5de5195ed2accf36aeb5582ff79bbfdad8cd05708f63b2 R-file=25eec099270020e50d5de5195ed2accf36aeb5582ff79bbfdad8cd05708f63b2 fp_4B7CF56F=1 fp_2883AC87=1
+  => PASS
+TikTok in-app iPhone /s/profile/rora: HTTP 200 redirect= | SPA entry=/assets/index-CtX2Don9.js
+  => PASS
+TikTok in-app Android /s/profile/rora: HTTP 200 redirect= | SPA entry=/assets/index-CtX2Don9.js
+  => PASS
+WhatsApp /s/profile/rora: HTTP 200 redirect= | CARD og:title="@rora · Rora" twitter:card=1
+  => PASS
+Discordbot /s/profile/rora: HTTP 200 redirect= | CARD og:title="@rora · Rora" twitter:card=1
+  => PASS
+iPhone Safari /s/profile/rora: HTTP 200 redirect= | SPA entry=/assets/index-CtX2Don9.js
+  => PASS
+Discordbot /s/profile/rora?rora_web=1: HTTP 200 redirect= | SPA entry=/assets/index-CtX2Don9.js
+  => PASS
+Discordbot /s/verse/303: HTTP 200 redirect= | CARD og:title="MY LIBLARY on Rora" twitter:card=1
+  og:image=https://api.rorasocial.com/api/share/preview/verse/303.jpg?v=59b9200eca818285
+  image: HTTP 200 content-type=image/jpeg cache-control=public, max-age=900 bytes=90941 size=1080x1080 sha256=cb36146fc5a4216d…
+  => PASS
+## app.rorasocial.com
+/.well-known/apple-app-site-association: HTTP 200 content-type=application/json bytes=816 sha256=ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2 R-file=ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2 rora_web=1
+  => PASS
+/.well-known/assetlinks.json: HTTP 200 content-type=application/json; charset=utf-8 bytes=445 sha256=25eec099270020e50d5de5195ed2accf36aeb5582ff79bbfdad8cd05708f63b2 R-file=25eec099270020e50d5de5195ed2accf36aeb5582ff79bbfdad8cd05708f63b2 fp_4B7CF56F=1 fp_2883AC87=1
+  => PASS
+TikTok in-app iPhone /s/profile/rora: HTTP 200 redirect= | SPA entry=/assets/index-CtX2Don9.js
+  => PASS
+TikTok in-app Android /s/profile/rora: HTTP 200 redirect= | SPA entry=/assets/index-CtX2Don9.js
+  => PASS
+WhatsApp /s/profile/rora: HTTP 200 redirect= | CARD og:title="@rora · Rora" twitter:card=1
+  => PASS
+Discordbot /s/profile/rora: HTTP 200 redirect= | CARD og:title="@rora · Rora" twitter:card=1
+  => PASS
+iPhone Safari /s/profile/rora: HTTP 200 redirect= | SPA entry=/assets/index-CtX2Don9.js
+  => PASS
+Discordbot /s/profile/rora?rora_web=1: HTTP 200 redirect= | SPA entry=/assets/index-CtX2Don9.js
+  => PASS
+Discordbot /s/verse/303: HTTP 200 redirect= | CARD og:title="MY LIBLARY on Rora" twitter:card=1
+  og:image=https://api.rorasocial.com/api/share/preview/verse/303.jpg?v=59b9200eca818285
+  image: HTTP 200 content-type=image/jpeg cache-control=public, max-age=900 bytes=90941 size=1080x1080 sha256=cb36146fc5a4216d…
+  => PASS
+### checks failed: 0
