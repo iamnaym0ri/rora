@@ -1,0 +1,260 @@
+{
+  "source": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+  "client": "a422d17433a2a1125c9aa6bf6b311393395c81fc",
+  "build": {
+    "source": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+    "configuration": "Debug iPhoneOS; release-channel bundle",
+    "client": "a422d17433a2a1125c9aa6bf6b311393395c81fc",
+    "native": "6a5282e00e3e999ee7dad1f399ee8a0a54f89a49",
+    "archiveSha256": "049c713a25e8d230eb430f46b578ce35756ace35ce8e4b7f646b0d57c264abc1",
+    "certificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "entitlements": {
+      "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+      "aps-environment": "development",
+      "com.apple.developer.associated-domains": [
+        "applinks:app.rorasocial.com",
+        "applinks:rorasocial.com"
+      ],
+      "com.apple.developer.team-identifier": "9W8CN9V8NR",
+      "com.apple.developer.usernotifications.communication": true,
+      "get-task-allow": true,
+      "keychain-access-groups": [
+        "9W8CN9V8NR.com.rorasocial.app",
+        "9W8CN9V8NR.com.rorasocial.app.notifications"
+      ]
+    },
+    "assetCount": 160,
+    "executableSha256": "10949ba152bb4ec18896f1e094e9ab4bdb9dce7eb23fa4ba512a800cf4c39e7d",
+    "dylibSha256": "1b28d7e496d051e3bf0cc7d2f0784049c324eb7f40b0301238ff8fa66136c1e5"
+  },
+  "installedOnceInPlace": true,
+  "replaces": "a422d17433a2a1125c9aa6bf6b311393395c81fc opt-in dev fixture",
+  "go": {
+    "ios-build": true,
+    "ios-install": true
+  },
+  "terms": "#548",
+  "deployVerified": "#557",
+  "assetVerification": {
+    "count": 160,
+    "matching": 160,
+    "mismatches": []
+  },
+  "preservation": [
+    {
+      "checkpoint": "before-preservation",
+      "at": "2026-10-20T16:31:45.001Z",
+      "account": 28,
+      "counts": {
+        "drafts": 30,
+        "actions": 3,
+        "mutations": 0
+      },
+      "journalHash": "f65667464a0f03c3712abd86d0a59a95c3ae26abcc017e58aa73f28bd040c437",
+      "allRowHashesEqual": true,
+      "durableEqual": true,
+      "persistentPushBindingOwnerAndTapsEqual": true,
+      "optionalPushInstallationHintPresent": true,
+      "allPushHashesEqual": true,
+      "authenticatedMeStatus": 200
+    },
+    {
+      "checkpoint": "preinstall-preservation",
+      "at": "2026-10-20T16:34:42.967Z",
+      "account": 28,
+      "counts": {
+        "drafts": 30,
+        "actions": 3,
+        "mutations": 0
+      },
+      "journalHash": "f65667464a0f03c3712abd86d0a59a95c3ae26abcc017e58aa73f28bd040c437",
+      "allRowHashesEqual": true,
+      "durableEqual": true,
+      "persistentPushBindingOwnerAndTapsEqual": true,
+      "optionalPushInstallationHintPresent": true,
+      "allPushHashesEqual": true,
+      "authenticatedMeStatus": 200
+    },
+    {
+      "checkpoint": "after-preservation",
+      "at": "2026-10-20T16:35:47.524Z",
+      "account": 28,
+      "counts": {
+        "drafts": 30,
+        "actions": 3,
+        "mutations": 0
+      },
+      "journalHash": "f65667464a0f03c3712abd86d0a59a95c3ae26abcc017e58aa73f28bd040c437",
+      "allRowHashesEqual": true,
+      "durableEqual": true,
+      "persistentPushBindingOwnerAndTapsEqual": true,
+      "optionalPushInstallationHintPresent": false,
+      "allPushHashesEqual": false,
+      "authenticatedMeStatus": 200
+    },
+    {
+      "checkpoint": "final-preservation",
+      "at": "2026-10-20T16:37:35.420Z",
+      "account": 28,
+      "counts": {
+        "drafts": 30,
+        "actions": 3,
+        "mutations": 0
+      },
+      "journalHash": "f65667464a0f03c3712abd86d0a59a95c3ae26abcc017e58aa73f28bd040c437",
+      "allRowHashesEqual": true,
+      "durableEqual": true,
+      "persistentPushBindingOwnerAndTapsEqual": true,
+      "optionalPushInstallationHintPresent": true,
+      "allPushHashesEqual": true,
+      "authenticatedMeStatus": 200
+    }
+  ],
+  "pushReconciliation": {
+    "source": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+    "transientMissingKey": "rora.push.installation.v1",
+    "before": {
+      "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+      "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+      "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+      "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+    },
+    "immediateAfter": {
+      "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+      "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+      "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+    },
+    "final": {
+      "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+      "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+      "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+      "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+    },
+    "finalAllHashesEqual": true,
+    "explanation": "Existing pushReconciler.reset removes optional HINT on session start; successful registration saveHint restores installationId. Notification owner/session-start keep rule, binding and taps unchanged; final hint exact original hash. No agent storage edit or registration request.",
+    "sourceFile": "rora-frontend/src/platform/pushReconciler.js",
+    "sourceBlob": "f41db71ef82bd9635b758543356306a1bef87896"
+  },
+  "fixtureAbsent": true,
+  "modalBundleProof": {
+    "source": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+    "textAssetsScanned": 67,
+    "fixtureMarkersAbsent": [
+      "MAIN-B5-R4-DEV-ONLY",
+      "/__fixture__/service-notice",
+      "Development notice fixtures",
+      "Fixture uncertain",
+      "service-notice-controls"
+    ],
+    "resumeAndWarningAbsent": true,
+    "modalRules": [
+      {
+        "selector": ".rora-service-layer",
+        "body": "position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:#00000094;opacity:0;transition:opacity .18s ease"
+      },
+      {
+        "selector": ".rora-service-layer.is-visible",
+        "body": "opacity:1"
+      },
+      {
+        "selector": ".rora-service-dialog",
+        "body": "box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow-y:auto;padding:26px 22px 20px;border:1px solid #FFFFFF;border-radius:22px;background:#000;color:#fff;text-align:center;font-family:inherit;box-shadow:0 16px 60px #0000004d;transform:translateY(8px);transition:transform .18s ease"
+      },
+      {
+        "selector": ".rora-service-icon",
+        "body": "width:52px;height:52px;margin:0 auto 18px;color:#d83a7b"
+      },
+      {
+        "selector": ".rora-service-icon>svg",
+        "body": "width:100%;height:100%;stroke-width:1.5"
+      },
+      {
+        "selector": ".rora-service-dialog h2",
+        "body": "margin:0;font-size:1.2rem;font-weight:650;line-height:1.35;color:inherit"
+      },
+      {
+        "selector": ".rora-service-dialog p",
+        "body": "margin:12px 0 24px;color:#ccc;font-size:.95rem;line-height:1.5"
+      },
+      {
+        "selector": ".rora-service-actions",
+        "body": "display:flex;gap:10px;flex-wrap:wrap"
+      },
+      {
+        "selector": ".rora-service-actions button",
+        "body": "flex:1 1 100px;min-height:44px;padding:10px 14px;border:1px solid #FFFFFF;border-radius:12px;color:#fff;background:#000;font:inherit;cursor:pointer"
+      },
+      {
+        "selector": ".rora-service-actions button:active",
+        "body": "background:#1f1f1f"
+      },
+      {
+        "selector": ".rora-service-actions button:disabled",
+        "body": "opacity:.6;cursor:default"
+      },
+      {
+        "selector": ".rora-service-actions button:focus-visible",
+        "body": "outline:2px solid #D83A7B;outline-offset:3px"
+      },
+      {
+        "selector": ".rora-service-layer.is-visible .rora-service-dialog",
+        "body": "transform:none"
+      },
+      {
+        "selector": ".rora-service-sr",
+        "body": "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"
+      },
+      {
+        "selector": ".rora-service-layer",
+        "body": "transition-duration:.1s"
+      },
+      {
+        "selector": ".rora-service-dialog",
+        "body": "transform:none;transition:none"
+      }
+    ],
+    "cssHashes": {
+      "fonts/rora-fonts.css": "86c2d9846914a122102eaabcaf03216e4a0ba8d9f121f43390e491e673ea7a2b",
+      "assets/index-Bxu_8q-S.css": "034c41629e4e1433488eec7f91e50ed3aae8ce6d8899f60d725f49d937d69b20",
+      "assets/DesignStudioRuntime-s-_s0vOR.css": "e90d8a949c9defa6ff5c0683b6ed457c8b573a93d1557df7f2d2411479774c5d"
+    },
+    "cssEqualToReviewedNormalMobileBuild": true
+  },
+  "installedObservation": {
+    "at": "2026-10-20T16:37:23.396Z",
+    "method": "Web Inspector read-only; native capture separate",
+    "path": "/main/feed",
+    "entry": [
+      "capacitor://app.rorasocial.com/assets/index-Dn0e_jV-.js"
+    ],
+    "visibility": "visible",
+    "fixtures": 0,
+    "fixtureButtons": 0,
+    "layers": 0,
+    "resume": 0,
+    "inert": 0,
+    "dialogs": 0,
+    "focus": "BODY",
+    "bodyOverflow": "",
+    "bodyTouchAction": "",
+    "htmlOverflow": "",
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "scale": 1,
+      "vvHeight": 896
+    },
+    "fixtureRequests": 0
+  },
+  "physicalModalEvidenceCarriedFrom": "#552 exact equal frontend a422d174; all3 native pixels, Close/outside/diagnostic focus",
+  "physicalModalInducedThisTurn": false,
+  "realSocialActions": false,
+  "networkSettingChanges": false,
+  "ownerAccepted": false,
+  "verseLaneFilesTouched": [],
+  "verseLaneContact": [],
+  "unresolved": [
+    "Server final reconciliation with Android exact-R4 receipt",
+    "Owner natural recheck and round3 carried items; no owner acceptance"
+  ]
+}
