@@ -1,0 +1,59 @@
+{
+  "at": "2026-10-20T20:57:44.689Z",
+  "path": "/verse/cast-and-weld-g6tmc/feed",
+  "context": null,
+  "swipeStart": null,
+  "x": 292.875,
+  "y": 97.1875,
+  "label": "Exit Verse",
+  "ownText": "Exit Verse EXIT VERSE",
+  "tag": "BUTTON",
+  "role": null,
+  "cls": "v-command-panel-exit",
+  "expanded": null,
+  "disabled": false,
+  "inert": false,
+  "probes": [
+    {
+      "px": 292.875,
+      "py": 97.1875,
+      "inside": true
+    },
+    {
+      "px": 282.875,
+      "py": 97.1875,
+      "inside": true
+    },
+    {
+      "px": 302.875,
+      "py": 97.1875,
+      "inside": true
+    },
+    {
+      "px": 292.875,
+      "py": 87.1875,
+      "inside": true
+    },
+    {
+      "px": 292.875,
+      "py": 107.1875,
+      "inside": true
+    }
+  ],
+  "allInside": true,
+  "rect": {
+    "x": 233.75,
+    "y": 79.1875,
+    "width": 118.25,
+    "height": 36,
+    "top": 79.1875,
+    "right": 352,
+    "bottom": 115.1875,
+    "left": 233.75
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 2
+}

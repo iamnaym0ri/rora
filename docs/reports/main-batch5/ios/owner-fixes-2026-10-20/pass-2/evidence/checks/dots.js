@@ -1,0 +1,6 @@
+// Read-only: activity dot states and colours (deck tabs, Verse Activity rows, Friends Activity rows).
+const pseudo = (e, w) => { const s = getComputedStyle(e, w); return s.content && s.content !== 'none' ? { content: s.content, bg: s.backgroundColor, w: s.width, h: s.height } : null; };
+const desc = e => ({ cls: String(e.className), bg: getComputedStyle(e).backgroundColor, before: pseudo(e, '::before'), after: pseudo(e, '::after'), rect: (r => [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)])(e.getBoundingClientRect()) });
+const tabs = [...document.querySelectorAll('.profile-activity-deck-tab')].map(t => ({ label: t.getAttribute('aria-label'), selected: t.getAttribute('aria-selected'), tab: desc(t), children: [...t.querySelectorAll('*')].map(desc).filter(d => d.before || d.after || (d.rect[2] > 0 && d.rect[2] <= 12)) }));
+const rows = [...document.querySelectorAll('.profile-friends-activity-row, .profile-verse-active-row')].map(r => ({ text: r.innerText.trim().replace(/\s+/g, ' ').slice(0, 90), row: String(r.className), dots: [...r.querySelectorAll('*')].map(desc).filter(d => /dot|live|status/i.test(d.cls) || d.before || (d.rect[2] > 0 && d.rect[2] <= 12 && d.rect[3] <= 12)) }));
+return { at: new Date().toISOString(), path: location.pathname, tabs, rows };

@@ -1,0 +1,22 @@
+{
+  "tap": {
+    "ok": true,
+    "tap": [
+      103.1171875,
+      779.546875
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  },
+  "swipe": {
+    "ok": true,
+    "swipe": [
+      403.0,
+      600.0,
+      403.0,
+      300.0
+    ],
+    "ms": 250,
+    "hold_ms": 20,
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  }
+}

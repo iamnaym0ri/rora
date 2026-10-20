@@ -1,0 +1,62 @@
+{
+  "at": "2026-10-20T20:34:28.558Z",
+  "path": "/profile/iamnaym0ri",
+  "context": "MY LIBLARY",
+  "swipeStart": {
+    "el": "DIV.main-profile-stream-shell is-scroll-active",
+    "interactive": false
+  },
+  "x": 103.1171875,
+  "y": 625.546875,
+  "label": "5 comments",
+  "ownText": "5 comments 5",
+  "tag": "BUTTON",
+  "role": null,
+  "cls": "",
+  "expanded": "false",
+  "disabled": false,
+  "inert": false,
+  "probes": [
+    {
+      "px": 103.1171875,
+      "py": 625.546875,
+      "inside": true
+    },
+    {
+      "px": 93.1171875,
+      "py": 625.546875,
+      "inside": true
+    },
+    {
+      "px": 113.1171875,
+      "py": 625.546875,
+      "inside": true
+    },
+    {
+      "px": 103.1171875,
+      "py": 615.546875,
+      "inside": true
+    },
+    {
+      "px": 103.1171875,
+      "py": 635.546875,
+      "inside": true
+    }
+  ],
+  "allInside": true,
+  "rect": {
+    "x": 81.234375,
+    "y": 607.546875,
+    "width": 43.765625,
+    "height": 36,
+    "top": 607.546875,
+    "right": 125,
+    "bottom": 643.546875,
+    "left": 81.234375
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

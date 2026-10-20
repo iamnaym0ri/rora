@@ -1,0 +1,59 @@
+{
+  "at": "2026-10-20T20:55:54.831Z",
+  "path": "/main/verses",
+  "context": null,
+  "swipeStart": null,
+  "x": 77,
+  "y": 633,
+  "label": "Enter",
+  "ownText": "Enter",
+  "tag": "BUTTON",
+  "role": null,
+  "cls": "main-verses-mobile-enter",
+  "expanded": null,
+  "disabled": false,
+  "inert": false,
+  "probes": [
+    {
+      "px": 77,
+      "py": 633,
+      "inside": true
+    },
+    {
+      "px": 67,
+      "py": 633,
+      "inside": true
+    },
+    {
+      "px": 87,
+      "py": 633,
+      "inside": true
+    },
+    {
+      "px": 77,
+      "py": 623,
+      "inside": true
+    },
+    {
+      "px": 77,
+      "py": 643,
+      "inside": true
+    }
+  ],
+  "allInside": true,
+  "rect": {
+    "x": 25,
+    "y": 616,
+    "width": 104,
+    "height": 34,
+    "top": 616,
+    "right": 129,
+    "bottom": 650,
+    "left": 25
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

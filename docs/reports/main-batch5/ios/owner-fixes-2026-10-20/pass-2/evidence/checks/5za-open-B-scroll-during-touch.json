@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "tap": [
+    103.1171875,
+    671.546875
+  ],
+  "gapMs": 150,
+  "swipe": [
+    403.0,
+    600.0,
+    403.0,
+    300.0,
+    250.0
+  ],
+  "callMs": 1561,
+  "method": "native: WebDriverAgent W3C actions (two pointers, one chain)"
+}

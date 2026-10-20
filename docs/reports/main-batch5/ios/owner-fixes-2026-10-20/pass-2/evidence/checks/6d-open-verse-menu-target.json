@@ -1,0 +1,59 @@
+{
+  "at": "2026-10-20T20:57:18.050Z",
+  "path": "/verse/cast-and-weld-g6tmc/feed",
+  "context": null,
+  "swipeStart": null,
+  "x": 380,
+  "y": 310.9345397949219,
+  "label": "Open Verse menu",
+  "ownText": "Open Verse menu",
+  "tag": "BUTTON",
+  "role": null,
+  "cls": "rora-cmd-launcher__button",
+  "expanded": null,
+  "disabled": false,
+  "inert": false,
+  "probes": [
+    {
+      "px": 380,
+      "py": 310.9345397949219,
+      "inside": true
+    },
+    {
+      "px": 370,
+      "py": 310.9345397949219,
+      "inside": true
+    },
+    {
+      "px": 390,
+      "py": 310.9345397949219,
+      "inside": true
+    },
+    {
+      "px": 380,
+      "py": 300.9345397949219,
+      "inside": true
+    },
+    {
+      "px": 380,
+      "py": 320.9345397949219,
+      "inside": true
+    }
+  ],
+  "allInside": true,
+  "rect": {
+    "x": 357.95404052734375,
+    "y": 288.8885803222656,
+    "width": 44.0919189453125,
+    "height": 44.0919189453125,
+    "top": 288.8885803222656,
+    "right": 402.04595947265625,
+    "bottom": 332.9804992675781,
+    "left": 357.95404052734375
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

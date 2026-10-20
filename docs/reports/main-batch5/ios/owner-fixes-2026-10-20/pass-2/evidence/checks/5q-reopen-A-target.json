@@ -1,0 +1,59 @@
+{
+  "at": "2026-10-20T20:39:08.103Z",
+  "path": "/profile/iamnaym0ri",
+  "context": "Artwork",
+  "swipeStart": null,
+  "x": 103.8515625,
+  "y": 164,
+  "label": "0 comments",
+  "ownText": "0 comments 0",
+  "tag": "BUTTON",
+  "role": null,
+  "cls": "",
+  "expanded": "false",
+  "disabled": false,
+  "inert": false,
+  "probes": [
+    {
+      "px": 103.8515625,
+      "py": 164,
+      "inside": false
+    },
+    {
+      "px": 93.8515625,
+      "py": 164,
+      "inside": false
+    },
+    {
+      "px": 113.8515625,
+      "py": 164,
+      "inside": false
+    },
+    {
+      "px": 103.8515625,
+      "py": 154,
+      "inside": false
+    },
+    {
+      "px": 103.8515625,
+      "py": 174,
+      "inside": false
+    }
+  ],
+  "allInside": false,
+  "rect": {
+    "x": 81.234375,
+    "y": 146,
+    "width": 45.234375,
+    "height": 36,
+    "top": 146,
+    "right": 126.46875,
+    "bottom": 182,
+    "left": 81.234375
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

@@ -1,0 +1,59 @@
+{
+  "at": "2026-10-20T20:53:09.862Z",
+  "path": "/main/verses",
+  "context": null,
+  "swipeStart": null,
+  "x": 207,
+  "y": 284,
+  "label": "Open details for Aesthetic Verse",
+  "ownText": "Open details for Aesthetic Verse",
+  "tag": "BUTTON",
+  "role": null,
+  "cls": "main-verses-mobile-card-media-open",
+  "expanded": null,
+  "disabled": false,
+  "inert": false,
+  "probes": [
+    {
+      "px": 207,
+      "py": 284,
+      "inside": true
+    },
+    {
+      "px": 197,
+      "py": 284,
+      "inside": true
+    },
+    {
+      "px": 217,
+      "py": 284,
+      "inside": true
+    },
+    {
+      "px": 207,
+      "py": 274,
+      "inside": true
+    },
+    {
+      "px": 207,
+      "py": 294,
+      "inside": true
+    }
+  ],
+  "allInside": true,
+  "rect": {
+    "x": 11,
+    "y": 183,
+    "width": 392,
+    "height": 202,
+    "top": 183,
+    "right": 403,
+    "bottom": 385,
+    "left": 11
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

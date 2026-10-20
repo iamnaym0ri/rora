@@ -1,6 +1,6 @@
 # Owner's direct fixes, 2026-10-20 (iMac, iPhone)
 
-The owner asked for this directly, not through the relay. The laptop made seven shared-client fixes on `android/b5-owner-fixes` and checked them on Android ([laptop report](../../android/owner-fixes-2026-10-20.md)). This report matches that build on the iPhone and checks the same seven things there.
+The owner asked for this directly, not through the relay. The laptop made seven shared-client fixes on `android/b5-owner-fixes` and checked them on Android ([laptop report](../../android/owner-fixes-2026-10-20.md)). This report matches that build on the iPhone and checks the same seven things there. **[Pass 2](#pass-2-recheck-of-the-laptops-fixes-dec33f21)**, later the same day, rechecks the laptop's fixes on `dec33f21`.
 
 | Item | Value |
 |---|---|
@@ -182,6 +182,129 @@ When a new commit exists, the iMac will match it again.
 
 - [`evidence/`](evidence/) holds the screenshots, frame strips, preservation snapshots, build and install records, the tap helper and every probe script and trace.
 - [`evidence/manifest.json`](evidence/manifest.json) hashes all 1,130 local files, including those not published: raw frame folders, accessibility trees, the as-found home-screen captures and the signed ZIP. They live in `/Users/josh/Projects/rora-main-b4/.b5-builds/owner-fixes-ceadd08d-evidence/`.
+
+## Pass 2: recheck of the laptop's fixes (`dec33f21`)
+
+The laptop fixed the iPhone findings above in shared code only (`7e5e51fa`, then docs; [laptop report](../../android/owner-fixes-2026-10-20.md)). I matched the branch head on the iPhone and rechecked. Evidence is in [`pass-2/evidence/`](pass-2/evidence/).
+
+| Item | Value |
+|---|---|
+| Built | `dec33f2181d378b97cae4d62e7281a672d27692d` (head of `origin/android/b5-owner-fixes`; code commit `7e5e51fa99dde20e50f9a0d1945720ea3e38c9da`) |
+| ZIP | `Rora-B5-owner-fixes-dec33f21.app.zip`, sha256 **`d9b568b7392846110806912e87d7d53f8b2ce434506afeaa8f6d2c86dcdf5f85`** |
+| Certificate | sha256 `f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4` (unchanged) |
+| Install | Once, in place, 2026-10-20 19:58:28Z, over the `ceadd08d` build (152/152 installed assets matched it beforehand) |
+| Account 28 | **30 drafts + 3 failed actions** before and after |
+| Native change | **None.** Nothing outside `docs/` on `ios/b5-owner-fixes` |
+
+### Results
+
+| Recheck | Result | Screenshots and traces (`pass-2/evidence/`) |
+|---|---|---|
+| **Item 1:** row dots | **Pass** | `1-friends-activity.jpg`, `1-dots-crop.jpg`, `checks/1-dots-friends-tab.json` |
+| **Item 6:** loading name | **Pass** | `6-loading-aesthetic-crop.jpg`, `6-loading-cast-and-weld-crop.jpg`, `checks/6a-loading-copy.json`, `checks/6c-loading-copy.json` |
+| **Item 4:** iOS pull | **Pass** | `4-pull-1-dragging.jpg`, `4-pull-2-refreshing.jpg`, `4-pull-3-done.jpg`, `4-pull-long-strip.jpg`, `4-profile-bottom.jpg`, `checks/4*-trace.json` |
+| **Item 5:** comments | **Pass** for "B stays where you tapped it". "Scroll during the collapse" is **not tested on the device** (tooling limit) | `5-comments-A-open.jpg`, `5-comments-B-open.jpg`, `5-anchor-strip.jpg`, `checks/5e-anchor-trace.json`, `checks/5i-…`, `checks/5o-…` |
+| **Item 7:** heroes | **Pass**. The timeout fallback wasn't exercised: no timeout happened | `7-switch-strip.jpg`, `7-hub-real-heroes.jpg`, `checks/7a-hero-trace.json`, `checks/7c-hero-trace.json` |
+| **Regression:** items 2 and 3 | **Pass** | `2-profile-verse-cards.jpg`, `checks/2-titles.json`, `3-card-tap-sheet.jpg`, `checks/3-sheet-aesthetic.json` |
+
+### Item 1: row dots
+
+All four Friends Activity rows are @mr.jj, "Online now", last verse visit 19 min, 22 min, yesterday and 2 days ago. Each is now **amber** (`profile-friends-presence is-recent`, `rgb(245,177,76)`), including the "days ago" case.
+
+The tab dots are unchanged: Verse Activity amber, Connections grey, Friends Activity amber.
+
+Nobody was in a verse within 5 minutes during the check, so green couldn't be observed. Grey (offline) didn't come up either.
+
+### Item 6: loading name
+
+- **Rora's Aesthetic Verse** now reads **"Entering The *Aesthetic Verse*"**: one "Verse". The name is in the native face (Edu AU VIC WA NT Pre) with `word-spacing: 0.28em` (4.48 px), and the gap reads normally (`6-loading-aesthetic-crop.jpg`).
+- **Another Verse** (Cast and Weld) reads "Entering The *Cast-and-weld-g6tmc* Verse", so other Verses keep their trailing " Verse". Car and Anime couldn't be entered: their Enter buttons are disabled (`aria-disabled`).
+- **Older quirk, not from this branch:** a created Verse's loading name is its route slug ("Cast-and-weld-g6tmc"), not its name ("Cast and Weld"). It comes from `verseNav.jsx:5900` (`toLoadingVerseName(loadingVerseKey || verseName)`, from commit `cd099b36a`); this branch didn't change it. If the owner wants the real name there, it's a shared-client change.
+
+### Item 4: pull to refresh
+
+| Check | Result |
+|---|---|
+| At the top | `is-pull-ready` is set and `overscroll-behavior-y` computes to `none` (`checks/4-ready-top.json`) |
+| Long pull, twice | The profile travels **exactly 84 px** (it was 214 px in pass 1). `scrollTop` never goes below 0, so there is no rubber band. The spinner runs about 2.0 s, then the profile springs back with no upward step after release |
+| Short pull | Peaks at 31 px, no spinner, springs back |
+| Scrolled down | `is-pull-ready` clears once `scrollTop` passes 1, and the overscroll is back to `auto` (`checks/4-ready-scrolled.json`) |
+| Bottom bounce | **The bottom still bounces.** The profile's native scroller rubber-bands 554 → 581 → 554 (`4e-scroll-down`). At the very end of the card stream, which the profile's JS router scrolls, it overshoots 14,772 → 14,959 and eases back in about 0.95 s (`4g-fling-15`) |
+| Pull while scrolled down | Does nothing: no pull class, transform or spinner, and the content just scrolls 554 → 344 (`4f-pull-while-scrolled`) |
+
+### Item 5: comments
+
+**B stays where you tapped it (pass).** In three runs, card A's comments were open above and I tapped card B's comments. B's toggle ended where it was tapped while A collapsed: 705.1 → 705.5, 762.3 → 761.5 and 604.1 → 603.5 (pass 1: a 253 px slide). The compensation scrolls the card stream by the collapsed height.
+- In the first ~50 ms of the collapse, B lags by up to 37 px and catches up within about 0.35 s. That doesn't show in the recorded frames (10 fps; `5-anchor-strip.jpg`).
+- No keyboard opened and nothing was typed.
+
+**Scroll during the collapse: not tested on the device.** With WebDriverAgent 16.15 I couldn't start a second touch inside the 0.46 s collapse without breaking the tap:
+- separate tap and swipe requests arrive ≥ 0.87 s apart, after the collapse has finished;
+- a two-pointer chain starts the second finger about 4 ms after the first lifts, whatever pause I set, and WebKit then drops the tap's click (B didn't open);
+- the legacy touch API is gone (404).
+
+The aborted attempts only scrolled the stream. I checked afterwards: no section opened by mistake, no dialog, focus and like counts unchanged.
+
+What I could verify:
+- In code, `holdInPlace` stops at the first `touchstart` or `wheel` (a capture listener on `window`).
+- On the device, a scroll that started 0.87 s after the tap, right after the collapse, followed the finger normally with no snap back (`checks/5o-anchor-trace.json`).
+
+If the owner wants this point proven, it needs a human finger: tap B's comments, then start scrolling immediately.
+
+### Item 7: heroes
+
+- Profile → Verse Hub: the cards came up with the real server heroes (Aesthetic's image, `CarHero.jpg`), and Verses without a hero stayed black (`7a`).
+- Fast Feed → Verse Hub: the real heroes are on the **first** hub frame, with no black gap. The metadata request fires on mount and can't have returned by then, so these come from the hub row's own `heroImageUrl`, the same fallback that now covers a metadata failure.
+- No stand-in image appeared in either trace (`standIns: []`).
+- No timeout happened in pass 2, so the "failed metadata read retries on the next hub load" path was not exercised on the device. It matches the code (`VersesSection.jsx`, `metadataFailedRef`).
+
+### Regression: items 2 and 3
+
+- **Item 2:** all 36 loaded profile cards show their own names in their own fonts, and every comments title matches. None reads "Aesthetic".
+- **Item 3:** the Aesthetic card sheet still shows the hero (388×168, radius 18) above the description, then Enter, Preview, Remove favourite and Unlike, with no numbers.
+
+### Timeouts ("Can't reach Rora")
+
+- **Pass 2: none.** A passive request monitor ran from 20:01:12Z to 20:59Z. It only listened, sending every request unchanged, and was removed afterwards. Of 422 requests, none timed out, returned 5xx or took over 5 s, and no timeout dialog appeared. The one non-success was `GET /verses/feed?verseId=1&verseType=aesthetics&mode=media&limit=24` at 20:53:56Z, **aborted** after 0.8 s: the app cancelling its read when I exited the Aesthetic Verse (`checks/net-monitor-final.json`).
+- **Pass 1, for the server's logs:** the failing request wasn't captured exactly (aborted requests don't appear in resource timing). Times are UTC:
+
+| When | What |
+|---|---|
+| 19:10:45Z | Verse Hub opened. The hub's first reads (`GET /rora/main/verses/hub` and `GET /rora/main/verses/metadata`, 12 s timeout) went out then |
+| by 19:11:07Z | "Can't reach Rora: The connection timed out" was showing (`evidence/7-timeout-dialog-1.jpg`) |
+| 19:12:04Z | "Try again" tapped |
+| by 19:12:21Z | "Failed to load Verse Hub" was showing (`evidence/7-hub-failed-after-retry.jpg`) |
+| 19:13:34Z | The hub's Retry loaded it, in about 10 s |
+| 19:21:37Z–19:22:31Z | A second "Can't reach Rora" appeared while the hub sat idle (`evidence/9-timeout-dialog-2.jpg`, captured 19:23:12Z) |
+
+### Install and preservation (pass 2)
+
+- **Matching the build:** `git diff --stat ceadd08d origin/android/b5-owner-fixes -- . ':!docs'` gives exactly the 7 `rora-frontend/src` files plus `shared/legal/release.json`; `7e5e51fa` and the head are identical outside `docs/`, and `deploymentEnabled: false` is kept. I built in a separate detached worktree, `.b5-builds/owner-fixes-dec33f21`, using the same `build.sh` (paths only differ): site origin `https://rorasocial.com`, no fixtures (`fixtureAbsent: true`), and the private-data-plane check passed (67 assets, 0 findings).
+- **Against `ceadd08d`:** the native side is identical: Swift symbol set, Info.plists and file list. On the web side, 94 of 152 files are identical; only the entry JS/CSS changed and the lazy chunks were renamed. Signature and entitlements are unchanged (`pass-2/evidence/build.json`).
+- **Readiness:** USB, unlocked, and 20 s of frames with only the status bar changing. Rora was in front on Main Feed, as I left it. The pre-install gate ran fresh right before the one install.
+
+| Check | Before | Pre-install | After install | Final (Feed) |
+|---|---:|---:|---:|---:|
+| Account | 28 | 28 | 28 | 28 |
+| Drafts | 30 | 30 | 30 | 30 |
+| Failed actions | 3 | 3 | 3 | 3 |
+| Mutation rows | 0 | 0 | 0 | 0 |
+| `/rora/main/me` | 200 | 200 | 200 | 200 |
+
+- **Hashes:** the journal (`f6566746…`), every row hash, the durable copy and all four push keys are identical at every checkpoint.
+- **Installed build:** container `093394CA…`. All 152/152 installed asset hashes match the build, and the entry is `index-CoUpniGg.js`.
+- **No** uninstall, data clear, logout, account switch or network change.
+
+**Phone safety:**
+- Every tap went through the same fresh-resolve helper (`pass-2/evidence/tap.py`).
+- It refused one tap, on a toggle hidden under the sticky tab bar, as designed.
+- Exits used the Verses' own "Exit Aesthetic verse" and "Exit Verse"; I never went near "Leave this Verse". Cast and Weld is still in Joined.
+- No DM, call, video, send, join, follow, like, favourite, share, report or block control was touched. The Aesthetic Verse is still liked; nothing was typed.
+- All temporary page samplers and the network monitor were removed, along with the helper's leftover result keys (`final-diagnostics.json`: no leftovers).
+- The phone is on Main Feed with no dialog or inert content, and the lock is released. WebDriverAgent is still running (`iphone stop` ends it).
+- **The iPhone now runs `dec33f21`.**
+
+**For the laptop:** nothing blocking. Optional: show created Verses' names instead of their slugs on the loading screen (item 6, older code).
 
 VERSE-LANE FILES TOUCHED: none.
 VERSE-LANE CONTACT: none.

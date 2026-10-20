@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "tapThenSwipe": {
+    "tap": [
+      103.1171875,
+      625.546875
+    ],
+    "gapMs": 150,
+    "swipe": [
+      403.0,
+      560.0,
+      403.0,
+      260.0,
+      250.0
+    ]
+  },
+  "method": "native: WebDriverAgent W3C actions (one chain)"
+}
