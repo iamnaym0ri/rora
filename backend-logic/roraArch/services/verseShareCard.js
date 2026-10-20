@@ -19,6 +19,7 @@ import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurfac
 import { catalogOnlyListing } from "../../verseArch/shared/legacyVerseCatalog.js";
 import { withoutOwnerImages } from "./profileVerseLibraryService.js";
 import { loadVerseCards, projectCardEngagement, verseCardCounts } from "./verseEngagementService.js";
+import { verseOwnDescription } from "../contracts/verseOwnDescription.js";
 
 const positiveId = (value) => {
   const id = Number(value);
@@ -46,7 +47,8 @@ export function projectVerseShareCard(card, stats = {}, verseMeta = null) {
     slug: verse.slug,
     name,
     tagline: narrow ? null : clean(config.tagline || config.showcase?.tagline || (card.isRora ? verseMeta?.browseMetadata?.tagline : null)),
-    description: narrow ? null : clean(config.description || config.showcase?.description || (card.isRora ? verseMeta?.description : null)),
+    // MAIN-B5 C5-3.01: the preview info's rule (showcase, then surface), as on every card.
+    description: narrow ? null : clean(verseOwnDescription(config) || (card.isRora ? verseMeta?.description : null)),
     templateKey: verse.template_key || null,
     recipeKey: card.recipeKey || null,
     visibility: card.inviteOnly ? "invite_only" : verse.visibility,

@@ -20,6 +20,12 @@ This is a draft. The one release proposal (`release-proposal-round3.md`) is writ
 
 There is no new table, so no D-066 read applies.
 
+## Order (explicit)
+
+1. **D11** (the database), then the read-only verification above.
+2. **The API** (Railway), from the round-3 R. If the API were deployed before D11, an Accept would still make the member, but the requester's `verse_join_accepted` notice would be refused by the CHECK. That is logged and lost, never retried. So D11 goes first.
+3. **The website** (Vercel), from the same R. It carries android's client for the new contracts. The old client keeps working against the new API: the new fields are additive, `approve`/`decline` are unchanged, and only the label text and the notice type are new.
+
 ## Backend
 
 The backend changed in round 3, so the API is deployed from the round-3 R, after D11. Probes:

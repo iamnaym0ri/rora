@@ -89,6 +89,11 @@ describe('B5-3.01.5 / 03.1 card identity: own description, display name, native 
     const id = cardIdentity(card(canonical({ description: '  An empty archive for gathering papers  ', tagline: 'A still room' })), metadata);
     expect(id).toEqual({ name: 'MY LIBLARY', description: 'An empty archive for gathering papers', descriptionState: 'present', fontClass: null, nativeFontFamily: null });
   });
+  test('the same rule as the preview\'s verse info: the showcase description first, then the surface one (#485 audit)', () => {
+    const id = cardIdentity(card(canonical({ description: 'Still-life photographs made over four years',
+      showcase: { description: 'Photographs of ordinary objects' } })), metadata);
+    expect(id).toMatchObject({ description: 'Photographs of ordinary objects', descriptionState: 'present' });
+  });
   test('no description is null with state "none" (the client shows "No description yet"), never a placeholder', () => {
     const id = cardIdentity(card(canonical({ tagline: 'Yesss' })), metadata);
     expect(id).toMatchObject({ description: null, descriptionState: 'none' });

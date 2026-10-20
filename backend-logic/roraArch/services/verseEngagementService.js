@@ -52,6 +52,7 @@ import { catalogGeneration, catalogOnlyListing } from "../../verseArch/shared/le
 import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
 import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { nativeFontFamilyOf } from "../contracts/verseNativeFont.js";
+import { verseOwnDescription } from "../contracts/verseOwnDescription.js";
 
 export const COMMENT_ACCESS = Object.freeze({
   READ_WRITE: "read_write",
@@ -198,8 +199,8 @@ const clean = (value) => String(value ?? "").trim();
  * itself, from one place for every card source.
  *   - name: the display name, never the slug (Rora's own Verses: their
  *     registry display name);
- *   - description: the Verse's OWN description, with nothing put in front of
- *     it. Rora's own Verses (no other) carry their built-in one. `null` with
+ *   - description: the Verse's OWN description (the preview info's rule:
+ *     showcase, then surface), with nothing put in front of it. Rora's own Verses (no other) carry their built-in one. `null` with
  *     descriptionState "none" when there is none, so the client shows its quiet
  *     "No description yet", never a server placeholder; "withheld" for a
  *     catalog-only listing seen by a non-member (owner decision 2026-10-17:
@@ -223,7 +224,7 @@ export function cardIdentity(card, metadataByKey = new Map()) {
   }
   const surface = effectiveBuilderSurface(verse);
   const withheld = catalogOnlyListing(verse) && !card.isOwner && !card.activeMember;
-  const description = withheld ? null : clean(surface.description) || null;
+  const description = withheld ? null : verseOwnDescription(surface) || null;
   return {
     name: clean(verse.compiled_payload?.name) || clean(surface.name) || verse.slug,
     description,

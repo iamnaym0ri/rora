@@ -8,6 +8,7 @@
 
 import { foundingAtFor } from "../../verseArch/founding/foundingProjection.js";
 import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
+import { verseOwnDescription } from "./verseOwnDescription.js";
 
 function clean(value) {
   return String(value || "").trim();
@@ -192,7 +193,7 @@ export function normalizeSelfVerseCandidate(row = {}, recipeInstance = null, met
     visibility: key(row.visibility),
     status: key(row.status),
     title,
-    description: clean(surface.description),
+    description: clean(verseOwnDescription(surface)),
     tagline: clean(surface.tagline),
     tags: Array.isArray(builder.tags) ? builder.tags : [],
     createdAt: row.created_at || null,

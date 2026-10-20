@@ -996,6 +996,14 @@ identity: {
 }
 ```
 
+**The own-description rule, amended in unit 2** (android's audit request #485): one helper, `roraArch/contracts/verseOwnDescription.js`, is the rule the **Verse preview's info already uses**: `showcase.description`, then the surface `description`, both from the authoritative surface. Rora's own Verses fall back to their built-in description.
+- It is used by `identity.description`, the Joined hub's `description`, recommended cards and the share/DM card.
+- The share card previously put the surface description first. In production (read-only, 63 active Verses), **18 canonical Verses have a showcase description that differs from the surface one** (for example 158, 230–236), so the card's one line now matches the start of what verse info shows in full.
+- **The audit android asked for, answered:**
+  1. The hub's `builder_config.description` is replaced by this rule (unit 1 moved it to the authoritative surface; unit 2 adds showcase-first).
+  2. The Library's `GET /verses/discover` (`verseArch`, left untouched) returns `description` = the surface description, plus the full `showcase` object, `showcase.description` included, for every row except catalog-only ones. Its projection does carry the authoritative surface for canonical Verses; it just doesn't apply showcase-first. No other location holds a description (production read, all 63 active Verses: 0 under the feed hero `ui`, the payload root, the manifest root or the recipe).
+  3. **Use `identity.description`** (the engagement batch) for every card, and don't recombine catalog fields.
+
 **Client rule:**
 - **Name:** `identity.name`, in `fontClass` if present, else `nativeFontFamily`, else the Rora default. Never the slug.
 - **Description:** `identity.description` on one line with an ellipsis, with nothing in front of it.
