@@ -1,0 +1,12 @@
+{
+  "candidate": "04d828ef2e0606d8c1128870f0678163665768bb",
+  "reviewedBase": "02929ff8504badd805316a9df5fdaf63407088c9",
+  "priorInstalled": "52412cee98a93b871658fb7da05a26f795028267",
+  "inputArtifacts": {
+    "release-fix.md": "a1c68d486f87db3f522c148f831cdaa834f5b523954c47b4cf169b4a603846a6",
+    "release-fix-evidence/receipt.json": "d33dee3045b1df3308f146df98bdc833b2290d73a626fe7249e3403ef8658344",
+    "release-fix-evidence/browser-results.json": "b4239673f06601699daaf9be1dcc437c5a4dfeafdc795308489c28fb4a39508c",
+    "../ledger.md": "d7ed66dd874deca901eaf26a8ec9dd852c41c9dde3d206508e6fa049f1d991aa"
+  },
+  "backendNativeAdminUnchanged": true
+}
