@@ -65,6 +65,13 @@ vi.mock('../roraArch/services/verseEngagementService.js', async importOriginal =
     commentAccess: actual.COMMENT_ACCESS.READ_ONLY,
   }) };
 });
+// MAIN-B5 round 3: the card-only preview for a signed-in viewer the full
+// preview refuses. Recorded here; its real behaviour is mainBatch5R3PreviewCatalog.
+vi.mock('../roraArch/services/verseCatalogPreview.js', () => ({ catalogVersePreview: async (verse, viewer) => {
+  if (!(Number(viewer) > 0) || verse.status !== 'active') return null;
+  (state.catalogCalls ||= []).push({ verseId: verse.verse_id, viewer: Number(viewer) });
+  return { access: 'catalog', verse: { verse_id: verse.verse_id }, viewer: { joinState: 'requestable' } };
+} }));
 vi.mock('../verseArch/verseModel.js', async importOriginal => ({
   ...await importOriginal(),
   fetchVerseBySlug: async slug => state.verse?.slug === slug ? state.verse : null,
@@ -103,7 +110,7 @@ const preview = (viewerId = null, invite = null) => {
 };
 let png;
 beforeEach(async () => {
-  Object.assign(state, { reads: [], rpcs: [], warnings: [], errorTable: null, throwTable: null,
+  Object.assign(state, { reads: [], rpcs: [], warnings: [], errorTable: null, throwTable: null, catalogCalls: [],
     accounts: [{ id: 30, username: 'creator30', name: 'Main creator' }, { id: 28, username: 'viewer28', name: 'Viewer' }],
     profiles: [profile(30, stored('rora/30/pfp/avatar.png')), profile(28, stored('rora/28/pfp/viewer.png'))], settings: [],
     friends: [{ user_id: 30, friend_id: 28 }], blocks: [],
@@ -226,7 +233,15 @@ test('C5-2.09: a viewer the Verse is anonymous to gets the anonymous author, nev
 });
 test('private/invite-only access is still enforced before author hydration', async () => {
   state.verse.visibility = 'invite_only';
-  expect((await preview(77)).status).toBe(404); expect(state.reads).toEqual([]);
+  // MAIN-B5 round 3 (C5-3.04.2, owner: every Verse can be previewed): a
+  // signed-in non-member now gets the Verse's CARD (catalogVersePreview, its
+  // own suite mainBatch5R3PreviewCatalog) instead of 404. The full preview and
+  // its author hydration are still never built for them: no read happens here.
+  const card = await preview(77);
+  expect(card.status).toBe(200); expect(card.body.access).toBe('catalog'); expect(state.reads).toEqual([]);
+  expect(state.catalogCalls).toEqual([{ verseId: 41, viewer: 77 }]);
+  state.catalogCalls = [];
+  expect((await preview()).status).toBe(404); expect(state.catalogCalls).toEqual([]);
   expect((await preview(28)).status).toBe(200);
 });
 test('bearer invitation gives only the existing admission card, never creator or media', async () => {

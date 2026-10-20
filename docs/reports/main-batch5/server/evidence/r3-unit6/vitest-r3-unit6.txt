@@ -1,0 +1,110 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ✓ tests/versePreviewAccess.test.mjs > anonymous, outsider and removed member get no projection; owner/current member authorized 3ms
+ ✓ tests/versePreviewAccess.test.mjs > valid invitation is scoped, current and restricted to the allowlist 2ms
+ ✓ tests/versePreviewAccess.test.mjs > archived and dormant visitors denied; public and link-only work; visibility change takes effect immediately 2ms
+ ✓ tests/versePreviewAccess.test.mjs > all responses prohibit viewer-dependent shared caching 2ms
+[01:22:47.725] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > preview join state (B5-3.04.2, E1) > each kind of Verse and viewer gets its one state 56ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > preview join state (B5-3.04.2, E1) > a blocked viewer, a missing Verse and a contained Verse do not confirm anything 10ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > request, idempotent (B5-3.04.3, U4) > the requester asks once; a retry returns the same request and reaches the author once 22ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > request, idempotent (B5-3.04.3, U4) > refusals: owner, member, public, first generation, in development, Aesthetic, blocked, banned 18ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > cancel (B5-3.04.3, owner answer B3) > withdrawing takes the card out of the author's inbox; a second cancel is a no-op 11ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > only the author decides: another member and the requester cannot act on the card 7ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > Accept makes the requester a member immediately, tells them once, and needs no invitation 135ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > U11: both inbox rows carry the Verse identity (name and native font) for the reader, read through the real inbox list 16ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a failed membership write hands the request back to the author; Accept then works 8ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a block made after the ask hides the card from the author: nothing can be accepted 5ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > an ask that can no longer become a membership (account hidden, or banned since) closes silently 6ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a contained Verse admits no one: the card stays for later and nothing is decided 4ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > the card disappears, the requester is not notified and still reads "Request sent" 7ms
+{"probe":"late_acceptance_after_takeover_cancel","takeover":503,"afterTakeover":{"status":"pending","card":"actionable"},"cancel":200,"cancelBody":{"cancelled":true},"late":409,"lateBody":{"code":"join_request_superseded","message":"This request changed before it could be accepted.","status":"cancelled"},"requestStatus":"cancelled","cardStatus":"dismissed","memberships":0,"notices":0}
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > asking again inside the cool-down creates nothing and reaches nobody; after it, a new ask reaches the author 11ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > cancelling a silently declined ask reads as withdrawn, and asking again reads as sent, still silently 11ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > R1: an Accept in progress is reconcilable, never consumed > overlap: the duplicate Accept is told "in progress"; the failed attempt hands back a pending request and an actionable card; retry succeeds 20ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > R1: an Accept in progress is reconcilable, never consumed > overlap that succeeds: the duplicate waits ("in progress"), then the card resolves once with one notice 9ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > R1: an Accept in progress is reconcilable, never consumed > an attempt that died after the membership committed is finished by the next Accept (status first): one notice, card resolved 6ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > R1: an Accept in progress is reconcilable, never consumed > an attempt that died before the membership: inside its window the card waits; after it, the next Accept takes over and completes 20ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > R1: an Accept in progress is reconcilable, never consumed > Decline cannot cut across an Accept in progress 7ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > R2: v2 presents "<Verse> invitation request accepted" as the Verse, with its identity, never the accepting owner 12ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > review: an old acceptance cannot join after takeover fails and cancellation succeeds 11ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > R1 follow-up (D12): only the attempt holding the request commits > an old attempt that resumes after a newer attempt succeeded commits nothing and claims nothing; one membership, one notice 10ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > R1 follow-up (D12): only the attempt holding the request commits > a lost response: D12 committed, the card is still here; the next Accept finishes the notice and the card once (status first) 9ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > R1 follow-up (D12): only the attempt holding the request commits > ownership moving to someone else mid-accept: D12 commits nothing (not_owner); the request is handed back 6ms
+ ✓ tests/outreachDraftPreviewPayload.test.mjs > Reader structure > reads topic LABELS from the owner's bodiless private scaffold rows only 4ms
+ ✓ tests/outreachDraftPreviewPayload.test.mjs > Reader structure > falls back to the compiled topic presets when the draft has no scaffold 1ms
+ ✓ tests/outreachDraftPreviewPayload.test.mjs > Reader structure > projects the archive identity from configuration 1ms
+ ✓ tests/outreachDraftPreviewPayload.test.mjs > Channel Hub structure > is the member-visible structure, renumbered, with no activity fields 2ms
+ ✓ tests/outreachDraftPreviewPayload.test.mjs > the whole payload > carries design and structure, and nothing about people, activity or internal ids 2ms
+ ✓ tests/outreachDraftPreviewPayload.test.mjs > the whole payload > allowlists the surface tokens the shell stamps 0ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > exact legacy identity, manifest and active registry determine generation; failures do not permit joins 4ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > active predefined persona preserves access without manufactured membership; inactive/purged/wrong type do not 2ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > self-Verse access requires exact active membership or owner, not an orphan persona 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > Main join denies first-generation outsider for {"verseType":"aesthetics"} before mutation 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > Main join denies first-generation outsider for {"verseType":"aesthetics","verseId":1} before mutation 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > Main rejoin cannot reactivate a departed first-generation member; active member remains idempotent 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > direct entry cannot create a first-generation identity before the operator data update 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > cockpit restore cannot bypass first-generation admission 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > starter onboarding does not automatically join first-generation Verses 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > first-generation preview denies outsider and preserves member-only full preview through legacy persona 3ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > recipe public and unlisted join behavior stays unchanged 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > slug resolution preserves legacy persona access after invite-only migration 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > Main post access preserves active legacy persona after visibility change without widening post tiers 2ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > B5-12.2: a public Aesthetic is not first generation; Tech stays first generation 0ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > B5-12.2: an outsider may join a public Aesthetic; starter onboarding joins new users to it 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > B5-12.2: cockpit restore of an Aesthetic persona is allowed once Aesthetic is public 0ms
+ ✓ tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: Rora's unfinished Verses (Tech, Anime, Car) can be previewed > anime for a non-member: its id, identity and "in_development", nothing more 40ms
+ ✓ tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: Rora's unfinished Verses (Tech, Anime, Car) can be previewed > tech for a non-member: its id, identity and "in_development", nothing more 4ms
+ ✓ tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: Rora's unfinished Verses (Tech, Anime, Car) can be previewed > car for a non-member: its id, identity and "in_development", nothing more 4ms
+ ✓ tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: Rora's unfinished Verses (Tech, Anime, Car) can be previewed > a Tech member (account 28's case) keeps the FULL preview, and the join state says member + in development (greyed Enter) 12ms
+ ✓ tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: Rora's unfinished Verses (Tech, Anime, Car) can be previewed > Aesthetic stays public and complete: the full preview, Join for a non-member 7ms
+ ✓ tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: invite-only and first-generation previews for non-members are the card only > an invite-only Verse: its card and "requestable" (Request to join), never its contents 6ms
+ ✓ tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: invite-only and first-generation previews for non-members are the card only > a first-generation Verse: its card and "locked" 5ms
+ ✓ tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: invite-only and first-generation previews for non-members are the card only > boundaries unchanged: signed out, blocked by the owner, or unknown, the answer is still 404 9ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > projects the exact creator Main picture, preserving DTO and original object identity 11ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > anonymous public creator picture is projected 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > anonymous everyone creator picture is projected 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > friends picture requires the exact creator friendship 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > followers picture requires the exact creator friendship 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > private picture is owner-only 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > no_one picture is owner-only 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > none picture is owner-only 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > self picture is owner-only 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > current Main setting wins over legacy visibility, and reads are not cached 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > block 28 -> 30 withholds creator picture without changing Verse access 34ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > block 30 -> 28 withholds creator picture without changing Verse access 4ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > restrict does not become block 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > unavailable rora_main_settings picture authority fails closed 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > unavailable friends picture authority fails closed 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > unavailable user_blocks picture authority fails closed 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > thrown rora_main_settings authority read fails closed 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > thrown friends authority read fails closed 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > thrown user_blocks authority read fails closed 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture null stays absent 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture "" stays absent 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture "  " stays absent 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture {"resourceId":"not-a-Main-profile-string"} stays absent 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > no profile row keeps creator identity and does not invent an avatar 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > retired default uses the local asset and external origins are not rewritten 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > already canonical reference stays stable 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > missing account and invalid owner IDs do not become another identity 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > real preview handler passes current viewer; Main identity and description stay consistent 7ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > C5-2.09: a viewer the Verse is anonymous to gets the anonymous author, never the creator; the owner keeps theirs plus the editor facts 13ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > private/invite-only access is still enforced before author hydration 9ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > bearer invitation gives only the existing admission card, never creator or media 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > discarded Verse remains unavailable before author projection 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > archived Verse remains unavailable before author projection 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > containment refusal and predefined author absence are preserved 5ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > rora failure keeps safe preview without a fabricated author 3ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > user_profiles failure keeps safe preview without a fabricated author 3ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > permitted creator image decodes through actual gateway; copied descriptor does not grant access 31ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > missing permitted bytes remain an unavailable response 2ms
+
+ Test Files  6 passed (6)
+      Tests  97 passed (97)
+   Start at  01:22:46
+   Duration  3.58s (transform 8.55s, setup 0ms, import 14.49s, tests 723ms, environment 1ms)
+
