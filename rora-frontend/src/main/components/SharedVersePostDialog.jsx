@@ -1,7 +1,8 @@
 import useMobileViewport from '../mobile/useMobileViewport.js';
 import { getSafeNavigationTarget, toClientPath } from '../utils/safeNavigation.js';
 import { sharedPostReadPath, validateSharedPostRead } from '../messages/lib/sharedPostRead.js';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router';
 import axios from '../../axios.jsx';
@@ -9,6 +10,7 @@ import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { confirmRora, failRora } from '../../platform/confirmRora.js';
 import useDismissLayer from '../../platform/useDismissLayer.js';
+import { exitMs } from '../../platform/motionPreference.js';
 import useModalFocus from '../mobile/useModalFocus.js';
 import useBodyScrollLock from '../mobile/useBodyScrollLock.js';
 import { useMain } from '../useMain.js';
@@ -48,7 +50,39 @@ export function SharedVersePostDialog({ shared, onClose }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(''), [busy, setBusy] = useState(false), [comments, setComments] = useState(false), [sharing, setSharing] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [closing, setClosing] = useState(false), [contentHeight, setContentHeight] = useState(null);
+  const content = useRef(null), exitTimer = useRef(null), closeRequest = useRef(null), closeCallback = useRef(onClose);
+  closeCallback.current = onClose;
+  const finishClose = useCallback(() => {
+    const request = closeRequest.current;
+    if (!request || request.finished) return;
+    request.finished = true;
+    clearTimeout(exitTimer.current);
+    closeCallback.current();
+    request.afterClose?.();
+  }, []);
+  const requestClose = useCallback(afterClose => {
+    if (closeRequest.current) return;
+    closeRequest.current = { afterClose };
+    setClosing(true);
+    // Keep focus, native Back and scroll ownership until the exit completes.
+    // The timer also covers backgrounded tabs that suppress animation events.
+    exitTimer.current = setTimeout(finishClose, exitMs(200) + 50);
+  }, [finishClose]);
+  useEffect(() => () => clearTimeout(exitTimer.current), []);
   const card = useRef(null), layer = useRef(null), alive = useRef(true), joining = useRef(false);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const style = getComputedStyle(card.current);
+      const inset = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth']
+        .reduce((total, key) => total + (parseFloat(style[key]) || 0), 0);
+      setContentHeight(content.current.offsetHeight + inset);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(content.current);
+    return () => observer.disconnect();
+  }, []);
   const id = String(shared.contentId || '');
   const read = useCallback(async () => {
     const owns = recoveryOwner(user?.id);
@@ -72,8 +106,8 @@ export function SharedVersePostDialog({ shared, onClose }) {
     const frame = requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('rora:share-destination-ready', { detail: { type: 'verse-post', id, token: shared.nativeLinkToken } })));
     return () => cancelAnimationFrame(frame);
   }, [result, error, id, shared.nativeLinkToken]);
-  useDismissLayer(true, onClose); useBodyScrollLock(true);
-  useModalFocus({ active: true, containerRef: card, layerRef: layer, onEscape: onClose });
+  useDismissLayer(true, () => requestClose()); useBodyScrollLock(true);
+  useModalFocus({ active: true, containerRef: card, layerRef: layer, onEscape: () => requestClose() });
   const packet = result?.access === 'member' ? result.packet : null;
   const presentation = getPacketFeedPresentation(packet), identity = getPacketVerseIdentity(packet);
   const { isPhone } = useMobileViewport();
@@ -114,22 +148,26 @@ export function SharedVersePostDialog({ shared, onClose }) {
   };
   const shareTarget = packet ? { type: 'verse-post', id, packet, canonicalUrl: `https://rorasocial.com/s/verse-post/${id}`,
     title: packet.verse?.verseName || 'Share this post', internalShare: { contentId: id, contentType: 'verse_post' } } : null;
-  return createPortal(<div ref={layer} className="main-shared-verse-overlay"><section ref={card} className="main-shared-verse-dialog" role="dialog" aria-modal="true" aria-label="Shared post" tabIndex={-1}>
-    <button type="button" className="main-shared-verse-close" onClick={onClose}>Close</button>
+  return createPortal(<div ref={layer} className={`main-shared-verse-overlay${closing ? ' is-closing' : ''}`}><section ref={card} className="main-shared-verse-dialog" role="dialog" aria-modal="true" aria-label="Shared post" tabIndex={-1}
+    style={contentHeight === null ? undefined : { height: contentHeight }}
+    onAnimationEnd={event => { if (closing && event.target === event.currentTarget) finishClose(); }}>
+    <div ref={content} className="main-shared-verse-content">
+    <button type="button" className="main-shared-verse-close" aria-label="Close post" onClick={() => requestClose()}><X size={20} aria-hidden="true" /></button>
     {!result && !error ? <p role="status">Opening post…</p> : null}
     {error ? <p role="alert">{error} <button type="button" onClick={() => read().catch(() => {})}>Try again</button></p> : null}
     {result?.access === 'locked' ? <><h3>Invite-only Verse</h3><p>This Verse is invite-only.</p></> : null}
     {result?.access === 'joinable' ? <><h3>Join this Verse</h3><p>Join to open and interact with this post.</p><div className="main-shared-verse-choices">
-      <>{result.canSelfJoin === true ? <button type="button" className="is-join" disabled={busy} onClick={join}>Join</button> : null}</><button type="button" onClick={onClose}>Cancel</button>
-      <button type="button" onClick={() => { if (/^\/main\/[^/]+\/preview$/.test(result.previewPath || '')) { onClose(); navigate(result.previewPath, { state: { versePreviewOrigin: { path: `${location.pathname}${location.search}`, state: location.state } } }); } }}>Preview</button>
+      <>{result.canSelfJoin === true ? <button type="button" className="is-join" disabled={busy} onClick={join}>Join</button> : null}</><button type="button" onClick={() => requestClose()}>Cancel</button>
+      <button type="button" onClick={() => { if (/^\/main\/[^/]+\/preview$/.test(result.previewPath || '')) requestClose(() => navigate(result.previewPath, { state: { versePreviewOrigin: { path: `${location.pathname}${location.search}`, state: location.state } } })); }}>Preview</button>
     </div></> : null}
     {packet ? <JoinedPostChrome packet={packet} onSave={() => act('save')}>
       <div className={`main-live-feed-post${expanded ? ' is-expanded' : ''}`}><JoinedFeedPost packet={packet} meta={getVerseMeta(identity.verseKey)} mobileMode={isPhone} expanded={expanded} viewerUserId={user?.id} enableDoubleTapLike
         onToggleLike={() => act('like')} onOpenOverlay={() => setExpanded(true)}
-        onOpenAuthorProfile={authorId => { if (Number(authorId) > 0) { onClose(); void openProfileForUser(authorId); } }}
-        onEnterVerse={() => { const path = getSafeNavigationTarget(packet.enterVerseUrl || packet.payload?.actions?.find(action => action.key === 'enter_verse')?.endpoint, { allowExternal: false }); if (path) { onClose(); navigate(toClientPath(path)); } }}
+        onOpenAuthorProfile={authorId => { if (Number(authorId) > 0) requestClose(() => { void openProfileForUser(authorId); }); }}
+        onEnterVerse={() => { const path = getSafeNavigationTarget(packet.enterVerseUrl || packet.payload?.actions?.find(action => action.key === 'enter_verse')?.endpoint, { allowExternal: false }); if (path) requestClose(() => navigate(toClientPath(path))); }}
         onComment={() => setComments(true)} onSave={() => act('save')} onShare={() => setSharing(true)} /></div>
     </JoinedPostChrome> : null}
+    </div>
     {packet && comments ? <MainCommentsSheet packet={packet} open onClose={() => setComments(false)} /> : null}
     <ShareSheetModal open={sharing} target={shareTarget} onClose={() => setSharing(false)} />
   </section></div>, document.querySelector('.main-shell-root') || document.body);
