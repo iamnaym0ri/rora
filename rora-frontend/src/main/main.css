@@ -31784,7 +31784,8 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-share-sheet-overlay {
-    z-index: 250;
+    /* Keep nested shares above every centred post family (layer 1900). */
+    z-index: 3200;
     align-items: flex-end;
     padding: 0;
   }
