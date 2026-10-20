@@ -1,0 +1,54 @@
+[
+  {
+    "file": "rora-frontend/src/main/components/SharedVersePostDialog.jsx",
+    "errors": 0,
+    "warnings": 1,
+    "messages": [
+      {
+        "ruleId": "react-refresh/only-export-components",
+        "severity": 1,
+        "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+        "line": 25,
+        "column": 14,
+        "messageId": "namedExport",
+        "endLine": 25,
+        "endColumn": 33
+      }
+    ]
+  },
+  {
+    "file": "rora-frontend/src/main/feed/JoinedPostChrome.jsx",
+    "errors": 0,
+    "warnings": 0,
+    "messages": []
+  },
+  {
+    "file": "rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx",
+    "errors": 0,
+    "warnings": 0,
+    "messages": []
+  },
+  {
+    "file": "rora-frontend/src/main/profileLibrary/savedPostAction.js",
+    "errors": 0,
+    "warnings": 0,
+    "messages": []
+  },
+  {
+    "file": "rora-frontend/tests/fixtures/batch5-owner-extras.jsx",
+    "errors": 0,
+    "warnings": 1,
+    "messages": [
+      {
+        "ruleId": "react-refresh/only-export-components",
+        "severity": 1,
+        "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+        "line": 49,
+        "column": 10,
+        "messageId": "noExport",
+        "endLine": 49,
+        "endColumn": 17
+      }
+    ]
+  }
+]

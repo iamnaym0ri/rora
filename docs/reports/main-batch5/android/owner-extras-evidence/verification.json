@@ -1,0 +1,305 @@
+{
+  "passed": 21,
+  "results": [
+    {
+      "label": "Saved tile exposes Unsave and Report: "
+    },
+    {
+      "label": "Menu does not open centre: "
+    },
+    {
+      "label": "Saved Report opens actual report form: "
+    },
+    {
+      "label": "Opening menu/report performs no social mutation"
+    },
+    {
+      "label": "Saved tile exposes Unsave and Report: ?media"
+    },
+    {
+      "label": "Menu does not open centre: ?media"
+    },
+    {
+      "label": "Saved Report opens actual report form: ?media"
+    },
+    {
+      "label": "Opening menu/report performs no social mutation"
+    },
+    {
+      "label": "Own Reader unsave uses desired-state endpoint once",
+      "value": [
+        {
+          "method": "get",
+          "url": "/rora/main/feed/posts/9991/packet"
+        },
+        {
+          "method": "put",
+          "url": "/verses/999/reader/works/9991/save",
+          "body": {
+            "saved": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "Saving from another profile retains its tile"
+    },
+    {
+      "label": "Viewer state read precedes generic save",
+      "value": [
+        {
+          "method": "get",
+          "url": "/rora/main/feed/posts/9991/packet"
+        },
+        {
+          "method": "post",
+          "url": "/rora/main/saved/toggle",
+          "body": {
+            "contentId": "9991",
+            "contentType": "verse_post",
+            "sourceVerseKey": "aesthetics",
+            "titleSnapshot": "Isolated saved work",
+            "mediaSnapshot": {
+              "version": 2,
+              "preview": {
+                "url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22240%22%3E%3Crect%20width%3D%22400%22%20height%3D%22240%22%20fill%3D%22%23543b6a%22%2F%3E%3C%2Fsvg%3E",
+                "kind": "image"
+              },
+              "packet": {
+                "packetId": "fixture-9991",
+                "verse": {
+                  "verseId": 999,
+                  "verseKey": "aesthetics",
+                  "recipeKey": "aesthetics",
+                  "verseName": "Fixture Verse"
+                },
+                "content": {
+                  "contentId": "9991",
+                  "contentType": "verse_post",
+                  "authorUsername": "fixture-author"
+                },
+                "packetType": "media",
+                "enterVerseUrl": null,
+                "payload": {
+                  "text": "Isolated saved work",
+                  "media": [
+                    {
+                      "url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22240%22%3E%3Crect%20width%3D%22400%22%20height%3D%22240%22%20fill%3D%22%23543b6a%22%2F%3E%3C%2Fsvg%3E",
+                      "kind": "image"
+                    }
+                  ],
+                  "extra": {
+                    "recipeContent": {
+                      "title": "Fixture work",
+                      "excerpt": "Fixture excerpt"
+                    }
+                  },
+                  "stats": {
+                    "likeCount": 2,
+                    "commentCount": 3
+                  },
+                  "actions": []
+                },
+                "meta": {
+                  "authorUserId": 880,
+                  "isSaved": false
+                }
+              }
+            },
+            "authorUsername": "fixture-author"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Lost acknowledgment retry reads status without another toggle",
+      "value": [
+        {
+          "method": "get",
+          "url": "/rora/main/feed/posts/9991/packet"
+        },
+        {
+          "method": "post",
+          "url": "/rora/main/saved/toggle",
+          "body": {
+            "contentId": "9991",
+            "contentType": "verse_post",
+            "sourceVerseKey": "aesthetics",
+            "titleSnapshot": "Isolated saved work",
+            "mediaSnapshot": {
+              "version": 2,
+              "preview": {
+                "url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22240%22%3E%3Crect%20width%3D%22400%22%20height%3D%22240%22%20fill%3D%22%23543b6a%22%2F%3E%3C%2Fsvg%3E",
+                "kind": "image"
+              },
+              "packet": {
+                "packetId": "fixture-9991",
+                "verse": {
+                  "verseId": 999,
+                  "verseKey": "aesthetics",
+                  "recipeKey": "aesthetics",
+                  "verseName": "Fixture Verse"
+                },
+                "content": {
+                  "contentId": "9991",
+                  "contentType": "verse_post",
+                  "authorUsername": "fixture-author"
+                },
+                "packetType": "media",
+                "enterVerseUrl": null,
+                "payload": {
+                  "text": "Isolated saved work",
+                  "media": [
+                    {
+                      "url": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22240%22%3E%3Crect%20width%3D%22400%22%20height%3D%22240%22%20fill%3D%22%23543b6a%22%2F%3E%3C%2Fsvg%3E",
+                      "kind": "image"
+                    }
+                  ],
+                  "extra": {
+                    "recipeContent": {
+                      "title": "Fixture work",
+                      "excerpt": "Fixture excerpt"
+                    }
+                  },
+                  "stats": {
+                    "likeCount": 2,
+                    "commentCount": 3
+                  },
+                  "actions": []
+                },
+                "meta": {
+                  "authorUserId": 880,
+                  "isSaved": false
+                }
+              }
+            },
+            "authorUsername": "fixture-author"
+          }
+        },
+        {
+          "method": "get",
+          "url": "/rora/main/feed/posts/9991/packet"
+        }
+      ]
+    },
+    {
+      "label": "Opening fades through intermediate frames",
+      "value": [
+        0,
+        0.135264,
+        0.260272,
+        0.378302,
+        0.488077,
+        0.591233,
+        0.685845,
+        0.770138,
+        0.844211,
+        0.906953,
+        0.955148,
+        0.988108,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Circular white-border X is centred and right aligned",
+      "value": {
+        "width": 40,
+        "height": 40,
+        "rightGap": 0,
+        "dx": 0,
+        "dy": 0,
+        "border": "1px",
+        "color": "rgb(255, 255, 255)",
+        "radius": "50%"
+      }
+    },
+    {
+      "label": "Delayed content expands through intermediate sizes",
+      "value": [
+        105,
+        105,
+        105,
+        105,
+        141.390625,
+        176.6875,
+        202.828125,
+        221.1875,
+        233.578125,
+        242.109375,
+        248.1875,
+        252.65625,
+        255.921875,
+        258.328125,
+        260.09375,
+        261.34375,
+        262.1875,
+        262.703125,
+        262.953125,
+        263,
+        263,
+        263,
+        263,
+        263,
+        263,
+        263,
+        263,
+        263,
+        263
+      ]
+    },
+    {
+      "label": "Later content expansion is smooth",
+      "value": [
+        263,
+        263,
+        263,
+        313.0625,
+        363.875,
+        400.328125,
+        425.03125,
+        442.375,
+        453.78125,
+        462.4375,
+        468.578125,
+        473.140625,
+        476.484375,
+        478.90625,
+        480.671875,
+        481.859375,
+        482.59375,
+        482.9375,
+        483,
+        483,
+        483,
+        483,
+        483,
+        483,
+        483
+      ]
+    },
+    {
+      "label": "Close retains mounted exit animation"
+    },
+    {
+      "label": "Background interaction restored after exit"
+    },
+    {
+      "label": "Escape also uses animated exit"
+    },
+    {
+      "label": "Reduced motion uses short fade without zoom or resizing animation",
+      "value": {
+        "transform": "none",
+        "transition": "0s",
+        "animation": "main-shared-verse-fade-in"
+      }
+    },
+    {
+      "label": "No runtime errors",
+      "value": []
+    }
+  ]
+}
