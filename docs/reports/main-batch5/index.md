@@ -165,6 +165,11 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ### Round 3 (manifest revision 3)
 
+- **Latest source f64ac626b; server correction needed before build:** [catalog/keyboard/gutter/motion report](android/round3-final-contract-block.md), [verification](android/round3-final-evidence/verification.json). Exact server d04f0099 merged as485715016. Catalog-only previews, generic Main/Settings anchored fields, inset-page gutter swipe and reorder-safe reverse star animation implemented. **443 browser assertions**, lint zero errors. Larger-layout and all-family renderer fixtures pass; physical checks remain.
+- **Build stops before bundling:** incoming d04 changed bound `backend-logic/verseArch/verseService.js` without refreshing its legal binding. Server must refresh that binding and publish a new source; Android did not change a backend-owned binding or bypass the guard. No sync/Gradle/install. This supersedes the earlier implementation gaps below; candidate publication awaits build and remaining physical checks.
+- Expected dev9ef APK66fa0892 remains installed. Before/final account30, all12 drafts, full journal and cookies unchanged; zero actions. No native UI input, social write or production change. Lock/forwards cleared; own diagnostics stopped. Main VersesSection entry-point icon adapter and incoming server verseService change declared; no Verse-lane contact.
+
+
 - **Early server contract request:** [Anime preview404 and built-in coverage](android/round3-anime-contract-request.md), bound to exact server e29dfcce. Existing physical evidence carried; no new app code/build/device action. Coordinator-requested early handoff ends this execution under the relay one-handoff rule; keyboard/gutter/matrix units remain for Android continuation.
 
 

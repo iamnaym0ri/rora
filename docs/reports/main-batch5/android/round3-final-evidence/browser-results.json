@@ -1,0 +1,324 @@
+{
+  "passed": 93,
+  "results": [
+    {
+      "label": "390 catalog in_development seeded label"
+    },
+    {
+      "label": "390 catalog no fabricated stats"
+    },
+    {
+      "label": "390 catalog no fabricated product"
+    },
+    {
+      "label": "390 catalog no product nav"
+    },
+    {
+      "label": "390 catalog refusal read only"
+    },
+    {
+      "label": "390 catalog owner description"
+    },
+    {
+      "label": "390 details no product"
+    },
+    {
+      "label": "390 catalog locked seeded label"
+    },
+    {
+      "label": "390 catalog no fabricated stats"
+    },
+    {
+      "label": "390 catalog no fabricated product"
+    },
+    {
+      "label": "390 catalog no product nav"
+    },
+    {
+      "label": "390 catalog refusal read only"
+    },
+    {
+      "label": "390 catalog owner description"
+    },
+    {
+      "label": "390 details no product"
+    },
+    {
+      "label": "390 catalog requestable seeded label"
+    },
+    {
+      "label": "390 catalog no fabricated stats"
+    },
+    {
+      "label": "390 catalog no fabricated product"
+    },
+    {
+      "label": "390 catalog no product nav"
+    },
+    {
+      "label": "390 catalog owner description"
+    },
+    {
+      "label": "390 details no product"
+    },
+    {
+      "label": "390 catalog requested seeded label"
+    },
+    {
+      "label": "390 catalog no fabricated stats"
+    },
+    {
+      "label": "390 catalog no fabricated product"
+    },
+    {
+      "label": "390 catalog no product nav"
+    },
+    {
+      "label": "390 catalog owner description"
+    },
+    {
+      "label": "390 details no product"
+    },
+    {
+      "label": "834 catalog in_development seeded label"
+    },
+    {
+      "label": "834 catalog no fabricated stats"
+    },
+    {
+      "label": "834 catalog no fabricated product"
+    },
+    {
+      "label": "834 catalog no product nav"
+    },
+    {
+      "label": "834 catalog refusal read only"
+    },
+    {
+      "label": "834 catalog owner description"
+    },
+    {
+      "label": "834 details no product"
+    },
+    {
+      "label": "834 catalog locked seeded label"
+    },
+    {
+      "label": "834 catalog no fabricated stats"
+    },
+    {
+      "label": "834 catalog no fabricated product"
+    },
+    {
+      "label": "834 catalog no product nav"
+    },
+    {
+      "label": "834 catalog refusal read only"
+    },
+    {
+      "label": "834 catalog owner description"
+    },
+    {
+      "label": "834 details no product"
+    },
+    {
+      "label": "834 catalog requestable seeded label"
+    },
+    {
+      "label": "834 catalog no fabricated stats"
+    },
+    {
+      "label": "834 catalog no fabricated product"
+    },
+    {
+      "label": "834 catalog no product nav"
+    },
+    {
+      "label": "834 catalog owner description"
+    },
+    {
+      "label": "834 details no product"
+    },
+    {
+      "label": "834 catalog requested seeded label"
+    },
+    {
+      "label": "834 catalog no fabricated stats"
+    },
+    {
+      "label": "834 catalog no fabricated product"
+    },
+    {
+      "label": "834 catalog no product nav"
+    },
+    {
+      "label": "834 catalog owner description"
+    },
+    {
+      "label": "834 details no product"
+    },
+    {
+      "label": "1440 catalog in_development seeded label"
+    },
+    {
+      "label": "1440 catalog no fabricated stats"
+    },
+    {
+      "label": "1440 catalog no fabricated product"
+    },
+    {
+      "label": "1440 catalog no product nav"
+    },
+    {
+      "label": "1440 catalog refusal read only"
+    },
+    {
+      "label": "1440 catalog owner description"
+    },
+    {
+      "label": "1440 details no product"
+    },
+    {
+      "label": "1440 catalog locked seeded label"
+    },
+    {
+      "label": "1440 catalog no fabricated stats"
+    },
+    {
+      "label": "1440 catalog no fabricated product"
+    },
+    {
+      "label": "1440 catalog no product nav"
+    },
+    {
+      "label": "1440 catalog refusal read only"
+    },
+    {
+      "label": "1440 catalog owner description"
+    },
+    {
+      "label": "1440 details no product"
+    },
+    {
+      "label": "1440 catalog requestable seeded label"
+    },
+    {
+      "label": "1440 catalog no fabricated stats"
+    },
+    {
+      "label": "1440 catalog no fabricated product"
+    },
+    {
+      "label": "1440 catalog no product nav"
+    },
+    {
+      "label": "1440 catalog owner description"
+    },
+    {
+      "label": "1440 details no product"
+    },
+    {
+      "label": "1440 catalog requested seeded label"
+    },
+    {
+      "label": "1440 catalog no fabricated stats"
+    },
+    {
+      "label": "1440 catalog no fabricated product"
+    },
+    {
+      "label": "1440 catalog no product nav"
+    },
+    {
+      "label": "1440 catalog owner description"
+    },
+    {
+      "label": "1440 details no product"
+    },
+    {
+      "label": "surface escapes transformed ancestor"
+    },
+    {
+      "label": "generic sheet fixed with keyboard",
+      "detail": {
+        "before": {
+          "x": 0,
+          "y": 421,
+          "width": 390,
+          "height": 423
+        },
+        "during": {
+          "x": 0,
+          "y": 421,
+          "width": 390,
+          "height": 423
+        }
+      }
+    },
+    {
+      "label": "generic background reaches bottom",
+      "detail": {
+        "x": 0,
+        "y": 421,
+        "width": 390,
+        "height": 423
+      }
+    },
+    {
+      "label": "only active field lifted",
+      "detail": {
+        "x": 14,
+        "y": 371,
+        "width": 362,
+        "height": 101
+      }
+    },
+    {
+      "label": "field focus switches toolbar"
+    },
+    {
+      "label": "previous field restored"
+    },
+    {
+      "label": "keyboard close restores layout",
+      "detail": {
+        "before": {
+          "x": 0,
+          "y": 421,
+          "width": 390,
+          "height": 423
+        },
+        "after": {
+          "x": 0,
+          "y": 421,
+          "width": 390,
+          "height": 423
+        }
+      }
+    },
+    {
+      "label": "gutter follows finger"
+    },
+    {
+      "label": "gutter long swipe completes"
+    },
+    {
+      "label": "gutter fast flick completes"
+    },
+    {
+      "label": "short gutter drag follows"
+    },
+    {
+      "label": "short slow drag springs back"
+    },
+    {
+      "label": "spring returns transform"
+    },
+    {
+      "label": "nonedge, outside vertical bounds, sibling rejected"
+    },
+    {
+      "label": "open modal blocks gutter swipe"
+    }
+  ]
+}

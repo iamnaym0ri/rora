@@ -1,0 +1,1868 @@
+{
+  "passed": 12,
+  "results": [
+    {
+      "label": "Settings modal escapes contained child"
+    },
+    {
+      "label": "Settings sheet fixed with keyboard",
+      "value": {
+        "before": {
+          "x": 0,
+          "y": 412,
+          "width": 390,
+          "height": 432
+        },
+        "during": {
+          "x": 0,
+          "y": 412,
+          "width": 390,
+          "height": 432
+        }
+      }
+    },
+    {
+      "label": "Settings background and active field",
+      "value": {
+        "during": {
+          "x": 0,
+          "y": 412,
+          "width": 390,
+          "height": 432
+        },
+        "field": {
+          "x": 14,
+          "y": 391,
+          "width": 362,
+          "height": 81
+        }
+      }
+    },
+    {
+      "label": "favourite has intermediate transition frames"
+    },
+    {
+      "label": "favourite ends yellow"
+    },
+    {
+      "label": "unfavourite has intermediate transition frames"
+    },
+    {
+      "label": "unfavourite ends plain",
+      "value": {
+        "ms": 663.8999999985099,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      }
+    },
+    {
+      "label": "unfavourite remains silent"
+    },
+    {
+      "label": "reduced-motion star has no animation"
+    },
+    {
+      "label": "reduced-motion star reaches final state"
+    },
+    {
+      "label": "Sent returns to Send"
+    },
+    {
+      "label": "Send island height fixed; position within one CSS pixel",
+      "value": [
+        {
+          "text": "Send",
+          "top": 778.8125,
+          "height": 48
+        },
+        {
+          "text": "Sent",
+          "top": 778.8125,
+          "height": 48
+        },
+        {
+          "text": "Send",
+          "top": 777.8125,
+          "height": 48
+        }
+      ]
+    }
+  ],
+  "motion": {
+    "favourite": [
+      {
+        "ms": 5.899999998509884,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 490.7787170410156,
+        "width": 24,
+        "height": 23.999969482421875
+      },
+      {
+        "ms": 20,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 490.336181640625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 38.100000001490116,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 490.08990478515625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 53.399999998509884,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.9318542480469,
+        "width": 24,
+        "height": 24.000030517578125
+      },
+      {
+        "ms": 70.10000000149012,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.8218994140625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 86.69999999552965,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.7445983886719,
+        "width": 24,
+        "height": 24.000030517578125
+      },
+      {
+        "ms": 103.5,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.68707275390625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 120.29999999701977,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.6453552246094,
+        "width": 24,
+        "height": 24.000030517578125
+      },
+      {
+        "ms": 136.69999999552965,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.61468505859375,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 162.39999999850988,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.5927734375,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 169.5,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.5779113769531,
+        "width": 24,
+        "height": 23.999969482421875
+      },
+      {
+        "ms": 186.5,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.5684814453125,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 202.79999999701977,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.5635681152344,
+        "width": 24,
+        "height": 24.000030517578125
+      },
+      {
+        "ms": 218.79999999701977,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 235.19999999552965,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 251.69999999552965,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 268.29999999701977,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 489.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 300.6000000014901,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "top": 92.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 301.8999999985099,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "top": 92.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 319.1000000014901,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.2)",
+        "transform": "matrix(1.01596, 0, 0, 1.01596, 0, 0)",
+        "top": 92.3709487915039,
+        "width": 24.38311767578125,
+        "height": 24.383102416992188
+      },
+      {
+        "ms": 335.3999999985099,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.39)",
+        "transform": "matrix(1.03111, 0, 0, 1.03111, 0, 0)",
+        "top": 92.189208984375,
+        "width": 24.74658203125,
+        "height": 24.74658203125
+      },
+      {
+        "ms": 352,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.553)",
+        "transform": "matrix(1.0442, 0, 0, 1.0442, 0, 0)",
+        "top": 92.0321273803711,
+        "width": 25.06072998046875,
+        "height": 25.060745239257812
+      },
+      {
+        "ms": 368.69999999552965,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.675)",
+        "transform": "matrix(1.05395, 0, 0, 1.05395, 0, 0)",
+        "top": 91.91511535644531,
+        "width": 25.29473876953125,
+        "height": 25.294769287109375
+      },
+      {
+        "ms": 385.3999999985099,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.76)",
+        "transform": "matrix(1.06086, 0, 0, 1.06086, 0, 0)",
+        "top": 91.8321533203125,
+        "width": 25.460693359375,
+        "height": 25.460693359375
+      },
+      {
+        "ms": 402.1000000014901,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.824)",
+        "transform": "matrix(1.06574, 0, 0, 1.06574, 0, 0)",
+        "top": 91.77361297607422,
+        "width": 25.5777587890625,
+        "height": 25.577774047851562
+      },
+      {
+        "ms": 418.8999999985099,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.867)",
+        "transform": "matrix(1.06928, 0, 0, 1.06928, 0, 0)",
+        "top": 91.73114776611328,
+        "width": 25.6627197265625,
+        "height": 25.662704467773438
+      },
+      {
+        "ms": 435.6000000014901,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.898)",
+        "transform": "matrix(1.07193, 0, 0, 1.07193, 0, 0)",
+        "top": 91.6993179321289,
+        "width": 25.72637939453125,
+        "height": 25.726364135742188
+      },
+      {
+        "ms": 452,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.925)",
+        "transform": "matrix(1.0739, 0, 0, 1.0739, 0, 0)",
+        "top": 91.67570495605469,
+        "width": 25.77362060546875,
+        "height": 25.773590087890625
+      },
+      {
+        "ms": 468.8999999985099,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.94)",
+        "transform": "matrix(1.07543, 0, 0, 1.07543, 0, 0)",
+        "top": 91.65728759765625,
+        "width": 25.8104248046875,
+        "height": 25.8104248046875
+      },
+      {
+        "ms": 485.5,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.957)",
+        "transform": "matrix(1.07661, 0, 0, 1.07661, 0, 0)",
+        "top": 91.64323425292969,
+        "width": 25.83856201171875,
+        "height": 25.838531494140625
+      },
+      {
+        "ms": 502.3999999985099,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.97)",
+        "transform": "matrix(1.07752, 0, 0, 1.07752, 0, 0)",
+        "top": 91.6322021484375,
+        "width": 25.860595703125,
+        "height": 25.860595703125
+      },
+      {
+        "ms": 518.6999999955297,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.976)",
+        "transform": "matrix(1.07822, 0, 0, 1.07822, 0, 0)",
+        "top": 91.6238021850586,
+        "width": 25.87738037109375,
+        "height": 25.877395629882812
+      },
+      {
+        "ms": 535.6999999955297,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.984)",
+        "transform": "matrix(1.07877, 0, 0, 1.07877, 0, 0)",
+        "top": 91.61724090576172,
+        "width": 25.8905029296875,
+        "height": 25.89051055908203
+      },
+      {
+        "ms": 552.3999999985099,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.99)",
+        "transform": "matrix(1.07919, 0, 0, 1.07919, 0, 0)",
+        "top": 91.61222839355469,
+        "width": 25.9005126953125,
+        "height": 25.900543212890625
+      },
+      {
+        "ms": 569.1000000014901,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.992)",
+        "transform": "matrix(1.07949, 0, 0, 1.07949, 0, 0)",
+        "top": 91.60857391357422,
+        "width": 25.9078369140625,
+        "height": 25.907852172851562
+      },
+      {
+        "ms": 585.1000000014901,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.996)",
+        "transform": "matrix(1.07972, 0, 0, 1.07972, 0, 0)",
+        "top": 91.60589599609375,
+        "width": 25.9132080078125,
+        "height": 25.9132080078125
+      },
+      {
+        "ms": 601.8999999985099,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 1)",
+        "transform": "matrix(1.07987, 0, 0, 1.07987, 0, 0)",
+        "top": 91.60408782958984,
+        "width": 25.91680908203125,
+        "height": 25.916824340820312
+      },
+      {
+        "ms": 618.8999999985099,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 1)",
+        "transform": "matrix(1.07996, 0, 0, 1.07996, 0, 0)",
+        "top": 91.6030044555664,
+        "width": 25.91900634765625,
+        "height": 25.918991088867188
+      },
+      {
+        "ms": 635.2999999970198,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 1)",
+        "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+        "top": 91.6025390625,
+        "width": 25.919921875,
+        "height": 25.919921875
+      },
+      {
+        "ms": 652.3999999985099,
+        "text": "",
+        "fill": "rgb(245, 197, 66)",
+        "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+        "top": 91.60250091552734,
+        "width": 25.91998291015625,
+        "height": 25.919998168945312
+      }
+    ],
+    "unfavourite": [
+      {
+        "ms": 0.3999999985098839,
+        "text": "",
+        "fill": "rgb(245, 197, 66)",
+        "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+        "top": 91.60250091552734,
+        "width": 25.91998291015625,
+        "height": 25.919998168945312
+      },
+      {
+        "ms": 13.799999997019768,
+        "text": "",
+        "fill": "rgb(245, 197, 66)",
+        "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+        "top": 91.60250091552734,
+        "width": 25.91998291015625,
+        "height": 25.919998168945312
+      },
+      {
+        "ms": 30.399999998509884,
+        "text": "",
+        "fill": "rgb(245, 197, 66)",
+        "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+        "top": 91.60250091552734,
+        "width": 25.91998291015625,
+        "height": 25.919998168945312
+      },
+      {
+        "ms": 65.39999999850988,
+        "text": "",
+        "fill": "rgb(245, 197, 66)",
+        "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+        "top": 367.6025085449219,
+        "width": 25.91998291015625,
+        "height": 25.91998291015625
+      },
+      {
+        "ms": 67.10000000149012,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.796)",
+        "transform": "matrix(1.06373, 0, 0, 1.06373, 0, 0)",
+        "top": 367.79779052734375,
+        "width": 25.5294189453125,
+        "height": 25.5294189453125
+      },
+      {
+        "ms": 81.20000000298023,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.608)",
+        "transform": "matrix(1.04852, 0, 0, 1.04852, 0, 0)",
+        "top": 367.980224609375,
+        "width": 25.16455078125,
+        "height": 25.16455078125
+      },
+      {
+        "ms": 97.29999999701977,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.447)",
+        "transform": "matrix(1.03565, 0, 0, 1.03565, 0, 0)",
+        "top": 368.1347351074219,
+        "width": 24.85552978515625,
+        "height": 24.85552978515625
+      },
+      {
+        "ms": 113.89999999850988,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.325)",
+        "transform": "matrix(1.02609, 0, 0, 1.02609, 0, 0)",
+        "top": 368.24945068359375,
+        "width": 24.6260986328125,
+        "height": 24.6260986328125
+      },
+      {
+        "ms": 130.79999999701977,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.24)",
+        "transform": "matrix(1.01909, 0, 0, 1.01909, 0, 0)",
+        "top": 368.3333740234375,
+        "width": 24.458251953125,
+        "height": 24.458251953125
+      },
+      {
+        "ms": 147.79999999701977,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.176)",
+        "transform": "matrix(1.01423, 0, 0, 1.01423, 0, 0)",
+        "top": 368.3917541503906,
+        "width": 24.341461181640625,
+        "height": 24.341461181640625
+      },
+      {
+        "ms": 165.20000000298023,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.133)",
+        "transform": "matrix(1.01072, 0, 0, 1.01072, 0, 0)",
+        "top": 368.43389892578125,
+        "width": 24.2572021484375,
+        "height": 24.2572021484375
+      },
+      {
+        "ms": 180.70000000298023,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.1)",
+        "transform": "matrix(1.00805, 0, 0, 1.00805, 0, 0)",
+        "top": 368.46588134765625,
+        "width": 24.1932373046875,
+        "height": 24.1932373046875
+      },
+      {
+        "ms": 197.39999999850988,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.075)",
+        "transform": "matrix(1.00607, 0, 0, 1.00607, 0, 0)",
+        "top": 368.4897155761719,
+        "width": 24.14556884765625,
+        "height": 24.14556884765625
+      },
+      {
+        "ms": 214,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.06)",
+        "transform": "matrix(1.00456, 0, 0, 1.00456, 0, 0)",
+        "top": 368.5078430175781,
+        "width": 24.10931396484375,
+        "height": 24.10931396484375
+      },
+      {
+        "ms": 230.5,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.043)",
+        "transform": "matrix(1.00339, 0, 0, 1.00339, 0, 0)",
+        "top": 368.52178955078125,
+        "width": 24.0814208984375,
+        "height": 24.0814208984375
+      },
+      {
+        "ms": 247.10000000149012,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.03)",
+        "transform": "matrix(1.00248, 0, 0, 1.00248, 0, 0)",
+        "top": 368.5327453613281,
+        "width": 24.05950927734375,
+        "height": 24.05950927734375
+      },
+      {
+        "ms": 263.79999999701977,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.024)",
+        "transform": "matrix(1.00177, 0, 0, 1.00177, 0, 0)",
+        "top": 368.54119873046875,
+        "width": 24.0426025390625,
+        "height": 24.0426025390625
+      },
+      {
+        "ms": 280.70000000298023,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.016)",
+        "transform": "matrix(1.00122, 0, 0, 1.00122, 0, 0)",
+        "top": 368.54779052734375,
+        "width": 24.0294189453125,
+        "height": 24.0294189453125
+      },
+      {
+        "ms": 297.20000000298023,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.01)",
+        "transform": "matrix(1.00081, 0, 0, 1.00081, 0, 0)",
+        "top": 368.5527648925781,
+        "width": 24.01947021484375,
+        "height": 24.01947021484375
+      },
+      {
+        "ms": 314,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.008)",
+        "transform": "matrix(1.0005, 0, 0, 1.0005, 0, 0)",
+        "top": 368.5564880371094,
+        "width": 24.01202392578125,
+        "height": 24.01202392578125
+      },
+      {
+        "ms": 331.1000000014901,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0.004)",
+        "transform": "matrix(1.00028, 0, 0, 1.00028, 0, 0)",
+        "top": 368.55914306640625,
+        "width": 24.0067138671875,
+        "height": 24.0067138671875
+      },
+      {
+        "ms": 347.20000000298023,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0)",
+        "transform": "matrix(1.00013, 0, 0, 1.00013, 0, 0)",
+        "top": 368.5609130859375,
+        "width": 24.003173828125,
+        "height": 24.003173828125
+      },
+      {
+        "ms": 363.79999999701977,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0)",
+        "transform": "matrix(1.00004, 0, 0, 1.00004, 0, 0)",
+        "top": 368.56201171875,
+        "width": 24.0009765625,
+        "height": 24.0009765625
+      },
+      {
+        "ms": 380.70000000298023,
+        "text": "",
+        "fill": "rgba(245, 197, 66, 0)",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "top": 368.5624694824219,
+        "width": 24.00006103515625,
+        "height": 24.00006103515625
+      },
+      {
+        "ms": 398.20000000298023,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 414.1000000014901,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 430.5,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 450.29999999701977,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 463.70000000298023,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 480.3999999985099,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 497.29999999701977,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 513.7999999970198,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 530.5,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 547.1000000014901,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 563.7999999970198,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 580.3999999985099,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 597,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 613.8999999985099,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 630.6000000014901,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 648.3999999985099,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "ms": 663.8999999985099,
+        "text": "",
+        "fill": "rgba(0, 0, 0, 0)",
+        "transform": "none",
+        "top": 368.5625,
+        "width": 24,
+        "height": 24
+      }
+    ],
+    "sent": [
+      {
+        "ms": 0.5,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 14.700000002980232,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 31.5,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 91.30000000447035,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 93.39999999850988,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 98.39999999850988,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 114.80000000447035,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 132,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 148.60000000149012,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 165,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 181.39999999850988,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 198.20000000298023,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 215.39999999850988,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 231.60000000149012,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 248.20000000298023,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 265.3999999985099,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 283,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 298.70000000298023,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 314.80000000447035,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 331.70000000298023,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 348.1000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 364.80000000447035,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 382.1000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 398.20000000298023,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 415.1000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 431.70000000298023,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 448.1000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 465.3999999985099,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 481.5,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 498.1000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 515.3000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 531.2000000029802,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 548.3000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 565,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 581.3000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 598,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 614.5,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 631.8000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 648.3999999985099,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 665.8000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 681.3000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 698,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 714.6000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 731.6000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 748.1000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 764.7000000029802,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 781.3999999985099,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 797.8999999985099,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 814.6000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 831.3000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 847.8999999985099,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 865.2000000029802,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 881.6000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 898,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 914.5,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 931.3000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 948.1000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 965.1000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 981.5,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 997.8999999985099,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1014.6000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1031.3000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1048,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1066.3000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1081.7000000029802,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1097.8999999985099,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1114.8000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1131.2000000029802,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1148,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1164.7000000029802,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1181.3999999985099,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1197.8999999985099,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1214.7000000029802,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1231.2000000029802,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1248,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1264.7000000029802,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1281.3000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1298.3000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1314.6000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1331.3999999985099,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1347.8000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1364.6000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1381.3000000044703,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1398,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1414.6000000014901,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1431.2000000029802,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1447.8999999985099,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1466,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1481.5,
+        "text": "Sent",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 778.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1501.2000000029802,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1514.7000000029802,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1531.3999999985099,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1548,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1564.8999999985099,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1581.3000000044703,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1598.3999999985099,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1615.8000000044703,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1631.5,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1647.8999999985099,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1664.6000000014901,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1681.3999999985099,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1698.8999999985099,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1716.8999999985099,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1731.7000000029802,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1747.8999999985099,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1764.6000000014901,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1781.2000000029802,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1798.2000000029802,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1814.8000000044703,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1831.3000000044703,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1848.3999999985099,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1864.5,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1881.6000000014901,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1898.3999999985099,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      },
+      {
+        "ms": 1914.7000000029802,
+        "text": "Send",
+        "fill": "rgb(0, 0, 0)",
+        "transform": "none",
+        "top": 777.8125,
+        "width": 320,
+        "height": 48
+      }
+    ]
+  },
+  "scope": "isolated Chromium fixtures, not native smoothness certification"
+}

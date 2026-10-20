@@ -1,0 +1,408 @@
+{
+  "passed": 112,
+  "results": [
+    {
+      "label": "390: joinable/false label",
+      "detail": "Join"
+    },
+    {
+      "label": "390: joinable/false refusal"
+    },
+    {
+      "label": "390: requestable/false label",
+      "detail": "Request to join"
+    },
+    {
+      "label": "390: requestable/false refusal"
+    },
+    {
+      "label": "390: requested/false label",
+      "detail": "Request sent"
+    },
+    {
+      "label": "390: requested/false refusal"
+    },
+    {
+      "label": "390: locked/false label",
+      "detail": "Join"
+    },
+    {
+      "label": "390: locked/false refusal"
+    },
+    {
+      "label": "390: refusal never writes"
+    },
+    {
+      "label": "390: in_development/true label",
+      "detail": "Join"
+    },
+    {
+      "label": "390: in_development/true refusal"
+    },
+    {
+      "label": "390: refusal never writes"
+    },
+    {
+      "label": "390: member/false label",
+      "detail": "Enter"
+    },
+    {
+      "label": "390: member/false refusal"
+    },
+    {
+      "label": "390: member/true label",
+      "detail": "Enter"
+    },
+    {
+      "label": "390: member/true refusal"
+    },
+    {
+      "label": "390: refusal never writes"
+    },
+    {
+      "label": "390: identity name overrides preview"
+    },
+    {
+      "label": "390: native preview font"
+    },
+    {
+      "label": "390: request once"
+    },
+    {
+      "label": "390: request without toast"
+    },
+    {
+      "label": "390: cancel above preview"
+    },
+    {
+      "label": "390: keep does not cancel"
+    },
+    {
+      "label": "390: cancel once"
+    },
+    {
+      "label": "834: joinable/false label",
+      "detail": "Join"
+    },
+    {
+      "label": "834: joinable/false refusal"
+    },
+    {
+      "label": "834: requestable/false label",
+      "detail": "Request to join"
+    },
+    {
+      "label": "834: requestable/false refusal"
+    },
+    {
+      "label": "834: requested/false label",
+      "detail": "Request sent"
+    },
+    {
+      "label": "834: requested/false refusal"
+    },
+    {
+      "label": "834: locked/false label",
+      "detail": "Join"
+    },
+    {
+      "label": "834: locked/false refusal"
+    },
+    {
+      "label": "834: refusal never writes"
+    },
+    {
+      "label": "834: in_development/true label",
+      "detail": "Join"
+    },
+    {
+      "label": "834: in_development/true refusal"
+    },
+    {
+      "label": "834: refusal never writes"
+    },
+    {
+      "label": "834: member/false label",
+      "detail": "Enter"
+    },
+    {
+      "label": "834: member/false refusal"
+    },
+    {
+      "label": "834: member/true label",
+      "detail": "Enter"
+    },
+    {
+      "label": "834: member/true refusal"
+    },
+    {
+      "label": "834: refusal never writes"
+    },
+    {
+      "label": "834: identity name overrides preview"
+    },
+    {
+      "label": "834: native preview font"
+    },
+    {
+      "label": "834: request once"
+    },
+    {
+      "label": "834: request without toast"
+    },
+    {
+      "label": "834: cancel above preview"
+    },
+    {
+      "label": "834: keep does not cancel"
+    },
+    {
+      "label": "834: cancel once"
+    },
+    {
+      "label": "1440: joinable/false label",
+      "detail": "Join"
+    },
+    {
+      "label": "1440: joinable/false refusal"
+    },
+    {
+      "label": "1440: requestable/false label",
+      "detail": "Request to join"
+    },
+    {
+      "label": "1440: requestable/false refusal"
+    },
+    {
+      "label": "1440: requested/false label",
+      "detail": "Request sent"
+    },
+    {
+      "label": "1440: requested/false refusal"
+    },
+    {
+      "label": "1440: locked/false label",
+      "detail": "Join"
+    },
+    {
+      "label": "1440: locked/false refusal"
+    },
+    {
+      "label": "1440: refusal never writes"
+    },
+    {
+      "label": "1440: in_development/true label",
+      "detail": "Join"
+    },
+    {
+      "label": "1440: in_development/true refusal"
+    },
+    {
+      "label": "1440: refusal never writes"
+    },
+    {
+      "label": "1440: member/false label",
+      "detail": "Enter"
+    },
+    {
+      "label": "1440: member/false refusal"
+    },
+    {
+      "label": "1440: member/true label",
+      "detail": "Enter"
+    },
+    {
+      "label": "1440: member/true refusal"
+    },
+    {
+      "label": "1440: refusal never writes"
+    },
+    {
+      "label": "1440: identity name overrides preview"
+    },
+    {
+      "label": "1440: native preview font"
+    },
+    {
+      "label": "1440: request once"
+    },
+    {
+      "label": "1440: request without toast"
+    },
+    {
+      "label": "1440: cancel above preview"
+    },
+    {
+      "label": "1440: keep does not cancel"
+    },
+    {
+      "label": "1440: cancel once"
+    },
+    {
+      "label": "public Join enters immediately"
+    },
+    {
+      "label": "public Join one mutation"
+    },
+    {
+      "label": "member Enter never joins again"
+    },
+    {
+      "label": "uncertain POST reconciles requested without resend"
+    },
+    {
+      "label": "request reads status before and after uncertain POST"
+    },
+    {
+      "label": "status unavailable prevents request"
+    },
+    {
+      "label": "same-frame duplicate request suppressed"
+    },
+    {
+      "label": "cancel in progress keeps actionable confirmation"
+    },
+    {
+      "label": "cancel in progress never retries automatically"
+    },
+    {
+      "label": "v2 requester avatar opens profile"
+    },
+    {
+      "label": "v2 accepted copy"
+    },
+    {
+      "label": "v2 accepted actorless"
+    },
+    {
+      "label": "v2 accepted native name"
+    },
+    {
+      "label": "v2 accepted preview target"
+    },
+    {
+      "label": "v2 join_request_accept_in_progress: retryable"
+    },
+    {
+      "label": "v2 join_request_accept_in_progress: reread no resend",
+      "detail": [
+        "post:/rora/main/inbox/action",
+        "get:/rora/main/inbox/v2",
+        "get:/rora/main/inbox/v2/unread-count"
+      ]
+    },
+    {
+      "label": "v2 join_request_superseded: retryable"
+    },
+    {
+      "label": "v2 join_request_superseded: reread no resend",
+      "detail": [
+        "post:/rora/main/inbox/action",
+        "get:/rora/main/inbox/v2",
+        "get:/rora/main/inbox/v2/unread-count"
+      ]
+    },
+    {
+      "label": "v2 join_request_accept_failed: retryable"
+    },
+    {
+      "label": "v2 join_request_accept_failed: reread no resend",
+      "detail": [
+        "post:/rora/main/inbox/action",
+        "get:/rora/main/inbox/v2",
+        "get:/rora/main/inbox/v2/unread-count"
+      ]
+    },
+    {
+      "label": "v2 pending request not optimistically removed"
+    },
+    {
+      "label": "v2 duplicate accept suppressed"
+    },
+    {
+      "label": "v2 confirmed accept removes request"
+    },
+    {
+      "label": "v2 decline contract"
+    },
+    {
+      "label": "v1 requester avatar opens profile"
+    },
+    {
+      "label": "v1 accepted copy"
+    },
+    {
+      "label": "v1 accepted actorless"
+    },
+    {
+      "label": "v1 accepted native name"
+    },
+    {
+      "label": "v1 accepted preview target"
+    },
+    {
+      "label": "v1 join_request_accept_in_progress: retryable"
+    },
+    {
+      "label": "v1 join_request_accept_in_progress: reread no resend",
+      "detail": [
+        "post:/rora/main/inbox/action",
+        "get:/rora/main/inbox",
+        "get:/rora/main/inbox/unread-count"
+      ]
+    },
+    {
+      "label": "v1 join_request_superseded: retryable"
+    },
+    {
+      "label": "v1 join_request_superseded: reread no resend",
+      "detail": [
+        "post:/rora/main/inbox/action",
+        "get:/rora/main/inbox",
+        "get:/rora/main/inbox/unread-count"
+      ]
+    },
+    {
+      "label": "v1 join_request_accept_failed: retryable"
+    },
+    {
+      "label": "v1 join_request_accept_failed: reread no resend",
+      "detail": [
+        "post:/rora/main/inbox/action",
+        "get:/rora/main/inbox",
+        "get:/rora/main/inbox/unread-count"
+      ]
+    },
+    {
+      "label": "v1 pending request not optimistically removed"
+    },
+    {
+      "label": "v1 duplicate accept suppressed"
+    },
+    {
+      "label": "v1 confirmed accept removes request"
+    },
+    {
+      "label": "v1 decline contract"
+    },
+    {
+      "label": "identity uses batched reads",
+      "detail": [
+        {
+          "method": "get",
+          "url": "/rora/main/verses/engagement",
+          "params": {
+            "ids": "1000"
+          }
+        },
+        {
+          "method": "get",
+          "url": "/rora/main/verses/engagement",
+          "params": {
+            "ids": "999"
+          }
+        }
+      ]
+    }
+  ]
+}

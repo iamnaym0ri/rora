@@ -1,0 +1,49 @@
+{
+  "source": "f64ac626b556ea7d7524ce14ff3a4f716de0d79a",
+  "serverSource": "d04f0099b67388c8c0537328a1846e66ff11bb7e",
+  "merge": "48571501686ccd503f07aeaf78070ef7d5f2e736",
+  "browserAssertions": {
+    "browser": 93,
+    "contracts-regression": 112,
+    "overlays-regression": 74,
+    "larger-layout": 106,
+    "cards": 46,
+    "motion": 12
+  },
+  "browserTotal": 443,
+  "lint": {
+    "errors": 0,
+    "fixtureWarnings": 4
+  },
+  "build": {
+    "go": true,
+    "command": "npm run build:mobile",
+    "completed": false,
+    "failure": "source_mismatch:backend-logic/verseArch/verseService.js",
+    "syncRan": false,
+    "gradleRan": false,
+    "installed": false
+  },
+  "bindingMismatch": {
+    "path": "backend-logic/verseArch/verseService.js",
+    "recorded": "176fc094bfe0ccf272f914094c6653d55d1de8e455b7544dbff9961a8418593b",
+    "actualCanonicalSource": "adb937b307f8abfbe8128e690b0c1d613c8161297aef5da92d9c55aa511c6137",
+    "workingTree": "adb937b307f8abfbe8128e690b0c1d613c8161297aef5da92d9c55aa511c6137"
+  },
+  "installedBeforeApkSha256": "66fa0892d53a53981f42e20e3eb6b903f5d4c4abfcad5098b384ec1bab83c329",
+  "preservation": {
+    "account": 30,
+    "drafts": 12,
+    "actions": 0,
+    "rowsEqual": true,
+    "journalHash": "6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a",
+    "cookiesEqual": true
+  },
+  "device": {
+    "touched": false,
+    "lockReleased": true,
+    "temporaryForwards": null
+  },
+  "productionChanges": false,
+  "socialWrites": false
+}
