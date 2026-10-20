@@ -1,0 +1,27 @@
+# §4 checks after W1 (server, read-only), 2026-10-20T14:30:40Z; profile and Verse links only
+PASS rorasocial.com WhatsApp /s/profile/rora -> card
+PASS rorasocial.com Discordbot /s/profile/rora -> card
+PASS rorasocial.com iPhone Safari /s/profile/rora -> SPA
+PASS rorasocial.com TikTok in-app iPhone /s/profile/rora -> SPA
+PASS rorasocial.com Discordbot ?rora_web=1 -> SPA (no loop)
+PASS rorasocial.com Discordbot /s/verse/303 -> Verse card (og:image https://api.rorasocial.com/api/share/preview/verse/303.jpg)
+PASS rorasocial.com Verse og:image -> 200 image/jpeg
+PASS rorasocial.com AASA 200 json, contains rora_web, bytes = R's file (ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2)
+PASS rorasocial.com assetlinks.json bytes = R's file (25eec099270020e50d5de5195ed2accf36aeb5582ff79bbfdad8cd05708f63b2)
+PASS app.rorasocial.com WhatsApp /s/profile/rora -> card
+PASS app.rorasocial.com Discordbot /s/profile/rora -> card
+PASS app.rorasocial.com iPhone Safari /s/profile/rora -> SPA
+PASS app.rorasocial.com TikTok in-app iPhone /s/profile/rora -> SPA
+PASS app.rorasocial.com Discordbot ?rora_web=1 -> SPA (no loop)
+PASS app.rorasocial.com Discordbot /s/verse/303 -> Verse card (og:image https://api.rorasocial.com/api/share/preview/verse/303.jpg)
+PASS app.rorasocial.com Verse og:image -> 200 image/jpeg
+PASS app.rorasocial.com AASA 200 json, contains rora_web, bytes = R's file (ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2)
+PASS app.rorasocial.com assetlinks.json bytes = R's file (25eec099270020e50d5de5195ed2accf36aeb5582ff79bbfdad8cd05708f63b2)
+PASS index.html identical on both hosts (2d8101fe292206ba06744d87db0dc56ba14b3b7b24750164b62d06878fc05add), entry assets/index-DPjhId0a.js
+PASS served entry contains R-only string: join_request_accept_in_progress
+PASS served entry contains R-only string: join_request_superseded
+PASS served entry contains R-only string: This verse is in development. Coming soon.
+PASS served entry contains R-only string: verse_join_accepted
+PASS served entry contains R-only string: You can share with up to 10 people at a time
+
+TOTAL pass=24 fail=0

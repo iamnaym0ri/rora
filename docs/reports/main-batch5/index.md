@@ -41,6 +41,14 @@ Each role keeps its own section current on its own branch. The server merges the
   - Rollback: Railway `446995f5`, Vercel `dpl_EMF5SaHSRMuSiyk2x1c5eTtpth8W`.
   - [Assembly receipt and evidence](server/assembly-r3/assembly-r3.md).
   - **Nothing deployed or applied.**
+- **Round-3 R released and verified (2026-10-20).**
+  - Released under the owner's grant ([receipt](server/evidence/release-application-round3.md), `ada47d35`): D11, D12, B1 Railway `9df352ba`, W1 Vercel `dpl_BKe7XBwkYmdSMHTPaGoEDfFpzrjs`. Owner `backend-live` #538.
+  - [Deploy verification](server/deploy-verification-round3.md), read-only:
+    - `/health` R, 14/14 workers;
+    - verify 7/7 `t`;
+    - D12 runtime call `missing` / `42501`;
+    - §5 reads pass (write guard, 0 refused);
+    - Vercel `gitSource.sha` = R on both hosts, §4 24/24.
 - **For android:** the frontend inbox registry entry (`verse_join_accepted`, the Accept label, `verse_join_declined` retired). See the contract.
 
 ### Round 2 (manifest revision 2)

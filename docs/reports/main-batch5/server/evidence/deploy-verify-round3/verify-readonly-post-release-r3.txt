@@ -1,0 +1,19 @@
+# MAIN_B5R3_verify_readonly.sql (sha256 dee54b8a…, byte-exact from R) on production, read only, 2026-10-20T14:29:42Z
+BEGIN
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+ step |                                                     check                                                     | ok |              detail              
+------+---------------------------------------------------------------------------------------------------------------+----+----------------------------------
+ P    | inbox_events_valid_event_type present, with the TRACK_B direct_message_received addition                      | t  | 
+ P    | verse_join_requests: status CHECK allows pending/approved/declined/cancelled; the pending-unique index exists | t  | 
+ P    | ensure_self_verse_identity_v1 equals the D12 proof fixture (md5 without CR 35ffe805...)                       | t  | 35ffe80564269c96c0a9773e22dccdec
+ D11  | inbox_events_valid_event_type accepts verse_join_accepted and keeps every earlier value                       | t  | 
+ D12  | accept_verse_join_request_v1(bigint,text,bigint,jsonb) exists, SECURITY DEFINER, search_path public, pg_temp  | t  | postgres
+ D12  | EXECUTE: service_role yes; anon, authenticated and PUBLIC no                                                  | t  | 
+ D12  | the body is D12: row lock, the attempt check, the identity call and the done mark                             | t  | 
+(7 rows)
+
+ROLLBACK

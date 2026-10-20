@@ -1,0 +1,36 @@
+# D12 runtime identity (read only), 2026-10-20T14:29:44Z
+## as service_role
+BEGIN
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+SET
+ current_user |         result         
+--------------+------------------------
+ service_role | {"outcome": "missing"}
+(1 row)
+
+ROLLBACK
+## as authenticated
+BEGIN
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+SET
+psql:/w/d12-authenticated.sql:4: ERROR:  permission denied for function accept_verse_join_request_v1
+ROLLBACK
+## as authenticated (VERBOSITY verbose)
+BEGIN
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+SET
+psql:/w/d12-authenticated-verbose.sql:5: ERROR:  42501: permission denied for function accept_verse_join_request_v1
+LOCATION:  aclcheck_error, aclchk.c:2843
+ROLLBACK
