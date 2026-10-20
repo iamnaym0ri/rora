@@ -1,0 +1,38 @@
+# Round-2b combined tree verification (R3 assembly), 2026-10-20T01:39:18Z
+HEAD (merge) ada436419919913a9180b67f117cfadc76842408; previous R 52412cee; client 04d828ef
+rora-frontend/src                        R3=1db2efc029e8f3900c624ff05598711c378a3cd2 04d828ef=1db2efc029e8f3900c624ff05598711c378a3cd2 52412cee=2fd8edb1eab601da33cad314d4cd19dbb4df09a3
+rora-frontend/tests                      R3=3ed4d9c737f3b18a93b1e197695b442cf1ac3ecc 04d828ef=3ed4d9c737f3b18a93b1e197695b442cf1ac3ecc 52412cee=3c2d514091e43d8e6ef382f3bf5e51c5fbfea7b9
+rora-frontend/android                    R3=406850ec8e4d3f0f1789c454b279e5499e0f20ea 04d828ef=406850ec8e4d3f0f1789c454b279e5499e0f20ea 52412cee=406850ec8e4d3f0f1789c454b279e5499e0f20ea
+rora-frontend/package.json               R3=1ad07e536994113e6635ead8b6c5845ea2b2d72c 04d828ef=1ad07e536994113e6635ead8b6c5845ea2b2d72c 52412cee=1ad07e536994113e6635ead8b6c5845ea2b2d72c
+rora-frontend/package-lock.json          R3=28b880479212fbea36f9420f21c3dacca65ea59c 04d828ef=28b880479212fbea36f9420f21c3dacca65ea59c 52412cee=28b880479212fbea36f9420f21c3dacca65ea59c
+rora-frontend/ios                        R3=0ca57431b1b3e46836bf024da81d11236228c8cc 6a5282e0=0ca57431b1b3e46836bf024da81d11236228c8cc 52412cee=0ca57431b1b3e46836bf024da81d11236228c8cc 04d828ef=0ca57431b1b3e46836bf024da81d11236228c8cc
+backend-logic                            R3=c11fbb695395640a0fb68637c6e05638e60932c4 52412cee=c11fbb695395640a0fb68637c6e05638e60932c4 58fd97c7=c11fbb695395640a0fb68637c6e05638e60932c4
+backend-logic/scripts/sql                R3=e49f1fc12c531583df5dfc77dd37c5398d1b68f8 52412cee=e49f1fc12c531583df5dfc77dd37c5398d1b68f8 58fd97c7=e49f1fc12c531583df5dfc77dd37c5398d1b68f8
+backend-logic/priv-portal-dist           R3=6d8a91bef7cd40ae1e421b30f04076de606108ff 52412cee=6d8a91bef7cd40ae1e421b30f04076de606108ff 58fd97c7=6d8a91bef7cd40ae1e421b30f04076de606108ff
+shared                                   R3=641311969d4eed8fbbfeb7bb7d7ecd056309d4fc 52412cee=641311969d4eed8fbbfeb7bb7d7ecd056309d4fc 58fd97c7=d21fd7af47ca0f710e7b2f331b33f3665dec2026
+infra                                    R3=05c948f48cb9ef0021620d19a472168e042663d6 52412cee=05c948f48cb9ef0021620d19a472168e042663d6 58fd97c7=05c948f48cb9ef0021620d19a472168e042663d6
+embed-worker                             R3=4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770 52412cee=4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770 58fd97c7=4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770
+rora-admin-portal                        R3=32ac791c2dc61f4450a10686bf4bae081a98016f 52412cee=32ac791c2dc61f4450a10686bf4bae081a98016f 58fd97c7=32ac791c2dc61f4450a10686bf4bae081a98016f
+rora-frontend/vercel.json                R3=7309c0ca04ae68bfbf2c4ea827ef30b3398627f6 52412cee=7309c0ca04ae68bfbf2c4ea827ef30b3398627f6 58fd97c7=7309c0ca04ae68bfbf2c4ea827ef30b3398627f6
+rora-frontend/public                     R3=8eb41a9903cc80272864ec1df2d1fcc73e8cad16 52412cee=8eb41a9903cc80272864ec1df2d1fcc73e8cad16 58fd97c7=8eb41a9903cc80272864ec1df2d1fcc73e8cad16
+rora-frontend/public/.well-known         R3=732447ca3839eb8e03ee9778a9ba20dc090ae3f8 52412cee=732447ca3839eb8e03ee9778a9ba20dc090ae3f8 58fd97c7=732447ca3839eb8e03ee9778a9ba20dc090ae3f8
+
+## Every non-docs path that differs between R 52412cee and R3:
+rora-frontend/src/main/components/ShareSheetModal.jsx
+rora-frontend/src/main/components/SharedVersePostDialog.jsx
+rora-frontend/src/main/feed/JoinedPostChrome.jsx
+rora-frontend/src/main/main.css
+rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx
+rora-frontend/src/main/profileLibrary/savedPostAction.js
+rora-frontend/tests/fixtures/batch5-owner-extras.html
+rora-frontend/tests/fixtures/batch5-owner-extras.jsx
+rora-frontend/tests/fixtures/batch5-release-fix.html
+rora-frontend/tests/fixtures/batch5-release-fix.vite.mjs
+## of which outside rora-frontend/src and rora-frontend/tests:
+(none above = every non-client path identical to R 52412cee)
+## R3 non-docs tree vs client 04d828ef:
+(none = identical)
+## git.deploymentEnabled:
+{'deploymentEnabled': False}
+## verse/* heads on origin:
+0

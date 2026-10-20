@@ -1,54 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catalogQuery, catalogPage, mergeCatalogRows, buildDiscoverShelves, catalogIdentityLabel, catalogInviteOnly, catalogCanSelfJoin } from './verseCatalog.js';
-const row = (id, extra = {}) => ({ verse_id: id, name: 'Duplicate', slug: `verse-${id}`, visibility: 'public', catalog_section: 'public', join_mode: 'public', ...extra });
-test('search/filter parameters use server catalog coordinates', () => {
-  assert.deepEqual(catalogQuery('  Quiet  ', 'recipe:reader'), { q: 'Quiet', recipe_key: 'reader' });
-  assert.deepEqual(catalogQuery('', 'section:first_generation'), { section: 'first_generation' });
-  assert.deepEqual(catalogQuery('', 'legacy'), { template_key: 'legacy' });
-  assert.equal(catalogQuery('x'.repeat(80)).q.length, 64);
+import { catalogQuery, catalogPage, mergeCatalogRows, buildDiscoverShelves, catalogCanSelfJoin } from './verseCatalog.js';
+const shelves = [{key:'predefined',title:'Predefined'},{key:'public',title:'Public'},{key:'invite_only',title:'Invite-only'},
+ {key:'recipe:reader',title:'Reader Recipe Verses'},{key:'first_generation',title:'First generation'}];
+const row = (id, extra = {}) => ({verse_id:id,name:'Duplicate',slug:`verse-${id}`,catalog_section:'public',join_mode:'public',library_shelves:['public'],...extra});
+test('catalog pages preserve authoritative shelves, progress, exact IDs and fail closed on incomplete contracts', () => {
+ const response = {catalogVersion:1,offset:0,total:2,nextOffset:2,verses:[row(1),row(2)],libraryShelves:shelves};
+ assert.equal(catalogPage(response,0).shelves,shelves);
+ assert.equal(catalogPage({...response,verses:[]},0).nextOffset,2);
+ for (const patch of [{libraryShelves:null},{verses:[row(1,{library_shelves:null})]},{offset:1},{nextOffset:0},{catalogVersion:0}]) assert.throws(()=>catalogPage({...response,...patch},0));
+ assert.deepEqual(mergeCatalogRows([row(1),row(2)],[row(2,{name:'Updated'})]).map(r=>r.name),['Duplicate','Updated']);
 });
-test('pages retain exact IDs, support empty progress and reject unversioned/inconsistent success', () => {
-  const response = { catalogVersion: 1, offset: 0, total: 3, nextOffset: 2, verses: [row(1), row(2)] };
-  assert.equal(catalogPage(response, 0).nextOffset, 2);
-  assert.equal(catalogPage({ ...response, verses: [] }, 0).nextOffset, 2);
-  assert.equal(catalogPage({ ...response, offset: 2, nextOffset: null }, 2).nextOffset, null);
-  for (const changes of [{ catalogVersion: undefined }, { offset: 1 }, { nextOffset: 0 }, { total: -1 }, { verses: [row('invalid')] }, { verses: [row(1, { catalog_section: undefined })] }, { verses: [row(1, { join_mode: undefined })] }, { verses: [row(1, { join_mode: 'unknown' })] }]) assert.throws(() => catalogPage({ ...response, ...changes }, 0));
-  assert.deepEqual(mergeCatalogRows([row(1), row(2)], [row(2, { name: 'Updated' }), row(3)]).map(row => [row.verse_id, row.name]), [[1, 'Duplicate'], [2, 'Updated'], [3, 'Duplicate']]);
+test('shelf membership and order come only from server; visibility/recipe guesses never add entries', () => {
+ const rows=[row(1,{name:'Zed',library_shelves:['public','recipe:reader']}),row(2,{name:'Alpha',library_shelves:['public','recipe:reader']}),
+ row(3,{recipe_key:'reader',library_shelves:['first_generation']}),row(4,{recipe_key:'reader',library_shelves:['predefined']})];
+ const result=buildDiscoverShelves(rows,shelves);
+ assert.deepEqual(result.map(s=>s.label),['Predefined','Public','Reader Recipe Verses','First generation']);
+ assert.deepEqual(result.find(s=>s.key==='recipe:reader').rows.map(r=>r.verse_id),[2,1]);
+ assert.deepEqual(buildDiscoverShelves(rows),[]);
+ assert.deepEqual(buildDiscoverShelves([],shelves),[]);
+ assert.deepEqual(buildDiscoverShelves([row(1,{library_shelves:[]})],shelves),[]);
 });
-test('exclusive access/generation shelves preserve unknown recipes and duplicate identities', () => {
-  const rows = Array.from({ length: 25 }, (_, i) => row(i + 1, { visibility: 'invite_only', catalog_section: 'invite_only', join_mode: 'invite_only', recipe_key: 'reader', catalog_generation: 'recipe' }));
-  rows.push(row(30, { catalog_generation: 'first_generation', catalog_section: 'invite_only', join_mode: 'invite_only' }), row(31, { catalog_generation: 'unknown' }), row(32, { recipe_key: 'retired_recipe', catalog_generation: 'recipe' }));
-  const shelves = buildDiscoverShelves(rows);
-  assert.ok(!shelves.some(s => s.key.startsWith('recipe-')));
-  assert.equal(shelves.find(s => s.key === 'invite-only').rows.length, 25);
-  assert.deepEqual(shelves.find(s => s.key === 'first-generation').rows.map(r => r.verse_id), [30]);
-  assert.ok(shelves.find(s => s.key === 'public-verses').rows.some(r => r.verse_id === 31));
-  assert.ok(shelves.find(s => s.key === 'public-verses').rows.some(r => r.verse_id === 32));
-  assert.notEqual(catalogIdentityLabel(rows[0]), catalogIdentityLabel(rows[1]));
-});
-
-test('published fields place all six unlisted entries without changing stored visibility or inferring admission', () => {
-  const unlisted = [153,219,228,231,234].map(id => row(id, { visibility: 'unlisted', recipe_key: 'reader', catalog_generation: 'recipe', catalog_section: 'public', join_mode: 'link' }));
-  const legacy = row(139, { visibility: 'unlisted', catalog_generation: 'first_generation', catalog_section: 'invite_only', join_mode: 'invite_only' });
-  const shelves = buildDiscoverShelves([...unlisted, legacy]);
-  assert.deepEqual(shelves.find(s => s.key === 'public-verses').rows.map(r => r.verse_id), [153,219,228,231,234]);
-  assert.equal(shelves.flatMap(s => s.rows).length, 6);
-  assert.deepEqual(shelves.find(s => s.key === 'first-generation').rows.map(r => r.verse_id), [139]);
-  assert.ok(!shelves.some(s => s.key === 'invite-only'));
-  assert.equal(catalogInviteOnly(legacy), true);
-  assert.equal(catalogCanSelfJoin(legacy), false);
-  assert.ok(unlisted.every(r => !catalogCanSelfJoin(r) && r.visibility === 'unlisted'));
-});
-
-test('only an explicit public join mode offers direct Join; legacy and unknown rows use authoritative preview', () => {
-  assert.equal(catalogCanSelfJoin(row(1)), true);
-  assert.equal(catalogCanSelfJoin({ visibility: 'public' }), false);
-  assert.equal(catalogCanSelfJoin(row(1, { join_mode: 'future' })), false);
-  const privateRow = row(2, { visibility: 'private', catalog_section: 'invite_only', join_mode: 'invite_only' });
-  assert.equal(catalogInviteOnly(privateRow), true);
-  assert.deepEqual(buildDiscoverShelves([privateRow]).map(s => s.key), ['invite-only']);
-  const recipeReclassified = row(3, { visibility: 'invite_only', catalog_generation: 'unknown', catalog_section: 'public', join_mode: 'public' });
-  assert.equal(catalogCanSelfJoin(recipeReclassified), true, 'published admission overrides stored metadata');
-  assert.deepEqual(buildDiscoverShelves([recipeReclassified]).map(s => s.key), ['public-verses']);
+test('admission remains separate from shelving; search filters keep existing contract', () => {
+ assert.deepEqual(catalogQuery(' Quiet ','recipe:reader'),{q:'Quiet',recipe_key:'reader'});
+ assert.deepEqual(catalogQuery('','section:first_generation'),{section:'first_generation'});
+ assert.equal(catalogCanSelfJoin(row(1,{join_mode:'invite_only',library_shelves:['public']})),false);
+ assert.equal(catalogCanSelfJoin({visibility:'public'}),false);
 });

@@ -96,7 +96,7 @@ function PacketHeader({ packet, meta, onOpenAuthorProfile }) {
 // like toggles through the post's own like action, and the comment count
 // opens the post's discussion in its Verse. Both used to be buttons that did
 // nothing when pressed.
-function PacketActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, onComment }) {
+function PacketActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, onComment, staticPreview }) {
   const [likePending, setLikePending] = useState(false);
   const stats = packet?.payload?.stats || {};
   const likeAction = packet?.payload?.actions?.find((action) => action?.key === "like");
@@ -110,6 +110,10 @@ function PacketActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, on
       setLikePending(false);
     }
   };
+  if (staticPreview) return <div className="vf-actions">
+    <span className="vf-action"><Heart size={14} /> {metric(stats.likeCount)}</span>
+    <span className="vf-action"><MessageCircle size={14} /> {metric(stats.commentCount)}</span>
+  </div>;
   return (
     <div className="vf-actions">
       <button className={`vf-action${liked ? " is-active" : ""}`} type="button" onClick={toggleLike}
@@ -136,25 +140,25 @@ function PacketActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, on
   );
 }
 
-export function GenericPacketCard({ packet, meta, onToggleLike, onSave, onShare, onEnterVerse, onComment, onOpenAuthorProfile, className = "" }) {
+export function GenericPacketCard({ packet, meta, onToggleLike, onSave, onShare, onEnterVerse, onComment, onOpenAuthorProfile, staticPreview = false, className = "" }) {
   const accent = meta?.accentColor || packet?.verse?.accentColor || "#9ea6b6";
   return (
     <article className={`vf-card vf-generic ${className}`.trim()} style={{ "--vf-accent": accent }}>
       <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={onOpenAuthorProfile} />
       <PacketMedia packet={packet} />
       {packet?.payload?.text ? <p className="vf-body">{packet.payload.text}</p> : null}
-      <PacketActions packet={packet} onToggleLike={onToggleLike} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} onComment={onComment} />
+      <PacketActions staticPreview={staticPreview} packet={packet} onToggleLike={onToggleLike} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} onComment={onComment} />
     </article>
   );
 }
 
-export function GenericMediaCard({ packet, meta, onToggleLike, onSave, onShare, onEnterVerse, onComment, onOpenAuthorProfile, className = "" }) {
+export function GenericMediaCard({ packet, meta, onToggleLike, onSave, onShare, onEnterVerse, onComment, onOpenAuthorProfile, staticPreview = false, className = "" }) {
   return (
     <article className={`vf-card vf-media ${className}`.trim()}>
       <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={onOpenAuthorProfile} />
       <PacketMedia packet={packet} />
       {packet?.payload?.text ? <p className="vf-body">{packet.payload.text}</p> : null}
-      <PacketActions packet={packet} onToggleLike={onToggleLike} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} onComment={onComment} />
+      <PacketActions staticPreview={staticPreview} packet={packet} onToggleLike={onToggleLike} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} onComment={onComment} />
     </article>
   );
 }
@@ -173,7 +177,7 @@ export function TechPostCard({ packet, meta, ...rest }) {
       <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={rest.onOpenAuthorProfile} />
       <PacketMedia packet={packet} />
       {packet?.payload?.text ? <p className="vf-body vf-tech-copy">{packet.payload.text}</p> : null}
-      <PacketActions packet={packet} onToggleLike={rest.onToggleLike} onSave={rest.onSave} onShare={rest.onShare} onEnterVerse={rest.onEnterVerse} onComment={rest.onComment} />
+      <PacketActions staticPreview={rest.staticPreview} packet={packet} onToggleLike={rest.onToggleLike} onSave={rest.onSave} onShare={rest.onShare} onEnterVerse={rest.onEnterVerse} onComment={rest.onComment} />
     </article>
   );
 }

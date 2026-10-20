@@ -1,3 +1,5 @@
+import VerseEngagementHost from './engagement/VerseEngagementHost.jsx';
+import { openVerseEngagement } from './engagement/verseEngagementEvents.js';
 import SharedVersePostHost from './components/SharedVersePostDialog.jsx';
 import useDismissLayer from "../platform/useDismissLayer.js";
 import ProtectedImage from "../components/media/ProtectedImage.jsx";
@@ -1162,6 +1164,12 @@ function MainShellInner({ customStageContent = null }) {
     // a comment. Before this, every one of those events fell past the content
     // branch (their target_type is "verse_post", not "post") and dumped the
     // user on /main/feed.
+    if (route === "verse_card" || surface === "verse_card") {
+      const verseId = parseTextId(navTarget?.verseId, focusTarget?.entityId, event?.target_id);
+      if (/^[1-9]\d*$/.test(verseId || '')) { openVerseEngagement(verseId); return true; }
+      return false;
+    }
+
     if (route === "profile_verse" || surface === "profile_verse" || entityType === "verse_post") {
       const ownerUserId = parseNumericId(
         navTarget?.userId,
@@ -3118,6 +3126,7 @@ function MainShellInner({ customStageContent = null }) {
         )}
       </main>
       <SharedVersePostHost />
+      <VerseEngagementHost />
 
       <nav className={`main-bottom-dock main-mobile-dock${keyboardOpen ? " is-keyboard-open" : ""}`} data-section={activeSection}>
         <div className="main-bottom-dock-inner">

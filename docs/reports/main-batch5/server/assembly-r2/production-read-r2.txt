@@ -1,0 +1,41 @@
+# P0-style read-only production reading, 2026-10-19T22:40:17Z (assembly; repeated by the operator at P0)
+## /health
+{'status': 'ok', 'deployedSha': '28f1646a64f980bfbb9711d3cdc1727168102e94'}
+workers: 14 / 14
+## Railway API deployments (read-only list)
+8877da0d-2dd6-428f-b567-4c2347cc9d44 SUCCESS 2026-10-18T19:03:55.056Z 28f1646a64f980bfbb9711d3cdc1727168102e94
+19ff295a-51cc-42d3-bd3e-dcb0db29c360 REMOVED 2026-10-17T06:52:01.411Z 4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35
+cf3a490d-cb83-4ae2-95a8-761a803ce75d REMOVED 2026-10-17T04:17:22.769Z 2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49
+14d2f11b-728b-415e-85f6-82f38ec1d06f REMOVED 2026-10-17T04:13:10.361Z 69ff67d5e549fdcd4e78bbc34925eae7922d931d
+## vercel inspect rorasocial.com
+## vercel inspect app.rorasocial.com
+## vercel inspect rorasocial.com
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+Vercel CLI 62.1.0 (Node.js 24.14.1)
+Fetching deployment "rorasocial.com" in joshua-nyamoris-projects
+> Fetched deployment "rora-1laooqztc-joshua-nyamoris-projects.vercel.app" in joshua-nyamoris-projects [355ms]
+  General
+    id		dpl_JD58R9Zow6yT8tqj2aqApXkzbqvz
+    name	rora
+    target	production
+    status	● Ready
+    url		https://rora-1laooqztc-joshua-nyamoris-projects.vercel.app
+    created	Sun Oct 18 2026 12:13:48 GMT-0700 (Pacific Daylight Time) [1d ago]
+  Build Machine
+    requested build machine basic
+    actual assigned cores   2 vCPU (actual assignment)
+## vercel inspect app.rorasocial.com
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+Vercel CLI 62.1.0 (Node.js 24.14.1)
+Fetching deployment "app.rorasocial.com" in joshua-nyamoris-projects
+> Fetched deployment "rora-1laooqztc-joshua-nyamoris-projects.vercel.app" in joshua-nyamoris-projects [733ms]
+  General
+    id		dpl_JD58R9Zow6yT8tqj2aqApXkzbqvz
+    name	rora
+    target	production
+    status	● Ready
+    url		https://rora-1laooqztc-joshua-nyamoris-projects.vercel.app
+    created	Sun Oct 18 2026 12:13:48 GMT-0700 (Pacific Daylight Time) [1d ago]
+  Build Machine
+    requested build machine basic
+    actual assigned cores   2 vCPU (actual assignment)

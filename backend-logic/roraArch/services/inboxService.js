@@ -1,4 +1,5 @@
 import { filterPostReferences } from "./mainPostAccess.js";
+import { projectVerseNotifications } from "./inboxVerseAccess.js";
 import * as inboxModel from "../models/inboxModel.js";
 import * as socialModel from "../models/socialModel.js";
 import * as identityModel from "../models/identityModel.js";
@@ -17,6 +18,7 @@ import {
 import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import { generateInviteToken, inviteTokenColumns, inviteTokenHash, revealInviteTokenForRecipient, sealInviteTokenForRecipient } from "../contracts/inviteToken.js";
 import { listInboxV2, unreadInboxV2, actInboxV2 } from "./inboxConversationService.js";
+import { presentableInboxEvent } from "../contracts/inboxV2.js";
 import { friendRequestAvailable, FRIEND_REQUEST_UNAVAILABLE_MESSAGE } from "./inboxFriendRequestAvailability.js";
 
 // ─── Moderation gating for content-related events ────────────
@@ -163,13 +165,35 @@ function verseLabel({ verseName, verseSlug }) {
  * `ownerUserId` is required: without it the deep link has no profile to open
  * and the inbox row silently falls through to /main/feed.
  */
+/**
+ * MAIN-B5 C5-2.09: the actor a recipient may see. When the actor is a Verse's
+ * owner and the Verse is anonymous to that recipient, the event carries the
+ * anonymous author and NO actor id (the comment row keeps the real author for
+ * moderation; the idempotency key still dedupes). Otherwise the real actor.
+ */
+function anonymousOrReal(anonymousAuthor, real) {
+  if (anonymousAuthor) {
+    const name = anonymousAuthor.username || anonymousAuthor.displayName || "username";
+    return { anonymous: true, id: null, username: name, displayName: anonymousAuthor.displayName || name,
+      pfp: anonymousAuthor.profilePicture || null, handle: name };
+  }
+  return { anonymous: false, id: real.id, username: real.username, displayName: real.displayName || real.username,
+    pfp: real.pfp, handle: handleOf(real.username) };
+}
+
+/**
+ * MAIN-B5 C5-2.09: with no owner (Rora's own Verses, or a recipient the Verse
+ * is anonymous to) the target is the Verse's card comments, `verse_card`, and
+ * carries no profile.
+ */
 function versePostTargets({ verseId, verseSlug, verseName, ownerUserId, commentId = null, parentCommentId = null }) {
   const view = commentId ? "comments" : undefined;
+  const onCard = ownerUserId == null;
   return {
     targetType: "verse_post",
     targetId: verseId != null ? String(verseId) : null,
     navTarget: {
-      route: "profile_verse",
+      route: onCard ? "verse_card" : "profile_verse",
       verseId: verseId != null ? Number(verseId) : null,
       verseSlug: verseSlug || null,
       verseName: verseName || null,
@@ -178,7 +202,7 @@ function versePostTargets({ verseId, verseSlug, verseName, ownerUserId, commentI
       view,
     },
     focusTarget: {
-      surface: "profile_verse",
+      surface: onCard ? "verse_card" : "profile_verse",
       entityType: "verse_post",
       entityId: verseId != null ? String(verseId) : null,
       profileUserId: ownerUserId != null ? Number(ownerUserId) : null,
@@ -525,6 +549,9 @@ export async function emitMentioned({
   verseSlug = null,
   verseName = null,
   verseOwnerUserId = null,
+  // MAIN-B5 C5-2.08/2.09: async (recipientId) → { canRead, ownerHidden,
+  // anonymousActor } — this recipient's view of the Verse (see notifyVerseComment).
+  verseRecipientView = null,
   commentId = null,
   parentCommentId = null,
   surfaceLabel = null,
@@ -537,12 +564,18 @@ export async function emitMentioned({
   if (!gate.allowed) return null;
 
   const isVersePost = verseId != null;
+  const view = isVersePost && verseRecipientView ? await verseRecipientView(mentionedUserId) : null;
+  // C5-2.08.3 (U10): no comment text, and no event, for someone who may not read this Verse's comments.
+  if (isVersePost && verseRecipientView && !view?.canRead) return null;
+  const ownerForRecipient = view?.ownerHidden ? null : verseOwnerUserId;
+  // C5-2.09: a hidden owner mentioning someone shows as the anonymous author.
+  const actor = anonymousOrReal(view?.anonymousActor, { id: mentionerId, username: mentionerUsername, pfp: mentionerPfp, displayName: mentionerUsername });
   const targets = isVersePost
     ? versePostTargets({
         verseId,
         verseSlug,
         verseName,
-        ownerUserId: verseOwnerUserId,
+        ownerUserId: ownerForRecipient,
         commentId,
         parentCommentId,
       })
@@ -565,8 +598,8 @@ export async function emitMentioned({
       : `a ${postType === "tweet" ? "tweet" : "post"}`);
   const previewText = truncate(preview);
   const msg = previewText
-    ? `${handleOf(mentionerUsername)} mentioned you in ${where}: "${previewText}"`
-    : `${handleOf(mentionerUsername)} mentioned you in ${where}.`;
+    ? `${actor.handle} mentioned you in ${where}: "${previewText}"`
+    : `${actor.handle} mentioned you in ${where}.`;
 
   // The key includes the comment id so two mentions of the same person on the
   // same Verse — one per comment — are two rows, not one deduped away.
@@ -575,7 +608,7 @@ export async function emitMentioned({
 
   return inboxModel.createInboxEvent({
     userId: mentionedUserId,
-    actorId: mentionerId,
+    actorId: actor.id,
     eventType: "mention",
     status: "unread",
     message: msg,
@@ -583,10 +616,10 @@ export async function emitMentioned({
     targetId: targets.targetId,
     parentType: isVersePost && commentId ? "verse_post" : null,
     parentId: isVersePost && commentId ? String(verseId) : null,
-    navTarget: targets.navTarget,
-    actorUsername: mentionerUsername,
-    actorPfp: mentionerPfp,
-    actorDisplayName: mentionerUsername,
+    navTarget: actor.anonymous ? { ...targets.navTarget, anonymousActor: true } : targets.navTarget,
+    actorUsername: actor.username,
+    actorPfp: actor.pfp,
+    actorDisplayName: actor.displayName,
     idempotencyKey,
     bodyPreview: previewText,
     focusTarget: targets.focusTarget,
@@ -721,6 +754,8 @@ export async function emitVersePostCommented({
   parentCommentId = null,
   parentCommentAuthorId = null,
   commentBody,
+  // MAIN-B5 C5-2.08/2.09: async (recipientId) → { canRead, ownerHidden, anonymousActor }.
+  recipientView = null,
 }) {
   const preview = truncate(commentBody);
   const label = verseLabel({ verseName, verseSlug });
@@ -735,23 +770,30 @@ export async function emitVersePostCommented({
       actorId: commenterId,
       verseId,
     });
-    if (gate.allowed) {
+    const view = recipientView ? await recipientView(replyRecipientId) : null;
+    // C5-2.08.3 (U10): a recipient who may no longer read these comments gets nothing.
+    if (gate.allowed && (!recipientView || view?.canRead)) {
+      const actor = anonymousOrReal(view?.anonymousActor, { id: commenterId, username: commenterUsername,
+        pfp: commenterPfp, displayName: commenterDisplayName || commenterUsername });
+      const targets = versePostTargets({
+        verseId, verseSlug, verseName, commentId, parentCommentId,
+        ownerUserId: view?.ownerHidden ? null : ownerUserId,
+      });
       await inboxModel.createInboxEvent({
         userId: replyRecipientId,
-        actorId: commenterId,
+        actorId: actor.id,
         eventType: "verse_post_reply",
         status: "unread",
         message: preview
-          ? `${handleOf(commenterUsername)} replied to your comment on ${label}: "${preview}"`
-          : `${handleOf(commenterUsername)} replied to your comment on ${label}.`,
-        ...versePostTargets({
-          verseId, verseSlug, verseName, ownerUserId, commentId, parentCommentId,
-        }),
+          ? `${actor.handle} replied to your comment on ${label}: "${preview}"`
+          : `${actor.handle} replied to your comment on ${label}.`,
+        ...targets,
+        ...(actor.anonymous ? { navTarget: { ...targets.navTarget, anonymousActor: true } } : {}),
         parentType: "verse_post",
         parentId: String(verseId),
-        actorUsername: commenterUsername,
-        actorPfp: commenterPfp,
-        actorDisplayName: commenterDisplayName || commenterUsername,
+        actorUsername: actor.username,
+        actorPfp: actor.pfp,
+        actorDisplayName: actor.displayName,
         idempotencyKey: `verse_reply_${commenterId}_${verseId}_${commentId}`,
         bodyPreview: preview,
       });
@@ -760,7 +802,8 @@ export async function emitVersePostCommented({
   }
 
   const ownerAlreadyNotified = notified.some((id) => Number(id) === Number(ownerUserId));
-  if (!ownerAlreadyNotified) {
+  // Rora's own Verses have no owner (C5-2.08.2).
+  if (ownerUserId != null && !ownerAlreadyNotified) {
     const gate = await gateEvent({
       eventType: "verse_post_commented",
       recipientId: ownerUserId,
@@ -1308,6 +1351,9 @@ export const markReadV2 = inboxV2Handler(req => actInboxV2(req.user.id, "read", 
 export const markAllReadV2 = inboxV2Handler(req => actInboxV2(req.user.id, "read-all", req.body));
 export const dismissV2 = inboxV2Handler(req => actInboxV2(req.user.id, "dismiss", req.body));
 
+// v1 reads at most this many 100-row pages per request (#428 R7).
+const INBOX_V1_SCAN_PAGES = 5;
+
 export async function getInbox(req, res) {
   try {
     const userId = req.user.id;
@@ -1316,19 +1362,30 @@ export async function getInbox(req, res) {
     const pageLimit = Math.max(1, Math.min(Number(limit) || 50, 100));
     const visible = [];
     let scanCursor = cursor || null;
+    let scanned = 0;
+    let exhausted = false;
+    // MAIN-B5 C5-2.08.3 / C5-2.09 (iMac review #428 R7): every filter, the
+    // Verse-post current-access projection (as in v2) included, runs DURING the
+    // scan, so a page is filled from events the reader may see and the cursor
+    // always advances past what was withheld. The scan is bounded: when it stops
+    // short, the response still carries a usable cursor (the last scanned row).
     while (visible.length <= pageLimit) {
       const page = await inboxModel.getInboxEvents(userId, {
         limit: 100, cursor: scanCursor, statusFilter: filter || "all", bucketFilter: bucket || null,
       });
-      visible.push(...await filterPostReferences(page.events, userId, event =>
+      const referenced = await filterPostReferences(page.events, userId, event =>
         event.nav_target?.postId || event.navTarget?.postId || event.nav_target?.params?.postId || event.navTarget?.params?.postId ||
-        (['post', 'tweet', 'main_post', 'main_tweet'].includes(event.target_type || event.targetType) ? event.target_id || event.targetId : null)));
-      if (!page.hasMore || !page.nextCursor || page.nextCursor === scanCursor) break;
+        (['post', 'tweet', 'main_post', 'main_tweet'].includes(event.target_type || event.targetType) ? event.target_id || event.targetId : null));
+      visible.push(...await projectVerseNotifications(referenced, userId));
+      scanned += 1;
+      if (!page.hasMore || !page.nextCursor || page.nextCursor === scanCursor) { exhausted = true; break; }
       scanCursor = page.nextCursor;
+      if (scanned >= INBOX_V1_SCAN_PAGES) break;
     }
-    const events = visible.slice(0, pageLimit);
-    const result = { events, hasMore: visible.length > pageLimit,
-      nextCursor: events.at(-1)?.created_at || null };
+    const events = visible.slice(0, pageLimit).map(({ _anonymousActor, ...event }) => presentableInboxEvent(event));
+    const hasMore = visible.length > pageLimit || !exhausted;
+    const result = { events, hasMore,
+      nextCursor: !hasMore ? null : visible.length > pageLimit ? events.at(-1)?.created_at || null : scanCursor };
     return res.status(200).json({
       events: projectMediaDeep(result.events.map((event) => revealInviteForRecipient(event, userId, req))),
       hasMore: result.hasMore,

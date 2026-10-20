@@ -1,0 +1,59 @@
+# MAIN-B5 round 2: shared cards and profile interaction checkpoint
+
+Task `android-continue`, execution `android-mvfn8puc-e03k1`, retry a2, 2026-10-19. Implementation **`3ac0e4faccc636fe44cdc1e35c1be60100fc2be8`**, on `android/main-batch5`, delta from validated client-progress #408 **`25dcdeb8fe48b769bb8c2f1355a89c4c07f7cf5f`**. Accepted release baseline remains R `28f1646a`. This is **client-progress**, not the complete candidate.
+
+## Implementation and limits
+
+| ID | Source result | Evidence and remaining work |
+|---|---|---|
+| B5-2.03.4 | Partial | Shared `performExternalShare` now copies the canonical link, shows Copied and waits for paint before opening **Instagram, TikTok, Discord and X on both Android and iOS**. Android prefers ACTION_SEND, then its launcher, then the native sheet; absent X no longer opens its website. Tests cover ordering, failed copy, absent app and cancellation without real sends. Physical per-app capabilities remain unverified. iOS-native fallback source must still be integrated and observed. |
+| B5-2.05.2 | Partial | `VersePostPresentation` is extracted from the actual Profile Verse card and reused by the Verse share overlay. Member count replaces audience text; current engagement counts are static; Preview/ellipsis are absent. Profile typography, phone styles and timeline are shared. A predefined flag renders the Rora star and inert Rora name in a fixture. Complete platform-Verse and anonymous-author data integration awaits the server source. |
+| B5-2.06.3 | Implemented | The DM profile branch uses `SharedProfileCard`: existing authorized profile fields, banner and identical dark overlay/fallback helper, existing avatar/name/username classes, Rora star and bordered blur View profile pill. Existing `canOpenProfile` gates navigation. Fixture checks the navigation callback and visual layout. |
+| B5-2.07.1 | Implemented, phone layout | Joined, Library and Owned use one phone-card path with the image extending behind title/description to the action row. Existing media dimensions stay intact. Fixture measures Joined 257.15625px and Library 266.1875px, unchanged when compared with their original body/footer spacing. Phone visual observation remains due. |
+| B5-2.07.2 | Partial | Enter/Preview is a content-width pill and ellipsis is circular. Like/comment/share counts and the new share entry point await exact engagement contracts; the old heart action remains in this checkpoint. |
+| B5-2.07.3 | Partial | Phone cards say Enter when joined and Preview otherwise. Preview does not join. Membership uses exact Verse ID where available, avoiding collisions between two Verses using one recipe. Desktop/tablet labels and engagement will be completed together in the next card unit. |
+| B5-2.07.4 | Implemented, phone layout | A joined Verse has one top-right outline/filled favourite control with a transition. Unjoined cards have none. Old liked/favourite corner indicators and phone recommendation chips are removed; Default/status stay top-left. Physical motion remains unverified. |
+| B5-2.10.1–10.2 | Client partial | Existing authorized catalog fields drive Predefined, Public, Invite-only, alphabetic recipe shelves, First generation. Public/invite-only rows also appear in their recipe shelf; predefined/first-generation rows appear only in their own shelves. No admission rule changes. Server publication and its eventual authoritative shelf projection are still integration work. |
+| B5-2.10.3 | Implemented | Empty shelves are filtered out; populated shelves and rows sort deterministically. Node fixtures cover duplicate membership, exclusive predefined/first-generation placement, ordering and empty sections. |
+| B5-2.11.2 | Partial | Authorized member centre view now starts with `JoinedFeedPost`, the Joined-feed renderer path. Existing comments/share/action callbacks remain wired. Full DM packet projection, nonmember prompts, all post families and secondary expanded-content parity are still open. |
+| B5-2.12.1 | Partial | Profile's outer wheel/touch handlers now leave `.main-profile-comments-compact` to its inner scroll container and cancel outer inertia at touch start there. CSS contains vertical overscroll. This addresses the competing handler in source; actual Android/iPhone gesture evidence is pending. |
+| B5-2.12.2 | Partial | Saved recipe tiles are inert until tapped; all Saved tiles allow the tab-swipe recognizer to start, retaining its direction thresholds. Verse Saved items open the authorized shared centre through `JoinedFeedPost`. Fixture proves inert Reader tile → live Reader centre. Main-post focus keeps its existing path; all-family slideshow, physical tab swipes and full centre interactions still need completion/observation. |
+| B5-2.12.3 | Implemented | Profile-post settings stay in one portal through a 200ms exit (160ms fade with reduced motion). Switching from portal to inline during close had discarded the animation; that remount is removed. Tests exercise all four current audience choices, Cancel, failed save retention, archive/remove confirmation and exact request payloads. This excludes the new members-only setting, which is B5-2.08.4 pending server integration. |
+| B5-2.13.1 | Implemented source consistency | `JoinedPostChrome` previously created a disabled, 45%-opacity Report entry when `postReportSubject` returned null. Aesthetic omitted that entry. The wrapper now follows Aesthetic: eligible posts use the same enabled menu/action; own posts and invalid/noncanonical IDs omit it. Fixtures open and close the report overlay for Aesthetic/Reader/Showcase/Channel Hub and compare their colour, without submitting. The owner's exact observed post IDs were not captured; installed confirmation remains due. |
+| B5-2.P.1 | Partial | Star/settings transitions and source scroll isolation are in place; existing concurrent-share behavior is retained. Physical smoothness, pull-to-refresh and backend performance proof remain outstanding. |
+
+B5-2.05.3's external-first ordering and full internal-share section are retained from #408. B5-2.06.4 is server-generated preview work; this checkpoint supplies a client reference but does not claim the external preview is implemented. B5-2.05.1/05.4/05.5, 07.5, 08, 09, 11.1/11.3 and 12.4 remain open. No guessed packet, anonymity, engagement or link fields were added.
+
+The Verse share-target extraction retains the existing preview URL and request payload pending the server's bounded content-link contract. That existing link is not a round-2 deep-link fix. ShareLandingPage, auth continuation and the #402 in-app-browser crawler finding remain the next link unit. No server or iOS-native code was authored or merged here.
+
+## Retry inspection and preservation
+
+Before resuming mutations, a2 inspected Git/worktree state, exact remote branch references and execution messages #409/#412. Local and remote Android were still #408/25dcdeb8; a1 left source edits but no commit, handoff or install. Those edits were continued, not discarded. Preexisting untracked `output/` and `rora-frontend/.playwright-cli/` were preserved and excluded from commits.
+
+The Android skill was used only for read-only retry inventory. The phone was awake/unlocked on the launcher with Rora stopped. Installed version 1.0.0/code2 had update time `2026-10-18 14:29:51`; APK SHA-256 **`d206008942179a344d98d15c71a821e2110a432ab312650d03ef8b211f695f09`** matches accepted R. IndexedDB files remained present, with hashes recorded in [verification.json](round2-cards-evidence/verification.json). **Account 30/16 drafts are carried from the accepted receipt, not freshly parsed in this stopped-app inventory.** This is not an install preservation receipt.
+
+No app launch, input, clipboard operation, account change, data clear, reinstall or install occurred. No social action or production write occurred. Native-app capability claims remain unverified for each of Instagram, TikTok, Discord and X on each phone.
+
+Context-only iMac findings #402/#406 remain carried: `e42c4e4c` removes native absent/failed-app website fallback for Instagram/TikTok/Discord; exact validated source integration is pending, and X must also obey the latest fallback directive. **Copy-before-open is implemented here in shared JavaScript on both phones**, before either native bridge is invoked. Native mocks establish order only, not a chat picker on an installed app.
+
+## Verification
+
+- **19 Node tests pass**, [output](round2-cards-evidence/node-tests.txt): `node --test src/main/utils/verseCatalog.test.mjs src/platform/sharePolicy.test.mjs src/main/moderation/reportSubmission.test.mjs` from the frontend. Catalog placement, copy/open/fallback/cancel and report target/receipt boundaries are exercised.
+- **ESLint: zero errors, two inherited warnings**, [output](round2-cards-evidence/lint.txt): SharedVersePostDialog's mixed export and ProfileSection's existing ref-cleanup warning. No suppression added.
+- **Chromium fixture passes at 390×844**, [script](round2-cards-evidence/browser-check.js), [output](round2-cards-evidence/browser-output.txt). Actual components and mocked isolated requests; no production mutation. Screenshots: [Verse share](round2-cards-evidence/verse-share.png), [phone card](round2-cards-evidence/phone-card.png), [profile DM](round2-cards-evidence/profile-dm.png), [Saved centre](round2-cards-evidence/saved-centre.png). These are browser visuals, not physical phone evidence.
+- **Frontend build passes**, 2,809 modules, 14.29s, [output](round2-cards-evidence/client-build.txt); inherited large-chunk warning. [Private-plane guard](round2-cards-evidence/private-plane.txt): 69 text assets, 8,004,708 bytes, zero forbidden findings.
+- **Android Java compilation passes**, `:app:compileDebugJavaWithJavac --no-daemon`, 26s, 120 tasks (1 executed/119 up-to-date), [output](round2-cards-evidence/android-java.txt). Existing JDK21/SDK, process-local paths only; no tool installation/global change. Existing trial Google-services, SDK XML, flatDir and Gradle deprecation warnings remain. This is compiler proof, not an APK or install.
+- Build steps had `check_go(android-build)` with retry `state_verified` and GO. Initial frontend check caught the expected changed VersesSection legal binding; only that client binding was updated. Initial Java directory selection failed before compilation and was corrected to the existing JDK21 toolchain.
+- **Legal activation remains false.** [Legal output](round2-cards-evidence/legal.txt) retains four inherited readiness issues, with no source mismatch. Committed VersesSection SHA-256: `8698ac60628284b64a233aa5016774f127af957ab1952a01e2ef50f37e0a8168`.
+- Implementation `git diff --check` passes. Local browser/Vite diagnostics are closed after verification. No daemon or other checkout was restarted or changed.
+
+Reproduce the browser check with local Vite on port5197 at `/tests/fixtures/batch5-round2-cards.html`, then run `playwright-cli -s=b5cards run-code --filename=../docs/reports/main-batch5/android/round2-cards-evidence/browser-check.js` from `rora-frontend`.
+
+**Independently reviewed: pending. Installed and observed on Android/iPhone: neither for this source. Owner accepted: no round-2 claim.** Review, backend/native integration, remaining client units, combined assembly, deployment verification and both-phone delivery still remain.
+
+VERSE-LANE FILES TOUCHED:
+- `rora-frontend/src/main/sections/VersesSection.jsx` — B5-2.07: phone-card wrapper, membership label and favourite placement only.
+- `rora-frontend/src/main/utils/verseCatalog.js` — B5-2.10: shelf placement from existing authorized catalog fields.
+- `rora-frontend/src/main/messages/components/SharedPostCard.jsx` — B5-2.06.3: profile branch reuses the new Main profile-card component.
+
+VERSE-LANE CONTACT: none. No recipe internals, commands, design studio, Verse-lane branches, commits or worktrees were consumed. Device build matches accepted B5 R.

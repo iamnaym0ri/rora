@@ -1,0 +1,24 @@
+# R3 receipt binding (server-verify, 2026-10-20): published receipt artifacts re-hashed and source trees compared with R3 c61133d3
+ff8106e0e9d1c6aea057ac41e2a45d36bd53da0f1fe22244bd93fa2144425609 c994a343920ca56d7577f3c9a7febeb5d41c2d3c:docs/reports/main-batch5/android/release-r3-c61133d3.md
+155165a2a77ab289a5a2f660fd455cdc6a2fa1afaea3aece4b9f53f5437419e6 c994a343920ca56d7577f3c9a7febeb5d41c2d3c:docs/reports/main-batch5/android/release-r3-c61133d3/receipt.json
+9c82294c205b9a146cd3ff4f54f5bb8dc142b7ff5337be2ab1aefcb8a9d8c795 fd1423a122bca43e331d1c5ee43afdd7a35e6e8a:docs/reports/main-batch5/ios/release-c61133d3/report.md
+a877b5c9f8a79cf9940a2fe98e5f2f76927946e5db18e7f3d342f653dfc653ec fd1423a122bca43e331d1c5ee43afdd7a35e6e8a:docs/reports/main-batch5/ios/release-c61133d3/receipt.json
+android receipt: {'source': 'c61133d3176fd063ba97c455ebded0f5de874ad4', 'apkSha256': '0562f1918de0bed43ace1fc182ed4990691705b205b94f619607b51379429322', 'installedApkSha256': '0562f1918de0bed43ace1fc182ed4990691705b205b94f619607b51379429322', 'signerSha256': '2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556', 'installCount': 1, 'versionCode': 2}
+ android tree rora-frontend 03435257bc8114d0fbe91d5ad0399853ed128c6e = R3
+ android tree rora-frontend/src 1db2efc029e8f3900c624ff05598711c378a3cd2 = R3
+ android tree rora-frontend/android 406850ec8e4d3f0f1789c454b279e5499e0f20ea = R3
+ android tree rora-frontend/ios 0ca57431b1b3e46836bf024da81d11236228c8cc = R3
+ android tree backend-logic c11fbb695395640a0fb68637c6e05638e60932c4 = R3
+ android tree shared 641311969d4eed8fbbfeb7bb7d7ecd056309d4fc = R3
+ android processEnvironment {"RORA_RELEASE_CHANNEL": "release", "RORA_APP_ID": "com.rorasocial.app", "RORA_APP_NAME": "Rora", "RORA_APP_VERSION": "1.0.0", "RORA_APP_BUILD": "2", "RORA_LINK_HOST": "app.rorasocial.com", "VITE_BACKEND_URL": "https://api.rorasocial.com", "VITE_MOBILE_SITE_ORIGIN": "https://app.rorasocial.com"}
+ios inputs R3: c61133d3176fd063ba97c455ebded0f5de874ad4
+ ios tree rora-frontend/src 1db2efc029e8f3900c624ff05598711c378a3cd2 = R3
+ ios tree rora-frontend/ios 0ca57431b1b3e46836bf024da81d11236228c8cc = R3
+ ios tree backend-logic c11fbb695395640a0fb68637c6e05638e60932c4 = R3
+ ios tree shared 641311969d4eed8fbbfeb7bb7d7ecd056309d4fc = R3
+ ios tree infra 05c948f48cb9ef0021620d19a472168e042663d6 = R3
+ ios tree rora-admin-portal 32ac791c2dc61f4450a10686bf4bae081a98016f = R3
+ ios tree rora-frontend/vercel.json 7309c0ca04ae68bfbf2c4ea827ef30b3398627f6 = R3
+ ios tree rora-frontend/public/.well-known 732447ca3839eb8e03ee9778a9ba20dc090ae3f8 = R3
+ ios build env (build.sh): VITE_MOBILE_SITE_ORIGIN=https://rorasocial.com RORA_APP_BUILD=1 RORA_LINK_HOST=app.rorasocial.com
+cross-phone web manifests: 160 files each; 104 byte-identical; index.html + entry-derived JS chunks differ (build environment, see M1)

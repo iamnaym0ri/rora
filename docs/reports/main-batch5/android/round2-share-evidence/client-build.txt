@@ -1,0 +1,92 @@
+vite v6.4.3 building for production...
+transforming...
+✓ 2805 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                          1.45 kB │ gzip:     0.79 kB
+dist/assets/1-C5gXzlRd.png                               7.16 kB
+dist/assets/star-Dh0mySMb.png                            7.84 kB
+dist/assets/tiktok-CcPZyqEj.png                         13.98 kB
+dist/assets/RoraSM-BKTRAio9.png                         30.78 kB
+dist/assets/car-DCNFT12X.jpg                           162.07 kB
+dist/assets/tech-BLBHJ_L3.jpg                          170.07 kB
+dist/assets/anime-DMRHfVvd.jpg                         190.95 kB
+dist/assets/grunge-As8XaJ4t.jpg                        231.30 kB
+dist/assets/messages-pOMm6UA2.png                      413.90 kB
+dist/assets/feed-msBbOH2-.png                          630.89 kB
+dist/assets/overview-BaVPC4ei.png                      635.67 kB
+dist/assets/tech-mdw9DoQN.gif                          648.63 kB
+dist/assets/grunge2-BOlfyOsP.gif                     1,269.66 kB
+dist/assets/profile-D4f79lfP.png                     1,472.38 kB
+dist/assets/verses-6fkRDvQJ.png                      1,631.91 kB
+dist/assets/anime2-BSVLngeF.gif                      2,141.94 kB
+dist/assets/car-Cg51ve8s.gif                         2,148.65 kB
+dist/assets/DesignStudioRuntime-s-_s0vOR.css            46.71 kB │ gzip:     8.68 kB
+dist/assets/index-DBfYl5ZD.css                       2,321.38 kB │ gzip:   356.07 kB
+dist/assets/inherit.reset.v1-DsxXADiu.js                 0.10 kB │ gzip:     0.11 kB
+dist/assets/typography.weight.v1-DjwF1gks.js             0.15 kB │ gzip:     0.14 kB
+dist/assets/typography.family.v1-BR4x3h42.js             0.16 kB │ gzip:     0.15 kB
+dist/assets/shadow.preset.v1-qxrKQBC8.js                 0.18 kB │ gzip:     0.17 kB
+dist/assets/resource.image.v1-Df4W6N04.js                0.18 kB │ gzip:     0.17 kB
+dist/assets/enum.select.v1-Lem1xvAw.js                   0.26 kB │ gzip:     0.20 kB
+dist/assets/color.solid.v1-CgXHpEk2.js                   0.26 kB │ gzip:     0.20 kB
+dist/assets/length.range.v1-BsxwG4Hr.js                  0.26 kB │ gzip:     0.20 kB
+dist/assets/number.range.v1-BmC-L-xa.js                  0.26 kB │ gzip:     0.20 kB
+dist/assets/radius.range.v1-CzrrY7zx.js                  0.26 kB │ gzip:     0.20 kB
+dist/assets/boolean.toggle.v1-V8yS4gzT.js                0.26 kB │ gzip:     0.20 kB
+dist/assets/color.palette.v1-pwFWqzFD.js                 0.26 kB │ gzip:     0.20 kB
+dist/assets/enum.segmented.v1-C8v8vVK_.js                0.26 kB │ gzip:     0.20 kB
+dist/assets/spacing.range.v1-BgtlG0kh.js                 0.26 kB │ gzip:     0.20 kB
+dist/assets/seriesPreview-BJ3_eIVs.js                    0.27 kB │ gzip:     0.21 kB
+dist/assets/artistPreview-Clla1qpr.js                    0.27 kB │ gzip:     0.21 kB
+dist/assets/composerPreview-Duo6nQMH.js                  0.27 kB │ gzip:     0.21 kB
+dist/assets/homeRailPreview-xImNqSuz.js                  0.28 kB │ gzip:     0.22 kB
+dist/assets/workPlatePreview-Co3SeF11.js                 0.28 kB │ gzip:     0.22 kB
+dist/assets/compositionPreview-CzS_CFtE.js               0.28 kB │ gzip:     0.21 kB
+dist/assets/wallCanvasPreview-CRaFBtKY.js                0.28 kB │ gzip:     0.22 kB
+dist/assets/compositionSurfacePreview-Ccm-6HFT.js        0.28 kB │ gzip:     0.22 kB
+dist/assets/railSectionsPreview-C78y3Gx0.js              0.28 kB │ gzip:     0.22 kB
+dist/assets/worksHeadingPreview-ovnNqLfv.js              0.28 kB │ gzip:     0.22 kB
+dist/assets/showcaseShellPreview-uCbrz84V.js             0.29 kB │ gzip:     0.22 kB
+dist/assets/verseIdentityPreview-CJjkC95R.js             0.29 kB │ gzip:     0.22 kB
+dist/assets/workDiscussionPreview-BZaidG_F.js            0.29 kB │ gzip:     0.22 kB
+dist/assets/studioMaterialsPreview-Bw3xx25N.js           0.29 kB │ gzip:     0.22 kB
+dist/assets/featuringHeadingPreview-CbkYOuMY.js          0.29 kB │ gzip:     0.22 kB
+dist/assets/workDetailStoryPreview-b5l9sCAD.js           0.29 kB │ gzip:     0.22 kB
+dist/assets/readerShellPreview-6yckc5jN.js               0.30 kB │ gzip:     0.23 kB
+dist/assets/floorPreview-D83XzHRT.js                     0.30 kB │ gzip:     0.23 kB
+dist/assets/stagePreview-BzAdI9uK.js                     0.30 kB │ gzip:     0.23 kB
+dist/assets/composerPreview-Csl7u2Oh.js                  0.30 kB │ gzip:     0.23 kB
+dist/assets/compositionPreview-8ugMr_ur.js               0.30 kB │ gzip:     0.24 kB
+dist/assets/verseShellPreview-B4M53xSj.js                0.31 kB │ gzip:     0.24 kB
+dist/assets/domainMastPreview-B68rSP1B.js                0.31 kB │ gzip:     0.24 kB
+dist/assets/channelNodePreview-CS1LZl2Y.js               0.31 kB │ gzip:     0.24 kB
+dist/assets/contextPanePreview-5fKyJbtt.js               0.31 kB │ gzip:     0.24 kB
+dist/assets/profileOverlayPreview-H_nMy5uz.js            0.31 kB │ gzip:     0.24 kB
+dist/assets/readerMastPreview-CWcEi_05.js                0.39 kB │ gzip:     0.29 kB
+dist/assets/readerTopicRailPreview--yGLbXkg.js           0.39 kB │ gzip:     0.30 kB
+dist/assets/readerDiscussionPreview-B0M0XZYZ.js          0.39 kB │ gzip:     0.29 kB
+dist/assets/readerCuratorPreview-C9uFDs6j.js             0.40 kB │ gzip:     0.30 kB
+dist/assets/readerFeaturedPreview-rOBCCmIC.js            0.40 kB │ gzip:     0.30 kB
+dist/assets/readerWorksPreview-BpmiSTcu.js               0.41 kB │ gzip:     0.30 kB
+dist/assets/readerIdentityPreview-BDwMz0NR.js            0.50 kB │ gzip:     0.34 kB
+dist/assets/rangeControls-CZ10I2-g.js                    0.69 kB │ gzip:     0.36 kB
+dist/assets/readerCompositionPreview-Y-FoiJp8.js         0.78 kB │ gzip:     0.44 kB
+dist/assets/enumControls-Dbpo_EO3.js                     0.98 kB │ gzip:     0.46 kB
+dist/assets/colorControls-CNEc4WKe.js                    1.53 kB │ gzip:     0.83 kB
+dist/assets/typographyControls-CffK6PDX.js               1.68 kB │ gzip:     0.87 kB
+dist/assets/controlPrimitives-Bjxivb37.js                3.15 kB │ gzip:     1.36 kB
+dist/assets/showcasePreviewPrimitives-DtymeiKe.js        5.22 kB │ gzip:     1.77 kB
+dist/assets/paint.surface.v1-DDtFZL3H.js                 6.45 kB │ gzip:     2.64 kB
+dist/assets/channelHubPreviewPrimitives-DiRX4yIO.js      8.32 kB │ gzip:     2.50 kB
+dist/assets/readerPreviewPrimitives-nrfTjh7R.js         12.02 kB │ gzip:     3.55 kB
+dist/assets/DraftPreviewRoute-DG9DDrWR.js               15.30 kB │ gzip:     5.47 kB
+dist/assets/DesignStudioRuntime-CYJvbYUF.js            209.21 kB │ gzip:    59.60 kB
+dist/assets/vendor-DtWYweib.js                         893.27 kB │ gzip:   250.09 kB
+dist/assets/index-B14aDulL.js                        4,396.77 kB │ gzip: 1,193.47 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 22.32s

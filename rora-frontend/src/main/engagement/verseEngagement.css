@@ -1,0 +1,23 @@
+.main-verse-engagement { display:flex; align-items:center; gap:12px; position:relative; flex-wrap:wrap; }
+.main-verse-engagement > button { display:inline-flex; align-items:center; gap:5px; min-height:40px; padding:3px 0; border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.main-verse-engagement > button[aria-pressed=true] { color:#ef6680; }
+.main-verse-engagement > button:disabled { opacity:.5; cursor:default; }
+.main-verse-engagement-retry { font-size:11px!important; }
+.main-verses-mobile-card-actions .main-verse-engagement { flex:1; flex-wrap:nowrap; gap:10px; font-size:12px; }
+.main-verses-mobile-card-actions .main-verses-mobile-enter { flex:0 0 auto; }
+.main-verses-mobile-card-actions > .main-verses-mobile-icon { border-radius:50%; width:32px; height:32px; flex:0 0 32px; }
+.main-hero-box > .main-verse-engagement { position:absolute; z-index:4; bottom:12px; left:20px; padding:0 12px; border-radius:24px; background:rgba(0,0,0,.72); color:white; }
+.main-verse-settings-control { margin:16px 0; padding:14px; border:1px solid #ffffff2e; border-radius:16px; background:#000; color:#fff; }
+.main-verse-settings-control label { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.main-verse-settings-control input[type=checkbox] { accent-color:#78cf75; width:18px; height:18px; }
+.main-anonymous-editor { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.main-verse-preview-author:has(.main-anonymous-editor) { flex-wrap:wrap; }
+.main-verse-preview-author > .main-anonymous-editor { flex:0 0 100%; box-sizing:border-box; }
+.main-anonymous-default-avatar { width:56px; height:56px; background:#000; border:1px solid #ffffff20; border-radius:50%; }
+.main-anonymous-editor input { max-width:100%; border:1px solid #ffffff40; border-radius:12px; padding:10px; background:#000; color:#fff; }
+.main-anonymous-editor input:focus { outline:1px solid #fff; }
+.main-anonymous-editor img { width:56px; height:56px; border-radius:50%; object-fit:cover; }
+.main-anonymous-editor-actions { display:flex; gap:10px; }
+.main-anonymous-editor button { padding:9px 15px; border-radius:18px; border:1px solid #ffffff40; background:#141414; color:white; }
+.main-verse-preview-author { position:relative; }
+.main-anonymous-pencil { margin-left:auto; align-self:flex-start; border:1px solid #ffffff30; border-radius:50%; width:32px; height:32px; background:#000; color:#fff; }

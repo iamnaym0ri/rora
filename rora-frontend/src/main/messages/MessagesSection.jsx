@@ -5035,10 +5035,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   ) : (
                                     <SharedPostCard
                                       sharedContent={messageMeta.sharedContent}
+                                      threadId={selectedThreadId}
+                                      messageId={message.id}
+                                      onOpenAuthor={() => { const author = messageMeta.sharedContent?.card?.author; if (author?.tappable && author.profilePath) navigate(author.profilePath); }}
                                       messageBody={message.body}
                                       createdAt={message.createdAt}
                                       pending={message.pending}
-                                      onOpenPost={() => handleSharedPostOpen(messageMeta.sharedContent)}
+                                      onOpenPost={() => handleSharedPostOpen({ ...messageMeta.sharedContent, threadId: selectedThreadId, messageId: message.id })}
                                     />
                                   )
                                 ) : (

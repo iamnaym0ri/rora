@@ -62,7 +62,7 @@ function enrichDescriptor(descriptor = {}, verseById = new Map()) {
   };
 }
 
-async function getActivityAccessContext(userId, viewerUserId = userId) {
+export async function getActivityAccessContext(userId, viewerUserId = userId) {
   const profileUserId = positiveInt(userId);
   const requestingUserId = positiveInt(viewerUserId);
   if (!profileUserId) {
@@ -178,6 +178,13 @@ async function getActivityAccessContext(userId, viewerUserId = userId) {
         : "";
       const visibleAsProfileVerse = publishedAudience === "public"
         || (publishedAudience === "friends" && friendOwnerIds.has(Number(verse.owner_user_id)));
+      // MAIN-B5 C5-2.09: a Verse this profile OWNS appears in its activity only
+      // to viewers inside its profile post's audience; to anyone else it is
+      // anonymous and must not be tied to this profile.
+      if (Number(verse.owner_user_id) === profileUserId && verse.is_predefined !== true) {
+        if (visibleAsProfileVerse) visibleVerseIds.add(verseId);
+        continue;
+      }
       if (
         verse.is_predefined === true
         || verse.visibility === "public"

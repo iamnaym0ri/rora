@@ -1,0 +1,76 @@
+{
+  "implementation": "9a1b4bff8f319bd1c6c4b2f2124e23b5cf752ad1",
+  "base": "28f1646a64f980bfbb9711d3cdc1727168102e94",
+  "server": "58fd97c7be5b6af75acf63910e1b32a12f265667",
+  "ios": "6a5282e00e3e999ee7dad1f399ee8a0a54f89a49",
+  "task": "android-continue",
+  "execution": "android-mvfpulo4-7uiio",
+  "node": {
+    "passed": 21,
+    "failed": 0,
+    "command": "node --test tests/verseEngagement.test.mjs src/components/discussion/commentCapabilities.test.mjs src/components/discussion/readCommentWindow.test.mjs src/main/profileLibrary/profileVerseCommentResource.test.mjs src/platform/sharePolicy.test.mjs"
+  },
+  "browser": {
+    "engine": "Chromium via Playwright CLI; isolated axios fixtures only",
+    "physical": false,
+    "engagement": {
+      "pass": true,
+      "assertions": 10,
+      "details": "Profile/card count parity; canonical comments; shared setting; owner pencil; pending picture not rendered; one multipart fixture upload; anonymous inbox no profile link; phone row368px no overflow"
+    },
+    "layouts": {
+      "pass": true,
+      "assertions": 19,
+      "widths": [
+        390,
+        900,
+        1440
+      ],
+      "details": "Joined/Owned/Library actions, Preview/Enter identity, joined-only favourite, comments overlay"
+    },
+    "centre": {
+      "pass": true,
+      "assertions": 15,
+      "details": "Reader expanded same renderer, native save, like, discussion/share; Showcase/Atlas/Discovery two-page media; Channel Hub/Aesthetic Joined media; Saved Reader centre"
+    },
+    "access": {
+      "pass": true,
+      "assertions": 7,
+      "details": "one external count, both surfaces refreshed; public read-only; restricted counts-only; failed setting reread; empty inbox continuation"
+    }
+  },
+  "build": {
+    "passed": true,
+    "modules": 2827,
+    "command": "npx vite build",
+    "privatePlane": {
+      "textAssets": 69,
+      "bytes": 8032814,
+      "forbidden": 0
+    }
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 1,
+    "warning": "Existing SharedVersePostDialog mixed-export Fast Refresh warning"
+  },
+  "legal": {
+    "activationAllowed": false,
+    "sourceMismatches": 0,
+    "inheritedIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "phone": {
+    "accessed": false,
+    "apkBuilt": false,
+    "installed": false,
+    "preservationClaim": false
+  },
+  "productionWrites": 0,
+  "realSocialActions": 0,
+  "cleanup": "Owned browser b5r2candidate and Vite session90953 stopped; unrelated untracked output and frontend Playwright folders preserved"
+}

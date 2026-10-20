@@ -1,0 +1,179 @@
+{
+  "source": "52412cee98a93b871658fb7da05a26f795028267",
+  "execution": "android-mvfwh5ka-tonu0",
+  "deployVerifiedMessage": 454,
+  "availabilityMessage": 443,
+  "installCount": 1,
+  "method": "adb install -r",
+  "package": "com.rorasocial.app",
+  "versionName": "1.0.0",
+  "versionCode": 2,
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "apkSha256": "6ad6e481c384ebac38d8362ebe83ee5e55e72540f518bb8244df4c5dc6ba72b7",
+  "installedApkSha256": "6ad6e481c384ebac38d8362ebe83ee5e55e72540f518bb8244df4c5dc6ba72b7",
+  "previousApkSha256": "d206008942179a344d98d15c71a821e2110a432ab312650d03ef8b211f695f09",
+  "assets": {
+    "apkVsSyncedPublic": 160,
+    "distVsApk": 158,
+    "mismatches": 0,
+    "capSyncGenerated": [
+      "cordova.js",
+      "cordova_plugins.js"
+    ],
+    "zoomEnabled": false
+  },
+  "preservation": {
+    "before": {
+      "at": "2026-10-19T23:54:13.704Z",
+      "accounts": [
+        30
+      ],
+      "drafts": 15,
+      "actions": 0,
+      "mutations": 0,
+      "journalHash": "5e762f3b2387ec260851e800f0a891045b10c68970b34859c5834c72b6e44dda",
+      "workingHash": "5e762f3b2387ec260851e800f0a891045b10c68970b34859c5834c72b6e44dda"
+    },
+    "after": {
+      "at": "2026-10-20T00:10:24.387Z",
+      "accounts": [
+        30
+      ],
+      "drafts": 15,
+      "actions": 0,
+      "mutations": 0,
+      "journalHash": "5e762f3b2387ec260851e800f0a891045b10c68970b34859c5834c72b6e44dda",
+      "workingHash": "5e762f3b2387ec260851e800f0a891045b10c68970b34859c5834c72b6e44dda"
+    },
+    "wholeRowsEqual": true,
+    "storageEqual": true,
+    "sessionCookieEqual": true,
+    "pushCookieEqual": true,
+    "csrfCookie": "Rotated on app launch; session unchanged",
+    "wholeRowHashes": [
+      {
+        "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+        "valueSha256": "dc421305ebac6af6940523eaff46935a440c8e95dee119c472f632a11b78794a"
+      },
+      {
+        "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+        "valueSha256": "571a2905255595b88d1c7921cd7e777d9abefc43ebf6620cac05ae98b9feb81f"
+      },
+      {
+        "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+        "valueSha256": "a0b76d06deafd4d2ab8883861d4269a22fae7970b24b057eeaab60ce8c3e3bf3"
+      },
+      {
+        "keySha256": "310def850218b6267614be07dc6c88542782ee32a0dd442018c46b4ceedaccbb",
+        "valueSha256": "e700735cfd4366947a9ed3a4cdea23ceaf24925efde303dab99bc8f40cd29fcd"
+      },
+      {
+        "keySha256": "cd11f88c1cccb9e3d4f1ff874f93aa9b61967540035d05bc0bdbaac6a0acbd60",
+        "valueSha256": "f49ee0db5ce97e4d5e552dd98d3a59a985153e4c0b1c930e1934980db3f29963"
+      },
+      {
+        "keySha256": "bef229c1e4dc9c451932c9dbbc5581ef1d7e53063de43d140bc3481e34191d67",
+        "valueSha256": "2fce82179c1def7548bc81b7416467d7bd703ce9bed0f2d18794d16f2fd6e8ee"
+      },
+      {
+        "keySha256": "00b5b69175adb9645e276489ebba3ce9b2f36227932b67d3b274b03cf6c0411f",
+        "valueSha256": "77e4cdf1ddea2b808c79e26696d31275beddda07a29bce7739643ab10a3e42c8"
+      },
+      {
+        "keySha256": "92e1dfbf272ecde8147b64a0bebcea6a1312d93d75699c22429c08cd927e4406",
+        "valueSha256": "75e244589f3c592aff06bdf811b3af1534fe4f04e182fcabf1e2ca282c33e05a"
+      },
+      {
+        "keySha256": "24bf88a0178e3da2a34f419156014534f33b748dd1c7a33bdbe8b051901bfa97",
+        "valueSha256": "91bddbe28d9e75674fde3c91dc5b38bfedb78b6db20173132122880ada8665c0"
+      },
+      {
+        "keySha256": "23838d23d395df05874591f1b203f19af6abff9f3fd4f494dc362adbf092f24a",
+        "valueSha256": "400ef0acda1197aec311f0da6a5fd11d9fac7e473a4572cf3e4506b8f2937af8"
+      },
+      {
+        "keySha256": "516a48eecbb71c4ba21a3c42918ef3000b4c5b3880f4a66652dee32f072277c5",
+        "valueSha256": "559e61f56b6db72e84a3c45f9313ba10ec53bb16d1392d4b0d1a7b02bddeb044"
+      },
+      {
+        "keySha256": "9e5a3394ea2fb9e93aaf93a0a82e2d3490a8544b8cd5c70bcbbec1ff161116d9",
+        "valueSha256": "35dfd559098590c0cd5ca3dd09722183cbf35380d1cf1d34130048890931e844"
+      },
+      {
+        "keySha256": "8cb1d854af1932226e76ed53d2229e99d90e2ce9d152cbe209cd826dc8e7baab",
+        "valueSha256": "7969006eb50b8d3f762fcebe9fcb9498c40dcb46d4852c31050fbc90b0cafc3e"
+      },
+      {
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "030ae0ea52c4dfed44f12f23c3c693ec8c00601e11e02caefbd56ff66aa0f970"
+      },
+      {
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "96c783822798526352a7879a958a7347f049c2836bf542aa059e34a8eea3575e"
+      }
+    ]
+  },
+  "historicalBaselineDiscrepancy": {
+    "expectedDrafts": 16,
+    "freshActualBeforeInstall": 15,
+    "unchangedHistoricalRows": 13,
+    "changedBeforeInstall": 2,
+    "absentBeforeInstall": 1,
+    "added": 0,
+    "cause": "Unknown; predated every install/build mutation in this execution; no restoration attempted",
+    "missingKeySha256": [
+      "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8"
+    ],
+    "changedKeySha256": [
+      "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+      "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d"
+    ]
+  },
+  "appLinks": {
+    "rorasocial.com": "verified",
+    "app.rorasocial.com": "verified"
+  },
+  "deepLinkIntents": {
+    "executed": 0,
+    "status": "unverified",
+    "reason": "Automatic approval review rejected adb am start -a android.intent.action.VIEW with blocked by policy, without a more specific reason",
+    "paths": [
+      "/s/post",
+      "/s/verse",
+      "/s/profile",
+      "roratrial://link"
+    ]
+  },
+  "findings": [
+    {
+      "id": "A1",
+      "requirement": "B5-2.06.2",
+      "status": "open",
+      "detail": "Physical Android keyboard obscures profile-share search/results/Send; visualViewport stays832, list bottom760.89, Send bottom822.58."
+    },
+    {
+      "id": "A2",
+      "requirement": "B5-2.11.2 / B5-2.12.2",
+      "status": "open",
+      "detail": "Reader centre stays visibly above the post-share sheet it opens; sheet behind it. Native Back dismisses both in sequence. Need shared overlay stacking review."
+    }
+  ],
+  "ownerExtras": {
+    "source": "13be50d32e1ecd4abe202db9707703fca01a1a63",
+    "installed": false,
+    "changes": [
+      "Right circular white-bordered centred X",
+      "Animated open/close/resize with reduced-motion support",
+      "Saved tile ellipsis with Save/Unsave and existing Report flow"
+    ],
+    "verification": "21 isolated Chromium assertions; lint zero errors, one inherited warning",
+    "ownerInstruction": "Coordinator must arrange iMac review and iPhone application of these changes before final server checks"
+  },
+  "finalDevice": {
+    "foreground": "HOME launcher",
+    "keyboardShown": false,
+    "lock": null,
+    "forwards": null
+  },
+  "acceptance": "Not claimed; release findings and new owner extras remain"
+}

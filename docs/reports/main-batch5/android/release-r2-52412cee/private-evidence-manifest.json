@@ -1,0 +1,321 @@
+{
+  "directory": "C:/rw/main-b4/output/main-b5-r2-release",
+  "note": "Screenshots and recordings remain private because they show account/member content. No raw session values were published.",
+  "files": [
+    {
+      "file": "after-install.json",
+      "sha256": "020479d938d3bbaf2270567e8f7dd68ce6ca358347a58c7bf13f90f09117cc16",
+      "bytes": 4682
+    },
+    {
+      "file": "app-links.txt",
+      "sha256": "9db101e7cd0745c41e31f6f35cf3a853dbad78f54ed78faf3fb3c870737d87ec",
+      "bytes": 284
+    },
+    {
+      "file": "before.json",
+      "sha256": "65f5fe14847c3c818c27090ac8cf391234d8fc46d8950ddfd1a01b3e70d0d549",
+      "bytes": 4683
+    },
+    {
+      "file": "before.png",
+      "sha256": "481298be64a87595f89a5e644737458aaef308dbe2c42bcadea7f9c3e189794b",
+      "bytes": 34947
+    },
+    {
+      "file": "build-verify.json",
+      "sha256": "3a1f9ce1058a90ca21b38955cf78a438061e4d8704819a794c70a3decb8314d4",
+      "bytes": 21956
+    },
+    {
+      "file": "cap-sync.txt",
+      "sha256": "aa76cefb257da6b60fa6ec4ae1be97706ee62a43c43614d33ffdb71facd54234",
+      "bytes": 554
+    },
+    {
+      "file": "discord-fallback.png",
+      "sha256": "9665018d7d4f811f3ef66f920fc21349fe8212ed2db8f37371b1d1e4c9209ea0",
+      "bytes": 334470
+    },
+    {
+      "file": "discord-ui.json",
+      "sha256": "ae5df313a44241f8927df8c857de89282bcb0b05145227a2427779fec32c2d3b",
+      "bytes": 1578
+    },
+    {
+      "file": "final-after-observation.json",
+      "sha256": "35901c572f83b55faeaa7894ac891c198d3de53a95ed3b3c11f4031a3eeb4aa5",
+      "bytes": 4678
+    },
+    {
+      "file": "final-device-status.json",
+      "sha256": "f40d95aa84cf5490b33541d8cf067d2f3f34dcf8c5c34f3facc0f804a3cfcf73",
+      "bytes": 996
+    },
+    {
+      "file": "final-preservation.json",
+      "sha256": "cb5aea9ca89d0792e25525a9c8c8f34d12e79d3c258737da5856149ac8b59aa3",
+      "bytes": 4683
+    },
+    {
+      "file": "final-status.json",
+      "sha256": "d92fae4984ba0e5d09a52008a9403ddb433f859404f85e25799a636b90d2c1d8",
+      "bytes": 997
+    },
+    {
+      "file": "gradle-jdk21.txt",
+      "sha256": "7d244f168173e46376d10de3385bc48caf4345ea34470a89844082706c5f8a57",
+      "bytes": 22306
+    },
+    {
+      "file": "gradle.txt",
+      "sha256": "b3c3c387b4ef630a85eb91c61df17758867fb4fc203d96984c26e7d25d1a2858",
+      "bytes": 2236
+    },
+    {
+      "file": "instagram-fallback-settled.png",
+      "sha256": "33c284785f2097375a3cff8a6c781593146d1c43c2180b0f178652eb77566dc9",
+      "bytes": 751687
+    },
+    {
+      "file": "instagram-fallback-ui.json",
+      "sha256": "dd8a08601d201d09d0523d5819418629e589514a121fe4c8e2b18849aaef4d18",
+      "bytes": 1905
+    },
+    {
+      "file": "instagram-fallback.png",
+      "sha256": "b84aaa12e32aa368cdc9cd1cd5939365ec785ff7eb3c132153bcb3ebcd4aced9",
+      "bytes": 726788
+    },
+    {
+      "file": "instagram-ui-settled.json",
+      "sha256": "7c0d2f8161f3891d36389c18b8dca399df0c78d711f8472d994a386c050711dd",
+      "bytes": 1578
+    },
+    {
+      "file": "install.txt",
+      "sha256": "c4aa470acafcf8576c15b0f0b5ae7e852d1ec5413372d0e6a9272e788e1306d3",
+      "bytes": 38
+    },
+    {
+      "file": "installed-after.apk",
+      "sha256": "6ad6e481c384ebac38d8362ebe83ee5e55e72540f518bb8244df4c5dc6ba72b7",
+      "bytes": 25618479
+    },
+    {
+      "file": "installed-before.apk",
+      "sha256": "d206008942179a344d98d15c71a821e2110a432ab312650d03ef8b211f695f09",
+      "bytes": 26568701
+    },
+    {
+      "file": "library-initial.json",
+      "sha256": "05157bfbf53be8b6993536ba2a5fdcb011c8d1bac76b2280085c18302e7435ab",
+      "bytes": 429
+    },
+    {
+      "file": "library.json",
+      "sha256": "a08d6883473c440cdae7bd4645b8ea84d6a81ab817c3fecf30175119dc45b5e6",
+      "bytes": 1364
+    },
+    {
+      "file": "library.png",
+      "sha256": "bfab052a263c51d3a9368e7254a9f42a4e1a0efb44b2b5dc3a67978333107c9c",
+      "bytes": 1869192
+    },
+    {
+      "file": "mobile-build.txt",
+      "sha256": "a6c4e93f8452d019ba71852a5abc26f9daaa1defe9b84c106588e9d1c2a44632",
+      "bytes": 10174
+    },
+    {
+      "file": "owned-initial.json",
+      "sha256": "37de4185c9f17d58a576e04936e66f5e97afab2e6fbccb9bbad184b52b4aa050",
+      "bytes": 528
+    },
+    {
+      "file": "owned.json",
+      "sha256": "1a4d7a4a89627845f83c69cf90815704cf839ae310ed6b09671da721daa6aa8f",
+      "bytes": 576
+    },
+    {
+      "file": "owned.png",
+      "sha256": "e3f57e9b8d4ad46302f32e913d3c0e941cff11b4da387d69e6621a9f85af1fc5",
+      "bytes": 139417
+    },
+    {
+      "file": "post-share-initial.json",
+      "sha256": "c38ffeaab8bb55aa222c79b750f6da9a8a2da043135ae135cc37c6600c80a379",
+      "bytes": 609
+    },
+    {
+      "file": "post-share-settled.json",
+      "sha256": "382129c285e6cc2e60edaf730ad2f7480164b8e019227a587f3d7455a297f7ce",
+      "bytes": 609
+    },
+    {
+      "file": "post-share.png",
+      "sha256": "5a284a396cef57e6d7f45557407b24d72934120d016c7622083f6fe80f55a11e",
+      "bytes": 219472
+    },
+    {
+      "file": "preinstall.json",
+      "sha256": "d5f7c0321e31bfe32aaedc01d68f49077cf27f347aa6adb487d3f9efc130ef9a",
+      "bytes": 4683
+    },
+    {
+      "file": "profile-keyboard.json",
+      "sha256": "6372837c3808ac82ad4d04cdb875bce3b5c369f762e0b12871221fa82cf2606d",
+      "bytes": 4245
+    },
+    {
+      "file": "profile-keyboard.png",
+      "sha256": "75629d10a6a7727f6e2d4334f21a23348a3a0cb17ec8df731939f43bbf9b8818",
+      "bytes": 582095
+    },
+    {
+      "file": "profile-scroll.json",
+      "sha256": "89e3453fe2498f75b7750cda0cb86a096afebb0595200b26fdf9ce6766e8db48",
+      "bytes": 751
+    },
+    {
+      "file": "profile-share.png",
+      "sha256": "017982e2da0c7a3c9a44316a738c2d1eeb8067957cc32e917abc9d7982e15dc1",
+      "bytes": 733248
+    },
+    {
+      "file": "pull-after.json",
+      "sha256": "9b5269bdef737a6252012c0591f0956e4d30f4054507c854166cddc6e71ae5f2",
+      "bytes": 1130
+    },
+    {
+      "file": "pull-before.json",
+      "sha256": "556c5eb04513c5f618218a5597881129c189882e2ee2ad246f10480f61beccdf",
+      "bytes": 1116
+    },
+    {
+      "file": "pull-own.mp4",
+      "sha256": "bab54ef0809acccb2cdcbb433a6bccf586578219dfc0b3d0765618d6ddf3ed7e",
+      "bytes": 323599
+    },
+    {
+      "file": "rora-52412cee.apk",
+      "sha256": "6ad6e481c384ebac38d8362ebe83ee5e55e72540f518bb8244df4c5dc6ba72b7",
+      "bytes": 25618479
+    },
+    {
+      "file": "saved-centre-initial.json",
+      "sha256": "800bc6f8aec8e265a1292b42e48dae78657719e0b76ba2b671a857434db891a4",
+      "bytes": 233
+    },
+    {
+      "file": "saved-centre-initial.png",
+      "sha256": "b37bd205eae5d93ce57304ada3f03e801d890c95278f4e701542115334d5bbd0",
+      "bytes": 288897
+    },
+    {
+      "file": "saved-centre.json",
+      "sha256": "c023640c8e341c75616741921450224863da51a9ce3a4c57cb4ba49619796d68",
+      "bytes": 1169
+    },
+    {
+      "file": "saved-centre.png",
+      "sha256": "85d6edd170cdd89706917697668666c45043fbad917f0c12cd8b879b311f0200",
+      "bytes": 318901
+    },
+    {
+      "file": "saved-geometry.json",
+      "sha256": "1512ff0ca379db80f739c6885cb9d824069202e04f36478406d4057917549320",
+      "bytes": 2140
+    },
+    {
+      "file": "saved-swipe-back.json",
+      "sha256": "d2c4c0ff8c52fb0eabcb28414557a6d736e0ad7a25fdf13dfdc7a796e8f1f879",
+      "bytes": 437
+    },
+    {
+      "file": "saved-swipe-back.png",
+      "sha256": "cb67b80066b7fbf3e0e128b30d48dc12da855d31f7c3ca347316b186edccb736",
+      "bytes": 480526
+    },
+    {
+      "file": "saved-swipe-out.json",
+      "sha256": "5704d384be2e2bdee7aa9a8106c88e87764d6cbecc9c12dfd0305c3a7286371f",
+      "bytes": 344
+    },
+    {
+      "file": "saved.json",
+      "sha256": "fe44ac206b890ac8d759f554aec4d330812c1f739c53856860ca1af16c71e837",
+      "bytes": 1575
+    },
+    {
+      "file": "saved.png",
+      "sha256": "5c18a7d54baf5f57afea9a4040d013f0a1ef1c959f5189433cf4fb3b836df35d",
+      "bytes": 481847
+    },
+    {
+      "file": "share-before-social.png",
+      "sha256": "a035265e0bdfed01c2cfdc0705c135702098a0d7e2afe107c0dca76ca0cb5f2a",
+      "bytes": 732829
+    },
+    {
+      "file": "signer.txt",
+      "sha256": "85c0cbb3ffd24d15bbdff386750484031ea04a0f571ded724e733dbb97448800",
+      "bytes": 311
+    },
+    {
+      "file": "tiktok-fallback.png",
+      "sha256": "9665018d7d4f811f3ef66f920fc21349fe8212ed2db8f37371b1d1e4c9209ea0",
+      "bytes": 334470
+    },
+    {
+      "file": "tiktok-ui.json",
+      "sha256": "6e11c9679e14addab0ae4494a8e0f77eefb4f3bc48ca7c13738776f5e420e4b0",
+      "bytes": 1578
+    },
+    {
+      "file": "verse-comments.json",
+      "sha256": "6717ed4cb4f5b3d318e024ff6ce393a0620657543e550694f269ea65c68785aa",
+      "bytes": 258
+    },
+    {
+      "file": "verse-comments.png",
+      "sha256": "7b1be3d0fd2e4a5b26f7a28e9491bad00c602555dd5907a519ab73700454914e",
+      "bytes": 548469
+    },
+    {
+      "file": "verse-share-settled.json",
+      "sha256": "d97d7aa022c380bee9d76a423121a8ff7f02637a34d73c79a60d78d50a44780d",
+      "bytes": 466
+    },
+    {
+      "file": "verse-share-settled.png",
+      "sha256": "3d9f524d681d4e0cc1b0d05558fa462b9ed0a0b2547073fe48aeb68fcad4a68a",
+      "bytes": 1238328
+    },
+    {
+      "file": "verse-share.json",
+      "sha256": "ba56853b05f23571a46861d1900a9a7d9505a730350e28aabb6690014afc1e6e",
+      "bytes": 533
+    },
+    {
+      "file": "verse-share.png",
+      "sha256": "09cb4db13d660a0a3eb2cf3a4655a021b638a67c0efa990337be6bab8cb2928b",
+      "bytes": 188386
+    },
+    {
+      "file": "verses-settled.png",
+      "sha256": "8dcc92897ec51b43c89eda453bd0d5259c9e263d00b45854b26085f4dcdd7765",
+      "bytes": 1315080
+    },
+    {
+      "file": "verses.json",
+      "sha256": "00ecb93b99a0e242d52faf199bfd5f89f6c566a979c42b0afa5b08e6affcf905",
+      "bytes": 3907
+    },
+    {
+      "file": "verses.png",
+      "sha256": "2dd84b22a9b4196ee640bef50f97fa83bc038c9f0684c42a54f415ff07df1c0b",
+      "bytes": 118134
+    }
+  ]
+}

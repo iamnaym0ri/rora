@@ -1,0 +1,378 @@
+# Targeted round-2 + inbox + share suites at unit 4, placeholder env (SUPABASE_URL=http://127.0.0.1:9), 2026-10-19
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true} → read_write
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true,"inviteOnly":true,"membersOnly":true} → read_write
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true,"banned":true} → read_only
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true,"banned":true,"inviteOnly":true} → counts_only
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {} → read_only
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"membersOnly":true} → counts_only
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"inviteOnly":true} → counts_only
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > anonymous to a viewer outside the post audience, default or chosen
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > owner: real author, read-write everywhere, owner tools; pencil only while hidden from someone
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > member (a friend of the owner): reads and writes; sees the owner where the post reaches them
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > non-member friend of the owner: reads public comments only; invite-only and first generation are counts only
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > non-friend: the invite-only Verse is anonymous (friends-only post by default); no owner identity anywhere in the reply
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > blocked user: the owner's Verses are not returned at all; Rora's still are
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > left, dormant and banned: ever joined writes; a ban ends it
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > ids are bounded and validated; a contained Verse is hidden from non-members
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > a page costs a fixed number of reads, whatever the number of Verses (no per-row N+1)
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > public Verse: a non-member reads; only someone who ever joined writes
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > invite-only: counts only for a non-member friend, through the card AND the profile post (no comment text sent)
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > a member who left writes on the card; the comment is the same row the profile post lists
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > members-only setting: one switch; non-members of a public Verse drop to counts only
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > anonymous Verse: the owner's own comment carries the anonymous author, never the owner
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > Rora's own Verse: comments live in the same store and notify no owner
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.2 likes: one store per Verse kind; anyone who sees the card > a non-member friend likes an invite-only card (profile_verse_likes); the blocked user cannot
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.2 likes: one store per Verse kind; anyone who sees the card > Rora's own Verse keeps verse_likes, keyed by template
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 the owner edits the anonymous author > owner only; 1–30 characters; null returns to "username"; others get 404
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 (D10) the anonymous author's picture goes through media safety > the owner's picture is staged and admitted as a verse_visual slot targeting anonymous_picture; it is pending, not shown
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 (D10) the anonymous author's picture goes through media safety > owner only, an image only, a file required
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 (D10) the anonymous author's picture goes through media safety > once released (the database installs it), every viewer the Verse is anonymous to sees the picture
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.05 the Verse share card, as each viewer may see it > the profile post shape with the member count; anonymous to a non-friend; Rora for Rora's Verses
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.05 the Verse share card, as each viewer may see it > a Verse shared in a DM is rebuilt for each reader; the stored snapshot never returns
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > B5-2.12.3 the verse post settings sheet: every setting, server side > audience: public, friends, only me, and back to "Follows Verse visibility"; archive and remove
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > B5-2.12.3 the verse post settings sheet: every setting, server side > turning the post off makes the Verse anonymous to everyone but the owner; back on, it is not
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > B5-2.12.3 the verse post settings sheet: every setting, server side > owner only; the database guard (never broader than the Verse) answers 400
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.10 Library shelves > owner order: Predefined, Public, Invite-only, recipe shelves A–Z, First generation last
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.10 Library shelves > a public or invite-only Verse is also on its recipe shelf; Predefined and First generation stand alone
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > reply by the owner on an anonymous Verse: written and delivered (v2 and v1) without the owner
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > mention by the owner on an anonymous Verse
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > control: inside the post audience the owner is the owner (a friend who is a member, friends-only post)
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > read-time: an event written BEFORE the fix (real owner, profile link) is projected anonymous on read
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 304 → user 42 (false, members-only invite-only, non-member friend)
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=false)
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=false)
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=true)
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=true)
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > v1 filtering a counts-only first page preserves a usable continuation
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > push stays generic even when the caller has actor/text fields
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > #428 R1: the stored dedupe key is unchanged, so a retried emission is still deduplicated
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > #428 R1: no event of any kind carries the server-only key on v1 or v2
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > #428 R7: a withheld run longer than the bounded scan returns a usable cursor that reaches the next permitted event
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 304 → user 43 (false, members-only invite-only, non-friend)
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 145 → user 43 (false, members-only first generation, non-member)
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 303 → user 43 (true, members-only public with members-only on, non-member)
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 303 → user 44 (false, members-only blocked by the owner, not by the commenter)
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > read-time: turning on members-only later withholds an earlier readable mention
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > controls: a readable public mention keeps its ordinary member actor and text; a block with the commenter still suppresses
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > event36 shape: missing age makes existing request non-actionable without resolving or deleting it
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > eligibility restoration recovers the same actionable event and exact counts without rewriting history
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > a stale accept is rejected before any writer when actor is currently unavailable
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > a stale reject is rejected before any writer when actor is currently unavailable
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an eligible actor cannot revive a accepted request from a stale event
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an eligible actor cannot revive a rejected request from a stale event
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an eligible actor cannot revive a removed request from a stale event
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an eligible actor cannot revive a absent request from a stale event
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an eligible actor cannot revive a other-recipient request from a stale event
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an eligible actor cannot revive a other-sender request from a stale event
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > missing actor is rejected by existing availability authority
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > blocked actor is rejected by existing availability authority
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > deleting actor is rejected by existing availability authority
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > review actor is rejected by existing availability authority
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > moderated actor is rejected by existing availability authority
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an ordinary current request remains actionable and a chosen rejection follows the existing resolution route
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > failed rora read fails closed instead of offering or executing actions
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > failed notifications read fails closed instead of offering or executing actions
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > unrelated events and already resolved request outcomes remain unchanged
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04 Verse links (B5-2.05.4) > a public Verse resolves to its card: canonical /s/verse link, preview path, real author (its post is public)
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04 Verse links (B5-2.05.4) > G2: an invite-only Verse whose post is friends-only is anonymous to a visitor: the owner's chosen name, never the owner
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04 Verse links (B5-2.05.4) > Rora's own Verse: the Rora author; missing, malformed, contained and non-numeric ids are 404
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04 Verse links (B5-2.05.4) > the crawler card: title, description, generated square image with its size, App Links handoff
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.2 people always land on the website share page > verse 303 → 302, no body content
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.2 people always land on the website share page > verse 999 → 302, no body content
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.2 people always land on the website share page > verse-post 3452 → 302, no body content
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.2 people always land on the website share page > profile nobody → 302, no body content
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.2 people always land on the website share page > post 7 → 302, no body content
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.2 people always land on the website share page > the link survives sign-up and login: OAuth `next` keeps /s/ paths on Rora's origin and refuses others
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > default then favourites earliest first, ties/unknown alphabetical, ID tie, unique, owned has no default bucket
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > default/favourite never leaks across two instances with one template
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > predefined keys use their own timestamp namespace
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > catalog scans beyond 5000, filters before alphabetical pagination, no joined exclusion
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > recipe shelves include invite-only/unlisted; terminal/draft/contained stay excluded and private metrics absent
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > positive legacy mapping only, recipe registry overrides missing manifest, duplicate names keep IDs
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > recipe catalog dependency failure never claims a complete empty catalog
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > real containment helper string IDs exclude both states before catalog totals, search, sections and pagination
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > containment-store read error retains the inherited logged fail-open exception
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > member: the post, as before, marked member
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > C5-2.11.3: a members-only post shared in a DM shows in full to a non-member, with the public Verse's join prompt
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > joinable, public post: the post itself plus the join prompt data
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > C5-2.11.3 (supersedes the locked card): an invite-only Verse post shared in a DM shows in full; Join is not offered
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > unavailable: deleted, held for a member, or a contained Verse; never content
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > a member's card costs no extra Verse read beyond the ordinary one
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > member gets the Joined-feed packet with the feed's actions and route
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > joinable stranger: identity and join; packet only for the public post
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > an invite-only post by id (no DM): the Verse and Preview only, never the post; unavailable carries nothing; bad ids are refused
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > a participant who never joined gets the invite-only post in full, read-only, without Join
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 the generated preview image > a Verse renders as a 1080 square JPEG, cached publicly for 15 minutes, from Rora's own media origin only
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > projected Overview banner preserves GIF and canonical surface outranks frozen builder
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > projected compiled UI supplies banner; hero fallback and black never borrow another Verse template
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > Showcase public legacy media projects trusted storage; protected legacy stays unavailable
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > alphabetical page boundary stays deterministic across a 1005-row membership collection
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > persisted drafts excluded even with creation flag off; unavailable draft catalog fails closed
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > ordinary settings patches cannot forge favourite chronology
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > unlisted catalog metadata is narrow and first-generation overrides access section before pagination
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > catalog does not drop an active Verse for another visibility mode; unknown access stays narrow
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > formerly unlisted 139 stays catalog-only through the invite-only data change
+ ✓ tests/mainBatch4CatalogMedia.test.mjs > C5-12: library_section places every Verse on exactly one shelf, in the owner's order
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > bound to the message: not a participant, a hidden message, or a wrong thread is not found
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > C5-2.11.3 Showcase cover: a non-member reads it through the message only; the card and packet point there
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > held and contained posts stay unavailable through the DM too
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > an excluded Verse: no packet, no DM content, for members and non-members alike
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > when the draft set cannot be read, the owner fallback hides the operator's Verse (owner_user_id is read)
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > a guard that excludes some other Verse changes nothing here
+ ✓ tests/feedBatch3Share.test.mjs > keyed share commits one existing reliable main_message and returns authoritative IDs
+ ✓ tests/feedBatch3Share.test.mjs > same operation receipt is resolved before mutable friendship/source reads and never creates another thread or effect
+ ✓ tests/feedBatch3Share.test.mjs > committed retry after friendship access loss reports committed/unavailable without snapshot disclosure or resend
+ ✓ tests/feedBatch3Share.test.mjs > committed retry after block access loss reports committed/unavailable without snapshot disclosure or resend
+ ✓ tests/feedBatch3Share.test.mjs > committed retry after source access loss reports committed/unavailable without snapshot disclosure or resend
+ ✓ tests/feedBatch3Share.test.mjs > committed retry after thread access loss reports committed/unavailable without snapshot disclosure or resend
+ ✓ tests/feedBatch3Share.test.mjs > committed retry after message access loss reports committed/unavailable without snapshot disclosure or resend
+ ✓ tests/feedBatch3Share.test.mjs > insert-race replay suppresses duplicate count, signal, moderation and generic inbox effects
+ ✓ tests/feedBatch3Share.test.mjs > cancelled operation cannot create a message
+ ✓ tests/feedBatch3Share.test.mjs > commit-time blocked_user maps to an explicit access refusal
+ ✓ tests/feedBatch3Share.test.mjs > commit-time share_recipient_not_friend maps to an explicit access refusal
+ ✓ tests/feedBatch3Share.test.mjs > uncertain insert requires status recovery and does not issue another insertion
+ ✓ tests/feedBatch3Share.test.mjs > receipt lookup failure never permits an unkeyed fallback
+ ✓ tests/feedBatch3Share.test.mjs > invalid or changed operation payload propagates the existing conflict
+ ✓ tests/feedBatch3Share.test.mjs > reader uses native canonical post/Verse/deep link independent of client labels
+ ✓ tests/feedBatch3Share.test.mjs > showcase_wall uses native canonical post/Verse/deep link independent of client labels
+ ✓ tests/feedBatch3Share.test.mjs > aesthetic_club uses native canonical post/Verse/deep link independent of client labels
+ ✓ tests/feedBatch3Share.test.mjs > new Verse shared messages and their realtime input contain only canonical references, never copied private preview/media
+ ✓ tests/feedBatch3Share.test.mjs > recipient resource denial and block checks precede any conversation or send mutation
+ ✓ tests/feedBatch3Share.test.mjs > restriction suppresses badge fanout without rejecting confirmed share and Verse activity is not copied into Main inbox
+ ✓ tests/feedBatch3Share.test.mjs > Joined Verse group destinations cannot bypass the current-friend picker
+ ✓ tests/feedBatch3Share.test.mjs > old unkeyed client body remains accepted and gets the server-owned authority marker
+ ✓ tests/feedBatch3Share.test.mjs > a lost committed response recovers the one message without repeating any side effects
+ ✓ tests/feedBatch3Share.test.mjs > response failure after a committed insert reports uncertainty and replay adds no counters or notifications
+ ✓ tests/feedBatch3Share.test.mjs > display label or noncanonical resource ID Work title cannot choose another resource
+ ✓ tests/feedBatch3Share.test.mjs > display label or noncanonical resource ID native-verse cannot choose another resource
+ ✓ tests/feedBatch3Share.test.mjs > display label or noncanonical resource ID 100.2 cannot choose another resource
+ ✓ tests/feedBatch3Share.test.mjs > display label or noncanonical resource ID 1e2 cannot choose another resource
+ ✓ tests/feedBatch3Share.test.mjs > display label or noncanonical resource ID  100  cannot choose another resource
+ ✓ tests/feedBatch3Share.test.mjs > display label or noncanonical resource ID 9007199254740993 cannot choose another resource
+ ✓ tests/feedBatch3Share.test.mjs > friends read failure is unavailable, never a guessed missing-resource or bad-access answer
+ ✓ tests/feedBatch3Share.test.mjs > rora_posts read failure is unavailable, never a guessed missing-resource or bad-access answer
+ ✓ tests/feedBatch3Share.test.mjs > verse_boards read failure is unavailable, never a guessed missing-resource or bad-access answer
+ ✓ tests/feedBatch3Share.test.mjs > verse_sub_accounts read failure is unavailable, never a guessed missing-resource or bad-access answer
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > an excluded Verse: the JSON resolver and the human entry answer 404, the crawler gets only the generic card
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > the draft set cannot be read: the operator-owner fallback hides it on every route too
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > control: the same public post resolves when the guard hides some other Verse or nothing
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 the generated preview image > a second request is served from the cache (no new source fetches)
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 the generated preview image > a public profile renders its 1200×630 card; a private one, a missing one and an unknown type do not describe anyone
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 the generated preview image > G1 model: an invite-only post previews as its Verse's card with the notice; the generic card for anything not described
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses http://api.rorasocial.com/media/x without fetching
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses https://evil.example/x.png without fetching
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses https://user:pw@api.rorasocial.com/x without fetching
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/x.png without fetching
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses javascript:alert(1) without fetching
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses  without fetching
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > #423 R5: a body with no Content-Length is read only up to the cap, then cancelled
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses non-images and oversize answers; accepts a relative site path
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > control: an open participant can receive the cover
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > a closed seat no longer authorizes the shared cover
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny no-seat before streaming
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny sender-blocked before streaming
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny message-held before streaming
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny message-pending before streaming
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny resource-moderated before streaming
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny resource-other-verse before streaming
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > deny resource-removed before streaming
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > #428 R6: a successful read, then the reader closes the conversation: packet and cover refuse; reopening restores them
+ ✓ tests/mainBatch5R2SharedPostSeat.test.mjs > the existing participant lookup keeps its contract for its other callers (forward, reply): a closed seat still finds the message
+ ✓ tests/mainBatch5ShareSend.test.mjs > a friend without a seat (joinable) receives the share; the stored message is a reference only
+ ✓ tests/mainBatch5ShareSend.test.mjs > a friend without a seat (locked) receives the share; the stored message is a reference only
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-2.02: parallel sends to several friends are independent operations; one refusal leaves the others sent
+ ✓ tests/mainBatch5ShareSend.test.mjs > a recipient who holds a seat but may not read the post is still refused before any send
+ ✓ tests/mainBatch5ShareSend.test.mjs > a private author keeps the explicit post-access refusal
+ ✓ tests/mainBatch5ShareSend.test.mjs > the sender must still read the post, and blocks and friendship still decide first
+ ✓ tests/mainBatch5ShareSend.test.mjs > a Verse share (contentType verse) requires every recipient to be able to see the Verse card (C5-2.05)
+ ✓ tests/mainBatch5ShareSend.test.mjs > Joined Verse group destinations still cannot bypass the current-friend picker
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > a non-friend whose messaging policy accepts the sender receives a profile reference; no feed-share friend marker
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > messaging policy refuses is refused before any conversation or message
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > a block between sender and recipient is refused before any conversation or message
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > a hidden profile is refused before any conversation or message
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > a profile the sender may not open is refused before any conversation or message
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > sending a profile to yourself is refused
+ ✓ tests/mainBatch5LinkPages.test.mjs > C5-9.15 crawler cards > a readable public post: full card with image, App Links data, no meta refresh, a loop-free web link
+ ✓ tests/mainBatch5LinkPages.test.mjs > C5-9.15 crawler cards > card=1 serves the card whatever the user agent; an ordinary visitor still gets the redirect
+ ✓ tests/mainBatch5LinkPages.test.mjs > C5-9.15 crawler cards > a public Verse's unreadable post: the Verse's card with "Join to see this post", never the post
+ ✓ tests/mainBatch5LinkPages.test.mjs > C5-9.15 crawler cards > a invite_only Verse's unreadable post: the Verse's card with "Join to see this post", never the post
+ ✓ tests/mainBatch5LinkPages.test.mjs > C5-9.15 crawler cards > verse-post 1400 that the anonymous rule refuses: one generic card, identical for missing and locked
+ ✓ tests/mainBatch5LinkPages.test.mjs > C5-9.15 crawler cards > verse-post 9999 that the anonymous rule refuses: one generic card, identical for missing and locked
+ ✓ tests/mainBatch5LinkPages.test.mjs > C5-9.15 crawler cards > profile private-person that the anonymous rule refuses: one generic card, identical for missing and locked
+ ✓ tests/mainBatch5LinkPages.test.mjs > C5-9.15 crawler cards > post 77 that the anonymous rule refuses: one generic card, identical for missing and locked
+ ✓ tests/mainBatch5LinkPages.test.mjs > C5-9.15 crawler cards > an unclassified failure is not dressed up as a card
+ ✓ tests/mainBatch5LinkPages.test.mjs > C5-9.15 payload rules > a video item is never the card image; its poster is, and an image is as before
+ ✓ tests/mainBatch5LinkPages.test.mjs > C5-9.15 payload rules > a hidden (deleted, banned, suspended) account's profile does not resolve
+ ✓ tests/mainBatch5LinkPages.test.mjs > C5-9.15 payload rules > `%` and `_` in a profile link are literal, not a pattern that finds someone else
+ ✓ tests/profileVerseCommentVisibility.test.mjs > Profile Verse comment list > withholds commenters blocked in either direction, and replies under a withheld root
+ ✓ tests/profileVerseCommentVisibility.test.mjs > Profile Verse comment list > changes nothing for a viewer with no block relation
+ ✓ tests/profileVerseCommentVisibility.test.mjs > Profile Verse comment list > still refuses a viewer the owner blocked
+ ✓ tests/profileVerseCommentVisibility.test.mjs > Profile Verse comment list > fails closed when the block relation cannot be read
+ ✓ tests/profileVerseCommentVisibility.test.mjs > Profile Verse comment list > resolves every commenter picture canonically and keeps the response shape
+ ✓ tests/profileVerseCommentVisibility.test.mjs > Profile Verse comment previews > excludes blocked commenters inside the query, so three visible previews can still fill
+ ✓ tests/profileVerseCommentVisibility.test.mjs > Profile Verse comment previews > applies no block relation to an anonymous viewer
+ ✓ tests/profileVerseCommentVisibility.test.mjs > Profile Verse comment previews > resolves preview pictures canonically
+ ✓ tests/profileVerseCommentVisibility.test.mjs > Profile Verse comment previews > withholds previews, not the library, when the block relation cannot be read
+ ✓ tests/profileVerseCommentVisibility.test.mjs > Profile Verse replies > refuses a reply across a block without revealing it
+ ✓ tests/profileVerseCommentVisibility.test.mjs > Profile Verse replies > accepts a reply with no block between the two people
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone TikTok in-app (iMac #402 fixture) is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone TikTok in-app (musical_ly) is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Android TikTok in-app WebView is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone Instagram in-app is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Android Instagram in-app is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone Snapchat in-app is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone Pinterest in-app is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Android WhatsApp in-app is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone Facebook in-app is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone X in-app is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iPhone Safari is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Android Chrome is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Desktop Chrome is a person
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Discord gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > X / Twitter gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Facebook gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > iMessage previews gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Slack gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Telegram gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > WhatsApp gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Snapchat gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Pinterest gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Pinterestbot gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Google desktop gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Google smartphone gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > LinkedIn gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Bluesky gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Mastodon gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > ByteDance gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Reddit gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > Tumblr gets the preview card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > the web copy (rora_web=1) is never proxied, for crawlers or people; other paths never get a card
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 /s/ links: people get the site (then the app), crawlers get the card > automatic deploys stay off
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > https://rorasocial.com/s/post/123 → roratrial://link/s/post/123
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > https://app.rorasocial.com/s/verse-post/3452/my-slug → roratrial://link/s/verse-post/3452
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > https://rorasocial.com/s/verse/303 → roratrial://link/s/verse/303
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > https://rorasocial.com/s/profile/fixture_owner → roratrial://link/s/profile/fixture_owner
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > https://rorasocial.com/s/profile/R%C3%B6ra → roratrial://link/s/profile/R%C3%B6ra
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > https://rorasocial.com/s/post/123?rora_web=1#x → roratrial://link/s/post/123
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://evil.example/s/post/1
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses http://rorasocial.com/s/post/1
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://rorasocial.com:8443/s/post/1
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://user@rorasocial.com/s/post/1
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://rorasocial.com/s/board/1
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://rorasocial.com/s/post/0
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://rorasocial.com/s/post/12a
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://rorasocial.com/s/profile/a/b/c
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses https://rorasocial.com/main/feed
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses roratrial://oauth/return
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses javascript:alert(1)
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > refuses 
+ ✓ tests/mainBatch5R2LinkRouting.test.mjs > C5-2.04.1 the bounded content handoff (separate from the OAuth return) > the card page offers the handoff above the web link and keeps the web redirect
+ ✓ tests/mainBatch5R2SharePayloadPrivacy.test.mjs > #423 R4: the anonymous owner is absent from the whole payload, the canonical URL and the crawler card
+ ✓ tests/mainBatch5R2SharePayloadPrivacy.test.mjs > the slug never comes from the creator, even where the owner is visible (a link copied inside the audience)
+ ✓ tests/mainBatch5ShareSendBoundary.test.mjs > a public post in a public Verse reaches a friend without a seat (join prompt), as C5-9.1 promises
+ ✓ tests/mainBatch5ShareSendBoundary.test.mjs > R3: a private author's post is refused to a friend without a seat, before any message
+ ✓ tests/recipePublicationShare.test.mjs > reader held cannot appear in public JSON or crawler share payload
+ ✓ tests/recipePublicationShare.test.mjs > reader removed cannot appear in public JSON or crawler share payload
+ ✓ tests/recipePublicationShare.test.mjs > reader quarantined cannot appear in public JSON or crawler share payload
+ ✓ tests/recipePublicationShare.test.mjs > reader accepted public prose still builds a preview
+ ✓ tests/recipePublicationShare.test.mjs > showcase held cannot appear in public JSON or crawler share payload
+ ✓ tests/recipePublicationShare.test.mjs > showcase removed cannot appear in public JSON or crawler share payload
+ ✓ tests/recipePublicationShare.test.mjs > showcase quarantined cannot appear in public JSON or crawler share payload
+ ✓ tests/recipePublicationShare.test.mjs > showcase accepted public prose still builds a preview
+ ✓ tests/recipePublicationShare.test.mjs > collectionAtlas held cannot appear in public JSON or crawler share payload
+ ✓ tests/recipePublicationShare.test.mjs > collectionAtlas removed cannot appear in public JSON or crawler share payload
+ ✓ tests/recipePublicationShare.test.mjs > collectionAtlas quarantined cannot appear in public JSON or crawler share payload
+ ✓ tests/recipePublicationShare.test.mjs > collectionAtlas accepted public prose still builds a preview
+ ✓ tests/recipePublicationShare.test.mjs > discoveryLoop held cannot appear in public JSON or crawler share payload
+ ✓ tests/recipePublicationShare.test.mjs > discoveryLoop removed cannot appear in public JSON or crawler share payload
+ ✓ tests/recipePublicationShare.test.mjs > discoveryLoop quarantined cannot appear in public JSON or crawler share payload
+ ✓ tests/recipePublicationShare.test.mjs > discoveryLoop accepted public prose still builds a preview
+ ✓ tests/recipePublicationShare.test.mjs > required authority failure cannot fall back to raw recipe preview
+ ✓ tests/recipePublicationShare.test.mjs > preview uses the authoritative reread, never a superseded held snapshot
+ ✓ tests/feedBatch1Inbox.test.mjs > read-all binds unloaded/other-filter rows and observed thread watermark
+ ✓ tests/feedBatch1Inbox.test.mjs > account snapshot/action cannot mutate
+ ✓ tests/feedBatch1Inbox.test.mjs > expired snapshot/action cannot mutate
+ ✓ tests/feedBatch1Inbox.test.mjs > forged-item snapshot/action cannot mutate
+ ✓ tests/feedBatch1Inbox.test.mjs > dismiss deduplicates selected IDs and keeps the discriminated resource identity
+ ✓ tests/feedBatch1Inbox.test.mjs > failed presentation mutation never yields a successful acknowledgment
+ ✓ tests/feedBatch1Inbox.test.mjs > pagination preserves microsecond order and cannot be reused for another filter/account
+ ✓ tests/feedBatch1Inbox.test.mjs > counts combine authorized activity and message units; refresh returns latest counts
+ ✓ tests/mainBatch5R2AnonymousActivity.test.mjs > Friends Activity > a viewer inside the post audience (the owner's friend) sees the owner entering their friends-only Verse
+ ✓ tests/mainBatch5R2AnonymousActivity.test.mjs > Friends Activity > an owner whose Verse activity is public: a non-friend member does not see them entering their friends-only Verse
+ ✓ tests/mainBatch5R2AnonymousActivity.test.mjs > Friends Activity > without public activity, a non-friend sees none of the owner's activity at all (unchanged rule)
+ ✓ tests/mainBatch5R2AnonymousActivity.test.mjs > Friends Activity > a Verse whose post is off ties to its owner for no one else
+ ✓ tests/mainBatch5R2AnonymousActivity.test.mjs > Verse Activity on the owner's profile > the owner sees all their Verses
+ ✓ tests/mainBatch5R2AnonymousActivity.test.mjs > Verse Activity on the owner's profile > a friend sees the public-post and friends-post Verses, never the one whose post is off
+ ✓ tests/mainBatch5R2AnonymousActivity.test.mjs > Verse Activity on the owner's profile > a non-friend member: the invite-only Verse is anonymous to them, so it is not on the owner's profile
+ ✓ tests/mainBatch5R2AnonymousActivity.test.mjs > Verse Activity on the owner's profile > a stranger: only the Verse whose post is public, even though 305 is a public Verse
+ ✓ tests/feedBatch3ShareRecipients.test.mjs > bounded RPC searches the full eligible relation; literal wildcard query is preserved
+ ✓ tests/feedBatch3ShareRecipients.test.mjs > frequency page cursor binds account, query, anchor and exact stable tuple
+ ✓ tests/feedBatch3ShareRecipients.test.mjs > invalid query {"limit":0} never reaches database
+ ✓ tests/feedBatch3ShareRecipients.test.mjs > invalid query {"limit":51} never reaches database
+ ✓ tests/feedBatch3ShareRecipients.test.mjs > invalid query {"limit":2.5} never reaches database
+ ✓ tests/feedBatch3ShareRecipients.test.mjs > invalid query {"q":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"} never reaches database
+ ✓ tests/feedBatch3ShareRecipients.test.mjs > invalid query {"cursor":"malformed"} never reaches database
+ ✓ tests/feedBatch3ShareRecipients.test.mjs > expired cursor is not silently interpreted as first page
+ ✓ tests/feedBatch3ShareRecipients.test.mjs > missing dependency has explicit failure and no capped/local fallback
+ ✓ tests/feedBatch3ShareProjection.test.mjs > reader_work canonical Verse source is always gated
+ ✓ tests/feedBatch3ShareProjection.test.mjs > showcase_work canonical Verse source is always gated
+ ✓ tests/feedBatch3ShareProjection.test.mjs > verse_post canonical Verse source is always gated
+ ✓ tests/feedBatch3ShareProjection.test.mjs > unknown_native_display_label canonical Verse source is always gated
+ ✓ tests/feedBatch3ShareProjection.test.mjs > removed membership removes all copied private preview/media without deleting the committed message
+ ✓ tests/feedBatch3ShareProjection.test.mjs > blocked removes all copied private preview/media without deleting the committed message
+ ✓ tests/feedBatch3ShareProjection.test.mjs > deleted removes all copied private preview/media without deleting the committed message
+ ✓ tests/feedBatch3ShareProjection.test.mjs > withheld moderation removes all copied private preview/media without deleting the committed message
+ ✓ tests/feedBatch3ShareProjection.test.mjs > reader reread rebuilds canonical current preview and route
+ ✓ tests/feedBatch3ShareProjection.test.mjs > showcase_wall reread rebuilds canonical current preview and route
+ ✓ tests/feedBatch3ShareProjection.test.mjs > aesthetic_club reread rebuilds canonical current preview and route
+ ✓ tests/feedBatch3ShareProjection.test.mjs > permission lookup failure has no permissive snapshot fallback
+ ✓ tests/feedBatch3ShareProjection.test.mjs > ordinary text and independent invite messages are unchanged
+ ✓ tests/feedBatch3ShareProjection.test.mjs > read refresh cannot restore a moderated message snapshot
+ ✓ tests/feedBatch3ShareProjection.test.mjs > forwarding attribution survives authorized=true refresh without retaining private snapshots or arbitrary metadata
+ ✓ tests/feedBatch3ShareProjection.test.mjs > forwarding attribution survives authorized=false refresh without retaining private snapshots or arbitrary metadata
+ ✓ tests/mainBatch5R2MemberRail.test.mjs > inside the post audience: the owner row and owner_user_id are as before
+ ✓ tests/mainBatch5R2MemberRail.test.mjs > outside the post audience: no owner account id anywhere; the persona and the owner role stay
+ ✓ tests/mainBatch5R2MemberRail.test.mjs > the owner always sees their own id; an unreadable rule or a missing card hides it (fails closed)
+ ✓ tests/mainBatch5R2MemberRail.test.mjs > a non-member is still refused by the existing access rule
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > projects the exact creator Main picture, preserving DTO and original object identity
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > anonymous public creator picture is projected
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > anonymous everyone creator picture is projected
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > friends picture requires the exact creator friendship
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > followers picture requires the exact creator friendship
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > private picture is owner-only
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > no_one picture is owner-only
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > none picture is owner-only
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > self picture is owner-only
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > current Main setting wins over legacy visibility, and reads are not cached
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > block 28 -> 30 withholds creator picture without changing Verse access
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > block 30 -> 28 withholds creator picture without changing Verse access
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > restrict does not become block
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > unavailable rora_main_settings picture authority fails closed
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > unavailable friends picture authority fails closed
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > unavailable user_blocks picture authority fails closed
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > thrown rora_main_settings authority read fails closed
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > thrown friends authority read fails closed
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > thrown user_blocks authority read fails closed
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture null stays absent
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture "" stays absent
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture "  " stays absent
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture {"resourceId":"not-a-Main-profile-string"} stays absent
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > no profile row keeps creator identity and does not invent an avatar
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > retired default uses the local asset and external origins are not rewritten
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > already canonical reference stays stable
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > missing account and invalid owner IDs do not become another identity
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > real preview handler passes current viewer; Main identity and description stay consistent
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > C5-2.09: a viewer the Verse is anonymous to gets the anonymous author, never the creator; the owner keeps theirs plus the editor facts
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > private/invite-only access is still enforced before author hydration
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > bearer invitation gives only the existing admission card, never creator or media
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > discarded Verse remains unavailable before author projection
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > archived Verse remains unavailable before author projection
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > containment refusal and predefined author absence are preserved
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > rora failure keeps safe preview without a fabricated author
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > user_profiles failure keeps safe preview without a fabricated author
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > permitted creator image decodes through actual gateway; copied descriptor does not grant access
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > missing permitted bytes remain an unavailable response
+ Test Files  22 passed (22)
+      Tests  373 passed (373)
+
+# node --test tests/messageCursor.test.mjs tests/pushNotificationsV2.test.mjs: 45/45 pass

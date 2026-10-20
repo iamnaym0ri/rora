@@ -2,10 +2,10 @@ import { normalizeSheetComment } from '../feed/commentModel.js';
 
 // A Verse publication is not a recipe work. Preserve its own authority,
 // Main-account author projection and {body} wire format.
-export function profileVerseCommentResource(verse) {
+export function profileVerseCommentResource(verse, { card = false } = {}) {
   const verseId = Number(verse?.verseId);
   if (!Number.isSafeInteger(verseId) || verseId <= 0) return null;
-  const endpoint = `/rora/main/profile/verses/${verseId}/comments`;
+  const endpoint = `/rora/main/${card ? '' : 'profile/'}verses/${verseId}/comments`;
   const normalize = row => row && Number(row.verseId) === verseId
     ? normalizeSheetComment({ ...row, text: row.body, pfp: row.profilePicture, parentId: row.parentCommentId == null ? null : String(row.parentCommentId) }) : null;
   return {

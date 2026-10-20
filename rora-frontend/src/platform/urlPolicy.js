@@ -1,4 +1,5 @@
 /* eslint-disable no-control-regex -- OS URL validation deliberately rejects control bytes. */
+import { parseContentHandoff } from './contentLinks.js';
 const ROUTES = [
   /^\/(?:app|login|register|forgot-password|settings|verse-settings|profile|terms|privacy|contact|appeal)\/?$/,
   /^\/register\/complete\/?$/,
@@ -12,7 +13,7 @@ const ROUTES = [
   // privilege portal's unrelated /p/<token> lives on the API host, which the
   // exact-origin check below rejects on its own.
   /^\/p\/[A-Za-z0-9_-]{43}\/?$/,
-  /^\/s\/(?:post|verse-post|board|profile|tracker)\/[^/]+(?:\/[^/]+)?\/?$/,
+  /^\/s\/(?:post|verse-post|verse|board|profile|tracker)\/[^/]+(?:\/[^/]+)?\/?$/,
   /^\/verse\/[^/]+(?:\/[^/]+)*\/?$/,
 ];
 // The official app host serves the same routes as the website, and the platform
@@ -23,6 +24,7 @@ const isLinkOrigin = (origin, url) => {
   try { const link = new URL(origin); return link.protocol === 'https:' && link.origin === origin && url.origin === origin; } catch { return false; }
 };
 export function parseInternalDestination(value, siteOrigin, linkOrigins = []) {
+  if (typeof value === 'string' && value.startsWith('roratrial:')) value = parseContentHandoff(value);
   if (typeof value !== 'string' || value.length > 2048 || /[\\\u0000-\u0020]/.test(value)
     || /%(?:2f|5c|2e|00)/i.test(value) || /\/(?:\.|\.\.)(?:\/|$)/.test(value) || value.startsWith('//')) return null;
   try {

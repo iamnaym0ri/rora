@@ -1,11 +1,13 @@
+import { exitMs } from '../../platform/motionPreference.js';
 import useDismissLayer from "../../platform/useDismissLayer.js";
-import { useCallback, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import useModalFocus from "../mobile/useModalFocus.js";
 import { XI } from "../../assets/svg.jsx";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 
 export default function MainSurfaceModal({
   open,
+  animateClose = false,
   title,
   subtitle = "",
   onClose,
@@ -15,14 +17,23 @@ export default function MainSurfaceModal({
   bodyClassName = "",
   children,
 }) {
+  const [present, setPresent] = useState(open);
+  useEffect(() => {
+    if (open) { setPresent(true); return; }
+    if (!animateClose) { setPresent(false); return; }
+    const timer = setTimeout(() => setPresent(false), exitMs(200));
+    return () => clearTimeout(timer);
+  }, [open, animateClose]);
+  const visible = open || (animateClose && present);
+  const closing = visible && !open;
   // Real-modal contract: lock the page behind the modal while it's open.
-  useBodyScrollLock(!!open);
-  useDismissLayer(!!open, onClose);
+  useBodyScrollLock(visible);
+  useDismissLayer(visible, closing ? undefined : onClose);
   // ...and the shared focus contract: focus moves in on open and back to the
   // opener on close, the page behind is inert, Escape closes.
   const cardRef = useRef(null);
   const titleId = useId();
-  useModalFocus({ active: !!open, containerRef: cardRef, onEscape: () => onClose?.() });
+  useModalFocus({ active: visible, containerRef: cardRef, onEscape: () => onClose?.() });
 
   // Phone-only swipe-down-to-close. Drag is captured on the header grip zone so
   // it never fights the scrollable body. Harmless on desktop (a deliberate
@@ -53,15 +64,15 @@ export default function MainSurfaceModal({
     [onClose]
   );
 
-  if (!open) return null;
+  if (!visible) return null;
 
   return (
     <div
-      className={`main-surface-modal-overlay${overlayClassName ? ` ${overlayClassName}` : ""}`}
+      className={`main-surface-modal-overlay${closing ? " is-closing" : ""}${overlayClassName ? ` ${overlayClassName}` : ""}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? titleId : undefined}
-      onMouseDown={onClose}
+      onMouseDown={closing ? undefined : onClose}
     >
       <div
         ref={cardRef}

@@ -490,11 +490,11 @@ body.main-shell-viewport-lock {
     gap: 8px;
   }
 
-  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-tile,
-  .main-shell-root.is-phone .main-feed-section.is-phone-feed .vf-card,
-  .main-shell-root.is-phone .main-feed-section.is-phone-feed .vf-fallback-card,
-  .main-shell-root.is-phone .main-feed-section.is-phone-feed .vf-summary-widget,
-  .main-shell-root.is-phone .main-feed-section.is-phone-feed .vf-rec-widget {
+  .main-shell-root.is-phone :is(.main-feed-section.is-phone-feed, .main-share-packet-preview, .main-live-feed-post) .main-media-tile,
+  .main-shell-root.is-phone :is(.main-feed-section.is-phone-feed, .main-share-packet-preview, .main-live-feed-post) .vf-card,
+  .main-shell-root.is-phone :is(.main-feed-section.is-phone-feed, .main-share-packet-preview, .main-live-feed-post) .vf-fallback-card,
+  .main-shell-root.is-phone :is(.main-feed-section.is-phone-feed, .main-share-packet-preview, .main-live-feed-post) .vf-summary-widget,
+  .main-shell-root.is-phone :is(.main-feed-section.is-phone-feed, .main-share-packet-preview, .main-live-feed-post) .vf-rec-widget {
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -504,19 +504,19 @@ body.main-shell-viewport-lock {
     box-shadow: none;
   }
 
-  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-tile {
+  .main-shell-root.is-phone :is(.main-feed-section.is-phone-feed, .main-share-packet-preview, .main-live-feed-post) .main-media-tile {
     padding: 10px;
     gap: 9px;
   }
 
-  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-tile-media {
+  .main-shell-root.is-phone :is(.main-feed-section.is-phone-feed, .main-share-packet-preview, .main-live-feed-post) .main-media-tile-media {
     cursor: default;
     touch-action: manipulation;
   }
 
   /* A post's picture runs the full width of its card, square-cornered and
      unframed (owner): out past the card's 10px padding to its edges. */
-  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-tile.is-mobile-feed-card .main-media-tile-media {
+  .main-shell-root.is-phone :is(.main-feed-section.is-phone-feed, .main-share-packet-preview, .main-live-feed-post) .main-media-tile.is-mobile-feed-card .main-media-tile-media {
     width: auto;
     max-width: none;
     margin-inline: -10px;
@@ -582,8 +582,8 @@ body.main-shell-viewport-lock {
     min-width: 0;
   }
 
-  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-asset,
-  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-asset.is-single {
+  .main-shell-root.is-phone :is(.main-feed-section.is-phone-feed, .main-share-packet-preview, .main-live-feed-post) .main-media-asset,
+  .main-shell-root.is-phone :is(.main-feed-section.is-phone-feed, .main-share-packet-preview, .main-live-feed-post) .main-media-asset.is-single {
     width: 100%;
     height: auto;
     max-height: min(68dvh, 560px);
@@ -6155,7 +6155,7 @@ body.main-shell-viewport-lock {
   border-top: 1px solid var(--rora-edge-a08);
 }
 
-.main-recipe-card-actions button {
+.main-recipe-card-actions > :is(button, span) {
   width: auto;
   min-width: 0;
   min-height: 28px;
@@ -6384,7 +6384,7 @@ body.main-shell-viewport-lock {
   border-color: var(--rora-tone-1f211d-a22);
 }
 
-.main-recipe-card.is-atlas .main-recipe-card-actions button {
+.main-recipe-card.is-atlas .main-recipe-card-actions > :is(button, span) {
   color: var(--rora-tonetype-1f211d-a58);
 }
 
@@ -25249,7 +25249,7 @@ body.main-shell-viewport-lock {
   border-top: 1px solid var(--rora-edge-a07);
 }
 .main-profile-verse-actions > div { display: inline-flex; align-items: center; gap: 4px; }
-.main-profile-verse-actions button {
+.main-profile-verse-actions :is(button, .main-verse-static-stat) {
   min-height: 38px;
   padding: 7px 10px;
   border: 1px solid transparent;
@@ -25263,7 +25263,7 @@ body.main-shell-viewport-lock {
   font-size: .77rem;
   transition: transform .16s ease, color .18s ease, background-color .18s ease, border-color .18s ease;
 }
-.main-profile-verse-actions button svg {
+.main-profile-verse-actions :is(button, .main-verse-static-stat) svg {
   transition: transform .18s cubic-bezier(.2,.75,.25,1);
 }
 .main-profile-verse-actions button:active { transform: scale(.94); }
@@ -25844,7 +25844,7 @@ body.main-shell-viewport-lock {
   .main-profile-verse-comment-cycle { left: 12px; right: 12px; bottom: 12px; width: auto; }
   .main-profile-verse-actions { align-items: stretch; flex-direction: column; }
   .main-profile-verse-actions > div { justify-content: space-between; }
-  .main-profile-verse-actions > div button { flex: 1 1 0; }
+  .main-profile-verse-actions > div :is(button, .main-verse-static-stat) { flex: 1 1 0; }
   .main-profile-verse-actions .main-profile-verse-preview-btn { width: 100%; }
   .main-profile-verse-comments-inner { padding-inline: 10px; }
   .main-profile-verse-comments.is-open .main-profile-verse-comments-inner { padding: 12px 10px; }
@@ -31177,14 +31177,14 @@ body.main-shell-viewport-lock {
 
   /* Profile Verse cards: owner identity at the top, content anchored to the
      hero floor, and every action on one compact line. */
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-card {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-card {
     border-color: var(--rora-edge-a20);
   }
   /* The owner's picture is 35% smaller (64 → 41.6px) and sits nearer the
      card's top-left corner with the name beside it; the "..." is on the same
      line at the top right (owner). The header keeps its height for the shade
      behind it, and its one row sits at the top. */
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-owner {
     grid-template-columns: 41.6px minmax(0, 1fr) 36px;
     align-content: start;
     min-height: 86px;
@@ -31192,22 +31192,22 @@ body.main-shell-viewport-lock {
     gap: 9px;
     align-items: center;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner > img,
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner > span {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-owner > img,
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-owner > span {
     width: 41.6px;
     height: 41.6px;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner > div:not(.main-profile-verse-owner-meta) {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-owner > div:not(.main-profile-verse-owner-meta) {
     align-self: center;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner strong {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-owner strong {
     font-size: 1.15rem;
     line-height: 1;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner-meta {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-owner-meta {
     display: none;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-manage-btn {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-manage-btn {
     grid-column: 3;
     grid-row: 1;
     width: 36px;
@@ -31217,12 +31217,12 @@ body.main-shell-viewport-lock {
     backdrop-filter: blur(var(--main-profile-light-blur));
     -webkit-backdrop-filter: blur(var(--main-profile-light-blur));
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-title-overlay {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-title-overlay {
     left: 14px;
     right: 14px;
     bottom: 14px;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-actions {
     min-height: 54px;
     padding: 8px 10px;
     flex-direction: row;
@@ -31230,7 +31230,7 @@ body.main-shell-viewport-lock {
     justify-content: space-between;
     gap: 8px;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions > div {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-actions > div {
     flex: 0 1 auto;
     justify-content: flex-start;
     gap: 2px;
@@ -31238,17 +31238,17 @@ body.main-shell-viewport-lock {
   /* Sized so the whole row fits inside the card: at 23px icons and 9px
      padding "Preview Verse" ran 4px past the card's right edge (owner: it
      was clipping). */
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions > div button {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-actions > div :is(button, .main-verse-static-stat) {
     flex: 0 0 auto;
     min-height: 36px;
     padding: 6px 5px;
     gap: 4px;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions > div button svg {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-actions > div :is(button, .main-verse-static-stat) svg {
     width: 20px;
     height: 20px;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-actions .main-profile-verse-preview-btn {
     flex: 0 0 auto;
     width: fit-content;
     min-height: 36px;
@@ -31257,23 +31257,23 @@ body.main-shell-viewport-lock {
     font-size: .72rem;
     white-space: nowrap;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn svg {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-actions .main-profile-verse-preview-btn svg {
     width: 14px;
     height: 14px;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn svg:last-child {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-actions .main-profile-verse-preview-btn svg:last-child {
     width: 12px;
     height: 12px;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comments-head {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-comments-head {
     display: none;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comment-composer > div:last-child {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-comment-composer > div:last-child {
     grid-template-columns: minmax(0, 1fr) 42px;
     align-items: center;
     gap: 8px;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comment-composer > div:last-child button {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-comment-composer > div:last-child button {
     width: 42px;
     height: 42px;
     border-radius: 50%;
@@ -31281,11 +31281,11 @@ body.main-shell-viewport-lock {
     align-items: center;
     justify-content: center;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comment-composer > div:last-child button:disabled {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-comment-composer > div:last-child button:disabled {
     opacity: 1;
     color: var(--rora-type-a52);
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comment-composer > div:last-child button svg {
+  .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-comment-composer > div:last-child button svg {
     display: block;
     flex: 0 0 18px;
     width: 18px !important;
@@ -31784,7 +31784,8 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-share-sheet-overlay {
-    z-index: 250;
+    /* Keep nested shares above every centred post family (layer 1900). */
+    z-index: 3200;
     align-items: flex-end;
     padding: 0;
   }
@@ -37637,8 +37638,77 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-share-sheet-friend[aria-pressed="true"] { border-color: #aaa; }
 .main-share-sheet-generic-preview .shared-post-card { max-width: 100%; cursor: default; }
 
-.main-shared-verse-overlay { position: fixed; inset: 0; z-index: 1900; background: #000a; display: grid; place-items: center; padding: 16px; }
-.main-shared-verse-dialog { position: relative; width: min(100%, 560px); max-height: 84dvh; overflow-y: auto; overscroll-behavior: contain; background: #000; border: 1px solid #444; border-radius: 18px; padding: 16px; color: #fff; }
-.main-shared-verse-close { display: block; margin: 0 0 12px auto; background: transparent; border: 0; color: #ddd; }
+.main-shared-verse-overlay { position: fixed; inset: 0; z-index: 1900; background: #000a; display: grid; place-items: center; padding: 16px; animation: main-shared-verse-fade-in 200ms ease-out both; }
+.main-shared-verse-dialog { position: relative; box-sizing: border-box; width: min(100%, 560px); max-height: 84dvh; overflow-y: auto; overscroll-behavior: contain; background: #000; border: 1px solid #444; border-radius: 18px; padding: 16px; color: #fff; transition: height 260ms cubic-bezier(.2, .7, .2, 1); animation: main-shared-verse-enter 200ms cubic-bezier(.2, .7, .2, 1) both; }
+.main-shared-verse-content { display: flow-root; }
+.main-shared-verse-dialog .main-shared-verse-close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; flex-shrink: 0; margin: 0 0 12px auto; background: transparent; border: 1px solid #fff; border-radius: 50%; color: #fff; cursor: pointer; transition: background-color 160ms ease, transform 160ms ease; }
+.main-shared-verse-close svg { display: block; }
+.main-shared-verse-close:active { transform: scale(.94); background: #ffffff1f; }
+.main-shared-verse-close:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.main-shared-verse-overlay.is-closing { animation: main-shared-verse-fade-out 200ms ease-in both; }
+.main-shared-verse-overlay.is-closing .main-shared-verse-dialog { animation: main-shared-verse-exit 200ms ease-in both; pointer-events: none; }
+@keyframes main-shared-verse-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes main-shared-verse-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes main-shared-verse-enter { from { transform: translateY(12px) scale(.98); } to { transform: none; } }
+@keyframes main-shared-verse-exit { from { transform: none; } to { transform: translateY(8px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .main-shared-verse-overlay, .main-shared-verse-overlay.is-closing { animation-duration: 160ms; }
+  .main-shared-verse-dialog { animation-name: main-shared-verse-fade-in; animation-duration: 160ms; transition: none; }
+  .main-shared-verse-overlay.is-closing .main-shared-verse-dialog { animation-name: main-shared-verse-fade-out; animation-duration: 160ms; }
+  .main-shared-verse-close { transition: none; }
+  .main-shared-verse-close:active { transform: none; }
+}
 .main-shared-verse-choices { display: flex; justify-content: center; gap: 20px; padding: 16px; }
 .main-shared-verse-choices button { color: #fff; background: transparent; border: 0; padding: 8px; }
+
+/* MAIN-B5 round 2: shared presentation retains the profile and feed typography. */
+.main-profile-verse-actions.is-static .main-verse-static-stat { cursor: default; }
+.main-profile-verse-owner .main-rora-star { position: relative; display: block; overflow: hidden; background: #000; }
+.main-profile-verse-owner .main-rora-star img { width: 180px; height: 90px; max-width: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.main-verse-anonymous-avatar { background: #000 !important; }
+.main-verse-author-link { border: 0; background: none; color: inherit; padding: 0; font: inherit; }
+.main-live-feed-post { width: 100%; min-width: 0; }
+.main-saved-tile-static { pointer-events: none; }
+.main-profile-comments-compact .main-comments-threads { touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
+.main-shared-profile-card.main-share-sheet-profile-panel { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin: 0; width: min(360px, 100%); min-width: 230px; padding: 22px; border-radius: 24px; }
+.main-rora-card-star { position: absolute; right: 16px; top: 16px; width: 30px; height: 30px; overflow: hidden; }
+.main-rora-card-star img { position: absolute; width: 180px; height: 90px; max-width: none; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.main-shared-profile-open { align-self: flex-end; border: 1px solid rgba(255,255,255,.7); border-radius: 999px; background: rgba(255,255,255,.08); backdrop-filter: blur(14px); color: #fff; padding: 9px 16px; margin-top: 8px; }
+.main-shared-profile-open:disabled { opacity: .45; }
+
+/* Phone cards retain their existing media/body height while the hero continues beneath the copy. */
+.main-shell-root.is-phone .main-verses-mobile-card { background-size: cover; background-position: center; }
+.main-shell-root.is-phone .main-verses-mobile-card-media { background: none; }
+.main-shell-root.is-phone .main-verses-mobile-card-body { background: transparent; padding-bottom: 0; }
+.main-shell-root.is-phone .main-verses-mobile-block .main-verses-mobile-list > .main-verses-mobile-card .main-verses-mobile-card-body { padding-bottom: 0; }
+.main-shell-root.is-phone .main-verses-mobile-card-actions { background: #000; margin: 0 -12px; padding: 0 12px 12px; }
+.main-shell-root.is-phone .main-verses-mobile-card-copy span { color: rgba(255,255,255,.8); }
+.main-shell-root.is-phone .main-verses-mobile-card-status { position: absolute; top: 9px; left: 9px; right: 54px; display: flex; gap: 5px; z-index: 2; }
+.main-shell-root.is-phone .main-verses-mobile-card-status .main-verses-mobile-chip { position: static; font-size: .6rem; }
+.main-shell-root.is-phone .main-verses-mobile-favourite { position: absolute; right: 8px; top: 6px; z-index: 2; width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; color: #fff; background: rgba(0,0,0,.25); transition: color .2s ease, transform .2s ease; }
+.main-shell-root.is-phone .main-verses-mobile-favourite.is-on { color: #f5c542; transform: scale(1.06); }
+.main-shell-root.is-phone .main-verses-mobile-favourite svg { transition: fill .2s ease; }
+.main-shell-root.is-phone .main-verses-mobile-enter { flex: 0 0 auto; width: auto; border-radius: 999px; margin-right: auto; padding-inline: 18px; }
+.main-shell-root.is-phone .main-verses-mobile-icon { border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .main-shell-root.is-phone .main-verses-mobile-favourite, .main-shell-root.is-phone .main-verses-mobile-favourite svg { transition: none; } }
+
+.main-profile-verse-publication-overlay.is-closing { animation: main-profile-settings-exit .2s ease forwards; pointer-events: none; }
+.main-profile-verse-publication-overlay.is-closing .main-surface-modal-card { animation: main-profile-settings-card-exit .2s ease forwards; }
+@keyframes main-profile-settings-exit { to { opacity: 0; } }
+@keyframes main-profile-settings-card-exit { to { opacity: 0; transform: translateY(12px) scale(.99); } }
+@media (prefers-reduced-motion: reduce) { .main-profile-verse-publication-overlay.is-closing { animation-duration: .16s; } .main-profile-verse-publication-overlay.is-closing .main-surface-modal-card { animation: none; } }
+
+/* The profile DOM scroll owner handles a bounded pull without moving content. */
+.main-profile-section { position: relative; }
+.main-profile-pull-indicator { position: absolute; z-index: 4; top: 0; left: calc(50% - 16px); width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #000; border: 1px solid #444; opacity: var(--profile-pull-opacity, 0); transform: translateY(calc(var(--profile-pull, 0px) - 32px)); pointer-events: none; }
+.main-profile-pull-indicator span { width: 14px; height: 14px; border: 2px solid #555; border-top-color: #fff; border-radius: 50%; }
+.main-profile-pull-indicator.is-refreshing span { animation: main-profile-refresh-spin 700ms linear infinite; }
+.main-profile-refresh-error { color: #cf858c; font-size: 13px; }
+@keyframes main-profile-refresh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .main-profile-pull-indicator.is-refreshing span { animation-duration: 1500ms; } }
+
+.main-dm-feed-post { width: min(100%, 420px); min-width: 220px; }
+.main-shared-verse-choices { padding: 16px 0 0; gap: 10px; flex-wrap: wrap; }
+.main-shared-verse-choices button { border: 1px solid #484848; border-radius: 999px; padding: 10px 20px; background: #171717; }
+.main-shared-verse-choices button.is-join { background: #23834d; border-color: #369a61; }

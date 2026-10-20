@@ -1,0 +1,4 @@
+# node scripts/checkLegalRelease.mjs at R3
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+legal exit=1
+activationAllowed=false; shared/legal/release.json unchanged from R 52412cee

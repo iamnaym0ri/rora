@@ -26,12 +26,16 @@ import {
   resolveShare,
   buildCanonicalUrl,
   recordShareOpen,
+  previewFromResolution,
+  JOIN_TO_SEE_POST,
 } from "./shareService.js";
+import { renderPreviewImage, previewVersion, PREVIEW_SIZE } from "./sharePreviewImage.js";
+import { roraApiUrl } from "../mediaArch/mediaReference.js";
 import { buildShareMetaHtml, buildGenericShareHtml, buildVerseCardHtml } from "./shareMetaHtml.js";
 import { isBotUserAgent } from "./botDetector.js";
 import { isValidShareType, buildSlug, SHARE_TYPES } from "./shareTypes.js";
 import { publicSiteOrigin } from "./publicOrigin.js";
-import { sharedVersePostAccess, SHARED_POST_ACCESS } from "../roraArch/services/mainPostAccess.js";
+
 
 // ──────────────────────────────────────────────────────────────────────
 // Helpers
@@ -88,76 +92,71 @@ publicEntryRouter.use(noShareCache);
 // Express 5 / path-to-regexp v8 syntax: optional segments wrap in `{...}`,
 // not the legacy `:slug?` form (which throws "Unexpected ? at 16" on boot).
 /**
- * MAIN-B5 C5-9.15: the card for a link the anonymous read rule will not show.
- * A Verse post in a PUBLIC Verse gets that Verse's public card; everything
- * else — missing, private, held, invite-only, first generation — gets the same
- * generic Rora card, so a card never confirms what is behind a link.
+ * MAIN-B5 C5-2.04.3: the absolute URL of a link's generated preview image.
+ * `v` is the preview's content hash, so an edit gives a new URL.
  */
-async function lockedLinkCard(type, id, canonicalUrl) {
+function previewImageUrl(type, id, preview) {
+  if (!preview || preview.kind === "legacy" || preview.kind === "generic") return null;
+  return roraApiUrl(`/api/share/preview/${encodeURIComponent(type)}/${encodeURIComponent(String(id))}.jpg`,
+    { query: { v: previewVersion(preview.kind, preview.model) } });
+}
+
+/**
+ * The crawler card (C5-9.15, C5-2.04): built from the same anonymous preview
+ * model the image route renders (previewFromResolution), so the text and the image
+ * never disagree and neither shows more than an anonymous visitor may see.
+ */
+/** One resolution per request; a refusal becomes the generic or G1 preview. */
+async function linkPreview(type, id) {
+  let payload = null;
+  let error = null;
+  try { payload = await resolveShare({ type, id }); } catch (err) { error = err; }
+  return previewFromResolution({ type, id, payload, error });
+}
+
+async function crawlerCard(type, id, humanRedirect) {
   const origin = publicSiteOrigin();
-  if (String(type).toLowerCase() === SHARE_TYPES.VERSE_POST && /^[1-9]\d{0,18}$/.test(String(id))) {
-    try {
-      const position = (await sharedVersePostAccess([id], null)).get(String(id));
-      if (position?.access === SHARED_POST_ACCESS.JOINABLE && position.verse) {
-        return buildVerseCardHtml({ verse: position.verse, canonicalUrl, origin });
-      }
-    } catch (err) {
-      logger.warn({ err, context: "shareController.lockedLinkCard", type, id }, "Verse card unavailable; serving the generic card");
-    }
+  const preview = await linkPreview(type, id);
+  const imageUrl = previewImageUrl(String(type).toLowerCase(), id, preview);
+  const previewSize = PREVIEW_SIZE[preview.kind] || null;
+  if (preview.payload) {
+    return buildShareMetaHtml(preview.payload, humanRedirect, { origin, previewImageUrl: imageUrl, previewSize });
   }
-  return buildGenericShareHtml({ canonicalUrl, origin });
+  if (preview.locked && preview.verseCard) {
+    // G1: a post the visitor may not read previews as its Verse's card.
+    return buildVerseCardHtml({ verse: preview.verseCard, canonicalUrl: humanRedirect, origin, previewImageUrl: imageUrl,
+      previewSize, description: JOIN_TO_SEE_POST });
+  }
+  return buildGenericShareHtml({ canonicalUrl: humanRedirect, origin });
 }
 
 publicEntryRouter.get("/:type/:id{/:slug}", async (req, res) => {
   const { type, id, slug } = req.params;
 
-  // Fast UA detection — even before we hit the DB, we know which branch we're
-  // serving. We still need a real resolve before either branch responds.
-  // MAIN-B5: `card=1` asks for the crawler card regardless of user agent. The
-  // website's crawler rewrite adds it, so a proxy that rewrites the agent
-  // still gets the card; the card holds only public metadata.
+  // `card=1` asks for the crawler card regardless of user agent. The website's
+  // crawler rewrite adds it, so a proxy that rewrites the agent still gets the
+  // card; the card holds only public metadata.
   const isBot = req.query?.card === "1" || isBotUserAgent(req.get("user-agent"));
   const humanRedirect = buildHumanRedirect(type, id, slug);
 
-  try {
-    const payload = await resolveShare({ type, id });
+  // MAIN-B5 C5-2.04.2: a person always lands on the website's share page (it
+  // opens the app, or the sign-up that holds the link, or the content). No
+  // error page for people: the page, not this route, decides what they see.
+  if (!isBot) {
+    res.redirect(302, humanRedirect);
+    return;
+  }
 
+  try {
+    const html = await crawlerCard(type, id, humanRedirect);
     // Phase S6 — best-effort attribution. Run async; never block the response.
     recordShareOpen({ type, id }).catch(() => {
       /* attribution must never break a share open */
     });
-
-    if (isBot) {
-      const html = buildShareMetaHtml(payload, humanRedirect, { origin: publicSiteOrigin() });
-      res.status(200).type("html").send(html);
-      return;
-    }
-
-    // Human visitor — bounce to the SPA's public landing page. The SPA will
-    // call GET /api/share/resolve/:type/:id to fetch the same payload and
-    // render the actual landing UI (built later in the frontend pass).
-    res.redirect(302, humanRedirect);
+    res.status(200).type("html").send(html);
   } catch (err) {
-    if (err instanceof ApiError) {
-      // Surface 4xx share failures at warn level so misconfigured share
-      // types / dead ids still leave a breadcrumb to trace.
-      logger.warn(
-        { code: err.code, status: err.status, context: "shareController.publicEntry", type, id },
-        "Public share entry rejected"
-      );
-    } else {
-      logger.error(
-        { err, context: "shareController.publicEntry", type, id },
-        "Public share entry failed"
-      );
-    }
-    // A refused or missing item still unfurls, as a card that says nothing
-    // about it (C5-9.15). A failure we could not classify stays a 5xx.
-    if (isBot && err instanceof ApiError && err.status >= 400 && err.status < 500) {
-      res.status(200).type("html").send(await lockedLinkCard(type, id, humanRedirect));
-      return;
-    }
-    sendShareError(res, err, isBot ? "html" : "json");
+    logger.error({ err, context: "shareController.publicEntry", type, id }, "Public share card failed");
+    sendShareError(res, err, "html");
   }
 });
 
@@ -186,6 +185,29 @@ apiRouter.get("/resolve/:type/:id", async (req, res) => {
       );
     }
     sendShareError(res, err, "json");
+  }
+});
+
+/**
+ * GET /api/share/preview/:type/:id.jpg[?v=…] — the generated preview image
+ * (C5-2.04.3). Anonymous, like the card: the same preview model. Public
+ * caching for 15 minutes; renders are cached in memory and bounded.
+ */
+apiRouter.get("/preview/:type/:file", async (req, res) => {
+  const type = String(req.params.type || "").toLowerCase();
+  const match = String(req.params.file || "").match(/^([^/]{1,192})\.jpg$/);
+  if (!isValidShareType(type) || !match) return res.status(404).json({ code: "preview_not_found", message: "Not found." });
+  try {
+    const preview = await linkPreview(type, decodeURIComponent(match[1]));
+    const kind = preview.kind === "legacy" ? "generic" : preview.kind;
+    const image = await renderPreviewImage(kind, kind === "generic" ? {} : preview.model);
+    res.set("Cache-Control", "public, max-age=900");
+    res.set("X-Content-Type-Options", "nosniff");
+    res.status(200).type("image/jpeg").send(image);
+  } catch (err) {
+    logger.error({ err, context: "shareController.preview", type }, "Share preview image failed");
+    res.set("Retry-After", "30");
+    res.status(503).json({ code: "preview_unavailable", message: "Preview unavailable." });
   }
 });
 

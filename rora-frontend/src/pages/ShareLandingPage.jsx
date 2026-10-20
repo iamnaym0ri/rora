@@ -1,3 +1,4 @@
+import ContentShareLanding from './ContentShareLanding.jsx';
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useLocation } from "react-router";
 import axios from "../axios.jsx";
@@ -224,6 +225,11 @@ function ShareRedirectState({ copy = "Opening Rora…" }) {
 }
 
 export default function ShareLandingPage() {
+  const { type } = useParams();
+  return ['post', 'verse-post', 'verse', 'profile'].includes(type) ? <ContentShareLanding /> : <LegacyShareLanding />;
+}
+
+function LegacyShareLanding() {
   const { type, id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();

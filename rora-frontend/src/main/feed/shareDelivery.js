@@ -16,7 +16,7 @@ export function mergeRecipients(previous, incoming) {
 // and thread identify the committed delivery. Never match on text or a title.
 export function acknowledgedShare(response, pending) {
   const data = response?.data, fields = pending?.snapshot?.fields;
-  if (!pending?.id || !fields?.friendId || !fields.contentId || !['verse_post', 'profile'].includes(fields.contentType)) return null;
+  if (!pending?.id || !fields?.friendId || !fields.contentId || !['verse_post', 'profile', 'verse'].includes(fields.contentType)) return null;
   if (response.reconciled === true) {
     if (data?.threadId && data?.payload?.id) return { messageId: String(data.payload.id), threadId: String(data.threadId) };
     return null;
@@ -24,6 +24,32 @@ export function acknowledgedShare(response, pending) {
   return data?.shared === true && data.committed === true && data.messageId && data.threadId
     && String(data.operationId) === pending.id && String(data.deliveredToUserId) === String(fields.friendId)
     ? { messageId: String(data.messageId), threadId: String(data.threadId) } : null;
+}
+
+// Start each independent recipient together. A retry uses the saved handle,
+// whose engine checks status before any repeat write. Never recreate its body.
+export async function deliverShares(handles, { contentId, contentType, owns, progress, onSent }) {
+  return Promise.all(handles.map(async ({ handle, friend }) => {
+    if (!owns()) return false;
+    progress(friend.userId, { status: 'sending' });
+    try {
+      const saved = handle.get();
+      if (saved && !shareDeliveryState(saved)?.retry) throw new Error('Delivery cannot be retried safely');
+      if (!saved) await handle.prepare({ friendId: friend.userId, contentId: String(contentId), contentType });
+      if (!owns()) return false;
+      const response = await handle.send();
+      const receipt = acknowledgedShare(response, handle.get());
+      if (!owns()) return false;
+      if (!receipt || !handle.clear()) throw new Error('Delivery not confirmed');
+      progress(friend.userId, { status: 'sent', label: 'Sent' });
+      // A UI callback cannot turn a committed receipt into a failed send.
+      try { onSent?.({ ...receipt, friendId: friend.userId }); } catch { /* Receipt already confirmed. */ }
+      return true;
+    } catch {
+      if (owns()) progress(friend.userId, { status: 'failed', ...(shareDeliveryState(handle.get()) || { retry: true, label: 'Could not save this share. Tap to retry.' }) });
+      return false;
+    }
+  }));
 }
 
 export function shareDeliveryState(row, now = Date.now()) {

@@ -188,6 +188,10 @@ export function inboxActor(row = {}) {
       available: true,
     };
   }
+  if (row?.identityState === 'anonymous') return {
+    name: String(row.actor_display_name || row.actor_username || 'username'), username: null, userId: null,
+    avatar: row.actor_pfp || null, account: false, group: false, available: true, anonymous: true,
+  };
   const username = cleanHandle(row?.actor_username);
   const displayName = String(row?.actor_display_name || "").trim();
   const userId = Number(row?.actor_id ?? row?.actor_user_id ?? 0);

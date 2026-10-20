@@ -1,0 +1,10 @@
+# node docs/reports/main-batch5/server/assembly-r2/verify-readonly.pgproof.mjs (Docker postgres:17, disposable), 2026-10-19T22:45:55Z
+PASS before the release the script reads the live baseline (P and INV t; D8, D9, D10 f)
+PASS after D8: D8 rows t (table, columns, constraints, RLS without policy, grants)
+PASS after D9: D9 rows t (index, helper secdef and not executable by anon/authenticated, authority calls it); P still t
+PASS after D10: every row t
+PASS re-running D8, D9 and D10 changes nothing and still reads all t
+PASS rollback D10, then D9, then D8: each step reads f again; functions byte-identical to before
+PASS drift: a changed anchor turns its P row f (the stop signal)
+
+7 checks passed

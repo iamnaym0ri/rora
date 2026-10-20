@@ -1,0 +1,37 @@
+async (page) => {
+ const results=[]; const check=(ok,label,value)=>{if(!ok)throw Error(label+': '+JSON.stringify(value));results.push({label,value});};
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('http://127.0.0.1:5194/tests/fixtures/batch5-round2-engagement.html');
+ await page.getByRole('button',{name:'Like Verse, 2 likes',exact:true}).click();
+ await page.getByRole('button',{name:'Unlike Verse, 3 likes',exact:true}).waitFor();
+ await page.locator('#hub').click();
+ await page.locator('.main-verse-engagement button[aria-pressed=true]').first().waitFor();
+ check(true,'Profile like appears on Joined Verse card without local count copies');
+ check(await page.locator('.main-verses-mobile-card .main-verse-engagement button').count()>=3,'Joined phone has like/comment/share actions');
+ await page.screenshot({path:'output/playwright/b5r2-joined.png'});
+ const bounds=await page.locator('.main-verses-mobile-card-actions').first().evaluate(node=>({client:node.clientWidth,scroll:node.scrollWidth,height:node.getBoundingClientRect().height,children:[...node.children].map(child=>({x:child.getBoundingClientRect().x,right:child.getBoundingClientRect().right}))}));
+ check(bounds.scroll<=bounds.client+1,'phone action row does not clip',bounds);
+ await page.locator('.main-verse-engagement button').nth(1).click();
+ await page.getByRole('dialog').last().waitFor();
+ check((await page.evaluate(()=>window.calls)).some(call=>call.url==='/rora/main/verses/999/comments'),'card comments use canonical Verse route');
+ await page.keyboard.press('Escape');
+ await page.locator('#settings').click();
+ await page.locator('#profile-setting input').check();
+ await page.waitForFunction(()=>document.querySelector('#verse-setting input')?.checked);
+ check(true,'one members-only setting updates both mounted controls');
+ await page.getByRole('button',{name:'Edit anonymous author',exact:true}).click();
+ await page.getByRole('textbox',{name:'Anonymous author name'}).fill('A quiet reader');
+ await page.getByRole('button',{name:'Save name',exact:true}).click();
+ await page.waitForFunction(()=>window.settings.anonymousAuthor.name==='A quiet reader');
+ check(await page.getByRole('button',{name:'Edit anonymous author',exact:true}).count()===1,'pencil appears only when backend allows editing');
+ await page.getByLabel('Anonymous author picture',{exact:true}).setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jY9kAAAAASUVORK5CYII=','base64')});
+ await page.getByRole('button',{name:'Upload picture',exact:true}).click();
+ await page.getByText('Your picture is being checked.',{exact:false}).waitFor();
+ check(await page.locator('img[src*=private-unreleased]').count()===0,'pending picture never becomes an image');
+ check(await page.evaluate(()=>window.uploadCalls)===1,'one isolated multipart upload');
+ await page.screenshot({path:'output/playwright/b5r2-anonymous.png'});
+ await page.locator('#inbox').click();
+ check(await page.locator('.main-inbox-actor-link').count()===0,'anonymous inbox name cannot open a profile');
+ check(await page.getByText('Night Owl replied',{exact:false}).count()>0,'anonymous notification retains projected name');
+ return {pass:true,results,calls:await page.evaluate(()=>window.calls)};
+}

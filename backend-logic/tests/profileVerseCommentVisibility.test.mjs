@@ -128,6 +128,18 @@ vi.mock("../roraArch/services/inboxService.js", () => ({
   emitMentionsFromText: async () => {},
 }));
 vi.mock("../roraArch/services/verseEventService.js", () => ({ recordEventSafe: async () => {} }));
+// MAIN-B5 C5-2.08: comment access has its own suite (mainBatch5R2VerseEngagement);
+// here every viewer may read and write, so only the block policy decides.
+vi.mock("../roraArch/services/verseEngagementService.js", async (importOriginal) => {
+  const actual = await importOriginal();
+  const card = (verseId) => ({ verseId: Number(verseId), verse: { verse_id: Number(verseId) }, commentAccess: actual.COMMENT_ACCESS.READ_WRITE,
+    anonymous: false, membersOnly: false, banned: false });
+  return {
+    ...actual,
+    loadVerseCard: async (verseId) => card(verseId),
+    loadVerseCards: async (verseIds) => new Map(verseIds.map((id) => [Number(id), card(id)])),
+  };
+});
 vi.mock("../roraArch/services/recommendationService.js", () => ({ invalidateSnapshotCache: () => {} }));
 
 process.env.SUPABASE_URL = "https://storage.example.test";

@@ -1,0 +1,79 @@
+{
+  "execution_id": "android-mvfm5u5s-v45b8",
+  "task": "android-start",
+  "manifest_revision": 2,
+  "date": "2026-10-19",
+  "implementation_commit": "6f359a83ce2d477a87994cfd94f0a43a16fd9eb9",
+  "baseline_R": "28f1646a64f980bfbb9711d3cdc1727168102e94",
+  "baseline_merge": "f36342484",
+  "node_tests": {
+    "pass": 19,
+    "fail": 0,
+    "output": "node-tests.txt"
+  },
+  "lint": {
+    "result": "pass",
+    "diagnostics": 0
+  },
+  "browser": {
+    "result": "pass",
+    "fixture": "rora-frontend/tests/fixtures/batch5-round2-share.html",
+    "output": "browser-output.txt",
+    "physical_evidence": false
+  },
+  "frontend_build": {
+    "result": "pass",
+    "modules": 2805,
+    "seconds": 22.32,
+    "output": "client-build.txt",
+    "warnings": [
+      "Existing large chunks"
+    ],
+    "post_build_changes": "Canonical LF normalization and legal binding only"
+  },
+  "private_data_plane_guard": {
+    "result": "pass",
+    "assets": 69,
+    "bytes": 7996649,
+    "forbidden_findings": 0
+  },
+  "android_java_compile": {
+    "result": "pass",
+    "command": ":app:compileDebugJavaWithJavac --no-daemon",
+    "jdk": "21.0.12.1+1",
+    "tasks": 120,
+    "executed": 14,
+    "up_to_date": 106,
+    "seconds": 129,
+    "output_kind": "Summary transcribed from successful tool result, not raw compiler log",
+    "warnings": [
+      "Existing trial google-services package configuration",
+      "SDK XML version",
+      "flatDir and Gradle deprecations"
+    ]
+  },
+  "build_gate": "check_go android-build granted before build steps; no install/deploy gate requested",
+  "legal": {
+    "activationAllowed": false,
+    "committed_feed_binding": "081c2b887f651635a0c4e5ecc62495ebb9a9afc790481f3c5e559de62e07d872",
+    "source_mismatch": false,
+    "inherited_readiness_issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "assets": {
+    "discord.png": "11848b5f1c8a7f294c6211c2f0d0dc83a8a28bfe1ef0829a8dacfdf475c5e5a2",
+    "instagram.webp": "5ea73220ab5bda046e21d3f0cba26eafadeb3cc2bbd07a91978774048c84b6ee",
+    "tiktok.png": "e8013e14350422f54f4b61735d91e232bf02972f6156d979cd82905559f5ee2e"
+  },
+  "independent_review": "pending",
+  "android_installed": false,
+  "iphone_installed": false,
+  "physical_phone_access": false,
+  "real_social_test_actions": 0,
+  "production_writes": 0,
+  "round2_owner_accepted": false
+}

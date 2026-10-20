@@ -1,5 +1,6 @@
 import { isFirstGenerationVerse, hasExistingFirstGenerationAccess } from "./shared/firstGenerationAdmission.js";
-import { LIBRARY_SECTIONS } from "../roraArch/contracts/librarySections.js";
+import { LIBRARY_SHELF_KEYS } from "../roraArch/contracts/librarySections.js";
+import { ANONYMOUS_AUTHOR_NAME, loadVerseCard, projectCardEngagement } from "../roraArch/services/verseEngagementService.js";
 import { contentEtag } from "../shared/contentEtag.js";
 import { orderVerseCollection } from "../roraArch/contracts/verseCollectionOrder.js";
 import { getSettingsRow as getCollectionSettings } from "../roraArch/models/settingsModel.js";
@@ -528,6 +529,27 @@ function normalizePreviewStatRows(rows = []) {
     .slice(0, 4);
 }
 
+// MAIN-B5 C5-2.09 (Main contract, roraArch/services/verseEngagementService.js):
+// { author } for a viewer the Verse is anonymous to (or who cannot see its
+// card), { ownerTools } for its owner, null otherwise. Fails closed: when the
+// rule cannot be read, the owner is not shown.
+async function previewAuthorAnonymity(verseId, userId) {
+  try {
+    const card = await loadVerseCard(verseId, userId);
+    if (!card) return { author: anonymousPreviewAuthor(null) };
+    if (card.isOwner) return { ownerTools: projectCardEngagement(card).ownerTools };
+    return card.anonymous ? { author: anonymousPreviewAuthor(card.author) } : null;
+  } catch (err) {
+    logger.warn({ err, verseId, where: "buildVersePreviewPayload.anonymity" }, "Verse author anonymity unreadable; author withheld");
+    return { author: anonymousPreviewAuthor(null) };
+  }
+}
+
+function anonymousPreviewAuthor(author) {
+  const name = author?.username || ANONYMOUS_AUTHOR_NAME;
+  return { userId: null, username: name, displayName: name, avatarUrl: author?.profilePicture || null, description: null, anonymous: true };
+}
+
 async function buildVersePreviewPayload({ verse, userId = null, existingAccess = false }) {
   const isPredefinedVerse = verse?.is_predefined === true || verse?.owner_user_id == null;
   const isDormant = String(verse?.status || "").trim().toLowerCase() === "dormant";
@@ -608,6 +630,8 @@ async function buildVersePreviewPayload({ verse, userId = null, existingAccess =
   ];
   const showcaseStats = normalizePreviewStatRows(showcase.stats);
 
+  const authorAnonymity = isPredefinedVerse ? null : await previewAuthorAnonymity(verse.verse_id, userId);
+
   let isOwner = false;
   let isMember = false;
   if (userId) {
@@ -664,10 +688,13 @@ async function buildVersePreviewPayload({ verse, userId = null, existingAccess =
       browseAnimationUrl,
       stats: showcaseStats.length > 0 ? showcaseStats : fallbackStats,
     },
-    author: authorProfile ? {
+    // MAIN-B5 C5-2.09: a viewer outside the owner's profile-post audience
+    // gets the anonymous author, never the owner (decided in Main).
+    author: authorAnonymity?.author ? authorAnonymity.author : authorProfile ? {
       ...authorProfile,
       description: authorDescription || null,
     } : null,
+    ...(authorAnonymity?.ownerTools ? { anonymousAuthor: authorAnonymity.ownerTools.anonymousAuthor } : {}),
     stats: {
       memberCount,
       roomCount,
@@ -19445,8 +19472,9 @@ export async function discoverVerses(req, res) {
 
     const recipeKey = String(req.query?.recipe_key || "").trim().slice(0, 64) || null;
     const section = String(req.query?.section || "").trim() || null;
-    // MAIN-B5 C5-12: one Library shelf, including the new Predefined shelf.
-    if (section && !LIBRARY_SECTIONS.includes(section)) {
+    // MAIN-B5 C5-12: one Library shelf, including the new Predefined shelf;
+    // C5-2.10 adds the recipe shelves (`recipe:<key>`).
+    if (section && !LIBRARY_SHELF_KEYS.includes(section)) {
       return sendError(res, traceId, 400, "Invalid catalog section");
     }
     const offset = Number(req.query?.offset ?? 0);
@@ -21511,6 +21539,17 @@ export async function archiveVerseChannelHandler(req, res) {
 // GET /verses/:id/members
 // Verse-wide membership rail. Members can read for the Channel Hub
 // memberList block; non-members get 403 via _userCanReadVerse.
+// MAIN-B5 C5-2.09: is this Verse anonymous to the requester? Errors hide the owner.
+async function ownerHiddenFromRequester(verseId, userId) {
+  try {
+    const card = await loadVerseCard(verseId, userId);
+    return !card || (!card.isOwner && card.anonymous === true);
+  } catch (err) {
+    logger.warn({ err, verseId, where: "listVerseMembershipsHandler.anonymity" }, "Verse anonymity unreadable; owner id withheld");
+    return true;
+  }
+}
+
 export async function listVerseMembershipsHandler(req, res) {
   const traceId = getTraceId(req, res);
   try {
@@ -21548,6 +21587,11 @@ export async function listVerseMembershipsHandler(req, res) {
     }
     const publicSet = railPolicy ? new Set(railPolicy.publicFields || []) : null;
 
+    // MAIN-B5 C5-2.09 (B5-2.09.2, owner C11/C15): to a member outside the
+    // owner's profile post audience the Verse is anonymous, so the rail never
+    // sends the owner's Main account id (nor the identifier built from it).
+    // Their Verse persona stays as the Verse shows it. Decided in Main; fails closed.
+    const ownerHidden = await ownerHiddenFromRequester(verseId, userId);
     const members = (rows || []).map((m) => {
       const out = {
         ...m,
@@ -21558,9 +21602,13 @@ export async function listVerseMembershipsHandler(req, res) {
         if (!publicSet.has("bio"))    out.bio = "";
         if (!publicSet.has("links"))  out.links = [];
       }
+      if (ownerHidden && Number(m.id) === ownerId) {
+        out.id = null;
+        if (out.metadata?.identifier === `ch-${verseId}-${ownerId}`) out.metadata = { ...out.metadata, identifier: `ch-${verseId}-owner` };
+      }
       return out;
     });
-    return res.json({ members, owner_user_id: ownerId, include_historical: includeHistorical, traceId });
+    return res.json({ members, owner_user_id: ownerHidden ? null : ownerId, include_historical: includeHistorical, traceId });
   } catch (err) {
     logError({ traceId, where: "listVerseMembershipsHandler", req, err });
     return sendError(res, traceId, 500, "Failed to list verse members");

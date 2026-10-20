@@ -1,0 +1,46 @@
+# iMac #428 probes (b55aeafd, unchanged) against the server fix (working tree on top of 00f5ff39/1bc2cd7f), 2026-10-19
+# vitest, SUPABASE_URL=http://127.0.0.1:1 SUPABASE_SERVICE_ROLE_KEY=isolated-review-only; copies removed after the run
+ ✓ tests/review428-anonymous-multipart.test.mjs > owner upload below 8 MiB is held; never installs the pending picture 72ms
+ ✓ tests/review428-anonymous-multipart.test.mjs > 8 MiB plus one byte is refused before upload or admission 30ms
+ ✓ tests/review428-anonymous-multipart.test.mjs > non-owner 41 cannot upload 5ms
+ ✓ tests/review428-anonymous-multipart.test.mjs > non-owner 43 cannot upload 4ms
+ ✓ tests/review428-anonymous-multipart.test.mjs > non-owner 44 cannot upload 4ms
+ ✓ tests/review428-anonymous-multipart.test.mjs > a video is not admitted as an anonymous picture 3ms
+{"version":"v1","legacy":false,"actorId":null}
+{"version":"v2","legacy":false,"actorId":null}
+{"version":"v1","legacy":true,"actorId":null}
+{"version":"v2","legacy":true,"actorId":null}
+{"case":"counts-only-first-page","events":[{"id":99,"user_id":43,"event_type":"friend_request","target_type":"user","target_id":"41","actor_id":41,"message":"ordinary allowed request","created_at":"2026-10-19T01:00:00Z","status":"unread"}],"hasMore":false,"nextCursor":null}
+ ✓ tests/review428-inbox-stored-rows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=false) 41ms
+ ✓ tests/review428-inbox-stored-rows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=false) 7ms
+ ✓ tests/review428-inbox-stored-rows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=true) 9ms
+ ✓ tests/review428-inbox-stored-rows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=true) 5ms
+ ✓ tests/review428-inbox-stored-rows.test.mjs > v1 filtering a counts-only first page preserves a usable continuation 3ms
+ ✓ tests/review428-inbox-stored-rows.test.mjs > push stays generic even when the caller has actor/text fields 1ms
+{"case":"closed-seat","status":404,"streamed":null}
+ ✓ tests/review428-shared-cover-seat.test.mjs > control: an open participant can receive the cover 24ms
+ ✓ tests/review428-shared-cover-seat.test.mjs > a closed seat no longer authorizes the shared cover 4ms
+ ✓ tests/review428-shared-cover-seat.test.mjs > deny no-seat before streaming 3ms
+ ✓ tests/review428-shared-cover-seat.test.mjs > deny sender-blocked before streaming 3ms
+ ✓ tests/review428-shared-cover-seat.test.mjs > deny message-held before streaming 3ms
+ ✓ tests/review428-shared-cover-seat.test.mjs > deny message-pending before streaming 2ms
+ ✓ tests/review428-shared-cover-seat.test.mjs > deny resource-moderated before streaming 3ms
+ ✓ tests/review428-shared-cover-seat.test.mjs > deny resource-other-verse before streaming 3ms
+ ✓ tests/review428-shared-cover-seat.test.mjs > deny resource-removed before streaming 3ms
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+
+# d10-late-drift.pgproof.mjs (only the disposable-Postgres import pointed at tests/helpers/disposablePostgres.mjs, Docker postgres:17)
+PASS before D10 the target is unsupported and nobody else may view the picture
+PASS D10 is refused, changing nothing, until D8 exists
+PASS after D10 the slot check admits exactly the owner's anonymous_picture target
+PASS release installs the picture by upsert (owner only); a second release replaces it
+PASS the released picture is viewable by anyone who can see the Verse, signed out included
+PASS earlier refusals still win: a block with the owner, an unavailable Verse, a copyright restriction
+PASS re-running D10 changes nothing; D8's rollback is refused while D10 is applied
+PASS with D9 too: both grants work; rolling D10 back leaves D9 intact; rolling D9 back restores the original
+PASS D10 rollback alone restores all three functions byte for byte; then D8 rolls back
+PASS independent late drift: failure in THIRD function rolls back first two patches
+PASS drift: one missing anchor refuses the whole of D10 (nothing patched)
+
+11 checks passed

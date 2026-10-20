@@ -1,0 +1,15 @@
+# W1 'before' (live, read-only, 2026-10-19T22:44:58Z); profile and verse links only (post links would bump share-open counters)
+## rorasocial.com
+TikTok in-app iPhone /s/profile/rora: HTTP/2 200  | CARD(<meta property="og:title" content="@rora · Rora")
+WhatsApp preview bot /s/profile/rora: HTTP/2 200  | CARD(<meta property="og:title" content="@rora · Rora")
+Discordbot /s/profile/rora: HTTP/2 200  | CARD(<meta property="og:title" content="@rora · Rora")
+iPhone Safari /s/profile/rora: HTTP/2 200  | SPA
+Discordbot /s/profile/rora?rora_web=1: HTTP/2 200  | SPA
+Discordbot /s/verse/303: HTTP/2 200  | CARD(<meta property="og:title" content="Rora")
+## app.rorasocial.com
+TikTok in-app iPhone /s/profile/rora: HTTP/2 200  | CARD(<meta property="og:title" content="@rora · Rora")
+WhatsApp preview bot /s/profile/rora: HTTP/2 200  | CARD(<meta property="og:title" content="@rora · Rora")
+Discordbot /s/profile/rora: HTTP/2 200  | CARD(<meta property="og:title" content="@rora · Rora")
+iPhone Safari /s/profile/rora: HTTP/2 200  | SPA
+Discordbot /s/profile/rora?rora_web=1: HTTP/2 200  | SPA
+Discordbot /s/verse/303: HTTP/2 200  | CARD(<meta property="og:title" content="Rora")

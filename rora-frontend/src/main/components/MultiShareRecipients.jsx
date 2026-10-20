@@ -4,14 +4,17 @@ import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { useReliableSubmissions } from '../../platform/useReliableAction.js';
 import { confirmRora, failRora } from '../../platform/confirmRora.js';
-import { acknowledgedShare, mergeRecipients, normalizeRecipientQuery, shareDeliveryState } from '../feed/shareDelivery.js';
+import { deliverShares, mergeRecipients, normalizeRecipientQuery, shareDeliveryState } from '../feed/shareDelivery.js';
 import ShareRecipientPicker from './ShareRecipientPicker.jsx';
 
-export default function MultiShareRecipients({ contentId, contentType = 'verse_post', active, onSent }) {
+export default function MultiShareRecipients({ contentId, contentType = 'verse_post', active, onSent, onSelectionChange }) {
   const account = nativeSessionBoundary.account();
   const [query, setQuery] = useState(''), [friends, setFriends] = useState([]), [selected, setSelected] = useState([]);
   const [loading, setLoading] = useState(false), [error, setError] = useState(''), [cursor, setCursor] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false), [delivery, setDelivery] = useState({});
+  const batch = useRef(new Set());
+  const [known, setKnown] = useState({});
+  useEffect(() => { onSelectionChange?.(selected.length); }, [selected.length, onSelectionChange]);
   const flight = useRef(false), sequence = useRef(0), mounted = useRef(true);
   const actions = useReliableSubmissions(`share-multi:${contentType}:${contentId}`, 'main_message', '/rora/main/feed/share', account);
   const profile = contentType === 'profile', q = normalizeRecipientQuery(query);
@@ -25,6 +28,7 @@ export default function MultiShareRecipients({ contentId, contentType = 'verse_p
       const rows = profile ? data.users : data.friends;
       if (!Array.isArray(rows) || data.query !== q) throw new Error('Invalid recipients');
       setFriends(previous => mergeRecipients(next ? previous : [], rows));
+      setKnown(previous => ({ ...previous, ...Object.fromEntries(rows.map(row => [row.userId, row])) }));
       setCursor(!profile && data.hasMore ? data.nextCursor : null);
     } catch (failure) {
       if (!owns() || !mounted.current || sequence.current !== version || signal?.aborted) return;
@@ -42,43 +46,42 @@ export default function MultiShareRecipients({ contentId, contentType = 'verse_p
     if (!active || flight.current) return;
     const owns = recoveryOwner(account);
     flight.current = true; setBusy(true); setError('');
-    let sent = 0;
+    handles.forEach(({ friend }) => batch.current.add(friend.userId));
+    const outcomes = { ...delivery };
     try {
-      for (const { handle, friend } of handles) {
-        if (!owns()) break;
-        try {
-          if (!handle.get()) await handle.prepare({ friendId: friend.userId, contentId: String(contentId), contentType });
-          const response = await handle.send(); // Existing rows always status-check before attempting again.
-          const receipt = acknowledgedShare(response, handle.get());
-          if (!receipt || !owns()) continue;
-          if (!handle.clear()) continue;
-          sent++;
-          if (mounted.current) setSelected(previous => previous.filter(row => row.userId !== friend.userId));
-          onSent?.({ ...receipt, friendId: friend.userId });
-        } catch { /* Per-recipient durable row retains the exact ID and body. */ }
-      }
+      await deliverShares(handles, { contentId, contentType, owns,
+        progress: (id, state) => {
+          outcomes[id] = state;
+          if (mounted.current) setDelivery(previous => ({ ...previous, [id]: state }));
+        },
+        onSent,
+      });
       if (owns() && mounted.current) {
-        if (sent === handles.length) confirmRora('Sent');
-        else failRora(sent ? 'Some shares could not be sent.' : 'Could not confirm delivery. Your selection is kept.');
+        const sent = [...batch.current].filter(id => outcomes[id]?.status === 'sent').length;
+        if (sent === batch.current.size) confirmRora('Sent');
+        else failRora(`Sent to ${sent} of ${batch.current.size}. ${Object.values(outcomes).some(row => row.status === 'failed' && row.retry) ? 'Tap the red X to retry.' : 'Some recipients could not receive this share.'}`);
       }
     } finally { flight.current = false; if (owns() && mounted.current) setBusy(false); }
   };
   const pendingIds = new Set(actions.saved.map(({ row }) => Number(row.snapshot.fields.friendId)));
+  const savedById = new Map(actions.saved.map(entry => [Number(entry.row.snapshot.fields.friendId), entry]));
+  const states = { ...Object.fromEntries([...savedById].map(([id, { row }]) => [id, { status: 'failed', ...shareDeliveryState(row) }])), ...delivery };
+  // Keep selected and durable recipients available even after search/paging changes.
+  const visible = mergeRecipients(friends, [...new Set([...selected.map(row => row.userId), ...pendingIds, ...batch.current])]
+    .filter(id => !friends.some(row => row.userId === id))
+    .map(id => known[id] || { userId: id, username: `recipient-${id}`, displayName: `Recipient ${id}` }));
+  const retry = friend => {
+    const saved = savedById.get(friend.userId);
+    if (!states[friend.userId]?.retry) return;
+    void deliver([{ friend, handle: saved ? actions.forScope(saved.scope) : actions.forSubmission(String(friend.userId)) }]);
+  };
   return <>
-    <ShareRecipientPicker {...{ friends, query, loading, error }} onQueryChange={setQuery} profile={profile}
-      selectedIds={selected.map(row => row.userId)} unavailableIds={[...pendingIds]}
+    <ShareRecipientPicker {...{ query, loading, error }} friends={visible} onQueryChange={setQuery} profile={profile}
+      selectedIds={selected.map(row => row.userId)} delivery={states} onRetryRecipient={retry}
       onSend={friend => setSelected(previous => previous.some(row => row.userId === friend.userId)
         ? previous.filter(row => row.userId !== friend.userId) : [...previous, friend])}
       hasMore={Boolean(cursor)} onMore={() => load(cursor)} onRetry={() => load()} disabled={!active || !account || busy} />
-    {selected.length ? <p className="main-share-selection-count">{selected.length} selected</p> : null}
-    {actions.saved.map(({ scope, row }) => {
-      const state = shareDeliveryState(row), id = Number(row.snapshot.fields.friendId);
-      return <div className="main-share-delivery" key={row.id} role="status">
-        <span>{friends.find(friend => friend.userId === id)?.displayName || `Recipient ${id}`}: {busy ? 'Sending…' : state.label}</span>
-        {!busy && state.retry ? <button type="button" onClick={() => deliver([{ handle: actions.forScope(scope), friend: { userId: id } }])}>Retry</button> : null}
-      </div>;
-    })}
-    <div className="main-share-send-island"><button type="button" disabled={busy || !active || !selected.some(row => !pendingIds.has(row.userId))}
-      onClick={() => deliver(selected.filter(row => !pendingIds.has(row.userId)).map(friend => ({ friend, handle: actions.forSubmission(String(friend.userId)) })))}>{busy ? 'Sending…' : 'Send'}</button></div>
+    <div className="main-share-send-island"><button type="button" disabled={busy || !active || !selected.some(row => !pendingIds.has(row.userId) && !states[row.userId])}
+      onClick={() => void deliver(selected.filter(row => !pendingIds.has(row.userId) && !states[row.userId]).map(friend => ({ friend, handle: actions.forSubmission(String(friend.userId)) })))}>Send</button></div>
   </>;
 }

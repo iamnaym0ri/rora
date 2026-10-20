@@ -1,0 +1,29 @@
+✔ Verse writing depends on server access, and refresh keeps that decision (4.0277ms)
+✔ background reread preserves the opened root/reply window and current continuation (8.2347ms)
+✔ a closed/replaced resource retires reads before more pages and no partial data publishes (0.7056ms)
+✔ denial in a reply continuation rejects the whole refresh, not a partial authorized cache (1.9069ms)
+✔ generic/Profile reads keep their own normalizer and return a fresh collection for deletion reconciliation (1.6658ms)
+✔ publication comments keep exact Verse identity, Main author projection and body wire shape (8.2847ms)
+✔ a publication without a receipt contract never offers resubmission or receipt lookup (1.4019ms)
+✔ share URL refuses credentials, fragments, foreign origins and oversized input (3.1535ms)
+✔ every social target copies, toasts and paints before opening on both phones (2.6256ms)
+✔ failed copy offers native sheet without opening an app; cancellation is not Sent (0.8419ms)
+✔ failure report excludes message content and narrows diagnostic metadata (0.5026ms)
+✔ Android launcher fallback copies and paints first; absent/failed apps use native share sheet (0.7108ms)
+✔ lost edit response retries PATCH only after typed absence with same ID and payload (5.9353ms)
+✔ status unavailable blocks edit resend; committed status returns receipt without another PATCH (1.43ms)
+✔ simultaneously mounted duplicate cards share batched reads, capped at 50 (11.0829ms)
+✔ one like flight, authoritative counts, uncertain toggle is checked without resending (1.3435ms)
+✔ in-flight duplication is suppressed and vanished/private cards discard stale permissions (0.7146ms)
+✔ disposed account never accepts late data (3.2315ms)
+✔ all six external taps send exactly one counter request each; failed counts never retry (1.2465ms)
+✔ anonymous inbox identity keeps its projected picture and name but has no profile (0.4844ms)
+✔ empty legacy page preserves server continuation instead of inventing a last-row cursor (0.3005ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 215.5749

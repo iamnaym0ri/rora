@@ -2,19 +2,22 @@ import { readInboxConversationSnapshot, mutateInboxPresentation } from "../model
 import { getUsersByIds } from "../models/verseHubModel.js";
 import { filterPostReferences } from "./mainPostAccess.js";
 import { projectFriendRequestAvailability, FRIEND_REQUEST_UNAVAILABLE_MESSAGE } from "./inboxFriendRequestAvailability.js";
+import { projectVerseNotifications } from "./inboxVerseAccess.js";
 import { accountEligible, relationAllows } from "../../pushArch/pushEligibility.js";
 import { avatarObjectFor } from "../../pushArch/pushConversation.js";
-import { projectStorageObject } from "../../mediaArch/mediaProjection.js";
+import { projectMediaUrl, projectStorageObject } from "../../mediaArch/mediaProjection.js";
 import { supabase } from "../../shared/db.js";
 import { InboxV2Error, issueInboxToken, readInboxToken, inboxFilterKey, inboxCountLabel,
-  compareInboxRows, matchesInboxFilter, packInboxEventIds, unpackInboxEventIds } from "../contracts/inboxV2.js";
+  compareInboxRows, matchesInboxFilter, packInboxEventIds, unpackInboxEventIds, presentableInboxEvent } from "../contracts/inboxV2.js";
 
 const postIdOf = event => event.nav_target?.postId || event.nav_target?.params?.postId
   || (["post", "tweet", "main_post", "main_tweet"].includes(event.target_type) ? event.target_id : null);
 export const inboxConversationDeps = {
   snapshot: readInboxConversationSnapshot, mutate: mutateInboxPresentation,
-  filterEvents: async (events, userId) => projectFriendRequestAvailability(
-    await filterPostReferences(events, userId, postIdOf), userId),
+  // MAIN-B5 C5-2.08.3 / C5-2.09: Verse-post notifications follow the reader's
+  // CURRENT comment access and the Verse's anonymity (iMac review #417).
+  filterEvents: async (events, userId) => projectVerseNotifications(await projectFriendRequestAvailability(
+    await filterPostReferences(events, userId, postIdOf), userId), userId),
   users: getUsersByIds,
   identityAllowed: async (viewerId, actorId) => await relationAllows(viewerId, actorId, supabase)
     && await accountEligible(actorId),
@@ -44,10 +47,12 @@ async function snapshotRows(userId, eventMax, deps, observedIds = null) {
   return { snapshot, rows, counts: { activity, messages, count: activity + messages } };
 }
 
-async function presentRows(rows, userId, deps) {
+async function presentRows(storedRows, userId, deps) {
+  // #428 R1: server-only stored fields never reach the response, for every event, old or new.
+  const rows = storedRows.map(row => (row.itemKind === "event" ? presentableInboxEvent(row) : row));
   const ids = new Set();
   for (const row of rows) {
-    if (row.itemKind === "event") { if (row.actor_id) ids.add(Number(row.actor_id)); }
+    if (row.itemKind === "event") { if (row.actor_id && !row._anonymousActor) ids.add(Number(row.actor_id)); }
     else for (const id of [...(row._conversation.member_ids || []), ...(row._conversation.sender_ids || [])]) ids.add(Number(id));
   }
   const users = new Map((await deps.users([...ids])).map(u => [Number(u.id), u]));
@@ -61,6 +66,12 @@ async function presentRows(rows, userId, deps) {
       avatar: await deps.avatar(user.pfp, userId), state: "available" });
   }));
   return Promise.all(rows.map(async row => {
+    if (row.itemKind === "event" && row._anonymousActor) {
+      // C5-2.09: an anonymous Verse's owner, as the anonymous author; never rehydrated.
+      const { _anonymousActor: anonymous, ...out } = row;
+      return { ...out, actor_id: null, actor_username: anonymous.username, actor_display_name: anonymous.displayName,
+        actor_pfp: anonymous.profilePicture ? projectMediaUrl(anonymous.profilePicture) : null, identityState: "anonymous" };
+    }
     if (row.itemKind === "event") {
       if (!row.actor_id && ["platform_notice", "moderation_notice", "verse_archived", "verse_restored", "verse_removed"].includes(row.event_type)) {
         const name = row.event_type === "moderation_notice" ? "Rora Moderation" : "Rora";

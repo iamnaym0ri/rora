@@ -1,3 +1,5 @@
+import { AnonymousAuthorEditor } from '../main/engagement/VerseOwnerControls.jsx';
+import roraStar from '../assets/star.png';
 import { confirmRora } from '../platform/confirmRora.js';
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: shared core (cleanly branched on `is_predefined`)
@@ -56,6 +58,7 @@ function formatCount(value) {
 
 function PreviewCreatorAvatar({ author }) {
   const [decodeFailed, setDecodeFailed] = useState(false);
+  if (author.kind === 'rora' || author.displayName === 'Rora' && author.userId == null && !author.anonymous) return <img src={roraStar} className="main-verse-preview-authorAvatar" alt="Rora" />;
   const src = typeof author.avatarUrl === "string" ? author.avatarUrl : "";
   // The preview projects the creator's permitted Main profile picture. Keep
   // that identity and use the same protected delivery as other Main avatars.
@@ -63,7 +66,7 @@ function PreviewCreatorAvatar({ author }) {
   if (!src || decodeFailed) {
     return (
       <span className="main-verse-preview-authorAvatar" aria-hidden="true">
-        {String(author.displayName || author.username || "A").charAt(0).toUpperCase()}
+        {author.anonymous ? null : String(author.displayName || author.username || "A").charAt(0).toUpperCase()}
       </span>
     );
   }
@@ -142,6 +145,14 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const [joinRequest, setJoinRequest] = useState(null);
   const [error, setError] = useState("");
   const [previewPayload, setPreviewPayload] = useState(null);
+  useEffect(() => {
+    const state = location.state;
+    if (loading || !state?.nativeLinkToken || state.nativeShareType !== 'verse') return;
+    const frame = requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('rora:share-destination-ready', {
+      detail: { token: state.nativeLinkToken, type: 'verse', id: state.nativeShareId, ...(error ? { error } : {}) },
+    })));
+    return () => cancelAnimationFrame(frame);
+  }, [loading, error, location.state]);
   const previewRequestRef = useRef(0);
   const previewScope = `${user?.id || "anonymous"}:${verseName || ""}:${inviteToken || ""}`;
   const previewScopeRef = useRef(previewScope);
@@ -495,7 +506,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
       />
       <div>
         <small>Verse author</small>
-        {previewAuthor.username ? (
+        {previewAuthor.username && previewAuthor.userId && !previewAuthor.anonymous && previewAuthor.tappable !== false ? (
           <button
             type="button"
             onClick={() => navigate(`/profile/${encodeURIComponent(previewAuthor.username)}`)}
@@ -507,6 +518,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
         )}
         {previewAuthor.description ? <p>{previewAuthor.description}</p> : null}
       </div>
+      <AnonymousAuthorEditor verseId={preview?.verse?.verse_id} editable={preview?.anonymousAuthor?.editable === true} />
     </section>
   ) : null;
 

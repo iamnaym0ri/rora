@@ -1,0 +1,28 @@
+# Round-2 combined tree verification (assembly), 2026-10-19T22:39:18Z
+HEAD (pre-docs) 1bf0b2ca4d6feda97b108dbc0081605fcae105b3
+root tree 1a72490e34510f198f4e40261d4e7c7d22f77eb3 ; client 02929ff8 root tree 1a72490e34510f198f4e40261d4e7c7d22f77eb3
+rora-frontend/src                        R=2fd8edb1eab601da33cad314d4cd19dbb4df09a3 02929ff8=2fd8edb1eab601da33cad314d4cd19dbb4df09a3 28f1646a=985f658f4c55384f293a57a5fbf69e1b59533869
+rora-frontend/android                    R=406850ec8e4d3f0f1789c454b279e5499e0f20ea 02929ff8=406850ec8e4d3f0f1789c454b279e5499e0f20ea 28f1646a=690e2a2a1e8696e8edd51f2bc06128e89c44ae4f
+rora-frontend/tests                      R=3c2d514091e43d8e6ef382f3bf5e51c5fbfea7b9 02929ff8=3c2d514091e43d8e6ef382f3bf5e51c5fbfea7b9 28f1646a=a6bdbf58eaf8dd90eccf6a8303f8ebb94330fd77
+rora-frontend/package.json               R=1ad07e536994113e6635ead8b6c5845ea2b2d72c 02929ff8=1ad07e536994113e6635ead8b6c5845ea2b2d72c 28f1646a=1ad07e536994113e6635ead8b6c5845ea2b2d72c
+rora-frontend/package-lock.json          R=28b880479212fbea36f9420f21c3dacca65ea59c 02929ff8=28b880479212fbea36f9420f21c3dacca65ea59c 28f1646a=28b880479212fbea36f9420f21c3dacca65ea59c
+rora-frontend/ios                        R=0ca57431b1b3e46836bf024da81d11236228c8cc 6a5282e0=0ca57431b1b3e46836bf024da81d11236228c8cc 02929ff8=0ca57431b1b3e46836bf024da81d11236228c8cc 28f1646a=6c7be40ee44919b8ca6ec4d12883579ff8276e11
+backend-logic                            R=c11fbb695395640a0fb68637c6e05638e60932c4 58fd97c7=c11fbb695395640a0fb68637c6e05638e60932c4 28f1646a=1c1e84847adb6806127d71524aee8e16136bf11c
+shared                                   R=641311969d4eed8fbbfeb7bb7d7ecd056309d4fc 58fd97c7=d21fd7af47ca0f710e7b2f331b33f3665dec2026 28f1646a=e265ee5018fded00790763bdcfedc5c7d4b4b35b
+infra                                    R=05c948f48cb9ef0021620d19a472168e042663d6 58fd97c7=05c948f48cb9ef0021620d19a472168e042663d6 28f1646a=05c948f48cb9ef0021620d19a472168e042663d6
+embed-worker                             R=4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770 58fd97c7=4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770 28f1646a=4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770
+rora-admin-portal                        R=32ac791c2dc61f4450a10686bf4bae081a98016f 58fd97c7=32ac791c2dc61f4450a10686bf4bae081a98016f 28f1646a=32ac791c2dc61f4450a10686bf4bae081a98016f
+backend-logic/priv-portal-dist           R=6d8a91bef7cd40ae1e421b30f04076de606108ff 58fd97c7=6d8a91bef7cd40ae1e421b30f04076de606108ff 28f1646a=6d8a91bef7cd40ae1e421b30f04076de606108ff
+rora-frontend/vercel.json                R=7309c0ca04ae68bfbf2c4ea827ef30b3398627f6 58fd97c7=7309c0ca04ae68bfbf2c4ea827ef30b3398627f6 28f1646a=b9d465d3c23304dc3d66e1af3b9342cdc433fc0a
+rora-frontend/public                     R=8eb41a9903cc80272864ec1df2d1fcc73e8cad16 58fd97c7=8eb41a9903cc80272864ec1df2d1fcc73e8cad16 28f1646a=8eb41a9903cc80272864ec1df2d1fcc73e8cad16
+rora-frontend/public/.well-known         R=732447ca3839eb8e03ee9778a9ba20dc090ae3f8 58fd97c7=732447ca3839eb8e03ee9778a9ba20dc090ae3f8 28f1646a=732447ca3839eb8e03ee9778a9ba20dc090ae3f8
+
+## git.deploymentEnabled in vercel.json:
+{'deploymentEnabled': False}
+## Verse-lane commits (verse/* refs) reachable from HEAD but not cee77187:
+(no output above = no verse/* refs or 0)
+## shared diff vs 58fd97c7:
+ shared/legal/release.json | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+## backend-logic diff vs 58fd97c7:
+## admin portal + priv-portal-dist diff vs R 28f1646a:

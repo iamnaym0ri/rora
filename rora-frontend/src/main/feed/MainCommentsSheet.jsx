@@ -1,6 +1,6 @@
 import { reportCommentFailure } from '../../components/discussion/reportCommentFailure.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, ArrowUp } from 'lucide-react';
 import VerseName from './VerseName.jsx';
 import useVersePresentation from './useVersePresentation.js';
 import { MobileBottomSheet } from '../mobile/MobileOverlayPrimitives.jsx';
@@ -29,7 +29,7 @@ function StandardComment({ row, viewer, onReply, onBeginEdit, editing, onDelete,
   // A Verse handle is not a Main username/profile route. Respect the server's
   // explicit null persona instead of recovering an account identity locally.
   const personaProjected = Object.hasOwn(row, 'author');
-  const profile = !verseOwned && canOpenProfile?.(row.userId) === true;
+  const profile = !row.anonymousAuthor && !verseOwned && canOpenProfile?.(row.userId) === true;
   const author = personaProjected ? row.author?.displayName || 'Former member' : `@${String(row.username || 'user').replace(/^@/, '')}`;
   const avatar = normalizeAvatarSource(personaProjected ? row.author?.avatar?.src : row.pfp);
   return <article className={`main-media-comment-item${row.parentId ? ' is-reply' : ''}`}>
@@ -76,6 +76,7 @@ export function CommentsComposer({ model, resource, active = true }) {
     input.current = element;
     return () => { if (input.current === element) input.current = null; };
   }, [active, input]);
+  if (resource.recipeKey === 'profile_verse' && model.loaded && !capabilities.canComment && !action.pending && !edit) return <p className="main-comments-empty">{capabilities.commentAccess === 'counts_only' ? 'Comments are visible to people who have joined this Verse.' : 'Join this Verse to write a comment.'}</p>;
   return <form className="main-comments-compose" onSubmit={event => { event.preventDefault(); void submit(); }}>
       {edit ? <div className="main-comments-replying"><div className="main-comments-reply-preview"><small>Editing your comment.</small></div><button type="button" onClick={() => { setEdit(null); setMutationError(''); }}>Cancel edit</button></div> : null}
       {reply ? <div className="main-comments-replying"><div className="main-comments-reply-preview">
@@ -89,7 +90,7 @@ export function CommentsComposer({ model, resource, active = true }) {
         rows={1} value={composerText || ''} maxLength={edit ? 2000 : resource.limit} enterKeyHint="send" onChange={event => edit ? setEdit({ ...edit, text: event.target.value }) : reply ? setReply({ ...reply, text: event.target.value }) : setDraft(event.target.value)}
         onCompositionStart={() => { composing.current = true; }} onCompositionEnd={event => { composing.current = false; compositionEnded.current = event.timeStamp; }}
         onKeyDown={event => { if (shouldSendComment(event, composing.current, compositionEnded.current)) { event.preventDefault(); void submit(); } }} />
-        <button type="submit" aria-label={edit ? 'Update comment' : resource.recipeKey === 'reader' ? 'Send discussion entry' : 'Send comment'} disabled={busy || Boolean(action.pending) || !composerText?.trim() || composerText.trim().length > (edit ? 2000 : resource.limit) || !resource.reliable || (edit ? !canEdit || editBlocked : !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment))}><Send size={18} /></button>
+        <button type="submit" aria-label={edit ? 'Update comment' : resource.recipeKey === 'reader' ? 'Send discussion entry' : 'Send comment'} disabled={busy || Boolean(action.pending) || !composerText?.trim() || composerText.trim().length > (edit ? 2000 : resource.limit) || !resource.reliable || (edit ? !canEdit || editBlocked : !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment))}><ArrowUp size={18} /></button>
       </div>
     </form>;
 }
@@ -137,6 +138,8 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
       {(thread.replies || []).map(row => <div className="main-comments-reply" style={depth >= 3 ? { marginLeft: 0 } : undefined} key={row._key || row.id}>{(resource.native || resource.rootRepliesOnly) ? renderRow(row) : renderThread(row, depth + 1)}</div>)}
     </ReplyGroup>
   </div>;
+
+  if (loaded && !error && capabilities.commentAccess === 'counts_only') return <div className="main-comments-empty"><p>{Number(packet?.payload?.stats?.commentCount || 0).toLocaleString()} comments</p><p>Comments are visible to people who have joined this Verse.</p></div>;
 
   return <>
     <span className="rora-sr-only" role="status">{announcement}</span>

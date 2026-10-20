@@ -1,0 +1,74 @@
+{
+  "kind": "summary of observed Playwright CLI tool result; not a raw transcript",
+  "pass": true,
+  "assertions": 14,
+  "results": [
+    {
+      "label": "Delayed engagement labels use an en dash",
+      "observed": [
+        "Like Verse, \u2013 likes",
+        "\u2013 comments, open Verse comments",
+        "Share Verse, \u2013 shares"
+      ]
+    },
+    {
+      "label": "Like remains disabled during the delayed read",
+      "observed": true
+    },
+    {
+      "label": "Resolved engagement replaces the dash with the count",
+      "observed": 2
+    },
+    {
+      "label": "Delayed Saved/DM centre shows the intended ellipsis",
+      "observed": "Opening post\u2026"
+    },
+    {
+      "label": "Opening label disappears once the packet arrives",
+      "observed": true
+    },
+    {
+      "label": "save pending label uses an ellipsis and remains disabled",
+      "observed": "Saving\u2026"
+    },
+    {
+      "label": "save fixture holds the write before completion",
+      "observed": 0
+    },
+    {
+      "label": "save release completes exactly one fixture write",
+      "observed": 1
+    },
+    {
+      "label": "archive pending label uses an ellipsis and remains disabled",
+      "observed": "Updating\u2026"
+    },
+    {
+      "label": "archive fixture holds the write before completion",
+      "observed": 0
+    },
+    {
+      "label": "archive release completes exactly one fixture write",
+      "observed": 1
+    },
+    {
+      "label": "remove pending label uses an ellipsis and remains disabled",
+      "observed": "Updating\u2026"
+    },
+    {
+      "label": "remove fixture holds the write before completion",
+      "observed": 0
+    },
+    {
+      "label": "remove release completes exactly one fixture write",
+      "observed": 1
+    }
+  ],
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "script": "b5r2-c1-labels.js",
+  "outboundNetwork": "Blocked except local fixture, data and blob URLs",
+  "mutations": "In-memory axios fixture only"
+}

@@ -16,6 +16,8 @@ import { getBidirectionalBlockedIds } from '../models/blockModel.js';
 import { filterPosts } from '../../moderationArch/moderationHooks.js';
 import { containedVerseIds } from '../../verseSupportArch/verseContainmentGate.js';
 import { ACCESS_CLASS, blockStatesFor } from '../../verseSupportArch/verseAccessRegistry.js';
+import { verseAccessClass } from './verseEngagementService.js';
+import { refreshSharedVerseMessages } from './verseShareCard.js';
 
 // `verses.verse_id` is an int4: a longer numeric label names no Verse, and
 // asking PostgREST for it would fail the whole page rather than one post.
@@ -208,6 +210,28 @@ async function readViewerEligibility(viewer, database) {
 // Pass `eligibility` (`req.viewerEligibility`) to skip the age read when the
 // viewer is the request's own account; it is read lazily, only when a mature
 // row survives to need it.
+/**
+ * Steps 7 and 8 for rows that passed their audience: one `moderate()` batch
+ * (blocks, lifecycle, moderation state) and the non-visible drop, then age and
+ * classification. `age` is read lazily and handed back for the next page.
+ */
+async function screenRows(permitted, viewerId, viewer, age, { database, moderate }) {
+  const shown = [];
+  for (const row of await moderate(permitted, viewerId)) {
+    // Removed, quarantined and soft-hidden (held) posts leave for everyone,
+    // their author included, as their bytes do.
+    if (row._moderation?.moderationState && row._moderation.moderationState !== 'visible') continue;
+    shown.push({ row, classification: classifyContent(row.metadata) });
+  }
+  if (!age && shown.some(({ classification }) => classification.effective === 'mature')) {
+    age = await readViewerEligibility(viewer, database);
+  }
+  // No author exception: prohibited reaches nobody, mature only a known adult.
+  const rows = shown.filter(({ classification }) => mayAccess(classification, age || viewerEligibility(null)).allowed)
+    .map(({ row }) => row);
+  return { rows, age };
+}
+
 export async function visiblePostReferences(ids, viewerId, { database = supabase, moderate = filterPosts, eligibility = null } = {}) {
   const keys = [...new Set(ids.map(Number).filter(id => Number.isSafeInteger(id) && id > 0))];
   const result = new Map();
@@ -221,19 +245,9 @@ export async function visiblePostReferences(ids, viewerId, { database = supabase
     const page = data || [];
     const seats = await readableVersePosts(page.filter(r => r.verse_type != null), viewer, database);
     const permitted = page.filter(r => (r.verse_type == null ? canReadMainPost(r, audience) : seats.has(String(r.id))));
-    const shown = [];
-    for (const row of await moderate(permitted, viewerId)) {
-      // Removed, quarantined and soft-hidden (held) posts leave for everyone,
-      // their author included, as their bytes do.
-      if (row._moderation?.moderationState && row._moderation.moderationState !== 'visible') continue;
-      shown.push({ row, classification: classifyContent(row.metadata) });
-    }
-    if (!age && shown.some(({ classification }) => classification.effective === 'mature')) {
-      age = await readViewerEligibility(viewer, database);
-    }
-    for (const { row, classification } of shown) {
-      // No author exception: prohibited reaches nobody, mature only a known adult.
-      if (!mayAccess(classification, age || viewerEligibility(null)).allowed) continue;
+    const screened = await screenRows(permitted, viewerId, viewer, age, { database, moderate });
+    age = screened.age;
+    for (const row of screened.rows) {
       result.set(String(row.id), row);
       if (row.verse_type != null) SEATS.set(row, { viewer, participation: seats.get(String(row.id)) || NO_SEAT });
     }
@@ -319,22 +333,38 @@ async function shareVerseIdentity(verseRows, database) {
     const surface = effectiveBuilderSurface(verse);
     const slug = verse.slug || null;
     const predefined = metadata.get(canonicalVerseType(verse.template_key)) || null;
+    const recipeKey = verse.compiled_payload?.manifest?.recipe?.key || null;
+    const { joinMode } = verseAccessClass(verse, recipeKey);
     identity.set(String(verse.verse_id), {
       verse: {
         verseId: Number(verse.verse_id),
         slug,
         name: verse.compiled_payload?.name || verse.builder_config?.name || predefined?.displayName || slug,
         templateKey: verse.template_key || null,
-        recipeKey: verse.compiled_payload?.manifest?.recipe?.key || null,
+        recipeKey,
         isPredefined: verse.is_predefined === true,
-        heroImageUrl: surface?.showcase?.heroImageUrl || null,
+        // The owner's own image reaches non-members of a public Verse only.
+        heroImageUrl: verse.visibility === 'public' ? surface?.showcase?.heroImageUrl || null : null,
       },
       // POST /rora/main/verses/join takes exactly these two fields.
       join: { verseType: verse.template_key || null, verseId: Number(verse.verse_id) },
+      // C5-2.11.3: offer Join only where the Verse admits self-join. An
+      // invite-only Verse answers the join with 403 VERSE_INVITE_ONLY anyway.
+      canSelfJoin: joinMode === 'public',
       previewPath: slug ? `/main/${encodeURIComponent(slug)}/preview` : null,
     });
   }
   return identity;
+}
+
+// C5-2.11.3: the viewer reads a post shared to them in a DM as a member would,
+// from the DM it was shared in. Only the audience step is satisfied by the
+// share: availability, containment, the post's own tier, a private author,
+// moderation and age all still apply.
+function withSharedSeat(facts, verse) {
+  const membershipByVerse = new Map(facts.membershipByVerse);
+  membershipByVerse.set(String(verse.verse_id), { verse_id: verse.verse_id, subaccount_id: null, role: 'member', status: 'active' });
+  return { ...facts, membershipByVerse };
 }
 
 /**
@@ -380,7 +410,8 @@ async function hideOutreachDrafts(result, database, guard) {
   }
 }
 
-export async function sharedVersePostAccess(ids, viewerId, { database = supabase, readPosts = visiblePostReferences, guard = outreachDraftGuard } = {}) {
+export async function sharedVersePostAccess(ids, viewerId, { database = supabase, readPosts = visiblePostReferences, guard = outreachDraftGuard,
+  dmShared = false, moderate = filterPosts } = {}) {
   const keys = [...new Set(ids.map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))].map(String);
   const result = new Map();
   if (!keys.length) return result;
@@ -409,6 +440,7 @@ export async function sharedVersePostAccess(ids, viewerId, { database = supabase
   const versePosts = raw.filter((row) => row.verse_type != null);
   const facts = versePosts.length ? await verseFacts(versePosts, viewer, database) : null;
   const joinable = [];
+  const sharedRows = [];
   for (const key of pending) {
     const post = rawById.get(key);
     if (!post) { result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: 'missing' }); continue; }
@@ -431,12 +463,35 @@ export async function sharedVersePostAccess(ids, viewerId, { database = supabase
       // answers 403 share_recipient_post_access_denied and a card shows
       // nothing, as C5-9.1 promises.
       result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: 'author_private' });
-    } else if (verse.visibility !== 'public') {
-      result.set(key, { access: SHARED_POST_ACCESS.LOCKED, lockReason: 'invite_only', verseId: verse.verse_id });
+    } else if (dmShared && viewer !== null) {
+      // C5-2.11.3 (supersedes round 1's locked card): a post shared to this
+      // reader in a DM shows in full, for every Verse, invite-only and first
+      // generation included. Screened below, as any read is.
+      const shared = decideVersePost(post, withSharedSeat(facts, verse));
+      if (!shared.readable) {
+        result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: shared.reason || 'not_visible' });
+      } else {
+        result.set(key, { access: SHARED_POST_ACCESS.JOINABLE, row: null, shared: true, participation, verseId: verse.verse_id });
+        sharedRows.push(key);
+        joinable.push(String(verse.verse_id));
+      }
     } else {
-      const row = visible.get(key) || null;
+      // A public Verse: the post itself only when the rule already lets this
+      // viewer read it. Any other Verse (C5-2.11.3: no locked card any more):
+      // its identity, Preview, and Join where it admits self-join; never the post.
+      const row = verse.visibility === 'public' ? visible.get(key) || null : null;
       result.set(key, { access: SHARED_POST_ACCESS.JOINABLE, row, participation, verseId: verse.verse_id });
       joinable.push(String(verse.verse_id));
+    }
+  }
+  if (sharedRows.length) {
+    const fullRows = await rows(database.from('rora_posts').select('*').in('id', sharedRows.map(Number)));
+    const { rows: screened } = await screenRows(fullRows, viewerId, viewer, null, { database, moderate });
+    const readable = new Map(screened.map((row) => [String(row.id), row]));
+    for (const key of sharedRows) {
+      const entry = result.get(key);
+      const row = readable.get(key);
+      result.set(key, row ? { ...entry, row } : { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: 'not_visible' });
     }
   }
   await hideOutreachDrafts(result, database, guard);
@@ -447,7 +502,7 @@ export async function sharedVersePostAccess(ids, viewerId, { database = supabase
       if (entry.access !== SHARED_POST_ACCESS.JOINABLE) continue;
       const found = identity.get(String(entry.verseId));
       if (!found) { result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: 'verse_unavailable' }); continue; }
-      result.set(key, { access: entry.access, row: entry.row, participation: entry.participation, verseId: entry.verseId, ...found });
+      result.set(key, { access: entry.access, row: entry.row, shared: entry.shared === true, participation: entry.participation, verseId: entry.verseId, ...found });
     }
   }
   return result;
@@ -513,6 +568,7 @@ function versePostCard(row, verse) {
   };
 }
 
+const SHOWCASE_WORK_IMAGE = /^\/verses\/\d+\/showcase\/works\/\d+\/image$/;
 const sharedCardMessage = (message, forwarding, sharedContent, body = 'Shared a post with you.') => ({
   ...message, body, attachments: [], meta: { ...forwarding, type: 'shared_content', sharedContent },
 });
@@ -581,12 +637,16 @@ export async function refreshSharedProfileMessages(messages, viewerId, { databas
 
 export async function refreshSharedPostMessages(messages, viewerId, { readPosts = visiblePostReferences, database = supabase, access = null } = {}) {
   if (messages.some(sharedProfileId)) messages = await refreshSharedProfileMessages(messages, viewerId, { database });
+  // C5-2.05.5: a shared Verse card, rebuilt for this reader.
+  messages = await refreshSharedVerseMessages(messages, viewerId, { database });
   const ids = messages.map(sharedPostId).filter(Boolean);
   const visible = await readPosts(ids, viewerId);
+  // C5-2.11.3: these posts were shared to this reader in a DM.
   const positions = ids.length
-    ? await (access || sharedVersePostAccess)(ids, viewerId, { database, readPosts: async () => visible })
+    ? await (access || sharedVersePostAccess)(ids, viewerId, { database, readPosts: async () => visible, dmShared: true })
     : new Map();
-  const verseIds = [...new Set([...visible.values()].filter(row => row.verse_type != null)
+  const verseIds = [...new Set([...visible.values(), ...[...positions.values()].map((entry) => entry.row).filter(Boolean)]
+    .filter(row => row.verse_type != null)
     .map(row => Number(row.verse_id)).filter(id => Number.isSafeInteger(id) && id > 0))];
   const verseRows = verseIds.length ? await rows(database.from('verses')
     .select('verse_id, slug, template_key, compiled_payload').in('verse_id', verseIds)) : [];
@@ -613,12 +673,19 @@ export async function refreshSharedPostMessages(messages, viewerId, { readPosts 
         return card ? sharedCardMessage(message, forwarding, { ...card, access: SHARED_POST_ACCESS.MEMBER })
           : unavailableCard(message, forwarding, id, 'verse_post');
       }
-      // Joinable: the public Verse and how to join or preview it; the post's
-      // own content only when this viewer may already read it.
+      // Joinable: the Verse and how to join or preview it, and the post in
+      // full (C5-2.11.3) — it was shared to this reader. Join only where the
+      // Verse admits self-join (`canSelfJoin`). A Showcase cover reaches a
+      // non-member through this message, not the Verse's members-only route.
+      const threadId = message.thread_id ?? message.threadId;
+      const sharedCard = card && position.shared && threadId && message.id
+        ? { ...card, media: (card.media || []).map((item) => (SHOWCASE_WORK_IMAGE.test(String(item?.url || ''))
+          ? { ...item, url: `/rora/main/messages/threads/${threadId}/messages/${message.id}/shared-post/cover` } : item)) }
+        : card;
       return sharedCardMessage(message, forwarding, {
-        ...(card || { contentId: String(id), contentType: 'verse_post', source: 'verse' }),
+        ...(sharedCard || { contentId: String(id), contentType: 'verse_post', source: 'verse' }),
         access: SHARED_POST_ACCESS.JOINABLE, readable: Boolean(card),
-        verse: position.verse, join: position.join, previewPath: position.previewPath,
+        verse: position.verse, join: position.join, canSelfJoin: position.canSelfJoin === true, previewPath: position.previewPath,
       });
     }
     if (!row) return unavailableCard(message, forwarding, id, storedVerseRef(message) ? 'verse_post' : 'post');

@@ -8,7 +8,7 @@ import { postReportSubject } from '../moderation/reportSubmission.js';
 
 // Main owns post chrome; recipe internals stay unchanged. Delegate save to
 // Feed's existing desired-state / status-first adapter, with the exact packet.
-export default function JoinedPostChrome({ packet, onSave, children }) {
+export default function JoinedPostChrome({ packet, onSave, children, staticPreview = false }) {
   const zoomRef = useRef(null);
   useFeedMediaZoom(zoomRef);
   const { user } = useMain();
@@ -22,10 +22,10 @@ export default function JoinedPostChrome({ packet, onSave, children }) {
     try { await onSave(packet); }
     finally { saving.current = false; setPending(false); }
   };
-  return <div ref={zoomRef} className="main-joined-post-chrome">
+  return <div ref={staticPreview ? undefined : zoomRef} className="main-joined-post-chrome">
     <div className="main-joined-post-corner"><PostMoreMenu items={[
-      { key: 'report', label: 'Report', icon: <Flag size={15} />, destructive: true,
-        disabled: !target, title: target ? undefined : 'Your own post cannot be reported.', onClick: () => void openReport(target) },
+      target ? { key: 'report', label: 'Report', icon: <Flag size={15} />, destructive: true,
+        onClick: () => void openReport(target) } : null,
       { key: 'save', label: packet?.meta?.isSaved ? 'Unsave' : 'Save', active: packet?.meta?.isSaved,
         disabled: pending || !onSave, icon: <Bookmark size={15} />, onClick: save },
     ]} /></div>

@@ -43,24 +43,32 @@ public class RoraSharePlugin extends Plugin {
     @PluginMethod public void openApp(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             String url = link(call); if (url == null) return;
-            String[] packages; String website;
+            String[] packages;
             switch (call.getString("target", "")) {
-                case "instagram": packages = new String[]{"com.instagram.android"}; website = "https://www.instagram.com/"; break;
-                case "tiktok": packages = new String[]{"com.zhiliaoapp.musically", "com.ss.android.ugc.trill"}; website = "https://www.tiktok.com/"; break;
-                case "x": packages = new String[]{"com.twitter.android"}; website = "https://x.com/intent/post?text=" + Uri.encode(url); break;
-                case "discord": packages = new String[]{"com.discord"}; website = "https://discord.com/app"; break;
+                case "instagram": packages = new String[]{"com.instagram.android"}; break;
+                case "tiktok": packages = new String[]{"com.zhiliaoapp.musically", "com.ss.android.ugc.trill"}; break;
+                case "x": packages = new String[]{"com.twitter.android"}; break;
+                case "discord": packages = new String[]{"com.discord"}; break;
                 default: call.reject("Invalid share target", "INVALID_TARGET"); return;
             }
             try {
                 for (String name : packages) {
                     Intent intent = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url).setPackage(name);
-                    if (intent.resolveActivity(getContext().getPackageManager()) != null) {
-                        getActivity().startActivity(intent);
-                        JSObject result = new JSObject(); result.put("opened", true); result.put("destination", "app"); call.resolve(result); return;
+                    if (!call.getBoolean("launchOnly", false) && intent.resolveActivity(getContext().getPackageManager()) != null) {
+                        try {
+                            getActivity().startActivity(intent);
+                            JSObject result = new JSObject(); result.put("opened", true); result.put("destination", "app"); result.put("method", "send"); call.resolve(result); return;
+                        } catch (android.content.ActivityNotFoundException | SecurityException unavailable) { /* Try copy then launcher. */ }
+                    }
+                    Intent launch = getContext().getPackageManager().getLaunchIntentForPackage(name);
+                    if (launch != null) {
+                        JSObject result = new JSObject();
+                        if (!call.getBoolean("launchOnly", false)) { result.put("needsCopy", true); call.resolve(result); return; }
+                        getActivity().startActivity(launch);
+                        result.put("opened", true); result.put("destination", "app"); result.put("method", "clipboard"); call.resolve(result); return;
                     }
                 }
-                getActivity().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(website)));
-                JSObject result = new JSObject(); result.put("opened", true); result.put("destination", "web"); call.resolve(result);
+                call.reject("App unavailable", "APP_UNAVAILABLE");
             } catch (Exception error) { call.reject("App could not open", "OPEN_FAILED"); }
         });
     }

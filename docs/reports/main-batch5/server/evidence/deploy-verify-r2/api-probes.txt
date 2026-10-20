@@ -1,0 +1,12 @@
+# API probes without a session, 2026-10-19T23:41:01Z
+iPhone Safari GET api /s/verse/303: 302 -> https://rorasocial.com/s/verse/303/rora
+GET api /s/verse/303?card=1: <meta property="og:title" content="MY LIBLARY on Rora" <meta property="og:url" content="https://rorasocial.com/s/verse/303/my-liblary" <meta property="og:image" content="https://api.rorasocial.com/api/share/preview/verse/303.jpg?v=59b9200eca818285" <meta name="twitter:card" content="summary_large_image" [HTTP/2 200  content-type: text/html; charset=utf-8]
+GET api /api/share/preview/verse/303.jpg: 200 image/jpeg 90941 bytes
+GET /rora/main/verses/engagement?ids=303 (no session): 401
+GET /rora/main/verses/303/engagement-settings (no session): 401
+GET /rora/main/verses/303/share-card (no session): 401
+GET /rora/main/verses/303/comments (no session): 401
+GET /rora/main/messages/threads/1/messages/1/shared-post (no session): 401
+HEAD /rora/main/messages/threads/1/messages/1/shared-post/cover (no session): 401
+GET /rora/main/inbox/v2 (no session): 401
+GET /rora/main/no-such-route-b5r2 (no session): 404

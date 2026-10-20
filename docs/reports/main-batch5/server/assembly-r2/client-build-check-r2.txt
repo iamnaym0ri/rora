@@ -1,0 +1,135 @@
+# Client build check (check_go client-build-check: go). rora-frontend: npm ci (node v24.14.1, npm 11.11.0) then npm run build; nothing committed.
+
+added 287 packages in 8s
+
+
+> rora-frontend@0.0.0 prebuild
+> npm --prefix ../backend-logic run test:command-panel-phase2
+
+
+> backend-logic@1.0.0 test:command-panel-phase2
+> node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs
+
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Sheet elimination census — 13 registered, 8 removed, 0 still to move (none), 10 retained for the Verse runtime
+PASS all seven catalog recipes satisfy declared section and control supply
+PASS every recipe declares the four Phase 2 structured value kinds
+PASS declared-but-unsupplied sections fail the build gate
+PASS a hypothetical eighth recipe configures a working panel without panel edits
+PASS a synthetic eighth recipe declares a working control surface with no panel edits
+PASS the frontend preserves request filters and scopes each surface to referenced sources
+PASS Channel Hub declares selectable room and nested channel targets
+PASS Channel Hub editor commands remain selectable without a route target
+PASS a control declaring a section makes that section embedded for that recipe only
+PASS a control surface naming something that does not exist fails the build
+PASS the declared confirmation vocabulary matches the panel's catalogue exactly
+PASS pre-v2 manifests keep platform scopes and their declared account adapter
+PASS section resolution fails closed without actor and insider facts
+PASS the full certification matrix remains 3,024 generated / 1,008 mountable
+PASS retired recipes remain covered by the same supply gate
+PASS the frozen role-gated capability worklist is empty
+PASS schema rejects an unsafe declared attachment endpoint
+PASS declared attachment transports preserve both live routes
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9526/9526 passed
+
+> rora-frontend@0.0.0 build
+> vite build
+
+vite v6.4.3 building for production...
+transforming...
+✓ 2827 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                          1.45 kB │ gzip:     0.79 kB
+dist/assets/1-C5gXzlRd.png                               7.16 kB
+dist/assets/star-Dh0mySMb.png                            7.84 kB
+dist/assets/tiktok-CcPZyqEj.png                         13.98 kB
+dist/assets/RoraSM-BKTRAio9.png                         30.78 kB
+dist/assets/car-DCNFT12X.jpg                           162.07 kB
+dist/assets/tech-BLBHJ_L3.jpg                          170.07 kB
+dist/assets/anime-DMRHfVvd.jpg                         190.95 kB
+dist/assets/grunge-As8XaJ4t.jpg                        231.30 kB
+dist/assets/messages-pOMm6UA2.png                      413.90 kB
+dist/assets/feed-msBbOH2-.png                          630.89 kB
+dist/assets/overview-BaVPC4ei.png                      635.67 kB
+dist/assets/tech-mdw9DoQN.gif                          648.63 kB
+dist/assets/grunge2-BOlfyOsP.gif                     1,269.66 kB
+dist/assets/profile-D4f79lfP.png                     1,472.38 kB
+dist/assets/verses-6fkRDvQJ.png                      1,631.91 kB
+dist/assets/anime2-BSVLngeF.gif                      2,141.94 kB
+dist/assets/car-Cg51ve8s.gif                         2,148.65 kB
+dist/assets/DesignStudioRuntime-s-_s0vOR.css            46.71 kB │ gzip:     8.68 kB
+dist/assets/index-Di9_1lzr.css                       2,330.82 kB │ gzip:   357.69 kB
+dist/assets/inherit.reset.v1-DsxXADiu.js                 0.10 kB │ gzip:     0.11 kB
+dist/assets/typography.weight.v1-BPJxR5YI.js             0.15 kB │ gzip:     0.14 kB
+dist/assets/typography.family.v1-CwFr2P6v.js             0.16 kB │ gzip:     0.15 kB
+dist/assets/shadow.preset.v1-0ylMXe6G.js                 0.18 kB │ gzip:     0.17 kB
+dist/assets/resource.image.v1-wc2szx6c.js                0.18 kB │ gzip:     0.17 kB
+dist/assets/enum.select.v1-Bteja2q9.js                   0.26 kB │ gzip:     0.20 kB
+dist/assets/color.solid.v1-DYAAkuXV.js                   0.26 kB │ gzip:     0.20 kB
+dist/assets/length.range.v1-DCi5VQDY.js                  0.26 kB │ gzip:     0.20 kB
+dist/assets/number.range.v1-B09CSFd8.js                  0.26 kB │ gzip:     0.20 kB
+dist/assets/radius.range.v1-BnWlo7wF.js                  0.26 kB │ gzip:     0.20 kB
+dist/assets/boolean.toggle.v1-D5fCyL2P.js                0.26 kB │ gzip:     0.21 kB
+dist/assets/color.palette.v1-B6_nEcG3.js                 0.26 kB │ gzip:     0.20 kB
+dist/assets/enum.segmented.v1-DBcu8Jm2.js                0.26 kB │ gzip:     0.20 kB
+dist/assets/spacing.range.v1-BTL2j0T2.js                 0.26 kB │ gzip:     0.20 kB
+dist/assets/seriesPreview-QDzmpV-_.js                    0.27 kB │ gzip:     0.22 kB
+dist/assets/artistPreview-DviNovVM.js                    0.27 kB │ gzip:     0.22 kB
+dist/assets/composerPreview-DH0bRV59.js                  0.27 kB │ gzip:     0.22 kB
+dist/assets/homeRailPreview-CHhXuQ3C.js                  0.28 kB │ gzip:     0.22 kB
+dist/assets/workPlatePreview-v3qKL3JC.js                 0.28 kB │ gzip:     0.22 kB
+dist/assets/compositionPreview-B6oybu7F.js               0.28 kB │ gzip:     0.22 kB
+dist/assets/wallCanvasPreview-B1Ngz1bM.js                0.28 kB │ gzip:     0.22 kB
+dist/assets/compositionSurfacePreview-W4XtPP_5.js        0.28 kB │ gzip:     0.22 kB
+dist/assets/railSectionsPreview-DedrLeI6.js              0.28 kB │ gzip:     0.22 kB
+dist/assets/worksHeadingPreview-C2u3xI9P.js              0.28 kB │ gzip:     0.23 kB
+dist/assets/showcaseShellPreview-C2fdK2WW.js             0.29 kB │ gzip:     0.22 kB
+dist/assets/verseIdentityPreview-CFS5Ll9m.js             0.29 kB │ gzip:     0.23 kB
+dist/assets/workDiscussionPreview-3JQL522b.js            0.29 kB │ gzip:     0.23 kB
+dist/assets/studioMaterialsPreview-BMgUo6Rr.js           0.29 kB │ gzip:     0.23 kB
+dist/assets/featuringHeadingPreview-B0hjTw5q.js          0.29 kB │ gzip:     0.23 kB
+dist/assets/workDetailStoryPreview-a4VDVkS_.js           0.29 kB │ gzip:     0.23 kB
+dist/assets/readerShellPreview-DOS7C_Lh.js               0.30 kB │ gzip:     0.23 kB
+dist/assets/floorPreview-DDFXGXOt.js                     0.30 kB │ gzip:     0.24 kB
+dist/assets/stagePreview-BcoNVpN-.js                     0.30 kB │ gzip:     0.23 kB
+dist/assets/composerPreview-PJeNy2X4.js                  0.30 kB │ gzip:     0.24 kB
+dist/assets/compositionPreview-P6Vnl8nv.js               0.30 kB │ gzip:     0.24 kB
+dist/assets/verseShellPreview-BE_0JPo-.js                0.31 kB │ gzip:     0.24 kB
+dist/assets/domainMastPreview-Dv5BwbK-.js                0.31 kB │ gzip:     0.24 kB
+dist/assets/channelNodePreview-3Iqul9Dw.js               0.31 kB │ gzip:     0.24 kB
+dist/assets/contextPanePreview-DUDMkI-w.js               0.31 kB │ gzip:     0.24 kB
+dist/assets/profileOverlayPreview-Dn-K4O4y.js            0.31 kB │ gzip:     0.24 kB
+dist/assets/readerMastPreview-DFJSkLlA.js                0.39 kB │ gzip:     0.29 kB
+dist/assets/readerTopicRailPreview-mL89g9xH.js           0.39 kB │ gzip:     0.30 kB
+dist/assets/readerDiscussionPreview-BwCIvAaX.js          0.39 kB │ gzip:     0.30 kB
+dist/assets/readerCuratorPreview-CPrp80zY.js             0.40 kB │ gzip:     0.30 kB
+dist/assets/readerFeaturedPreview-CvZ1uexL.js            0.40 kB │ gzip:     0.30 kB
+dist/assets/readerWorksPreview-D8-1X6Fu.js               0.41 kB │ gzip:     0.31 kB
+dist/assets/readerIdentityPreview-CM7_RXOZ.js            0.50 kB │ gzip:     0.35 kB
+dist/assets/rangeControls-BVvdqRfg.js                    0.69 kB │ gzip:     0.36 kB
+dist/assets/readerCompositionPreview-DcM-NwSF.js         0.78 kB │ gzip:     0.44 kB
+dist/assets/enumControls-BG1ZpA6i.js                     0.98 kB │ gzip:     0.47 kB
+dist/assets/colorControls-7WplWj3S.js                    1.53 kB │ gzip:     0.83 kB
+dist/assets/typographyControls-CGvtMF5P.js               1.68 kB │ gzip:     0.87 kB
+dist/assets/controlPrimitives-DZP4vID9.js                3.15 kB │ gzip:     1.36 kB
+dist/assets/showcasePreviewPrimitives-CP_7PuBu.js        5.22 kB │ gzip:     1.77 kB
+dist/assets/paint.surface.v1-KubaLf7J.js                 6.45 kB │ gzip:     2.65 kB
+dist/assets/channelHubPreviewPrimitives-BB_fyWSE.js      8.32 kB │ gzip:     2.51 kB
+dist/assets/readerPreviewPrimitives-CTrCePuW.js         12.02 kB │ gzip:     3.55 kB
+dist/assets/DraftPreviewRoute-CRoSaolc.js               15.30 kB │ gzip:     5.47 kB
+dist/assets/DesignStudioRuntime-CR-mqXDV.js            209.21 kB │ gzip:    59.60 kB
+dist/assets/vendor-BQ-s44MH.js                         893.28 kB │ gzip:   250.68 kB
+dist/assets/index-C05nWZmX.js                        4,423.45 kB │ gzip: 1,201.19 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 12.25s
+
+> rora-frontend@0.0.0 postbuild
+> node scripts/assertPrivateDataPlaneBundle.mjs
+
+Private-data-plane bundle assertion passed: 69 text assets, 8032781 bytes, 0 forbidden findings.

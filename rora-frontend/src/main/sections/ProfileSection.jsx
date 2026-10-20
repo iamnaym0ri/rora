@@ -1,3 +1,4 @@
+import useProfilePullRefresh from '../mobile/useProfilePullRefresh.js';
 import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import useDismissLayer from "../../platform/useDismissLayer.js";
@@ -883,6 +884,7 @@ function isLongPressInteractiveTarget(target) {
 function isProfileModeSwipeExcludedTarget(target) {
   const node = target instanceof Element ? target : null;
   if (!node) return false;
+  if (node.closest("[data-saved-tile]")) return false;
   return !!node.closest([
     "button",
     "a",
@@ -1698,6 +1700,7 @@ export default function ProfileSection() {
     append = false,
     appendMode = "content",
     targetUserIdOverride = null,
+    silent = false,
   } = {}) => {
     const overrideUserId = Number(targetUserIdOverride);
     const effectiveTargetUserId = Number.isFinite(overrideUserId) && overrideUserId > 0
@@ -1711,10 +1714,10 @@ export default function ProfileSection() {
     if (remembered) {
       setProfile((prev) => (Number(prev?.core?.userId ?? prev?.core?.id) === effectiveTargetUserId ? prev : remembered));
       setError("");
-    } else if (!append) {
+    } else if (!append && !silent) {
       setLoading(true);
       setError("");
-    } else {
+    } else if (append) {
       setLoadingMore(true);
     }
 
@@ -1755,12 +1758,19 @@ export default function ProfileSection() {
         };
       });
     } catch (err) {
+      if (silent) throw err;
       // A remembered profile that could not be refreshed stays as it was.
       if (generation === profileReadGenerationRef.current && !remembered) setError(err?.response?.data?.error || "Failed to load profile.");
     } finally {
       if (generation === profileReadGenerationRef.current) { setLoading(false); setLoadingMore(false); }
     }
   }, [isGuestProfileShareMode, targetUserId, user?.id]);
+
+  const pullRefreshRoot = useRef(null);
+  const refreshProfileRead = useCallback(() => loadProfile({ silent: true }), [loadProfile]);
+  const pullRefreshState = useProfilePullRefresh(pullRefreshRoot, {
+    enabled: isPhone && !loading && Boolean(profile?.core), refresh: refreshProfileRead, scope: targetUserId,
+  });
 
   const reloadProfileSurface = useCallback(async () => {
     if (isRouteDrivenProfile) {
@@ -3534,7 +3544,7 @@ export default function ProfileSection() {
       select: selectProfileMode,
       blocked: (routeProfileState.status === "private" && !isSelf)
         || profileEditOpen || phoneActionsOpen || phoneFriendsOpen || phonePostViewerOpen,
-      rightIsBack: !isSelf,
+      rightIsBack: !isSelf && mode !== "saved",
     };
   });
   useEffect(() => {
@@ -3545,7 +3555,7 @@ export default function ProfileSection() {
         const state = profileModeSwipe.current;
         if (!state || state.blocked || overlayOpen()) return false;
         if (isNativeTrial() && touch.clientX <= 32) return false;
-        return !isProfileModeSwipeExcludedTarget(target) && !startsOnSideways(target, streamShell);
+        return target?.closest?.("[data-saved-tile]") || (!isProfileModeSwipeExcludedTarget(target) && !startsOnSideways(target, streamShell));
       },
       onDrag: (dx) => {
         const state = profileModeSwipe.current;
@@ -3624,12 +3634,13 @@ export default function ProfileSection() {
 
   const onProfileStreamWheel = useCallback((event) => {
     cancelProfileStreamInertia();
+    if (event.target?.closest?.(".main-profile-comments-compact")) return;
     routeProfileStreamDelta(event.deltaY, event);
   }, [cancelProfileStreamInertia, routeProfileStreamDelta]);
 
   const onProfileStreamTouchStart = useCallback((event) => {
     cancelProfileStreamInertia();
-    const touch = event.touches?.[0];
+    const touch = event.target?.closest?.(".main-profile-comments-compact") ? null : event.touches?.[0];
     profileStreamTouchRef.current = touch ? {
       x: touch.clientX,
       y: touch.clientY,
@@ -3701,13 +3712,13 @@ export default function ProfileSection() {
     const stream = streamWrapperRef.current;
     if (loading || !stream) return undefined;
     stream.addEventListener("wheel", onProfileStreamWheel, { passive: false });
-    stream.addEventListener("touchstart", onProfileStreamTouchStart, { passive: true });
+    stream.addEventListener("touchstart", onProfileStreamTouchStart, { capture: true, passive: true });
     stream.addEventListener("touchmove", onProfileStreamTouchMove, { passive: false });
     stream.addEventListener("touchend", onProfileStreamTouchEnd, { passive: true });
     stream.addEventListener("touchcancel", cancelProfileStreamTouch, { passive: true });
     return () => {
       stream.removeEventListener("wheel", onProfileStreamWheel);
-      stream.removeEventListener("touchstart", onProfileStreamTouchStart);
+      stream.removeEventListener("touchstart", onProfileStreamTouchStart, true);
       stream.removeEventListener("touchmove", onProfileStreamTouchMove);
       stream.removeEventListener("touchend", onProfileStreamTouchEnd);
       stream.removeEventListener("touchcancel", cancelProfileStreamTouch);
@@ -5428,9 +5439,12 @@ export default function ProfileSection() {
 
   return (
     <section
+      ref={pullRefreshRoot}
       className={`main-section main-profile-section${isPhone ? " is-phone-profile" : ""}`}
       data-phone-profile-view={isPhone ? (phonePostViewerOpen ? "post" : isSelf ? "self" : isLimitedPrivateProfile ? "limited" : isFriend ? "friend" : "outsider") : undefined}
     >
+      <div className={`main-profile-pull-indicator${pullRefreshState === 'refreshing' ? ' is-refreshing' : ''}`} role="status" aria-label={pullRefreshState === 'refreshing' ? 'Refreshing profile' : undefined}><span /></div>
+      {pullRefreshState === 'failed' ? <p role="alert" className="main-profile-refresh-error">Could not refresh this profile. Pull down to try again.</p> : null}
       <div className="main-profile-grid">
         <div className="main-profile-content-panel">
           {isSelf ? (

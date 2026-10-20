@@ -849,13 +849,14 @@ export async function addMessage({ threadId, senderUserId, body, meta = {}, oper
   }
 }
 
-async function findMessageForParticipantInDb({ userId, threadId, messageId }) {
-  const { data: membership, error: membershipError } = await supabase
+async function findMessageForParticipantInDb({ userId, threadId, messageId, openSeat = false }) {
+  let seatQuery = supabase
     .from("main_message_participants")
     .select("thread_id")
     .eq("thread_id", threadId)
-    .eq("user_id", userId)
-    .maybeSingle();
+    .eq("user_id", userId);
+  if (openSeat) seatQuery = seatQuery.is("closed_at", null);
+  const { data: membership, error: membershipError } = await seatQuery.maybeSingle();
   if (membershipError) throw membershipError;
   if (!membership) return null;
 
@@ -869,10 +870,11 @@ async function findMessageForParticipantInDb({ userId, threadId, messageId }) {
   return normalizeMutationResult(openMessageRow({ table: "main_messages", row: data }));
 }
 
-async function findMessageForParticipantInFile({ userId, threadId, messageId }) {
+async function findMessageForParticipantInFile({ userId, threadId, messageId, openSeat = false }) {
   const state = await loadFileState();
   const membership = state.participants.some((row) => (
     String(row.threadId) === String(threadId) && Number(row.userId) === Number(userId)
+    && (!openSeat || !row.closedAt)
   ));
   if (!membership) return null;
   const message = state.messages.find((row) => (
@@ -890,6 +892,25 @@ export async function findMessageForParticipant({ userId, threadId, messageId })
     if (!canFallback(error)) throw error;
     cachedMode = "file";
     return findMessageForParticipantInFile({ userId, threadId, messageId });
+  }
+}
+
+/**
+ * MAIN-B5 C5-2.11.3 (iMac review #428 R6): the message, for a participant whose
+ * seat is OPEN (`closed_at IS NULL`), the same seat rule as D9's
+ * `media_post_shared_with_v1`. The shared-post packet and the Showcase cover
+ * read through this on every request, so closing the conversation ends what
+ * the share granted. `findMessageForParticipant` keeps its own contract.
+ */
+export async function findMessageForOpenParticipant({ userId, threadId, messageId }) {
+  const mode = await detectMode();
+  if (mode === "file") return findMessageForParticipantInFile({ userId, threadId, messageId, openSeat: true });
+  try {
+    return await findMessageForParticipantInDb({ userId, threadId, messageId, openSeat: true });
+  } catch (error) {
+    if (!canFallback(error)) throw error;
+    cachedMode = "file";
+    return findMessageForParticipantInFile({ userId, threadId, messageId, openSeat: true });
   }
 }
 

@@ -10,6 +10,8 @@ vi.mock('../shareArch/shareModel.js', () => ({
   getCreatorForSubaccount: mocks.creator,
 }));
 vi.mock('../verseSupportArch/verseContainmentGate.js', () => ({ containmentFor: async () => ({ contained: false }) }));
+// MAIN-B5 C5-2.09 (G2): the anonymous-owner rule has its own suites; these Verses are not anonymous.
+vi.mock('../roraArch/services/verseEngagementService.js', () => ({ loadVerseCard: async () => null }));
 vi.mock('../mediaArch/mediaProjection.js', () => ({ projectMediaDeep: value => value, projectMediaItem: value => value, projectMediaUrl: value => value, projectStorageObject: value => value }));
 const { resolveShare } = await import('../shareArch/shareService.js');
 const row = metadata => ({ id: 42, user_id: 7, verse_type: 'self_verse', verse_id: '41', verse_subaccount_id: 91,

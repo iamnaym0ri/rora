@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="/fonts/rora-fonts.css"></head><body style="margin:0;background:black"><div id="root"></div><script type="module">
+import { Capacitor } from '@capacitor/core';
+// Emulate only the native keyboard contract in this isolated browser fixture.
+if (new URLSearchParams(location.search).has('android')) {
+  Capacitor.getPlatform = () => 'android';
+  Capacitor.isNativePlatform = () => true;
+}
+await import('./batch5-round2-share.jsx');
+</script></body></html>
