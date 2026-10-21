@@ -324,6 +324,7 @@ export default function SwitchboardComposerFrame({
       )}
 
       <GifPickerModal
+        iconUtilities
         open={gifPickerOpen}
         onClose={() => setGifPickerOpen(false)}
         enabled={canPickGif && !gifBusy}

@@ -39,6 +39,7 @@ for (const layout of hubLayouts) for (const version of ['V1', 'V2']) test(`${lay
   await page.route(`**/verses/${fixture.id}/design-studio/apply`, route => {
     const payload = route.request().postDataJSON(); writes.push(payload);
     document = applyPresentationOverrideOperations(document, payload.operations, contract); revision++;
+    fixture.recipeState.presentation.surfaces.context_pane.islandBackground = '#1e1e24';
     return route.fulfill({ json: { status: 'accepted', replayed: false, configRevision: revision, overrideDocument: document } });
   });
   await page.goto(`/verse/${fixture.slug}/messages`); await menuTask(page, 'Design Studio');
@@ -47,9 +48,14 @@ for (const layout of hubLayouts) for (const version of ['V1', 'V2']) test(`${lay
   const color = page.locator('.dsx-prop[data-property="islandBackground"] .stc-hex input');
   await color.fill('#1e1e24');
   await page.locator('.dsx-bar .dsx-btn.primary').click();
+  const reloaded = page.waitForEvent('framenavigated', { predicate: frame => frame === page.mainFrame() });
   await page.getByRole('button', { name: 'Confirm and apply', exact: true }).click();
   await expect.poll(() => writes.length).toBe(1);
-  await expect(page.locator('.ch-phone')).toHaveAttribute('data-phone-layout', layout);
+  // The receipt deliberately reloads the document. Waiting on the old DOM
+  // races that canonical re-bootstrap, especially on the V2 lazy chunk.
+  await reloaded;
+  await expect(page.locator('.ch-phone')).toHaveAttribute('data-phone-layout', layout, { timeout: 15000 });
+  await expect.poll(() => page.locator('.ch-phone').evaluate(el => (el as HTMLElement).style.getPropertyValue('--chdz-island').toLowerCase())).toBe('#1e1e24');
   await page.reload(); await expect(page.locator('.ch-phone')).toHaveAttribute('data-phone-layout', layout);
   await menuTask(page, 'Design Studio'); await selectSurface(page);
   await expect(color).toHaveValue(/#1e1e24/i);

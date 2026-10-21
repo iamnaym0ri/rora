@@ -15,7 +15,9 @@
 // offering a download that cannot happen.
 
 import { useEffect, useState } from "react";
-import { FileText } from "lucide-react";
+import { FileText, X, Check, RotateCcw } from "lucide-react";
+import useDismissLayer from '../../../../platform/useDismissLayer.js';
+import { confirmDestructive, CONSENT_ACTION } from '../../../../commands/commandConfirmation.js';
 import MessageRow from "../../../../components/threadActions/MessageRow.jsx";
 import { AvatarTile } from "./switchboardBits.jsx";
 import { messageIsTombstone, formatActivityTime } from "./switchboardViewModel.js";
@@ -77,9 +79,10 @@ function MessageAttachment({
           <button
             type="button"
             className="sbw-msg-attach-open"
+            aria-label="Retry image preview"
             onClick={() => onLoadAttachmentPreview(messageId, attachment.attachmentId)}
           >
-            Try again
+            <RotateCcw size={20} aria-hidden="true" />
           </button>
         )}
       </span>
@@ -132,6 +135,13 @@ export default function SwitchboardMessageList({
   const [deleteId, setDeleteId] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [mutationError, setMutationError] = useState("");
+  const cancelEdit = async () => {
+    if (busyId) return;
+    const original = list.find(message => String(message.id) === String(editingId));
+    if (editDraft !== (original?.safeText || '') && !(await confirmDestructive(CONSENT_ACTION.PANEL_LEAVE))) return;
+    setEditingId(null); setEditDraft('');
+  };
+  useDismissLayer(Boolean(editingId), cancelEdit);
 
   const saveEdit = async (message) => {
     const value = editDraft.trim();
@@ -236,19 +246,20 @@ export default function SwitchboardMessageList({
               {String(editingId || "") === String(m.id) ? (
                 <span className="sbw-msg-edit">
                   <input
+                    aria-label="Edit message"
                     value={editDraft}
                     maxLength={2000}
                     autoFocus
                     disabled={String(busyId || "") === String(m.id)}
                     onChange={(event) => setEditDraft(event.target.value)}
                     onKeyDown={(event) => {
-                      if (event.key === "Escape") { setEditingId(null); setEditDraft(""); }
+                      if (event.key === "Escape") { event.stopPropagation(); void cancelEdit(); }
                       if (event.key === "Enter") { event.preventDefault(); void saveEdit(m); }
                     }}
                   />
-                  <button type="button" onClick={() => { setEditingId(null); setEditDraft(""); }}>Cancel</button>
-                  <button type="button" disabled={!editDraft.trim()} onClick={() => void saveEdit(m)}>
-                    {String(busyId || "") === String(m.id) ? "Saving…" : "Save"}
+                  <button type="button" aria-label="Cancel edit" onClick={() => void cancelEdit()}><X size={20} aria-hidden="true" /></button>
+                  <button type="button" aria-label={String(busyId || '') === String(m.id) ? 'Saving message' : 'Save edit'} disabled={!editDraft.trim() || Boolean(busyId)} onClick={() => void saveEdit(m)}>
+                    <Check size={20} aria-hidden="true" />
                   </button>
                 </span>
               ) : m.safeText ? (

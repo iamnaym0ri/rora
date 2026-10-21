@@ -61,6 +61,8 @@ for (const layout of hubLayouts) for (const preset of ['foundry','porcelain']) {
       created_at: new Date(Date.UTC(2026,9,21,0,first+i)).toISOString(), sender: {id:9002,verse_id:fixture.id,profiledata:{name:'Lena',username:'lena'}},
     }));
     const messages = rows(101);
+    messages[46].sender_subaccount_id = 9001;
+    messages[46].sender = {id:9001,verse_id:fixture.id,profiledata:{name:'Fixture Curator',username:'visual_user'}};
     for(const [index,state] of ['authorized','denied','withheld'].entries()) {
       const message = messages[47+index];
       const attachmentId = `bbbbbbbb-bbbb-4bbb-8bbb-${String(index+1).padStart(12,'0')}`;

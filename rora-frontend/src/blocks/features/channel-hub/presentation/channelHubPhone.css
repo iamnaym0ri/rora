@@ -90,7 +90,30 @@
 .ch-phone .sbw-context { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; z-index: 3; padding-top: var(--verse-safe-top, 0px); background: var(--chdz-island, var(--sbw-panel)); color: var(--sbw-text); border-radius: 0; display: flex; }
 .ch-phone .sbw-context-close { min-width: 44px; min-height: 44px; }
 .ch-phone .sbw-context-title { font: 600 20px/1.3 var(--sbw-font-ui); letter-spacing: normal; text-transform: none; }
-.ch-phone .sbw-composer .main-gif-modal-card { background: var(--sbw-panel); }
+.ch-phone .sbw-msg-edit { display: flex; flex-wrap: wrap; min-width: 0; width: 100%; }
+.ch-phone .sbw-msg-edit input { flex: 1 1 100%; width: 100%; min-height: 44px; padding: 8px; font-size: 16px; }
+.ch-phone .rora-msg-actions {
+  --rora-tone-000000-a1: var(--sbw-panel);
+  --rora-tonetype-eaf1fa-a90: var(--sbw-text);
+  --rora-tonetype-e9f0fa-a90: var(--sbw-text);
+  --rora-tonetype-ffffff-a1: var(--sbw-text);
+  --rora-edge-a32: var(--sbw-line-strong);
+  --rora-edge-a12: var(--sbw-line-strong);
+  --rora-ink-a09: var(--sbw-elevated);
+  --rora-ink-a12: var(--sbw-elevated);
+  --rora-hue-ff929c-a95: var(--sbw-danger);
+}
+.ch-phone .rora-msg-actions > summary.rora-msg-actions-trigger,
+.ch-phone .rora-msg-actions.is-compact > summary.rora-msg-actions-trigger { width: 44px; height: 44px; min-width: 44px; }
+.ch-phone .sbw-composer .main-gif-modal { position: fixed; padding: max(8px, var(--verse-safe-top, 0px)) 12px 8px; align-items: center; }
+.ch-phone .sbw-composer .main-gif-modal-card { max-height: 100%; overflow: auto; background: var(--sbw-panel); color: var(--sbw-text); border-color: var(--sbw-line-strong); }
+.ch-phone .sbw-composer .main-gif-modal-card input { background: var(--sbw-sunken); color: var(--sbw-text); border-color: var(--sbw-line-strong); font-size: 16px; min-height: 44px; }
+.ch-phone .sbw-composer .main-gif-modal-card input::placeholder { color: var(--sbw-text-dim); }
+.ch-phone .sbw-composer .main-gif-modal-card header button { min-width: 44px; min-height: 44px; color: var(--sbw-text); background: var(--sbw-elevated); border-color: var(--sbw-line-strong); }
+.ch-phone .sbw-composer .main-gif-modal-card header button svg { color: inherit; }
+.ch-phone .sbw-composer .main-gif-modal-foot small,
+.ch-phone .sbw-composer .main-gif-modal-card .main-empty-state { color: var(--sbw-text-dim); }
+.ch-phone .sbw-composer .main-gif-grid { min-height: 0; }
 .ch-phone .sbw-ctx-retry { min-width: 44px; min-height: 44px; padding: 6px; }
 @container ch-phone (max-height: 560px) {
   .ch-phone-context-nav, .sbw-stage-mast-topic { display: none; }
