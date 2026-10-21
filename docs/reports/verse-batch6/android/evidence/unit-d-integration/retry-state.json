@@ -40,5 +40,13 @@
     "passed": 10,
     "failed": 3,
     "scope": "Prior interrupted worktree, before retry generic-page extraction; not final-source verification"
+  },
+  "product": "c820d5ac0a8577bdbb9f9f6886226e6ae2840709",
+  "trees": {
+    "rora-frontend/src": "2352f3ad9fa9d2739620b8b41fa8ec77474e0087",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "158e38702f7417eb636c2dd4baa90e531ad3e17d",
+    "shared": "b16704e50b39c5dde4df462f9750c2de0099fee9"
   }
 }

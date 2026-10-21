@@ -2,7 +2,7 @@
 
 ## 1 RESUME HERE
 
-Unit D turn2 retry a2; task android-continue, execution android-mvi76wnk-j7ms4. Branch android/verse-b6, managed worktree C:/rw/main-b4. Product HEAD __D2_PRODUCT__; publication is its docs-only child. Started at c6dd691cb3af9a36246f3fa84baf8400acd0c280 with the interrupted attempt's changes. **Immediate blocker B6-D-FREEZE-01:** mandatory isolation17 and operations18/18 pass; freeze9545/9556 rejects11 intended comparisons. Coordinator ordered stop/publish on freeze deltas. No build/install after failure; no bypass/regeneration. Server must reconcile the exact checkpoint then publish server-source for merge and a fresh gate run.
+Unit D turn2 retry a2; task android-continue, execution android-mvi76wnk-j7ms4. Branch android/verse-b6, managed worktree C:/rw/main-b4. Product HEAD c820d5ac0a8577bdbb9f9f6886226e6ae2840709; publication is its docs-only child. Started at c6dd691cb3af9a36246f3fa84baf8400acd0c280 with the interrupted attempt's changes. **Immediate blocker B6-D-FREEZE-01:** mandatory isolation17 and operations18/18 pass; freeze9545/9556 rejects11 intended comparisons. Coordinator ordered stop/publish on freeze deltas. No build/install after failure; no bypass/regeneration. Server must reconcile the exact checkpoint then publish server-source for merge and a fresh gate run.
 
 Done this retry: recovered all product/tests; fetched branches/inbox through675; moved generic channel task pages into commands/pages and selected them through command payloads instead of recipe conditionals; new Node operations10/10, lint0errors/4warnings, legal only4 inherited issues. Reader/Main/native/backend source unchanged except the authorized generic seams and verseNav legal binding. New Menu palette, root exit, approval/withdrawal and bounded history remain implementation checkpoints, not a slice.
 
@@ -10,7 +10,7 @@ Uncommitted after publication (preserved, do not add/reset/clean): docs/reports/
 
 Next, in order:
 1. Read this context, coordinator note and new validated inputs. If Unit C verdict arrives, fix its findings first. Unit C exact56504e6f still blocked at iMac#671; Unit B exacta4662cfa passed#660. No Unit D slice before Unit C verdict.
-2. Consume server freeze reconciliation of __D2_PRODUCT__; preserve own source. Rerun npm --prefix backend-logic run test:command-panel-phase2 (do not regenerate backend freeze yourself).
+2. Consume server freeze reconciliation of c820d5ac0a8577bdbb9f9f6886226e6ae2840709; preserve own source. Rerun npm --prefix backend-logic run test:command-panel-phase2 (do not regenerate backend freeze yourself).
 3. Fix D-TEST-01..03 from report: member has audience index/no operator search; reviewer access row is disabled rather than absent (D6 omit irrelevant actions needs deliberate resolution); legacy Apply is sheet-submit, not design-submit. Recovered browser run10/13 is pre-retry worktree evidence only.
 4. Finish new page quiet refresh/read-error Retry; draft/confirmation Back; outcome recovery across leaving/reopening; access-loss invalidation; Rora action outcomes and U7 glyph meanings. Current history/escalation ArrowUp conflicts with Send. No primary-path gap belongs in Stage2.
 5. Complete D-MATRIX: honest media states, successfully loaded context tabs, roles, Channel Hub Studio V1/V2/unbound actual round-trips all3 layouts. History tests cover150 messages with a100-row window, empty filtered page and denial, but need racing source-switch/refresh/anchor proof.
@@ -21,7 +21,7 @@ Remaining blocker beyond freeze: iMac owner iPhone prerequisite for Unit C. Do n
 
 ## 2 READ FIRST
 
-- docs/reports/verse-batch6/android/unit-d-integration-blocked-2026-10-21.md @ __D2_PRODUCT__ (final publication updates full pin); detailed freeze fields, failures, phone limits.
+- docs/reports/verse-batch6/android/unit-d-integration-blocked-2026-10-21.md @ c820d5ac0a8577bdbb9f9f6886226e6ae2840709 (final publication updates full pin); detailed freeze fields, failures, phone limits.
 - docs/reports/verse-batch6/android/evidence/unit-d-integration/{mandatory-gate,operations-retry,lint-retry,legal-retry,browser-boundaries}.txt and retry-state.json. Recovered browser logs explicitly pre-retry, no new physical UI proof.
 - docs/reports/verse-batch6/index.md Android section; ledger.md per-ID status.
 - docs/reports/verse-batch6/contracts.md @ serverb1ad95e7a57bca142a4c66e135b9c7d757a92b15: C6-CH-GRANT, C6-CH-HIST, CH-1/2/4, C6-NATIVE-01.

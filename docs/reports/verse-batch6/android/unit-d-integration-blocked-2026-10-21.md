@@ -1,6 +1,6 @@
 # Unit D integration checkpoint — B6-D-FREEZE-01
 
-**Blocked before build or installation.** Product checkpoint `__D2_PRODUCT__`, based on `c6dd691cb3af9a36246f3fa84baf8400acd0c280`, with backend `b1ad95e7a57bca142a4c66e135b9c7d757a92b15` unchanged. This recovers execution android-mvi76wnk-j7ms4.a1 in retry a2. No Unit D slice, independent review, paired physical evidence, release or owner acceptance is claimed.
+**Blocked before build or installation.** Product checkpoint `c820d5ac0a8577bdbb9f9f6886226e6ae2840709`, based on `c6dd691cb3af9a36246f3fa84baf8400acd0c280`, with backend `b1ad95e7a57bca142a4c66e135b9c7d757a92b15` unchanged. This recovers execution android-mvi76wnk-j7ms4.a1 in retry a2. No Unit D slice, independent review, paired physical evidence, release or owner acceptance is claimed.
 
 ## Resume and source boundary [C]
 
@@ -60,7 +60,7 @@ Skill use: rora-android-phone SKILL.md/README used for fresh state, exclusive lo
 **NEW SYSTEM:** UI for the owner-approved Q6 per-member channel grants, serving existing channel admission; no new store or authority.
 V18 word exceptions: owner-required Exit Verse; consequential Approve access/Withdraw access/Deny request/report-decision/Apply; Reports/Restricted channels are navigation destinations. Existing provisional Refresh/history/escalation controls still need the audit above.
 
-CONTEXT FILE: C:/rw/main-b4/docs/batch6/agent-context/android.md @ product __D2_PRODUCT__ (publication is documentation-only above it).
+CONTEXT FILE: C:/rw/main-b4/docs/batch6/agent-context/android.md @ product c820d5ac0a8577bdbb9f9f6886226e6ae2840709 (publication is documentation-only above it).
 
 C:/rw/main-b4/docs/reports/verse-batch6/android/unit-d-integration-blocked-2026-10-21.md
 C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-integration/
