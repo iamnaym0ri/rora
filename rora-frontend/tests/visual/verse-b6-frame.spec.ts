@@ -138,6 +138,35 @@ test('late Hub content restores its element and then yields to new movement', as
   expect(values).toEqual({ restored: 418, retained: 61 });
 });
 
+for (const wayOut of ['root arrow', 'Menu Exit Verse']) {
+  test(`long active visit preserves the Main handoff through ${wayOut}`, async ({ page }) => {
+    const started = new Date('2026-10-21T06:00:00Z');
+    await page.clock.setFixedTime(started);
+    await page.addInitScript(() => {
+      sessionStorage.setItem('rora.main.deepLinkOrigin', JSON.stringify({
+        path: '/main/verses?tab=joined', state: { openVerseHub: true },
+        scrollY: 220, scrollOwner: 'verseHub', accountId: '30', createdAt: Date.now(),
+      }));
+    });
+    await openReader(page, phone, 'owner');
+    // Only wall-clock time changes. This is an isolated elapsed-visit case,
+    // not 28 minutes of background refresh or physical phone evidence.
+    await page.clock.setFixedTime(new Date(started.getTime() + 28 * 60 * 1000));
+    if (wayOut === 'root arrow') {
+      await page.getByRole('button', { name: 'Exit Verse to Rora', exact: true }).click();
+    } else {
+      await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
+      await page.getByRole('button', { name: 'Exit Verse', exact: true }).click();
+    }
+    await expect(page).toHaveURL(/\/main\/verses\?tab=joined$/);
+    const restored = await page.evaluate(() => ({ state: history.state.usr, pending: sessionStorage.getItem('rora.main.deepLinkOrigin') }));
+    expect(restored.state.roraDeepLinkRestore).toMatchObject({
+      scrollY: 220, scrollOwner: 'verseHub', accountId: '30', createdAt: started.getTime() + 28 * 60 * 1000,
+    });
+    expect(restored.pending).toBeNull();
+  });
+}
+
 test('phone menu is an isolated index, nested Back and simulated IME fit', async ({ page }) => {
   await openReader(page, phone, 'owner', { worksOverride: works });
   await insets(page);

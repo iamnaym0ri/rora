@@ -21,7 +21,7 @@ import { isVerseRouteAuthorized, normalizeVerseAvailabilityKey } from "./main/ut
 import { getSafeNavigationTarget, parseAllowedOrigins, toClientPath } from "./main/utils/safeNavigation.js";
 import { MAIN_TABLET_MEDIA_QUERY } from "./main/utils/tabletMedia.js";
 import {
-  deepLinkRestoreState,
+  createActiveDeepLinkReturn,
   readPendingDeepLinkOrigin,
   resolveDeepLinkOrigin,
 } from "./main/utils/deepLinkReturn.js";
@@ -550,7 +550,7 @@ export default function VerseNav() {
   const overviewIntentHandledRef = useRef("");
   const prevTabletSectionRef = useRef(null);
   const explicitVerseExitRef = useRef(false);
-  const deepLinkOriginRef = useRef(resolveDeepLinkOrigin(state));
+  const deepLinkReturnRef = useRef(createActiveDeepLinkReturn(resolveDeepLinkOrigin(state)));
 
   // Keep local routeState in sync when navigation updates location.state
   useEffect(() => {
@@ -563,8 +563,8 @@ export default function VerseNav() {
   // cleanup. Read once more after commit so those handoffs are available even
   // when this Verse rendered before the old shell's cleanup ran.
   useEffect(() => {
-    if (deepLinkOriginRef.current) return;
-    deepLinkOriginRef.current = resolveDeepLinkOrigin(state);
+    if (deepLinkReturnRef.current) return;
+    deepLinkReturnRef.current = createActiveDeepLinkReturn(resolveDeepLinkOrigin(state));
   }, [state]);
 
   useEffect(() => {
@@ -573,15 +573,15 @@ export default function VerseNav() {
 
   const navigate = useNavigate();
   const returnToDeepLinkOrigin = useCallback(() => {
-    const origin = deepLinkOriginRef.current;
-    if (!origin?.path) return false;
+    const destination = deepLinkReturnRef.current?.();
+    if (!destination) return false;
 
     explicitVerseExitRef.current = true;
-    deepLinkOriginRef.current = null;
+    deepLinkReturnRef.current = null;
     readPendingDeepLinkOrigin({ consume: true });
-    navigate(origin.path, {
+    navigate(destination.path, {
       replace: true,
-      state: deepLinkRestoreState(origin),
+      state: destination.state,
     });
     return true;
   }, [navigate]);

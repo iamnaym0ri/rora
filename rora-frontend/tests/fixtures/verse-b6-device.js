@@ -5,6 +5,28 @@ import data from './verse-b6-device-data.json';
 if (location.hostname !== 'b6-reader-fixture.local') throw new Error('Fixture requires its isolated origin');
 window.__B6_DEVICE_FIXTURE__ = { requests: [], blocked: [] };
 const proof = window.__B6_DEVICE_FIXTURE__;
+// Native touch can advance the isolated clock without inspector mutations.
+// Removed immediately after use; never imported by an ordinary build.
+const realNow = Date.now.bind(Date);
+let elapsed = 0;
+Date.now = () => realNow() + elapsed;
+const clockControl = document.createElement('button');
+clockControl.textContent = 'Advance fixture time 28 minutes';
+clockControl.style.cssText = 'position:fixed;bottom:80px;left:12px;z-index:2147483647;min-height:44px;padding:10px;background:#eee;color:#111;border:2px solid #666';
+clockControl.addEventListener('click', () => {
+  elapsed += 28 * 60 * 1000;
+  proof.clock = { advancedMs: elapsed, route: location.pathname + location.search, realTime: realNow(), fixtureTime: Date.now() };
+  clockControl.remove();
+});
+new MutationObserver(() => {
+  if (document.querySelector('.rd-phone-menu') && !clockControl.isConnected) {
+    // One advance per visit. A Main return resets the control for the next
+    // independently captured origin; time itself remains monotonic.
+    if (!proof.clockUsedForVisit) { document.body.append(clockControl); proof.clockUsedForVisit = true; }
+  } else if (!location.pathname.startsWith('/verse/')) {
+    clockControl.remove(); proof.clockUsedForVisit = false;
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
 const fetchAsset = window.fetch.bind(window);
 window.fetch = (input, init) => new URL(typeof input === 'string' ? input : input.url, location.href).origin === location.origin
   ? fetchAsset(input, init) : Promise.reject(new Error('Fixture blocks external fetch'));
