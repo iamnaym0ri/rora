@@ -1,3 +1,5 @@
+import { publicShowcaseShareUrl } from "./showcaseShare.js";
+import { trustedShareUrl } from "../../../platform/sharePolicy.js";
 // SHOWCASE — runtime hook (gallery_showcase.showcase_wall).
 //
 // The single place the wall talks to the server. It consumes the canonical
@@ -65,6 +67,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const [accessDenied, setAccessDenied] = useState(false);
   const collectionGenerationRef = useRef(0);
   const collectionAbortRef = useRef(null);
 
@@ -163,7 +166,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
           capabilities: data.capabilities, viewer: data.viewer,
           presentation: data.presentation || null,
           layoutKey: data.layoutKey || null,
-          share: { slug: data.verseSlug, wallPath: `/showcase/${data.verseSlug}`, publiclyReadable: true },
+          share: data.share || null,
           setup: [],
         });
         setWorks(normalizeRuntimeWorks(data.works));
@@ -178,9 +181,14 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
         setWorks(normalizeRuntimeWorks(worksRes.data?.works));
         setCursor(worksRes.data?.nextCursor || null);
       }
+      setAccessDenied(false);
     } catch (err) {
       if (isCurrentCollectionRequest(request) && !isCancelledRequest(err)) {
         setError(errorMessage(err, "Could not load this wall."));
+        if ([401, 403, 404].includes(err?.response?.status)) {
+          setAccessDenied(true);
+          setRuntime(null); setWorks([]); setCursor(null); setActiveWork(null);
+        }
       }
     } finally {
       if (isCurrentCollectionRequest(request)) setLoading(false);
@@ -248,7 +256,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
   const [activeWork, setActiveWork] = useState(null);
   const [activeWorkError, setActiveWorkError] = useState("");
   useEffect(() => {
-    if (!workId) { setActiveWork(null); setActiveWorkError(""); return undefined; }
+    if (accessDenied || !workId) { setActiveWork(null); setActiveWorkError(""); return undefined; }
     const loaded = works.find((work) => String(work.id) === String(workId));
     if (loaded) { setActiveWork(loaded); setActiveWorkError(""); return undefined; }
     if (!ready) return undefined;
@@ -269,7 +277,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
       }
     })();
     return () => controller.abort();
-  }, [workId, works, ready, base]);
+  }, [workId, works, ready, base, accessDenied]);
 
   // ── Writes ────────────────────────────────────────────────────────────────
   const patchLocalWork = useCallback((updated) => {
@@ -383,18 +391,18 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
    */
   const share = useCallback(async (target = "wall", targetWorkId = null) => {
     if (isPublic) {
-      const path = `${window.location.origin}${window.location.pathname}${window.location.search}`;
-      return { url: path, publiclyReadable: true };
+      const url = publicShowcaseShareUrl(runtime?.share?.wallUrl, target, targetWorkId);
+      if (!url) throw new Error('The gallery link is unavailable.');
+      return { url, publiclyReadable: true };
     }
     const res = await axios.post(`${base}/share`, {
       target, ...(targetWorkId ? { workId: String(targetWorkId) } : {}),
     });
     const data = res.data || {};
-    return {
-      url: `${window.location.origin}${data.path || ""}`,
-      publiclyReadable: data.publiclyReadable === true,
-    };
-  }, [base, isPublic]);
+    const url = trustedShareUrl(data.url);
+    if (!url) throw new Error('The gallery link is unavailable.');
+    return { url, publiclyReadable: data.publiclyReadable === true, setupPersisted: data.setupPersisted === true };
+  }, [base, isPublic, runtime?.share]);
 
   // ── Work views ────────────────────────────────────────────────────────────
   //
@@ -441,6 +449,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     loadingMore,
     hasMore: Boolean(cursor),
     error,
+    accessDenied,
     section,
     seriesKey,
     seriesLabel,

@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import useMobileViewport from "../../../main/mobile/useMobileViewport.js";
+import ShowcasePhoneFrame from "./presentation/ShowcasePhoneFrame.jsx";
+import useShowcasePosition from "./useShowcasePosition.js";
 import { X } from "lucide-react";
 import axios from "../../../axios.jsx";
 import { useVerse, useVerseManifest, useVerseRuntime } from "../../../verseContext.js";
@@ -16,6 +19,7 @@ import "../../../verse.css";
 import "../../../verse-showcase.css";
 import "../../../verse-showcase-promenade.css";
 import "../../../verse-showcase-cabinet.css";
+import "../../../verse-showcase-phone.css";
 import { acknowledgeRuntimeAction } from "../../../commands/runtimeEventBridge.js";
 
 function resourceType(resource) {
@@ -33,6 +37,7 @@ function visibleMatch(root, selector) {
 
 export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {}, publicSlug = null }) {
   const verse = useVerse();
+  const { isPhone: phone } = useMobileViewport();
   const { emitIntent } = verse;
   const manifest = useVerseManifest();
   const runtimeCtx = useVerseRuntime();
@@ -43,7 +48,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   const sc = useShowcaseRuntime({ verseId, publicSlug });
   const {
     runtime, works, activeWork, activeWorkError, loading, loadingMore, hasMore,
-    error: worksError, section, seriesKey, seriesLabel, workId, composer, setComposer,
+    error: worksError, accessDenied, section, seriesKey, seriesLabel, workId, composer, setComposer,
     navigate, applySeriesFilter, loadMore, refresh, actions, isPublic,
     discussion,
   } = sc;
@@ -161,9 +166,10 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   }, [artist?.displayName]);
 
   const resetScroll = useCallback(() => {
+    if (phone) return;
     rootRef.current?.querySelectorAll("[data-showcase-scroll-owner]").forEach((node) => { node.scrollTop = 0; });
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
+  }, [phone]);
 
   const invokerRef = useRef(null);
   const pendingFocusRef = useRef(null);
@@ -213,9 +219,14 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
 
   useEffect(() => {
     const previous = previousViewRef.current;
+    const frames = [];
     const focusVisible = (selector) => {
       const target = visibleMatch(rootRef.current, selector);
-      if (target?.focus) window.requestAnimationFrame(() => target.focus());
+      const active = document.activeElement;
+      if (target?.focus) frames.push(window.requestAnimationFrame(() => {
+        if (phone && document.activeElement !== active && document.activeElement !== document.body) return;
+        if (target.isConnected) target.focus({ preventScroll: phone });
+      }));
     };
 
     if (workId && activeWork && workHeadingFocusedRef.current !== String(workId)) {
@@ -231,7 +242,8 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
       focusVisible("[data-showcase-destination-heading]");
     }
     previousViewRef.current = { section, workId, composer: Boolean(composer) };
-  }, [activeWork, composer, section, workId]);
+    return () => frames.forEach(frame => window.cancelAnimationFrame(frame));
+  }, [activeWork, composer, section, workId, phone]);
 
   useEffect(() => {
     if (!setupOpen) return undefined;
@@ -275,6 +287,11 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     if (!work) return;
     try {
       const result = await actions.share("work", work.id);
+      if (isPublic) {
+        if (navigator.share) await navigator.share({ title: work.title, url: result.url });
+        else { await navigator.clipboard.writeText(result.url); showToast("Link copied"); }
+        return;
+      }
       emitIntent?.({
         type: "SHARE_POST",
         from: "ShowcaseWallBlock",
@@ -292,7 +309,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     } catch (err) {
       showToast(err?.response?.data?.error || "Could not create a link for this work.");
     }
-  }, [actions, emitIntent, showToast, verse?.verseName, verse?.verseType]);
+  }, [actions, emitIntent, isPublic, showToast, verse?.verseName, verse?.verseType]);
 
   const toggleFeature = useCallback(async (work) => {
     if (!work || !canFeature) return;
@@ -466,7 +483,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   const layoutOwnsSetup = showcaseLayoutOwnsSetup(layoutId);
 
   const model = {
-    setup, verseName, verseId,
+    accessDenied, setup: phone ? { ...setup, visible: false } : setup, phone, verseName, verseId,
     activeSeriesFacet, activeWork, activeWorkError, artist, attachedResources,
     canEdit, canEditWallIdentity, canFeature, canManageMaterials, canPublish, canShare,
     closeCompose, composer, discussion, draftForWork,
@@ -479,10 +496,13 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     works, worksError, worksOwnerLabel, section, backToWall,
   };
 
+  useShowcasePosition(rootRef, `${verseId || publicSlug}:${runtime?.viewer?.subaccountId || verse.userId || ''}:${layoutId}`,
+    composer ? `compose:${composer.seed?.id || 'new'}` : workId ? `work:${workId}` : `collection:${section}:${seriesKey}`, phone);
+
   // The canonical, host-POSITIONED onboarding bubble. Roots that place setup
   // themselves render `ShowcaseSetupRegion` from their own slot instead.
   const renderSetup = () => {
-    if (layoutOwnsSetup || !setupVisible) return null;
+    if (phone || layoutOwnsSetup || !setupVisible) return null;
     const completed = setupCompleted;
     return <div className={`sw-hang${setupOpen ? " open" : ""}`} data-role="showcase-setup">
       {setupOpen ? <div className="sw-hang-rail" id="sw-hang-rail" role="group" aria-label="Hang this wall">
@@ -503,11 +523,13 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     </div>;
   };
 
-  return <section className="sw" ref={rootRef} data-recipe="showcase_wall" data-showcase-surface="true"
+  return <section className={`sw${phone ? " sw-phone" : ""}`} ref={rootRef} data-recipe="showcase_wall" data-showcase-surface="true"
     data-showcase-mode={isPublic ? "public" : "member"} data-showcase-layout={layoutId}
     data-launcher-reserve={!isPublic ? "true" : undefined}
     data-design-bound={designStyle ? "true" : undefined} style={designStyle || undefined}
-    data-hang={setupVisible && !layoutOwnsSetup ? "true" : undefined}>
+    data-field-reveal={phone ? "contained" : undefined}
+    data-hang={!phone && setupVisible && !layoutOwnsSetup ? "true" : undefined}>
+    {phone && <ShowcasePhoneFrame rootRef={rootRef} model={model} emitIntent={emitIntent} designStyle={designStyle} />}
     <LayoutRoot model={model} />
     {renderSetup()}
     {toast ? <div className="sw-toast" role="status">{toast}</div> : null}

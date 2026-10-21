@@ -32,6 +32,7 @@ import {
 import useBodyScrollLock from "./main/mobile/useBodyScrollLock.js";
 import useMobileViewport from "./main/mobile/useMobileViewport.js";
 import { readerPresentationStyle } from "./blocks/features/reader/readerPresentationTokens.js";
+import { showcaseCommandStyle } from "./blocks/features/showcase/presentation/showcaseCommandStyle.js";
 import { channelHubCommandStyle } from "./blocks/features/channel-hub/presentation/channelHubCommandStyle.js";
 import { useVerse, useVerseManifest, useVerseBlockMode } from "./verseContext.js";
 import { GridLayout, ChatLayout, ChatHubLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
@@ -145,7 +146,8 @@ export default function Verse({ payload }) {
     && (!recipeState?.layoutKey || ['reader.layout.ink_archive.v1', 'reader.layout.reading_room.v1', 'reader.layout.broadsheet.v1'].includes(recipeState.layoutKey));
   const commandBackRef = useRef(null);
   const channelPhone = isPhone && manifest?.recipe?.key === 'channel_hub';
-  const phonePages = inkPhone || channelPhone;
+  const showcasePhone = isPhone && manifest?.recipe?.key === "showcase_wall";
+  const phonePages = inkPhone || channelPhone || showcasePhone;
 
   const { layout, features, regions } = payload;
 
@@ -450,7 +452,7 @@ export default function Verse({ payload }) {
   const commandPage = phonePages && overlay?.type === 'actionSheet' && overlay?.props?.sheet === 'commandPanel';
   const readerStudio = phonePages && overlay?.type === 'designStudioRuntime';
   const readerDesign = overlay?.type === 'actionSheet' && !commandPage
-    && (channelPhone || (inkPhone && overlay?.props?.sheet === 'designCustomize'));
+    && (channelPhone || showcasePhone || (inkPhone && overlay?.props?.sheet === 'designCustomize'));
   const readerOverlay = commandPage || readerStudio || readerDesign;
   const dismissOverlay = () => {
     if (commandPage && commandBackRef.current) commandBackRef.current();
@@ -579,7 +581,7 @@ export default function Verse({ payload }) {
       const overlayBlockProps = overlay.type === "designStudioRuntime"
         ? {
           ...props,
-          ...(readerStudio ? { verseName: rawPayload?.verse?.name || manifest?.identity?.name || payload.name || features.find(feature => feature.type === "readerArchive")?.props?.ui?.title || "Reader" } : {}),
+          ...(readerStudio ? { verseName: rawPayload?.verse?.name || manifest?.identity?.name || payload.name || features.find(feature => feature.type === "readerArchive")?.props?.ui?.title || (showcasePhone ? "Showcase" : "Reader") } : {}),
           verseId: resolveDesignStudioRuntimeVerseId({
             currentVerseId: canonicalVerseId,
             launchVerseId: props.canonicalVerseId,
@@ -597,7 +599,7 @@ export default function Verse({ payload }) {
           role={commandPage ? 'region' : 'dialog'}
           aria-modal={commandPage ? undefined : variant === "modal" ? "true" : "false"}
           aria-label={shell.ariaLabel || undefined}
-          style={readerOverlay ? { ...designStyle, ...(channelPhone ? channelHubCommandStyle(recipeState?.presentation?.surfaces) : readerPresentationStyle(recipeState?.presentation?.surfaces)) } : isChannelHubSurface ? designStyle : undefined}
+          style={readerOverlay ? { ...designStyle, ...(channelPhone ? channelHubCommandStyle(recipeState?.presentation?.surfaces) : showcasePhone ? showcaseCommandStyle(recipeState?.presentation?.surfaces) : readerPresentationStyle(recipeState?.presentation?.surfaces)) } : isChannelHubSurface ? designStyle : undefined}
         >
           <div
             className={`v-overlay-backdrop backdrop-${backdrop}`}

@@ -2,19 +2,25 @@
 
 ## 1 RESUME HERE
 
-Unit D implementation complete; combined client-slice for D + Unit C Preview correction + approved Q12. Turn android-address-slice/android-mvigywgm-xy3ux, causation505bb136-9e67-4422-86be-aa71d40d0b92 (#689). Worktree C:/rw/main-b4, branch android/verse-b6. Build HEAD bd9b9c9e0d2a222de8ab7f28aa38e15823ef69b6; checkout HEAD after publication is the docs/evidence commit containing this file (same product trees). Exact source is in the relay handoff. Server01fc78ab was already merged; no new server merge this turn.
+UnitE foundation checkpoint / android-continue execution android-mviir6q4-ruedl. Worktree C:/rw/main-b4; branch android/verse-b6; product E1_SOURCE, publication is docs/evidence child. Started445447c031fa76975965d89659258683d954075d, whose combined D+C/Q12 review remains independently bound. Coordinator explicitly authorized pipelinedE. Server01fc78ab was already integrated; no new server merge.
 
-DONE: D-IME-01 opening-keyboard Back preserves search; Q12 Creator-only placeholder/hint contrast min5.9494; GIF viewport/palette; nested Moderation/Menu search; local dirty-edit consent; semantic colors on populated light-context pages use existing Studio projection. All3 Hub layouts/two palettes at100/200% pass198 A16 captures,84 keyboard captures,12 immediate tap→Back cases,6 root returns. History50→100 retains anchor within0.16px; Menu exits/rootBack restore exact Main offset. Reader Preview16 fresh100% captures;200%9b proof carries by source equality. No new system; Main UI touched only owner Q12 21 Oct (Q5/Q10 carried).
+DONE C/I: all3Q9 phone homes (HomeRail collection, Promenade horizontal exhibition, Cabinet records), existing runtime/scroll owners, nested/root Back, gallery positions, isolated More, official-title/artist separation, two real presets across home/work/Menu. Showcase Menu/Studio phone-page palette adapter; setup command now opens Setup page. Member share consumes server canonical URL; definitive runtime denial clears retained work. Main/draft-preview renderers unchanged; no new system. Not finalE/slice/phone proof.
 
-VERIFICATION:863/863 offline receipt checks. I:13 Back/keyboard; broadHub76 passes with3 V2 harness races corrected then9Studio +6desktop/tablet passes;6nested-input and6populated-context cases. Mandatory17/18/9561; changedJS lint passes, TSspec outside lint config is validated byPlaywright. Legal only4inherited readiness issues, activationAllowed=false. Raw failed attempts retained and excluded. Shared Menu/AndroidBack changes remain review scope; only unchanged Reader/Studio proofs carry automatically.
+NEXT IN ORDER:
+1. Server responds to this turn's ONE contract-request: B6-E-FREEZE-01 (nine exact comparisons: setup command8 + EXIT_VERSE sender1), E-PUBLIC-SHARE-01 (public wall lacks canonical URL/id; request bounded share.wallUrl). Do not regenerate baseline locally. Merge only coordinator-named commit. Public share currently refuses locally, no fabricated URL.
+2. Any445447c0 review findings first, own coherent commit. UnitD source remained exact while this work ran.
+3. FinishE: SC-3 statement editor; all visible role-filtered commands; C6-OP.1 create/edit/feature/delete recovery/held media/drafts; actual Studio unbound/V1/V2/Creator; V18 secondary sweep, NR-1 every input, media/denial/pagination/index/room returns. Then green gate + current-commit A16 in-place fixtures/ordinary/preservation. Last reservedE paired review only when complete. F/candidate/combinedR/release follows.
 
-PHONE SAFE: ordinarybd9 APKc51f271f23757b0c25e3b65b07d663b7876365cc8e8c760712ac8161ba050034 installed21:14:14Z/pulled equal,152assets match/nofixture, signer2883ac87... unchanged. Final21:14:40Z account30/12drafts/0actions and allrow/journal hashes unchanged; sign-in/push identical. Secure in-memory XSRF session renewal separately proved live. Launcher, keyboard/lock/forwards clear. Fixture330d3ec5... retired. No production read/mutation/deploy; no real social actions.
+VERIFICATION: final disposition in unit-e-foundation report/verification.json. Mandatory isolation17/operations18; freeze9552/9561 intentional9. Browser matrix plus pure share test/lint/legal. Failed initial geometry and wrong Setup locator attempts retained; corrected runs separate. Legal only verseNav binding changed, activationAllowed=false/4inherited readiness issues.
 
-NEXT IN ORDER: (1) iMac reserved combined review of fullD, I6-C-STUDIO-01, Q12 and shared Menu/IME deltas; carry #689 unchangedUnitC passes and #660UnitB. (2) Address concrete findings or, on pass, UnitE/Showcase using acceptedQ9 boards. (3) UnitF Main integration/candidate/reviews/combinedR/release. Only2slice reviews remained at dispatch (this combined pass, thenE). No openfreeze/contractneed; use contract-request only if one appears. No owner blocker. CH-L1 grants and R2-overlap protection remain server production-release dependencies, not live fixes.
+PHONE: untouched this turn; no fresh inspection/build/install/P2. Last recorded ordinarybd9 APKc51f271f23757b0c25e3b65b07d663b7876365cc8e8c760712ac8161ba050034, account30/12drafts/0actions, full rows/signing preserved, Launcher and lock/forwards clear in priorD receipt. Never treat that as current readiness. No production read/mutation/deploy.
 
-WORKTREE: turn docs/evidence, ledger/index/context committed in publication. Original untracked generatedJSON restored byte-for-byte (fd68252e...), two task bundles removed. Leave unrelated self-verse-variant-layer/,output/,.playwright-cli/,.b6-device-generator.mjs and verse-b6-device-data.json alone. Never reset/clean other worktrees.
+WORKTREE: turn-owned source/tests/docs committed. Preserve original5untracked paths: docs/reports/self-verse-variant-layer/,output/,rora-frontend/.playwright-cli/,tests/fixtures/.b6-device-generator.mjs and verse-b6-device-data.json. No generated fixture JSON edit this turn.
 
 ## 2 READ FIRST
+
+- NOW: docs/reports/verse-batch6/android/unit-e-foundation-2026-10-21.md and evidence/unit-e-foundation/{verification.json,command-gate.txt,browser-corrected.txt}. Product E1_SOURCE.
+- Accepted Showcase direction: fetched origin/ios/verse-b6 file docs/reports/verse-batch6/imac/showcase-direction.md atb4accbf8997b8f9850310201c7a3b944db4733e0; Q9 supersedes its old pending owner-option wording. Contracts C6-CMD.SC/SC-3, C6-OP.1/SC-OP/Q4.
 
 - NOW: docs/reports/verse-batch6/android/unit-d-complete-2026-10-21.md; evidence/unit-d-complete/{verification.json,source-trees.json,source-carry.json,evidence-manifest.json}; productbd9b9c9e.
 
@@ -45,9 +51,13 @@ WORKTREE: turn docs/evidence, ledger/index/context committed in publication. Ori
 - Fixture Channel generator must be bundled to tests/visual/.b6-preview-channel-generator.mjs: its imported mock resolves channel-hub.fixture.json relative to import.meta.url. Putting bundle in fixtures fails. Validate17 variants/6Hub before building; Reader generator replaces the generated data. Save/restore pre-existing generated JSON.
 - Studio selector popovers must anchor to toolbar, not each button (right-edge phone overflow). Tests now assert all4 edges and last options. D-IME-01 is repaired in product; immediate native tap→Back has zero added delay and preserves search. Temporary script output logs remain failures, not passes.
 
+- Showcase tests: tests/verse-b6-showcase.config.ts uses owned4197. mockShowcaseApi + exported mockFixtureArt avoid old openShowcase helper's desktop-toolbar wait. Command search results are buttons, not options. Anonymous fixture must use role visitor. Real public wall currently lacks canonical share projection. Stop owned Vite before source edits. Run paths from repo root when scripts include rora-frontend; a wrong-CWD correction attempt was aborted, not evidence.
+
 ## 4 TURN LOG
 
 - 2026-10-21 previous: UnitB pass#660; UnitC56504e6f; D1 c6dd691c/product0dbc5d11 installed ordinaryfb7e. D roles8e0cb7f and D recovery57418695/ecac83fc followed; freeze01/02 resolved, freeze03 queued.
 - 2026-10-21 current: consumed UnitC#689 +server#692/01fc78ab; product2c223348 exact report recovery/Preview, b879 popover geometry,9b0276e8 palette. Final report/receipt pins I/A16/preservation and limits. One client-progress; focused UnitC re-review and widerD remain.
 
 - 2026-10-21 address-slice: bd9b9c9e closes D matrix/IME/palette + Q12;863/863, ordinary restored,12drafts/0actions preserved. One combined client-slice; iMac paired review pending.
+
+- 2026-10-21 E foundation: three phone homes/frame/Menu and return/isolation in fixtures; no phone. One contract-request for intendedfreeze9 + anonymous canonical URL. Full E still pending, D review independent.

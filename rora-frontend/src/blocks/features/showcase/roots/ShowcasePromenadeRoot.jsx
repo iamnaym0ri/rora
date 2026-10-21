@@ -1,3 +1,4 @@
+import ShowcasePhoneHome from "../presentation/ShowcasePhoneHome.jsx";
 // EXHIBITION PROMENADE — showcase.layout.promenade.v1
 //
 // Placement only. Every value, capability, action and piece of transient state
@@ -616,7 +617,8 @@ export default function ShowcasePromenadeRoot({ model }) {
     if (model.section === "about") {
       return <div className="sp-room-canvas" data-showcase-scroll-owner><div className="sp-pad"><ShowcaseAboutDestination model={model} /></div></div>;
     }
-    return <PromenadeWall model={model} stacked={stacked} />;
+    return model.phone ? <div className="sp-room-canvas" data-showcase-scroll-owner><ShowcasePhoneHome model={model} layout="promenade" /></div>
+      : <PromenadeWall model={model} stacked={stacked} />;
   }
 
   const nowShowing = model.activeWork?.title || model.featured?.title || roomTitle(model);
@@ -656,8 +658,8 @@ export default function ShowcasePromenadeRoot({ model }) {
       {/* phone: ONE labelled summoner plus the now-showing caption */}
       {phone ? (
         <nav className="sp-phone-bar" aria-label="Showcase navigation">
-          <button type="button" className="sp-phone-rooms" aria-expanded={roomsOpen} onClick={openRooms}>
-            <DoorOpen size={17} /> Rooms
+          <button type="button" className="sp-phone-rooms" aria-label="Rooms" aria-expanded={roomsOpen} onClick={openRooms}>
+            <DoorOpen size={model.phone ? 20 : 17} aria-hidden="true" />{model.phone ? null : "Rooms"}
           </button>
           <span className="sp-now">
             <span className="l">Now showing</span>

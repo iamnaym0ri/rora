@@ -1,3 +1,4 @@
+import ShowcasePhoneHome from "../presentation/ShowcasePhoneHome.jsx";
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // CATALOGUE CABINET — showcase.layout.cabinet.v1
 //
@@ -620,7 +621,7 @@ export default function ShowcaseCabinetRoot({ model }) {
       );
     }
     if (model.section === "about") return <div className="sc-pad"><ShowcaseAboutDestination model={model} headingLevel={2} /></div>;
-    return (
+    return model.phone && model.section === "wall" ? <ShowcasePhoneHome model={model} layout="cabinet" /> : (
       <CabinetCatalogue
         model={model}
         stacked={stacked}
@@ -683,17 +684,17 @@ export default function ShowcaseCabinetRoot({ model }) {
       {/* ── destination strip ──────────────────────────────────────────────── */}
       <nav className="sc-strip" aria-label="Catalogue destinations">
         {nav.map(({ key, label, Icon }) => (
-          <button key={key} type="button" data-nav-key={key} className="sc-tab"
+          <button key={key} type="button" data-nav-key={key} className="sc-tab" aria-label={label}
             aria-current={model.section === key && !model.workId ? "page" : undefined}
             onClick={() => model.goSection(key)}>
-            <span className="ic"><Icon size={16} /></span>{label}
+            <span className="ic"><Icon size={model.phone ? 20 : 16} aria-hidden="true" /></span>{model.phone ? null : label}
             {stripCount[key] ? <span className="ct">{stripCount[key]}</span> : null}
           </button>
         ))}
         <span className="sc-sp" />
         {stacked ? (
           <button ref={indexTriggerRef} type="button" className="sw-ghostbtn sc-indexbtn"
-            aria-expanded={indexOpen} onClick={openIndex}><Filter size={14} /> Index &amp; filters</button>
+            aria-label="Index and filters" aria-expanded={indexOpen} onClick={openIndex}><Filter size={model.phone ? 20 : 14} aria-hidden="true" />{model.phone ? null : "Index & filters"}</button>
         ) : null}
       </nav>
 

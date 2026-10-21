@@ -2302,7 +2302,7 @@ export default function VerseNav() {
             canonicalVerseMode === "self-verse" &&
             verseManifest?.runtime?.commandPanel?.enabled !== false &&
             intent.from !== "CommandPanelBlock" && intent.from !== "ReaderFrame"
-            && intent.from !== "ChannelHubPhone"
+            && intent.from !== "ChannelHubPhone" && intent.from !== "ShowcaseFrame"
           ) {
             patchState({
               overlayOverride: {

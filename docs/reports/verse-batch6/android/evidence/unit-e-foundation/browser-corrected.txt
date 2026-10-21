@@ -1,0 +1,78 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:27200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 21 tests using 1 worker
+
+(node:31548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   1 tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail whiteCube arrival, work return and Menu (46.3s)
+(node:11708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail mossAtelier arrival, work return and Menu (8.0s)
+  ok  3 tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade whiteCube arrival, work return and Menu (9.0s)
+  ok  4 tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade mossAtelier arrival, work return and Menu (8.4s)
+  ok  5 tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet whiteCube arrival, work return and Menu (10.0s)
+  ok  6 tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet mossAtelier arrival, work return and Menu (9.4s)
+  ok  7 tests\visual\verse-b6-showcase.spec.ts:65:31 › homeRail public wall has no member controls or discussion (6.6s)
+  ok  8 tests\visual\verse-b6-showcase.spec.ts:65:31 › promenade public wall has no member controls or discussion (5.9s)
+  ok  9 tests\visual\verse-b6-showcase.spec.ts:65:31 › cabinet public wall has no member controls or discussion (6.8s)
+  ok 10 tests\visual\verse-b6-showcase.spec.ts:77:31 › homeRail large text, horizontal return and native Back owner (7.7s)
+  ok 11 tests\visual\verse-b6-showcase.spec.ts:77:31 › promenade large text, horizontal return and native Back owner (7.2s)
+  ok 12 tests\visual\verse-b6-showcase.spec.ts:77:31 › cabinet large text, horizontal return and native Back owner (7.6s)
+  ok 13 tests\visual\verse-b6-showcase.spec.ts:98:1 › member shares use the server canonical URL, never the WebView origin (7.1s)
+  ok 14 tests\visual\verse-b6-showcase.spec.ts:106:1 › a definitive runtime denial removes an already open work (6.9s)
+  ok 15 tests\visual\verse-b6-showcase.spec.ts:121:1 › Showcase setup command opens the nested task page (7.8s)
+  ok 16 tests\visual\verse-b6-showcase.spec.ts:131:64 › homeRail existing layout retained at 900 (8.3s)
+  ok 17 tests\visual\verse-b6-showcase.spec.ts:131:64 › homeRail existing layout retained at 1440 (8.5s)
+  ok 18 tests\visual\verse-b6-showcase.spec.ts:131:64 › promenade existing layout retained at 900 (7.6s)
+  ok 19 tests\visual\verse-b6-showcase.spec.ts:131:64 › promenade existing layout retained at 1440 (7.2s)
+  ok 20 tests\visual\verse-b6-showcase.spec.ts:131:64 › cabinet existing layout retained at 900 (7.2s)
+  ok 21 tests\visual\verse-b6-showcase.spec.ts:131:64 › cabinet existing layout retained at 1440 (8.4s)
+
+
+  1) tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail whiteCube arrival, work return and Menu
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('.sw-phone-home')
+    Expected: visible
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('.sw-phone-home')[22m
+
+
+      17 |     layoutKey: `showcase.layout.${layout}.v1`, presentationSurfaces: surfaces, ...extra });
+      18 |   await page.goto(extra.anonymous ? `/showcase/${SHOWCASE_SLUG}` : `/verse/${SHOWCASE_SLUG}/feed`);
+    > 19 |   await expect(page.locator('.sw-phone-home')).toBeVisible();
+         |                                                ^
+      20 |   await expect(page.locator('.sw-phone-piece').first()).toBeVisible();
+      21 |   await page.evaluate(() => document.fonts.ready);
+      22 | }
+        at open (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase.spec.ts:19:48)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase.spec.ts:26:5
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-homeRail-5781f-rrival-work-return-and-Menu\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-homeRail-5781f-rrival-work-return-and-Menu\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-homeRail-5781f-rrival-work-return-and-Menu\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail whiteCube arrival, work return and Menu ─
+  20 passed (3.6m)

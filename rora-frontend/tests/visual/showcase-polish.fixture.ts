@@ -70,7 +70,7 @@ function artSvg(spec: { bg: string; fg: string; label: string; w: number; h: num
     + `</svg>`;
 }
 
-async function mockFixtureArt(page: Page) {
+export async function mockFixtureArt(page: Page) {
   await page.route("**/fixture-art/**", (route: Route) => {
     const key = decodeURIComponent(new URL(route.request().url()).pathname.split("/").pop() || "").replace(/\.svg$/, "");
     const spec = ART[key];
@@ -386,7 +386,7 @@ export async function mockShowcaseApi(page: Page, opts: MockOpts, log?: RequestL
         body: JSON.stringify({
           verse: {
             ...SHOWCASE_PAYLOAD, id: SHOWCASE_VERSE_ID, verse_id: SHOWCASE_VERSE_ID, slug: SHOWCASE_SLUG,
-            name: "Atelier North", owner_user_id: 1001, member_count: 3, rooms: [], members: [],
+            name: opts.verseTitle ?? "Atelier North", owner_user_id: 1001, member_count: 3, rooms: [], members: [],
             template_key: "aesthetic_club", builder_config: {}, manifest: SHOWCASE_PAYLOAD.manifest, routes: SHOWCASE_PAYLOAD.routes,
           },
           manifest: SHOWCASE_PAYLOAD.manifest, verseType: "aesthetic_club",

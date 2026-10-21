@@ -41,11 +41,18 @@ export default function ShowcaseDialog({
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
     const scrim = dialog.parentElement;
-    const background = scrim?.parentElement
-      ? [...scrim.parentElement.children].filter((node) => node !== scrim)
-      : [];
-    const previousInert = background.map((node) => node.inert === true);
-    background.forEach((node) => { node.inert = true; });
+    const isolated = [];
+    const phone = Boolean(scrim?.closest('.sw-phone'));
+    let branch = scrim;
+    do {
+      for (const node of branch?.parentElement?.children || []) {
+        if (node === branch || node.hasAttribute('inert')) continue;
+        isolated.push([node, node.getAttribute('aria-hidden')]);
+        node.setAttribute('inert', '');
+        node.setAttribute('aria-hidden', 'true');
+      }
+      branch = branch?.parentElement;
+    } while (phone && branch?.parentElement && branch !== document.body);
     // Initial focus goes to the dialog's first MEANINGFUL control, not to the
     // header Close button that merely happens to come first in the DOM. An
     // explicit `[data-autofocus]` still wins; otherwise the first focusable
@@ -56,9 +63,10 @@ export default function ShowcaseDialog({
       || candidates.find((node) => !head || !head.contains(node))
       || candidates[0]
       || dialog;
-    first.focus();
+    first.focus({ preventScroll: phone });
 
     const onKeyDown = (event) => {
+      if (dialog.closest("[inert]")) return;
       if (event.key === "Escape") {
         event.preventDefault();
         onCloseRef.current?.();
@@ -85,10 +93,16 @@ export default function ShowcaseDialog({
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      background.forEach((node, index) => { node.inert = previousInert[index]; });
+      for (const [node, ariaHidden] of isolated) {
+        node.removeAttribute('inert');
+        if (ariaHidden === null) node.removeAttribute('aria-hidden');
+        else node.setAttribute('aria-hidden', ariaHidden);
+      }
       if (restoreFocusRef?.current === false) return;
       returnFrameRef.current = window.requestAnimationFrame(() => {
-        if (returnTarget?.isConnected && typeof returnTarget.focus === "function") returnTarget.focus();
+        const active = document.activeElement;
+        if (phone && active && active !== document.body && !dialog.contains(active)) return;
+        if (returnTarget?.isConnected && typeof returnTarget.focus === "function") returnTarget.focus({ preventScroll: phone });
       });
     };
   }, []);

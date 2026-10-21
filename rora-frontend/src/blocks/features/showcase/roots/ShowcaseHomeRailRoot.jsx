@@ -1,3 +1,4 @@
+import ShowcasePhoneHome from "../presentation/ShowcasePhoneHome.jsx";
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 import { useMemo } from "react";
 import { Layers, LayoutGrid, Plus, Send as Share2, Star } from "lucide-react";
@@ -218,7 +219,7 @@ function Destination({ model }) {
   if (model.section === "series") return <Series model={model} />;
   if (model.section === "materials") return <ShowcaseMaterialsDestination model={model} />;
   if (model.section === "about") return <ShowcaseAboutDestination model={model} />;
-  return <Wall model={model} />;
+  return model.phone ? <ShowcasePhoneHome model={model} layout="home-rail" /> : <Wall model={model} />;
 }
 
 export default function ShowcaseHomeRailRoot({ model }) {
@@ -269,7 +270,7 @@ export default function ShowcaseHomeRailRoot({ model }) {
       {nav.map(({ key, label, Icon }) => <button key={key} type="button" data-nav-key={key} aria-label={label}
         aria-current={model.section === key && !model.workId ? "page" : undefined}
         className={model.section === key && !model.workId ? "on" : ""} onClick={() => model.goSection(key)}>
-        <Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}
+        <Icon size={model.phone ? 20 : 18} strokeWidth={1.8} aria-hidden="true" />{model.phone ? null : label}
       </button>)}
     </nav>
   </>;
