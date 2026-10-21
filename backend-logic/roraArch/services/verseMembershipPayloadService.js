@@ -21,6 +21,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { nativeFontFamilyOf } from "../contracts/verseNativeFont.js";
+import { verseDisplayName } from "../contracts/verseDisplayName.js";
 import { logger } from "../../shared/logger.js";
 import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { normalizeDisplaySlot } from "../contracts/subaccountCockpit.js";
@@ -135,27 +136,14 @@ function readCustomRole(membership) {
   return custom || null;
 }
 
-function humanizeSlug(slug) {
-  return String(slug || "")
-    .split(/[-_\s]+/)
-    .filter(Boolean)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
-}
+// `verseDisplayName` lives in ../contracts/verseDisplayName.js (one rule for
+// Main and the Verse runtimes, VERSE-B6 C6-ID.F1).
 
 /**
  * The Verse fields this service needs, named the same whether they arrived from
  * a full `verses` row or from the projected select below. Everything downstream
  * reads this shape, so the two paths cannot drift.
  */
-function verseDisplayName(verse) {
-  const compiled = String(verse?.compiledName ?? verse?.compiled_payload?.name ?? "").trim();
-  if (compiled) return compiled;
-  const builder = String(effectiveBuilderSurface(verse).name || "").trim();
-  if (builder) return builder;
-  return humanizeSlug(verse?.slug) || "Verse";
-}
-
 function recipeKeyOf(verse) {
   const projected = verse?.recipeKey;
   if (projected != null) return String(projected).trim().toLowerCase() || null;

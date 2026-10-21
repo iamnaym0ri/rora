@@ -1,5 +1,5 @@
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
-import { createNativeDiscussionRow } from "./discussionOperation.js";
+import { assertNativeDiscussionNotMuted, createNativeDiscussionRow, readNativeDiscussionMute } from "./discussionOperation.js";
 import { discussionReplyPreview, readDiscussionReplies } from "./nativeDiscussionReplies.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Reader canonical runtime boundary.
@@ -22,6 +22,10 @@ import * as verseModel from "../verseModel.js";
 import { normalizeChannelHubAccountUrl } from "../schemas/channelHubAccountUrlPolicy.js";
 import { projectMediaUrl } from "../../mediaArch/mediaProjection.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
+import * as verseResourceModel from "../resources/verseResourceModel.js";
+import { verseDisplayName } from "../../roraArch/contracts/verseDisplayName.js";
+import { publicSiteOrigin } from "../../shareArch/publicOrigin.js";
+import { SHARE_TYPES, buildSlug } from "../../shareArch/shareTypes.js";
 import { recordVerseAuditEvent } from "../services/auditService.js";
 import {
   commitProfileImageResourceChange,
@@ -259,27 +263,139 @@ function validateExactKeys(value, allowed, code = "READER_MUTATION_INVALID") {
   }
 }
 
-export function deriveReaderSetup({ tasks, archiveDescription, works, resources, shareCompleted }) {
-  const supported = new Set([
-    "add-archive-description", "choose-topics", "publish-first-work",
-    "add-first-reference", "feature-work", "share-reader",
-  ]);
+// The Command Panel row each Reader setup step opens (VERSE-B6 L1). The compiler
+// catalog declares the same ids for newly compiled Verses
+// (`templateCompiler/diversityCatalog.cjs`); this map is how a Verse compiled
+// before the field existed gets them too, at read time, without rewriting its
+// stored manifest. `tests/verseB6ReaderSetupWiring.test.mjs` keeps the two equal.
+export const READER_SETUP_TASK_COMMANDS = Object.freeze({
+  "add-archive-description": "reader:edit-profile",
+  "choose-topics": "reader:new-work",
+  "publish-first-work": "reader:new-work",
+  "add-first-reference": "reader:add-reference",
+  "feature-work": "reader:feature-work",
+  "share-reader": "reader:share-archive",
+});
+
+// Current owner-facing copy where the compiled copy promised something the
+// Reader does not have (L11: topics come from works; there is no topic manager).
+export const READER_SETUP_TASK_COPY = Object.freeze({
+  "choose-topics": Object.freeze({
+    label: "Give a work a topic",
+    hint: "Topics come from your works. Add one, like Papers or Notes, when you publish.",
+  }),
+});
+
+function isCleanActiveResource(resource) {
+  if (!resource || resource.status !== "active") return false;
+  // Resource rows arrive as stored (`moderation_status`); projected ones carry
+  // `moderationStatus`. Either answers.
+  return (resource.moderationStatus ?? resource.moderation_status) === "clean";
+}
+
+export function deriveReaderSetup({ tasks, archiveDescription, works, resources, shareCompleted, persistedKeys }) {
+  const supported = new Set(Object.keys(READER_SETUP_TASK_COMMANDS));
+  const persisted = persistedKeys instanceof Set ? persistedKeys : new Set(persistedKeys || []);
   const activeWorks = (works || []).filter((work) => !work?.reader?.archivedAt);
   const topics = new Set(activeWorks.map((work) => String(work?.reader?.topicKey || "").trim()).filter(Boolean));
-  const validResources = (resources || []).filter((resource) =>
-    resource && resource.status === "active" && resource.moderationStatus === "clean"
-  );
+  const validResources = (resources || []).filter(isCleanActiveResource);
   const done = {
     "add-archive-description": Boolean(String(archiveDescription || "").trim()),
     "choose-topics": topics.size > 0,
     "publish-first-work": activeWorks.length > 0,
     "add-first-reference": validResources.length > 0,
     "feature-work": activeWorks.some((work) => work?.reader?.featured === true),
-    "share-reader": shareCompleted === true,
+    // Sharing leaves no trace on the Verse, so this one step is the persisted
+    // record of a link the owner actually shared or copied
+    // (`POST /verses/:id/setupTasks/share-reader/done`), never a page-local flag.
+    "share-reader": shareCompleted === true || persisted.has("share-reader"),
   };
   return (Array.isArray(tasks) ? tasks : [])
     .filter((task) => supported.has(String(task?.key || "")))
-    .map((task) => ({ ...task, done: done[task.key] === true }));
+    .map((task) => ({
+      ...task,
+      ...(READER_SETUP_TASK_COPY[task.key] || {}),
+      commandId: READER_SETUP_TASK_COMMANDS[task.key],
+      done: done[task.key] === true,
+    }));
+}
+
+const READER_SETUP_WORK_SCAN = 200;
+
+/**
+ * The Reader's setup facts, read from the Verse itself (VERSE-B6 L2). One
+ * authority for the archive's own checklist and the Command Panel. Owner-only by
+ * construction: callers pass an owner context.
+ */
+async function readReaderSetup(context) {
+  const tasks = Array.isArray(context.manifest?.recipe?.firstRunTasks) ? context.manifest.recipe.firstRunTasks : [];
+  if (!tasks.length) return [];
+  const readerFeature = findReaderFeature(context.verse.compiled_payload) || {};
+  const configUi = isObject(readerFeature?.props?.ui) ? readerFeature.props.ui : {};
+  const works = supabase.from("rora_posts")
+    .select("id, user_id, verse_id, visibility, metadata, updated_at")
+    .eq("verse_id", String(context.verseId))
+    .contains("metadata", { reader: { kind: "work" } })
+    .order("updated_at", { ascending: false })
+    .limit(READER_SETUP_WORK_SCAN);
+  // Featuring is exact: a featured work older than the scan still counts.
+  const featured = supabase.from("rora_posts")
+    .select("id, user_id, verse_id, visibility, metadata, updated_at")
+    .eq("verse_id", String(context.verseId))
+    .contains("metadata", { reader: { kind: "work", featured: true } })
+    .limit(5);
+  const [worksResult, featuredResult, resources, setupRows] = await Promise.all([
+    works,
+    featured,
+    verseResourceModel.listResourcesForVerse({
+      verseId: context.verseId, statuses: ["active"], includeRemoved: false, limit: 100,
+    }).catch((err) => {
+      logger.warn({ err, verseId: context.verseId, where: "reader.setup.resources" }, "Reader reference probe failed");
+      return [];
+    }),
+    verseModel.listVerseSetupTasksForUser({ verseId: context.verseId, userId: context.userId }).catch(() => []),
+  ]);
+  if (worksResult.error) throw worksResult.error;
+  if (featuredResult.error) throw featuredResult.error;
+  const byId = new Map();
+  for (const row of [...(worksResult.data || []), ...(featuredResult.data || [])]) byId.set(String(row.id), row);
+  // The same removal rule the archive list applies: a removed or quarantined
+  // work does not finish a step.
+  const visibleRows = await filterRecipePublicationRows([...byId.values()], context.userId);
+  const setupWorks = visibleRows.map((row) => ({ reader: projectReaderMetadata(row.metadata) })).filter((work) => work.reader);
+  const persistedKeys = new Set((setupRows || [])
+    .filter((row) => row?.completed_at != null)
+    .map((row) => String(row.task_key)));
+  return deriveReaderSetup({
+    tasks,
+    archiveDescription: configUi.subtitle,
+    works: setupWorks,
+    resources,
+    persistedKeys,
+  });
+}
+
+/**
+ * Recipe-state `setup_progress` for a Reader owner: `{ key, done, commandId }`
+ * rows from the same reading the archive shows. Empty for anyone else.
+ */
+export async function readerSetupProgress({ verseId, userId }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  if (!context.isOwner) return [];
+  const rows = await readReaderSetup(context);
+  return rows.map((task) => ({ key: task.key, done: task.done === true, commandId: task.commandId }));
+}
+
+/**
+ * The canonical address of a Reader archive (VERSE-B6 C6-ID.F4): the Main share
+ * link `/s/verse/<id>/<slug>` on the public origin. A phone's WebView origin is
+ * never a link a person can open, so the client must not build one from it.
+ */
+export function readerArchiveShareTarget(verse, verseId) {
+  const name = verseDisplayName(verse);
+  const path = `/s/${encodeURIComponent(SHARE_TYPES.VERSE)}/${encodeURIComponent(String(verseId))}/${buildSlug(name)}`;
+  const origin = publicSiteOrigin();
+  return { archiveUrl: origin ? `${origin}${path}` : path, archivePath: path };
 }
 
 export async function resolveReaderRuntimeAuthority({ verseId, userId, requireOwner = false }) {
@@ -780,7 +896,15 @@ export async function getReaderRuntimeProjection({ verseId, userId }) {
   const ownerSubaccount = await fetchOwnerSubaccount(context);
   const curator = projectCurator(ownerSubaccount, context.verse.compiled_payload?.name);
   const viewer = projectMemberProfile(context.actorSubaccount, context.membership);
-  const [resolvedCurator, resolvedViewer] = await resolveReaderProfileAvatars(context, [curator, viewer]);
+  const [[resolvedCurator, resolvedViewer], setupRows] = await Promise.all([
+    resolveReaderProfileAvatars(context, [curator, viewer]),
+    context.isOwner
+      ? readReaderSetup(context).catch((err) => {
+        logger.warn({ err, verseId: context.verseId, where: "reader.runtime.setup" }, "Reader setup could not be read");
+        return null;
+      })
+      : Promise.resolve([]),
+  ]);
   // TWO identities, deliberately (owner direction §3.3).
   //
   //  · `verseTitle`  — the official Verse name. Canonical Verse identity, shown
@@ -790,7 +914,7 @@ export async function getReaderRuntimeProjection({ verseId, userId }) {
   //    through that flow, and free to differ from the Verse name. It falls back
   //    to the Verse name so every archive that predates the split keeps exactly
   //    the heading it has today.
-  const verseTitle = String(context.verse.compiled_payload?.name || "Reader Archive").slice(0, 200);
+  const verseTitle = verseDisplayName(context.verse).slice(0, 200);
   return {
     verseId: context.verseId,
     recipeInstanceId: String(context.instance.id),
@@ -817,6 +941,10 @@ export async function getReaderRuntimeProjection({ verseId, userId }) {
       canEditOwnProfile: !context.isOwner,
       canShare: true,
     },
+    share: readerArchiveShareTarget(context.verse, context.verseId),
+    // Owner-only, server-derived (L2). Each row is the compiled task plus the
+    // current copy, its Command Panel `commandId` and `done`.
+    setup: setupRows,
   };
 }
 
@@ -1238,9 +1366,10 @@ export async function listReaderDiscussion({ verseId, userId, workId, limit = 10
   const threads = projected.filter((row) => !row.parentId).map((root) => ({ ...root,
     replies: repliesByRoot.get(root.id) || [], ...preview.pages.get(root.id) }));
   const last = roots[roots.length - 1];
-  const canComment = work.metadata?.allowComments !== false;
+  const mute = await readNativeDiscussionMute(context);
+  const canComment = work.metadata?.allowComments !== false && !mute.muted;
   return { threads, nextCursor: (rootRows || []).length > pageSize && last ? encodeDiscussionCursor(last) : null,
-    capabilities: { canComment, canReply: canComment } };
+    capabilities: { canComment, canReply: canComment, ...(mute.muted ? { mutedUntil: mute.until } : {}) } };
 }
 
 export async function listReaderDiscussionReplies({ verseId, userId, workId, parentId, limit, cursor }) {
@@ -1281,6 +1410,8 @@ export async function mutateReaderDiscussionComment({ verseId, userId, workId, c
   if (operation === "edit" && (!value || value.length > 2000)) {
     throw new ReaderRuntimeError("READER_COMMENT_INVALID", "Write a shorter comment.", 400);
   }
+  // A muted member cannot rewrite what they said; removing it stays allowed.
+  if (operation === "edit") await assertNativeDiscussionNotMuted(context);
   const mutation = await mutateOwnedComment({
     commentId: id,
     postId: work.id,

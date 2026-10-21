@@ -2,6 +2,7 @@ import { supabase } from "../../shared/db.js";
 import { filterComments } from "../../moderationArch/moderationHooks.js";
 import { getBidirectionalBlockedIds } from "../../roraArch/models/blockModel.js";
 import { requestOperation, readOperationResult } from "../../roraArch/reliability/operationIdentity.js";
+import { resolveMuteState } from "../services/channelHubChatAuthority.js";
 
 export class DiscussionOperationError extends Error {
   constructor(code, message, httpStatus) {
@@ -45,6 +46,38 @@ async function replayResult(operation, { work, userId, db, filter }) {
   return row;
 }
 
+/**
+ * VERSE-B6 SH-1 — the member mute is the Verse's, not only Channel Hub's.
+ *
+ * The shared member moderation (`POST /verses/:id/members/:subaccountId/
+ * moderate`, action `mute`) writes `verse_memberships.metadata.muted_until` for
+ * a member of ANY recipe, and the Command Panel offers it in every recipe's
+ * Members section. Until now only Channel Hub's chat write read it, so muting a
+ * Reader or Showcase member reported success and changed nothing. A muted
+ * member reads as before (silenced, not ejected) but cannot comment, reply or
+ * edit in native discussions until the mute lapses. The owner is never muted.
+ * Expiry and parsing follow `resolveMuteState` exactly.
+ */
+export async function readNativeDiscussionMute(context, { db = supabase } = {}) {
+  if (context?.isOwner || context?.membership?.id == null) return { muted: false, until: null };
+  const { data, error } = await db.from("verse_memberships")
+    .select("metadata").eq("id", context.membership.id).maybeSingle();
+  if (error) throw error;
+  return resolveMuteState(data);
+}
+
+export function nativeDiscussionMutedError(until) {
+  return Object.assign(
+    new DiscussionOperationError("comment_muted", "You're muted in this Verse for now.", 403),
+    { details: { mutedUntil: until } },
+  );
+}
+
+export async function assertNativeDiscussionNotMuted(context, options) {
+  const mute = await readNativeDiscussionMute(context, options);
+  if (mute.muted) throw nativeDiscussionMutedError(mute.until);
+}
+
 export async function createNativeDiscussionRow({ recipe, context, work, text, parentId, operation }, {
   db = supabase, filter = filterComments, blockedIds = getBidirectionalBlockedIds,
 } = {}) {
@@ -60,6 +93,10 @@ export async function createNativeDiscussionRow({ recipe, context, work, text, p
   if (work.metadata?.allowComments === false) {
     throw new DiscussionOperationError("comments_disabled", "Comments are disabled for this work.", 403);
   }
+  // After the replay above, so a receipted comment committed BEFORE a mute
+  // still answers its own retry truthfully.
+  const mute = await readNativeDiscussionMute(context, { db });
+  if (mute.muted) throw nativeDiscussionMutedError(mute.until);
   if (parentId !== null) {
     const { data: parent, error } = await db.from("rora_comments")
       .select("id, post_id, parent_comment_id, user_id, text, verse_subaccount_id, created_at")

@@ -508,6 +508,15 @@ test("every declared font key maps to a real loaded face, in both contracts", ()
   }
   assert.ok(declared.size >= 12);
   const entry = readFileSync(resolve(repoRoot, "rora-frontend/index.html"), "utf8");
+  // Faces are self-hosted: the entry document links one stylesheet, and that
+  // stylesheet declares each family. A face counts as loaded when the entry
+  // document names it (the old Google Fonts URL form) or links the self-hosted
+  // sheet that declares it — never when it merely appears in a stack.
+  const selfHosted = entry.includes('href="/fonts/rora-fonts.css"')
+    ? readFileSync(resolve(repoRoot, "rora-frontend/public/fonts/rora-fonts.css"), "utf8")
+    : "";
+  const loaded = (name) => entry.includes(name.replace(/ /g, "+"))
+    || selfHosted.includes(`font-family: '${name}';`);
   for (const key of declared) {
     const stack = CHANNEL_HUB_FONT_STACKS[key];
     assert.equal(typeof stack, "string", `no stack for "${key}"`);
@@ -516,10 +525,7 @@ test("every declared font key maps to a real loaded face, in both contracts", ()
     // identical, which is the complaint this expansion exists to answer.
     const family = /^"([^"]+)"/.exec(stack);
     assert.ok(family, `stack for "${key}" does not lead with a quoted family`);
-    assert.ok(
-      entry.includes(family[1].replace(/ /g, "+")),
-      `"${family[1]}" is not loaded by the entry document`,
-    );
+    assert.ok(loaded(family[1]), `"${family[1]}" is not loaded by the entry document`);
     // Every stack ends in a generic family, so an unavailable face degrades to
     // something readable rather than to nothing.
     assert.match(stack, /(sans-serif|serif|monospace|cursive)$/);

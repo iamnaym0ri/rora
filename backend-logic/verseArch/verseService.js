@@ -65,7 +65,18 @@ import {
 import {
   ReaderRuntimeError,
   resolveReaderRuntimeAuthority,
+  readerSetupProgress,
 } from "./recipes/readerRuntimeService.js";
+import {
+  classifyReaderCreateReplay,
+  findReaderCreateReplay,
+  readReaderCreateKey,
+  readerCreateRequestHash,
+  readerIntakeMetadata,
+} from "./recipes/readerCreateReplay.js";
+import { getRecipePublicationReview } from "./recipes/recipePublicationRead.js";
+import { verseDisplayName } from "../roraArch/contracts/verseDisplayName.js";
+import { nativeFontFamilyOf } from "../roraArch/contracts/verseNativeFont.js";
 import {
   projectShowcaseMetadata,
   isShowcaseManifest,
@@ -73,6 +84,7 @@ import {
 import {
   ShowcaseRuntimeError,
   resolveShowcaseRuntimeAuthority,
+  showcaseSetupProgress,
 } from "./recipes/showcaseRuntimeService.js";
 import {
   normalizeCollectionAtlasMetadata,
@@ -8514,7 +8526,15 @@ export async function resolveVerse(req, res) {
       if (await refuseIfContained(res, verseId, {
         blockAt: blockStatesFor(ACCESS_CLASS.DIRECT_ENTRY),
       })) return undefined;
-      return res.json({ verseId, traceId });
+      // VERSE-B6 C6-ID.F2 (U11): the earliest authorized source of a created
+      // Verse's official name and native font at cold entry, so the loading
+      // screen never shows the slug. Same gate as the preview, whose payload
+      // already carries both. Predefined Verses keep the client's fixed names
+      // ("Aesthetic Verse"), so they carry none here.
+      const identity = verse && verse.is_predefined !== true
+        ? { name: verseDisplayName(verse), nativeFontFamily: nativeFontFamilyOf(verse) }
+        : null;
+      return res.json({ verseId, ...(identity ? { identity } : {}), traceId });
     } catch (err) {
       logError({
         traceId,
@@ -13654,11 +13674,6 @@ export async function createAestheticPost(req, res) {
     const subAcc = await ensureSubaccount(ctx);
     if (!subAcc) throw new Error("No subaccount found for verseType");
 
-    const files = Array.isArray(req.files) ? req.files : [];
-    const media = await buildMediaFromMetaAndFiles(meta.mediaMeta, files, {
-      folder: `verse/${verseType}/posts/${userId}`,
-    });
-
     const caption = String(meta.caption || "").trim();
     const hashtags = normalizeHashtags(meta.hashtags);
 
@@ -13671,6 +13686,7 @@ export async function createAestheticPost(req, res) {
     // Reader works behind the server-side manifest guard. Non-Reader posts skip
     // this entirely and keep the legacy aesthetic-only metadata shape.
     let readerMeta = null;
+    let readerIntake = null;
     const readerContext = await isReaderVerseContext(ctx);
     const rawReaderCreate =
       meta && typeof meta.reader === "object" && !Array.isArray(meta.reader) ? meta.reader : null;
@@ -13724,7 +13740,42 @@ export async function createAestheticPost(req, res) {
       if (caption.length > 250000) {
         return res.status(400).json({ ok: false, error: "Reader work body is too long.", code: "READER_BODY_INVALID" });
       }
+      // VERSE-B6 C6-OP.1 (a): a keyed create is replayed, never published twice.
+      // Before media upload and before the insert, so a retry writes nothing.
+      const createKey = readReaderCreateKey(meta);
+      if (!createKey.ok) {
+        return res.status(400).json({ ok: false, error: "Invalid retry key.", code: "READER_IDEMPOTENCY_KEY_INVALID" });
+      }
+      if (createKey.key) {
+        // The client's exact request: the raw Reader fields as sent, not the
+        // normalized copy (which stamps `publishedAt` with the server's clock).
+        const requestHash = readerCreateRequestHash({
+          caption, visibility: meta.visibility || "public", reader: rawReaderCreate, mediaMeta: meta.mediaMeta,
+        });
+        const prior = await findReaderCreateReplay({ verseId: numericVerseId, userId, key: createKey.key });
+        if (prior) {
+          if (classifyReaderCreateReplay(prior, requestHash) !== "replay") {
+            return res.status(409).json({
+              ok: false,
+              error: "This retry key was already used for a different work.",
+              code: "READER_IDEMPOTENCY_MISMATCH",
+            });
+          }
+          const review = await getRecipePublicationReview(prior.id).catch(() => null)
+            || (prior.metadata?.moderationGate?.hold
+              ? { status: "in_review", reason: prior.metadata.moderationGate.holdReason || "awaiting_human_review" }
+              : null);
+          return res.json({ ok: true, replayed: true, postId: prior.id, post: projectVersePostForResponse(prior),
+            ...(review ? { review } : {}) });
+        }
+        readerIntake = readerIntakeMetadata({ key: createKey.key, requestHash });
+      }
     }
+
+    const files = Array.isArray(req.files) ? req.files : [];
+    const media = await buildMediaFromMetaAndFiles(meta.mediaMeta, files, {
+      folder: `verse/${verseType}/posts/${userId}`,
+    });
 
     // Showcase Wall recipe (gallery_showcase.showcase_wall): Works are created
     // ONLY through the typed Showcase route, which owns publication authority,
@@ -13916,6 +13967,7 @@ export async function createAestheticPost(req, res) {
         ...(gateBlock ? { moderationGate: gateBlock } : {}),
         seed: meta.seed || null,
         ...(readerMeta ? { reader: readerMeta } : {}),
+        ...(readerMeta && readerIntake ? readerIntake : {}),
         // Showcase Works never reach this writer — see the typed-route gate above.
         ...(collectionAtlasMeta ? { collectionAtlas: collectionAtlasMeta } : {}),
         ...(discoveryLoopMeta ? { discoveryLoop: discoveryLoopMeta } : {}),
@@ -18543,6 +18595,15 @@ export async function updateVerseAdminConfig(req, res) {
         }
       }
     }
+    // Reader archive identity is public text like the Showcase wall's: the
+    // archive display name and (VERSE-B6 L8) the archive's own description.
+    if (incomingConfig.reader && typeof incomingConfig.reader === "object") {
+      for (const field of ["displayName", "description"]) {
+        if (Object.prototype.hasOwnProperty.call(incomingConfig.reader, field)) {
+          moderationFields.push(`reader.${field}`);
+        }
+      }
+    }
 
     if (moderationFields.length > 0) {
       const failingField = await findFailingVerseIdentityField({
@@ -19142,7 +19203,7 @@ export async function createVerseInvite(req, res) {
         if (!existingMembership) {
           const inboxMod = await import("../roraArch/services/inboxService.js");
           const inviter = req.user || {};
-          const verseName = verse.compiled_payload?.name || verse.slug || null;
+          const verseName = verseDisplayName(verse);
           const verseTagline = verse.builder_config?.tagline || null;
           const emitted = await inboxMod.emitVerseInviteReceived({
             inviterId: userId,
@@ -21017,9 +21078,11 @@ export async function getVerseRecipeStateHandler(req, res) {
     // the handler is already holding.
     let setupLiveChannels = [];
     let setupStarterTopics = new Map();
+    let setupRecipeKey = null;
     try {
       const instance = await getActiveRecipeInstanceForVerse(verseId);
       if (instance) {
+        setupRecipeKey = String(instance.recipe_key || "") || null;
         const verseRow = await verseModel.fetchVerseById(verseId);
         const compiledPayload = verseRow?.compiled_payload || null;
         const [{ data: liveRooms = [] } = {}, { data: liveChannels = [] } = {}] = await Promise.all([
@@ -21151,14 +21214,29 @@ export async function getVerseRecipeStateHandler(req, res) {
     // A key ABSENT from this array is not "not done" — it is "not observed",
     // and the reader falls back to the persisted record. `copy-invite` is the
     // one such key today: creating a link leaves no trace on the Verse.
+    //
+    // Reader and Showcase read their OWN Verse (VERSE-B6 L2, SC-1): the same
+    // derivation their surfaces show, with each row's Command Panel `commandId`.
+    // Every other recipe keeps the Channel Hub observer exactly as before.
     if (access.isOwner) {
-      out.setup_progress = deriveChannelHubSetupProgress({
-        liveChannels: setupLiveChannels,
-        generatedChannels: out.generated_resources?.channels || [],
-        starterTopicById: setupStarterTopics,
-        pins: out.pins,
-        messageCount: out.user_activity_summary?.messages_with_recipe_instance || 0,
-      });
+      if (setupRecipeKey === "reader" || setupRecipeKey === "showcase_wall") {
+        try {
+          out.setup_progress = setupRecipeKey === "reader"
+            ? await readerSetupProgress({ verseId, userId })
+            : await showcaseSetupProgress({ verseId, userId });
+        } catch (e) {
+          logger.warn({ err: e, verseId, where: "recipeState.setupProgress" }, "Recipe setup progress could not be read");
+          out.setup_progress = [];
+        }
+      } else {
+        out.setup_progress = deriveChannelHubSetupProgress({
+          liveChannels: setupLiveChannels,
+          generatedChannels: out.generated_resources?.channels || [],
+          starterTopicById: setupStarterTopics,
+          pins: out.pins,
+          messageCount: out.user_activity_summary?.messages_with_recipe_instance || 0,
+        });
+      }
     }
     if (typeof verseModel.listVerseDismissedSuggestions === "function") {
       try { out.dismissed_suggestions = await verseModel.listVerseDismissedSuggestions({ verseId, userId }); }
@@ -21284,6 +21362,12 @@ export async function createVerseChannelPinHandler(req, res) {
     });
     return res.status(201).json({ pin, traceId });
   } catch (err) {
+    // VERSE-B6 1.23: `verse_channel_pins (channel_id, message_id)` is unique,
+    // so a retry after a lost response (or a second tap) is "already pinned",
+    // a definitive answer the client confirms by reading the pins, never a 500.
+    if (err?.code === "23505") {
+      return res.status(409).json({ error: "That message is already pinned", code: "PIN_EXISTS", traceId });
+    }
     logError({ traceId, where: "createVerseChannelPinHandler", req, err });
     return sendError(res, traceId, 500, "Failed to create pin");
   }

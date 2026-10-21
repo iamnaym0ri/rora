@@ -100,6 +100,9 @@ function fakeDb(handlers = {}) {
         delete() { state.deleted = true; return chain; },
         eq(column, value) { state.filters[column] = value; return chain; },
         in(column, values) { state.filters[column] = values; return chain; },
+        // VERSE-B6 1.23: the report writer's duplicate check filters null
+        // coordinates with PostgREST `is`.
+        is(column, value) { state.filters[column] = value; return chain; },
         order() { return chain; },
         limit() { return handlers[table]?.(state) ?? Promise.resolve({ data: [], error: null }); },
         maybeSingle() { return handlers[table]?.(state) ?? Promise.resolve({ data: null, error: null }); },

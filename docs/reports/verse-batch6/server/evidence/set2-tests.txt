@@ -1,0 +1,37 @@
+# VERSE-B6 server set 2 evidence (backend commit 3f048715f09d7a456270e9ed00cba55684654494), run 2026-10-21T00:36:56Z on rora-Server with inert env
+
+## New tests (head)
+== npx vitest run tests/verseB6ReaderCreateReplay.test.mjs
+      Tests  8 passed (8)
+== npx vitest run tests/verseB6ReaderSetupWiring.test.mjs
+      Tests  21 passed (21)
+
+## Negative control: the same files against the base dec33f21 (git archive in /tmp)
+verseB6ReaderCreateReplay.test.mjs @ base: Tests 5 failed | 3 passed (8); the lost-response retry published a second work (postId 5002)
+verseB6ReaderSetupWiring.test.mjs @ base: Tests 18 failed | 3 passed (21); the 3 passing are the preservation checks (fallback unchanged, held resource, display-name rule)
+
+## Related contract scripts (head)
+tests/readerCanonicalRuntimeContract.mjs :: Reader canonical runtime contract — 16/16 passed
+tests/showcaseCanonicalRuntimeContract.mjs :: Showcase canonical runtime contract — 36/36 passed
+tests/readerLayoutSelectionContract.mjs :: Reader layout selection contract — 35 passed, 0 failed
+tests/showcaseLayoutSelectionContract.mjs :: Showcase layout selection contract — 9/9 passed
+tests/channelHubLayoutSelectionContract.mjs :: Channel Hub layout selection contract — 26 passed, 0 failed
+tests/readerMetadataContract.mjs :: Reader metadata contract — 74/74 passed
+tests/channelHubSetupChecklist.contract.mjs :: Channel Hub setup checklist contract — 17/17 passed
+tests/commandPanelOperationsContract.mjs :: Command Panel operations contract — 18/18 checks passed
+tests/commandPanelPhase6.contract.mjs :: Command Panel Phase 6 contract — 39/39 passed
+tests/builderCatalogCompilerConsistency.mjs :: Builder Catalog / Compiler consistency — 99/99 passed
+tests/retiredRecipeCreationContract.mjs :: RETIRED RECIPE CREATION CONTRACT: 36 passed, 0 failed
+tests/publicationGateEdits.test.mjs ::       Tests  53 passed (53)
+
+## Inherited failures (identical at the base, not touched)
+commandPanelExecution.contract.mjs 148/149 (attention states auto-dismiss, client text); commandPanelPhase4.contract.mjs (storedBytes regex, client text); readerCatalogCompilerContract.mjs 66/67 (feed-item visibility); showcaseCatalogCompilerContract.mjs 62/63; verseContainmentCoverage.contract.mjs 13/14 (mainController middleware order)
+showcaseCanonicalRuntimeContract.mjs was 35/36 at the base (stale RPC list after B4 f0509e35); repointed -> 36/36
+
+## Whole backend vitest, base vs head (json reporter)
+base: 226 files, 2235 tests, 6 failed tests, 62 failed suites (load failures without production env)
+head: 228 files, 2328 tests, 6 failed tests, 60 failed suites
+newly failing files: none; new failing tests in already-failing files: none; 2 files load on head but not in the partial base archive (legalRelease, mainBatch5R2LinkRouting); new files: the two B6 tests
+
+## Legal
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}

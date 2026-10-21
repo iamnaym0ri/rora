@@ -1,7 +1,7 @@
 import { projectMediaUrl } from "../../mediaArch/mediaProjection.js";
 import { toRosterMediaDescriptor, PROFILE_MEDIA_RENDITIONS } from "../channelHub/profile/profileMedia.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
-import { createNativeDiscussionRow } from "./discussionOperation.js";
+import { assertNativeDiscussionNotMuted, createNativeDiscussionRow, readNativeDiscussionMute } from "./discussionOperation.js";
 import { discussionReplyPreview, readDiscussionReplies } from "./nativeDiscussionReplies.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Showcase Wall canonical runtime boundary (gallery_showcase.showcase_wall).
@@ -701,10 +701,27 @@ const WORK_DETAIL_KEYS = ["statement", "medium", "year", "credits", "processNote
  * share route AFTER the server has actually produced a canonical link — never
  * from an unrelated endpoint call and never from a click.
  */
+// The Command Panel row each Showcase setup step opens (VERSE-B6 SC-1), the
+// same ids the compiler catalog declares for newly compiled Verses. Rows the
+// wall's own checklist resolves by key ignore it.
+export const SHOWCASE_SETUP_TASK_COMMANDS = Object.freeze({
+  "add-wall-statement": "showcase:edit-statement",
+  "publish-first-work": "showcase:new-work",
+  "add-work-details": "showcase:open-works",
+  "feature-first-work": "showcase:open-works",
+  "add-first-material": "showcase:add-material",
+  "create-first-series": "showcase:new-work",
+  "share-showcase": "showcase:share-wall",
+});
+
 export function deriveShowcaseSetup({ tasks, statement, summary, works, resources, persistedKeys }) {
   const persisted = persistedKeys instanceof Set ? persistedKeys : new Set(persistedKeys || []);
+  // Resource rows arrive as stored (`moderation_status`); the camelCase form is
+  // accepted too. Reading only `moderationStatus` meant "Add a material" could
+  // never complete from real rows (VERSE-B6 SC-2).
   const validResources = (resources || []).filter(
-    (resource) => resource && resource.status === "active" && resource.moderationStatus === "clean",
+    (resource) => resource && resource.status === "active"
+      && (resource.moderationStatus ?? resource.moderation_status) === "clean",
   );
   const done = {
     "add-wall-statement": Boolean(String(statement || "").trim()),
@@ -723,7 +740,43 @@ export function deriveShowcaseSetup({ tasks, statement, summary, works, resource
   };
   return (Array.isArray(tasks) ? tasks : [])
     .filter((task) => SHOWCASE_SETUP_KEYS.includes(String(task?.key || "")))
-    .map((task) => ({ ...task, done: done[task.key] === true }));
+    .map((task) => ({ ...task, commandId: SHOWCASE_SETUP_TASK_COMMANDS[task.key], done: done[task.key] === true }));
+}
+
+/**
+ * Recipe-state `setup_progress` for a Showcase owner (VERSE-B6 SC-1): the same
+ * reading the wall's own checklist shows, as `{ key, done, commandId }` rows.
+ * Empty for anyone else.
+ */
+export async function showcaseSetupProgress({ verseId, userId }) {
+  const context = await resolveShowcaseRuntimeAuthority({ verseId, userId });
+  if (!context.isOwner) return [];
+  const tasks = Array.isArray(context.verse.compiled_payload?.manifest?.recipe?.firstRunTasks)
+    ? context.verse.compiled_payload.manifest.recipe.firstRunTasks
+    : [];
+  if (!tasks.length) return [];
+  const [summary, page, setupRows, resources] = await Promise.all([
+    loadWallSummary(context),
+    listShowcaseWorks(context, { limit: PAGE_MIN }),
+    verseModel.listVerseSetupTasksForUser({ verseId: context.verseId, userId: context.userId }).catch(() => []),
+    verseResourceModel.listResourcesForVerse({
+      verseId: context.verseId, statuses: ["active"], includeRemoved: false, limit: 100,
+    }).catch((err) => {
+      logger.warn({ err, verseId: context.verseId, where: "showcase.setup.resources" }, "Showcase material probe failed");
+      return [];
+    }),
+  ]);
+  const persistedKeys = new Set((setupRows || [])
+    .filter((row) => row?.completed_at != null)
+    .map((row) => String(row.task_key)));
+  return deriveShowcaseSetup({
+    tasks,
+    statement: projectWallIdentity(context.verse).statement,
+    summary,
+    works: page.works,
+    resources,
+    persistedKeys,
+  }).map((task) => ({ key: task.key, done: task.done === true, commandId: task.commandId }));
 }
 
 // ── Runtime projection ───────────────────────────────────────────────────────
@@ -1579,13 +1632,16 @@ export async function listShowcaseDiscussion({ verseId, userId, workId, limit = 
   if (countError) throw countError;
 
   const last = roots[roots.length - 1];
+  // VERSE-B6 SH-1: a muted member reads, but the composer is closed with a reason.
+  const mute = await readNativeDiscussionMute(context);
+  const canComment = work.metadata?.allowComments !== false && !mute.muted;
   return {
     workId: String(work.id),
     threads,
     total: Number(count) || 0,
     nextCursor: (rootRows || []).length > pageSize && last ? encodeDiscussionCursor(last) : null,
     // Server-issued, never inferred by the surface from a role label.
-    capabilities: { canComment: work.metadata?.allowComments !== false, canReply: work.metadata?.allowComments !== false },
+    capabilities: { canComment, canReply: canComment, ...(mute.muted ? { mutedUntil: mute.until } : {}) },
   };
 }
 
@@ -1639,6 +1695,8 @@ export async function mutateShowcaseDiscussionComment({ verseId, userId, workId,
   if (operation === "edit" && (!value || value.length > DISCUSSION_TEXT_MAX)) {
     throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_INVALID", "Write a shorter comment.", 400);
   }
+  // A muted member cannot rewrite what they said; removing it stays allowed.
+  if (operation === "edit") await assertNativeDiscussionNotMuted(context);
   const mutation = await mutateOwnedComment({
     commentId: id,
     postId: work.id,
