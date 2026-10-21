@@ -42,7 +42,11 @@ check('all12 drafts / zero actions', before['drafts'] == after['drafts'] == 12 a
 check('working/durable journal unchanged', before['journalHash'] == after['journalHash'] == before['workingHash'] == after['workingHash'])
 check('each retained row unchanged', before['rows'] == after['rows'])
 check('recovery storage unchanged', before['storage'] == after['storage'])
-check('session cookie hashes unchanged', before['cookies'] == after['cookies'])
+old={(c['domain'],c['name']):c['valueHash'] for c in before['cookies']}; new={(c['domain'],c['name']):c['valueHash'] for c in after['cookies']}
+cookie_changes=[key[1] for key in old if old[key]!=new.get(key)]
+check('sign-in/push retained; only CSRF may renew', all(name=='XSRF-TOKEN' for name in cookie_changes) and set(old)==set(new))
+live=read(HERE/'cookie-live.json')['rows']
+check('renewed CSRF secure session', any(c['name']=='XSRF-TOKEN' and c['secure'] and c['session'] for c in live))
 check('installed exact APK', sha(installed) == sha(ordinary))
 assets = []
 with ZipFile(installed) as archive:
@@ -63,7 +67,7 @@ for kind in ['fixture', 'ordinary']:
  check(kind + ': signer unchanged', '2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556' in (HERE / ('signer-' + kind + '.txt')).read_text(encoding='utf-8-sig'))
 final = read(HERE / 'final-status.json')
 check('launcher, keyboard closed, no lock/forward', not final['rora']['foreground'] and not final['screen']['keyboardShown'] and not final['forwards'] and not final['lock'])
-result = {'source': SOURCE, 'fixtureSha256': sha(fixture), 'ordinarySha256': sha(ordinary), 'assets': assets, 'checks': checks, 'passed': sum(c['pass'] for c in checks), 'total': len(checks), 'failed': [c for c in checks if not c['pass']]}
+result = {'source': SOURCE, 'cookieChanges': cookie_changes, 'fixtureSha256': sha(fixture), 'ordinarySha256': sha(ordinary), 'assets': assets, 'checks': checks, 'passed': sum(c['pass'] for c in checks), 'total': len(checks), 'failed': [c for c in checks if not c['pass']]}
 (HERE / 'verification.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
 print(json.dumps({k: result[k] for k in ['source', 'fixtureSha256', 'ordinarySha256', 'passed', 'total', 'failed']}))
 raise SystemExit(bool(result['failed']))

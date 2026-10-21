@@ -2,13 +2,20 @@
 
 ## 1 RESUME HERE
 
-Unit D + Unit C review correction; android-incorporate-server/android-mvifhchi-empic. Branch android/verse-b6, C:/rw/main-b4. Started ecac83fc. Exact server01fc78abe9b404ca01047accc798607268ebc446 merged at ae7dc7db55c0df3486942b8a7790331db675d75d; server7bd already merged. New product commit contains this context; final publication pins it.
+UnitD continues; urgent UnitC Preview correction. Task android-incorporate-server/android-mvifhchi-empic. Worktree C:/rw/main-b4, branch android/verse-b6. Product9b0276e8940b1ff96183b598f41b86f8baf45467; final publication adds only evidence/docs. Started ecac83fc; exact server01fc78abe9b404ca01047accc798607268ebc446 merged at ae7dc7db;7bd was already merged. No production access.
 
-UnitC#689 changes-required exact56504e6f: only I6-C-STUDIO-01 Preview status/scope/selectors. Implemented responsive reader-only geometry and short status;14 I tests pass (8 Preview +6 version/layout Apply). Unchanged UnitC passes carry. Server#692 closes freeze03 and supplies exact report status GET; client integrated it, never queue inference/replay. Mandatory17/18/9561 green. D context9/media9/contracts40 pass; final recovery tests and physical evidence are in progress at implementation checkpoint.
+DONE: #689 UnitC verdict consumed (exact56504e6f, only I6-C-STUDIO-01). Short Preview status/scope and selectors repaired. A16 exposed right-edge popovers and hard-coded dark popover background; both fixed.14 Apply/geometry I cases then8 contrast I cases pass;6 unchanged Apply cases carry. b879 has32 A16 geometry captures; final9b has200% palette supplement, with100% geometry carried only across one background-property delta. Final receipt/report has exact source/APKs/preservation. UnitC still needs focused paired re-review, not whole-suite rerun.
 
-Preserved unrelated inputs (never add/reset/clean): docs/reports/self-verse-variant-layer/, output/, rora-frontend/.playwright-cli/, tests/fixtures/.b6-device-generator.mjs and verse-b6-device-data.json. New intended product/tests/report/context are staged explicitly when committed.
+D: freeze03 closed by server01fc78ab, mandatory17/18/9561 green. Pending report decisions use exact authorized by-id GET, never queue inference or replay;15 scoped recovery cases +Main negativecontrol pass. Context denial9, actual fixture media bytes9 and contracts40 pass. Bounded A16 FoundrySwitchboard8 captures: Menu/access/personas/search and report-note100/200, exact Main offset1492.2667 restored. Full D matrix remains open.
 
-Next (checkpoint): all by-id cases, lint/legal and14 Preview/Apply checks complete; product b879a2265b4825e4fab0ced511cbd25a63213c29 includes popover repair; check_go build exact product; freshly preserve account30/all drafts/actions/signing and safe launcher, install isolated fixture, focused V1/V2 cream/dark100/200 Preview evidence. Restore ordinary exact product and verify fixture absence/preservation. Extend D task/NR-1 checks as coherent. Publish one client-progress, not UnitD slice until coherent physical proof; iMac rechecks UnitC Preview delta. Do not wait/poll board. D long-history, wider inputs, projected Studio and both-phone review remain open. No production action.
+NEXT in order:
+1. Consume the focused UnitC Preview re-review, address concrete findings first. Carry #689 unchanged passes.
+2. Finish D physical coverage: all3 layouts/two palettes100/200, NR-1 every input class, long history/anchor, Menu/root Main return, projected Studio and media/denial. D-IME-01: immediate Back during opening keyboard once cleared Menu search while IME stayed; settled repeats pass. Reproduce/classify, do not call the harness delay a fix.
+3. D-MATRIX remaining races/live media authority; then coherent client-slice. Showcase not started. FullStage1 releases use combinedR only.
+
+No owner blocker. Fresh preservation before every dev upgrade; check_go build/install; no real mutations. Do not label progress a slice or claim owner acceptance. FINAL PHONE: ordinary9b installed SHAe4124409b75d0513059810cccc2f6ce4b773ea0895b5aa9aca8113023ecdd19e;233/233 receipt checks,152 assets, fixture absent. Account30/12drafts/0actions, every journal row/value and sign-in preserved; secureCSRF renewed only. Launcher, lock/forwards clear at19:40Z. No further phone work pending this turn.
+
+Preserved unrelated untracked inputs: docs/reports/self-verse-variant-layer/, output/, rora-frontend/.playwright-cli/, tests/fixtures/.b6-device-generator.mjs and verse-b6-device-data.json. Never add/reset/clean them. This turn's temporary generator bundles are removed and original generated JSON restored at final cleanup. No pending product edit; final docs/evidence are committed with publication.
 
 ## 2 READ FIRST
 
@@ -41,8 +48,5 @@ Next (checkpoint): all by-id cases, lint/legal and14 Preview/Apply checks comple
 
 ## 4 TURN LOG
 
-- 2026-10-21 prior: UnitB pass#660; UnitC56504e6f pending exact review; UnitD recipe progress#673/c6dd691c installed ordinary0dbc5d11.
-- 2026-10-21 integration/roles: recovered D, generic isolation/freeze01; merged9cbeab7f, D6/U7 tests13+Reader9 passed; freeze02 one helper, no install.
-- 2026-10-21 current: merged2b0b72a7/7bd70271; member names, nested access page/read/recovery, V2 binding and D-MATRIX regressions; freeze03 nine route entries; no build/install. See current report for final verification.
-
-- 2026-10-21 current: UnitC Preview repaired with14 I; server01fc78ab merged; freeze03 closed; exact report recovery/client and D context/media tests added. A16 found popover right-edge clipping on2c223348; toolbar-anchored popovers now pass14 isolated cases; b87932 A16 geometry captures pass; cream popover contrast2.294 exposed, now rd-panel token fixed and8 I pass.200% colour recheck bothversions/palettes and ordinary restoration next;100% geometry carries by one background-property delta. BoundedD FoundrySwitchboard8 captures and exact Main1492.2667 restore pass; otherD coverage pending. Initial phone captures retained.
+- 2026-10-21 previous: UnitB pass#660; UnitC56504e6f; D1 c6dd691c/product0dbc5d11 installed ordinaryfb7e. D roles8e0cb7f and D recovery57418695/ecac83fc followed; freeze01/02 resolved, freeze03 queued.
+- 2026-10-21 current: consumed UnitC#689 +server#692/01fc78ab; product2c223348 exact report recovery/Preview, b879 popover geometry,9b0276e8 palette. Final report/receipt pins I/A16/preservation and limits. One client-progress; focused UnitC re-review and widerD remain.

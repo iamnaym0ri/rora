@@ -1,0 +1,132 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-21T19:39:50.015Z",
+  "pid": "21077",
+  "route": "/profile/mr.jj",
+  "accounts": [
+    30
+  ],
+  "viewportScale": 1,
+  "focus": "BODY",
+  "drafts": 12,
+  "actions": 0,
+  "mutations": 0,
+  "journalHash": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304",
+  "workingHash": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304",
+  "rows": [
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3438:mutations",
+      "type": "draft",
+      "valueHash": "e700735cfd4366947a9ed3a4cdea23ceaf24925efde303dab99bc8f40cd29fcd"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3442:reply",
+      "type": "draft",
+      "valueHash": "f49ee0db5ce97e4d5e552dd98d3a59a985153e4c0b1c930e1934980db3f29963"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3440",
+      "type": "draft",
+      "valueHash": "2fce82179c1def7548bc81b7416467d7bd703ce9bed0f2d18794d16f2fd6e8ee"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3440:reply",
+      "type": "draft",
+      "valueHash": "77e4cdf1ddea2b808c79e26696d31275beddda07a29bce7739643ab10a3e42c8"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3438",
+      "type": "draft",
+      "valueHash": "75e244589f3c592aff06bdf811b3af1534fe4f04e182fcabf1e2ca282c33e05a"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3438:reply",
+      "type": "draft",
+      "valueHash": "91bddbe28d9e75674fde3c91dc5b38bfedb78b6db20173132122880ada8665c0"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3444",
+      "type": "draft",
+      "valueHash": "400ef0acda1197aec311f0da6a5fd11d9fac7e473a4572cf3e4506b8f2937af8"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3444:reply",
+      "type": "draft",
+      "valueHash": "559e61f56b6db72e84a3c45f9313ba10ec53bb16d1392d4b0d1a7b02bddeb044"
+    },
+    {
+      "account": 30,
+      "key": "draft:message:main:66",
+      "type": "draft",
+      "valueHash": "35dfd559098590c0cd5ca3dd09722183cbf35380d1cf1d34130048890931e844"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:303:reader:3452:reply",
+      "type": "draft",
+      "valueHash": "7969006eb50b8d3f762fcebe9fcb9498c40dcb46d4852c31050fbc90b0cafc3e"
+    },
+    {
+      "account": 30,
+      "key": "draft:message:main:2",
+      "type": "draft",
+      "valueHash": "96c783822798526352a7879a958a7347f049c2836bf542aa059e34a8eea3575e"
+    },
+    {
+      "account": 30,
+      "key": "draft:message:main:210",
+      "type": "draft",
+      "valueHash": "55d281504cb98072a413b5be4d546fad59a41b88d3fe649b8b0302e448d210dd"
+    }
+  ],
+  "storage": [
+    {
+      "key": "rora.push.binding.v1",
+      "hash": "364d1f2bac6fe57e9f87ba3c8c6dae712b79ad378879ac16f76ad0639f6d2884"
+    },
+    {
+      "key": "rora.push.installation.v1",
+      "hash": "77f3347e46d4f8a757dd55418b1ec787271c164f34dc926bf7867374b2689f14"
+    },
+    {
+      "key": "rora.push.notificationOwner.v1",
+      "hash": "ef2cf759c25850ef35789498d34ea18d46833984a14e72b9245e75fcc01c7f42"
+    },
+    {
+      "key": "rora.push.taps.v1",
+      "hash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23"
+    },
+    {
+      "key": "rora.recovery.v1",
+      "hash": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304"
+    }
+  ],
+  "cookies": [
+    {
+      "name": "rora_push_install",
+      "domain": "api.rorasocial.com",
+      "httpOnly": true,
+      "valueHash": "3cd6f3847e5a01ae9a1cc2d8a60ed222b6ac9ccfcadd7ed96022955c3b152aa5"
+    },
+    {
+      "name": "connect.sid",
+      "domain": "api.rorasocial.com",
+      "httpOnly": true,
+      "valueHash": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95"
+    },
+    {
+      "name": "XSRF-TOKEN",
+      "domain": "api.rorasocial.com",
+      "httpOnly": false,
+      "valueHash": "bfc97123de437e82880dac027ad13d94d56085db8b367648229ebcf39e6edb2c"
+    }
+  ]
+}
