@@ -25,6 +25,9 @@ const mocks = vi.hoisted(() => {
   process.env.EMBED_WORKER_URL = "https://worker.edit-gate.invalid";
   process.env.RORA_PUBLIC_MEDIA_ORIGIN = "https://api.edit-gate.invalid";
   process.env.RORA_MEDIA_REFERENCE_SECRET = "edit-gate-tests-reference-secret";
+  // VERSE-B6 SC-OP: a Showcase create is a B5 operation (keyed fingerprint).
+  process.env.RORA_VERIFIER_KEY_ACTIVE = "test1";
+  process.env.RORA_VERIFIER_KEY_TEST1 = Buffer.alloc(32, 7).toString("base64");
   delete process.env.RORA_PUBLICATION_GATE;
 
   const policy = { active: true, autoRemove: ["edit-gate-refused-fixture"], blocklist: ["edit-gate-held-fixture"], media: true, text: true };

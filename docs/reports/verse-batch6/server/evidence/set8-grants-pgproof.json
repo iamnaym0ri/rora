@@ -1,0 +1,28 @@
+{
+  "proof": "tests/verseB6ChannelGrants.pgproof.mjs",
+  "ranAt": "2026-10-21T02:50:56.988Z",
+  "server": "17.11 (Debian 17.11-1.pgdg13+2)",
+  "image": "postgres:17",
+  "migration": {
+    "file": "VERSE_B6_2026-10-21_channel_access_grants.sql",
+    "sha256": "6b72dc06738c6a62aef6d10c2f20e137f7b0f71e57ec999448f509ec8026131c"
+  },
+  "rollback": {
+    "file": "VERSE_B6_2026-10-21_channel_access_grants.rollback.sql",
+    "sha256": "f92230e359cb6ca5d7aaeeed60a10ad32346423795df9f240df210281982b134"
+  },
+  "liveFunctionMd5": {
+    "assert_channel_hub_attachment_write_authority(bigint,bigint,bigint,bigint,bigint)": "7775f70432aaef01beeffcce35a0f663",
+    "authorize_owned_media_v4(uuid,bigint)": "89e83a5ba6aea0cbef51894c2e01d556"
+  },
+  "cells": [
+    "G0 the disposable authorities are md5-identical to production (the attachment one with its CRLF bytes)",
+    "G1 the migration applies, then applies again without change (idempotent)",
+    "G2 catalog, RLS and grants; D-066 runtime read as service_role; anon/authenticated see nothing; only the function inserts",
+    "G3 approve is atomic; a committed retry answers already_approved; the refusals hold; two concurrent approvals of one request grant once",
+    "G4 revoke → re-request → re-approve re-activates the same grant; repeated denials don't collide; one pending per member and channel",
+    "G5 attachment write authority: an active grant admits (announcements, owner-write); revoked, other-channel, non-member and private-room cases refuse",
+    "G6 channel attachment bytes: the patched clause (verbatim from authorize_owned_media_v4) admits exactly the granted member",
+    "G7 rollback restores both production md5s exactly, keeps the grants, keeps the one-pending index while history needs it; re-apply works"
+  ]
+}

@@ -55,6 +55,7 @@ import { getPostPublicationReview } from "../../moderationArch/moderation/public
 import { logger } from "../../shared/logger.js";
 import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import { deleteResourceObject } from "../../shared/resourceStorage.js";
+import { verseCommentMute, verseCommentMutedBody } from "./verseCommentMute.js";
 
 // ─── Helpers ────────────────────────────────────────────────────
 
@@ -744,6 +745,12 @@ async function mutateInteraction(req, res, operation) {
         // Native routes re-prove recipe activation, archive state and the
         // caller's exact native identity. Do not bypass them through aliases.
         return res.status(409).json({ error: "Use this work's native discussion endpoint.", code: "native_discussion_required" });
+      }
+      // VERSE-B6 owner Q5: a muted member can't edit here either (as in native
+      // discussions); a delete stays allowed, and a committed edit replays.
+      if (operation === "edit" && !replayed) {
+        const mute = await verseCommentMute(post, userId);
+        if (mute.muted) return res.status(403).json(verseCommentMutedBody(mute.until));
       }
     }
 

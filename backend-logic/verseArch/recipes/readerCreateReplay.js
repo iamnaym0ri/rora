@@ -30,6 +30,7 @@
 
 import { requestOperation, readOperationResult } from "../../roraArch/reliability/operationIdentity.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
+import { mediaErrorResponse, toTypedMediaError } from "../../shared/mediaErrors.js";
 
 export const READER_CREATE_OPERATION_KIND = "main_post";
 
@@ -95,6 +96,44 @@ export function readerCreateErrorOutcome(err) {
   if (err?.code === "operation_expired") return EXPIRED;
   if (err?.code === "operation_committed_unavailable") return committedUnavailable();
   return STATE_UNKNOWN;
+}
+
+/**
+ * VERSE-B6 SR6-06: the failure of a keyed create, with the upload layer's own
+ * answers kept. A typed media refusal is NOT "unknown, resend": invalid bytes
+ * (400), an expired upload stage (410) or this key's upload slot holding other
+ * bytes (409) can't be repaired by resending the same key. Status first, so a
+ * racing original that committed under this key answers instead (its replay,
+ * or 409 if this request's content differs). Only when no work is committed
+ * under the key does the typed media answer go back, with what the receipt
+ * check found. The server never mints a key; a replacement submission is the
+ * client's (and the person's) decision, after it has reconciled.
+ */
+export async function readerCreateFailureOutcome(err, operation, { verseId, userId }) {
+  if (["idempotency_conflict", "operation_expired", "operation_committed_unavailable"].includes(err?.code)) {
+    return readerCreateErrorOutcome(err);
+  }
+  const typed = toTypedMediaError(err);
+  if (!typed) return STATE_UNKNOWN;
+  const mapped = mediaErrorResponse(typed, { afterReceiptBeforeInsert: true });
+  if (typed.status >= 500) {
+    // A transient upload answer: resending the same key is right, as before.
+    return { status: mapped.status, headers: mapped.headers, body: { ok: false, ...mapped.body, retryable: true } };
+  }
+  const committed = await recoverReaderCreate(operation, { verseId, userId });
+  if (committed) return committed;
+  return {
+    status: mapped.status,
+    headers: mapped.headers,
+    body: {
+      ok: false,
+      ...mapped.body,
+      retryable: false,
+      // definite refusals (bad or oversized bytes) can never commit under this
+      // key; a slot conflict or expiry means nothing had committed when checked.
+      operation: mapped.body.operation || { state: "not_found" },
+    },
+  };
 }
 
 /**

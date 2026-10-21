@@ -4,7 +4,10 @@ One section per role, each kept current by its owner so a fresh session can resu
 
 ## server
 
-**Current state (2026-10-21, after set 7):**
+**Current state (2026-10-21, after set 8 + SR6-06, one commit):**
+- **This commit** recovers the interrupted set 8 turn (unchanged) and fixes the iMac's #606: SR6-06 typed permanent upload outcomes, committed-winner reconciliation, and the wording/label corrections. Contracts revision 9. Report `server/set8-2026-10-21.md` §6.
+- **Set 8** (report `server/set8-2026-10-21.md`): the owner's Q4 (option B: anonymous artist on the public wall, canonical /s share links), Q5 (the Verse mute on Main's comment path; approved Main change "owner Q5 21 Oct"), Q6 (NEW SYSTEM per-member channel grants, C6-CH-GRANT, CH-L1 closed) and the approved repairs SC-4, SC-OP and CH-HIST-1. Contracts revision 8.
+- **Two migrations written and proven, neither applied:** `VERSE_B6_2026-10-21_channel_access_grants.sql` (SENSITIVE, sha256 `6b72dc06…`, apply **before** the API) and `VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql` (`d41a871b…`, apply **after** the API).
 - **Set 7** (report `server/set7-2026-10-21.md`): the command freeze is reconciled to android's client `3f124096`, so `test:command-panel-phase2` passes on the combination (freeze 9568/9568). New contract C6-CH-HIST (I6-CH-06) answers the Channel Hub history question, with named limitation CH-HIST-1 and a proposed keyset repair. **This branch alone fails the freeze until combined with android ≥ `3f124096`** (intended).
 - Branch `server/verse-b6` from the base `dec33f21`. **The backend differs from the deployed R `1805fe28`**, so Stage 1 needs a backend deploy. Backend product commits:
   - `3f048715` (set 2);
@@ -19,26 +22,27 @@ One section per role, each kept current by its owner so a fresh session can resu
 - Set 4: this branch alone fails the client freeze by one entry until combined with android ≥ `f08d42f7` (intended; C6-FRAME-01).
 - ios-review of `31456da5` (native `1a00eb44`): **pass**, with the binding assembly gate C6-NATIVE-01.
 - Contracts: revision 6 in `contracts.md` (set 1 `6837a695`, set 2 `9ef733b7`, set 3 `c0e456cd`, set 4 `a8c3ee5a`, set 5 `48d078d8`).
-- With the owner: Q4–Q6 (C6-AUTH.Q1 public Showcase wall; the Main-seam mute; NEW SYSTEM channel grants for CH-L1), untouched.
+- Q4–Q6 decided by the owner (21 Oct) and implemented in set 8.
 - Production read-only at B6 start: `/health` `deployedSha` `1805fe28`, 14/14 workers; Railway `9df352ba`; Vercel `dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN`.
 - Combined branch `server/verse-b6-r`: not created yet.
 
 **Release-proposal inputs so far (for `server-assemble`):**
-1. Backend deploy: backend bytes differ from `1805fe28`.
-2. The report-uniqueness migration: order, pre-check, verification and rollback in `server/sr6-address-2026-10-21.md` §3. Sensitivity low, listed for the owner's decision.
-3. Gate C6-NATIVE-01: native `1a00eb44` only with every /verse input surface proven on iPhone.
-4. Client contract: Reader create resends become safe only once the B6 backend is live.
+1. The grants migration (Q6), applied **before** the API deploy: `server/set8-2026-10-21.md` §2. SENSITIVE, listed separately.
+2. Backend deploy: backend bytes differ from `1805fe28`. Production has `RORA_VERIFIER_KEY_ACTIVE`/`_K1` (names checked), which Showcase create now needs.
+3. The report-uniqueness migration, applied **after** the API: `server/sr6-address-2026-10-21.md` §3. Sensitivity low.
+4. Gate C6-NATIVE-01: native `1a00eb44` only with every /verse input surface proven on iPhone.
+5. Client contract: Reader and Showcase create resends become safe only once the B6 backend is live.
 
 **Read, in order:**
-1. `docs/reports/verse-batch6/server/set7-2026-10-21.md` (freeze reconciliation, C6-CH-HIST), then `docs/reports/verse-batch6/server/sr6-address-2026-10-21.md` (set 6: finding → fix → test, the migration, android's contract changes, limits).
+1. `docs/reports/verse-batch6/server/set8-2026-10-21.md` (Q4–Q6, SC-4, SC-OP, CH-HIST-1, the grants migration), then `set7-2026-10-21.md` (freeze reconciliation, C6-CH-HIST), then `docs/reports/verse-batch6/server/sr6-address-2026-10-21.md` (set 6: finding → fix → test, the migration, android's contract changes, limits).
 2. `docs/reports/verse-batch6/contracts.md`: C6-OP.1, C6-OPS, C6-SETUP, C6-LIM, C6-SCHEMA (revision 6), then C6-CMD.R/SC/CH/SH, C6-DS, C6-MAIN, C6-AUTH, C6-ID, C6-FRAME-01, C6-NATIVE-01.
 3. `docs/reports/verse-batch6/server/set4-2026-10-21.md`, `set3-2026-10-21.md`, `set2-2026-10-21.md`, `unit-a-2026-10-20.md`, `ios-review-31456da5.md`.
 4. Evidence in `docs/reports/verse-batch6/server/evidence/`: `sr6-tests.txt`, `sr6-pgproof.json`, `set4-tests.txt`, `set3-tests.txt`, `set2-tests.txt`, `unit-a-focused-contract-tests.txt`.
 5. `docs/reports/verse-batch6/investigations/server/PROVENANCE.md`.
 
 **Next server work (planned order):**
-1. The owner's Q4–Q6 answers (directive #77): Q4 option B (public wall; anonymous artist rule; canonical /s/verse share); Q5 the Verse mute on Main's comment path (approved Main UI change, "owner Q5 21 Oct"); Q6 per-member channel grants (migration + D-066 read). Then the SC-4 and SC-OP candidates.
-2. The iMac's delta re-review of set 6; fix only what it finds.
+1. The iMac's reviews (set 6 SR6 re-review; set 8 server review); fix only what they find.
+2. Android's command-freeze deltas each turn (#75); contract requests from android.
 3. Android's contract requests; remaining 1.19/1.20/1.23 items from slices; the SC-OP and Showcase setup (SC-4) candidates if the coordinator wants them in Stage 1; the L5 finalization-failure fixture.
 4. Assembly on `server/verse-b6-r` and the single release proposal (backend deploy + the one migration).
 
@@ -46,4 +50,4 @@ One section per role, each kept current by its owner so a fresh session can resu
 - Disposable-Postgres proofs: `startDisposablePostgres(label, { image: "postgres:17" })` (the Supabase image isn't cached here). Embedded proofs need `LD_LIBRARY_PATH` pointed at a temp dir of soname symlinks to `backend-logic/node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`; never edit `node_modules`.
 - For read-only production probes, extract only the `DATABASE_URL` line from the backend `.env` (never source the whole file).
 
-**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = the server-source after this commit. Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.
+**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = the server-source after this commit (#606 addressed). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.

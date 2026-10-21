@@ -172,6 +172,10 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "verse_referrals",                 columns: ["referrer_user_id"], disposition: DISPOSITION.PURGE },
   { table: "verse_referral_conversions",      columns: ["joined_user_id"],   disposition: DISPOSITION.PURGE },
   { table: "verse_channel_access_requests",   columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  // VERSE-B6 C6-CH-GRANT: a member's owner-granted channel access (2026-10-21).
+  // The table must exist before an API carrying this entry runs a purge
+  // (VERSE_B6_2026-10-21_channel_access_grants.sql is applied first).
+  { table: "verse_chat_channel_grants",       columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "call_participants",               columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "main_message_participants",       columns: ["user_id"],        disposition: DISPOSITION.PURGE },
 

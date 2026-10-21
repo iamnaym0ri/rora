@@ -138,6 +138,10 @@ async function listChannelHubTargets({ verse, subaccount, userId }) {
     rooms,
     channels,
     privateRoomMemberIds: (privateResult?.rows || []).map((row) => Number(row.room_id)),
+    // VERSE-B6 C6-CH-GRANT: the member's owner grants in this Verse.
+    grantedChannelIds: typeof channelHubWallSummaryModel.listActiveChannelGrants === "function"
+      ? await channelHubWallSummaryModel.listActiveChannelGrants({ verseId, userId })
+      : [],
   });
   const readableById = new Map(authority.readable.map((entry) => [Number(entry.channel.id), entry]));
   if (!readableById.size) return [];
@@ -185,6 +189,7 @@ async function listChannelHubTargets({ verse, subaccount, userId }) {
       isOwner: authority.isOwner,
       membership: authority.membership,
       verse: authority.verse,
+      granted: authority.grantedChannels?.has(Number(channel.id)) === true,
     });
     return {
       targetId: buildCommunicationTargetId("channel", channelId),
