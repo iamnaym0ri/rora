@@ -15,6 +15,14 @@
   --sbw-line-soft: var(--chdz-c-line-soft, #1c1c1e);
   --sbw-line-strong: var(--chdz-c-line-strong, #333336);
   --sbw-ember: var(--chdz-c-accent, var(--sbw-runtime-accent, #f07a4b));
+  --sbw-ember-dim: var(--chdz-c-accent-dim, #7a4433);
+  --sbw-ember-wash: var(--chdz-c-accent-wash, rgba(240, 122, 75, 0.12));
+  /* Use the existing Studio contrast projection for semantic text as well as
+     surfaces; fixed dark-theme hues disappear on a configured light bed. */
+  --sbw-live: var(--chdz-c-live, #84d6a4);
+  --sbw-gold: var(--chdz-c-gold, #dcab5e);
+  --sbw-rose: var(--chdz-c-rose, #d0708a);
+  --sbw-iris: var(--chdz-c-iris, #9aa0ec);
   --sbw-danger: var(--chdz-c-danger, #e0616e);
   --sbw-font-ui: var(--chdz-ui-font, var(--sbw-font-body));
   position: relative; top: var(--mobile-visible-top, 0px);

@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
+import { commandTextContrast } from '../fixtures/verse-b6-contrast.mjs';
 import { mockB6Channel, hubLayouts } from './verse-b6-channel.fixture';
 import { CHANNEL_HUB_CONTEXT_SCENES as scenes } from '../../src/blocks/features/channel-hub/contracts/fixtures/contextScenes.js';
 
 test.beforeEach(async ({ page }) => page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
 
 for (const layout of hubLayouts) {
-  test(`${layout} successful People, Material and References context loads`, async ({ page }) => {
-    const fixture = await mockB6Channel(page, layout);
+  for (const palette of ['foundry', 'porcelain']) test(`${layout} ${palette} successful People, Material and References context loads`, async ({ page }) => {
+    const fixture = await mockB6Channel(page, layout, palette);
     const channel = fixture.wall.rooms[0].channels[0];
     const remap = value => {
       if (Array.isArray(value)) return value.map(remap);
@@ -24,6 +25,8 @@ for (const layout of hubLayouts) {
     for (const [label, text] of [['People', 'Member 41-2'], ['Material', 'Resource 41-1'], ['References', 'Reference 41-2']]) {
       await page.getByRole('button', { name: label, exact: true }).click();
       await expect(page.getByText(text, { exact: true })).toBeVisible();
+      const contrast = await page.locator('.ch-phone').evaluate(commandTextContrast);
+      expect(contrast.failures.filter(row => !row.disabled && row.chain.every(c => Number(c.opacity) > 0)).map(r => ({ text: r.text, ratio: r.ratio }))).toEqual([]);
       await page.getByRole('button', { name: /Close (People|Material|References?|context)/i }).click();
     }
     expect(reads).toEqual(['people', 'material', 'references']);
