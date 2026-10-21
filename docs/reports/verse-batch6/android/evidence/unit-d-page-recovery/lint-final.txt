@@ -7,4 +7,3 @@ C:\rw\main-b4\rora-frontend\src\verseNav.jsx
   5754:6   warning  React Hook useEffect has a missing dependency: 'canonicalVerseType'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                    react-hooks/exhaustive-deps
 
 ✖ 3 problems (0 errors, 3 warnings)
-

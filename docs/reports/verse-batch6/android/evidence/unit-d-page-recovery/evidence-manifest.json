@@ -159,8 +159,8 @@
     },
     {
       "path": "lint-final.txt",
-      "sha256": "7112bfc631f807435b2d4807faa7cf3fd3015fb09a6b6d3b0858018e456cb625",
-      "bytes": 2182
+      "sha256": "b67e16cd9e7b0e7e191efbbc9cf5f8d2e8628c33020c70df000ffa7ce3866417",
+      "bytes": 2181
     },
     {
       "path": "lint-task-pages.txt",
@@ -169,8 +169,8 @@
     },
     {
       "path": "lint.txt",
-      "sha256": "86e4bf528e107a1a75066626e0bccd773725463b13bbc0f4df017f12772d2061",
-      "bytes": 2139
+      "sha256": "b7304655ec0bce2d90554ac3b10c827495ddd68592964a858af0e6d342ac3b3c",
+      "bytes": 2138
     },
     {
       "path": "node-final.txt",

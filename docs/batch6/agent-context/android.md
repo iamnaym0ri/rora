@@ -2,7 +2,7 @@
 
 ## 1 RESUME HERE
 
-Unit D continuation; task android-incorporate-server, execution android-mvif6xt4-c1c42. Branch android/verse-b6, C:/rw/main-b4. Product SOURCE_PENDING; publication child pins it. Started c4cd7579/8e0cb7f. Exact server2b0b72a78ed13216612aeebf7b7f50195dcb3416 merged at277986262; validated artifact hashes matched. Server7bd70271b01f2cbb23d72e148e8241d68ce68982 (#687) merged at e4dbdb535726282f05297633ce891dacba957b49. Freeze01/02 CLOSED by those earlier reconciliations.
+Unit D continuation; task android-incorporate-server, execution android-mvif6xt4-c1c42. Branch android/verse-b6, C:/rw/main-b4. Product 57418695e923e3d042cb5ec1326145345cdce76c; publication child pins it. Started c4cd7579/8e0cb7f. Exact server2b0b72a78ed13216612aeebf7b7f50195dcb3416 merged at277986262; validated artifact hashes matched. Server7bd70271b01f2cbb23d72e148e8241d68ce68982 (#687) merged at e4dbdb535726282f05297633ce891dacba957b49. Freeze01/02 CLOSED by those earlier reconciliations.
 
 **UNRESOLVED B6-D-FREEZE-03:** nine exact access-request route comparisons; isolation17/operations18 pass, freeze9552/9561. See current report table and gate-final.txt. Server owns reconciliation. New coordinator rule: freeze deltas DO NOT end implementation; keep implementing and record every exact entry, but no build/install until green. Owner rule: agent/test/review/freeze dependencies are normal client-progress, never blocked.
 
@@ -20,7 +20,7 @@ Next, in order:
 
 ## 2 READ FIRST
 
-- CURRENT: docs/reports/verse-batch6/android/unit-d-page-recovery-2026-10-21.md @ SOURCE_PENDING; evidence/unit-d-page-recovery/ (raw failed fixture iterations retained with final scoped results).
+- CURRENT: docs/reports/verse-batch6/android/unit-d-page-recovery-2026-10-21.md @ 57418695e923e3d042cb5ec1326145345cdce76c; evidence/unit-d-page-recovery/ (raw failed fixture iterations retained with final scoped results).
 - Server sources:2b0b72a7 report server/set16-2026-10-21.md + contracts revision17/C6-CH-GRANT;7bd70271 server/set17-2026-10-21.md + freeze README. Server directive86 prohibits production reads through relay.
 - docs/reports/verse-batch6/index.md Android section; ledger.md per-ID state. Prior role checkpoint unit-d-role-progress-2026-10-21.md @8e0cb7f; unit-d-integration-blocked-2026-10-21.md @c820d5ac.
 - D start c6dd691c/product0dbc5d11: android/unit-d-start-2026-10-21.md and evidence/unit-d-start/verification.json (last actual Android install).
