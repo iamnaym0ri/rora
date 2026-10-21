@@ -59,6 +59,10 @@ axios.defaults.adapter = async config => {
   for (const v of data.variants) {
     const key = path === `/verses/enter/${v.id}` ? `/verses/enter/${v.slug}` : path;
     if (v.responses[key]) response = v.responses[key];
+    if(v.channelHub && path.startsWith(`/verses/${v.id}/channel-hub/context/`)) {
+      const params = config.params || Object.fromEntries(new URL(config.url, 'https://fixture.invalid').searchParams);
+      response = v.responses[`${path}?channelId=${params.channelId || 'verse'}${params.cursor?'&older':''}`];
+    }
     if(v.channelHub && path === '/verses/chat/messages') {
       const params = config.params || Object.fromEntries(new URL(config.url, 'https://fixture.invalid').searchParams);
       if(Number(params.verseId) === v.id) {
@@ -68,7 +72,7 @@ axios.defaults.adapter = async config => {
     }
   }
   response ||= data.common[path];
-  if (method !== 'GET' && !/^\/verses\/enter\/\d+$/.test(path)) response = /\/presence(?:\/|$)/.test(path) || /\/activity/.test(path) || /\/operational-telemetry\/command-results$/.test(path) || path === '/rora/main/verses/event'
+  if (method !== 'GET' && !/^\/verses\/enter\/\d+$/.test(path)) response = /\/presence(?:\/|$)/.test(path) || /^\/verses\/\d+\/channels\/\d+\/read$/.test(path) || /\/activity/.test(path) || /\/operational-telemetry\/command-results$/.test(path) || path === '/rora/main/verses/event'
     ? { status: 200, data: { ok: true, presence: { total: 0, members: [] } } }
     : { status: 503, data: { message: 'Writes are disabled in this phone fixture.' } };
   if (!response) { proof.blocked.push(path); response = { status: 200, data: {} }; }

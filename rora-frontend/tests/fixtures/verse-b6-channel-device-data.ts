@@ -4,6 +4,7 @@ import { mockB6Channel, hubLayouts } from '../visual/verse-b6-channel.fixture';
 import { CHANNEL_HUB_PRESETS } from '../../src/designStudio/core/recipes/channelHub/channelHubPresetCatalog.mjs';
 import { makeChannelHubContractV2Snapshot } from '../../src/designStudio/core/recipes/channelHub/channelHubShapeContractV2.mjs';
 import { createEmptyPresentationOverrides, applyPresentationOverrideOperations } from '../../src/designStudio/core/logic/presentationOverridesSchema.mjs';
+import { CHANNEL_HUB_CONTEXT_SCENES as scenes } from '../../src/blocks/features/channel-hub/contracts/fixtures/contextScenes.js';
 const out = JSON.parse(readFileSync('tests/fixtures/verse-b6-device-data.json','utf8'));
 out.variants = out.variants.filter(v => !v.channelHub);
 for (const layout of hubLayouts) for (const preset of ['foundry','porcelain']) {
@@ -53,6 +54,14 @@ for (const layout of hubLayouts) for (const preset of ['foundry','porcelain']) {
   responses[`/verses/${fixture.id}/moderation/reports/17`] = { status: 200, data: { available: true, report } };
   responses[`/verses/${fixture.id}/channels/restricted`] = { status: 200, data: { available: true, channels: [{ id: channel.id, name: channel.name, read_policy: 'restricted', write_policy: 'members' }] } };
   responses[`/verses/${fixture.id}/channels/${channel.id}/analytics`] = { status: 200, data: { available: true, metrics: { messages: { state: 'ok', value: 12 } } } };
+  // Production-shaped, bounded context pages; all identity remains synthetic.
+  for (const room of fixture.wall.rooms) for (const channel of room.channels) {
+    const remap = value => Array.isArray(value) ? value.map(remap) : value && typeof value === 'object'
+      ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'verseId' ? fixture.id : key === 'roomId' ? channel.roomId : key === 'channelId' ? channel.id : remap(item)])) : value;
+    for (const [pane, scene] of [['people','peoplePages'],['material','materialPages'],['references','referencePages']]) {
+      for (let page = 0; page < 2; page++) responses[`/verses/${fixture.id}/channel-hub/context/${pane}?channelId=${pane==='people'?'verse':channel.id}${page?'&older':''}`] = {status:200,data:remap(scenes[scene][41][page])};
+    }
+  }
   // Query selection is resolved by the fixture adapter, never a live service.
   for(const room of fixture.wall.rooms)for(const channel of room.channels) {
     const rows = first => Array.from({ length: 50 }, (_, i) => ({
