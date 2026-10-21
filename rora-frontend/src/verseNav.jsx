@@ -698,6 +698,7 @@ export default function VerseNav() {
     : null;
   const [rawPayload, setRawPayload] = useState(null);
   const [resolvedVerseId, setResolvedVerseId] = useState(null);
+  const [resolvedEntryIdentity, setResolvedEntryIdentity] = useState(null);
   const [entryAttempt, setEntryAttempt] = useState(0);
   const [entryState, setEntryState] = useState({ phase: "resolving", message: "" });
   const resolveEntryRequestRef = useRef(0);
@@ -719,6 +720,7 @@ export default function VerseNav() {
     const controller = new AbortController();
 
     setRawPayload(null);
+    setResolvedEntryIdentity(null);
     if (verseIdFromState) {
       setResolvedVerseId(verseIdFromState);
       setEntryState({ phase: "entering", message: "" });
@@ -736,6 +738,7 @@ export default function VerseNav() {
         if (requestId !== resolveEntryRequestRef.current || controller.signal.aborted) return;
         const nextVerseId = res?.data?.verseId;
         if (!nextVerseId) throw new Error("Verse resolution returned no identity");
+        setResolvedEntryIdentity({ slug: verseName, identity: res?.data?.identity || null });
         setResolvedVerseId(nextVerseId);
         setEntryState({ phase: "entering", message: "" });
       } catch (err) {
@@ -5899,7 +5902,9 @@ export default function VerseNav() {
     // A created Verse's template is not its identity. Only a predefined route
     // may supply a predefined loading name before the entry payload arrives.
     const loadingVerseKey = normalizeVerseAvailabilityKey(verseName);
-    const loadingVerseNativeName = String(state?.verseEntry?.name || '').trim()
+    const entryIdentity = state?.verseEntry?.name ? state.verseEntry
+      : resolvedEntryIdentity?.slug === verseName ? resolvedEntryIdentity.identity : null;
+    const loadingVerseNativeName = String(entryIdentity?.name || '').trim()
       || toLoadingVerseName(loadingVerseKey || verseName);
     const loadingVerseStyleClass = VERSE_LOADING_STYLE_CLASS_MAP[loadingVerseKey] || "";
     const entryFailed = entryState.phase === "error";
@@ -5936,7 +5941,7 @@ export default function VerseNav() {
                 Entering The{" "}
                 {/* A full title ("Aesthetic Verse") carries its own "Verse"; its
                     words keep the same gap as the line's other words. */}
-                <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()} style={{ wordSpacing: "0.28em", fontFamily: state?.verseEntry?.nativeFontFamily || undefined }}>
+                <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()} style={{ wordSpacing: "0.28em", fontFamily: entryIdentity?.nativeFontFamily || undefined }}>
                   {loadingVerseNativeName}
                 </span>
                 {/(?:^|\s)verse$/i.test(loadingVerseNativeName) ? null : " Verse"}

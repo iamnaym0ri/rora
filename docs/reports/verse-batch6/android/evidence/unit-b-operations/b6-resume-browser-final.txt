@@ -1,0 +1,67 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:8920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 16 tests using 1 worker
+
+(node:25876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-frame.spec.ts:23:1 › continuous reading, fitted Focus and return to the same live list (16.4s)
+  ok  2 tests\visual\verse-b6-frame.spec.ts:60:1 › late Hub content restores its element and then yields to new movement (4.8s)
+  ok  3 tests\visual\verse-b6-frame.spec.ts:87:1 › phone menu is an isolated index, nested Back and simulated IME fit (5.3s)
+  ok  4 tests\visual\verse-b6-frame.spec.ts:111:3 › D5 configuration 1: home, work and menu retain projected tokens (5.4s)
+  ok  5 tests\visual\verse-b6-frame.spec.ts:111:3 › D5 configuration 2: home, work and menu retain projected tokens (5.7s)
+  ok  6 tests\visual\verse-b6-frame.spec.ts:130:1 › legacy and V1 presentation survive, desktop keeps its paging and floating entry (10.4s)
+  ok  7 tests\visual\verse-b6-frame.spec.ts:148:1 › archive identity partial save retains notes, dirty Back and exact retry (5.6s)
+  ok  8 tests\visual\verse-b6-frame.spec.ts:179:1 › lost publication response keeps UUID and exact payload; next click only reads (9.0s)
+  ok  9 tests\visual\verse-b6-frame.spec.ts:203:1 › muted discussion retains readable thread and delete but no composer or edit (4.6s)
+  ok 10 tests\visual\verse-b6-frame.spec.ts:218:1 › large text preserves reading start, Focus bounds and command access (4.7s)
+  ok 11 tests\visual\verse-b6-frame.spec.ts:231:1 › share uses canonical runtime address; cancellation never completes setup (9.7s)
+  ok 12 tests\visual\verse-b6-frame.spec.ts:248:1 › setup on an old compiled manifest resolves server command IDs to real work actions (5.1s)
+  ok 13 tests\visual\verse-b6-frame.spec.ts:262:1 › curator split failure retains choices and dirty close keeps the editor (5.1s)
+  ok 14 tests\visual\verse-b6-frame.spec.ts:276:1 › initial definitive denial wins over concurrently successful work reads (7.6s)
+  x  15 tests\visual\verse-b6-frame.spec.ts:293:1 › native frame contract: discussion and command forms reveal inside visible scrollports (9.9s)
+(node:33268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 16 tests\visual\verse-b6-frame.spec.ts:329:1 › cold entry consumes authorized resolve name and font only on the name (8.5s)
+
+
+  1) tests\visual\verse-b6-frame.spec.ts:293:1 › native frame contract: discussion and command forms reveal inside visible scrollports 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m500[39m
+    Received:    [31m500.125[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      313 |   await visibleHeight(page, 508);
+      314 |   await expect.poll(async () => (await dialog.boundingBox())!.y + (await dialog.boundingBox())!.height).toBeLessThanOrEqual(508);
+    > 315 |   await expect.poll(async () => (await note.boundingBox())!.y + (await note.boundingBox())!.height).toBeLessThanOrEqual(500);
+          |   ^
+      316 |   expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      317 |   await page.keyboard.press('Escape');
+      318 |   await visibleHeight(page, 896);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:315:3
+
+    Error Context: test-results\verse-b6\verse-b6-frame-native-fram-02bfb--inside-visible-scrollports\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-frame-native-fram-02bfb--inside-visible-scrollports\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-frame-native-fram-02bfb--inside-visible-scrollports\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\verse-b6-frame.spec.ts:293:1 › native frame contract: discussion and command forms reveal inside visible scrollports 
+  15 passed (2.1m)

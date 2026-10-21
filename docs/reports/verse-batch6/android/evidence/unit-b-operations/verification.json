@@ -4,20 +4,24 @@
   "inputs": {
     "ios": "7ada720554bd217165782d52288ec754eae5fd40",
     "server_set2": "9ef733b73dc00ec153b0e642eaaa6c3506fe0516",
-    "server_set3": "c0e456cd47c85d0069b63ed6ba9fe89369024d91"
+    "server_set3": "c0e456cd47c85d0069b63ed6ba9fe89369024d91",
+    "server_set4": "a8c3ee5a71935a628f619ef08967517e3d52c70c",
+    "ios_frame": "31456da52dbba75959a05b64ab4a3816ec3e7731"
   },
   "tests": {
-    "browser": "14 cases; 13 pass full run, corrected denied-copy assertion and affected identity/setup/denial cases3/3; setup direct destination1/1; final delta verification recorded in publication receipt",
-    "node": "12/12",
-    "eslint": "changed JS/JSX: no errors",
-    "legal": "four inherited readiness failures only; no binding delta"
+    "browser": "16 distinct cases pass: full run15/16, one new geometry assertion missed only by0.125CSSpx; documented1px rounding tolerance retains7px keyboard gap, affected case rerun1/1. Earlier final recovery module case1/1.",
+    "node": "14/14",
+    "eslint": "0 errors; 3 inherited verseNav hook warnings",
+    "legal": "4 inherited readiness issues only; verseNav binding refreshed, peer bindings preserved"
   },
   "build": {
     "check_go": "android-build go=true",
     "command": "npm run build:mobile",
     "result": "blocked by mandatory command-panel freeze before compilation/APK",
-    "final_focused_freeze": "9516/9527; feature-work addition; view-setup embedded destination; EXIT_VERSE bodyHash",
-    "installed": false
+    "final_focused_freeze": "9516/9527: feature-work, view-setup, setup policy helper; EXIT_VERSE resolved",
+    "installed": false,
+    "operations": "18/18",
+    "isolation": "17 files pass"
   },
   "phone": {
     "evidence": "physical Android baseline only; P2 incomplete",
@@ -46,10 +50,14 @@
       "path": "C:\\rw\\main-b4\\output\\b6-aesthetic-baseline.png",
       "sha256": "62fe920f70d4c2884cc2aa5ac8d9e063ea34ee141d285b4c9befabd4c300b271",
       "published": false
-    }
+    },
+    "resume_status": "01:44:55Z same baseline install/launcher/unlocked/no lock or forwards; background journal evaluation timed out, no fresh count claim"
   },
   "main_ui_touched": "none",
   "new_system": "none",
   "owner_accepted": false,
-  "independently_reviewed": false
+  "independently_reviewed": false,
+  "resumed_execution": "android-mvhf0kfx-d9bin",
+  "recovered_source": "2698fa6a8eeec5e4518d7308dc83c1dfc5961e42",
+  "native_gate": "I6-NATIVE-02/C6-NATIVE-01 open pending physical proof; native1a00 not merged"
 }

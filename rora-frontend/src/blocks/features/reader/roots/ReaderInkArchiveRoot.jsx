@@ -7,6 +7,8 @@
 // This root owns no transport, cache, timer, draft, permission or normalization.
 // It receives the already-authorized grouped model from `ReaderArchiveHost`.
 
+import { useRef } from 'react';
+import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
 import {
   Archive, ArrowLeft, Bookmark, Library, ListFilter, Loader2, Menu, PenLine, Send as Share2, Star, User,
 } from "lucide-react";
@@ -44,7 +46,9 @@ export default function ReaderInkArchiveRoot({
   setupOpen, onToggleSetupOpen, workRowCtx,
 }) {
   const verse = useVerse();
+  const frameRef = useRef(null);
   const { isPhone } = useMobileViewport();
+  useVerseFieldReveal(frameRef, isPhone);
   const {
     works, archivedWorks, savedWorks, resources, loading, paging, nextCursor,
     archivedCursor, archivedPaging, resourceCursor, resourcesPaging,
@@ -408,7 +412,7 @@ export default function ReaderInkArchiveRoot({
   };
 
   return (
-    <section className="rd rd-ink" data-recipe="reader" data-reader-surface="true"
+    <section ref={frameRef} data-field-reveal={isPhone ? "contained" : undefined} className="rd rd-ink" data-recipe="reader" data-reader-surface="true"
       data-reader-layout="ink_archive"
       data-works-state={worksState} data-resources-state={resourcesState}
       // The recipe's own semantic projection. `recipeState.presentation` is

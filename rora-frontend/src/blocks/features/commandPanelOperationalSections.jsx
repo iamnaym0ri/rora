@@ -1,3 +1,4 @@
+import { usesObservedSetupCompletion } from "../../commands/providers/recipeProviderRegistry.js";
 import { useMemo } from "react";
 import { CommandPanelControlSurface } from "./commandPanelControlSurface.jsx";
 
@@ -147,9 +148,8 @@ function commandForSetupTask(task, commandsByIntent, commandsById) {
  * the panel is not allowed to know what a step MEANS, only whether some
  * authority said it was done.
  *
- * A key present in `setup_progress` with `done: false` still counts as done if
- * the click record says so — an observer exists to catch work the record
- * missed, never to un-finish something the owner already ticked.
+ * The provider policy can make the observed projection authoritative. Other
+ * recipes retain their existing union with click records.
  */
 function completedTaskKeys(recipeState, serverOnly = false) {
   const keys = new Set();
@@ -178,7 +178,7 @@ export function CommandPanelSetupSection({
     const progress = new Map((recipeState?.setup_progress || []).map(row => [row.key, row]));
     return setupTasks(rawPayload, verseManifest).map(task => ({ ...task, ...progress.get(task.key) }));
   }, [rawPayload, verseManifest, recipeState?.setup_progress]);
-  const done = useMemo(() => completedTaskKeys(recipeState, verseManifest?.recipe?.key === 'reader'), [recipeState, verseManifest?.recipe?.key]);
+  const done = useMemo(() => completedTaskKeys(recipeState, usesObservedSetupCompletion(verseManifest?.recipe?.key)), [recipeState, verseManifest?.recipe?.key]);
   const commandByIntent = useMemo(
     () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.intent, command])),
     [commands],

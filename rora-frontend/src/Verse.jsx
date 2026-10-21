@@ -1,3 +1,4 @@
+import useVerseFieldReveal from './platform/useVerseFieldReveal.js';
 import useDismissLayer from "./platform/useDismissLayer.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner (refreshed in Phase 10B)
 // Owner: shared core
@@ -451,6 +452,7 @@ export default function Verse({ payload }) {
   dismissOverlayRef.current = dismissOverlay;
   const overlayRootRef = useRef(null);
   const overlayPanelRef = useRef(null);
+  useVerseFieldReveal(overlayRootRef, commandPage);
   const overlayTriggerRef = useRef(null);
   const overlayVariant = overlay?.shell?.variant || "modal";
   const overlayIsModal = Boolean(overlay?.type) && overlayVariant === "modal";
@@ -579,6 +581,7 @@ export default function Verse({ payload }) {
       OverlayNode = (
         <div
           ref={overlayRootRef}
+          data-field-reveal={commandPage ? "contained" : undefined}
           className={`v-overlay-root variant-${variant}${commandPage ? ' rd rd-command-page' : ''}`}
           data-phase={overlayPhase}
           data-region-policy={isChannelHubSurface ? "four_region_chat" : undefined}

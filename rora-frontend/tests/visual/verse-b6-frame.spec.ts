@@ -96,7 +96,7 @@ test('phone menu is an isolated index, nested Back and simulated IME fit', async
   await menu.locator('[data-section="members"][data-role="command-panel-section-button"]').click();
   await expect(menu).toHaveAttribute('data-phone-section', 'true');
   await expect(menu.getByRole('button', { name: /Invite/ })).toHaveCount(0);
-  await page.addStyleTag({ content: '.rora-verse-runtime { --mobile-keyboard-inset: 358px !important; }' });
+  await page.addStyleTag({ content: '.rora-verse-runtime { --mobile-keyboard-inset: 358px !important; --mobile-visible-height: 474px !important; }' });
   const bounds = await menu.boundingBox();
   expect(bounds!.y).toBeGreaterThanOrEqual(36);
   expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(474);
@@ -280,4 +280,68 @@ test('initial definitive denial wins over concurrently successful work reads', a
   await expect(page.getByText('This archive is not available.', { exact: true })).toBeVisible();
   await expect(page.locator('[data-role="worklist"]')).toHaveCount(0);
   await expect(page.getByText('Loading the archive…', { exact: true })).toHaveCount(0);
+});
+
+
+async function visibleHeight(page, height) {
+  await page.evaluate(value => {
+    Object.defineProperty(window.visualViewport, 'height', { configurable: true, value });
+    window.visualViewport!.dispatchEvent(new Event('resize'));
+  }, height);
+}
+
+test('native frame contract: discussion and command forms reveal inside visible scrollports', async ({ page }) => {
+  await openReader(page, { width: 414, height: 896 }, 'owner');
+  await page.route(`**/verses/${VERSE_ID}/reader/works/*/discussion**`, route => route.fulfill({ json: { ok: true, threads: [], nextCursor: null, capabilities: { canComment: true, canReply: true } } }));
+  await insets(page);
+  await page.locator('[data-role="worklist"] .rd-work-open').first().click();
+  const field = page.locator('.rora-native-compose textarea');
+  await field.focus();
+  await visibleHeight(page, 508);
+  await expect.poll(async () => (await page.locator('.rd-scroll').boundingBox())!.y + (await page.locator('.rd-scroll').boundingBox())!.height).toBeLessThanOrEqual(508);
+  // ScrollTop rounds to CSS pixels; retain at least seven of the eight-pixel
+  // reveal margin while checking the actual keyboard boundary remains clear.
+  await expect.poll(async () => (await field.boundingBox())!.y + (await field.boundingBox())!.height).toBeLessThanOrEqual(501);
+  const send = page.getByRole('button', { name: 'Send discussion entry', exact: true });
+  expect((await send.boundingBox())!.y + (await send.boundingBox())!.height).toBeLessThanOrEqual(501);
+  expect(await page.locator('.rd-ink').evaluate(e => getComputedStyle(e).paddingBottom)).toBe('0px');
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await visibleHeight(page, 896);
+  await command(page, 'reader:edit-profile', 'archive');
+  const dialog = page.getByRole('dialog', { name: 'Edit archive identity', exact: true });
+  await expect(dialog).toBeVisible();
+  const note = dialog.locator('textarea').last();
+  await note.focus();
+  await visibleHeight(page, 508);
+  await expect.poll(async () => (await dialog.boundingBox())!.y + (await dialog.boundingBox())!.height).toBeLessThanOrEqual(508);
+  await expect.poll(async () => (await note.boundingBox())!.y + (await note.boundingBox())!.height).toBeLessThanOrEqual(501);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.keyboard.press('Escape');
+  await visibleHeight(page, 896);
+  await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
+  await page.getByPlaceholder('Search commands').focus();
+  await visibleHeight(page, 508);
+  const menu = page.locator('[data-phone-page="true"]');
+  await expect.poll(async () => (await menu.boundingBox())!.y + (await menu.boundingBox())!.height).toBeLessThanOrEqual(508);
+  const search = await page.getByPlaceholder('Search commands').boundingBox();
+  expect(search!.y + search!.height).toBeLessThan(508);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('cold entry consumes authorized resolve name and font only on the name', async ({ page }) => {
+  await openReader(page, phone, 'member');
+  await page.route('**/verses/resolve/**', route => route.fulfill({ json: { verseId: VERSE_ID, identity: { name: 'Letters from Dawn', nativeFontFamily: 'Georgia' } } }));
+  let release;
+  const hold = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/verses/enter/**', async route => { await hold; await route.fallback(); });
+  try {
+    await page.evaluate(() => history.replaceState(null, ''));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const name = page.locator('.verse-nav-loading-native');
+    await expect(name).toHaveText('Letters from Dawn');
+    expect(await name.evaluate(e => getComputedStyle(e).fontFamily)).toBe('Georgia');
+    expect(await name.evaluate(e => getComputedStyle(e.parentElement!).fontFamily)).not.toBe('Georgia');
+    await expect(page.locator('.verse-nav-loading-copy')).not.toContainText('reader-stabilization');
+  } finally { release(); }
+  await expect(page.locator('.rd-ink')).toBeVisible();
 });
