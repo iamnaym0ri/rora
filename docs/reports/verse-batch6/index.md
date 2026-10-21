@@ -2,6 +2,8 @@
 
 ## Android
 
+**Current: Unit D recipe-only client progress.** Read [Channel Hub start](android/unit-d-start-2026-10-21.md). Unit C 56504e6f is still under independent review; its shared frame/Command/Reader code remains unchanged. Three phone compositions use the current Channel Hub controllers and compact design tokens. Shared Command/history integration is explicitly deferred until the Unit C verdict.
+
 **Current: Unit C client-slice, all Reader layouts, Command Panel, Creator and Studio.** Product `31d2dd6e5bf67067afd2cccc5ab553f78a8f3de6`, exact server `b1ad95e7a57bca142a4c66e135b9c7d757a92b15` merged. Read [Unit C completion report](android/unit-c-finish-2026-10-21.md), [Android receipt](android/evidence/unit-c-final-phone/verification.json) and [ledger](ledger.md) first. B6-C-FREEZE-02 is closed: mandatory isolation17, operations18/18 and freeze9568/9568 pass without bypass.
 
 The owner/member/custom operation matrix covers all3 Reader layouts. All9 legacy/V1/V2 combinations have real editing/Apply and persistence proof with locks retained; current Creator enters each locked layout. Studio uses the official Verse name, the Verse's colors/fonts and the visible phone viewport. Native self-review repairs include enlarged header/Close containment, legacy full-height editing, cream preview/Custom contrast and truthful Resource cleanup outcomes. Unit C is ready for independent physical review, not independently accepted.

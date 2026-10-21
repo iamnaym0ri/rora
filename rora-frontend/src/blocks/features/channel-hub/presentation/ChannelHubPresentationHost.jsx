@@ -16,6 +16,8 @@
 // The host itself holds no authority: it validates the layout id against the
 // static registry and otherwise passes its props straight through.
 
+import useMobileViewport from "../../../../main/mobile/useMobileViewport.js";
+import ChannelHubPhone from "./ChannelHubPhone.jsx";
 import { useMemo, useRef } from "react";
 
 import ChannelHubPresentationUnavailable from "../runtime/ChannelHubPresentationUnavailable.jsx";
@@ -64,8 +66,11 @@ export default function ChannelHubPresentationHost({
   onIntent,
   onMarkChannelRead,
   onOpenCommand,
+  onLoadRooms,
+  onRetryRooms,
 }) {
   const rootRef = useRef(null);
+  const { isPhone } = useMobileViewport();
   const resolved = resolveChannelHubLayout(layoutId);
   const entry = resolved.entry;
 
@@ -109,7 +114,7 @@ export default function ChannelHubPresentationHost({
     );
   }
 
-  const Root = entry.Root;
+  const Root = isPhone ? ChannelHubPhone : entry.Root;
   return (
     <Root
       rootRef={rootRef}
@@ -138,6 +143,8 @@ export default function ChannelHubPresentationHost({
       onIntent={onIntent}
       onMarkChannelRead={onMarkChannelRead}
       onOpenCommand={onOpenCommand}
+      onLoadRooms={onLoadRooms}
+      onRetryRooms={onRetryRooms}
     />
   );
 }

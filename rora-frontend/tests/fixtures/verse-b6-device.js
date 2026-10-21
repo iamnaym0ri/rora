@@ -51,6 +51,10 @@ axios.defaults.adapter = async config => {
   for (const v of data.variants) {
     const key = path === `/verses/enter/${v.id}` ? `/verses/enter/${v.slug}` : path;
     if (v.responses[key]) response = v.responses[key];
+    if(v.channelHub && path === '/verses/chat/messages') {
+      const params = config.params || Object.fromEntries(new URL(config.url, 'https://fixture.invalid').searchParams);
+      if(Number(params.verseId) === v.id) response = v.responses[`${path}?verseId=${v.id}&channel_id=${params.channel_id}`];
+    }
   }
   response ||= data.common[path];
   if (method !== 'GET' && !/^\/verses\/enter\/\d+$/.test(path)) response = /\/presence(?:\/|$)/.test(path) || /\/activity/.test(path) || /\/operational-telemetry\/command-results$/.test(path) || path === '/rora/main/verses/event'
