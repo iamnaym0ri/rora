@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { readerCreateFailure } from './readerCreateFailure.js';
 import { AuthContext } from '../../../authContext.js';
 import { recoveryStore, recoveryOwner } from '../../../platform/browserRecovery.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -575,6 +576,10 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       } else {
         if (effectiveDraft.publishAttempt) {
           const attempt = effectiveDraft.publishAttempt;
+          if (attempt.failure?.retryAfterAt > Date.now()) {
+            setDraftError(`${attempt.failure.notice} Wait ${Math.ceil((attempt.failure.retryAfterAt - Date.now()) / 1000)} seconds before checking.`);
+            return;
+          }
           if (attempt.postId) {
             saved = await fetchWork(attempt.postId);
             accepted = attempt.outcome;
@@ -583,7 +588,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
             // The current read projection does not expose the intake key.
             // A matching title is a clue for the owner, never a commit receipt.
             const matchingTitle = (status.data?.works || []).some(row => row?.reader?.title === attempt.meta.reader.title);
-            setDraftError(`Publication is still unconfirmed.${matchingTitle ? " A work with this title is visible in the archive." : " No matching title appeared in this page of the archive."} Your original draft and request are kept; nothing was resent.`);
+            setDraftError(`${attempt.failure?.notice || 'Publication is still unconfirmed.'}${matchingTitle ? " A work with this title is visible in the archive." : " No matching title appeared in this page of the archive."} Your original draft and request are kept; nothing was resent.`);
             return;
           }
         } else {
@@ -631,16 +636,21 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       if (accepted?.outcome === EDIT_OUTCOME.HELD || accepted?.outcome === "review_unknown") raiseNotice(accepted.notice, "review");
       else raiseNotice(compose.mode === "edit" ? "Changes saved." : accepted?.outcome === "recovered" ? "Publication confirmed." : "Work published.", "success");
     } catch (err) {
+      const failure = createSent ? readerCreateFailure(err) : null;
       // A typed pre-commit rejection permits editing. Ambiguity keeps the
       // exact request; a later click checks, never blindly republishes it.
       if (createSent && effectiveDraft.publishAttempt && !effectiveDraft.publishAttempt.postId
-        && [400, 401, 403, 404, 413, 422, 429].includes(err?.response?.status)) {
+        && (failure ? failure.editable : [400, 401, 403, 404, 413, 422, 429].includes(err?.response?.status))) {
         effectiveDraft = { ...effectiveDraft, publishAttempt: null };
+        setDraft(effectiveDraft);
+        draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
+      } else if (failure && effectiveDraft.publishAttempt) {
+        effectiveDraft = { ...effectiveDraft, publishAttempt: { ...effectiveDraft.publishAttempt, failure } };
         setDraft(effectiveDraft);
         draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
       }
       // Rejection, conflict, and dependency failure all keep the draft.
-      setDraftError(errorMessage(err, uploadedWorkFile
+      setDraftError(failure?.notice || errorMessage(err, uploadedWorkFile
         ? "The file was uploaded and remains attached, but this work could not be saved. Your draft was kept."
         : "This work could not be saved. Your draft was kept."));
     } finally {

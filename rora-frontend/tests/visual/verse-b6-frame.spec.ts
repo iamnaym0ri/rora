@@ -182,6 +182,27 @@ for (const [index, preset] of [READER_PRESETS_V2[1], READER_PRESETS_V2[0]].entri
     });
     expect(contrast).toBeGreaterThanOrEqual(3);
     await page.screenshot({ path: info.outputPath(`configuration-${index}-menu.png`) });
+    await page.locator('button[data-section="recipe"]').click();
+    // I6-SLICE-01: measure child-page roles, including alpha compositing, not
+    // just the Menu index. Task labels and descriptions are primary content.
+    const roles = await page.locator('.v-command-panel-content').evaluate(root => {
+      const rgba = (value: string) => value.match(/[\d.]+/g)!.map(Number);
+      const over = (a: number[], b: number[]) => a.slice(0, 3).map((v, i) => v * (a[3] ?? 1) + b[i] * (1 - (a[3] ?? 1)));
+      const background = (e: Element): number[] => over(rgba(getComputedStyle(e).backgroundColor), e.parentElement ? background(e.parentElement) : [255, 255, 255]);
+      const lum = (rgb: number[]) => rgb.map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+      return [...root.querySelectorAll('strong, small, .v-command-panel-section-headline, .v-command-panel-group-label, .v-command-panel-control-command > span')].filter(e => e.getBoundingClientRect().height && e.textContent?.trim()).map(e => {
+        const bg = background(e), fg = over(rgba(getComputedStyle(e).color), bg), a = lum(bg), b = lum(fg);
+        return { text: e.textContent, contrast: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
+      });
+    });
+    expect(roles.length).toBeGreaterThan(3);
+    for (const role of roles) expect(role.contrast, role.text!).toBeGreaterThanOrEqual(4.5);
+    await page.screenshot({ path: info.outputPath(`configuration-${index}-content.png`) });
+    await page.getByRole('button', { name: /Edit archive identity/ }).click();
+    await expect(page.getByLabel('Archive display name', { exact: true })).toBeVisible();
+    await page.screenshot({ path: info.outputPath(`configuration-${index}-identity.png`) });
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
     await page.getByRole('button', { name: 'Back to Verse', exact: true }).click();
     await page.locator('[data-role="worklist"] .rd-work-open').first().click();
     await expect(page.locator('.rd-continuous')).toBeVisible();
@@ -445,3 +466,34 @@ test('cold entry consumes authorized resolve name and font only on the name', as
   } finally { release(); }
   await expect(page.locator('.rd-ink')).toBeVisible();
 });
+
+for (const [status, code, editable, notice] of [
+  [400, 'invalid_media_bytes', true, 'upload could not be read'],
+  [410, 'media_upload_expired', false, 'upload expired'],
+  [409, 'media_upload_key_conflict', false, 'upload no longer matches'],
+  [503, 'media_upload_transient', false, 'temporarily unavailable'],
+] as const) {
+  test(`SR6-06 ${status}: typed upload outcome preserves draft and never auto republishes`, async ({ page }) => {
+    await openReader(page, phone, 'owner');
+    let writes = 0;
+    await page.route('**/verses/aesthetic/posts/create', route => {
+      writes++;
+      return route.fulfill({ status, headers: { 'Retry-After': '30' }, json: { code, retryable: status === 503, operation: { state: status === 400 ? 'not_committed' : 'not_found' } } });
+    });
+    await command(page, 'reader:new-work', 'Publish a new work');
+    await page.getByLabel('Title', { exact: true }).fill('Typed upload fixture');
+    await page.getByLabel('Body optional with a file', { exact: true }).fill('Preserved content');
+    await page.getByRole('button', { name: 'Publish work', exact: true }).click();
+    await expect(page.getByRole('alert')).toContainText(notice);
+    await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Typed upload fixture');
+    if (editable) await expect(page.getByLabel('Title', { exact: true })).toBeEnabled();
+    else {
+      await expect(page.getByLabel('Title', { exact: true })).toBeDisabled();
+      const close = page.locator('.rora-service-layer').getByRole('button', { name: /Close/i });
+      if (await close.count()) await close.click();
+      await page.getByRole('button', { name: 'Check publication', exact: true }).click();
+      await expect(page.getByRole('alert')).toContainText(status === 503 ? 'seconds before checking' : notice);
+    }
+    expect(writes).toBe(1);
+  });
+}

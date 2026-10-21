@@ -28,10 +28,12 @@ axios.get = async (url, config) => {
   window.calls.push({ method: 'get', url, params: config?.params });
   if (window.mode === 'denied') throw { response: { status: 403, data: {} } };
   if (url.includes('/actions/')) throw { response: { status: 404, data: { code: 'operation_not_found' } } };
-  return { data: { comments: window.fixtureRows, threads: window.fixtureRows, interactions: window.fixtureRows, capabilities: { canComment: true, canReply: true } } };
+  return { data: { comments: window.fixtureRows, threads: window.fixtureRows, interactions: window.fixtureRows, capabilities: { canComment: !window.mutedUntil, canReply: !window.mutedUntil },
+    ...(window.mutedUntil ? { canComment: false, mutedUntil: window.mutedUntil } : {}) } };
 };
 axios.patch = async (url, body, config) => {
   window.calls.push({ method: 'patch', url, body, headers: config?.headers });
+  if (window.mode === 'muted') throw { response: { status: 403, data: { code: 'comment_muted', details: { mutedUntil: '2027-01-01T12:00:00Z' } } } };
   const finish = () => {
     const id = url.split('/').pop();
     const row = window.fixtureRows.find(item => item.id === id);
@@ -44,6 +46,7 @@ axios.patch = async (url, body, config) => {
 };
 axios.post = async (url, body, config) => {
   window.calls.push({ method: 'post', url, body, headers: config?.headers });
+  if (window.mode === 'muted') throw { response: { status: 403, data: { code: 'comment_muted', details: { mutedUntil: '2027-01-01T12:00:00Z' } } } };
   if (url.endsWith('/bug-report')) return { status: 201, data: { reportId: 'isolated-bug' } };
   if (window.mode === 'failure') throw { response: { status: 503, data: {} } };
   const finish = () => {

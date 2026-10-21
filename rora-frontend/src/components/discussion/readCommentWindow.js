@@ -26,5 +26,6 @@ export async function readCommentWindow({ resource, get, rootPages = 1, replyPag
       rows = mergeNativeReplyPage(rows, parent, nativeReplyPage(result.data, parent, next));
     }
   }
-  return { rows, cursor, capabilities: response.data?.capabilities, commentAccess: response.data?.commentAccess };
+  return { rows, cursor, capabilities: response.data?.capabilities, commentAccess: response.data?.commentAccess,
+    canComment: response.data?.canComment, mutedUntil: response.data?.mutedUntil };
 }

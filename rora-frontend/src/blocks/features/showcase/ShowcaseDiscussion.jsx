@@ -54,7 +54,7 @@ export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginE
         {!editing && !isReply && canReply ? <button type="button" className="sw-alink" onClick={() => onReply(comment)}>Reply</button> : null}
         {!comment.canManage && !comment.pending && onReport ? <button type="button" className="sw-alink" onClick={() => onReport(comment)}>Report</button> : null}
         {comment.canManage && onBeginEdit && !editing ? <button type="button" className="sw-alink" disabled={busy} onClick={() => { setConfirmDelete(false); onBeginEdit(comment); }}>Edit</button> : null}
-        {comment.canManage && onBeginEdit && !editing ? (
+        {comment.canManage && onDelete && !editing ? (
           confirmDelete
             ? <><button type="button" className="sw-alink danger" disabled={busy} onClick={() => onDelete?.(comment.id)}>Confirm delete</button><button type="button" className="sw-alink" onClick={() => setConfirmDelete(false)}>Cancel</button></>
             : <button type="button" className="sw-alink danger" disabled={Boolean(comment.localMutation)} onClick={() => { setConfirmDelete(true); }}>Delete</button>

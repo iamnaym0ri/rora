@@ -1,4 +1,5 @@
 import { reportCommentFailure } from '../../components/discussion/reportCommentFailure.js';
+import { commentMuteNotice } from '../../components/discussion/commentCapabilities.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, ArrowUp } from 'lucide-react';
 import VerseName from './VerseName.jsx';
@@ -75,7 +76,10 @@ export function CommentsComposer({ model, resource, active = true }) {
     const element = field.current;
     input.current = element;
     return () => { if (input.current === element) input.current = null; };
-  }, [active, input]);
+  }, [active, input, capabilities.muted]);
+  // Owner Q5 21 Oct: hide the muted composer without clearing its draft,
+  // reply, edit or pending-operation journal. A fresh read reopens it.
+  if (capabilities.muted) return <p className="main-comments-empty" role="status">{commentMuteNotice(capabilities.mutedUntil)}</p>;
   if (resource.recipeKey === 'profile_verse' && model.loaded && !capabilities.canComment && !action.pending && !edit) return <p className="main-comments-empty">{capabilities.commentAccess === 'counts_only' ? 'Comments are visible to people who have joined this Verse.' : 'Join this Verse to write a comment.'}</p>;
   return <form className="main-comments-compose" onSubmit={event => { event.preventDefault(); void submit(); }}>
       {edit ? <div className="main-comments-replying"><div className="main-comments-reply-preview"><small>Editing your comment.</small></div><button type="button" onClick={() => { setEdit(null); setMutationError(''); }}>Cancel edit</button></div> : null}
@@ -113,7 +117,7 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
     row = { ...row, localMutation: mutation, ...(mutation?.kind === 'edit' ? { text: mutation.text, editedAt: row.editedAt || true } : {}) };
     const pending = row.pending ? deliveryPending : Boolean(mutation && busy);
     const delivery = row.pending || mutation;
-    const props = row.pending || mutation ? {} : { onReport: reportTarget(row) ? report : undefined, busy, editing: edit?.id === row.id, onBeginEdit: beginEdit, onReply: capabilities.canReply && canReplyToComment(row) ? replyTo : undefined, onDelete: id => mutate(id) };
+    const props = row.pending || mutation ? {} : { onReport: reportTarget(row) ? report : undefined, busy, editing: edit?.id === row.id, onBeginEdit: capabilities.muted ? undefined : beginEdit, onReply: capabilities.canReply && canReplyToComment(row) ? replyTo : undefined, onDelete: id => mutate(id) };
     const presentation = { timestamp: <CommentTime value={row.createdAt} />, editedSuffix: <EditedMark edited={row.editedAt} /> };
     // Use the final recipe renderer from the first paint. Unknown Verse
     // identity stays unprojected until acknowledgment; never borrow Main's.

@@ -99,7 +99,7 @@ export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onR
         {!editing && !reply && onReply ? <button type="button" className="rd-alink" aria-label="Reply" onClick={() => onReply(entry)}><MessageCircle size={iconButtons ? 16 : 12} aria-hidden="true" />{!iconButtons && " Reply"}</button> : null}
         {!entry.canManage && !entry.pending && onReport ? <button type="button" className="rd-alink" aria-label="Report" onClick={() => onReport(entry)}>{iconButtons ? <Flag size={16} aria-hidden="true" /> : "Report"}</button> : null}
         {entry.canManage && canEdit && onBeginEdit && !editing ? <button type="button" className="rd-alink" aria-label={iconButtons ? "Edit comment" : undefined} disabled={busy} onClick={() => { setConfirmDelete(false); onBeginEdit(entry); }}>{iconButtons ? <PenLine size={16} aria-hidden="true" /> : "Edit"}</button> : null}
-        {entry.canManage && onBeginEdit && !editing ? (
+        {entry.canManage && onDelete && !editing ? (
           confirmDelete
             ? <><button type="button" className="rd-alink danger" disabled={busy} onClick={() => onDelete?.(entry.id)}>Confirm delete</button><button type="button" className="rd-alink" aria-label={iconButtons ? "Cancel delete" : undefined} onClick={() => setConfirmDelete(false)}>{iconButtons ? <X size={16} aria-hidden="true" /> : "Cancel"}</button></>
             : <button type="button" className="rd-alink danger" aria-label={iconButtons ? "Delete comment" : undefined} disabled={Boolean(entry.localMutation)} onClick={() => { setConfirmDelete(true); }}>{iconButtons ? <Trash2 size={16} aria-hidden="true" /> : "Delete"}</button>

@@ -2,6 +2,8 @@
 
 ## Android
 
+Current: [Set 8 / Ink slice follow-up](android/set8-slice-fix-2026-10-21.md). Exact server57f162fc merged. I6-SLICE-01 child palette and approved Q5 Main mute plus SR6-06 outcomes implemented; build/phone receipt follows. Publish client-progress only until iMac cleanup and exact delta review.
+
 **Current: Ink-only client-slice ready for independent paired physical review.** Read [ready report](android/unit-b-ready-2026-10-21.md), [artifact/preservation receipt](android/evidence/unit-b-ready/artifact.json), then [ledger](ledger.md). Historical [slice](android/unit-b-slice-2026-10-21.md) supplies earlier unchanged evidence.
 
 - Product/build e383b293ed7b53cfbf778f4e2d86687e7c3c2b8f; core26908a7f. Server a52c6cbf merged. Mandatory freeze9568/9568, operations18/18, isolation17; final fixture/ordinary builds pass. Browser21 cases with passing evidence (20/21 initial, corrected-label delta3/3, final contrast2/2).

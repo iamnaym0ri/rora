@@ -110,6 +110,8 @@
     --cmd-bg: var(--rd-bg); --cmd-panel: var(--rd-panel); --cmd-panel-strong: var(--rd-elev);
     --cmd-line: var(--rd-line); --cmd-line-strong: var(--rd-line-s);
     --cmd-text: var(--rd-tx); --cmd-muted: var(--rd-dim); --cmd-dim: var(--rd-faint);
+    --cmd-title-color: var(--rd-tx); --cmd-body-color: var(--rd-tx); --cmd-meta-color: var(--rd-dim);
+    --cmd-font-title: var(--rd-ui); --cmd-font-body: var(--rd-ui); --cmd-font-meta: var(--rd-mono);
     border: 0; border-radius: 0; font-family: var(--rd-ui);
   }
   .rd-command-page .v-command-panel-head { background: var(--rdz-mast-bg, var(--rd-bg)); padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -124,6 +126,10 @@
   .rd-command-page .v-command-panel-section-btn .v-command-panel-section-icon { color: var(--rd-brass); }
   .rd-command-page .v-command-panel-section-btn.is-active .v-command-panel-section-icon { color: var(--rd-tx); }
   .rd-command-page .v-command-panel-content { min-height: 0; background: var(--rd-bg); overscroll-behavior: contain; }
+  /* Legacy task buttons supplied literal white. Keep every child-page role
+   * on the same Verse palette, including native select popups. */
+  .rd-command-page :is(.v-command-panel-home-action, .v-command-panel-control-command, .v-command-panel-item, .v-command-panel-setup-task) { color: var(--cmd-body-color); }
+  .rd-command-page :is(select, select option, select optgroup) { color-scheme: normal; color: var(--rd-tx); background: var(--rd-panel); }
   .rd-command-page [data-phone-section="false"] .v-command-panel-content,
   .rd-command-page [data-phone-section="true"] .v-command-panel-section-nav { display: none; }
   .rd-command-page .v-command-panel-section-headline { font: 600 20px/1.3 var(--rd-ui); letter-spacing: 0; text-transform: none; color: var(--rd-tx); }
