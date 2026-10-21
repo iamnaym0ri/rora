@@ -2,7 +2,7 @@
 
 ## 1 RESUME HERE
 
-Unit E operations checkpoint / android-incorporate-server execution android-mvioone7-9xxxo. Worktree C:/rw/main-b4, branch android/verse-b6. Product PRODUCT_COMMIT; publication is the docs/evidence child. Started2f401275, merged ONLY approved432aa60801ad3d789c9350e91a1079c8f82616e2 (#700), merge0c5e8d40e4cb25b576df7de9b48674187d3035cf.
+Unit E operations checkpoint / android-incorporate-server execution android-mvioone7-9xxxo. Worktree C:/rw/main-b4, branch android/verse-b6. Product 839f98c289315523d05a02e939ca07d6f56b8549; publication is the docs/evidence child. Started2f401275, merged ONLY approved432aa60801ad3d789c9350e91a1079c8f82616e2 (#700), merge0c5e8d40e4cb25b576df7de9b48674187d3035cf.
 
 DONE C/I: SC-3 real owner statement editor (top-level tagline, immutable keyed request, dirty draft); native work save/edit/feature/delete recovery using existing journal; held/unknown outcomes; public canonical wall/work sharing and null refusal; native-only local error ownership; exact V2 binding recognition; three-layout input focus attachment and light/dark contrast repairs; actual Studio/Creator fixtures. See report/verification for exact counts. Not a complete E slice, no E phone or independent review.
 
@@ -18,7 +18,7 @@ WORKTREE: turn-owned source/tests/docs committed. Keep original5untracked paths:
 
 ## 2 READ FIRST
 
-- docs/reports/verse-batch6/android/unit-e-operations-2026-10-21.md and evidence/unit-e-operations/verification.json @ PRODUCT_COMMIT (source pin is in publication child). Initial failures retained; final tests separate.
+- docs/reports/verse-batch6/android/unit-e-operations-2026-10-21.md and evidence/unit-e-operations/verification.json @ 839f98c289315523d05a02e939ca07d6f56b8549 (source pin is in publication child). Initial failures retained; final tests separate.
 - docs/reports/verse-batch6/contracts.md C6-CMD.SC/SC-3, C6-OPS, C6-OP.1, C6-DS, L13; server/set19-2026-10-21.md @432aa608. Backend freeze README; never regenerate locally.
 - docs/reports/verse-batch6/android/unit-e-foundation-2026-10-21.md @583d8b0263d02f268a0adbb54e3d326757a6df57. Accepted Q9 direction docs/reports/verse-batch6/imac/showcase-direction.md on fetchedios sourceb4accbf8997b8f9850310201c7a3b944db4733e0.
 - docs/reports/verse-batch6/android/unit-d-complete-2026-10-21.md; evidence/unit-d-complete/{verification.json,source-trees.json,source-carry.json,evidence-manifest.json}; exact slice445447c0/productbd9b9c9e.

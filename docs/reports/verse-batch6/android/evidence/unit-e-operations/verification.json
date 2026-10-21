@@ -1,5 +1,5 @@
 {
-  "source": "PRODUCT_COMMIT",
+  "source": "839f98c289315523d05a02e939ca07d6f56b8549",
   "startingSource": "2f401275fd055c807bd1977c2185e13fd11ae25e",
   "approvedServer": "432aa60801ad3d789c9350e91a1079c8f82616e2",
   "merge": "0c5e8d40e4cb25b576df7de9b48674187d3035cf",
@@ -149,5 +149,13 @@
       "sha256": "71bdbc7b1d9d042d5c27e36ddd2116332ecb5f02805f41ba5447837c24ef0537"
     }
   ],
-  "logNormalization": "UTF-8/LF and trailing whitespace only; failures retained."
+  "logNormalization": "UTF-8/LF and trailing whitespace only; failures retained.",
+  "trees": {
+    "rora-frontend": "82064347851b795a6c9f4b827ed66e3376f88c77",
+    "rora-frontend/src": "426622756b2c079f66911fd352f698252fc04858",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "0b95196b82a82201300f83488b9b77ef72b14285",
+    "shared": "ce359c4579b249fadacf9ec8c19f5073356192ac"
+  }
 }

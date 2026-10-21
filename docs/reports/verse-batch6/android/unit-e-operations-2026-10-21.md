@@ -6,7 +6,7 @@ This is a client-progress checkpoint, not the complete Unit E slice. It incorpor
 
 - Starting source: `2f401275fd055c807bd1977c2185e13fd11ae25e`, product `583d8b0263d02f268a0adbb54e3d326757a6df57`.
 - Approved server merge: `0c5e8d40e4cb25b576df7de9b48674187d3035cf`. No other server tip was merged.
-- Product: PRODUCT_COMMIT (pinned by the publication child).
+- Product: 839f98c289315523d05a02e939ca07d6f56b8549 (pinned by the publication child).
 - Rows moved: B6-1.04, .05, .06, .15, .16, .17, .18, .19, .22, .23, .24. All remain in progress at Stage 1 scope.
 - Unit D / C / Q12 independent review remains bound to `445447c031fa76975965d89659258683d954075d`; no newer verdict was in this turn's validated inputs/inbox read. No claim that E clears that review.
 
