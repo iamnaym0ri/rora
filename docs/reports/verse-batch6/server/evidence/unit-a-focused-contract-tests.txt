@@ -1,0 +1,10 @@
+== node tests/readerMetadataContract.mjs @ 007b11ae2c018962c6eef6897247eaad8f2a0e58
+Reader metadata contract — 74/74 passed
+== node tests/readerLayoutSelectionContract.mjs @ 007b11ae2c018962c6eef6897247eaad8f2a0e58
+Reader layout selection contract — 35 passed, 0 failed
+== node tests/readerCanonicalRuntimeContract.mjs @ 007b11ae2c018962c6eef6897247eaad8f2a0e58
+Reader canonical runtime contract — 16/16 passed
+== node tests/channelHubLayoutSelectionContract.mjs @ 007b11ae2c018962c6eef6897247eaad8f2a0e58
+Channel Hub layout selection contract — 26 passed, 0 failed
+== node tests/showcaseLayoutSelectionContract.mjs @ 007b11ae2c018962c6eef6897247eaad8f2a0e58
+Showcase layout selection contract — 8/9 passed

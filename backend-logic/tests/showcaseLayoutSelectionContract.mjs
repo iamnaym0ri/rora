@@ -136,13 +136,21 @@ test("Creator, create writer, generic projection, and public wall use the durabl
 test("discussion capabilities, canonical public query, and generation guards reach the surface", () => {
   const runtime = read("rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js");
   const workView = read("rora-frontend/src/blocks/features/showcase/ShowcaseWorkView.jsx");
-  assert.match(runtime, /canComment: data\.capabilities\?\.canComment === true/);
-  assert.match(runtime, /canReply: data\.capabilities\?\.canReply === true/);
+  const discussion = read("rora-frontend/src/blocks/features/showcase/ShowcaseDiscussion.jsx");
+  const capabilities = read("rora-frontend/src/components/discussion/commentCapabilities.js");
+  const controller = read("rora-frontend/src/components/discussion/useCommentController.js");
+  // Since f0509e35 (B4, 2026-10-16) the discussion capabilities are read by the
+  // shared native comment controller, not by this hook. The guarantee is the
+  // same: a native resource can comment or reply only when the server's own
+  // `capabilities` say exactly true, and an unavailable discussion resets both.
+  assert.match(capabilities, /resource\.native \? \{ canComment: response\?\.capabilities\?\.canComment === true, canReply: response\?\.capabilities\?\.canReply === true \}/);
+  assert.match(controller, /setCapabilities\(commentCapabilities\(resource, response\.data\)\)/);
+  assert.match(controller, /disposition\.unavailable\) \{ setRows\(\[\]\); setCursor\(null\); setCapabilities\(\{ canComment: false, canReply: false \}\)/);
+  assert.match(discussion, /<NativeWorkDiscussion coordinate=\{coordinate\}/);
+  assert.match(workView, /discussion\?\.available \? <ShowcaseDiscussion coordinate=\{discussion\}/);
   assert.match(runtime, /window\.location\.pathname\}\$\{window\.location\.search/);
   assert.match(runtime, /collectionGenerationRef/);
   assert.match(runtime, /AbortController/);
-  assert.match(workView, /canComment=\{canComment\}/);
-  assert.match(workView, /canReply=\{canReply\}/);
 });
 
 process.stdout.write(`\nShowcase layout selection contract — ${passed}/${passed + failed} passed\n`);
