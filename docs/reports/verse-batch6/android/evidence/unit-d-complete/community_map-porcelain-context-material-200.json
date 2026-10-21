@@ -1,0 +1,746 @@
+{
+  "route": "/verse/porcelain-community-map/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 325.2889099121094,
+      "y": 52.71111297607422,
+      "width": 44,
+      "height": 44,
+      "top": 52.71111297607422,
+      "right": 369.2889099121094,
+      "bottom": 96.71111297607422,
+      "left": 325.2889099121094
+    },
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Material",
+      "r": {
+        "x": 14.711111068725586,
+        "y": 48.71111297607422,
+        "width": 157.28334045410156,
+        "height": 52,
+        "top": 48.71111297607422,
+        "right": 171.99445152282715,
+        "bottom": 100.71111297607422,
+        "left": 14.711111068725586
+      }
+    },
+    {
+      "text": "Close Material panel",
+      "r": {
+        "x": 325.2889099121094,
+        "y": 52.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 52.71111297607422,
+        "right": 369.2889099121094,
+        "bottom": 96.71111297607422,
+        "left": 325.2889099121094
+      }
+    },
+    {
+      "text": "Resource 41-1\napplication/pdf\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 125.42222595214844,
+        "width": 348.6222229003906,
+        "height": 106,
+        "top": 125.42222595214844,
+        "right": 361.3333339691162,
+        "bottom": 231.42222595214844,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-2\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 237.42222595214844,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 237.42222595214844,
+        "right": 361.3333339691162,
+        "bottom": 312.53334045410156,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-3\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 318.5333557128906,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 318.5333557128906,
+        "right": 361.3333339691162,
+        "bottom": 393.64447021484375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-4\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 399.6444396972656,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 399.6444396972656,
+        "right": 361.3333339691162,
+        "bottom": 474.75555419921875,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-5\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 480.75555419921875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 480.75555419921875,
+        "right": 361.3333339691162,
+        "bottom": 555.8666687011719,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-6\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 561.86669921875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 561.86669921875,
+        "right": 361.3333339691162,
+        "bottom": 636.9778137207031,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-7\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 642.977783203125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 642.977783203125,
+        "right": 361.3333339691162,
+        "bottom": 718.0888977050781,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-8\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 724.0889282226562,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 724.0889282226562,
+        "right": 361.3333339691162,
+        "bottom": 799.2000427246094,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-9\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 805.2000122070312,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 805.2000122070312,
+        "right": 361.3333339691162,
+        "bottom": 880.3111267089844,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-10\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 886.3111572265625,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 886.3111572265625,
+        "right": 361.3333339691162,
+        "bottom": 961.4222717285156,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-11\napplication/pdf\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 967.4222412109375,
+        "width": 348.6222229003906,
+        "height": 106,
+        "top": 967.4222412109375,
+        "right": 361.3333339691162,
+        "bottom": 1073.4222412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-12\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1079.4222412109375,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 1079.4222412109375,
+        "right": 361.3333339691162,
+        "bottom": 1154.5333557128906,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-13\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1160.5333251953125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 1160.5333251953125,
+        "right": 361.3333339691162,
+        "bottom": 1235.6444396972656,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-14\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1241.64453125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 1241.64453125,
+        "right": 361.3333339691162,
+        "bottom": 1316.7556457519531,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-15\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1322.755615234375,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 1322.755615234375,
+        "right": 361.3333339691162,
+        "bottom": 1397.8667297363281,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-16\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1403.86669921875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 1403.86669921875,
+        "right": 361.3333339691162,
+        "bottom": 1478.9778137207031,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-17\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1484.977783203125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 1484.977783203125,
+        "right": 361.3333339691162,
+        "bottom": 1560.0888977050781,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-18\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1566.0888671875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 1566.0888671875,
+        "right": 361.3333339691162,
+        "bottom": 1641.1999816894531,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-19\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1647.2000732421875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 1647.2000732421875,
+        "right": 361.3333339691162,
+        "bottom": 1722.3111877441406,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-20\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1728.3111572265625,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 1728.3111572265625,
+        "right": 361.3333339691162,
+        "bottom": 1803.4222717285156,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-21\napplication/pdf\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1809.4222412109375,
+        "width": 348.6222229003906,
+        "height": 106,
+        "top": 1809.4222412109375,
+        "right": 361.3333339691162,
+        "bottom": 1915.4222412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-22\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1921.4222412109375,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 1921.4222412109375,
+        "right": 361.3333339691162,
+        "bottom": 1996.5333557128906,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-23\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2002.5333251953125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 2002.5333251953125,
+        "right": 361.3333339691162,
+        "bottom": 2077.6444396972656,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-24\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2083.64453125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 2083.64453125,
+        "right": 361.3333339691162,
+        "bottom": 2158.755645751953,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-25\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2164.755615234375,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 2164.755615234375,
+        "right": 361.3333339691162,
+        "bottom": 2239.866729736328,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-26\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2245.86669921875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 2245.86669921875,
+        "right": 361.3333339691162,
+        "bottom": 2320.977813720703,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-27\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2326.977783203125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 2326.977783203125,
+        "right": 361.3333339691162,
+        "bottom": 2402.088897705078,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-28\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2408.0888671875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 2408.0888671875,
+        "right": 361.3333339691162,
+        "bottom": 2483.199981689453,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-29\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2489.199951171875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 2489.199951171875,
+        "right": 361.3333339691162,
+        "bottom": 2564.311065673828,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-30\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2570.311279296875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 2570.311279296875,
+        "right": 361.3333339691162,
+        "bottom": 2645.422393798828,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-31\napplication/pdf\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2651.42236328125,
+        "width": 348.6222229003906,
+        "height": 106,
+        "top": 2651.42236328125,
+        "right": 361.3333339691162,
+        "bottom": 2757.42236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-32\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2763.42236328125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 2763.42236328125,
+        "right": 361.3333339691162,
+        "bottom": 2838.533477783203,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-33\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2844.533447265625,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 2844.533447265625,
+        "right": 361.3333339691162,
+        "bottom": 2919.644561767578,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-34\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2925.64453125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 2925.64453125,
+        "right": 361.3333339691162,
+        "bottom": 3000.755645751953,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-35\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3006.755615234375,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 3006.755615234375,
+        "right": 361.3333339691162,
+        "bottom": 3081.866729736328,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-36\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3087.86669921875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 3087.86669921875,
+        "right": 361.3333339691162,
+        "bottom": 3162.977813720703,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-37\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3168.977783203125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 3168.977783203125,
+        "right": 361.3333339691162,
+        "bottom": 3244.088897705078,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-38\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3250.0888671875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 3250.0888671875,
+        "right": 361.3333339691162,
+        "bottom": 3325.199981689453,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-39\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3331.2001953125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 3331.2001953125,
+        "right": 361.3333339691162,
+        "bottom": 3406.311309814453,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-40\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3412.311279296875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 3412.311279296875,
+        "right": 361.3333339691162,
+        "bottom": 3487.422393798828,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-41\napplication/pdf\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3493.42236328125,
+        "width": 348.6222229003906,
+        "height": 106,
+        "top": 3493.42236328125,
+        "right": 361.3333339691162,
+        "bottom": 3599.42236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-42\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3605.42236328125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 3605.42236328125,
+        "right": 361.3333339691162,
+        "bottom": 3680.533477783203,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-43\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3686.533447265625,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 3686.533447265625,
+        "right": 361.3333339691162,
+        "bottom": 3761.644561767578,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-44\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3767.64453125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 3767.64453125,
+        "right": 361.3333339691162,
+        "bottom": 3842.755645751953,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-45\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3848.755615234375,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 3848.755615234375,
+        "right": 361.3333339691162,
+        "bottom": 3923.866729736328,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-46\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3929.86669921875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 3929.86669921875,
+        "right": 361.3333339691162,
+        "bottom": 4004.977813720703,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-47\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 4010.977783203125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 4010.977783203125,
+        "right": 361.3333339691162,
+        "bottom": 4086.088897705078,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-48\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 4092.0888671875,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 4092.0888671875,
+        "right": 361.3333339691162,
+        "bottom": 4167.199981689453,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-49\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 4173.2001953125,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 4173.2001953125,
+        "right": 361.3333339691162,
+        "bottom": 4248.311309814453,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Resource 41-50\nlink\nVerse-wide",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 4254.31103515625,
+        "width": 348.6222229003906,
+        "height": 75.11111450195312,
+        "top": 4254.31103515625,
+        "right": 361.3333339691162,
+        "bottom": 4329.422149658203,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Load more material",
+      "r": {
+        "x": 64.41667175292969,
+        "y": 4351.42236328125,
+        "width": 245.20556640625,
+        "height": 44,
+        "top": 4351.42236328125,
+        "right": 309.6222381591797,
+        "bottom": 4395.42236328125,
+        "left": 64.41667175292969
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/ad088f34-8220-46af-8841-e2581e0636f8",
+      "naturalWidth": 512,
+      "naturalHeight": 512
+    }
+  ],
+  "inert": true,
+  "inputs": [
+    {
+      "label": "Message Shared observations 2",
+      "placeholder": "Message Shared observations 2…",
+      "type": "textarea"
+    },
+    {
+      "label": null,
+      "placeholder": "",
+      "type": "file"
+    }
+  ],
+  "text": "Open Bench\nChannels\nPeople\nMaterial\nReferences\nShared observations 2\n\nA place for thoughtful conversation.\n\nLE\nLena\nOct 21 · 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 · 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 · 02:28 UTC\nMedia study: authorized\nMedia study: denied\nImage preview unavailable\nMedia study: withheld\nMaterial\nResource 41-1\napplication/pdf\nVerse-wide\nResource 41-2\nlink\nVerse-wide\nResource 41-3\nlink\nVerse-wide\nResource 41-4\nlink\nVerse-wide\nResource 41-5\nlink\nVerse-wide\nResource 41-6\nlink\nVerse-wide\nResource 41-7\nlink\nVerse-wide\nResource 41-8\nlink\nVerse-wide\nResource 41-9\nlink\nVerse-wide\nResource 41-10\nlink\nVerse-wide\nResource 41-11\napplication/pdf\nVerse-wide\nResource 41-12\nlink\nVerse-wide\nResource 41-13\nlink\nVerse-wide\nResource 41-14\nlink\nVerse-wide\nResource 41-15\nlink\nVerse-wide\nResource 41-16\nlink\nVerse-wide\nResource 41-17\nlink\nVerse-wide\nResource 41-18\nlink\nVerse-wide\nResource 41-19\nlink\nVerse-wide\nResource 41-20\nlink\nVerse-wide\nResource 41-21\napplication/pdf\nVerse-wide\nResource 41-22\nlink\nVerse-wide\nResource 41-23\nlink\nVerse-wide\nResource 41-24\nlink\nVerse-wide\nResource 41-25\nlink\nVerse-wide\nResource 41-26\nlink\nVerse-wide\nResource 41-27\nlink\nVerse-wide\nResource 41-28\nlink\nVerse-wide\nResource 41-29\nlink\nVerse-wide\nResource 41-30\nlink\nVerse-wide\nResource 41-31\napplication/pdf\nVerse-wide\nResource 41-32\nlink\nVerse-wide\nResource 41-33\nlink\nVerse-wide\nResource 41-34\nlink\nVerse-wide\nResource 41-35\nlink\nVerse-wide\nResource 41-36\nlink\nVerse-wide\nResource 41-37\nlink\nVerse-wide\nResource 41-38\nlink\nVerse-wide\nResource 41-39\nlink\nVerse-wide\nResource 41-40\nlink\nVerse-wide\nResource 41-41\napplication/pdf\nVerse-wide\nResource 41-42\nlink\nVerse-wide\nResource 41-43\nlink\nVerse-wide\nResource 41-44\nlink\nVerse-wide\nResource 41-45\nlink\nVerse-wide\nResource 41-46\nlink\nVerse-wide\nResource 41-47\nlink\nVerse-wide\nResource 41-48\nlink\nVerse-wide\nResource 41-49\nlink\nVerse-wide\nResource 41-50\nlink\nVerse-wide\nLoad more material"
+}

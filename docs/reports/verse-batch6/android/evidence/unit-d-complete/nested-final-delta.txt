@@ -1,0 +1,20 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config rora-frontend/tests/verse-b6-channel.config.ts verse-b6-channel-inputs.spec.ts --grep nested input
+[WebServer] npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:35560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:35792) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35792) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 rora-frontend\tests\visual\verse-b6-channel-inputs.spec.ts:5:81 › switchboard foundry nested input identity and Back (15.1s)
+  ok 2 rora-frontend\tests\visual\verse-b6-channel-inputs.spec.ts:5:81 › switchboard porcelain nested input identity and Back (5.0s)
+  ok 3 rora-frontend\tests\visual\verse-b6-channel-inputs.spec.ts:5:81 › stage_forward_rail foundry nested input identity and Back (5.1s)
+  ok 4 rora-frontend\tests\visual\verse-b6-channel-inputs.spec.ts:5:81 › stage_forward_rail porcelain nested input identity and Back (4.9s)
+  ok 5 rora-frontend\tests\visual\verse-b6-channel-inputs.spec.ts:5:81 › community_map foundry nested input identity and Back (4.7s)
+  ok 6 rora-frontend\tests\visual\verse-b6-channel-inputs.spec.ts:5:81 › community_map porcelain nested input identity and Back (4.9s)
+
+  6 passed (44.4s)

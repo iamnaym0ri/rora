@@ -1,0 +1,12 @@
+{"name":"form","version":"Creator","palette":"main","scale":"100","outer":0,"failures":[],"contrast":[{"text":"/verse/","ratio":3.247397068376083},{"text":"Hero image","ratio":2.5782640463043314},{"text":"Enter Verse","ratio":2.5541560907378913},{"text":"Verse banner image or GIF","ratio":2.720312005078043}],"fieldBottom":350.905574798584,"visible":832}
+{"name":"name-keyboard","version":"Creator","palette":"main","scale":"100","outer":0,"failures":[],"contrast":[{"text":"/verse/","ratio":3.247397068376083},{"text":"Hero image","ratio":2.5782640463043314},{"text":"Enter Verse","ratio":2.5541560907378913},{"text":"Verse banner image or GIF","ratio":2.720312005078043}],"fieldBottom":350.905574798584,"visible":474}
+{"name":"description-keyboard","version":"Creator","palette":"main","scale":"100","outer":0,"failures":[],"contrast":[{"text":"/verse/","ratio":3.247397068376083},{"text":"Hero image","ratio":2.5782640463043314},{"text":"Enter Verse","ratio":2.5541560907378913},{"text":"Verse banner image or GIF","ratio":2.720312005078043}],"fieldBottom":-631.4944496154785,"visible":832}
+file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-complete/capture-creator.mjs:32
+    if (!geometry || !geometry.rect.height) throw new Error('Target missing: ' + expression);
+                                                  ^
+
+Error: Target missing: document.querySelector('.vg-back[aria-label="Back"]')
+    at tap (file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-complete/capture-creator.mjs:32:51)
+    at file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-complete/capture-creator.mjs:68:27
+
+Node.js v24.21.0

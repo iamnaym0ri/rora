@@ -1,0 +1,130 @@
+{
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "rows": [
+    {
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 44,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 44,
+        "right": 77.42222595214844,
+        "bottom": 88,
+        "left": 12
+      }
+    },
+    {
+      "text": "Channel access",
+      "r": {
+        "x": 34,
+        "y": 131.7777862548828,
+        "width": 316,
+        "height": 25.200000762939453,
+        "top": 131.7777862548828,
+        "right": 350,
+        "bottom": 156.97778701782227,
+        "left": 34
+      }
+    },
+    {
+      "text": "Requests",
+      "r": {
+        "x": 34,
+        "y": 262.727783203125,
+        "width": 316,
+        "height": 25.200000762939453,
+        "top": 262.727783203125,
+        "right": 350,
+        "bottom": 287.92778396606445,
+        "left": 34
+      }
+    },
+    {
+      "text": "Approve request 7",
+      "r": {
+        "x": 50.71111297607422,
+        "y": 442.2166748046875,
+        "width": 44,
+        "height": 44,
+        "top": 442.2166748046875,
+        "right": 94.71111297607422,
+        "bottom": 486.2166748046875,
+        "left": 50.71111297607422
+      }
+    },
+    {
+      "text": "Deny request 7",
+      "r": {
+        "x": 102.71111297607422,
+        "y": 442.2166748046875,
+        "width": 44,
+        "height": 44,
+        "top": 442.2166748046875,
+        "right": 146.71111297607422,
+        "bottom": 486.2166748046875,
+        "left": 102.71111297607422
+      }
+    },
+    {
+      "text": "Who has access",
+      "r": {
+        "x": 34,
+        "y": 520.9277954101562,
+        "width": 316,
+        "height": 25.200000762939453,
+        "top": 520.9277954101562,
+        "right": 350,
+        "bottom": 546.1277961730957,
+        "left": 34
+      }
+    },
+    {
+      "text": "Withdraw channel access for Ari in this Verse",
+      "r": {
+        "x": 50.71111297607422,
+        "y": 677.1666870117188,
+        "width": 44,
+        "height": 44,
+        "top": 677.1666870117188,
+        "right": 94.71111297607422,
+        "bottom": 721.1666870117188,
+        "left": 50.71111297607422
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [],
+  "inert": true,
+  "inputs": [],
+  "text": "Kiln Assembly\nModeration\nChannel access\n\nApprove a request to admit that member to its channel. Their membership, role and mute still apply.\n\nRequests\nstart-here\n\nLena in this Verse\n\npending\n\nWho has access\nstart-here\n\nAri in this Verse"
+}

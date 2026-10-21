@@ -1,0 +1,98 @@
+{
+  "route": "/verse/porcelain-community-map/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "TEXTAREA",
+    "rect": {
+      "x": 35.77777862548828,
+      "y": 396.2388916015625,
+      "width": 312.4444580078125,
+      "height": 69.42222595214844,
+      "top": 396.2388916015625,
+      "right": 348.2222366333008,
+      "bottom": 465.66111755371094,
+      "left": 35.77777862548828
+    },
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 44,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 44,
+        "right": 77.42222595214844,
+        "bottom": 88,
+        "left": 12
+      }
+    },
+    {
+      "text": "Report decision note",
+      "r": {
+        "x": 35.77777862548828,
+        "y": 396.2388916015625,
+        "width": 312.4444580078125,
+        "height": 69.42222595214844,
+        "top": 396.2388916015625,
+        "right": 348.2222366333008,
+        "bottom": 465.66111755371094,
+        "left": 35.77777862548828
+      }
+    },
+    {
+      "text": "Review report",
+      "r": {
+        "x": 35.77777862548828,
+        "y": 476.5833435058594,
+        "width": 112.88333892822266,
+        "height": 44,
+        "top": 476.5833435058594,
+        "right": 148.66111755371094,
+        "bottom": 520.5833435058594,
+        "left": 35.77777862548828
+      }
+    },
+    {
+      "text": "Cancel report decision",
+      "r": {
+        "x": 148.66111755371094,
+        "y": 471.3722229003906,
+        "width": 44,
+        "height": 44,
+        "top": 471.3722229003906,
+        "right": 192.66111755371094,
+        "bottom": 515.3722229003906,
+        "left": 148.66111755371094
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [],
+  "inert": true,
+  "inputs": [
+    {
+      "label": "Report decision note",
+      "placeholder": "",
+      "type": "textarea"
+    }
+  ],
+  "text": "Open Bench\nModeration\nReports\nRestricted channels\nReports\nStatus \nopen\nreviewing\nescalated\nresolved\ndismissed\nAll\nSynthetic report · message\n\nReported by a member · open\n\nIsolated review context. No live report was created.\n\nReview report? The reported content will stay unchanged.\n\nOptional noteReview report"
+}

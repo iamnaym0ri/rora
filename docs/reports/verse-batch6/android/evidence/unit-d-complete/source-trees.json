@@ -1,0 +1,60 @@
+{
+  "source": "bd9b9c9e0d2a222de8ab7f28aa38e15823ef69b6",
+  "prior": "f5744fe9181c7ca66e90af203cb753da37a00530",
+  "trees": [
+    {
+      "path": "rora-frontend/src",
+      "current": "842a050ddec04a7ce8feef73e0c7d9ead304fe6c",
+      "prior": "15a0f548b3b996d08ca4c65c736f5ad74a84c59c",
+      "equal": false
+    },
+    {
+      "path": "rora-frontend/android",
+      "current": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "prior": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/ios",
+      "current": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "prior": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "equal": true
+    },
+    {
+      "path": "backend-logic",
+      "current": "64665a1fc248b07af8212c527647b3694a814da8",
+      "prior": "64665a1fc248b07af8212c527647b3694a814da8",
+      "equal": true
+    },
+    {
+      "path": "shared",
+      "current": "bcea16ca7dd0878cd847f6233c7d2765706fb4a0",
+      "prior": "bcea16ca7dd0878cd847f6233c7d2765706fb4a0",
+      "equal": true
+    }
+  ],
+  "changedFiles": [
+    "docs/reports/verse-batch6/android/unit-d-complete-2026-10-21.md",
+    "rora-frontend/src/blocks/features/channel-hub/presentation/channelHubPhone.css",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardComposerFrame.jsx",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardMessageList.jsx",
+    "rora-frontend/src/blocks/features/commandPanelBlock.jsx",
+    "rora-frontend/src/main/messages/components/GifPickerModal.jsx",
+    "rora-frontend/src/platform/NativePlatformBridge.jsx",
+    "rora-frontend/src/platform/fullscreenBack.test.mjs",
+    "rora-frontend/src/platform/nativeKeyboard.reader.test.mjs",
+    "rora-frontend/src/platform/verseKeyboardBack.js",
+    "rora-frontend/src/platform/verseKeyboardBack.test.mjs",
+    "rora-frontend/src/verse-generate.css",
+    "rora-frontend/tests/fixtures/verse-b6-channel-device-data.ts",
+    "rora-frontend/tests/fixtures/verse-b6-device.js",
+    "rora-frontend/tests/visual/verse-b6-channel-continuity.spec.ts",
+    "rora-frontend/tests/visual/verse-b6-channel-inputs.spec.ts",
+    "rora-frontend/tests/visual/verse-b6-channel-studio.spec.ts",
+    "rora-frontend/tests/visual/verse-b6-design-projection.spec.ts"
+  ],
+  "apk": {
+    "ordinary": "c51f271f23757b0c25e3b65b07d663b7876365cc8e8c760712ac8161ba050034",
+    "fixture": "330d3ec5b0047e00bd38eaa633a78b526f2777dc9d132f4c68d0fd9c677a01f7"
+  }
+}

@@ -1,0 +1,13 @@
+import {dir,source,fixtureSha256,pause,save,read,key,tap,scale,run} from './device.mjs';
+const [layout,palette]=process.argv.slice(2),prefix=layout+'-'+palette;
+const title=(palette==='foundry'?'Kiln Assembly':'Open Bench')+(layout==='switchboard'?'':layout==='community_map'?' Terraces':' Rail');
+const enter=`[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')===${JSON.stringify('Open details for '+title)})?.closest('article')?.querySelector('.main-verses-mobile-enter')`;
+scale(100,prefix);await tap(enter,false);
+const origin=read(`({route:location.pathname+location.search,scroll:document.querySelector('.main-verses-mobile-stage').scrollTop})`);
+await tap(enter);await pause(1200);
+if(read(`document.querySelector('.ch-phone')?.dataset.phoneView`)==='channel')await key('BACK');
+const floor=read(`({view:document.querySelector('.ch-phone')?.dataset.phoneView,scroll:document.querySelector('.ch-phone-floor')?.scrollTop,outer:scrollY})`);
+run(['shot',dir+prefix+'-root-before-back.png']);await key('BACK');await pause(300);
+const finish=read(`({route:location.pathname+location.search,scroll:document.querySelector('.main-verses-mobile-stage')?.scrollTop,outer:scrollY})`);
+scale('restore',prefix);save(prefix+'-root-return',{source,fixtureSha256,origin,floor,finish});
+if(floor.view!=='floor'||floor.outer||finish.outer||origin.route!==finish.route||Math.abs(origin.scroll-finish.scroll)>1)throw Error('Root Back');

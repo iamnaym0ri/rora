@@ -1,0 +1,246 @@
+{
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 44.96666717529297,
+      "y": 114.71111297607422,
+      "width": 316.3222351074219,
+      "height": 42.57777786254883,
+      "top": 114.71111297607422,
+      "right": 361.28890228271484,
+      "bottom": 157.28889083862305,
+      "left": 44.96666717529297
+    },
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Back to Verse",
+      "r": {
+        "x": 12,
+        "y": 53,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 53,
+        "right": 77.42222595214844,
+        "bottom": 97,
+        "left": 12
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 44.96666717529297,
+        "y": 114.71111297607422,
+        "width": 316.3222351074219,
+        "height": 42.57777786254883,
+        "top": 114.71111297607422,
+        "right": 361.28890228271484,
+        "bottom": 157.28889083862305,
+        "left": 44.96666717529297
+      }
+    },
+    {
+      "text": "Verse Home",
+      "r": {
+        "x": 12,
+        "y": 178.71112060546875,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 178.71112060546875,
+        "right": 372,
+        "bottom": 247.51112365722656,
+        "left": 12
+      }
+    },
+    {
+      "text": "Insights",
+      "r": {
+        "x": 12,
+        "y": 251.51112365722656,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 251.51112365722656,
+        "right": 372,
+        "bottom": 320.3111267089844,
+        "left": 12
+      }
+    },
+    {
+      "text": "Verse Logs",
+      "r": {
+        "x": 12,
+        "y": 324.3111267089844,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 324.3111267089844,
+        "right": 372,
+        "bottom": 393.1111297607422,
+        "left": 12
+      }
+    },
+    {
+      "text": "Resources",
+      "r": {
+        "x": 12,
+        "y": 397.1111145019531,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 397.1111145019531,
+        "right": 372,
+        "bottom": 465.91111755371094,
+        "left": 12
+      }
+    },
+    {
+      "text": "Content and identity",
+      "r": {
+        "x": 12,
+        "y": 469.9111328125,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 469.9111328125,
+        "right": 372,
+        "bottom": 538.7111358642578,
+        "left": 12
+      }
+    },
+    {
+      "text": "Analytics",
+      "r": {
+        "x": 12,
+        "y": 542.7111206054688,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 542.7111206054688,
+        "right": 372,
+        "bottom": 611.5111236572266,
+        "left": 12
+      }
+    },
+    {
+      "text": "Members",
+      "r": {
+        "x": 12,
+        "y": 615.5111083984375,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 615.5111083984375,
+        "right": 372,
+        "bottom": 684.3111114501953,
+        "left": 12
+      }
+    },
+    {
+      "text": "Moderation\n4",
+      "r": {
+        "x": 12,
+        "y": 688.3111572265625,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 688.3111572265625,
+        "right": 372,
+        "bottom": 757.1111602783203,
+        "left": 12
+      }
+    },
+    {
+      "text": "Design",
+      "r": {
+        "x": 12,
+        "y": 761.1111450195312,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 761.1111450195312,
+        "right": 372,
+        "bottom": 829.9111480712891,
+        "left": 12
+      }
+    },
+    {
+      "text": "Setup",
+      "r": {
+        "x": 12,
+        "y": 833.9111328125,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 833.9111328125,
+        "right": 372,
+        "bottom": 902.7111358642578,
+        "left": 12
+      }
+    },
+    {
+      "text": "Diagnostics",
+      "r": {
+        "x": 12,
+        "y": 906.7111206054688,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 906.7111206054688,
+        "right": 372,
+        "bottom": 975.5111236572266,
+        "left": 12
+      }
+    },
+    {
+      "text": "Exit Verse",
+      "r": {
+        "x": 12,
+        "y": 991.5111083984375,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 991.5111083984375,
+        "right": 372,
+        "bottom": 1060.3111114501953,
+        "left": 12
+      }
+    },
+    {
+      "text": "Colour state samples",
+      "r": {
+        "x": 12,
+        "y": 1064.3111572265625,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 1064.3111572265625,
+        "right": 372,
+        "bottom": 1133.1111602783203,
+        "left": 12
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [],
+  "inert": true,
+  "inputs": [
+    {
+      "label": null,
+      "placeholder": "Search commands",
+      "type": "text"
+    },
+    {
+      "label": null,
+      "placeholder": "",
+      "type": "checkbox"
+    }
+  ],
+  "text": "Kiln Assembly\nVerse Home\nInsights\nVerse Logs\nResources\nContent and identity\nAnalytics\nMembers\nModeration\n4\nDesign\nSetup\nDiagnostics\nExit Verse\nColour state samples"
+}

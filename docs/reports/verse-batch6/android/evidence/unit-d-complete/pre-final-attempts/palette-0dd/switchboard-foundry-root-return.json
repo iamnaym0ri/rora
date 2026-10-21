@@ -1,0 +1,18 @@
+{
+  "source": "0dd2d9ade46f7c16cc4e32d0371a9720ae98023f",
+  "fixtureSha256": "8d1a6904c55982e0cad9481bbd29deb9e77694529ffac6f623a35906956b2d66",
+  "origin": {
+    "route": "/main/verses",
+    "scroll": 1802.3111572265625
+  },
+  "floor": {
+    "view": "floor",
+    "scroll": 0,
+    "outer": 0
+  },
+  "finish": {
+    "route": "/main/verses",
+    "scroll": 1802.3111572265625,
+    "outer": 0
+  }
+}

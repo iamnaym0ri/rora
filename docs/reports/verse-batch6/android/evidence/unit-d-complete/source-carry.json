@@ -1,0 +1,36 @@
+{
+  "prior": "9b0276e8940b1ff96183b598f41b86f8baf45467",
+  "current": "bd9b9c9e0d2a222de8ab7f28aa38e15823ef69b6",
+  "rows": [
+    {
+      "path": "rora-frontend/src/verse-reader-secondary-phone.css",
+      "prior": "c2b448ac047ce0d185200c5d1d20c73f41f90e61",
+      "current": "c2b448ac047ce0d185200c5d1d20c73f41f90e61",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/verse-reader-phone.css",
+      "prior": "4468813ae9ed8eca2a97cac1f846e6e54a2beae1",
+      "current": "4468813ae9ed8eca2a97cac1f846e6e54a2beae1",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader",
+      "prior": "ba24fa49393161a7ed7036732f9b4cba5ba745a8",
+      "current": "ba24fa49393161a7ed7036732f9b4cba5ba745a8",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/designStudio",
+      "prior": "6d894dd735736adade7edad8680642ec9d0d499e",
+      "current": "6d894dd735736adade7edad8680642ec9d0d499e",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/commands/ConfirmDestructiveDialog.jsx",
+      "prior": "32b23d2ace433dcc87fae69a80d55e18b4daceef",
+      "current": "32b23d2ace433dcc87fae69a80d55e18b4daceef",
+      "equal": true
+    }
+  ]
+}

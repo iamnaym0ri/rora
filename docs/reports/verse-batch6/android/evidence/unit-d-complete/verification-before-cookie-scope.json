@@ -1,0 +1,4384 @@
+{
+  "source": "bd9b9c9e0d2a222de8ab7f28aa38e15823ef69b6",
+  "fixtureSha256": "330d3ec5b0047e00bd38eaa633a78b526f2777dc9d132f4c68d0fd9c677a01f7",
+  "ordinarySha256": "c51f271f23757b0c25e3b65b07d663b7876365cc8e8c760712ac8161ba050034",
+  "cookieChanges": [
+    "XSRF-TOKEN"
+  ],
+  "assets": [
+    {
+      "path": "assets/public/assets/1-C5gXzlRd.png",
+      "sha256": "50e00a1fbfb81bf032f85692d1788bd3e55e633cbc08c1f0710c9b6186937e1f",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/DesignStudioRuntime-s-_s0vOR.css",
+      "sha256": "e90d8a949c9defa6ff5c0683b6ed457c8b573a93d1557df7f2d2411479774c5d",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/RoraSM-BKTRAio9.png",
+      "sha256": "73101a2fcbf60cbe869a7b47ba3f14ad266358e13bb5e095bae8d518b72be952",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/feed-msBbOH2-.png",
+      "sha256": "273c9601e81c3855c198fc0032fa88c3e20b250d2e4daff21a2aebcf08cc5cc9",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/inherit.reset.v1-DsxXADiu.js",
+      "sha256": "5ab7f8b6b648d446946b333c5e53dc25a0e563d8eaaee97a6b2eaa65c20197f1",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/messages-pOMm6UA2.png",
+      "sha256": "575b2a074942c4d6d83d20c042e34b0c7dddd2144568edb944eba001ed61de9b",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/overview-BaVPC4ei.png",
+      "sha256": "d02fdfebbd5363030522b071838ac5e18deb5cb388203fbca09f97df693d15b3",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/profile-D4f79lfP.png",
+      "sha256": "098ab5054f6655b47e07e0626ffb54242fc0c919fe652fa99584eee2c06a55ec",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/star-Dh0mySMb.png",
+      "sha256": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/verses-6fkRDvQJ.png",
+      "sha256": "fac3b54ec86d74c68553011acf0107ec91c581f77127292b3c8a30f63b836da8",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/brand/default-avatar.png",
+      "sha256": "6bddad6ba68da94502dd0cfdcc14fa111d2a31357d10801ab8fb6804bf0967d1",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/cordova.js",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native": true,
+      "vite": null
+    },
+    {
+      "path": "assets/public/cordova_plugins.js",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native": true,
+      "vite": null
+    },
+    {
+      "path": "assets/public/favi1.png",
+      "sha256": "f55aebd4985d6996aa0669ef70ea3100c399f53d3b203e470fa3b3617ce52ed8",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/archivo-latin-ext-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLyTOxK-vA.woff2",
+      "sha256": "ff4f17d21930e36d6d93baba663e624cb767afc3feebf7adaebd82242638de05",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/archivo-latin-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+      "sha256": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2",
+      "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2",
+      "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-ext-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtGmSq17w.woff2",
+      "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-ext-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKgS4.woff2",
+      "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/courgette-latin-ext-wEO_EBrAnc9BLjLQAUk1WPoK7Es.woff2",
+      "sha256": "a84585ac0d44e4360d098762f3de16e9aa2faa370741ac3a61d366f8e3742b05",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/courgette-latin-wEO_EBrAnc9BLjLQAUk1VvoK.woff2",
+      "sha256": "405773c896e1955562d347744121c4bdfb078188d311b13fcb6471444d191400",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/delius-swash-caps-latin-oY1E8fPLr7v4JWCExZpWebxVKORpXUeaIGY.woff2",
+      "sha256": "781420e7df26291f584fa1d2f2f51caf69f96f2af87cb3b4616022d621c34722",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/edu-au-vic-wa-nt-pre-latin-ext-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwK3zFPJA.woff2",
+      "sha256": "07b6bdeac36b7a56ead0670f931dc137766255f4e31eb2c31ecfb01941830ad1",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/edu-au-vic-wa-nt-pre-latin-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwE3zE.woff2",
+      "sha256": "1d6611dd2098babd1555667016171f22eaa72601eceb448f9e59293c05627a98",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin--F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+      "sha256": "08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+      "sha256": "01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2",
+      "sha256": "0d1f0b8d0722224e32e9f28261bdc86c79115be73444ae5eceb73976a1bcdf83",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin-ext--F63fjptAgt5VM-kVkqdyU8n1iEq129k.woff2",
+      "sha256": "6bc0f226a5b7884a8170e3f62c63d7675609d4631bdc5931b5cdab81821f00eb",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2",
+      "sha256": "6bb06407c97584b0867a959e05e8874693bfeb8c317de190811c51598f2d99ea",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2",
+      "sha256": "32057cf50dd14bdb21a2c93766c4a2c43e4abe688ea3922df3203cac7751a98b",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-sans-latin-ext-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2",
+      "sha256": "d160e20920ae4d6556518d352d3af27a74e9b0de3d8fe17b1c1044fc75aa2f81",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-sans-latin-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+      "sha256": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/inter-latin-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/inter-latin-ext-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+      "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/jetbrains-mono-latin-ext-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx7cwhsk.woff2",
+      "sha256": "db5ff4db83e580426280e9337a58dc57d3a83784a1b03ad80914651594441d52",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/jetbrains-mono-latin-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2",
+      "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/archivo.OFL.txt",
+      "sha256": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/cormorant-garamond.OFL.txt",
+      "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/courgette.OFL.txt",
+      "sha256": "0836fd874230b17f840efcf7d3bb529f5a7b5befbfeef94478519cfe2d8551c2",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/delius-swash-caps.OFL.txt",
+      "sha256": "d8eb8611f8c98d20cbf18a28425652d6022dc2a5cca15026b920f1f2bc92a612",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/edu-au-vic-wa-nt-pre.OFL.txt",
+      "sha256": "11a98fa66908aa244c7608443d945dd50e2821d879bb25b5897ffc8f94712688",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/ibm-plex-mono.OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/ibm-plex-sans.OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/inter.OFL.txt",
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/jetbrains-mono.OFL.txt",
+      "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/montserrat.OFL.txt",
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/newsreader.OFL.txt",
+      "sha256": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/pacifico.OFL.txt",
+      "sha256": "a47e5daeda73568969395c656823102678f2eefb0d7d7ecb47aac4cc17e42204",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/playwrite-is.OFL.txt",
+      "sha256": "0370f5946020846b0ca65e44950d11411ea3bd3c4c0d755916470f9f96cd8cb8",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/sora.OFL.txt",
+      "sha256": "ba0b9729c9428ba79a0459ab8ec575791b51509dbec213e383d0316d37fec299",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/space-grotesk.OFL.txt",
+      "sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/space-mono.OFL.txt",
+      "sha256": "8e4ee42b2553e1e01504e61cb0d46d148cd8c9e5eacaa3622a7df2d4f2955b9f",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/spectral.OFL.txt",
+      "sha256": "501d6ceca8e552630fe3aa9442b9a818565680a1a2f79f3fb8c13d6f309a9e98",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-JTUQjIg1_i6t8kCHKm459WxRyS7m.woff2",
+      "sha256": "0eb22e3d769a66a92dbd82e3aefa5740e5bc21afa4485f62f92b22656d49182a",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2",
+      "sha256": "06b16db7a969135d48d38c49183be7fb88d4452e2a3011957c7851941f4e4879",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-ext-JTUQjIg1_i6t8kCHKm459WxRxy7mw9c.woff2",
+      "sha256": "9f7c3dc0c1fdbc8b09d53d1beb4aca048a5aff376ac5423878e03e83e89a7fe8",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-ext-JTUSjIg1_i6t8kCHKm459Wdhyzbi.woff2",
+      "sha256": "54d9a78b7ff60b689ad9f3017ffac8547b5d871afec733f6c1c3ae36577ee504",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbNJYQ.woff2",
+      "sha256": "62981321d9a3cc7a61a73792729043703fd6112da86e8ec848bb57f088578757",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYYzbA.woff2",
+      "sha256": "48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-ext-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbDJYQraA.woff2",
+      "sha256": "ac6fa9ed533278f4c8fd3ae44a1fc78c7df736040237ab86fc1160d020af0af2",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-ext-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYgzbBZD.woff2",
+      "sha256": "d8c263970d52e0b94b3d5d4250d5962fe39f8f3b6fa9ad13b406d73ff3f4b036",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/pacifico-latin-FwZY7-Qmy14u9lezJ-6H6Mk.woff2",
+      "sha256": "99ec044ad9040a708e38f90ebd5984ca03fc46afeee26d5c77c4769c66ed89e2",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/pacifico-latin-ext-FwZY7-Qmy14u9lezJ-6J6MmTpA.woff2",
+      "sha256": "0e2fe23a0a87bf572e6463b29ea7782e1898d87d6399698ad9fb40b676e13758",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/playwrite-is-fallback-JTUQjI4o_SGg9lecLGptrD1hyw.woff2",
+      "sha256": "6ca245c3989f1f3dd08e2937727c0a4722e74b1d32869151a3241a32e11f0f05",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/rora-fonts.css",
+      "sha256": "86c2d9846914a122102eaabcaf03216e4a0ba8d9f121f43390e491e673ea7a2b",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/sora-latin-ext-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwWa-xsaQ.woff2",
+      "sha256": "08e1ba85bcb55277782f56766af09467dfe18cbeea49704203100c5797ac4cc5",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/sora-latin-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-x.woff2",
+      "sha256": "811e11966d29f3a01fcb19b087b61ac067d380665a55aebb7fcdf2cda95e4a93",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/space-grotesk-latin-V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2",
+      "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/space-grotesk-latin-ext-V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2",
+      "sha256": "952dddb45d2f96f71cbf3b7f510b24379afc3c89ea02fcf89d377b45d62c0166",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-ext-i7dMIFZifjKcF5UAWdDRaPpZUFuaHjyV.woff2",
+      "sha256": "52edd9a8959ec3e68d618e2a4757182c0e61bfeea61679850cad8744a68cadf3",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-ext-i7dPIFZifjKcF5UAWdDRYE98RWq7.woff2",
+      "sha256": "44ad50c760fa8f5b62da3d489edb40adebabaf97988b9b0adbbc3f0be859050a",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-i7dMIFZifjKcF5UAWdDRaPpZUFWaHg.woff2",
+      "sha256": "2d46bd159b53f55c41167a4f1540a074649464194fd1e416f5b4694a6c0f282c",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-i7dPIFZifjKcF5UAWdDRYEF8RQ.woff2",
+      "sha256": "fb4a81a2d0a893e5c38c394a7e716a1cef0b24610a0af49c96f6d529bd66bf2b",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCr-xNNww_2s0amA9M3knj-SA.woff2",
+      "sha256": "fc4b2566ccd9714a72c2137f822311cb0131296c83c8ee93848ae6f887969e85",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9uSsG3PafadWQ.woff2",
+      "sha256": "1760bea6409f3d1a95f6c68fc3cacabc61f327753870556c826371011d998b15",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9vKsW3PafadWQ.woff2",
+      "sha256": "747fb031bc07d1d88891efbab9d64ec5106407499fe8eb227c9bc47b3e5f77cd",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCt-xNNww_2s0amA9M8onTmTMuk.woff2",
+      "sha256": "f554218b51a0eadc0709d6027e684ad9b5b21ddc4f3dfd4ba171ba2b41b0c99f",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCu-xNNww_2s0amA9M8qtHEWfqFXUIJ.woff2",
+      "sha256": "594e939d7fa93c67ef7be055df03a141e917f2ff816a0c91a48d68dd78edfa15",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCr-xNNww_2s0amA9M5kng.woff2",
+      "sha256": "cf8daee3b83c1e662196c6e34e444bc41344d54bfeb4fb5351e197de6ce94539",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCs-xNNww_2s0amA9uSsG3BafY.woff2",
+      "sha256": "3ff652c63672dac64699f04465d7e679045d8cdddfb2a2a1a8762d28866e2891",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCs-xNNww_2s0amA9vKsW3BafY.woff2",
+      "sha256": "2b70215ed40f2c73bbc7bb53cff9c8975a244c8462569e60989c77b8c5a87a00",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCt-xNNww_2s0amA9M8onrmTA.woff2",
+      "sha256": "db397149a9f73fd6a41dd2fdf3314cf8a9daf0485134465cc268cac578766b71",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCu-xNNww_2s0amA9M8qtHEWfSFXQ.woff2",
+      "sha256": "b1dc3c4e4bebc0768c8bc9b4662ea2ad7f9fb2b19f98b3b023cf2fbb6e8e362e",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/licenses/react-bits.txt",
+      "sha256": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/media-unavailable.svg",
+      "sha256": "fd68af28ed6c056db0ccc52b2467c210a05d57f00eb1bee7f8da3b350409903a",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/rora-i.png",
+      "sha256": "0af815eeb89a05c1fb019cd2e710a64bec5fa3172314c1261f6da442635e9703",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/rora-iconn.png",
+      "sha256": "7ca3447321ea2e75ffdfd5ff5f69aa078b28fc4d2242a1c8fd234f4b01a88f1e",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/vite.svg",
+      "sha256": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/tiktok-CcPZyqEj.png",
+      "sha256": "e8013e14350422f54f4b61735d91e232bf02972f6156d979cd82905559f5ee2e",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/DesignStudioRuntime-ySun9_B6.js",
+      "sha256": "8d6b0e510e0394805ebd9abd8a8f81e39c6fcb4f49019978a682456c5882b2d7",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/DraftPreviewRoute-Cg3xGOGy.js",
+      "sha256": "d150dea4ee3d9fcd10b0b2facfb50eb53302b5201da0748f75d33f3ac97d2df5",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/artistPreview-BziRG6K9.js",
+      "sha256": "20bb10edcb32406d8894061eab0fae4d95ca4a984e6626495b5e1458bfb3fad6",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/boolean.toggle.v1-CpzbM8aZ.js",
+      "sha256": "f4b2e077bf4f07892bc06e825ba14122527e06a0496c40c040f9716f919cfc35",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/channelHubPreviewPrimitives-CGxfxaL0.js",
+      "sha256": "023db583da5d07e69428409bc6aa5a1bae5275a685a699fb55a666a0c4624ba9",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/channelNodePreview-i2erqla6.js",
+      "sha256": "79c7503f77bca0a9736377b551ac2c8c4a5f60905037af364b8e6ca4be558eef",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/color.palette.v1-DWeh-OBr.js",
+      "sha256": "18571316dd2aa747c06d3e7794cb4f4ae4261792ccb37a599dfd7aa189ff6f2c",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/color.solid.v1-C_ZyNzmm.js",
+      "sha256": "879316c16241613bff369fb163acd236158b353cdd99a9dae9fe8706801c47ea",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/colorControls-zk2S8_SV.js",
+      "sha256": "51e9dbf8fb7609156a394d8ef8e1b0dd3e8682d9401fe4a988dd7dac79a3f08f",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/composerPreview-CWLg9hO2.js",
+      "sha256": "93690c53ca7dcb805e92d83bffeb4095b60545a37f53527e512c924ce1bb83e2",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/composerPreview-lWAhngyv.js",
+      "sha256": "25274d4be6861fd6eef898dddfbddac77112db4959c7d76b9e41942ebb98e152",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/compositionPreview-85EEDMXh.js",
+      "sha256": "71e15ef4054458e0925dffa0c24b7e5e4314868f90e8c7a8698efbe88d3d77a6",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/compositionPreview-CH1hgdJP.js",
+      "sha256": "6c859233cfba43f1b5f2931b56fa56bca267b5889a5af956388c1622e32e8d59",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/compositionSurfacePreview-ZImUfsla.js",
+      "sha256": "6194b582762c2b34ce113d5b82cba0abb7ed7db0213ea4d42b09ba685afc68d7",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/contextPanePreview-YV02t8FP.js",
+      "sha256": "8af6254d8fd786d3077d6411c254c660bdb9f1eb3bd383a54151005d4c1a4c38",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/controlPrimitives-FI1GHrMG.js",
+      "sha256": "48ccfb7282672e9d851376af1be550bba9b60821bbbea646f365d48014016da0",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/domainMastPreview-FgQfUKN_.js",
+      "sha256": "12fd9573b4804bec896c4e9a692a10a46b4e6fa3e6b2462f8c3ed13462113b4d",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/enum.segmented.v1-BttuJv29.js",
+      "sha256": "caa0cbc64462f9b3776a859cfc6f9958666156030f5983f9c1ee38d07d51b31c",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/enum.select.v1-CMQgwaVu.js",
+      "sha256": "87a35f22c5e7af62a40df3f2a2490bd4166660b365ae74999e4e7c6d71454e30",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/enumControls-twCVO26E.js",
+      "sha256": "1e934bfc82cd0b29ba1a1945f22d231f9c83f0bb1c230bc5e6342fead825df3a",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/featuringHeadingPreview-BHBgqq_H.js",
+      "sha256": "f6702af3827a8c4ad5e37ab0184ee539df03ae8d38931e4ece340cc1f4ae628f",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/floorPreview-CAnXeTdb.js",
+      "sha256": "9277b9a26a6ed559ff5402bc64c6e824416b4590eb0b1cb7d7464ab9b9f28fd1",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/homeRailPreview-DsU7uz1Z.js",
+      "sha256": "0495c0f18580d5de7d945e2b8a5318d9c350618aabf3fd91dc39998bd954d05f",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/index-C8mXPxK1.css",
+      "sha256": "4e5b31ad16f5337b315e1aba34440b08d23ddf20d8350be6828340fe6ea75a3c",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/index-CSrAB3xQ.js",
+      "sha256": "f3c55aeb434d0a05f4cad9f5d8148a5036341821ee8b3234a836e90adad97058",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/length.range.v1-Cjyz7erz.js",
+      "sha256": "8456fbcca1aea435f2ea997eacce0a9092263ae5d2f558d71951546d5cbddba6",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/number.range.v1-BA7uT_TM.js",
+      "sha256": "5410d2060261a7d5002234f2df6d7827b2e50f93698949cff768a894ef52ee09",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/paint.surface.v1-BdJfWQtj.js",
+      "sha256": "122afd888b979468fc67773ec18434dea4dc45f9cabf2430a507ef525fe63d10",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/profileOverlayPreview-DeP_bwxV.js",
+      "sha256": "7a3df4de2a50b3b8cbdc791a541a0ef8509962c90355e54185327c10b088063d",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/radius.range.v1-B3huo2ur.js",
+      "sha256": "32d5d55ff0daadbb176d8f9820af394d822ac41f8cdbf1acb1d93a06d4a3edbe",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/railSectionsPreview-BdJGzLX8.js",
+      "sha256": "82edfa2dedee5747b577eded6e4bcc60bf69c0605fadeb901844c97e5d1403ee",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/rangeControls-CWXb0c6L.js",
+      "sha256": "ee52b318d929b003145e3e2ba221c66b9b2959d72a5893567db7e38be35c26bb",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/readerCompositionPreview-CtBL2EPE.js",
+      "sha256": "00a3c2a6c924c2d2d2eaab1ab2f189b9334de4a90c906ae3ca2e26ca0b090630",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/readerCuratorPreview-BJIzmmZg.js",
+      "sha256": "4c09d70c457ebe628188b02ec48d950c66a85b2e784cd5743a76db75212ec841",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/readerDiscussionPreview-D2lV8EOr.js",
+      "sha256": "20410a200940eae2b9e97b99eda71fda7b1dc9f3241df0bf2fa008ce0e74ed77",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/readerFeaturedPreview-CZoKgDDu.js",
+      "sha256": "a9d64576089dd76ddc726200d13fe1ac32951fdd3d609c437c1c3470e69ce779",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/readerIdentityPreview-7ffyEQ1k.js",
+      "sha256": "9cb160508e63d6eda205d6710ee6c91dae6eb6d6a4a656840862b61b441a179d",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/readerMastPreview-Bnr44kxm.js",
+      "sha256": "42b4046971ffd7f0bf4b73c4bde911ab810f4e904855a5939459b0de6af75965",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/readerPreviewPrimitives-BgNJUd4N.js",
+      "sha256": "7b8a4bb3f7ba19e30b0888e07bee82321eee82d8f36d52f18547d8cadbcd6c5f",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/readerShellPreview-271ym9S6.js",
+      "sha256": "78b583ebb3f8014dc021f4b216c39b97c3af45de81793982f76e2fe5cf2987e6",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/readerTopicRailPreview-BLipmdZd.js",
+      "sha256": "ce7db661f1ee79b859ef08a563488d2641e4631e843ed30d1de86c26912b3b10",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/readerWorksPreview-DR43EDYv.js",
+      "sha256": "c3b4103b33a74bd306719862d9fec02c9958e0207972f1be37279fc06f64b24b",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/resource.image.v1-C5gg8a_u.js",
+      "sha256": "291313e14113476e27643360c920531a45eab47cadf1a730e76f28e817b1f761",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/seriesPreview-CoGO4iTx.js",
+      "sha256": "9f18fb85d7395fa2b5e0a3fe765bfde1a1d3ca00121817552fe53d5e7dc781bc",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/shadow.preset.v1-5jcHSqMl.js",
+      "sha256": "af3b058e9ae17096c9266f334c0314b01e88d0487ee02f02182895cfaa231f5c",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/showcasePreviewPrimitives-DsEUKzkC.js",
+      "sha256": "9a9a50698a434e76d335e50e69c2a874c1d74067a95d5705ed1dd6a3bfd727a3",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/showcaseShellPreview-DepEMmhz.js",
+      "sha256": "2192f78aac43e5afb408f6138f586abdbf474a8126d9fa5d37d32585ac068202",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/spacing.range.v1-1Eew7o6L.js",
+      "sha256": "194064e88dc51c5cb6e51170e0e64126959ff6932d017a10f006e9a2993b74bb",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/stagePreview-COHJ78gN.js",
+      "sha256": "c5b6c9245935309f6dc87d5fa26e7a696d08a065d0dc8608506d304bd04e07e9",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/studioMaterialsPreview-CPLUVcea.js",
+      "sha256": "63dc8cf70d4237ae82814bacdedd81fef29aabfbe0fb2897463520c2cc8cdbea",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/typography.family.v1--yS-uLDL.js",
+      "sha256": "646004b87264bd0dab170b95d126ba3333d04f66601c210823c53ed891dfd9f6",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/typography.weight.v1-iNHbYaGy.js",
+      "sha256": "b0f12bea2d226171a90f977bd8144dc5a2353f1ea2ce920ffaa828017f83f63a",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/typographyControls-5-hFJHhu.js",
+      "sha256": "53a41a9bb7c535f5f15bec00492086580b2b35a81976d6e5529a4bc32340c136",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/vendor-OGahbpDW.js",
+      "sha256": "b71b26341ad148dde1044df46e3cf8834b23971e07dcc8c87353ef85169f5034",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/verseIdentityPreview-E6CaTgmy.js",
+      "sha256": "576b0ca5ff9cfe9d86f51d0c4980e2f8fc2187490a4ddc75695b609da2cc6593",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/verseShellPreview-fwxpzlPj.js",
+      "sha256": "1aeae60f97895c980c88ead0294f422ad1831ab465c0935deb9e92284007a3c8",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/wallCanvasPreview-CmGN4bhS.js",
+      "sha256": "0f2c5b7038df14286ffa44805976b418944d1d17b2bbf5428277e76fa91192f6",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/workDetailStoryPreview-DlRdt-U4.js",
+      "sha256": "b311f0e89fc84a71cdd58256db785d7644e569284c530b4ded7e874a64bc7c54",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/workDiscussionPreview-x_dUOaZB.js",
+      "sha256": "89756a379fcbdf788810b591175edd0775bacf8ddda49de73de0553e116e5328",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/workPlatePreview-C5sjtg8R.js",
+      "sha256": "3e3480b7edd235a2d689a9e46c658dcf62fc2af75b8aa46a10f4a7ecde46ed8d",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/assets/worksHeadingPreview-CUuhsXcd.js",
+      "sha256": "ea7a5c6fa3c1f74f8c0ce5bf236774868e365a6ac98686d62f52392e03fa5cec",
+      "native": true,
+      "vite": true
+    },
+    {
+      "path": "assets/public/index.html",
+      "sha256": "807694142775f23269a0656184329ff23e451759c1aa38c74ccea6e4374e3d35",
+      "native": true,
+      "vite": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "switchboard-foundry: exact build",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: complete matrix",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: configured identity and layout hierarchy",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: exact Main origin",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: history100 anchor",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-channel-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-channel-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-channel-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-channel-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-channel-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-channel-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-channel-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-channel-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-gif-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-gif-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-gif-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-gif-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-gif-search-100-keyboard: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-gif-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-gif-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-gif-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-gif-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-gif-search-200-keyboard: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-history-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-history-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-history-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-media-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-media-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-media-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-media-100: real authorized image bytes",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-message-actions-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-message-actions-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-message-actions-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-inline-edit-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-inline-edit-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-inline-edit-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-inline-edit-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-inline-edit-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-inline-edit-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-inline-edit-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-inline-edit-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-people: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-people: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-people: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-people: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-people: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-people-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-people-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-people-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-people-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-people-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-material: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-material: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-material: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-material: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-material: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-material-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-material-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-material-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-material-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-material-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-references: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-references: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-references: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-references: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-references: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-references-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-references-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-references-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-references-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-context-references-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-menu-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-menu-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-menu-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-menu-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-menu-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-menu-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-menu-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-menu-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-immediate-back-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-immediate-back-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-immediate-back-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-immediate-back-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-immediate-back-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-immediate-back-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-access-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-access-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-access-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-access-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-access-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-access-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-report-note-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-report-note-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-report-note-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-report-note-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-report-note-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-report-note-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-report-note-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-report-note-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-preview-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-preview-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-preview-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-preview-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-preview-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-preview-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-color-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-color-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-color-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-color-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-color-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-color-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-color-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-studio-color-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: immediate Back 100",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: immediate Back 200",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: hardware Back to Main",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: scale restored",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: exact build",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: complete matrix",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: configured identity and layout hierarchy",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: exact Main origin",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: history100 anchor",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-channel-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-channel-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-channel-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-channel-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-channel-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-channel-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-channel-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-channel-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-gif-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-gif-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-gif-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-gif-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-gif-search-100-keyboard: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-gif-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-gif-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-gif-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-gif-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-gif-search-200-keyboard: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-history-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-history-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-history-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-media-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-media-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-media-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-media-100: real authorized image bytes",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-message-actions-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-message-actions-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-message-actions-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-inline-edit-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-inline-edit-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-inline-edit-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-inline-edit-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-inline-edit-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-inline-edit-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-inline-edit-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-inline-edit-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-people: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-people: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-people: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-people: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-people: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-people-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-people-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-people-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-people-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-people-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-material: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-material: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-material: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-material: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-material: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-material-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-material-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-material-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-material-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-material-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-references: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-references: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-references: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-references: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-references: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-references-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-references-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-references-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-references-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-context-references-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-menu-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-menu-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-menu-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-menu-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-menu-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-menu-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-menu-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-menu-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-immediate-back-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-immediate-back-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-immediate-back-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-immediate-back-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-immediate-back-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-immediate-back-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-access-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-access-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-access-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-access-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-access-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-access-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-report-note-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-report-note-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-report-note-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-report-note-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-report-note-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-report-note-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-report-note-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-report-note-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-preview-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-preview-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-preview-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-preview-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-preview-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-preview-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-color-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-color-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-color-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-color-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-color-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-color-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-color-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-studio-color-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: immediate Back 100",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: immediate Back 200",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: hardware Back to Main",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: scale restored",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: exact build",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: complete matrix",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: configured identity and layout hierarchy",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: exact Main origin",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: history100 anchor",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-channel-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-channel-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-channel-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-channel-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-channel-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-channel-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-channel-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-channel-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-gif-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-gif-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-gif-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-gif-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-gif-search-100-keyboard: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-gif-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-gif-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-gif-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-gif-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-gif-search-200-keyboard: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-history-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-history-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-history-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-media-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-media-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-media-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-media-100: real authorized image bytes",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-message-actions-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-message-actions-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-message-actions-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-inline-edit-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-inline-edit-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-inline-edit-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-inline-edit-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-inline-edit-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-inline-edit-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-inline-edit-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-inline-edit-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-people: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-people: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-people: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-people: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-people: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-people-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-people-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-people-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-people-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-people-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-material: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-material: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-material: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-material: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-material: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-material-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-material-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-material-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-material-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-material-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-references: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-references: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-references: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-references: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-references: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-references-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-references-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-references-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-references-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-context-references-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-menu-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-menu-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-menu-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-menu-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-menu-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-menu-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-menu-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-menu-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-immediate-back-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-immediate-back-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-immediate-back-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-immediate-back-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-immediate-back-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-immediate-back-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-access-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-access-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-access-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-access-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-access-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-access-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-report-note-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-report-note-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-report-note-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-report-note-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-report-note-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-report-note-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-report-note-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-report-note-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-preview-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-preview-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-preview-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-preview-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-preview-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-preview-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-color-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-color-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-color-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-color-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-color-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-color-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-color-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-studio-color-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: immediate Back 100",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: immediate Back 200",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: hardware Back to Main",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: scale restored",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: exact build",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: complete matrix",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: configured identity and layout hierarchy",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: exact Main origin",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: history100 anchor",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-channel-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-channel-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-channel-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-channel-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-channel-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-channel-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-channel-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-channel-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-gif-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-gif-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-gif-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-gif-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-gif-search-100-keyboard: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-gif-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-gif-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-gif-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-gif-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-gif-search-200-keyboard: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-history-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-history-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-history-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-media-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-media-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-media-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-media-100: real authorized image bytes",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-message-actions-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-message-actions-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-message-actions-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-inline-edit-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-inline-edit-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-inline-edit-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-inline-edit-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-inline-edit-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-inline-edit-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-inline-edit-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-inline-edit-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-people: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-people: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-people: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-people: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-people: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-people-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-people-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-people-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-people-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-people-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-material: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-material: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-material: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-material: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-material: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-material-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-material-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-material-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-material-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-material-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-references: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-references: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-references: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-references: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-references: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-references-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-references-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-references-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-references-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-context-references-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-menu-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-menu-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-menu-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-menu-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-menu-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-menu-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-menu-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-menu-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-immediate-back-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-immediate-back-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-immediate-back-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-immediate-back-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-immediate-back-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-immediate-back-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-access-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-access-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-access-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-access-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-access-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-access-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-report-note-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-report-note-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-report-note-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-report-note-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-report-note-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-report-note-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-report-note-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-report-note-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-preview-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-preview-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-preview-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-preview-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-preview-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-preview-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-color-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-color-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-color-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-color-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-color-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-color-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-color-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-studio-color-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: immediate Back 100",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: immediate Back 200",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: hardware Back to Main",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: scale restored",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: exact build",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: complete matrix",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: configured identity and layout hierarchy",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: exact Main origin",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: history100 anchor",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-channel-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-channel-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-channel-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-channel-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-channel-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-channel-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-channel-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-channel-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-gif-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-gif-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-gif-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-gif-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-gif-search-100-keyboard: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-gif-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-gif-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-gif-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-gif-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-gif-search-200-keyboard: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-history-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-history-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-history-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-media-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-media-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-media-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-media-100: real authorized image bytes",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-message-actions-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-message-actions-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-message-actions-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-inline-edit-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-inline-edit-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-inline-edit-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-inline-edit-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-inline-edit-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-inline-edit-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-inline-edit-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-inline-edit-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-people: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-people: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-people: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-people: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-people: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-people-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-people-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-people-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-people-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-people-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-material: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-material: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-material: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-material: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-material: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-material-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-material-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-material-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-material-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-material-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-references: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-references: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-references: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-references: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-references: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-references-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-references-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-references-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-references-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-context-references-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-menu-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-menu-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-menu-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-menu-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-menu-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-menu-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-menu-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-menu-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-immediate-back-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-immediate-back-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-immediate-back-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-immediate-back-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-immediate-back-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-immediate-back-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-access-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-access-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-access-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-access-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-access-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-access-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-report-note-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-report-note-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-report-note-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-report-note-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-report-note-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-report-note-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-report-note-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-report-note-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-preview-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-preview-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-preview-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-preview-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-preview-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-preview-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-color-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-color-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-color-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-color-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-color-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-color-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-color-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-studio-color-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: immediate Back 100",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: immediate Back 200",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: hardware Back to Main",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: scale restored",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: exact build",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: complete matrix",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: configured identity and layout hierarchy",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: exact Main origin",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: history100 anchor",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-channel-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-channel-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-channel-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-channel-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-channel-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-channel-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-channel-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-channel-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-gif-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-gif-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-gif-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-gif-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-gif-search-100-keyboard: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-gif-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-gif-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-gif-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-gif-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-gif-search-200-keyboard: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-history-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-history-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-history-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-media-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-media-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-media-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-media-100: real authorized image bytes",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-message-actions-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-message-actions-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-message-actions-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-inline-edit-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-inline-edit-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-inline-edit-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-inline-edit-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-inline-edit-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-inline-edit-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-inline-edit-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-inline-edit-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-people: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-people: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-people: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-people: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-people: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-people-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-people-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-people-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-people-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-people-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-material: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-material: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-material: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-material: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-material: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-material-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-material-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-material-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-material-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-material-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-references: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-references: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-references: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-references: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-references: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-references-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-references-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-references-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-references-200: populated authority fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-context-references-200: background inert",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-menu-search-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-menu-search-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-menu-search-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-menu-search-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-menu-search-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-menu-search-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-menu-search-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-menu-search-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-immediate-back-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-immediate-back-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-immediate-back-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-immediate-back-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-immediate-back-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-immediate-back-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-access-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-access-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-access-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-access-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-access-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-access-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-report-note-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-report-note-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-report-note-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-report-note-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-report-note-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-report-note-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-report-note-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-report-note-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-preview-100: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-preview-100: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-preview-100: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-preview-200: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-preview-200: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-preview-200: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-color-100-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-color-100-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-color-100-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-color-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-color-200-keyboard: physical capture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-color-200-keyboard: no outer movement",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-color-200-keyboard: bounds/contrast",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-studio-color-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: immediate Back 100",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: immediate Back 200",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: hardware Back to Main",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: scale restored",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100: carried exact cc fixture",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100 preview",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100 frame",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100 state",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100 view",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100: carried exact cc fixture",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100 preview",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100 frame",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100 state",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100 view",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100: carried exact cc fixture",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100 preview",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100 frame",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100 state",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100 view",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100: carried exact cc fixture",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100 preview",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100 frame",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100 state",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100 view",
+      "pass": true
+    },
+    {
+      "name": "Q12 contrast 100",
+      "pass": true
+    },
+    {
+      "name": "Q12 exact build 100",
+      "pass": true
+    },
+    {
+      "name": "Q12 contrast 200",
+      "pass": true
+    },
+    {
+      "name": "Q12 exact build 200",
+      "pass": true
+    },
+    {
+      "name": "Reader200 unchanged source",
+      "pass": true
+    },
+    {
+      "name": "account30",
+      "pass": true
+    },
+    {
+      "name": "12 drafts zero actions",
+      "pass": true
+    },
+    {
+      "name": "all retained journal rows",
+      "pass": true
+    },
+    {
+      "name": "recovery/session local storage",
+      "pass": true
+    },
+    {
+      "name": "sign-in retained, CSRF renewal only",
+      "pass": false
+    },
+    {
+      "name": "live CSRF session remains secure",
+      "pass": true
+    },
+    {
+      "name": "installed exact ordinary APK",
+      "pass": true
+    },
+    {
+      "name": "no fixture hooks",
+      "pass": true
+    },
+    {
+      "name": "ordinary native origin",
+      "pass": true
+    },
+    {
+      "name": "all build assets match",
+      "pass": true
+    },
+    {
+      "name": "ordinary build/gates",
+      "pass": true
+    },
+    {
+      "name": "ordinary signer",
+      "pass": true
+    },
+    {
+      "name": "fixture build/gates",
+      "pass": true
+    },
+    {
+      "name": "fixture signer",
+      "pass": true
+    },
+    {
+      "name": "ordinary route scale",
+      "pass": true
+    },
+    {
+      "name": "safe cleanup",
+      "pass": true
+    }
+  ],
+  "passed": 862,
+  "total": 863,
+  "failed": [
+    {
+      "name": "sign-in retained, CSRF renewal only",
+      "pass": false
+    }
+  ]
+}

@@ -1,0 +1,884 @@
+{
+  "modals": [
+    {
+      "text": "Rora is temporarily unavailable\n\nWe’re having trouble on our side. Please try again shortly.\n\nTry again\nClose",
+      "html": "<section class=\"rora-service-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"_r_1_-title\" aria-describedby=\"_r_1_-body\" tabindex=\"-1\" data-service-kind=\"service\"><div class=\"rora-service-icon\"><svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"cur"
+    }
+  ],
+  "fixture": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/rora/main/me"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/legal/consent-status"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/settings"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/outreach-drafts/capability"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/metadata"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/likes"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/hub"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/onboarding"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/inbox/v2/unread-count"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/messages/unread-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/metadata"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/joined-list"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/engagement"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/me"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/verses/event"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/recipeState"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/enter/9611"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/settings"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/9611/channels/2001/read"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/chat/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/access"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000149/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000002/access"
+      },
+      {
+        "method": "BYTES",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/bytes"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/9611/channels/2001/read"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/chat/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/access"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000149/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000002/access"
+      },
+      {
+        "method": "BYTES",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/bytes"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/gifs/trending"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/chat/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/chat/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/context/people"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/context/material"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/context/references"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/operational-telemetry"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/9611/engagement-settings"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/chat/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/recipeState"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/9611/operational-telemetry/command-results"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/chat/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/services"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/moderation/reports"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/services"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/9611/operational-telemetry/command-results"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/design-studio/bootstrap"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/design-studio/bootstrap"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/chat/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/operational-telemetry"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/9611/engagement-settings"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/chat/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/outreach-drafts/capability"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/metadata"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/likes"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/hub"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/inbox/v2/unread-count"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/messages/unread-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/metadata"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/joined-list"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/engagement"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/engagement"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/verses/event"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/recipeState"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/enter/9611"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/settings"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/9611/channels/2001/read"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/chat/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/access"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000149/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000002/access"
+      },
+      {
+        "method": "BYTES",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/bytes"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/outreach-drafts/capability"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/metadata"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/likes"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/hub"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/inbox/v2/unread-count"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/messages/unread-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/metadata"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/joined-list"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/engagement"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/verses/event"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/recipeState"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/enter/9611"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/settings"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/9611/channels/2001/read"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/chat/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/access"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000149/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000002/access"
+      },
+      {
+        "method": "BYTES",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/bytes"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/outreach-drafts/capability"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/metadata"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/likes"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/hub"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/inbox/v2/unread-count"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/messages/unread-summary"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/metadata"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/joined-list"
+      },
+      {
+        "method": "GET",
+        "path": "/rora/main/verses/engagement"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/verses/event"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/recipeState"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/enter/9611"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/settings"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/wall-summary"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/9611/channels/2001/read"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/chat/messages"
+      },
+      {
+        "method": "POST",
+        "path": "/verses/chat/presence/heartbeat"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/access"
+      },
+      {
+        "method": "GET",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000149/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000002/access"
+      },
+      {
+        "method": "BYTES",
+        "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/bytes"
+      }
+    ],
+    "blocked": [
+      "/rora/main/settings",
+      "/verses/outreach-drafts/capability",
+      "/rora/main/verses/likes",
+      "/rora/main/onboarding",
+      "/rora/main/inbox/v2/unread-count",
+      "/rora/main/messages/unread-summary",
+      "/rora/main/gifs/trending",
+      "/verses/9611/channel-hub/context/people",
+      "/verses/9611/channel-hub/context/material",
+      "/verses/9611/channel-hub/context/references",
+      "/verses/9611/operational-telemetry",
+      "/rora/main/verses/9611/engagement-settings",
+      "/verses/9611/services",
+      "/verses/9611/services",
+      "/verses/9611/operational-telemetry",
+      "/rora/main/verses/9611/engagement-settings",
+      "/verses/chat/messages",
+      "/verses/outreach-drafts/capability",
+      "/rora/main/verses/likes",
+      "/rora/main/inbox/v2/unread-count",
+      "/rora/main/messages/unread-summary",
+      "/verses/outreach-drafts/capability",
+      "/rora/main/verses/likes",
+      "/rora/main/inbox/v2/unread-count",
+      "/rora/main/messages/unread-summary",
+      "/verses/outreach-drafts/capability",
+      "/rora/main/verses/likes",
+      "/rora/main/inbox/v2/unread-count",
+      "/rora/main/messages/unread-summary"
+    ],
+    "clockUsedForVisit": false,
+    "originalTextAdjust": [
+      [
+        "-webkit-text-size-adjust",
+        "",
+        ""
+      ],
+      [
+        "text-size-adjust",
+        "",
+        ""
+      ]
+    ]
+  }
+}

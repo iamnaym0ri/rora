@@ -1,0 +1,8 @@
+file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-complete/root-exit.mjs:13
+if(floor.view!=='floor'||floor.outer||finish.outer||origin.route!==finish.route||Math.abs(origin.scroll-finish.scroll)>1)throw Error('Root Back');
+                                                                                                                               ^
+
+Error: Root Back
+    at file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-complete/root-exit.mjs:13:128
+
+Node.js v24.21.0

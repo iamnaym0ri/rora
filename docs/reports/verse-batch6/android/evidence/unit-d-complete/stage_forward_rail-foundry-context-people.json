@@ -1,0 +1,746 @@
+{
+  "route": "/verse/foundry-stage-forward-rail/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 325.2889099121094,
+      "y": 48.71111297607422,
+      "width": 44,
+      "height": 44,
+      "top": 48.71111297607422,
+      "right": 369.2889099121094,
+      "bottom": 92.71111297607422,
+      "left": 325.2889099121094
+    },
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "People",
+      "r": {
+        "x": 14.711111068725586,
+        "y": 57.71111297607422,
+        "width": 64.48333740234375,
+        "height": 26,
+        "top": 57.71111297607422,
+        "right": 79.19444847106934,
+        "bottom": 83.71111297607422,
+        "left": 14.711111068725586
+      }
+    },
+    {
+      "text": "Close People panel",
+      "r": {
+        "x": 325.2889099121094,
+        "y": 48.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 48.71111297607422,
+        "right": 369.2889099121094,
+        "bottom": 92.71111297607422,
+        "left": 325.2889099121094
+      }
+    },
+    {
+      "text": "M4\nMember 41-1YOU\nOWNER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 139.67222595214844,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 139.67222595214844,
+        "right": 361.3333339691162,
+        "bottom": 191.67222595214844,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-2\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 193.67222595214844,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 193.67222595214844,
+        "right": 361.3333339691162,
+        "bottom": 245.67222595214844,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-3\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 247.67222595214844,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 247.67222595214844,
+        "right": 361.3333339691162,
+        "bottom": 299.67222595214844,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-4\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 301.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 301.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 353.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-5\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 355.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 355.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 407.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-6\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 409.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 409.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 461.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-7\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 463.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 463.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 515.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-8\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 517.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 517.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 569.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-9\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 571.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 571.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 623.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-10\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 625.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 625.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 677.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-11\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 679.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 679.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 731.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-12\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 733.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 733.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 785.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-13\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 787.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 787.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 839.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-14\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 841.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 841.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 893.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-15\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 895.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 895.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 947.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-16\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 949.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 949.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1001.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-17\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1003.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1003.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1055.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-18\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1057.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1057.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1109.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-19\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1111.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1111.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1163.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-20\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1165.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1165.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1217.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-21\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1219.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1219.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1271.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-22\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1273.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1273.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1325.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-23\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1327.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1327.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1379.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-24\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1381.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1381.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1433.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-25\nMODERATOR\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1435.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1435.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1487.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-26\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1489.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1489.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1541.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-27\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1543.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1543.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1595.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-28\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1597.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1597.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1649.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-29\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1651.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1651.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1703.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-30\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1705.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1705.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1757.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-31\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1759.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1759.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1811.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-32\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1813.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1813.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1865.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-33\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1867.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1867.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1919.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-34\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1921.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1921.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 1973.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-35\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1975.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 1975.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 2027.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-36\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2029.6722412109375,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2029.6722412109375,
+        "right": 361.3333339691162,
+        "bottom": 2081.6722412109375,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-37\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2083.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2083.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2135.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-38\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2137.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2137.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2189.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-39\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2191.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2191.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2243.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-40\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2245.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2245.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2297.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-41\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2299.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2299.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2351.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-42\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2353.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2353.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2405.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-43\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2407.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2407.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2459.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-44\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2461.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2461.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2513.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-45\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2515.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2515.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2567.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-46\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2569.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2569.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2621.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-47\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2623.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2623.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2675.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-48\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2677.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2677.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2729.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-49\nMEMBER\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2731.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2731.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2783.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "M4\nMember 41-50\nMODERATOR\nAway",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2785.67236328125,
+        "width": 348.6222229003906,
+        "height": 52,
+        "top": 2785.67236328125,
+        "right": 361.3333339691162,
+        "bottom": 2837.67236328125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Load more members",
+      "r": {
+        "x": 114.03333282470703,
+        "y": 2855.67236328125,
+        "width": 145.977783203125,
+        "height": 44,
+        "top": 2855.67236328125,
+        "right": 260.01111602783203,
+        "bottom": 2899.67236328125,
+        "left": 114.03333282470703
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/9c83449e-21fd-41d7-bd4b-03d738dc9df8",
+      "naturalWidth": 512,
+      "naturalHeight": 512
+    }
+  ],
+  "inert": true,
+  "inputs": [
+    {
+      "label": "Message Shared observations 2",
+      "placeholder": "Message Shared observations 2…",
+      "type": "textarea"
+    },
+    {
+      "label": null,
+      "placeholder": "",
+      "type": "file"
+    }
+  ],
+  "text": "Kiln Assembly\nChannels\nPeople\nMaterial\nReferences\nShared observations 2\n\nA place for thoughtful conversation.\n\nLE\nLena\nOct 21 · 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 · 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 · 02:28 UTC\nMedia study: authorized\nMedia study: denied\nImage preview unavailable\nMedia study: withheld\nPeople\n\nMEMBERS · 100\n\nM4\nMember 41-1YOU\nOWNER\nAway\nM4\nMember 41-2\nMEMBER\nAway\nM4\nMember 41-3\nMEMBER\nAway\nM4\nMember 41-4\nMEMBER\nAway\nM4\nMember 41-5\nMEMBER\nAway\nM4\nMember 41-6\nMEMBER\nAway\nM4\nMember 41-7\nMEMBER\nAway\nM4\nMember 41-8\nMEMBER\nAway\nM4\nMember 41-9\nMEMBER\nAway\nM4\nMember 41-10\nMEMBER\nAway\nM4\nMember 41-11\nMEMBER\nAway\nM4\nMember 41-12\nMEMBER\nAway\nM4\nMember 41-13\nMEMBER\nAway\nM4\nMember 41-14\nMEMBER\nAway\nM4\nMember 41-15\nMEMBER\nAway\nM4\nMember 41-16\nMEMBER\nAway\nM4\nMember 41-17\nMEMBER\nAway\nM4\nMember 41-18\nMEMBER\nAway\nM4\nMember 41-19\nMEMBER\nAway\nM4\nMember 41-20\nMEMBER\nAway\nM4\nMember 41-21\nMEMBER\nAway\nM4\nMember 41-22\nMEMBER\nAway\nM4\nMember 41-23\nMEMBER\nAway\nM4\nMember 41-24\nMEMBER\nAway\nM4\nMember 41-25\nMODERATOR\nAway\nM4\nMember 41-26\nMEMBER\nAway\nM4\nMember 41-27\nMEMBER\nAway\nM4\nMember 41-28\nMEMBER\nAway\nM4\nMember 41-29\nMEMBER\nAway\nM4\nMember 41-30\nMEMBER\nAway\nM4\nMember 41-31\nMEMBER\nAway\nM4\nMember 41-32\nMEMBER\nAway\nM4\nMember 41-33\nMEMBER\nAway\nM4\nMember 41-34\nMEMBER\nAway\nM4\nMember 41-35\nMEMBER\nAway\nM4\nMember 41-36\nMEMBER\nAway\nM4\nMember 41-37\nMEMBER\nAway\nM4\nMember 41-38\nMEMBER\nAway\nM4\nMember 41-39\nMEMBER\nAway\nM4\nMember 41-40\nMEMBER\nAway\nM4\nMember 41-41\nMEMBER\nAway\nM4\nMember 41-42\nMEMBER\nAway\nM4\nMember 41-43\nMEMBER\nAway\nM4\nMember 41-44\nMEMBER\nAway\nM4\nMember 41-45\nMEMBER\nAway\nM4\nMember 41-46\nMEMBER\nAway\nM4\nMember 41-47\nMEMBER\nAway\nM4\nMember 41-48\nMEMBER\nAway\nM4\nMember 41-49\nMEMBER\nAway\nM4\nMember 41-50\nMODERATOR\nAway\nLoad more members"
+}

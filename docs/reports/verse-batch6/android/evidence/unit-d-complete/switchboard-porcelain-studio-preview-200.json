@@ -1,0 +1,209 @@
+{
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 10,
+      "y": 141.68333435058594,
+      "width": 208,
+      "height": 44,
+      "top": 141.68333435058594,
+      "right": 218,
+      "bottom": 185.68333435058594,
+      "left": 10
+    },
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Open design map",
+      "r": {
+        "x": 8,
+        "y": 62.983333587646484,
+        "width": 44,
+        "height": 44,
+        "top": 62.983333587646484,
+        "right": 52,
+        "bottom": 106.98333358764648,
+        "left": 8
+      }
+    },
+    {
+      "text": "Design Studio",
+      "r": {
+        "x": 8,
+        "y": 84.48333740234375,
+        "width": 1,
+        "height": 1,
+        "top": 84.48333740234375,
+        "right": 9,
+        "bottom": 85.48333740234375,
+        "left": 8
+      }
+    },
+    {
+      "text": "Close Design Studio",
+      "r": {
+        "x": 332,
+        "y": 62.983333587646484,
+        "width": 44,
+        "height": 44,
+        "top": 62.983333587646484,
+        "right": 376,
+        "bottom": 106.98333358764648,
+        "left": 332
+      }
+    },
+    {
+      "text": "Presets",
+      "r": {
+        "x": 10,
+        "y": 141.68333435058594,
+        "width": 208,
+        "height": 44,
+        "top": 141.68333435058594,
+        "right": 218,
+        "bottom": 185.68333435058594,
+        "left": 10
+      }
+    },
+    {
+      "text": "Undo last change",
+      "r": {
+        "x": 226,
+        "y": 141.68333435058594,
+        "width": 44,
+        "height": 44,
+        "top": 141.68333435058594,
+        "right": 270,
+        "bottom": 185.68333435058594,
+        "left": 226
+      }
+    },
+    {
+      "text": "Redo last undone change",
+      "r": {
+        "x": 278,
+        "y": 141.68333435058594,
+        "width": 44,
+        "height": 44,
+        "top": 141.68333435058594,
+        "right": 322,
+        "bottom": 185.68333435058594,
+        "left": 278
+      }
+    },
+    {
+      "text": "Compare the recipe base and your preview",
+      "r": {
+        "x": 330,
+        "y": 141.68333435058594,
+        "width": 44,
+        "height": 44,
+        "top": 141.68333435058594,
+        "right": 374,
+        "bottom": 185.68333435058594,
+        "left": 330
+      }
+    },
+    {
+      "text": "Preview",
+      "r": {
+        "x": 8,
+        "y": 199.3944549560547,
+        "width": 182.5,
+        "height": 44,
+        "top": 199.3944549560547,
+        "right": 190.5,
+        "bottom": 243.3944549560547,
+        "left": 8
+      }
+    },
+    {
+      "text": "Presets",
+      "r": {
+        "x": 193.5,
+        "y": 199.3944549560547,
+        "width": 182.5,
+        "height": 44,
+        "top": 199.3944549560547,
+        "right": 376,
+        "bottom": 243.3944549560547,
+        "left": 193.5
+      }
+    },
+    {
+      "text": "Desktop 1440\n▾",
+      "r": {
+        "x": 12,
+        "y": 258.1055603027344,
+        "width": 190.59445190429688,
+        "height": 44,
+        "top": 258.1055603027344,
+        "right": 202.59445190429688,
+        "bottom": 302.1055603027344,
+        "left": 12
+      }
+    },
+    {
+      "text": "Default\n▾",
+      "r": {
+        "x": 208.59445190429688,
+        "y": 258.1055603027344,
+        "width": 114.96666717529297,
+        "height": 44,
+        "top": 258.1055603027344,
+        "right": 323.56111907958984,
+        "bottom": 302.1055603027344,
+        "left": 208.59445190429688
+      }
+    },
+    {
+      "text": "Fit 30%\n▾",
+      "r": {
+        "x": 12,
+        "y": 308.1055603027344,
+        "width": 121.34444427490234,
+        "height": 44,
+        "top": 308.1055603027344,
+        "right": 133.34444427490234,
+        "bottom": 352.1055603027344,
+        "left": 12
+      }
+    },
+    {
+      "text": "Review",
+      "r": {
+        "x": 255.68333435058594,
+        "y": 721.3555908203125,
+        "width": 116.3166732788086,
+        "height": 44,
+        "top": 721.3555908203125,
+        "right": 372.00000762939453,
+        "bottom": 765.3555908203125,
+        "left": 255.68333435058594
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [],
+  "inert": true,
+  "inputs": [],
+  "text": "Design Studio\nOpen Bench\nRecipe default\nPresets\nPreview\nPresets\nDesktop 1440\n▾\nDefault\n▾\nFit 30%\n▾\nWHOLE COMPOSITION · SPECIMEN\nRECIPE DEFAULT\nSample Verse\nPeople\nMaterial\nReference\nSAMPLE ROOM\nsample-channel\n3\nSample topic line\nsecond-sample\nAnother sample topic\nlocked-sample\nSample restricted channel\nsample-channel\nSample Member\nThis is deterministic sample content.\nSecond Sample\nIt contains no real member data.\nMessage sample-channel…\nPreview · not applied\nPreviewing: Entire Verse\nRecipe default\nReview"
+}

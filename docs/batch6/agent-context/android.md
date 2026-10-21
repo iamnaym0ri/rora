@@ -2,26 +2,25 @@
 
 ## 1 RESUME HERE
 
-UnitD continues; urgent UnitC Preview correction. Task android-incorporate-server/android-mvifhchi-empic. Worktree C:/rw/main-b4, branch android/verse-b6. Product9b0276e8940b1ff96183b598f41b86f8baf45467; final publication adds only evidence/docs. Started ecac83fc; exact server01fc78abe9b404ca01047accc798607268ebc446 merged at ae7dc7db;7bd was already merged. No production access.
+Unit D implementation complete; combined client-slice for D + Unit C Preview correction + approved Q12. Turn android-address-slice/android-mvigywgm-xy3ux, causation505bb136-9e67-4422-86be-aa71d40d0b92 (#689). Worktree C:/rw/main-b4, branch android/verse-b6. Build HEAD bd9b9c9e0d2a222de8ab7f28aa38e15823ef69b6; checkout HEAD after publication is the docs/evidence commit containing this file (same product trees). Exact source is in the relay handoff. Server01fc78ab was already merged; no new server merge this turn.
 
-DONE: #689 UnitC verdict consumed (exact56504e6f, only I6-C-STUDIO-01). Short Preview status/scope and selectors repaired. A16 exposed right-edge popovers and hard-coded dark popover background; both fixed.14 Apply/geometry I cases then8 contrast I cases pass;6 unchanged Apply cases carry. b879 has32 A16 geometry captures; final9b has200% palette supplement, with100% geometry carried only across one background-property delta. Final receipt/report has exact source/APKs/preservation. UnitC still needs focused paired re-review, not whole-suite rerun.
+DONE: D-IME-01 opening-keyboard Back preserves search; Q12 Creator-only placeholder/hint contrast min5.9494; GIF viewport/palette; nested Moderation/Menu search; local dirty-edit consent; semantic colors on populated light-context pages use existing Studio projection. All3 Hub layouts/two palettes at100/200% pass198 A16 captures,84 keyboard captures,12 immediate tap→Back cases,6 root returns. History50→100 retains anchor within0.16px; Menu exits/rootBack restore exact Main offset. Reader Preview16 fresh100% captures;200%9b proof carries by source equality. No new system; Main UI touched only owner Q12 21 Oct (Q5/Q10 carried).
 
-D: freeze03 closed by server01fc78ab, mandatory17/18/9561 green. Pending report decisions use exact authorized by-id GET, never queue inference or replay;15 scoped recovery cases +Main negativecontrol pass. Context denial9, actual fixture media bytes9 and contracts40 pass. Bounded A16 FoundrySwitchboard8 captures: Menu/access/personas/search and report-note100/200, exact Main offset1492.2667 restored. Full D matrix remains open.
+VERIFICATION:863/863 offline receipt checks. I:13 Back/keyboard; broadHub76 passes with3 V2 harness races corrected then9Studio +6desktop/tablet passes;6nested-input and6populated-context cases. Mandatory17/18/9561; changedJS lint passes, TSspec outside lint config is validated byPlaywright. Legal only4inherited readiness issues, activationAllowed=false. Raw failed attempts retained and excluded. Shared Menu/AndroidBack changes remain review scope; only unchanged Reader/Studio proofs carry automatically.
 
-NEXT in order:
-1. Consume the focused UnitC Preview re-review, address concrete findings first. Carry #689 unchanged passes.
-2. Finish D physical coverage: all3 layouts/two palettes100/200, NR-1 every input class, long history/anchor, Menu/root Main return, projected Studio and media/denial. D-IME-01: immediate Back during opening keyboard once cleared Menu search while IME stayed; settled repeats pass. Reproduce/classify, do not call the harness delay a fix.
-3. D-MATRIX remaining races/live media authority; then coherent client-slice. Showcase not started. FullStage1 releases use combinedR only.
+PHONE SAFE: ordinarybd9 APKc51f271f23757b0c25e3b65b07d663b7876365cc8e8c760712ac8161ba050034 installed21:14:14Z/pulled equal,152assets match/nofixture, signer2883ac87... unchanged. Final21:14:40Z account30/12drafts/0actions and allrow/journal hashes unchanged; sign-in/push identical. Secure in-memory XSRF session renewal separately proved live. Launcher, keyboard/lock/forwards clear. Fixture330d3ec5... retired. No production read/mutation/deploy; no real social actions.
 
-No owner blocker. Fresh preservation before every dev upgrade; check_go build/install; no real mutations. Do not label progress a slice or claim owner acceptance. FINAL PHONE: ordinary9b installed SHAe4124409b75d0513059810cccc2f6ce4b773ea0895b5aa9aca8113023ecdd19e;233/233 receipt checks,152 assets, fixture absent. Account30/12drafts/0actions, every journal row/value and sign-in preserved; secureCSRF renewed only. Launcher, lock/forwards clear at19:40Z. No further phone work pending this turn.
+NEXT IN ORDER: (1) iMac reserved combined review of fullD, I6-C-STUDIO-01, Q12 and shared Menu/IME deltas; carry #689 unchangedUnitC passes and #660UnitB. (2) Address concrete findings or, on pass, UnitE/Showcase using acceptedQ9 boards. (3) UnitF Main integration/candidate/reviews/combinedR/release. Only2slice reviews remained at dispatch (this combined pass, thenE). No openfreeze/contractneed; use contract-request only if one appears. No owner blocker. CH-L1 grants and R2-overlap protection remain server production-release dependencies, not live fixes.
 
-Preserved unrelated untracked inputs: docs/reports/self-verse-variant-layer/, output/, rora-frontend/.playwright-cli/, tests/fixtures/.b6-device-generator.mjs and verse-b6-device-data.json. Never add/reset/clean them. This turn's temporary generator bundles are removed and original generated JSON restored at final cleanup. No pending product edit; final docs/evidence are committed with publication.
+WORKTREE: turn docs/evidence, ledger/index/context committed in publication. Original untracked generatedJSON restored byte-for-byte (fd68252e...), two task bundles removed. Leave unrelated self-verse-variant-layer/,output/,.playwright-cli/,.b6-device-generator.mjs and verse-b6-device-data.json alone. Never reset/clean other worktrees.
 
 ## 2 READ FIRST
 
-- CURRENT: android/unit-c-preview-and-d-recovery-2026-10-21.md; evidence/unit-c-preview-fix/. Server set18/C6-OPS rev18. iMac#689 report at0c7bbc054b58b37356aa6c8ac16666c748740fa7.
+- NOW: docs/reports/verse-batch6/android/unit-d-complete-2026-10-21.md; evidence/unit-d-complete/{verification.json,source-trees.json,source-carry.json,evidence-manifest.json}; productbd9b9c9e.
 
-- CURRENT: docs/reports/verse-batch6/android/unit-d-page-recovery-2026-10-21.md @ 57418695e923e3d042cb5ec1326145345cdce76c; evidence/unit-d-page-recovery/ (raw failed fixture iterations retained with final scoped results).
+- Prior: android/unit-c-preview-and-d-recovery-2026-10-21.md; evidence/unit-c-preview-fix/. Server set18/C6-OPS rev18. iMac#689 report at0c7bbc054b58b37356aa6c8ac16666c748740fa7.
+
+- Prior: docs/reports/verse-batch6/android/unit-d-page-recovery-2026-10-21.md @ 57418695e923e3d042cb5ec1326145345cdce76c; evidence/unit-d-page-recovery/ (raw failed fixture iterations retained with final scoped results).
 - Server sources:2b0b72a7 report server/set16-2026-10-21.md + contracts revision17/C6-CH-GRANT;7bd70271 server/set17-2026-10-21.md + freeze README. Server directive86 prohibits production reads through relay.
 - docs/reports/verse-batch6/index.md Android section; ledger.md per-ID state. Prior role checkpoint unit-d-role-progress-2026-10-21.md @8e0cb7f; unit-d-integration-blocked-2026-10-21.md @c820d5ac.
 - D start c6dd691c/product0dbc5d11: android/unit-d-start-2026-10-21.md and evidence/unit-d-start/verification.json (last actual Android install).
@@ -37,16 +36,18 @@ Preserved unrelated untracked inputs: docs/reports/self-verse-variant-layer/, ou
 - Generic Command Panel must not branch on recipe names. Use provider payload/declarations and shared contract pages; server authority remains mandatory. Isolation17 checks this. Freeze sees only shallow helper calls: review extracted operation helpers explicitly.
 - Native iOS outer-scroll changes need native1a00 and NR-1 every input on actual iPhone; Android never edits iOS. CSS200% evidence isn't OS font-setting evidence.
 - U7 upward arrow means Send; paper airplane Share. V18 utility icons44px+accessible names; worded Exit Verse last Menu index is required. Consequential decisions can retain words.
-- Main UI frozen, prior Q5/Q10 only approved changes. Distinct Verse palettes/fonts everywhere; never transplant Main black. No new creator controls; retain layout/discussion locks.
+- Main UI frozen; approved Q5/Q10/Q12 only. Distinct Verse palettes/fonts everywhere; never transplant Main black. No new creator controls; retain layout/discussion locks.
 
 - Test fixtures: use Python -X utf8; do not edit product while an active Vite test run observes it. Normalize edited source to LF before legal hashing. Use owned Vite4197 and don't interrupt shared node processes.
 - Studio phone: Open design map → surface → Edit tab; Review → Confirm and apply. Exact V2 hash a6862aa5cf1f0f684f1bd6b70e288190a4421bbe9c487b2e4445d44e44a56ac1; default binding order remainsV1. Existing runtime restores selected channel asynchronously on re-entry; assert restored composer, do not race a floor-row click.
 - Draft/operation helpers reuse browserRecovery. Write metadata flush first; unknown outcomes need exact authoritative read. Report status AND note must match. Keep raw fixture failures labeled; do not confuse pre-correction counts with final verification.
 
 - Fixture Channel generator must be bundled to tests/visual/.b6-preview-channel-generator.mjs: its imported mock resolves channel-hub.fixture.json relative to import.meta.url. Putting bundle in fixtures fails. Validate17 variants/6Hub before building; Reader generator replaces the generated data. Save/restore pre-existing generated JSON.
-- Studio selector popovers must anchor to toolbar, not each button (right-edge phone overflow). Tests now assert all4 edges and last options. Phone harness waits900ms for IME settle before Back; immediate Back during opening raced panel search. Temporary script output logs remain failures, not passes.
+- Studio selector popovers must anchor to toolbar, not each button (right-edge phone overflow). Tests now assert all4 edges and last options. D-IME-01 is repaired in product; immediate native tap→Back has zero added delay and preserves search. Temporary script output logs remain failures, not passes.
 
 ## 4 TURN LOG
 
 - 2026-10-21 previous: UnitB pass#660; UnitC56504e6f; D1 c6dd691c/product0dbc5d11 installed ordinaryfb7e. D roles8e0cb7f and D recovery57418695/ecac83fc followed; freeze01/02 resolved, freeze03 queued.
 - 2026-10-21 current: consumed UnitC#689 +server#692/01fc78ab; product2c223348 exact report recovery/Preview, b879 popover geometry,9b0276e8 palette. Final report/receipt pins I/A16/preservation and limits. One client-progress; focused UnitC re-review and widerD remain.
+
+- 2026-10-21 address-slice: bd9b9c9e closes D matrix/IME/palette + Q12;863/863, ordinary restored,12drafts/0actions preserved. One combined client-slice; iMac paired review pending.

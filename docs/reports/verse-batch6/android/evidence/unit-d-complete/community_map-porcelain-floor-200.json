@@ -1,0 +1,444 @@
+{
+  "route": "/verse/porcelain-community-map/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 12,
+      "y": 42,
+      "width": 44,
+      "height": 44,
+      "top": 42,
+      "right": 56,
+      "bottom": 86,
+      "left": 12
+    },
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Exit Verse",
+      "r": {
+        "x": 12,
+        "y": 42,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "right": 56,
+        "bottom": 86,
+        "left": 12
+      }
+    },
+    {
+      "text": "Open Verse menu",
+      "r": {
+        "x": 328,
+        "y": 42,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "right": 372,
+        "bottom": 86,
+        "left": 328
+      }
+    },
+    {
+      "text": "Rooms",
+      "r": {
+        "x": 20,
+        "y": 102,
+        "width": 185.1888885498047,
+        "height": 67.20000457763672,
+        "top": 102,
+        "right": 205.1888885498047,
+        "bottom": 169.20000457763672,
+        "left": 20
+      }
+    },
+    {
+      "text": "Search channels",
+      "r": {
+        "x": 320,
+        "y": 113.60000610351562,
+        "width": 44,
+        "height": 44,
+        "top": 113.60000610351562,
+        "right": 364,
+        "bottom": 157.60000610351562,
+        "left": 320
+      }
+    },
+    {
+      "text": "Welcome",
+      "r": {
+        "x": 73.68333435058594,
+        "y": 417.9111328125,
+        "width": 182.58334350585938,
+        "height": 60,
+        "top": 417.9111328125,
+        "right": 256.2666778564453,
+        "bottom": 477.9111328125,
+        "left": 73.68333435058594
+      }
+    },
+    {
+      "text": "Open conversation\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 501.68890380859375,
+        "width": 304.6222229003906,
+        "height": 251.71112060546875,
+        "top": 501.68890380859375,
+        "right": 339.33333587646484,
+        "bottom": 753.4000244140625,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 2\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 753.4000244140625,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 753.4000244140625,
+        "right": 339.33333587646484,
+        "bottom": 1050.1111450195312,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 3\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 1050.111083984375,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 1050.111083984375,
+        "right": 339.33333587646484,
+        "bottom": 1346.8222045898438,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 4\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 1346.822265625,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 1346.822265625,
+        "right": 339.33333587646484,
+        "bottom": 1643.5333862304688,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 5\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 1643.5333251953125,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 1643.5333251953125,
+        "right": 339.33333587646484,
+        "bottom": 1940.2444458007812,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 6\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 1940.2445068359375,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 1940.2445068359375,
+        "right": 339.33333587646484,
+        "bottom": 2236.9556274414062,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 7\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 2236.95556640625,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 2236.95556640625,
+        "right": 339.33333587646484,
+        "bottom": 2533.6666870117188,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 8\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 2533.666748046875,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 2533.666748046875,
+        "right": 339.33333587646484,
+        "bottom": 2830.3778686523438,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Community",
+      "r": {
+        "x": 78.96666717529297,
+        "y": 2883.800048828125,
+        "width": 227.3944549560547,
+        "height": 60,
+        "top": 2883.800048828125,
+        "right": 306.36112213134766,
+        "bottom": 2943.800048828125,
+        "left": 78.96666717529297
+      }
+    },
+    {
+      "text": "Open conversation\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 2967.577880859375,
+        "width": 304.6222229003906,
+        "height": 251.71112060546875,
+        "top": 2967.577880859375,
+        "right": 339.33333587646484,
+        "bottom": 3219.2890014648438,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 2\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 3219.2890625,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 3219.2890625,
+        "right": 339.33333587646484,
+        "bottom": 3516.0001831054688,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 3\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 3516,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 3516,
+        "right": 339.33333587646484,
+        "bottom": 3812.7111206054688,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 4\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 3812.711181640625,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 3812.711181640625,
+        "right": 339.33333587646484,
+        "bottom": 4109.422302246094,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 5\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 4109.42236328125,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 4109.42236328125,
+        "right": 339.33333587646484,
+        "bottom": 4406.133483886719,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 6\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 4406.13330078125,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 4406.13330078125,
+        "right": 339.33333587646484,
+        "bottom": 4702.844421386719,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 7\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 4702.8447265625,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 4702.8447265625,
+        "right": 339.33333587646484,
+        "bottom": 4999.555847167969,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 8\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 4999.5556640625,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 4999.5556640625,
+        "right": 339.33333587646484,
+        "bottom": 5296.266784667969,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Media",
+      "r": {
+        "x": 79.16667175292969,
+        "y": 5349.68896484375,
+        "width": 120.37222290039062,
+        "height": 60,
+        "top": 5349.68896484375,
+        "right": 199.5388946533203,
+        "bottom": 5409.68896484375,
+        "left": 79.16667175292969
+      }
+    },
+    {
+      "text": "Open conversation\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 5433.466796875,
+        "width": 304.6222229003906,
+        "height": 251.71112060546875,
+        "top": 5433.466796875,
+        "right": 339.33333587646484,
+        "bottom": 5685.177917480469,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 2\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 5685.177734375,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 5685.177734375,
+        "right": 339.33333587646484,
+        "bottom": 5981.888854980469,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 3\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 5981.88916015625,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 5981.88916015625,
+        "right": 339.33333587646484,
+        "bottom": 6278.600280761719,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 4\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 6278.60009765625,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 6278.60009765625,
+        "right": 339.33333587646484,
+        "bottom": 6575.311218261719,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 5\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 6575.31103515625,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 6575.31103515625,
+        "right": 339.33333587646484,
+        "bottom": 6872.022155761719,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 6\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 6872.0224609375,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 6872.0224609375,
+        "right": 339.33333587646484,
+        "bottom": 7168.733581542969,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 7\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 7168.7333984375,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 7168.7333984375,
+        "right": 339.33333587646484,
+        "bottom": 7465.444519042969,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "Shared observations 8\nWhat are you working on today?",
+      "r": {
+        "x": 34.71111297607422,
+        "y": 7465.44482421875,
+        "width": 304.6222229003906,
+        "height": 296.71112060546875,
+        "top": 7465.44482421875,
+        "right": 339.33333587646484,
+        "bottom": 7762.155944824219,
+        "left": 34.71111297607422
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [],
+  "floor": 0,
+  "inert": false,
+  "inputs": [],
+  "text": "Open Bench\nRooms\n\nA community of makers, conversations and shared discoveries.\n\n01\nWelcome\nOpen conversation\nWhat are you working on today?\nShared observations 2\nWhat are you working on today?\nShared observations 3\nWhat are you working on today?\nShared observations 4\nWhat are you working on today?\nShared observations 5\nWhat are you working on today?\nShared observations 6\nWhat are you working on today?\nShared observations 7\nWhat are you working on today?\nShared observations 8\nWhat are you working on today?\n02\nCommunity\nOpen conversation\nWhat are you working on today?\nShared observations 2\nWhat are you working on today?\nShared observations 3\nWhat are you working on today?\nShared observations 4\nWhat are you working on today?\nShared observations 5\nWhat are you working on today?\nShared observations 6\nWhat are you working on today?\nShared observations 7\nWhat are you working on today?\nShared observations 8\nWhat are you working on today?\n03\nMedia\nOpen conversation\nWhat are you working on today?\nShared observations 2\nWhat are you working on today?\nShared observations 3\nWhat are you working on today?\nShared observations 4\nWhat are you working on today?\nShared observations 5\nWhat are you working on today?\nShared observations 6\nWhat are you working on today?\nShared observations 7\nWhat are you working on today?\nShared observations 8\nWhat are you working on today?"
+}

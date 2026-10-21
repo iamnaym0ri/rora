@@ -1,0 +1,3 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-channel.config.ts tests/visual/verse-b6-channel-inputs.spec.ts --grep nested input
+Error: http://localhost:4197 is already used, make sure that nothing is running on the port/url or set reuseExistingServer:true in config.webServer.

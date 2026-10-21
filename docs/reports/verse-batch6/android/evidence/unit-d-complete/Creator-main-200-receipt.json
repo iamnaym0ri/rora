@@ -1,0 +1,6148 @@
+{
+  "source": "bd9b9c9e0d2a222de8ab7f28aa38e15823ef69b6",
+  "fixtureSha256": "330d3ec5b0047e00bd38eaa633a78b526f2777dc9d132f4c68d0fd9c677a01f7",
+  "results": [
+    {
+      "name": "form",
+      "route": "https://b6-reader-fixture.local/main/verses",
+      "outer": 0,
+      "viewport": {
+        "width": 384,
+        "height": 832,
+        "keyboardCover": 0,
+        "visible": 832,
+        "scale": 1
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 384,
+        "height": 832,
+        "top": 0,
+        "right": 384,
+        "bottom": 832,
+        "left": 0
+      },
+      "focused": "INPUT",
+      "field": {
+        "x": 33.71111297607422,
+        "y": 390.6277770996094,
+        "width": 306.6222229003906,
+        "height": 75.02222442626953,
+        "top": 390.6277770996094,
+        "right": 340.33333587646484,
+        "bottom": 465.6500015258789,
+        "left": 33.71111297607422
+      },
+      "header": [],
+      "rows": [
+        {
+          "label": "Back",
+          "rect": {
+            "x": 14,
+            "y": 74.78888702392578,
+            "width": 36,
+            "height": 36,
+            "top": 74.78888702392578,
+            "right": 50,
+            "bottom": 110.78888702392578,
+            "left": 14
+          }
+        },
+        {
+          "label": "Create your new verse",
+          "rect": {
+            "x": 56,
+            "y": 48,
+            "width": 272,
+            "height": 89.5777816772461,
+            "top": 48,
+            "right": 328,
+            "bottom": 137.5777816772461,
+            "left": 56
+          }
+        },
+        {
+          "label": "NAME AND ADDRESS",
+          "rect": {
+            "x": 64.71111297607422,
+            "y": 193.57778930664062,
+            "width": 275.6222229003906,
+            "height": 37.5,
+            "top": 193.57778930664062,
+            "right": 340.33333587646484,
+            "bottom": 231.07778930664062,
+            "left": 64.71111297607422
+          }
+        },
+        {
+          "label": "INPUT",
+          "rect": {
+            "x": 33.71111297607422,
+            "y": 390.6277770996094,
+            "width": 306.6222229003906,
+            "height": 75.02222442626953,
+            "top": 390.6277770996094,
+            "right": 340.33333587646484,
+            "bottom": 465.6500015258789,
+            "left": 33.71111297607422
+          }
+        },
+        {
+          "label": "INPUT",
+          "rect": {
+            "x": 139.3944549560547,
+            "y": 525.8611450195312,
+            "width": 200.227783203125,
+            "height": 73.5999984741211,
+            "top": 525.8611450195312,
+            "right": 339.6222381591797,
+            "bottom": 599.4611434936523,
+            "left": 139.3944549560547
+          }
+        },
+        {
+          "label": "PERMISSIONS",
+          "rect": {
+            "x": 64.71111297607422,
+            "y": 673.594482421875,
+            "width": 275.6222229003906,
+            "height": 37.5,
+            "top": 673.594482421875,
+            "right": 340.33333587646484,
+            "bottom": 711.094482421875,
+            "left": 64.71111297607422
+          }
+        },
+        {
+          "label": "Invite only\nOnly people you invite",
+          "rect": {
+            "x": 33.71111297607422,
+            "y": 829.1444702148438,
+            "width": 306.6222229003906,
+            "height": 78.06111145019531,
+            "top": 829.1444702148438,
+            "right": 340.33333587646484,
+            "bottom": 907.2055816650391,
+            "left": 33.71111297607422
+          }
+        },
+        {
+          "label": "Unlisted\nAnyone with the link",
+          "rect": {
+            "x": 33.71111297607422,
+            "y": 914.20556640625,
+            "width": 306.6222229003906,
+            "height": 78.06111145019531,
+            "top": 914.20556640625,
+            "right": 340.33333587646484,
+            "bottom": 992.2666778564453,
+            "left": 33.71111297607422
+          }
+        },
+        {
+          "label": "Public\nListed and open",
+          "rect": {
+            "x": 33.71111297607422,
+            "y": 999.2666625976562,
+            "width": 306.6222229003906,
+            "height": 78.06111145019531,
+            "top": 999.2666625976562,
+            "right": 340.33333587646484,
+            "bottom": 1077.3277740478516,
+            "left": 33.71111297607422
+          }
+        },
+        {
+          "label": "SET THE SCENE",
+          "rect": {
+            "x": 64.71111297607422,
+            "y": 1128.75,
+            "width": 275.6222229003906,
+            "height": 37.5,
+            "top": 1128.75,
+            "right": 340.33333587646484,
+            "bottom": 1166.25,
+            "left": 64.71111297607422
+          }
+        },
+        {
+          "label": "TEXTAREA",
+          "rect": {
+            "x": 18,
+            "y": 2228.3388671875,
+            "width": 338.0444641113281,
+            "height": 250,
+            "top": 2228.3388671875,
+            "right": 356.0444641113281,
+            "bottom": 2478.3388671875,
+            "left": 18
+          }
+        },
+        {
+          "label": "Assemble my Verse",
+          "rect": {
+            "x": 18,
+            "y": 2783.3388671875,
+            "width": 338.0444641113281,
+            "height": 95.82222747802734,
+            "top": 2783.3388671875,
+            "right": 356.0444641113281,
+            "bottom": 2879.1610946655273,
+            "left": 18
+          }
+        }
+      ],
+      "failures": [],
+      "contrast": {
+        "rows": [
+          {
+            "text": "Create your new verse",
+            "tag": "H1",
+            "class": "vg-title",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "41.472px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              246,
+              248,
+              252,
+              1
+            ],
+            "compositedBackground": [
+              5,
+              6,
+              8,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 19.06467741130268,
+            "chain": [
+              {
+                "class": "vg-title",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-topbar",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Describe your Verse, such as how it feels, how it should look, and what it's for—then we do the rest!",
+            "tag": "P",
+            "class": "vg-lede",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "28px",
+            "foreground": "rgba(232, 238, 250, 0.62)",
+            "compositedForeground": [
+              145.65098039215687,
+              149.12941176470588,
+              157.94509803921568,
+              1
+            ],
+            "compositedBackground": [
+              5,
+              6,
+              8,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 6.772459172384729,
+            "chain": [
+              {
+                "class": "vg-lede",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "1",
+            "tag": "SPAN",
+            "class": "vg-section-index",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "32px",
+            "foreground": "rgb(255, 255, 255)",
+            "compositedForeground": [
+              255,
+              255,
+              255,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 19.944129379526338,
+            "chain": [
+              {
+                "class": "vg-section-index",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-section-heading",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-identity-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Name and address",
+            "tag": "H2",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "25px",
+            "foreground": "rgba(246, 248, 252, 0.9)",
+            "compositedForeground": [
+              222.5686274509804,
+              224.5686274509804,
+              228.37254901960785,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 15.168777353754074,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-section-heading",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-identity-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "How your Verse identifies itself across Rora.",
+            "tag": "P",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "23px",
+            "foreground": "rgba(232, 238, 250, 0.64)",
+            "compositedForeground": [
+              150.8235294117647,
+              155.38039215686274,
+              163.77254901960782,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 7.180659511142148,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-section-heading",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-identity-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Verse title / name",
+            "tag": "SPAN",
+            "class": "vg-label",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "23px",
+            "foreground": "rgba(232, 238, 250, 0.62)",
+            "compositedForeground": [
+              146.41176470588235,
+              150.27058823529413,
+              159.08627450980393,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 6.753301096147741,
+            "chain": [
+              {
+                "class": "vg-label",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-identity-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "The Salt Line",
+            "tag": "INPUT",
+            "class": "",
+            "placeholder": true,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "32px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              246,
+              248,
+              252,
+              1
+            ],
+            "compositedBackground": [
+              13.807843137254903,
+              15.752941176470587,
+              17.698039215686272,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 17.962707794484956,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(255, 255, 255, 0.027)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-identity-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Verse address",
+            "tag": "SPAN",
+            "class": "vg-label",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "23px",
+            "foreground": "rgba(232, 238, 250, 0.62)",
+            "compositedForeground": [
+              146.41176470588235,
+              150.27058823529413,
+              159.08627450980393,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 6.753301096147741,
+            "chain": [
+              {
+                "class": "vg-label",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-labelLine",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-identity-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "/verse/",
+            "tag": "SPAN",
+            "class": "vg-slugPrefix",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "27px",
+            "foreground": "rgba(232, 238, 250, 0.64)",
+            "compositedForeground": [
+              96.29185697808533,
+              99.80179930795846,
+              105.61291810841983,
+              1
+            ],
+            "compositedBackground": [
+              11.862745098039216,
+              13.823529411764705,
+              15.784313725490195,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 3.247397068376083,
+            "chain": [
+              {
+                "class": "vg-slugPrefix",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "0.6"
+              },
+              {
+                "class": "vg-slug",
+                "background": "rgba(255, 255, 255, 0.02)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-identity-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "the-salt-line",
+            "tag": "INPUT",
+            "class": "",
+            "placeholder": true,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "32px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              246,
+              248,
+              252,
+              1
+            ],
+            "compositedBackground": [
+              11.862745098039216,
+              13.823529411764705,
+              15.784313725490195,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 18.20957372056315,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-slug",
+                "background": "rgba(255, 255, 255, 0.02)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-identity-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "2",
+            "tag": "SPAN",
+            "class": "vg-section-index",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "32px",
+            "foreground": "rgb(255, 255, 255)",
+            "compositedForeground": [
+              255,
+              255,
+              255,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 19.944129379526338,
+            "chain": [
+              {
+                "class": "vg-section-index",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-section-heading",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-permissions-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Permissions",
+            "tag": "H2",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "25px",
+            "foreground": "rgba(246, 248, 252, 0.9)",
+            "compositedForeground": [
+              222.5686274509804,
+              224.5686274509804,
+              228.37254901960785,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 15.168777353754074,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-section-heading",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-permissions-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Choose who can discover and enter this Verse.",
+            "tag": "P",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "23px",
+            "foreground": "rgba(232, 238, 250, 0.64)",
+            "compositedForeground": [
+              150.8235294117647,
+              155.38039215686274,
+              163.77254901960782,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 7.180659511142148,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-section-heading",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-permissions-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Who can see it",
+            "tag": "LEGEND",
+            "class": "vg-sr-only",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "32px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              246,
+              248,
+              252,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 18.758101117353213,
+            "chain": [
+              {
+                "class": "vg-sr-only",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field vg-privacy",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-permissions-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Invite only",
+            "tag": "STRONG",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "25px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              246,
+              248,
+              252,
+              1
+            ],
+            "compositedBackground": [
+              23.470588235294116,
+              13.313725490196079,
+              20.176470588235297,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 17.84261112150781,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "is-on",
+                "background": "rgba(216, 58, 123, 0.08)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-toggle",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field vg-privacy",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-permissions-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Only people you invite",
+            "tag": "SMALL",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "21px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              183.69176470588235,
+              182.2878431372549,
+              187.0894117647059,
+              1
+            ],
+            "compositedBackground": [
+              23.470588235294116,
+              13.313725490196079,
+              20.176470588235297,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 9.452482310829776,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "0.72"
+              },
+              {
+                "class": "is-on",
+                "background": "rgba(216, 58, 123, 0.08)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-toggle",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field vg-privacy",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-permissions-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Unlisted",
+            "tag": "STRONG",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "25px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              246,
+              248,
+              252,
+              1
+            ],
+            "compositedBackground": [
+              11.862745098039216,
+              13.823529411764705,
+              15.784313725490195,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 18.20957372056315,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(255, 255, 255, 0.02)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-toggle",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field vg-privacy",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-permissions-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Anyone with the link",
+            "tag": "SMALL",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "21px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              180.44156862745098,
+              182.43058823529412,
+              185.85960784313727,
+              1
+            ],
+            "compositedBackground": [
+              11.862745098039216,
+              13.823529411764705,
+              15.784313725490195,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 9.575012344888703,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "0.72"
+              },
+              {
+                "class": "",
+                "background": "rgba(255, 255, 255, 0.02)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-toggle",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field vg-privacy",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-permissions-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Public",
+            "tag": "STRONG",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "25px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              246,
+              248,
+              252,
+              1
+            ],
+            "compositedBackground": [
+              11.862745098039216,
+              13.823529411764705,
+              15.784313725490195,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 18.20957372056315,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(255, 255, 255, 0.02)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-toggle",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field vg-privacy",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-permissions-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Listed and open",
+            "tag": "SMALL",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "21px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              180.44156862745098,
+              182.43058823529412,
+              185.85960784313727,
+              1
+            ],
+            "compositedBackground": [
+              11.862745098039216,
+              13.823529411764705,
+              15.784313725490195,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 9.575012344888703,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "0.72"
+              },
+              {
+                "class": "",
+                "background": "rgba(255, 255, 255, 0.02)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-toggle",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field vg-privacy",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-permissions-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "3",
+            "tag": "SPAN",
+            "class": "vg-section-index",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "32px",
+            "foreground": "rgb(255, 255, 255)",
+            "compositedForeground": [
+              255,
+              255,
+              255,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 19.944129379526338,
+            "chain": [
+              {
+                "class": "vg-section-index",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-section-heading",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals-head",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Set the scene",
+            "tag": "H2",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "25px",
+            "foreground": "rgba(246, 248, 252, 0.86)",
+            "compositedForeground": [
+              212.25882352941176,
+              214.25882352941176,
+              217.9764705882353,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 13.73685585707362,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-section-heading",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals-head",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Choose the images people see inside your Verse and while finding it, or add them later.",
+            "tag": "P",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "23px",
+            "foreground": "rgba(232, 238, 250, 0.64)",
+            "compositedForeground": [
+              150.8235294117647,
+              155.38039215686274,
+              163.77254901960782,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 7.180659511142148,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-section-heading",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals-head",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Hero",
+            "tag": "SPAN",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "20px",
+            "foreground": "rgba(232, 238, 250, 0.62)",
+            "compositedForeground": [
+              147.79059486924336,
+              151.49995250695434,
+              160.16617288976337,
+              1
+            ],
+            "compositedBackground": [
+              10.62475970780469,
+              12.231833910034602,
+              13.838908112264514,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 6.727179688203895,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-picker",
+                "background": "rgba(255, 255, 255, 0.02)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-pickers",
+                "background": "rgba(0, 0, 0, 0.18)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals-head",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Background",
+            "tag": "SPAN",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "20px",
+            "foreground": "rgba(232, 238, 250, 0.62)",
+            "compositedForeground": [
+              147.79059486924336,
+              151.49995250695434,
+              160.16617288976337,
+              1
+            ],
+            "compositedBackground": [
+              10.62475970780469,
+              12.231833910034602,
+              13.838908112264514,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 6.727179688203895,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-picker",
+                "background": "rgba(255, 255, 255, 0.02)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-pickers",
+                "background": "rgba(0, 0, 0, 0.18)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals-head",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Verse banner",
+            "tag": "SPAN",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "20px",
+            "foreground": "rgba(232, 238, 250, 0.62)",
+            "compositedForeground": [
+              147.79059486924336,
+              151.49995250695434,
+              160.16617288976337,
+              1
+            ],
+            "compositedBackground": [
+              10.62475970780469,
+              12.231833910034602,
+              13.838908112264514,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 6.727179688203895,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-picker",
+                "background": "rgba(255, 255, 255, 0.02)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-pickers",
+                "background": "rgba(0, 0, 0, 0.18)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals-head",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Your Verse",
+            "tag": "STRONG",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "\"Edu AU VIC WA NT Pre\", Georgia, \"Times New Roman\", serif",
+            "size": "38.4px",
+            "foreground": "rgb(255, 255, 255)",
+            "compositedForeground": [
+              255,
+              255,
+              255,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              12,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 19.935108308731763,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-preview-mobile-title",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-preview",
+                "background": "rgb(7, 9, 12)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Hero image",
+            "tag": "SPAN",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "22px",
+            "foreground": "rgba(233, 238, 248, 0.32)",
+            "compositedForeground": [
+              79.67450980392158,
+              82.9607843137255,
+              88.21176470588236,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              12,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 2.5782640463043314,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-preview-hero",
+                "background": "rgb(7, 9, 12)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-preview",
+                "background": "rgb(7, 9, 12)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Enter Verse",
+            "tag": "SPAN",
+            "class": "vg-visual-preview-enter",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "22px",
+            "foreground": "rgba(233, 238, 248, 0.32)",
+            "compositedForeground": [
+              78.63158785082662,
+              81.61988465974625,
+              86.42389850057671,
+              1
+            ],
+            "compositedBackground": [
+              5.462745098039216,
+              7.023529411764706,
+              9.364705882352942,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 2.5541560907378913,
+            "chain": [
+              {
+                "class": "vg-visual-preview-enter",
+                "background": "rgba(0, 0, 0, 0.22)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-preview-hero",
+                "background": "rgb(7, 9, 12)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-preview",
+                "background": "rgb(7, 9, 12)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Verse banner preview",
+            "tag": "SPAN",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "21px",
+            "foreground": "rgba(244, 247, 252, 0.78)",
+            "compositedForeground": [
+              191.17254901960783,
+              194.73333333333332,
+              199.07450980392156,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 11.232638377108769,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-search-preview-heading",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-search-preview-block",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Shown in navbar and Verse Library results",
+            "tag": "SMALL",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "18px",
+            "foreground": "rgba(232, 238, 250, 0.64)",
+            "compositedForeground": [
+              150.8235294117647,
+              155.38039215686274,
+              163.77254901960782,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              11,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 7.180659511142148,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-search-preview-heading",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-search-preview-block",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Verse banner image or GIF",
+            "tag": "SPAN",
+            "class": "vg-search-preview-empty",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "18px",
+            "foreground": "rgba(233, 238, 248, 0.34)",
+            "compositedForeground": [
+              83.10588235294118,
+              85.47058823529412,
+              91.54117647058824,
+              1
+            ],
+            "compositedBackground": [
+              6,
+              7,
+              10,
+              1
+            ],
+            "backgroundSamples": 4,
+            "ratio": 2.720312005078043,
+            "chain": [
+              {
+                "class": "vg-search-preview-empty",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-search-preview",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0) 36%), linear-gradient(132deg, rgb(16, 20, 28), rgb(6, 7, 10) 68%)",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-search-preview-block",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Your Verse",
+            "tag": "STRONG",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "\"Edu AU VIC WA NT Pre\", Georgia, \"Times New Roman\", serif",
+            "size": "36px",
+            "foreground": "rgb(255, 255, 255)",
+            "compositedForeground": [
+              255,
+              255,
+              255,
+              1
+            ],
+            "compositedBackground": [
+              24.50588235294118,
+              26.364705882352943,
+              28.22352941176471,
+              1
+            ],
+            "backgroundSamples": 4,
+            "ratio": 17.382921841824864,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-search-preview",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0) 36%), linear-gradient(132deg, rgb(16, 20, 28), rgb(6, 7, 10) 68%)",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-search-preview-block",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Lastly, tell us about your Verse!",
+            "tag": "SPAN",
+            "class": "vg-label",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "28px",
+            "foreground": "rgba(246, 248, 252, 0.82)",
+            "compositedForeground": [
+              202.52549019607844,
+              204.34509803921569,
+              208.80392156862743,
+              1
+            ],
+            "compositedBackground": [
+              5,
+              6,
+              8,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 12.658902184017991,
+            "chain": [
+              {
+                "class": "vg-label",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field vg-descriptionField",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "A quiet archive for essays about coastal erosion — field notes, survey data, and letters from the people who live there.\n\nTry: \"A gallery for four years of still-life photographs made in one kitchen.\" · \"A community for people restoring old bicycles, with channels for parts and progress.\" · \"An independent journal of restaurant writing from one city.\"",
+            "tag": "TEXTAREA",
+            "class": "",
+            "placeholder": true,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "32px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              246,
+              248,
+              252,
+              1
+            ],
+            "compositedBackground": [
+              8.92156862745098,
+              9.905882352941177,
+              11.874509803921569,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 18.637240068575224,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(255, 255, 255, 0.016)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field vg-descriptionField",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "0 / 1000",
+            "tag": "SPAN",
+            "class": "vg-hint vg-count",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "24px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              137.55,
+              139.1,
+              142.20000000000002,
+              1
+            ],
+            "compositedBackground": [
+              5,
+              6,
+              8,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 5.949403882146134,
+            "chain": [
+              {
+                "class": "vg-hint vg-count",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "0.55"
+              },
+              {
+                "class": "vg-descriptionFoot",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field vg-descriptionField",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Assemble sends your description and generated setup drafts to OpenAI to plan your Verse. Include only details you want processed for this setup.",
+            "tag": "P",
+            "class": "vg-hint",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "24px",
+            "foreground": "rgb(246, 248, 252)",
+            "compositedForeground": [
+              246,
+              248,
+              252,
+              1
+            ],
+            "compositedBackground": [
+              5,
+              6,
+              8,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 19.06467741130268,
+            "chain": [
+              {
+                "class": "vg-hint",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Assemble my Verse",
+            "tag": "BUTTON",
+            "class": "vg-primary vg-assemble",
+            "placeholder": false,
+            "disabled": true,
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "28px",
+            "foreground": "rgb(255, 255, 255)",
+            "compositedForeground": [
+              90,
+              90.66,
+              91.98,
+              1
+            ],
+            "compositedBackground": [
+              34.58,
+              12.12,
+              16.84,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 2.7175698304855436,
+            "chain": [
+              {
+                "class": "vg-primary vg-assemble",
+                "background": "rgb(92, 24, 34)",
+                "image": "none",
+                "opacity": "0.34"
+              },
+              {
+                "class": "vg-actions",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          }
+        ],
+        "unsupported": [],
+        "failures": [
+          {
+            "text": "/verse/",
+            "tag": "SPAN",
+            "class": "vg-slugPrefix",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "27px",
+            "foreground": "rgba(232, 238, 250, 0.64)",
+            "compositedForeground": [
+              96.29185697808533,
+              99.80179930795846,
+              105.61291810841983,
+              1
+            ],
+            "compositedBackground": [
+              11.862745098039216,
+              13.823529411764705,
+              15.784313725490195,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 3.247397068376083,
+            "chain": [
+              {
+                "class": "vg-slugPrefix",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "0.6"
+              },
+              {
+                "class": "vg-slug",
+                "background": "rgba(255, 255, 255, 0.02)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-field",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form-section vg-identity-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Hero image",
+            "tag": "SPAN",
+            "class": "",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "22px",
+            "foreground": "rgba(233, 238, 248, 0.32)",
+            "compositedForeground": [
+              79.67450980392158,
+              82.9607843137255,
+              88.21176470588236,
+              1
+            ],
+            "compositedBackground": [
+              7,
+              9,
+              12,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 2.5782640463043314,
+            "chain": [
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-preview-hero",
+                "background": "rgb(7, 9, 12)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-preview",
+                "background": "rgb(7, 9, 12)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Enter Verse",
+            "tag": "SPAN",
+            "class": "vg-visual-preview-enter",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "22px",
+            "foreground": "rgba(233, 238, 248, 0.32)",
+            "compositedForeground": [
+              78.63158785082662,
+              81.61988465974625,
+              86.42389850057671,
+              1
+            ],
+            "compositedBackground": [
+              5.462745098039216,
+              7.023529411764706,
+              9.364705882352942,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 2.5541560907378913,
+            "chain": [
+              {
+                "class": "vg-visual-preview-enter",
+                "background": "rgba(0, 0, 0, 0.22)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-preview-hero",
+                "background": "rgb(7, 9, 12)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visual-preview",
+                "background": "rgb(7, 9, 12)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Verse banner image or GIF",
+            "tag": "SPAN",
+            "class": "vg-search-preview-empty",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "18px",
+            "foreground": "rgba(233, 238, 248, 0.34)",
+            "compositedForeground": [
+              83.10588235294118,
+              85.47058823529412,
+              91.54117647058824,
+              1
+            ],
+            "compositedBackground": [
+              6,
+              7,
+              10,
+              1
+            ],
+            "backgroundSamples": 4,
+            "ratio": 2.720312005078043,
+            "chain": [
+              {
+                "class": "vg-search-preview-empty",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-search-preview",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0) 36%), linear-gradient(132deg, rgb(16, 20, 28), rgb(6, 7, 10) 68%)",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-search-preview-block",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-visuals vg-form-section",
+                "background": "rgb(7, 9, 11)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-form",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vg-body",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vs-panel vg-panel",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "vc-root vs-root vg-root",
+                "background": "rgb(5, 6, 8)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-root is-phone",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "main-shell-viewport-lock",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "finish": {
+    "origin": "https://b6-reader-fixture.local",
+    "route": "/main/verses",
+    "focus": "BUTTON",
+    "buttons": [
+      {
+        "text": "",
+        "label": "Open Search your joined verses",
+        "rect": {
+          "x": 244,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "top": 44,
+          "right": 284,
+          "bottom": 84,
+          "left": 244
+        }
+      },
+      {
+        "text": "",
+        "label": "Open inbox",
+        "rect": {
+          "x": 289,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "top": 44,
+          "right": 329,
+          "bottom": 84,
+          "left": 289
+        }
+      },
+      {
+        "text": "",
+        "label": "Open menu",
+        "rect": {
+          "x": 334,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "top": 44,
+          "right": 374,
+          "bottom": 84,
+          "left": 334
+        }
+      },
+      {
+        "text": "Joined",
+        "label": null,
+        "rect": {
+          "x": 14.711111068725586,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "right": 103.35555839538574,
+          "bottom": 142.71111297607422,
+          "left": 14.711111068725586
+        }
+      },
+      {
+        "text": "Library",
+        "label": null,
+        "rect": {
+          "x": 103.35556030273438,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "right": 192.00000762939453,
+          "bottom": 142.71111297607422,
+          "left": 103.35556030273438
+        }
+      },
+      {
+        "text": "Owned",
+        "label": null,
+        "rect": {
+          "x": 192,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "right": 280.64444732666016,
+          "bottom": 142.71111297607422,
+          "left": 192
+        }
+      },
+      {
+        "text": "Create",
+        "label": null,
+        "rect": {
+          "x": 280.6444396972656,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "right": 369.2888870239258,
+          "bottom": 142.71111297607422,
+          "left": 280.6444396972656
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Daylight Edition",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -3781.15576171875,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -3781.15576171875,
+          "right": 363.3333339691162,
+          "bottom": -3579.15576171875,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -3775.15576171875,
+          "width": 44,
+          "height": 44,
+          "top": -3775.15576171875,
+          "right": 357.3333435058594,
+          "bottom": -3731.15576171875,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -3566.15576171875,
+          "width": 104,
+          "height": 34,
+          "top": -3566.15576171875,
+          "right": 128.7111110687256,
+          "bottom": -3532.15576171875,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -3569.15576171875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -3569.15576171875,
+          "right": 253.04445266723633,
+          "bottom": -3529.15576171875,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -3569.15576171875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -3569.15576171875,
+          "right": 301.188907623291,
+          "bottom": -3529.15576171875,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -3569.15576171875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -3569.15576171875,
+          "right": 349.33334732055664,
+          "bottom": -3529.15576171875,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Daylight Letters",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -3505.7333984375,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -3505.7333984375,
+          "right": 363.3333339691162,
+          "bottom": -3303.7333984375,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -3499.7333984375,
+          "width": 44,
+          "height": 44,
+          "top": -3499.7333984375,
+          "right": 357.3333435058594,
+          "bottom": -3455.7333984375,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -3290.7333984375,
+          "width": 104,
+          "height": 34,
+          "top": -3290.7333984375,
+          "right": 128.7111110687256,
+          "bottom": -3256.7333984375,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -3293.7333984375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -3293.7333984375,
+          "right": 253.04445266723633,
+          "bottom": -3253.7333984375,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -3293.7333984375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -3293.7333984375,
+          "right": 301.188907623291,
+          "bottom": -3253.7333984375,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -3293.7333984375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -3293.7333984375,
+          "right": 349.33334732055664,
+          "bottom": -3253.7333984375,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Daylight Rooms",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -3230.311279296875,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -3230.311279296875,
+          "right": 363.3333339691162,
+          "bottom": -3028.311279296875,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -3224.311279296875,
+          "width": 44,
+          "height": 44,
+          "top": -3224.311279296875,
+          "right": 357.3333435058594,
+          "bottom": -3180.311279296875,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -3015.311279296875,
+          "width": 104,
+          "height": 34,
+          "top": -3015.311279296875,
+          "right": 128.7111110687256,
+          "bottom": -2981.311279296875,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -3018.311279296875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -3018.311279296875,
+          "right": 253.04445266723633,
+          "bottom": -2978.311279296875,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -3018.311279296875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -3018.311279296875,
+          "right": 301.188907623291,
+          "bottom": -2978.311279296875,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -3018.311279296875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -3018.311279296875,
+          "right": 349.33334732055664,
+          "bottom": -2978.311279296875,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Daylight unbound",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -2954.888916015625,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -2954.888916015625,
+          "right": 363.3333339691162,
+          "bottom": -2752.888916015625,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -2948.888916015625,
+          "width": 44,
+          "height": 44,
+          "top": -2948.888916015625,
+          "right": 357.3333435058594,
+          "bottom": -2904.888916015625,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -2739.888916015625,
+          "width": 104,
+          "height": 34,
+          "top": -2739.888916015625,
+          "right": 128.7111110687256,
+          "bottom": -2705.888916015625,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -2742.888916015625,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -2742.888916015625,
+          "right": 253.04445266723633,
+          "bottom": -2702.888916015625,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -2742.888916015625,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -2742.888916015625,
+          "right": 301.188907623291,
+          "bottom": -2702.888916015625,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -2742.888916015625,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -2742.888916015625,
+          "right": 349.33334732055664,
+          "bottom": -2702.888916015625,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Daylight V1",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -2679.466796875,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -2679.466796875,
+          "right": 363.3333339691162,
+          "bottom": -2477.466796875,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -2673.466796875,
+          "width": 44,
+          "height": 44,
+          "top": -2673.466796875,
+          "right": 357.3333435058594,
+          "bottom": -2629.466796875,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -2464.466796875,
+          "width": 104,
+          "height": 34,
+          "top": -2464.466796875,
+          "right": 128.7111110687256,
+          "bottom": -2430.466796875,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -2467.466796875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -2467.466796875,
+          "right": 253.04445266723633,
+          "bottom": -2427.466796875,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -2467.466796875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -2467.466796875,
+          "right": 301.188907623291,
+          "bottom": -2427.466796875,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -2467.466796875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -2467.466796875,
+          "right": 349.33334732055664,
+          "bottom": -2427.466796875,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Field Notebook",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -2404.04443359375,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -2404.04443359375,
+          "right": 363.3333339691162,
+          "bottom": -2202.04443359375,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -2398.04443359375,
+          "width": 44,
+          "height": 44,
+          "top": -2398.04443359375,
+          "right": 357.3333435058594,
+          "bottom": -2354.04443359375,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -2189.04443359375,
+          "width": 104,
+          "height": 34,
+          "top": -2189.04443359375,
+          "right": 128.7111110687256,
+          "bottom": -2155.04443359375,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -2192.04443359375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -2192.04443359375,
+          "right": 253.04445266723633,
+          "bottom": -2152.04443359375,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -2192.04443359375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -2192.04443359375,
+          "right": 301.188907623291,
+          "bottom": -2152.04443359375,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -2192.04443359375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -2192.04443359375,
+          "right": 349.33334732055664,
+          "bottom": -2152.04443359375,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Kiln Assembly",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -2128.622314453125,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -2128.622314453125,
+          "right": 363.3333339691162,
+          "bottom": -1926.622314453125,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -2122.622314453125,
+          "width": 44,
+          "height": 44,
+          "top": -2122.622314453125,
+          "right": 357.3333435058594,
+          "bottom": -2078.622314453125,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -1913.622314453125,
+          "width": 104,
+          "height": 34,
+          "top": -1913.622314453125,
+          "right": 128.7111110687256,
+          "bottom": -1879.622314453125,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -1916.622314453125,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -1916.622314453125,
+          "right": 253.04445266723633,
+          "bottom": -1876.622314453125,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -1916.622314453125,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -1916.622314453125,
+          "right": 301.188907623291,
+          "bottom": -1876.622314453125,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -1916.622314453125,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -1916.622314453125,
+          "right": 349.33334732055664,
+          "bottom": -1876.622314453125,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Kiln Assembly Rail",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -1853.2000732421875,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -1853.2000732421875,
+          "right": 363.3333339691162,
+          "bottom": -1651.2000732421875,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -1847.2000732421875,
+          "width": 44,
+          "height": 44,
+          "top": -1847.2000732421875,
+          "right": 357.3333435058594,
+          "bottom": -1803.2000732421875,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -1638.2000732421875,
+          "width": 104,
+          "height": 34,
+          "top": -1638.2000732421875,
+          "right": 128.7111110687256,
+          "bottom": -1604.2000732421875,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -1641.2000732421875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -1641.2000732421875,
+          "right": 253.04445266723633,
+          "bottom": -1601.2000732421875,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -1641.2000732421875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -1641.2000732421875,
+          "right": 301.188907623291,
+          "bottom": -1601.2000732421875,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -1641.2000732421875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -1641.2000732421875,
+          "right": 349.33334732055664,
+          "bottom": -1601.2000732421875,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Kiln Assembly Terraces",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -1577.77783203125,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -1577.77783203125,
+          "right": 363.3333339691162,
+          "bottom": -1375.77783203125,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -1571.77783203125,
+          "width": 44,
+          "height": 44,
+          "top": -1571.77783203125,
+          "right": 357.3333435058594,
+          "bottom": -1527.77783203125,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -1362.77783203125,
+          "width": 104,
+          "height": 34,
+          "top": -1362.77783203125,
+          "right": 128.7111110687256,
+          "bottom": -1328.77783203125,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -1365.77783203125,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -1365.77783203125,
+          "right": 253.04445266723633,
+          "bottom": -1325.77783203125,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -1365.77783203125,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -1365.77783203125,
+          "right": 301.188907623291,
+          "bottom": -1325.77783203125,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -1365.77783203125,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -1365.77783203125,
+          "right": 349.33334732055664,
+          "bottom": -1325.77783203125,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Night Edition",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -1302.3555908203125,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -1302.3555908203125,
+          "right": 363.3333339691162,
+          "bottom": -1100.3555908203125,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -1296.3555908203125,
+          "width": 44,
+          "height": 44,
+          "top": -1296.3555908203125,
+          "right": 357.3333435058594,
+          "bottom": -1252.3555908203125,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -1087.3555908203125,
+          "width": 104,
+          "height": 34,
+          "top": -1087.3555908203125,
+          "right": 128.7111110687256,
+          "bottom": -1053.3555908203125,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -1090.3555908203125,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -1090.3555908203125,
+          "right": 253.04445266723633,
+          "bottom": -1050.3555908203125,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -1090.3555908203125,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -1090.3555908203125,
+          "right": 301.188907623291,
+          "bottom": -1050.3555908203125,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -1090.3555908203125,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -1090.3555908203125,
+          "right": 349.33334732055664,
+          "bottom": -1050.3555908203125,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Night Margins",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -1026.933349609375,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -1026.933349609375,
+          "right": 363.3333339691162,
+          "bottom": -824.933349609375,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -1020.933349609375,
+          "width": 44,
+          "height": 44,
+          "top": -1020.933349609375,
+          "right": 357.3333435058594,
+          "bottom": -976.933349609375,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -811.933349609375,
+          "width": 104,
+          "height": 34,
+          "top": -811.933349609375,
+          "right": 128.7111110687256,
+          "bottom": -777.933349609375,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -814.933349609375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -814.933349609375,
+          "right": 253.04445266723633,
+          "bottom": -774.933349609375,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -814.933349609375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -814.933349609375,
+          "right": 301.188907623291,
+          "bottom": -774.933349609375,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -814.933349609375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -814.933349609375,
+          "right": 349.33334732055664,
+          "bottom": -774.933349609375,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Night Rooms",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -751.5111083984375,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -751.5111083984375,
+          "right": 363.3333339691162,
+          "bottom": -549.5111083984375,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -745.5111083984375,
+          "width": 44,
+          "height": 44,
+          "top": -745.5111083984375,
+          "right": 357.3333435058594,
+          "bottom": -701.5111083984375,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -536.5111083984375,
+          "width": 104,
+          "height": 34,
+          "top": -536.5111083984375,
+          "right": 128.7111110687256,
+          "bottom": -502.5111083984375,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -539.5111083984375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -539.5111083984375,
+          "right": 253.04445266723633,
+          "bottom": -499.5111083984375,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -539.5111083984375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -539.5111083984375,
+          "right": 301.188907623291,
+          "bottom": -499.5111083984375,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -539.5111083984375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -539.5111083984375,
+          "right": 349.33334732055664,
+          "bottom": -499.5111083984375,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Night unbound",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -476.0888977050781,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -476.0888977050781,
+          "right": 363.3333339691162,
+          "bottom": -274.0888977050781,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -470.0888977050781,
+          "width": 44,
+          "height": 44,
+          "top": -470.0888977050781,
+          "right": 357.3333435058594,
+          "bottom": -426.0888977050781,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -261.0888977050781,
+          "width": 104,
+          "height": 34,
+          "top": -261.0888977050781,
+          "right": 128.7111110687256,
+          "bottom": -227.08889770507812,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -264.0888977050781,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -264.0888977050781,
+          "right": 253.04445266723633,
+          "bottom": -224.08889770507812,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -264.0888977050781,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -264.0888977050781,
+          "right": 301.188907623291,
+          "bottom": -224.08889770507812,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -264.0888977050781,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -264.0888977050781,
+          "right": 349.33334732055664,
+          "bottom": -224.08889770507812,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Night V1",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -200.6666717529297,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -200.6666717529297,
+          "right": 363.3333339691162,
+          "bottom": 1.3333282470703125,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -194.6666717529297,
+          "width": 44,
+          "height": 44,
+          "top": -194.6666717529297,
+          "right": 357.3333435058594,
+          "bottom": -150.6666717529297,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 14.333333969116211,
+          "width": 104,
+          "height": 34,
+          "top": 14.333333969116211,
+          "right": 128.7111110687256,
+          "bottom": 48.33333396911621,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 11.333333969116211,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 11.333333969116211,
+          "right": 253.04445266723633,
+          "bottom": 51.33333396911621,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 11.333333969116211,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 11.333333969116211,
+          "right": 301.188907623291,
+          "bottom": 51.33333396911621,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 11.333333969116211,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 11.333333969116211,
+          "right": 349.33334732055664,
+          "bottom": 51.33333396911621,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Open Bench",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 74.75555419921875,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": 74.75555419921875,
+          "right": 363.3333339691162,
+          "bottom": 276.75555419921875,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 80.75555419921875,
+          "width": 44,
+          "height": 44,
+          "top": 80.75555419921875,
+          "right": 357.3333435058594,
+          "bottom": 124.75555419921875,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 289.75555419921875,
+          "width": 104,
+          "height": 34,
+          "top": 289.75555419921875,
+          "right": 128.7111110687256,
+          "bottom": 323.75555419921875,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 286.75555419921875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 286.75555419921875,
+          "right": 253.04445266723633,
+          "bottom": 326.75555419921875,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 286.75555419921875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 286.75555419921875,
+          "right": 301.188907623291,
+          "bottom": 326.75555419921875,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 286.75555419921875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 286.75555419921875,
+          "right": 349.33334732055664,
+          "bottom": 326.75555419921875,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Open Bench Rail",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 350.17779541015625,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": 350.17779541015625,
+          "right": 363.3333339691162,
+          "bottom": 552.1777954101562,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 356.17779541015625,
+          "width": 44,
+          "height": 44,
+          "top": 356.17779541015625,
+          "right": 357.3333435058594,
+          "bottom": 400.17779541015625,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 565.1777954101562,
+          "width": 104,
+          "height": 34,
+          "top": 565.1777954101562,
+          "right": 128.7111110687256,
+          "bottom": 599.1777954101562,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 562.1777954101562,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 562.1777954101562,
+          "right": 253.04445266723633,
+          "bottom": 602.1777954101562,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 562.1777954101562,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 562.1777954101562,
+          "right": 301.188907623291,
+          "bottom": 602.1777954101562,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 562.1777954101562,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 562.1777954101562,
+          "right": 349.33334732055664,
+          "bottom": 602.1777954101562,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Open Bench Terraces",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 625.6000366210938,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": 625.6000366210938,
+          "right": 363.3333339691162,
+          "bottom": 827.6000366210938,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 631.6000366210938,
+          "width": 44,
+          "height": 44,
+          "top": 631.6000366210938,
+          "right": 357.3333435058594,
+          "bottom": 675.6000366210938,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 840.6000366210938,
+          "width": 104,
+          "height": 34,
+          "top": 840.6000366210938,
+          "right": 128.7111110687256,
+          "bottom": 874.6000366210938,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 837.6000366210938,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 837.6000366210938,
+          "right": 253.04445266723633,
+          "bottom": 877.6000366210938,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 837.6000366210938,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 837.6000366210938,
+          "right": 301.188907623291,
+          "bottom": 877.6000366210938,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 837.6000366210938,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 837.6000366210938,
+          "right": 349.33334732055664,
+          "bottom": 877.6000366210938,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Feed",
+        "rect": {
+          "x": 33.71111297607422,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "top": 728,
+          "right": 75.71111297607422,
+          "bottom": 770,
+          "left": 33.71111297607422
+        }
+      },
+      {
+        "text": "",
+        "label": "Messages",
+        "rect": {
+          "x": 101.35556030273438,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "top": 728,
+          "right": 143.35556030273438,
+          "bottom": 770,
+          "left": 101.35556030273438
+        }
+      },
+      {
+        "text": "",
+        "label": "Verse Hub",
+        "rect": {
+          "x": 169,
+          "y": 726,
+          "width": 46,
+          "height": 46,
+          "top": 726,
+          "right": 215,
+          "bottom": 772,
+          "left": 169
+        }
+      },
+      {
+        "text": "",
+        "label": "Overview",
+        "rect": {
+          "x": 240.6444549560547,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "top": 728,
+          "right": 282.6444549560547,
+          "bottom": 770,
+          "left": 240.6444549560547
+        }
+      },
+      {
+        "text": "",
+        "label": "Profile",
+        "rect": {
+          "x": 308.2889099121094,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "top": 728,
+          "right": 350.2889099121094,
+          "bottom": 770,
+          "left": 308.2889099121094
+        }
+      }
+    ],
+    "outer": 0
+  }
+}

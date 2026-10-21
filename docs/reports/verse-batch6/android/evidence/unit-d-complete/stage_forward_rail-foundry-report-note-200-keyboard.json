@@ -1,0 +1,98 @@
+{
+  "route": "/verse/foundry-stage-forward-rail/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "TEXTAREA",
+    "rect": {
+      "x": 35.77777862548828,
+      "y": 348.3666687011719,
+      "width": 312.4444580078125,
+      "height": 117.42222595214844,
+      "top": 348.3666687011719,
+      "right": 348.2222366333008,
+      "bottom": 465.7888946533203,
+      "left": 35.77777862548828
+    },
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 53,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 53,
+        "right": 77.42222595214844,
+        "bottom": 97,
+        "left": 12
+      }
+    },
+    {
+      "text": "Report decision note",
+      "r": {
+        "x": 35.77777862548828,
+        "y": 348.3666687011719,
+        "width": 312.4444580078125,
+        "height": 117.42222595214844,
+        "top": 348.3666687011719,
+        "right": 348.2222366333008,
+        "bottom": 465.7888946533203,
+        "left": 35.77777862548828
+      }
+    },
+    {
+      "text": "Review report",
+      "r": {
+        "x": 35.77777862548828,
+        "y": 477.5666809082031,
+        "width": 192.50555419921875,
+        "height": 63.42222213745117,
+        "top": 477.5666809082031,
+        "right": 228.28333282470703,
+        "bottom": 540.9889030456543,
+        "left": 35.77777862548828
+      }
+    },
+    {
+      "text": "Cancel report decision",
+      "r": {
+        "x": 228.28334045410156,
+        "y": 486.5,
+        "width": 44,
+        "height": 44,
+        "top": 486.5,
+        "right": 272.28334045410156,
+        "bottom": 530.5,
+        "left": 228.28334045410156
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [],
+  "inert": true,
+  "inputs": [
+    {
+      "label": "Report decision note",
+      "placeholder": "",
+      "type": "textarea"
+    }
+  ],
+  "text": "Kiln Assembly\nModeration\nReports\nRestricted channels\nReports\nStatus \nopen\nreviewing\nescalated\nresolved\ndismissed\nAll\nSynthetic report · message\n\nReported by a member · open\n\nIsolated review context. No live report was created.\n\nReview report? The reported content will stay unchanged.\n\nOptional noteReview report"
+}

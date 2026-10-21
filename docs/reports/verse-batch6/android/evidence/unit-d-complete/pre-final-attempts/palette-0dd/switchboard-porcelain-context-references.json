@@ -1,0 +1,6552 @@
+{
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 325.2889099121094,
+      "y": 48.71111297607422,
+      "width": 44,
+      "height": 44,
+      "top": 48.71111297607422,
+      "right": 369.2889099121094,
+      "bottom": 92.71111297607422,
+      "left": 325.2889099121094
+    },
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Reference",
+      "r": {
+        "x": 14.711111068725586,
+        "y": 57.71111297607422,
+        "width": 98.77777862548828,
+        "height": 26,
+        "top": 57.71111297607422,
+        "right": 113.48888969421387,
+        "bottom": 83.71111297607422,
+        "left": 14.711111068725586
+      }
+    },
+    {
+      "text": "Close Reference panel",
+      "r": {
+        "x": 325.2889099121094,
+        "y": 48.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 48.71111297607422,
+        "right": 369.2889099121094,
+        "bottom": 92.71111297607422,
+        "left": 325.2889099121094
+      }
+    },
+    {
+      "text": "Pin\nReference 41-2\nBounded pinned excerpt 2.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 181.09445190429688,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 181.09445190429688,
+        "right": 361.3333339691162,
+        "bottom": 230.8944549560547,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-3\nBounded pinned excerpt 3.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 236.8944549560547,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 236.8944549560547,
+        "right": 361.3333339691162,
+        "bottom": 286.6944580078125,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-4\nBounded pinned excerpt 4.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 292.6944580078125,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 292.6944580078125,
+        "right": 361.3333339691162,
+        "bottom": 342.4944610595703,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-5\nBounded pinned excerpt 5.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 348.49444580078125,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 348.49444580078125,
+        "right": 361.3333339691162,
+        "bottom": 398.29444885253906,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-6\nBounded pinned excerpt 6.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 404.2944641113281,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 404.2944641113281,
+        "right": 361.3333339691162,
+        "bottom": 454.09446716308594,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-7\nBounded pinned excerpt 7.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 460.0944519042969,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 460.0944519042969,
+        "right": 361.3333339691162,
+        "bottom": 509.8944549560547,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-8\nBounded pinned excerpt 8.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 515.8944702148438,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 515.8944702148438,
+        "right": 361.3333339691162,
+        "bottom": 565.6944732666016,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-9\nBounded pinned excerpt 9.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 571.6944580078125,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 571.6944580078125,
+        "right": 361.3333339691162,
+        "bottom": 621.4944610595703,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-10\nBounded pinned excerpt 10.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 627.4944458007812,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 627.4944458007812,
+        "right": 361.3333339691162,
+        "bottom": 677.2944488525391,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-11\nBounded pinned excerpt 11.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 683.29443359375,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 683.29443359375,
+        "right": 361.3333339691162,
+        "bottom": 733.0944366455078,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Rule\nReference 41-12\nBounded pinned excerpt 12.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 739.094482421875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 739.094482421875,
+        "right": 361.3333339691162,
+        "bottom": 788.8944854736328,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-13\nBounded pinned excerpt 13.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 794.8944702148438,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 794.8944702148438,
+        "right": 361.3333339691162,
+        "bottom": 844.6944732666016,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-14\nBounded pinned excerpt 14.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 850.6944580078125,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 850.6944580078125,
+        "right": 361.3333339691162,
+        "bottom": 900.4944610595703,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-15\nBounded pinned excerpt 15.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 906.4944458007812,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 906.4944458007812,
+        "right": 361.3333339691162,
+        "bottom": 956.2944488525391,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-16\nBounded pinned excerpt 16.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 962.2944946289062,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 962.2944946289062,
+        "right": 361.3333339691162,
+        "bottom": 1012.0944976806641,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-17\nBounded pinned excerpt 17.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1018.094482421875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1018.094482421875,
+        "right": 361.3333339691162,
+        "bottom": 1067.8944854736328,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-19\nBounded pinned excerpt 19.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1137.566650390625,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1137.566650390625,
+        "right": 361.3333339691162,
+        "bottom": 1187.3666534423828,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-20\nBounded pinned excerpt 20.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1193.36669921875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1193.36669921875,
+        "right": 361.3333339691162,
+        "bottom": 1243.1667022705078,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-21\nBounded pinned excerpt 21.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1249.166748046875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1249.166748046875,
+        "right": 361.3333339691162,
+        "bottom": 1298.9667510986328,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-22\nBounded pinned excerpt 22.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1304.9666748046875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1304.9666748046875,
+        "right": 361.3333339691162,
+        "bottom": 1354.7666778564453,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Rule\nReference 41-23\nBounded pinned excerpt 23.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1360.7667236328125,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1360.7667236328125,
+        "right": 361.3333339691162,
+        "bottom": 1410.5667266845703,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-24\nBounded pinned excerpt 24.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1416.566650390625,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1416.566650390625,
+        "right": 361.3333339691162,
+        "bottom": 1466.3666534423828,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-25\nBounded pinned excerpt 25.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1472.36669921875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1472.36669921875,
+        "right": 361.3333339691162,
+        "bottom": 1522.1667022705078,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-26\nBounded pinned excerpt 26.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1528.166748046875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1528.166748046875,
+        "right": 361.3333339691162,
+        "bottom": 1577.9667510986328,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-27\nBounded pinned excerpt 27.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1583.9666748046875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1583.9666748046875,
+        "right": 361.3333339691162,
+        "bottom": 1633.7666778564453,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-28\nBounded pinned excerpt 28.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1639.7667236328125,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1639.7667236328125,
+        "right": 361.3333339691162,
+        "bottom": 1689.5667266845703,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-29\nBounded pinned excerpt 29.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1695.566650390625,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1695.566650390625,
+        "right": 361.3333339691162,
+        "bottom": 1745.3666534423828,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-30\nBounded pinned excerpt 30.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1751.36669921875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1751.36669921875,
+        "right": 361.3333339691162,
+        "bottom": 1801.1667022705078,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-31\nBounded pinned excerpt 31.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1807.166748046875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1807.166748046875,
+        "right": 361.3333339691162,
+        "bottom": 1856.9667510986328,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-32\nBounded pinned excerpt 32.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1862.9666748046875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1862.9666748046875,
+        "right": 361.3333339691162,
+        "bottom": 1912.7666778564453,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-33\nBounded pinned excerpt 33.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1918.7667236328125,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1918.7667236328125,
+        "right": 361.3333339691162,
+        "bottom": 1968.5667266845703,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Rule\nReference 41-34\nBounded pinned excerpt 34.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1974.5667724609375,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 1974.5667724609375,
+        "right": 361.3333339691162,
+        "bottom": 2024.3667755126953,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-36\nBounded pinned excerpt 36.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2094.038818359375,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2094.038818359375,
+        "right": 361.3333339691162,
+        "bottom": 2143.838821411133,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-37\nBounded pinned excerpt 37.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2149.8388671875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2149.8388671875,
+        "right": 361.3333339691162,
+        "bottom": 2199.638870239258,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-38\nBounded pinned excerpt 38.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2205.638916015625,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2205.638916015625,
+        "right": 361.3333339691162,
+        "bottom": 2255.438919067383,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-39\nBounded pinned excerpt 39.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2261.43896484375,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2261.43896484375,
+        "right": 361.3333339691162,
+        "bottom": 2311.238967895508,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-40\nBounded pinned excerpt 40.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2317.239013671875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2317.239013671875,
+        "right": 361.3333339691162,
+        "bottom": 2367.039016723633,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-41\nBounded pinned excerpt 41.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2373.0390625,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2373.0390625,
+        "right": 361.3333339691162,
+        "bottom": 2422.839065551758,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-42\nBounded pinned excerpt 42.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2428.8388671875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2428.8388671875,
+        "right": 361.3333339691162,
+        "bottom": 2478.638870239258,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-43\nBounded pinned excerpt 43.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2484.638916015625,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2484.638916015625,
+        "right": 361.3333339691162,
+        "bottom": 2534.438919067383,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-44\nBounded pinned excerpt 44.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2540.43896484375,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2540.43896484375,
+        "right": 361.3333339691162,
+        "bottom": 2590.238967895508,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Rule\nReference 41-45\nBounded pinned excerpt 45.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2596.239013671875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2596.239013671875,
+        "right": 361.3333339691162,
+        "bottom": 2646.039016723633,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-46\nBounded pinned excerpt 46.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2652.0390625,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2652.0390625,
+        "right": 361.3333339691162,
+        "bottom": 2701.839065551758,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-47\nBounded pinned excerpt 47.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2707.8388671875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2707.8388671875,
+        "right": 361.3333339691162,
+        "bottom": 2757.638870239258,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-48\nBounded pinned excerpt 48.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2763.638916015625,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2763.638916015625,
+        "right": 361.3333339691162,
+        "bottom": 2813.438919067383,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-49\nBounded pinned excerpt 49.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2819.43896484375,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2819.43896484375,
+        "right": 361.3333339691162,
+        "bottom": 2869.238967895508,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-50\nBounded pinned excerpt 50.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2875.239013671875,
+        "width": 348.6222229003906,
+        "height": 49.80000305175781,
+        "top": 2875.239013671875,
+        "right": 361.3333339691162,
+        "bottom": 2925.039016723633,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Load more references",
+      "r": {
+        "x": 110.18333435058594,
+        "y": 2945.0390625,
+        "width": 153.6777801513672,
+        "height": 44,
+        "top": 2945.0390625,
+        "right": 263.8611145019531,
+        "bottom": 2989.0390625,
+        "left": 110.18333435058594
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [
+    {
+      "text": "FC",
+      "tag": "SPAN",
+      "class": "sbw-avatar-glyph",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "13px",
+      "foreground": "rgb(132, 214, 164)",
+      "compositedForeground": [
+        132,
+        214,
+        164,
+        1
+      ],
+      "compositedBackground": [
+        220,
+        220,
+        217,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 1.2592790251639006,
+      "chain": [
+        {
+          "class": "sbw-avatar-glyph",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-avatar sbw-avatar-lg",
+          "background": "rgb(220, 220, 217)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-msg-gutter",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-msg-swipe sbw-msg",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-msglist",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-stage-scroll",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-stage sbw-stage-channel",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Note",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Rule",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Note",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Note",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Rule",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Note",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Rule",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Note",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Note",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Rule",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Pin",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "text": "Note",
+      "tag": "SPAN",
+      "class": "sbw-mono sbw-mono-iris",
+      "placeholder": false,
+      "disabled": false,
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(154, 160, 236)",
+      "compositedForeground": [
+        154,
+        160,
+        236,
+        1
+      ],
+      "compositedBackground": [
+        244,
+        244,
+        240,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 2.211067473448719,
+      "chain": [
+        {
+          "class": "sbw-mono sbw-mono-iris",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-top",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-meta",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-btn",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-refer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-context sbw-context-sheet sbw-context-placed sbw-context-at-sheet",
+          "background": "rgb(244, 244, 240)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(242, 242, 239)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/b83f782b-7c98-4822-a063-327bce25c837",
+      "naturalWidth": 512,
+      "naturalHeight": 512
+    }
+  ],
+  "inert": true,
+  "inputs": [
+    {
+      "label": "Message Shared observations 2",
+      "placeholder": "Message Shared observations 2…",
+      "type": "textarea"
+    },
+    {
+      "label": null,
+      "placeholder": "",
+      "type": "file"
+    }
+  ],
+  "text": "Open Bench\nChannels\nPeople\nMaterial\nReferences\nShared observations 2\n\nA place for thoughtful conversation.\n\nLE\nLena\nOct 21 · 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 · 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 · 02:28 UTC\nMedia study: authorized\nMedia study: denied\nImage preview unavailable\nMedia study: withheld\nReference\nRestricted\nRestricted pin\nThis reference is no longer available.\nPin\nReference 41-2\nBounded pinned excerpt 2.\nPin\nReference 41-3\nBounded pinned excerpt 3.\nPin\nReference 41-4\nBounded pinned excerpt 4.\nPin\nReference 41-5\nBounded pinned excerpt 5.\nPin\nReference 41-6\nBounded pinned excerpt 6.\nPin\nReference 41-7\nBounded pinned excerpt 7.\nNote\nReference 41-8\nBounded pinned excerpt 8.\nPin\nReference 41-9\nBounded pinned excerpt 9.\nPin\nReference 41-10\nBounded pinned excerpt 10.\nPin\nReference 41-11\nBounded pinned excerpt 11.\nRule\nReference 41-12\nBounded pinned excerpt 12.\nPin\nReference 41-13\nBounded pinned excerpt 13.\nPin\nReference 41-14\nBounded pinned excerpt 14.\nNote\nReference 41-15\nBounded pinned excerpt 15.\nPin\nReference 41-16\nBounded pinned excerpt 16.\nPin\nReference 41-17\nBounded pinned excerpt 17.\nRestricted\nRestricted pin\nThis reference is no longer available.\nPin\nReference 41-19\nBounded pinned excerpt 19.\nPin\nReference 41-20\nBounded pinned excerpt 20.\nPin\nReference 41-21\nBounded pinned excerpt 21.\nNote\nReference 41-22\nBounded pinned excerpt 22.\nRule\nReference 41-23\nBounded pinned excerpt 23.\nPin\nReference 41-24\nBounded pinned excerpt 24.\nPin\nReference 41-25\nBounded pinned excerpt 25.\nPin\nReference 41-26\nBounded pinned excerpt 26.\nPin\nReference 41-27\nBounded pinned excerpt 27.\nPin\nReference 41-28\nBounded pinned excerpt 28.\nNote\nReference 41-29\nBounded pinned excerpt 29.\nPin\nReference 41-30\nBounded pinned excerpt 30.\nPin\nReference 41-31\nBounded pinned excerpt 31.\nPin\nReference 41-32\nBounded pinned excerpt 32.\nPin\nReference 41-33\nBounded pinned excerpt 33.\nRule\nReference 41-34\nBounded pinned excerpt 34.\nRestricted\nRestricted pin\nThis reference is no longer available.\nNote\nReference 41-36\nBounded pinned excerpt 36.\nPin\nReference 41-37\nBounded pinned excerpt 37.\nPin\nReference 41-38\nBounded pinned excerpt 38.\nPin\nReference 41-39\nBounded pinned excerpt 39.\nPin\nReference 41-40\nBounded pinned excerpt 40.\nPin\nReference 41-41\nBounded pinned excerpt 41.\nPin\nReference 41-42\nBounded pinned excerpt 42.\nNote\nReference 41-43\nBounded pinned excerpt 43.\nPin\nReference 41-44\nBounded pinned excerpt 44.\nRule\nReference 41-45\nBounded pinned excerpt 45.\nPin\nReference 41-46\nBounded pinned excerpt 46.\nPin\nReference 41-47\nBounded pinned excerpt 47.\nPin\nReference 41-48\nBounded pinned excerpt 48.\nPin\nReference 41-49\nBounded pinned excerpt 49.\nNote\nReference 41-50\nBounded pinned excerpt 50.\nLoad more references"
+}
