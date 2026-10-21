@@ -1,0 +1,57 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6-channel.config.ts tests/visual/verse-b6-channel-history.spec.ts tests/visual/verse-b6-channel-continuity.spec.ts tests/visual/verse-b6-channel-studio.spec.ts -g history|draft survives|unbound design
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:9136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:31728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › switchboard composer draft survives direct root exit and re-entry (18.6s)
+  ok 2 tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › stage_forward_rail composer draft survives direct root exit and re-entry (8.4s)
+  ok 3 tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › community_map composer draft survives direct root exit and re-entry (8.3s)
+  ok 4 tests\visual\verse-b6-channel-history.spec.ts:18:36 › history prepend preserves the visible reading anchor (4.5s)
+  x  5 tests\visual\verse-b6-channel-history.spec.ts:18:36 › history prepend preserves new user position during request (5.3s)
+(node:13740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 6 tests\visual\verse-b6-channel-history.spec.ts:43:1 › late history response from the prior channel cannot enter the next channel (5.0s)
+  ok 7 tests\visual\verse-b6-channel-studio.spec.ts:62:34 › switchboard unbound design Apply and reopen preserve stored controls (9.2s)
+  ok 8 tests\visual\verse-b6-channel-studio.spec.ts:62:34 › stage_forward_rail unbound design Apply and reopen preserve stored controls (9.5s)
+  ok 9 tests\visual\verse-b6-channel-studio.spec.ts:62:34 › community_map unbound design Apply and reopen preserve stored controls (10.0s)
+
+
+  1) tests\visual\verse-b6-channel-history.spec.ts:18:36 › history prepend preserves new user position during request
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: < [32m3[39m
+    Received:   [31m370.84375[39m
+
+      38 |   await expect(page.locator('.sbw-msg')).toHaveCount(100);
+      39 |   const top = await page.locator(`[data-message-id="${anchor.id}"]`).evaluate(el => el.getBoundingClientRect().top);
+    > 40 |   expect(Math.abs(top - anchor.top)).toBeLessThan(3);
+         |                                      ^
+      41 | });
+      42 |
+      43 | test('late history response from the prior channel cannot enter the next channel', async ({ page }) => {
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-history.spec.ts:40:38
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-history-h-e374c-ser-position-during-request\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-history-h-e374c-ser-position-during-request\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-history-h-e374c-ser-position-during-request\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\verse-b6-channel-history.spec.ts:18:36 › history prepend preserves new user position during request
+  8 passed (1.4m)

@@ -1,0 +1,39 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6-channel.config.ts tests/visual/verse-b6-channel-integration.spec.ts tests/visual/verse-b6-channel-recovery.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:31800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 24 tests using 1 worker
+
+(node:33576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 100% Menu reports, restricted and access pages (17.5s)
+  ok  2 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 200% Menu reports, restricted and access pages (5.7s)
+  ok  3 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 100% Menu reports, restricted and access pages (5.3s)
+  ok  4 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 200% Menu reports, restricted and access pages (5.4s)
+  ok  5 tests\visual\verse-b6-channel-integration.spec.ts:62:1 › long history: empty filtered page, >100, newest refresh, latest, denial (5.2s)
+  ok  6 tests\visual\verse-b6-channel-integration.spec.ts:96:1 › grants approve, unavailable, withdrawal and reload are truthful (5.9s)
+  ok  7 tests\visual\verse-b6-channel-integration.spec.ts:123:37 › Channel Hub root exit retains the active Main origin after 28 minutes (4.2s)
+  ok  8 tests\visual\verse-b6-channel-integration.spec.ts:123:37 › Channel Hub menu exit retains the active Main origin after 28 minutes (4.2s)
+  ok  9 tests\visual\verse-b6-channel-integration.spec.ts:141:53 › member Reports and owner-only destinations match authority (4.2s)
+  ok 10 tests\visual\verse-b6-channel-integration.spec.ts:141:53 › reviewer Reports and owner-only destinations match authority (4.5s)
+  ok 11 tests\visual\verse-b6-channel-integration.spec.ts:141:53 › owner Reports and owner-only destinations match authority (4.4s)
+  ok 12 tests\visual\verse-b6-channel-integration.spec.ts:181:1 › channel activity requests the selected channel and preserves unavailable metrics (4.5s)
+  ok 13 tests\visual\verse-b6-channel-integration.spec.ts:194:1 › unbound Channel Hub edits only accent and retains the full stored profile (4.6s)
+  ok 14 tests\visual\verse-b6-channel-recovery.spec.ts:28:1 › access lists use only Verse persona names, neutral null and Verse font (4.1s)
+  ok 15 tests\visual\verse-b6-channel-recovery.spec.ts:41:1 › access decision survives ambiguous response and reopen, with no repeat PATCH (5.3s)
+  ok 16 tests\visual\verse-b6-channel-recovery.spec.ts:64:1 › pending access remains unresolved after a read that does not prove the requested grant (5.2s)
+  ok 17 tests\visual\verse-b6-channel-recovery.spec.ts:79:1 › access warm error retains names, Retry recovers and definitive denial removes rows (4.2s)
+  ok 18 tests\visual\verse-b6-channel-recovery.spec.ts:94:1 › report note survives nested Back and leave/reopen; background is isolated (4.8s)
+  ok 19 tests\visual\verse-b6-channel-recovery.spec.ts:111:1 › report unknown outcome stays locked across reopen until exact status and note readback (6.1s)
+  ok 20 tests\visual\verse-b6-channel-recovery.spec.ts:136:1 › activity quiet warm refresh preserves metrics during failure then removes them on denial (5.2s)
+  ok 21 tests\visual\verse-b6-channel-recovery.spec.ts:150:1 › journal storage refusal prevents an access write (4.4s)
+  ok 22 tests\visual\verse-b6-channel-recovery.spec.ts:166:1 › report read denial clears detail and closes an unsent decision while preserving its draft (4.1s)
+  ok 23 tests\visual\verse-b6-channel-recovery.spec.ts:181:1 › moderation pagination and scroll survive a quiet refresh (4.9s)
+  ok 24 tests\visual\verse-b6-channel-recovery.spec.ts:202:1 › Verse task read failure stays local; the opt-out cannot suppress a Main failure (4.6s)
+
+  24 passed (2.2m)

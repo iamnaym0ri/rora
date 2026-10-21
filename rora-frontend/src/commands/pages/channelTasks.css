@@ -12,3 +12,5 @@
 .ch-tasks svg { flex: none; }
 .ch-task-actions, .ch-task-nav { display: flex; flex-wrap: wrap; gap: 8px; }
 .ch-task-confirm { border-width: 2px; }
+
+.ch-tasks .ch-task-member { font-family: var(--chdz-verse-title-font, var(--rora-font-display, inherit)); }

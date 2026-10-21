@@ -12,6 +12,13 @@ export const CHANNEL_HUB_DESIGN_STUDIO_BINDING = Object.freeze({
   contractHash: "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c",
 });
 
+// The registered successor is selected only by an exact server-issued binding.
+// Existing V1 and unbound instances retain their current authority.
+export const CHANNEL_HUB_DESIGN_STUDIO_BINDING_V2 = Object.freeze({
+  ...CHANNEL_HUB_DESIGN_STUDIO_BINDING,
+  contractHash: "sha256:a6862aa5cf1f0f684f1bd6b70e288190a4421bbe9c487b2e4445d44e44a56ac1",
+});
+
 // Showcase's frozen production contract. The backend issues this exact
 // binding after an eligible Showcase instance is explicitly bound; the browser
 // must recognize the same bytes before it may surface or launch the Studio.
@@ -49,6 +56,7 @@ export const READER_DESIGN_STUDIO_BINDING_V2 = Object.freeze({
 
 const DESIGN_STUDIO_BINDINGS = Object.freeze([
   CHANNEL_HUB_DESIGN_STUDIO_BINDING,
+  CHANNEL_HUB_DESIGN_STUDIO_BINDING_V2,
   SHOWCASE_DESIGN_STUDIO_BINDING,
   READER_DESIGN_STUDIO_BINDING_V2,
   READER_DESIGN_STUDIO_BINDING,

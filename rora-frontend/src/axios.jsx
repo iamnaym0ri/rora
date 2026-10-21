@@ -154,7 +154,12 @@ axios.interceptors.request.use(async (config) => {
     const quietTelemetry = config.roraQuietTelemetry === true
         && String(config.method).toLowerCase() === 'post'
         && /^\/verses\/[^/]+\/operational-telemetry\/command-results$/.test(path);
-    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry,
+    // These Verse task pages own their read failures and Retry. Scope the opt-out
+    // to explicit safe reads; Main, mutations and every other caller keep notices.
+    const localVerseRead = config.roraLocalVerseRead === true
+        && String(config.method).toLowerCase() === 'get'
+        && /^\/verses\/[1-9]\d*\/(?:recipeState|moderation\/reports|channels\/restricted|channels\/[1-9]\d*\/analytics)$/.test(path);
+    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead,
         returnFocus: captureServiceReturnFocus(),
         query: JSON.stringify(config.params || {}) + new URL(config.url || '/', config.baseURL || window.location.origin).search,
         operationKey: config.headers?.get?.('Idempotency-Key') || config.headers?.['Idempotency-Key'] || null });

@@ -1,0 +1,146 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6-channel.config.ts tests/visual/verse-b6-channel-recovery.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:19664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:31024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-channel-recovery.spec.ts:21:1 › access lists use only Verse persona names, neutral null and Verse font (14.3s)
+  x  2 tests\visual\verse-b6-channel-recovery.spec.ts:34:1 › access decision survives ambiguous response and reopen, with no repeat PATCH (46.0s)
+(node:28204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\visual\verse-b6-channel-recovery.spec.ts:54:1 › pending access remains unresolved after a read that does not prove the requested grant (45.3s)
+(node:12368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 tests\visual\verse-b6-channel-recovery.spec.ts:66:1 › access warm error retains names, Retry recovers and definitive denial removes rows (5.2s)
+  ok 5 tests\visual\verse-b6-channel-recovery.spec.ts:81:1 › report note survives nested Back and leave/reopen; background is isolated (5.3s)
+  x  6 tests\visual\verse-b6-channel-recovery.spec.ts:98:1 › report unknown outcome stays locked across reopen until exact status and note readback (45.4s)
+(node:33988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 7 tests\visual\verse-b6-channel-recovery.spec.ts:120:1 › activity quiet warm refresh preserves metrics during failure then removes them on denial (4.7s)
+
+
+  1) tests\visual\verse-b6-channel-recovery.spec.ts:34:1 › access decision survives ambiguous response and reopen, with no repeat PATCH
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Back to Verse menu' })[22m
+
+
+      46 |   await expect(page.getByText('A previous decision is awaiting confirmation.', { exact: false })).toBeVisible();
+      47 |   expect(await actions(page)).toHaveLength(1);
+    > 48 |   await page.getByRole('button', { name: 'Back to Verse menu' }).click();
+         |                                                                  ^
+      49 |   readsFail = false; await task(page, 'Open access requests');
+      50 |   await expect(page.getByRole('button', { name: 'Withdraw channel access for Lena in Kiln' })).toBeEnabled();
+      51 |   await expect.poll(() => actions(page)).toHaveLength(0); expect(writes).toBe(1);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:48:66
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-recovery--3e630-reopen-with-no-repeat-PATCH\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-recovery--3e630-reopen-with-no-repeat-PATCH\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-recovery--3e630-reopen-with-no-repeat-PATCH\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-channel-recovery.spec.ts:54:1 › pending access remains unresolved after a read that does not prove the requested grant
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Back to Verse menu' })[22m
+
+
+      58 |   await page.getByRole('button', { name: 'Approve request 7' }).click(); await page.getByRole('button', { name: 'Approve access', exact: true }).click();
+      59 |   await expect(page.getByRole('button', { name: 'Approve request 7' })).toBeDisabled();
+    > 60 |   await page.getByRole('button', { name: 'Back to Verse menu' }).click(); await task(page, 'Open access requests');
+         |                                                                  ^
+      61 |   await expect(page.getByRole('button', { name: 'Approve request 7' })).toBeDisabled();
+      62 |   await page.getByRole('button', { name: 'Retry channel access' }).click();
+      63 |   expect(writes).toBe(1); expect(await actions(page)).toHaveLength(1);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:60:66
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-recovery--50c45-t-prove-the-requested-grant\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-recovery--50c45-t-prove-the-requested-grant\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-recovery--50c45-t-prove-the-requested-grant\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\verse-b6-channel-recovery.spec.ts:98:1 › report unknown outcome stays locked across reopen until exact status and note readback
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Back to Verse menu' })[22m
+    [2m    - locator resolved to <button type="button" class="rd-btn" aria-label="Back to Verse menu">…</button>[22m
+    [2m  - attempting click action[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m    - waiting 20ms[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m      - waiting 100ms[22m
+    [2m    76 × waiting for element to be visible, enabled and stable[22m
+    [2m       - element is visible, enabled and stable[22m
+    [2m       - scrolling into view if needed[22m
+    [2m       - done scrolling[22m
+    [2m       - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m     - retrying click action[22m
+    [2m       - waiting 500ms[22m
+
+
+      107 |   await page.getByRole('button', { name: 'Review report', exact: true }).click();
+      108 |   await expect(page.getByRole('button', { name: 'Review report 17', exact: true })).toBeDisabled();
+    > 109 |   await page.getByRole('button', { name: 'Back to Verse menu' }).click(); await task(page, 'Open moderation queue');
+          |                                                                  ^
+      110 |   await expect(page.getByRole('button', { name: 'Review report 17', exact: true })).toBeDisabled();
+      111 |   current = { ...report, status: 'reviewing', resolution_note: 'Different note' };
+      112 |   await page.getByRole('button', { name: 'Retry moderation' }).click();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:109:66
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-recovery--a96d2-ct-status-and-note-readback\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-recovery--a96d2-ct-status-and-note-readback\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-recovery--a96d2-ct-status-and-note-readback\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests\visual\verse-b6-channel-recovery.spec.ts:34:1 › access decision survives ambiguous response and reopen, with no repeat PATCH
+    tests\visual\verse-b6-channel-recovery.spec.ts:54:1 › pending access remains unresolved after a read that does not prove the requested grant
+    tests\visual\verse-b6-channel-recovery.spec.ts:98:1 › report unknown outcome stays locked across reopen until exact status and note readback
+  4 passed (3.0m)

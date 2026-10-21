@@ -38,16 +38,19 @@ export default function SwitchboardStage({
     if (!anchor.current || stage?.history?.loading) return;
     const saved = anchor.current;
     anchor.current = null;
+    if (saved.channelId !== stage?.channelId) return;
     const root = historyScroll.current;
     const row = [...(root?.querySelectorAll('[data-message-id]') || [])].find(node => node.dataset.messageId === saved.id);
     if (row) root.scrollTop += row.getBoundingClientRect().top - saved.top;
-    else if (root) root.scrollTop = 0;
-  }, [stage?.messages, stage?.history?.loading]);
-  const earlier = () => {
+  }, [stage?.channelId, stage?.messages, stage?.history?.loading]);
+  const rememberAnchor = () => {
     const root = historyScroll.current;
     const edge = root?.getBoundingClientRect().top || 0;
     const row = [...(root?.querySelectorAll('[data-message-id]') || [])].find(node => node.getBoundingClientRect().bottom > edge);
-    anchor.current = row ? { id: row.dataset.messageId, top: row.getBoundingClientRect().top } : null;
+    anchor.current = row ? { channelId: stage?.channelId, id: row.dataset.messageId, top: row.getBoundingClientRect().top } : null;
+  };
+  const earlier = () => {
+    rememberAnchor();
     void messageActions?.loadEarlier?.();
   };
   if (view === "floor" || !stage) {
@@ -131,6 +134,7 @@ export default function SwitchboardStage({
           overflows; the defect itself is breakpoint-invariant. */}
       <div
         ref={historyScroll}
+        onScroll={() => { if (anchor.current) rememberAnchor(); }}
         className="sbw-stage-scroll"
         tabIndex={0}
         role="region"

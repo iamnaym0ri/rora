@@ -1,0 +1,66 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6-channel.config.ts tests/visual/verse-b6-channel-integration.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:34564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 13 tests using 1 worker
+
+(node:29528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 100% Menu reports, restricted and access pages (15.5s)
+  ok  2 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 200% Menu reports, restricted and access pages (5.4s)
+  ok  3 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 100% Menu reports, restricted and access pages (5.5s)
+  ok  4 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 200% Menu reports, restricted and access pages (5.6s)
+  ok  5 tests\visual\verse-b6-channel-integration.spec.ts:60:1 › long history: empty filtered page, >100, newest refresh, latest, denial (5.3s)
+  ok  6 tests\visual\verse-b6-channel-integration.spec.ts:94:1 › grants approve, unavailable, withdrawal and reload are truthful (4.8s)
+  ok  7 tests\visual\verse-b6-channel-integration.spec.ts:121:37 › Channel Hub root exit retains the active Main origin after 28 minutes (4.1s)
+  ok  8 tests\visual\verse-b6-channel-integration.spec.ts:121:37 › Channel Hub menu exit retains the active Main origin after 28 minutes (4.3s)
+  ok  9 tests\visual\verse-b6-channel-integration.spec.ts:139:53 › member Reports and owner-only destinations match authority (4.2s)
+  ok 10 tests\visual\verse-b6-channel-integration.spec.ts:139:53 › reviewer Reports and owner-only destinations match authority (4.5s)
+  ok 11 tests\visual\verse-b6-channel-integration.spec.ts:139:53 › owner Reports and owner-only destinations match authority (4.6s)
+  x  12 tests\visual\verse-b6-channel-integration.spec.ts:179:1 › channel activity requests the selected channel and preserves unavailable metrics (4.8s)
+(node:29516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 13 tests\visual\verse-b6-channel-integration.spec.ts:192:1 › unbound Channel Hub edits only accent and retains the full stored profile (5.3s)
+
+
+  1) tests\visual\verse-b6-channel-integration.spec.ts:179:1 › channel activity requests the selected channel and preserves unavailable metrics
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 0[39m
+    [31m+ Received  + 1[39m
+
+    [2m  Array [[22m
+    [2m    "/verses/9011/channels/2000/analytics",[22m
+    [31m+   "/verses/9011/channels/2000/analytics",[39m
+    [2m  ][22m
+
+      187 |   const section = page.getByRole('region', { name: 'Channel activity', exact: true });
+      188 |   await expect(section).toContainText('123'); await expect(section).toContainText('Unavailable');
+    > 189 |   expect(reads).toEqual([`/verses/${fixture.id}/channels/${fixture.wall.rooms[0].channels[0].id}/analytics`]);
+          |                 ^
+      190 | });
+      191 |
+      192 | test('unbound Channel Hub edits only accent and retains the full stored profile', async ({ page }) => {
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:189:17
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-integrati-0eb0b-eserves-unavailable-metrics\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-integrati-0eb0b-eserves-unavailable-metrics\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-integrati-0eb0b-eserves-unavailable-metrics\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\verse-b6-channel-integration.spec.ts:179:1 › channel activity requests the selected channel and preserves unavailable metrics
+  12 passed (1.4m)

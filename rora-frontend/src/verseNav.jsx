@@ -823,29 +823,33 @@ export default function VerseNav() {
   const [recipeStateVerseId, setRecipeStateVerseId] = useState(null);
   const [recipeStateStatus, setRecipeStateStatus] = useState("idle");
   const recipeStateRequestRef = useRef(0);
-  const refreshRecipeState = useCallback(async ({ reset = false } = {}) => {
+  const refreshRecipeState = useCallback(async ({ reset = false, quiet = false, propagateError = false, signal } = {}) => {
     if (verseRouteUnauthorized || !resolvedVerseId) return null;
     const requestId = recipeStateRequestRef.current + 1;
     recipeStateRequestRef.current = requestId;
-    setRecipeStateStatus((current) => (
+    if (!quiet) setRecipeStateStatus((current) => (
       reset || current === "idle" || current === "unavailable"
         ? "loading"
         : "refreshing"
     ));
     if (reset) setRecipeState(null);
     try {
-      const res = await axios.get(`/verses/${resolvedVerseId}/recipeState`);
+      const res = await axios.get(`/verses/${resolvedVerseId}/recipeState`, { signal, roraLocalVerseRead: quiet });
       const next = res?.data?.recipe_state || null;
       if (requestId !== recipeStateRequestRef.current) return null;
       setRecipeState(next);
       setRecipeStateVerseId(resolvedVerseId);
       setRecipeStateStatus(next ? "ready" : "unavailable");
       return next;
-    } catch {
+    } catch (error) {
       if (requestId !== recipeStateRequestRef.current) return null;
-      setRecipeState(null);
-      setRecipeStateVerseId(resolvedVerseId);
-      setRecipeStateStatus("unavailable");
+      const denied = [401, 403, 404].includes(error?.response?.status);
+      if (!quiet || denied) {
+        setRecipeState(null);
+        setRecipeStateVerseId(resolvedVerseId);
+        setRecipeStateStatus("unavailable");
+      }
+      if (propagateError) throw error;
       return null;
     }
   }, [resolvedVerseId, verseRouteUnauthorized]);

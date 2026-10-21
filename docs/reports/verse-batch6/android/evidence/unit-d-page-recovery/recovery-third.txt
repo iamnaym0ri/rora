@@ -1,0 +1,337 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6-channel.config.ts tests/visual/verse-b6-channel-recovery.spec.ts tests/visual/verse-b6-channel-continuity.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:35016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 16 tests using 1 worker
+
+(node:4664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   1 tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › switchboard successful People, Material and References context loads (20.0s)
+(node:10992) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10992) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   2 tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › switchboard composer draft survives direct root exit and re-entry (45.5s)
+(node:35472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   3 tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › stage_forward_rail successful People, Material and References context loads (9.9s)
+(node:31992) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31992) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   4 tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › stage_forward_rail composer draft survives direct root exit and re-entry (45.5s)
+(node:35480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   5 tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › community_map successful People, Material and References context loads (9.7s)
+(node:18372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   6 tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › community_map composer draft survives direct root exit and re-entry (46.0s)
+(node:28788) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28788) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  7 tests\visual\verse-b6-channel-recovery.spec.ts:28:1 › access lists use only Verse persona names, neutral null and Verse font (5.3s)
+  x   8 tests\visual\verse-b6-channel-recovery.spec.ts:41:1 › access decision survives ambiguous response and reopen, with no repeat PATCH (45.4s)
+(node:6336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  9 tests\visual\verse-b6-channel-recovery.spec.ts:63:1 › pending access remains unresolved after a read that does not prove the requested grant (5.8s)
+  ok 10 tests\visual\verse-b6-channel-recovery.spec.ts:77:1 › access warm error retains names, Retry recovers and definitive denial removes rows (4.6s)
+  ok 11 tests\visual\verse-b6-channel-recovery.spec.ts:92:1 › report note survives nested Back and leave/reopen; background is isolated (4.6s)
+  ok 12 tests\visual\verse-b6-channel-recovery.spec.ts:109:1 › report unknown outcome stays locked across reopen until exact status and note readback (5.4s)
+  ok 13 tests\visual\verse-b6-channel-recovery.spec.ts:133:1 › activity quiet warm refresh preserves metrics during failure then removes them on denial (4.6s)
+  ok 14 tests\visual\verse-b6-channel-recovery.spec.ts:147:1 › journal storage refusal prevents an access write (4.6s)
+  ok 15 tests\visual\verse-b6-channel-recovery.spec.ts:163:1 › report read denial clears detail and closes an unsent decision while preserving its draft (4.2s)
+  x  16 tests\visual\verse-b6-channel-recovery.spec.ts:178:1 › moderation pagination and scroll survive a quiet refresh (4.5s)
+
+
+  1) tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › switchboard successful People, Material and References context loads
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Member 41-1', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Member 41-1', { exact: true })[22m
+
+
+      24 |     for (const [label, text] of [['People', 'Member 41-1'], ['Material', 'Resource 41-1'], ['References', 'Reference 41-2']]) {
+      25 |       await page.getByRole('button', { name: label, exact: true }).click();
+    > 26 |       await expect(page.getByText(text, { exact: true })).toBeVisible();
+         |                                                           ^
+      27 |       await page.getByRole('button', { name: /Close (People|Material|References|context)/i }).click();
+      28 |     }
+      29 |     expect(reads).toEqual(['people', 'material', 'references']);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts:26:59
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-continuit-99550-nd-References-context-loads\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-continuit-99550-nd-References-context-loads\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-continuit-99550-nd-References-context-loads\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › switchboard composer draft survives direct root exit and re-entry
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('.ch-phone-channel').first()[22m
+
+
+      37 |     await page.getByRole('button', { name: 'Exit Verse', exact: true }).click();
+      38 |     await expect(page).toHaveURL(/\/main/);
+    > 39 |     await page.goto(`/verse/${fixture.slug}/messages`); await page.locator('.ch-phone-channel').first().click();
+         |                                                                                                         ^
+      40 |     await expect(page.locator('.sbw-composer-input')).toHaveValue(`Unsent ${layout} draft`);
+      41 |   });
+      42 | }
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts:39:105
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-continuit-a9c4a-rect-root-exit-and-re-entry\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-continuit-a9c4a-rect-root-exit-and-re-entry\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-continuit-a9c4a-rect-root-exit-and-re-entry\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › stage_forward_rail successful People, Material and References context loads
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Member 41-1', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Member 41-1', { exact: true })[22m
+
+
+      24 |     for (const [label, text] of [['People', 'Member 41-2'], ['Material', 'Resource 41-1'], ['References', 'Reference 41-2']]) {
+      25 |       await page.getByRole('button', { name: label, exact: true }).click();
+    > 26 |       await expect(page.getByText(text, { exact: true })).toBeVisible();
+         |                                                           ^
+      27 |       await page.getByRole('button', { name: /Close (People|Material|References?|context)/i }).click();
+      28 |     }
+      29 |     expect(reads).toEqual(['people', 'material', 'references']);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts:26:59
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-continuit-220ad-nd-References-context-loads\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-continuit-220ad-nd-References-context-loads\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-continuit-220ad-nd-References-context-loads\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › stage_forward_rail composer draft survives direct root exit and re-entry
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('.ch-phone-channel').first()[22m
+    [2m    - locator resolved to <button type="button" class="ch-phone-channel">…</button>[22m
+    [2m  - attempting click action[22m
+    [2m    - waiting for element to be visible, enabled and stable[22m
+    [2m  - element was detached from the DOM, retrying[22m
+
+
+      37 |     await page.getByRole('button', { name: 'Exit Verse', exact: true }).click();
+      38 |     await expect(page).toHaveURL(/\/main/);
+    > 39 |     await page.goto(`/verse/${fixture.slug}/messages`); await page.locator('.ch-phone-channel').first().click();
+         |                                                                                                         ^
+      40 |     await expect(page.locator('.sbw-composer-input')).toHaveValue(`Unsent ${layout} draft`);
+      41 |   });
+      42 | }
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts:39:105
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-continuit-d9e1d-rect-root-exit-and-re-entry\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-continuit-d9e1d-rect-root-exit-and-re-entry\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-continuit-d9e1d-rect-root-exit-and-re-entry\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › community_map successful People, Material and References context loads
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Member 41-1', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Member 41-1', { exact: true })[22m
+
+
+      24 |     for (const [label, text] of [['People', 'Member 41-2'], ['Material', 'Resource 41-1'], ['References', 'Reference 41-2']]) {
+      25 |       await page.getByRole('button', { name: label, exact: true }).click();
+    > 26 |       await expect(page.getByText(text, { exact: true })).toBeVisible();
+         |                                                           ^
+      27 |       await page.getByRole('button', { name: /Close (People|Material|References?|context)/i }).click();
+      28 |     }
+      29 |     expect(reads).toEqual(['people', 'material', 'references']);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts:26:59
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-continuit-405bd-nd-References-context-loads\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-continuit-405bd-nd-References-context-loads\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-continuit-405bd-nd-References-context-loads\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › community_map composer draft survives direct root exit and re-entry
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('.ch-phone-channel').first()[22m
+    [2m    - locator resolved to <button type="button" class="ch-phone-channel">…</button>[22m
+    [2m  - attempting click action[22m
+    [2m    - waiting for element to be visible, enabled and stable[22m
+    [2m  - element was detached from the DOM, retrying[22m
+
+
+      37 |     await page.getByRole('button', { name: 'Exit Verse', exact: true }).click();
+      38 |     await expect(page).toHaveURL(/\/main/);
+    > 39 |     await page.goto(`/verse/${fixture.slug}/messages`); await page.locator('.ch-phone-channel').first().click();
+         |                                                                                                         ^
+      40 |     await expect(page.locator('.sbw-composer-input')).toHaveValue(`Unsent ${layout} draft`);
+      41 |   });
+      42 | }
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts:39:105
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-continuit-ef91d-rect-root-exit-and-re-entry\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-continuit-ef91d-rect-root-exit-and-re-entry\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-continuit-ef91d-rect-root-exit-and-re-entry\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) tests\visual\verse-b6-channel-recovery.spec.ts:41:1 › access decision survives ambiguous response and reopen, with no repeat PATCH
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Back to Verse menu' })[22m
+    [2m    - locator resolved to <button type="button" class="rd-btn" aria-label="Back to Verse menu">…</button>[22m
+    [2m  - attempting click action[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m    - waiting 20ms[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m      - waiting 100ms[22m
+    [2m    76 × waiting for element to be visible, enabled and stable[22m
+    [2m       - element is visible, enabled and stable[22m
+    [2m       - scrolling into view if needed[22m
+    [2m       - done scrolling[22m
+    [2m       - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m     - retrying click action[22m
+    [2m       - waiting 500ms[22m
+
+
+      55 |   expect(await actions(page)).toHaveLength(1);
+      56 |   await closeFailure(page);
+    > 57 |   await page.getByRole('button', { name: 'Back to Verse menu' }).click();
+         |                                                                  ^
+      58 |   readsFail = false; await task(page, 'Open access requests');
+      59 |   await expect(page.getByRole('button', { name: 'Withdraw channel access for Lena in Kiln' })).toBeEnabled();
+      60 |   await expect.poll(() => actions(page)).toHaveLength(0); expect(writes).toBe(1);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:57:66
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-recovery--3e630-reopen-with-no-repeat-PATCH\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-recovery--3e630-reopen-with-no-repeat-PATCH\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-recovery--3e630-reopen-with-no-repeat-PATCH\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) tests\visual\verse-b6-channel-recovery.spec.ts:178:1 › moderation pagination and scroll survive a quiet refresh
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: > [32m0[39m
+    Received:   [31m0[39m
+
+      189 |   await page.goto(`/verse/${fixture.slug}/messages`); await open(page, 'Open moderation queue');
+      190 |   await page.getByRole('button', { name: 'Load more reports' }).click();
+    > 191 |   await expect(page.locator('[data-report-id]')).toHaveCount(50);
+          |                                                                  ^
+      192 |   const scroller = page.locator('.v-command-panel-body');
+      193 |   await scroller.evaluate(el => { el.scrollTop = 240; });
+      194 |   const before = await scroller.evaluate(el => el.scrollTop); expect(before).toBeGreaterThan(0);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:191:78
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-recovery--8ddf2-oll-survive-a-quiet-refresh\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-recovery--8ddf2-oll-survive-a-quiet-refresh\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-recovery--8ddf2-oll-survive-a-quiet-refresh\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8 failed
+    tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › switchboard successful People, Material and References context loads
+    tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › switchboard composer draft survives direct root exit and re-entry
+    tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › stage_forward_rail successful People, Material and References context loads
+    tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › stage_forward_rail composer draft survives direct root exit and re-entry
+    tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › community_map successful People, Material and References context loads
+    tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › community_map composer draft survives direct root exit and re-entry
+    tests\visual\verse-b6-channel-recovery.spec.ts:41:1 › access decision survives ambiguous response and reopen, with no repeat PATCH
+    tests\visual\verse-b6-channel-recovery.spec.ts:178:1 › moderation pagination and scroll survive a quiet refresh
+  8 passed (4.8m)

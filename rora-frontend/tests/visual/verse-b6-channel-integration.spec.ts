@@ -33,6 +33,8 @@ for (const preset of ['foundry', 'porcelain']) for (const scale of [1, 2]) {
     await page.screenshot({ path: info.outputPath('menu.png') });
     await run(page, 'Open moderation queue');
     await expect(page.getByText('A fixture report requiring a moderator decision.')).toBeVisible();
+    await expect(page.getByPlaceholder('Search commands')).toHaveCount(0);
+    await expect(page.locator('[data-role="command-panel-item"]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Resolve report 17', exact: true }).click();
     await page.getByRole('textbox', { name: 'Report decision note' }).fill('Reviewed in the isolated fixture');
     const root = page.locator('.rd-command-page');
@@ -93,13 +95,13 @@ test('long history: empty filtered page, >100, newest refresh, latest, denial', 
 
 test('grants approve, unavailable, withdrawal and reload are truthful', async ({ page }) => {
   const fixture = await mockB6Channel(page);
-  let requests = [{ id: 7, channel_id: 9101, user_id: 42, username: 'Fixture Member', status: 'pending' }];
+  let requests = [{ id: 7, channel_id: 9101, user_id: 42, member: { subaccountId: 9042, displayName: 'Fixture Member' }, status: 'pending' }];
   let grants = []; let unavailable = true; const writes = [];
   fixture.recipeState.access_requests = requests;
   await page.route(`**/verses/${fixture.id}/accessRequests/7`, route => {
     writes.push(route.request().postDataJSON());
     if (unavailable) return route.fulfill({ status: 409, json: { code: 'ACCESS_APPROVAL_UNSUPPORTED' } });
-    requests = [{ ...requests[0], status: 'approved' }]; grants = [{ id: 'g7', channelId: 9101, userId: 42, accessRequestId: 7 }];
+    requests = [{ ...requests[0], status: 'approved' }]; grants = [{ id: 'g7', channelId: 9101, userId: 42, accessRequestId: 7, member: requests[0].member }];
     fixture.recipeState.access_requests = requests; fixture.recipeState.channel_grants = grants;
     return route.fulfill({ json: { request: requests[0], grant: { ...grants[0], status: 'active' } } });
   });
@@ -112,8 +114,8 @@ test('grants approve, unavailable, withdrawal and reload are truthful', async ({
   await expect(page.locator('[data-role="channel-access-page"]')).toContainText('No access was granted.');
   unavailable = false;
   await page.getByRole('button', { name: 'Approve request 7' }).click(); await page.getByRole('button', { name: 'Approve access', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Withdraw channel access for member 42' })).toBeVisible();
-  await page.getByRole('button', { name: 'Withdraw channel access for member 42' }).click(); await page.getByRole('button', { name: 'Withdraw access', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Withdraw channel access for Fixture Member' })).toBeVisible();
+  await page.getByRole('button', { name: 'Withdraw channel access for Fixture Member' }).click(); await page.getByRole('button', { name: 'Withdraw access', exact: true }).click();
   await expect(page.getByText('No individual channel grants.')).toBeVisible();
   expect(writes).toEqual([{ status: 'approved' }, { status: 'approved' }]);
 });

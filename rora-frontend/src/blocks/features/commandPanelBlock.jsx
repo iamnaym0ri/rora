@@ -13,8 +13,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { CommandPanelAnalyticsSection, CommandPanelDiagnosticsSection } from "./commandPanelTelemetrySections.jsx";
+import { CommandPageGuard } from "../../commands/pages/commandPageGuard.js";
 import ModerationReportsPage from "../../commands/pages/ModerationReportsPage.jsx";
 import ChannelActivityPage from "../../commands/pages/ChannelActivityPage.jsx";
+import ChannelAccessPage from "../../commands/pages/ChannelAccessPage.jsx";
 import { useVerse } from "../../verseContext.js";
 import { VerseCommentsSetting } from '../../main/engagement/VerseOwnerControls.jsx';
 import {
@@ -204,7 +206,9 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const panelRef = useRef(null);
   const [phoneSection, setPhoneSection] = useState(Boolean(payload?.initialSection || payload?.initialQuery));
   const editedRef = useRef(false);
+  const decisionGuardRef = useRef(null);
   const guardPage = useCallback(async (proceed) => {
+    if (decisionGuardRef.current?.()) return;
     if (phonePage && editedRef.current && !(await confirmDestructive(CONSENT_ACTION.PANEL_LEAVE))) return;
     editedRef.current = false;
     proceed();
@@ -815,6 +819,11 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     }
   }, [flat, activeIndex, runCommand, runTerminalInput, goBack, showDataSection, query, selectionExplicit]);
 
+  const phoneTaskPage = phonePage && (
+    (showModerationServices && ['reports', 'restricted', 'access'].includes(activeSectionPayload?.moderationPage))
+    || (showAnalytics && Boolean(activeSectionPayload?.channelId))
+  );
+
   // Recipe manifests can disable the operator console, but never the ordinary
   // audience shell: members and visitors still need its Verse facts and the
   // structural Exit action.
@@ -866,6 +875,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   }
 
   return (
+    <CommandPageGuard.Provider value={decisionGuardRef}>
     <div
       ref={panelRef}
       className="v-command-panel v-command-panel--admin"
@@ -896,7 +906,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             : <Settings2 size={18} strokeWidth={1.9} />}
         </span>
         {panelTier === PANEL_TIER.OPERATOR ? (
-          <>
+          !phoneTaskPage && <>
             <label className="v-command-panel-search" aria-label="Search or run commands">
               <Search size={17} strokeWidth={2} aria-hidden="true" />
               <input
@@ -991,13 +1001,13 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                 ? (phonePage ? `Results for "${query}"` : `Terminal suggestions for "${query}"`)
               : (phonePage && effectiveActiveSection === 'recipe' ? 'Content and identity' : (visibleSections.find((section) => section.key === effectiveActiveSection)?.label || "Verse Home"))}
           </div>
-          <CommandTerminalResult
+          {!phoneTaskPage && <CommandTerminalResult
             result={terminalResult}
             onClear={() => {
               setTerminalResult(null);
               try { inputRef.current?.focus(); } catch { /* focus is best-effort */ }
             }}
-          />
+          />}
           {showOperatorVerseHome && (
             <CommandPanelOverviewSection commands={allCommands} onRunCommand={runCommand} />
           )}
@@ -1033,9 +1043,11 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
           {showNativeDesign && (
             <CommandPanelDesignSection commands={allCommands} onRunCommand={runCommand} />
           )}
-          {showModerationServices && <CommandPanelServicesForSection section="moderation" />}
+          {showModerationServices && !phoneTaskPage && <CommandPanelServicesForSection section="moderation" />}
           {showModerationServices && allCommands.some(command => command.payload?.moderationPage) && (
-            <ModerationReportsPage key={verseId} actor={actor} initialPage={activeSectionPayload?.moderationPage} />
+            activeSectionPayload?.moderationPage === 'access'
+              ? <ChannelAccessPage key={verseId} ctx={{ verseId, isOwner: actor.role === 'owner' }} />
+              : <ModerationReportsPage key={verseId} actor={actor} initialPage={activeSectionPayload?.moderationPage} />
           )}
           {showResourceLibrary && (
             <CommandPanelResourcesSection
@@ -1045,7 +1057,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
               mineOnly={panelTier === PANEL_TIER.MEMBER}
             />
           )}
-          {(showRecipeControls || showSectionControls) && (
+          {!phoneTaskPage && (showRecipeControls || showSectionControls) && (
             <>
               {showRecipeControls && (
                 <CommandPanelVerseLifecycleControl actor={actor} onSurfaceResult={setTerminalResult} />
@@ -1089,7 +1101,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                 : "No commands are available in this section yet."}
             </div>
           )}
-          {!showDataSection && grouped.map((group) => (
+          {!phoneTaskPage && !showDataSection && grouped.map((group) => (
             <div className="v-command-panel-group" key={group.key} data-group={group.key}>
               <div className="v-command-panel-group-label">{group.label}</div>
               {group.items.map((cmd) => {
@@ -1192,5 +1204,6 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       */}
       <ConfirmDestructiveDialog />
     </div>
+    </CommandPageGuard.Provider>
   );
 }

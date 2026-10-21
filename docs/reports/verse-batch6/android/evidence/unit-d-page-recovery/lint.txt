@@ -1,0 +1,10 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint rora-frontend/src/commands/pages/ChannelAccessPage.jsx rora-frontend/src/commands/pages/ChannelActivityPage.jsx rora-frontend/src/commands/pages/ModerationReportsPage.jsx rora-frontend/src/commands/pages/useCommandRead.js rora-frontend/src/commands/pages/useCommandOperation.js rora-frontend/src/commands/pages/commandPageGuard.js rora-frontend/src/blocks/features/commandPanelBlock.jsx rora-frontend/src/commands/providers/channelHubCommands.js rora-frontend/src/verseNav.jsx
+
+C:\rw\main-b4\rora-frontend\src\verseNav.jsx
+   352:40  warning  The ref value 'triggerRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'triggerRef.current' to a variable inside the effect, and use that variable in the cleanup function                                                                                                                                                                                                      react-hooks/exhaustive-deps
+  5604:6   warning  React Hook useCallback has missing dependencies: 'defaultSurface', 'refreshVerseRooms', 'resolveRoomPayload', 'routeState?.activeDmThreadId', 'routeState?.activeDmThreadLabel', 'routeState?.activeRoom', 'routeState?.activeRoomId', 'routeState?.activeRoomKey', 'routeState?.activeRoomLabel', 'routeState?.chatMode', 'routeState?.overlayOverride?.type', and 'verseManifest?.runtime?.commandPanel?.enabled'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  5754:6   warning  React Hook useEffect has a missing dependency: 'canonicalVerseType'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                    react-hooks/exhaustive-deps
+
+✖ 3 problems (0 errors, 3 warnings)
+

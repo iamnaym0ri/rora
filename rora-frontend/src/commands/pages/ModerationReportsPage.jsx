@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, X, Eye, Flag, ChevronDown, RotateCcw } from 'lucide-react';
-import toast from 'react-hot-toast';
 import axios from '../../axios.jsx';
 import { useVerse } from '../../verseContext.js';
 import { can, VERSE_CAPABILITY, VERSE_ROLE } from '../verseAuthority.js';
+import { confirmRora, failRora } from '../../platform/confirmRora.js';
+import { useDurableDraft } from '../../platform/useDurableDraft.js';
+import useCommandRead from './useCommandRead.js';
+import useCommandOperation from './useCommandOperation.js';
+import { useCommandDecision } from './commandPageGuard.js';
 import './channelTasks.css';
 
 const transitions = {
@@ -20,89 +24,117 @@ export default function ModerationReportsPage({ actor, initialPage = 'reports' }
   const allowed = can(actor, VERSE_CAPABILITY.MODERATION_REVIEW);
   const [page, setPage] = useState(initialPage === 'restricted' && owner ? 'restricted' : 'reports');
   const [filter, setFilter] = useState('open');
-  const [rows, setRows] = useState([]);
-  const [cursor, setCursor] = useState(null);
-  const [state, setState] = useState('loading');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const [uncertain, setUncertain] = useState(false);
   const [confirm, setConfirm] = useState(null);
-  const [note, setNote] = useState('');
-  const generation = useRef(0);
+  const [notes, setNotes, draft] = useDurableDraft(`verse:${verseId}:report-notes`, {});
+  const operation = useCommandOperation(`verse:${verseId}:report-decision`);
+  const pages = useRef(1);
   const flight = useRef(false);
   const confirmRef = useRef(null);
+  const changePage = value => { pages.current = 1; setPage(value); };
+  useCommandDecision(Boolean(confirm), () => { if (!busy) setConfirm(null); });
   useEffect(() => { confirmRef.current?.focus({ preventScroll: false }); }, [confirm]);
-  useEffect(() => { setPage(initialPage === 'restricted' && owner ? 'restricted' : 'reports'); }, [initialPage, owner]);
-  const load = useCallback(async (next = null) => {
-    if (!allowed || (page === 'restricted' && !owner)) return;
-    const run = ++generation.current;
-    setState('loading');
-    try {
+  useEffect(() => { pages.current = 1; setPage(initialPage === 'restricted' && owner ? 'restricted' : 'reports'); }, [initialPage, owner]);
+  const queue = useCommandRead(`verse:${verseId}:moderation:${page}:${filter}`, async ({ signal }) => {
+    let items = [], cursor;
+    for (let index = 0; index < pages.current; index += 1) {
       const { data } = await axios.get(`/verses/${verseId}/${page === 'reports' ? 'moderation/reports' : 'channels/restricted'}`,
-        { params: page === 'reports' ? { status: filter || undefined, limit: 25, cursor: next || undefined } : undefined });
-      if (run !== generation.current) return;
-      if (data?.available === false) { setRows([]); setCursor(null); setState('unavailable'); return; }
-      const items = data?.[page === 'reports' ? 'reports' : 'channels'];
-      if (!Array.isArray(items)) throw new Error('invalid response');
-      setRows(prior => next ? [...new Map([...prior, ...items].map(item => [item.id, item])).values()] : items);
-      setCursor(data.nextCursor || null); setState('ready'); setUncertain(false);
-    } catch (error) {
-      if (run !== generation.current) return;
-      setState(error?.response?.status === 403 ? 'denied' : 'error');
-      if (!next || error?.response?.status === 403) { setRows([]); setCursor(null); }
+        { signal, roraLocalVerseRead: true, params: page === 'reports' ? { status: filter || undefined, limit: 25, cursor } : undefined });
+      const rows = data?.[page === 'reports' ? 'reports' : 'channels'];
+      if (data?.available === false || !Array.isArray(rows)) throw new Error('unavailable');
+      items.push(...rows); cursor = data.nextCursor || null;
+      if (!cursor || page !== 'reports') break;
     }
-  }, [allowed, filter, owner, page, verseId]);
-  useEffect(() => { setRows([]); setCursor(null); setConfirm(null); setNotice(''); void load(); return () => { generation.current += 1; }; }, [load]);
+    let recovered = null;
+    const pending = operation.current();
+    if (page === 'reports' && pending) {
+      recovered = items.find(row => String(row.id) === String(pending.id));
+      if (!recovered) {
+        // A filtered queue can omit the report after a committed transition. A bounded,
+        // unfiltered read may confirm it; absence never permits another PATCH.
+        const { data } = await axios.get(`/verses/${verseId}/moderation/reports`, { signal, roraLocalVerseRead: true, params: { limit: 50 } });
+        recovered = data?.reports?.find(row => String(row.id) === String(pending.id));
+      }
+    }
+    return { rows: [...new Map(items.map(row => [row.id, row])).values()], cursor, recovered };
+  }, allowed && (page !== 'restricted' || owner), busy);
+  useEffect(() => {
+    if (queue.state === 'denied') { setConfirm(null); setNotice(''); }
+    const pending = operation.current(), row = queue.data?.recovered;
+    if (!busy && pending && row?.status === pending.status && (row.resolution_note || '').trim() === (pending.resolution_note || '')) {
+      void operation.settle().then(ok => { if (ok && operation.live()) { setNotice('The report’s current decision is confirmed.'); setNotes(prior => { const next = { ...prior }; delete next[pending.id]; return next; }); } });
+    }
+  // Reconciliation reads the exact saved payload; it never sends it again.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queue.data, queue.state, busy]);
   const update = async () => {
-    if (!confirm || flight.current || uncertain) return;
-    flight.current = true; setBusy(true);
+    if (!confirm || flight.current || operation.current() || queue.state !== 'ready') return;
     const chosen = confirm;
+    const payload = { status: chosen.status, resolution_note: notes[chosen.row.id]?.trim() || undefined };
+    flight.current = true; setBusy(true);
     try {
-      const { data } = await axios.patch(`/verses/${verseId}/moderation/reports/${chosen.row.id}`, { status: chosen.status, resolution_note: note.trim() || undefined });
-      if (data?.report?.status !== chosen.status) throw new Error('unconfirmed');
+      if (!await operation.begin({ id: chosen.row.id, ...payload })) {
+        const message = 'This decision could not be saved on this device. No request was sent.';
+        setConfirm(null); setNotice(message); failRora(message); return;
+      }
+      if (!operation.live()) return;
+      const { data } = await axios.patch(`/verses/${verseId}/moderation/reports/${chosen.row.id}`, payload);
+      if (!operation.live()) return;
+      if (data?.report?.status !== chosen.status || (data.report.resolution_note || '').trim() !== (payload.resolution_note || '')) throw new Error('unconfirmed');
+      await operation.settle();
       const message = 'Report updated. The reported content has not changed.';
-      toast.success(message); setNotice(message); setConfirm(null); setNote('');
-      setRows(prior => prior.map(item => item.id === chosen.row.id ? data.report : item));
+      confirmRora(message); setNotice(message); setConfirm(null);
+      setNotes(prior => { const next = { ...prior }; delete next[chosen.row.id]; return next; });
+      await queue.load();
     } catch (error) {
+      if (!operation.live()) return;
       const status = error?.response?.status;
+      if (status && status < 500) await operation.settle();
       const message = status === 403 ? 'You no longer have permission to update this report.'
-        : status === 409 || status === 400 ? 'This report has changed. Refresh reports before making another decision.'
-          : 'The update could not be confirmed. Refresh reports before trying again.';
-      setNotice(message); setUncertain(true); toast.error(message);
-    } finally { flight.current = false; setBusy(false); }
+        : status === 409 || status === 400 ? 'This report has changed. Check its current state before making another decision.'
+          : 'The update could not be confirmed. Check the report’s current state before trying again.';
+      setNotice(message); setConfirm(null); failRora(message);
+      if ([401, 403, 404].includes(status)) queue.deny(); else await queue.load();
+    } finally { flight.current = false; if (operation.live()) setBusy(false); }
   };
   if (!allowed) return null;
+  const rows = queue.data?.rows || [];
   return <section className="ch-tasks" data-role="channel-moderation-page" aria-label="Channel moderation">
-    <nav className="ch-task-nav" aria-label="Moderation pages">
-      <button type="button" disabled={busy} aria-current={page === 'reports' ? 'page' : undefined} onClick={() => setPage('reports')}>Reports</button>
-      {owner && <button type="button" disabled={busy} aria-current={page === 'restricted' ? 'page' : undefined} onClick={() => setPage('restricted')}>Restricted channels</button>}
-    </nav>
-    <h3>{page === 'reports' ? 'Reports' : 'Restricted channels'}</h3>
-    <div className="ch-task-actions">
-      {page === 'reports' && <label>Status <select aria-label="Report status" disabled={busy} value={filter} onChange={e => setFilter(e.target.value)}>
-        {['open','reviewing','escalated','resolved','dismissed',''].map(value => <option key={value} value={value}>{value || 'All'}</option>)}
-      </select></label>}
-      <button type="button" aria-label="Refresh moderation" disabled={busy || state === 'loading'} onClick={() => load()}><RotateCcw size={20} /></button>
+    <div inert={confirm ? true : undefined} aria-hidden={confirm ? true : undefined}>
+      <nav className="ch-task-nav" aria-label="Moderation pages">
+        <button type="button" disabled={busy} aria-current={page === 'reports' ? 'page' : undefined} onClick={() => changePage('reports')}>Reports</button>
+        {owner && <button type="button" disabled={busy} aria-current={page === 'restricted' ? 'page' : undefined} onClick={() => changePage('restricted')}>Restricted channels</button>}
+      </nav>
+      <h3>{page === 'reports' ? 'Reports' : 'Restricted channels'}</h3>
+      <div className="ch-task-actions">
+        {page === 'reports' && <label>Status <select aria-label="Report status" disabled={busy} value={filter} onChange={e => { pages.current = 1; setFilter(e.target.value); }}>
+          {['open','reviewing','escalated','resolved','dismissed',''].map(value => <option key={value} value={value}>{value || 'All'}</option>)}
+        </select></label>}
+        {(queue.state === 'error' || operation.pending) && queue.state !== 'denied' && <button type="button" aria-label="Retry moderation" disabled={busy} onClick={queue.load}><RotateCcw size={20} /></button>}
+      </div>
+      {queue.state !== 'ready' && <p role="status">{queue.state === 'loading' ? 'Loading…' : queue.state === 'denied' ? 'You no longer have access to this page.' : 'This page could not be checked. Try again.'}</p>}
+      {notice && <p role="status">{notice}</p>}
+      {operation.pending && <p role="status">A previous decision is awaiting confirmation. Check its current state before making another change.</p>}
+      {queue.state === 'ready' && !rows.length && <p>{page === 'reports' ? 'No reports with this status.' : 'No channels have restricted reading or posting.'}</p>}
+      {rows.map(row => <article key={row.id} data-report-id={page === 'reports' ? row.id : undefined}>
+        {page === 'restricted' ? <><h4>{row.label || row.name || 'Channel'}</h4><p>Reading: {row.read_policy}. Posting: {row.write_policy}.</p></> : <>
+          <h4>{row.reason || 'Report'} · {row.target_type}</h4>
+          <p>{row.reporter?.kind === 'service' ? `From ${row.reporter.service || 'an attached service'}` : row.reporter?.isYou ? 'Reported by you' : 'Reported by a member'} · {row.status}</p>
+          {row.details && <p>{row.details}</p>}{row.resolution_note && <p>{row.resolution_note}</p>}
+          <div className="ch-task-actions">{(row.status === 'escalated' && !owner ? [] : transitions[row.status] || []).map(status => {
+            const Icon = glyphs[status];
+            return <button key={status} type="button" aria-label={`${labels[status]} ${row.id}`} disabled={busy || Boolean(operation.pending) || queue.state !== 'ready'} onClick={() => setConfirm({ row, status })}><Icon size={20} /></button>;
+          })}</div>
+        </>}
+      </article>)}
+      {queue.data?.cursor && <button type="button" aria-label="Load more reports" disabled={busy || queue.reading || queue.state !== 'ready'} onClick={() => { pages.current += 1; void queue.load(); }}><ChevronDown size={20} /></button>}
     </div>
-    {state !== 'ready' && <p role="status">{state === 'loading' ? 'Loading…' : state === 'denied' ? 'You no longer have access to this page.' : 'This page is temporarily unavailable. No changes have been made.'}</p>}
-    {notice && <p role="status">{notice}</p>}
-    {state === 'ready' && !rows.length && <p>{page === 'reports' ? 'No reports with this status.' : 'No channels have restricted reading or posting.'}</p>}
-    {rows.map(row => <article key={row.id} data-report-id={page === 'reports' ? row.id : undefined}>
-      {page === 'restricted' ? <><h4>{row.label || row.name || `Channel ${row.id}`}</h4><p>Reading: {row.read_policy}. Posting: {row.write_policy}.</p></> : <>
-        <h4>{row.reason || 'Report'} · {row.target_type}</h4>
-        <p>{row.reporter?.kind === 'service' ? `From ${row.reporter.service || 'an attached service'}` : row.reporter?.isYou ? 'Reported by you' : 'Reported by a member'} · {row.status}</p>
-        {row.details && <p>{row.details}</p>}{row.resolution_note && <p>{row.resolution_note}</p>}
-        <div className="ch-task-actions">{(row.status === 'escalated' && !owner ? [] : transitions[row.status] || []).map(status => {
-          const Icon = glyphs[status];
-          return <button key={status} type="button" aria-label={`${labels[status]} ${row.id}`} disabled={busy || uncertain || state !== 'ready'} onClick={() => { setConfirm({ row, status }); setNote(''); }}><Icon size={20} /></button>;
-        })}</div>
-      </>}
-    </article>)}
-    {cursor && <button type="button" aria-label="Load more reports" disabled={busy || state === 'loading'} onClick={() => load(cursor)}><ChevronDown size={20} /></button>}
     {confirm && <div ref={confirmRef} tabIndex={-1} className="ch-task-confirm" role="group" aria-label="Report decision">
       <p>{labels[confirm.status]}? The reported content will stay unchanged.</p>
-      <label>Optional note<textarea aria-label="Report decision note" maxLength={2000} value={note} onChange={e => setNote(e.target.value)} /></label>
-      <button type="button" disabled={busy || uncertain} onClick={update}>{labels[confirm.status]}</button>
+      <label>Optional note<textarea aria-label="Report decision note" disabled={busy} maxLength={2000} value={notes[confirm.row.id] || ''} onChange={e => setNotes(prior => ({ ...prior, [confirm.row.id]: e.target.value }))} /></label>
+      {draft.notice && <p role="status">{draft.notice}</p>}
+      <button type="button" disabled={busy || Boolean(operation.pending) || queue.state !== 'ready'} onClick={update}>{labels[confirm.status]}</button>
       <button type="button" aria-label="Cancel report decision" disabled={busy} onClick={() => setConfirm(null)}><X size={20} /></button>
     </div>}
   </section>;
