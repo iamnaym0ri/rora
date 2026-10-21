@@ -1,0 +1,153 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-design.config.ts -g Reader Studio Preview readability
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:9156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:11748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 0 100 (17.1s)
+  x  2 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 0 200 (6.0s)
+(node:32708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 1 100 (6.6s)
+  x  4 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 1 200 (6.0s)
+(node:35644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 5 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 0 100 (6.4s)
+  x  6 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 0 200 (6.1s)
+(node:34548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 7 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 1 100 (6.4s)
+  x  8 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 1 200 (5.9s)
+
+
+  1) tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 0 200 
+
+    Error: ViewFit 28%▾
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+      401 |       expect(result.outer).toBe(0);
+      402 |       for (const box of result.boxes) {
+    > 403 |         expect(box.outside, box.label).toBe(false);
+          |                                        ^
+      404 |         expect(box.textOutside, box.label).toBe(false);
+      405 |         expect(box.scrollWidth, box.label).toBeLessThanOrEqual(box.width + 1);
+      406 |       }
+        at C:\rw\main-b4\rora-frontend\tests\visual\reader-layout-design-studio-apply.spec.ts:403:40
+
+    Error Context: test-results\verse-b6-design\reader-layout-design-studi-84c06-eadability-preview-V1-0-200\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\reader-layout-design-studi-84c06-eadability-preview-V1-0-200\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\reader-layout-design-studi-84c06-eadability-preview-V1-0-200\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 1 200 
+
+    Error: ViewFit 28%▾
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+      401 |       expect(result.outer).toBe(0);
+      402 |       for (const box of result.boxes) {
+    > 403 |         expect(box.outside, box.label).toBe(false);
+          |                                        ^
+      404 |         expect(box.textOutside, box.label).toBe(false);
+      405 |         expect(box.scrollWidth, box.label).toBeLessThanOrEqual(box.width + 1);
+      406 |       }
+        at C:\rw\main-b4\rora-frontend\tests\visual\reader-layout-design-studio-apply.spec.ts:403:40
+
+    Error Context: test-results\verse-b6-design\reader-layout-design-studi-de696-eadability-preview-V1-1-200\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\reader-layout-design-studi-de696-eadability-preview-V1-1-200\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\reader-layout-design-studi-de696-eadability-preview-V1-1-200\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 0 200 
+
+    Error: ViewFit 28%▾
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+      401 |       expect(result.outer).toBe(0);
+      402 |       for (const box of result.boxes) {
+    > 403 |         expect(box.outside, box.label).toBe(false);
+          |                                        ^
+      404 |         expect(box.textOutside, box.label).toBe(false);
+      405 |         expect(box.scrollWidth, box.label).toBeLessThanOrEqual(box.width + 1);
+      406 |       }
+        at C:\rw\main-b4\rora-frontend\tests\visual\reader-layout-design-studio-apply.spec.ts:403:40
+
+    Error Context: test-results\verse-b6-design\reader-layout-design-studi-6872d-eadability-preview-V2-0-200\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\reader-layout-design-studi-6872d-eadability-preview-V2-0-200\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\reader-layout-design-studi-6872d-eadability-preview-V2-0-200\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 1 200 
+
+    Error: ViewFit 28%▾
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+      401 |       expect(result.outer).toBe(0);
+      402 |       for (const box of result.boxes) {
+    > 403 |         expect(box.outside, box.label).toBe(false);
+          |                                        ^
+      404 |         expect(box.textOutside, box.label).toBe(false);
+      405 |         expect(box.scrollWidth, box.label).toBeLessThanOrEqual(box.width + 1);
+      406 |       }
+        at C:\rw\main-b4\rora-frontend\tests\visual\reader-layout-design-studio-apply.spec.ts:403:40
+
+    Error Context: test-results\verse-b6-design\reader-layout-design-studi-df441-eadability-preview-V2-1-200\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\reader-layout-design-studi-df441-eadability-preview-V2-1-200\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\reader-layout-design-studi-df441-eadability-preview-V2-1-200\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 0 200 
+    tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 1 200 
+    tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 0 200 
+    tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 1 200 
+  4 passed (1.2m)

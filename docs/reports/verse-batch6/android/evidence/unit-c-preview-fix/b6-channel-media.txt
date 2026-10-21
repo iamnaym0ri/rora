@@ -1,0 +1,24 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-channel.config.ts verse-b6-channel-media
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:31796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:16996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-channel-media.spec.ts:10:3 › switchboard image authorized: scoped receipt and bytes (30.5s)
+  ok 2 tests\visual\verse-b6-channel-media.spec.ts:10:3 › switchboard image denied: scoped receipt and bytes (7.0s)
+  ok 3 tests\visual\verse-b6-channel-media.spec.ts:10:3 › switchboard image withheld: scoped receipt and bytes (7.8s)
+  ok 4 tests\visual\verse-b6-channel-media.spec.ts:10:3 › stage_forward_rail image authorized: scoped receipt and bytes (9.1s)
+  ok 5 tests\visual\verse-b6-channel-media.spec.ts:10:3 › stage_forward_rail image denied: scoped receipt and bytes (5.9s)
+  ok 6 tests\visual\verse-b6-channel-media.spec.ts:10:3 › stage_forward_rail image withheld: scoped receipt and bytes (5.7s)
+  ok 7 tests\visual\verse-b6-channel-media.spec.ts:10:3 › community_map image authorized: scoped receipt and bytes (6.7s)
+  ok 8 tests\visual\verse-b6-channel-media.spec.ts:10:3 › community_map image denied: scoped receipt and bytes (5.3s)
+  ok 9 tests\visual\verse-b6-channel-media.spec.ts:10:3 › community_map image withheld: scoped receipt and bytes (4.3s)
+
+  9 passed (1.5m)

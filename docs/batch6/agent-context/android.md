@@ -2,23 +2,17 @@
 
 ## 1 RESUME HERE
 
-Unit D continuation; task android-incorporate-server, execution android-mvif6xt4-c1c42. Branch android/verse-b6, C:/rw/main-b4. Product 57418695e923e3d042cb5ec1326145345cdce76c; publication child pins it. Started c4cd7579/8e0cb7f. Exact server2b0b72a78ed13216612aeebf7b7f50195dcb3416 merged at277986262; validated artifact hashes matched. Server7bd70271b01f2cbb23d72e148e8241d68ce68982 (#687) merged at e4dbdb535726282f05297633ce891dacba957b49. Freeze01/02 CLOSED by those earlier reconciliations.
+Unit D + Unit C review correction; android-incorporate-server/android-mvifhchi-empic. Branch android/verse-b6, C:/rw/main-b4. Started ecac83fc. Exact server01fc78abe9b404ca01047accc798607268ebc446 merged at ae7dc7db55c0df3486942b8a7790331db675d75d; server7bd already merged. New product commit contains this context; final publication pins it.
 
-**UNRESOLVED B6-D-FREEZE-03:** nine exact access-request route comparisons; isolation17/operations18 pass, freeze9552/9561. See current report table and gate-final.txt. Server owns reconciliation. New coordinator rule: freeze deltas DO NOT end implementation; keep implementing and record every exact entry, but no build/install until green. Owner rule: agent/test/review/freeze dependencies are normal client-progress, never blocked.
+UnitC#689 changes-required exact56504e6f: only I6-C-STUDIO-01 Preview status/scope/selectors. Implemented responsive reader-only geometry and short status;14 I tests pass (8 Preview +6 version/layout Apply). Unchanged UnitC passes carry. Server#692 closes freeze03 and supplies exact report status GET; client integrated it, never queue inference/replay. Mandatory17/18/9561 green. D context9/media9/contracts40 pass; final recovery tests and physical evidence are in progress at implementation checkpoint.
 
-Done: both access lists use Verse member.displayName/font, null→Former member (no raw ID/Main fallback). Requests now nested Menu page with shared inner-confirm Back/isolation. Pages have account/resource read ownership, quiet warm refresh, Retry, denial clearing. Notes durable; operation metadata journaled/flushed BEFORE writes; readback after reopen never replays. V2 Channel Hub launch binding missing in client fixed against exact registered hash, V1/unbound unchanged. All3-layout context success and versioned editing/persistence tests pass. History later-user-scroll regression370.84375px fixed (<3px measured tolerance), prior-channel late response isolated. Explicit GET/path-scoped local failure handling preserves Main notices (negative control passes). Final24/24 task-page and3/3 history, node12/12, Reader9/9; bound6 and legacy3 Studio combinations pass across scoped runs; see report for interrupted fixture iterations. See report for exact final results and fixture corrections. No phone access/build/install/production read this turn.
+Preserved unrelated inputs (never add/reset/clean): docs/reports/self-verse-variant-layer/, output/, rora-frontend/.playwright-cli/, tests/fixtures/.b6-device-generator.mjs and verse-b6-device-data.json. New intended product/tests/report/context are staged explicitly when committed.
 
-Uncommitted preserved inputs (never add/reset/clean): docs/reports/self-verse-variant-layer/ old screenshots; output/ private APKs/helpers/captures; rora-frontend/.playwright-cli/ diagnostics; tests/fixtures/.b6-device-generator.mjs and verse-b6-device-data.json generated fixture data. No intended product remains uncommitted after publication.
-
-Next, in order:
-1. Read current coordinator note/new validated inputs. Unit C56504e6f verdict findings take precedence. #681 cleared iPhone readiness; #682 review retry started. No verdict seen by this publication. UnitB a4662cfa passed#660.
-2. Merge exact server reconciliation for freeze03; rerun mandatory gate without regeneration/bypass. Ask server to trace actual page/extracted API helpers: shallow freeze labels embedded opening client-only, not its owner-gated operations.
-3. D-RECOVERY-01: report status recovery is filtered queue + bounded50 unfiltered read; unavailable/unmatched/older decisions keep journal and lock new decisions. No per-report status endpoint exists. Server should assess complete status-read guarantee; never add blind resend or a parallel journal.
-4. Finish D-MATRIX: honest held/revoked/unavailable media and authorized bytes; broader custom-role/access contexts; physical history race/anchor checks (three browser cases pass). All3 layouts remain structurally locked. Verify live projected Studio appearance separately from isolated Apply/reload tests.
-5. Once mandatory gate and coherent tests pass: check_go build/install exact current dev commit, fresh account30/drafts/pending/signing/readiness. A16 two palettes100/200%, NR-1 EVERY new input, actual Main-scroll root exit/Menu Back/history, ordinary restore with fixture absence. Browser tests are I only, not physical. No client-slice until UnitC verdict AND coherent D implementation; iMac reviews both phones.
-6. Update context(<12KB), ledger/index/pinboard, commit/push and ONE handoff. No production action through relay. Backend migrations/deployment remain the owner's one grant outside relay.
+Next: finish by-id cases, lint/legal, commit; check_go build exact product; freshly preserve account30/all drafts/actions/signing and safe launcher, install isolated fixture, focused V1/V2 cream/dark100/200 Preview evidence. Restore ordinary exact product and verify fixture absence/preservation. Extend D task/NR-1 checks as coherent. Publish one client-progress, not UnitD slice until coherent physical proof; iMac rechecks UnitC Preview delta. Do not wait/poll board. D long-history, wider inputs, projected Studio and both-phone review remain open. No production action.
 
 ## 2 READ FIRST
+
+- CURRENT: android/unit-c-preview-and-d-recovery-2026-10-21.md; evidence/unit-c-preview-fix/. Server set18/C6-OPS rev18. iMac#689 report at0c7bbc054b58b37356aa6c8ac16666c748740fa7.
 
 - CURRENT: docs/reports/verse-batch6/android/unit-d-page-recovery-2026-10-21.md @ 57418695e923e3d042cb5ec1326145345cdce76c; evidence/unit-d-page-recovery/ (raw failed fixture iterations retained with final scoped results).
 - Server sources:2b0b72a7 report server/set16-2026-10-21.md + contracts revision17/C6-CH-GRANT;7bd70271 server/set17-2026-10-21.md + freeze README. Server directive86 prohibits production reads through relay.
@@ -47,3 +41,5 @@ Next, in order:
 - 2026-10-21 prior: UnitB pass#660; UnitC56504e6f pending exact review; UnitD recipe progress#673/c6dd691c installed ordinary0dbc5d11.
 - 2026-10-21 integration/roles: recovered D, generic isolation/freeze01; merged9cbeab7f, D6/U7 tests13+Reader9 passed; freeze02 one helper, no install.
 - 2026-10-21 current: merged2b0b72a7/7bd70271; member names, nested access page/read/recovery, V2 binding and D-MATRIX regressions; freeze03 nine route entries; no build/install. See current report for final verification.
+
+- 2026-10-21 current: UnitC Preview repaired with14 I; server01fc78ab merged; freeze03 closed; exact report recovery/client and D context/media tests added. Final supplement pending at implementation checkpoint.

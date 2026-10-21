@@ -158,7 +158,7 @@ axios.interceptors.request.use(async (config) => {
     // to explicit safe reads; Main, mutations and every other caller keep notices.
     const localVerseRead = config.roraLocalVerseRead === true
         && String(config.method).toLowerCase() === 'get'
-        && /^\/verses\/[1-9]\d*\/(?:recipeState|moderation\/reports|channels\/restricted|channels\/[1-9]\d*\/analytics)$/.test(path);
+        && /^\/verses\/[1-9]\d*\/(?:recipeState|moderation\/reports(?:\/[1-9]\d*)?|channels\/restricted|channels\/[1-9]\d*\/analytics)$/.test(path);
     config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead,
         returnFocus: captureServiceReturnFocus(),
         query: JSON.stringify(config.params || {}) + new URL(config.url || '/', config.baseURL || window.location.origin).search,

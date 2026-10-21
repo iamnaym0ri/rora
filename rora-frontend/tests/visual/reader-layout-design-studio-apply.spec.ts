@@ -369,6 +369,64 @@ for (const version of ["V1", "V2"]) for (const key of ["ink", "room", "broad"] a
 }
 
 // Tool chrome is checked separately from recipe-owned draft specimens.
+test.describe('Reader Studio Preview readability', () => {
+  test.use({ isMobile: true, hasTouch: true });
+  for (const version of ['V1', 'V2']) for (const preset of [0, 1]) for (const scale of [100, 200]) {
+    test(`preview ${version} ${preset} ${scale}`, async ({ page }) => {
+      await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+      await mountVerse(page, LAYOUT.ink, version, 384, preset);
+      await page.goto(`/verse/${SLUG}/feed`); await waitForAppReady(page, '.rd');
+      await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
+      await page.locator('[data-role="command-panel-input"]').fill('Design Studio');
+      await page.locator('[data-command-id="design:studio"]').click();
+      const studio = page.locator('.rd-studio-page');
+      await expect(studio.locator('.dsx-stage')).toBeVisible();
+      await page.evaluate(s => document.documentElement.style.setProperty('-webkit-text-size-adjust', `${s}%`), scale);
+      const measure = () => studio.locator('.dsx-stage').evaluate(el => {
+        const frame = el.getBoundingClientRect();
+        const selectors = '.dsx-truth,.dsx-scope,.dsx-tools .dsx-tool';
+        return { outer: scrollY, boxes: [...el.querySelectorAll(selectors)].map(node => {
+          const rect = node.getBoundingClientRect();
+          const range = document.createRange(); range.selectNodeContents(node);
+          const text = range.getBoundingClientRect();
+          return { label: node.textContent, width: node.clientWidth, scrollWidth: node.scrollWidth,
+            outside: rect.left < frame.left - 1 || rect.right > frame.right + 1,
+            textOutside: text.left < rect.left - 1 || text.right > rect.right + 1,
+            height: rect.height };
+        }) };
+      });
+      const result = await measure();
+      record({ kind: 'preview-readability', version, preset, scale, ...result });
+      await shot(page, `preview-${version}-${preset}-${scale}`);
+      expect(result.outer).toBe(0);
+      for (const box of result.boxes) {
+        expect(box.outside, box.label).toBe(false);
+        expect(box.textOutside, box.label).toBe(false);
+        expect(box.scrollWidth, box.label).toBeLessThanOrEqual(box.width + 1);
+      }
+      await expect(studio.locator('.dsx-scope')).toContainText('Entire Verse');
+      const tools = studio.locator('.dsx-tools .dsx-tool');
+      const stateValue = tools.nth(1).locator('.cv');
+      expect(await stateValue.evaluate(el => { const r = document.createRange(); r.selectNodeContents(el); return r.getClientRects().length; })).toBe(1);
+      // Exercise the actual lists: responsive presentation must not remove a choice.
+      for (const [index, title] of [[0, 'Preview frame'], [1, 'Preview state'], [2, 'Specimen zoom']] as const) {
+        await tools.nth(index).click();
+        const list = studio.getByRole('listbox', { name: title });
+        await expect(list).toBeVisible();
+        const options = list.getByRole('option');
+        expect(await options.count()).toBeGreaterThan(1);
+        await options.last().click();
+        await expect(list).toHaveCount(0);
+      }
+      await studio.getByRole('button', { name: 'Open design map', exact: true }).click();
+      await expect(studio.locator('button[data-section="top_mast"]')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await studio.getByRole('button', { name: 'Close Design Studio', exact: true }).click();
+      await expect(studio).toHaveCount(0);
+    });
+  }
+});
+
 test.describe('Reader Studio phone sweep', () => {
   test.use({isMobile:true,hasTouch:true});
   for (const presetIndex of [0,1]) for(const scale of [100,200]) test(`chrome ${presetIndex} ${scale}`, async({page})=>{

@@ -49,21 +49,36 @@ export default function ModerationReportsPage({ actor, initialPage = 'reports' }
     let recovered = null;
     const pending = operation.current();
     if (page === 'reports' && pending) {
-      recovered = items.find(row => String(row.id) === String(pending.id));
-      if (!recovered) {
-        // A filtered queue can omit the report after a committed transition. A bounded,
-        // unfiltered read may confirm it; absence never permits another PATCH.
-        const { data } = await axios.get(`/verses/${verseId}/moderation/reports`, { signal, roraLocalVerseRead: true, params: { limit: 50 } });
-        recovered = data?.reports?.find(row => String(row.id) === String(pending.id));
+      // Queue pages cannot prove an older decision's outcome. Read the exact
+      // report through the same moderation authority, without replaying a write.
+      try {
+        const { data } = await axios.get(`/verses/${verseId}/moderation/reports/${pending.id}`, { signal, roraLocalVerseRead: true });
+        if (data?.available !== true || String(data.report?.id) !== String(pending.id) || !['open', 'reviewing', 'resolved', 'dismissed', 'escalated'].includes(data.report.status)) throw new Error('unavailable');
+        recovered = { pending, row: data.report };
+      } catch (error) {
+        if (error?.response?.status === 404 && error.response.data?.available === false) throw new Error('unavailable', { cause: error });
+        if (error?.response?.status !== 404 || error.response.data?.code !== 'REPORT_NOT_FOUND') throw error;
+        recovered = { pending, missing: true };
       }
+      items = items.flatMap(row => String(row.id) !== String(pending.id) ? [row]
+        : recovered.missing || (filter && recovered.row.status !== filter) ? [] : [recovered.row]);
     }
     return { rows: [...new Map(items.map(row => [row.id, row])).values()], cursor, recovered };
   }, allowed && (page !== 'restricted' || owner), busy);
   useEffect(() => {
     if (queue.state === 'denied') { setConfirm(null); setNotice(''); }
-    const pending = operation.current(), row = queue.data?.recovered;
-    if (!busy && pending && row?.status === pending.status && (row.resolution_note || '').trim() === (pending.resolution_note || '')) {
-      void operation.settle().then(ok => { if (ok && operation.live()) { setNotice('The report’s current decision is confirmed.'); setNotes(prior => { const next = { ...prior }; delete next[pending.id]; return next; }); } });
+    const pending = operation.current(), recovered = queue.data?.recovered;
+    if (!busy && queue.state === 'ready' && pending && recovered && JSON.stringify(recovered.pending) === JSON.stringify(pending)) {
+      const row = recovered.row;
+      const confirmed = row?.status === pending.status && (row.resolution_note || '').trim() === (pending.resolution_note || '');
+      const message = recovered.missing ? 'This report is no longer available. Your note has been kept.'
+        : confirmed ? 'The report’s current decision is confirmed.'
+          : row.status === pending.fromStatus ? 'The decision was not applied. Review the report before trying again.'
+            : `The report is now ${row.status}. Your note has been kept.`;
+      void operation.settle().then(ok => { if (ok && operation.live()) {
+        setNotice(message);
+        if (confirmed) setNotes(prior => { const next = { ...prior }; delete next[pending.id]; return next; });
+      } });
     }
   // Reconciliation reads the exact saved payload; it never sends it again.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -74,7 +89,7 @@ export default function ModerationReportsPage({ actor, initialPage = 'reports' }
     const payload = { status: chosen.status, resolution_note: notes[chosen.row.id]?.trim() || undefined };
     flight.current = true; setBusy(true);
     try {
-      if (!await operation.begin({ id: chosen.row.id, ...payload })) {
+      if (!await operation.begin({ id: chosen.row.id, fromStatus: chosen.row.status, ...payload })) {
         const message = 'This decision could not be saved on this device. No request was sent.';
         setConfirm(null); setNotice(message); failRora(message); return;
       }

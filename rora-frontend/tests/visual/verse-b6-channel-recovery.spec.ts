@@ -108,29 +108,43 @@ test('report note survives nested Back and leave/reopen; background is isolated'
   await expect(page.getByRole('button', { name: 'Refresh moderation' })).toHaveCount(0);
 });
 
-test('report unknown outcome stays locked across reopen until exact status and note readback', async ({ page }) => {
-  const fixture = await mockB6Channel(page); let current = { ...report }; let writes = 0;
+for (const outcome of ['confirmed', 'unchanged', 'different-note', 'missing', 'not-ready']) test(`report by-id recovery ${outcome} never replays a write`, async ({ page }) => {
+  const fixture = await mockB6Channel(page); let phase = 'initial', writes = 0, statusReads = 0;
   await page.route(`**/verses/${fixture.id}/moderation/reports**`, route => {
-    if (route.request().method() === 'PATCH') { writes++; return route.abort(); }
-    return route.fulfill({ json: { available: true, reports: [current], nextCursor: null } });
+    if (route.request().method() === 'PATCH') { writes++; phase = 'failed-read'; return route.abort(); }
+    if (new URL(route.request().url()).pathname.endsWith('/17')) {
+      statusReads++;
+      if (phase === 'failed-read') return route.fulfill({ status: 503, json: { code: 'REPORT_READ_FAILED' } });
+      if (outcome === 'missing' || outcome === 'not-ready') return route.fulfill({ status: 404, json: { code: 'REPORT_NOT_FOUND', available: outcome !== 'not-ready' } });
+      return route.fulfill({ json: { available: true, report: outcome === 'unchanged' ? report : { ...report, status: 'reviewing', resolution_note: outcome === 'confirmed' ? 'Exact pending note' : 'Another decision' } } });
+    }
+    // Older report leaves the current queue entirely after the ambiguous write.
+    return route.fulfill({ json: { available: true, reports: phase === 'initial' ? [report] : [], nextCursor: null } });
   });
   await page.goto(`/verse/${fixture.slug}/messages`); await open(page, 'Open moderation queue');
   await page.getByRole('button', { name: 'Review report 17', exact: true }).click();
   await page.getByRole('textbox', { name: 'Report decision note' }).fill('Exact pending note');
   await page.getByRole('button', { name: 'Review report', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Review report 17', exact: true })).toBeDisabled();
-  await expect(page.locator('[data-role="channel-moderation-page"]')).toContainText('The update could not be confirmed.');
   await expect(page.getByRole('button', { name: 'Retry moderation' })).toBeEnabled();
+  await expect.poll(() => actions(page)).toHaveLength(1);
   await closeFailure(page);
-  await page.getByRole('button', { name: 'Back to Verse menu' }).click(); await task(page, 'Open moderation queue');
-  await expect(page.getByRole('button', { name: 'Review report 17', exact: true })).toBeDisabled();
-  current = { ...report, status: 'reviewing', resolution_note: 'Different note' };
-  await page.getByRole('button', { name: 'Retry moderation' }).click();
-  await expect(page.getByRole('button', { name: 'Resolve report 17', exact: true })).toBeDisabled();
-  current.resolution_note = 'Exact pending note';
-  await page.getByRole('button', { name: 'Retry moderation' }).click();
-  await expect(page.getByRole('button', { name: 'Resolve report 17', exact: true })).toBeEnabled();
-  expect(writes).toBe(1); expect(await actions(page)).toHaveLength(0);
+  // The by-id failed read is handled locally and never misreported as absence.
+  const failures = await page.evaluate(async () => (await import('/src/api/serviceNoticeStore.js')).serviceNotices.getSnapshot().failures.map(row => row.ticket));
+  expect(failures.filter(ticket => ticket.path.endsWith('/17') && ticket.method.toLowerCase() === 'get')).toEqual([]);
+  await page.getByRole('button', { name: 'Back to Verse menu' }).click(); phase = 'recovered'; await task(page, 'Open moderation queue');
+  if (outcome === 'not-ready') {
+    await expect(page.getByRole('button', { name: 'Retry moderation' })).toBeEnabled();
+    expect(await actions(page)).toHaveLength(1);
+  } else {
+    await expect.poll(() => actions(page)).toHaveLength(0);
+    await expect(page.getByText(outcome === 'confirmed' ? 'The report’s current decision is confirmed.'
+      : outcome === 'unchanged' ? 'The decision was not applied. Review the report before trying again.'
+        : outcome === 'missing' ? 'This report is no longer available. Your note has been kept.'
+          : 'The report is now reviewing. Your note has been kept.', { exact: true })).toBeVisible();
+  }
+  const drafts = await page.evaluate(() => JSON.parse(localStorage.getItem('rora.recovery.v1')).rows.filter(row => row.type === 'draft'));
+  expect(drafts.some(row => row.value?.['17'] === 'Exact pending note')).toBe(outcome !== 'confirmed');
+  expect(writes).toBe(1); expect(statusReads).toBeGreaterThanOrEqual(2);
 });
 
 test('activity quiet warm refresh preserves metrics during failure then removes them on denial', async ({ page }) => {

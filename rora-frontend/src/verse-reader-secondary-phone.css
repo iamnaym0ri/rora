@@ -94,6 +94,15 @@
   .rd-studio-page .dsx :is(.dsx-msg,.st-vmsg,.dsx-target.bad,.dsx-res,.stc-res,.dsx-issue,.dsx-glyph,.dsx-flag,.dsx-tab,.dsx-btn:not(.primary),.stc-hex,.stc-num,.dsx-menu,.stc-pending,.stc-paint) { color: var(--rd-tx); background: var(--rd-panel); border-color: var(--rd-line-s); }
   .rd-studio-page .dsx :is(.dsx-ico:hover,.dsx-tool:hover,.dsx-opt:hover,.stc-seg button.on,.stc-fontrow.on,.dsx-pcard:hover,.dsx-pcard.on) { background: var(--rd-elev); color: var(--rd-tx); border-color: var(--rd-line-s); }
   .rd-studio-page .dsx .dsx-tool .ch { color: var(--rd-dim); }
+  /* Let enlarged values take another row, never split a word to keep three
+   * selectors abreast. Keep popovers outside the toolbar's clipping box. */
+  .rd-studio-page .dsx[data-mode] .dsx-tools { flex-wrap: wrap; overflow: visible; }
+  .rd-studio-page .dsx .dsx-tools > .dsx-popwrap { flex: 0 0 auto; max-width: 100%; }
+  .rd-studio-page .dsx .dsx-tool { overflow-wrap: normal; }
+  .rd-studio-page .dsx .dsx-tag { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; }
+  .rd-studio-page .dsx .dsx-truth { white-space: normal; overflow: visible; font-family: inherit; letter-spacing: normal; text-transform: none; line-height: 1.4; }
+  .rd-studio-page .dsx .dsx-scope { display: block; margin-left: 0; line-height: 1.4; overflow-wrap: anywhere; }
+  .rd-studio-page .dsx .dsx-scope b { white-space: normal; overflow: visible; }
   .rd-studio-page .dsx .dsx-head { background: var(--rd-bg); }
   .rd-studio-page .dsx :is(.dsx-insp,.dsx-inspbody,.dsx-props,.dsx-prop,.dsx-phead,.dsx-dlgcard,.dsx-dlgrow,.dsx-barmsg) { min-width: 0; overflow-wrap: anywhere; }
   .rd-studio-page .dsx .dsx-dlgrow { flex-wrap: wrap; }
