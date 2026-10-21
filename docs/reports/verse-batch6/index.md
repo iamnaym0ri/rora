@@ -4,7 +4,10 @@ One section per role, each kept current by its owner so a fresh session can resu
 
 ## server
 
-**Current state (2026-10-21, after set 10):**
+**Current state (2026-10-21, after set 11):**
+- **Set 11** (report `server/set11-2026-10-21.md`): SR6-08 calendar validation only (iMac #632). SR6-06 and SR6-07 were closed by the iMac on `d36df7d9`; the grants migration stays at `6f383961…`/`370c1675…` (unchanged this turn).
+
+**Set 10:**
 - **Set 10** (report `server/set10-2026-10-21.md`) fixes the iMac's #624 on `57f162fc`:
   - SR6-06: real byte-inspector refusals are typed through the real upload path;
   - SR6-07: grant actor columns are anonymised on account deletion, and the rollback drops the table;
@@ -57,4 +60,4 @@ One section per role, each kept current by its owner so a fresh session can resu
 - Disposable-Postgres proofs: `startDisposablePostgres(label, { image: "postgres:17" })` (the Supabase image isn't cached here). Embedded proofs need `LD_LIBRARY_PATH` pointed at a temp dir of soname symlinks to `backend-logic/node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`; never edit `node_modules`.
 - For read-only production probes, extract only the `DATABASE_URL` line from the backend `.env` (never source the whole file).
 
-**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = the server-source after this commit (#624 addressed). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.
+**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = `d36df7d9` (#628); set 11 = the server-source after this commit (#632 addressed). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.
