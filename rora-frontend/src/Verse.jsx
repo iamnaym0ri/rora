@@ -135,6 +135,7 @@ export default function Verse({ payload }) {
     recipeStateStatus,
     refreshRecipeState,
     verseId: canonicalVerseId,
+    rawPayload,
   } = useVerse();
   const manifest = useVerseManifest();
   const blockMode = useVerseBlockMode();
@@ -574,7 +575,7 @@ export default function Verse({ payload }) {
       const overlayBlockProps = overlay.type === "designStudioRuntime"
         ? {
           ...props,
-          ...(readerStudio ? { verseName: features.find(feature => feature.type === "readerArchive")?.props?.ui?.title || payload.name || "Reader" } : {}),
+          ...(readerStudio ? { verseName: rawPayload?.verse?.name || manifest?.identity?.name || payload.name || features.find(feature => feature.type === "readerArchive")?.props?.ui?.title || "Reader" } : {}),
           verseId: resolveDesignStudioRuntimeVerseId({
             currentVerseId: canonicalVerseId,
             launchVerseId: props.canonicalVerseId,

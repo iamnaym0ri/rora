@@ -98,9 +98,9 @@ export function ReaderAvatarEditor({ id, name, avatar, busy = false, disabled = 
           }} />
         <div className="rd-avatar-actions">
           <button type="button" className="rd-btn sm" disabled={disabled || busy}
-            onClick={() => inputRef.current?.click()}>{src ? "Replace picture" : "Add picture"}</button>
+            aria-label={src ? "Replace picture" : "Add picture"} onClick={() => inputRef.current?.click()}><Plus className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">{src ? "Replace picture" : "Add picture"}</span></button>
           {src ? <button type="button" className="rd-btn sm" disabled={disabled || busy}
-            onClick={onRemove}>Remove</button> : null}
+            aria-label="Remove picture" onClick={onRemove}><X className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">Remove</span></button> : null}
         </div>
       </div>
     </div>

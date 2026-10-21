@@ -9,3 +9,5 @@ Fixture additions are explicitly isolated: bound V1/V2 bootstrap, unbound legacy
 VERSE DIRECTION: D1/D2/D5/D8 Studio identity, contrast and containment [C/I]; D6/D7 editing and role checks continue. MAIN UI TOUCHED: none this turn; approved Q5/Q10 carried. NEW SYSTEM: none.
 
 C:\rw\main-b4\docs\reports\verse-batch6\android\unit-c-finish-2026-10-21.md
+
+Native self-review correction: use canonical rawPayload Verse name, override inherited short-viewport header height, remove the dark vignette over Reader cream preview, and retain the map/Close controls while the keyboard is open. Reader profile utility buttons now use accessible icons. Final build/evidence pending.

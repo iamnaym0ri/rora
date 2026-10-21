@@ -235,8 +235,8 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
                   </ol>
                 ) : <p>No saved works yet.</p>}
               </section>
-              {profileOverlay.canEdit ? <button type="button" className="rd-btn" onClick={actions.editOpenProfile}>
-                <PenLine size={13} aria-hidden="true" /> Edit profile
+              {profileOverlay.canEdit ? <button type="button" className="rd-btn" aria-label="Edit profile" onClick={actions.editOpenProfile}>
+                <PenLine size={18} aria-hidden="true" /><span className="rd-utility-label">Edit profile</span>
               </button> : null}
             </div>
           ) : null}
