@@ -79,6 +79,7 @@ export const VERSE_LIFECYCLE_ACTION = Object.freeze({
 // still need the same panel-native, single-flight consent boundary, but must
 // not be added to the recipe compiler's destructive-action vocabulary.
 export const CONSENT_ACTION = Object.freeze({
+  PANEL_LEAVE: "panel.leave_edited_page",
   SERVICE_ATTACH: "service.attach",
 });
 
@@ -86,6 +87,13 @@ export const CONSENT_ACTION = Object.freeze({
 // dangerous consequence from ordinary consent without pushing that decision
 // into the widget or the call site.
 const COPY = Object.freeze({
+  [CONSENT_ACTION.PANEL_LEAVE]: {
+    severity: "normal",
+    presentation: "consent",
+    confirmLabel: "Leave page",
+    cancelLabel: "Keep editing",
+    prompt: "Leave this page?\n\nYou edited this page. Check that you saved any changes you want to keep before leaving.",
+  },
   [DESTRUCTIVE_ACTION.DESIGN_RESET]: {
     severity: "severe",
     prompt: "Reset this Verse's design to the variant default?\n\nEvery customisation you have made is replaced. This cannot be undone from here.",

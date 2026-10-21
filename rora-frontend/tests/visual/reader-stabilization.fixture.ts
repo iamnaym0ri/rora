@@ -227,7 +227,8 @@ export type ReaderMockOptions = {
 const never = new Promise<void>(() => {});
 
 export async function mockReaderApi(page: Page, role: ReaderRole = "owner", options: ReaderMockOptions = {}) {
-  const payload = options.longIdentity ? PAYLOAD_LONG : PAYLOAD;
+  const originalPayload = options.longIdentity ? PAYLOAD_LONG : PAYLOAD;
+  const payload = options.verseTitle ? { ...originalPayload, name: options.verseTitle } : originalPayload;
   const CATALOG = (options.worksOverride || WORKS) as typeof WORKS;
   const visible = role === "owner"
     ? CATALOG

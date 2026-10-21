@@ -28,6 +28,8 @@ import { readerPresenceCopy } from "./readerRuntimeModel.js";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import ProtectedAvatar from "../../../components/media/ProtectedAvatar.jsx";
 import NativeWorkDiscussion from "../../../components/discussion/NativeWorkDiscussion.jsx";
+import useDismissLayer from "../../../platform/useDismissLayer.js";
+import ReaderDialog from "./ReaderDialog.jsx";
 
 const TYPE_ICON = {
   pdf: FileText,
@@ -126,6 +128,7 @@ export default function ReaderView({
   savePending = false,
   discussion,
   backLabel = "Back to archive",
+  phoneReading = false,
 }) {
   const bodyParas = useMemo(() => {
     const raw = String(work?.body || "").trim();
@@ -135,10 +138,27 @@ export default function ReaderView({
   const [pageIndex, setPageIndex] = useState(0);
   const [pageCount, setPageCount] = useState(1);
   const [focusMode, setFocusMode] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const paged = !phoneReading || focusMode;
+  const readingAnchor = useRef(null);
   const articleRef = useRef(null);
   const bodyRef = useRef(null);
   const focusCloseRef = useRef(null);
   const focusTriggerRef = useRef(null);
+  const changeFocus = useCallback((next) => {
+    if (phoneReading) {
+      const body = bodyRef.current;
+      const scroller = articleRef.current?.closest('.rd-scroll');
+      const edge = focusMode ? body?.getBoundingClientRect().left : scroller?.getBoundingClientRect().top;
+      const paragraphs = Array.from(body?.children || []);
+      readingAnchor.current = Math.max(0, paragraphs.findIndex(node => {
+        const rect = node.getBoundingClientRect();
+        return focusMode ? rect.right > edge + 1 : rect.bottom > edge + 1;
+      }));
+    }
+    setFocusMode(next);
+  }, [focusMode, phoneReading]);
+  useDismissLayer(focusMode, () => changeFocus(false));
   // Paging bookkeeping that must NOT re-run effects: the settle timer and the
   // page the reader is currently resting on.
   const settleRef = useRef(0);
@@ -233,16 +253,18 @@ export default function ReaderView({
   }, [settleToNearestPage]);
 
   const onBodyScroll = useCallback((event) => {
+    if (!paged) return;
     const body = event.currentTarget;
     const { stride, count } = metrics();
     // The indicator follows the viewport live; the snap only happens on settle.
     setPageIndex(Math.max(0, Math.min(count - 1, Math.round(body.scrollLeft / stride))));
     armSettle();
-  }, [armSettle, metrics]);
+  }, [armSettle, metrics, paged]);
 
   useEffect(() => () => window.clearTimeout(settleRef.current), []);
 
   useLayoutEffect(() => {
+    if (!paged) { setPageCount(1); return undefined; }
     measurePages();
     const body = bodyRef.current;
     if (!body || typeof ResizeObserver === "undefined") return undefined;
@@ -258,7 +280,22 @@ export default function ReaderView({
     });
     observer.observe(body);
     return () => observer.disconnect();
-  }, [bodyParas, focusMode, measurePages, metrics]);
+  }, [bodyParas, focusMode, measurePages, metrics, paged]);
+
+  useLayoutEffect(() => {
+    if (!phoneReading || readingAnchor.current === null) return;
+    const paragraph = bodyRef.current?.children[readingAnchor.current];
+    if (!paragraph) return;
+    if (focusMode) {
+      const body = bodyRef.current;
+      const offset = paragraph.getBoundingClientRect().left - body.getBoundingClientRect().left + body.scrollLeft;
+      scrollToPage(Math.floor(offset / metrics().stride), false);
+    } else {
+      const scroller = articleRef.current?.closest('.rd-scroll');
+      if (scroller) scroller.scrollTop += paragraph.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12;
+    }
+    readingAnchor.current = null;
+  }, [focusMode, phoneReading, metrics, scrollToPage]);
 
   /** The one guard every gesture shares: is there a page in this direction? */
   const pageInDirection = useCallback((direction) => {
@@ -279,7 +316,7 @@ export default function ReaderView({
   // of events — from flipping through the whole work.
   useEffect(() => {
     const body = bodyRef.current;
-    if (!body) return undefined;
+    if (!body || !paged) return undefined;
     let readyAt = 0;
     const onWheel = (event) => {
       if (body.scrollWidth <= body.clientWidth) return;
@@ -297,7 +334,7 @@ export default function ReaderView({
     };
     body.addEventListener("wheel", onWheel, { passive: false });
     return () => body.removeEventListener("wheel", onWheel);
-  }, [bodyParas, goToPage, pageInDirection]);
+  }, [bodyParas, goToPage, pageInDirection, paged]);
 
   // Touch: a deliberate horizontal swipe turns one page. Anything else — and in
   // particular any gesture with more vertical travel than horizontal — passes
@@ -305,7 +342,7 @@ export default function ReaderView({
   // the CSS declares `touch-action: pan-y`.
   useEffect(() => {
     const body = bodyRef.current;
-    if (!body) return undefined;
+    if (!body || !paged) return undefined;
     let origin = null;
     const onStart = (event) => {
       origin = event.touches.length === 1
@@ -331,16 +368,16 @@ export default function ReaderView({
       body.removeEventListener("touchend", onEnd);
       body.removeEventListener("touchcancel", onEnd);
     };
-  }, [bodyParas, goToPage, pageInDirection]);
+  }, [bodyParas, goToPage, pageInDirection, paged]);
 
   useEffect(() => {
     const onKey = (event) => {
       if (event.key === "Escape" && focusMode) {
-        event.preventDefault(); setFocusMode(false); return;
+        event.preventDefault(); changeFocus(false); return;
       }
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) return;
       const body = bodyRef.current;
-      if (!body || pageCount <= 1) return;
+      if (!body || !paged || pageCount <= 1) return;
       // Page keys only turn pages while the reading surface is the active
       // context. Otherwise Reader would swallow Page Up / Page Down for the
       // whole document whenever a work happened to be open.
@@ -355,7 +392,7 @@ export default function ReaderView({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [focusMode, goToPage, pageCount, pageIndex]);
+  }, [focusMode, goToPage, pageCount, pageIndex, paged, changeFocus]);
 
   useEffect(() => {
     if (!focusMode || !articleRef.current) return undefined;
@@ -370,10 +407,23 @@ export default function ReaderView({
       }
       branch = branch.parentElement;
     }
-    focusCloseRef.current?.focus();
+    focusCloseRef.current?.focus({ preventScroll: true });
+    const trap = (event) => {
+      if (event.key !== 'Tab') return;
+      const targets = Array.from(article.querySelectorAll('button:not([disabled]), [tabindex="0"]'))
+        .filter(node => node.getClientRects().length && !node.closest('[inert]'));
+      const first = targets[0], last = targets.at(-1);
+      if (event.shiftKey && (document.activeElement === first || !article.contains(document.activeElement))) {
+        event.preventDefault(); last?.focus({ preventScroll: true });
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first?.focus({ preventScroll: true });
+      }
+    };
+    article.addEventListener('keydown', trap);
     return () => {
+      article.removeEventListener('keydown', trap);
       changed.forEach(([element, previous]) => { element.inert = previous; });
-      if (focusTriggerRef.current?.isConnected) focusTriggerRef.current.focus();
+      if (focusTriggerRef.current?.isConnected) focusTriggerRef.current.focus({ preventScroll: true });
     };
   }, [focusMode]);
 
@@ -388,6 +438,7 @@ export default function ReaderView({
 
   return (
     <article ref={articleRef} className={`rd-readerview${paperMode ? " paper" : ""}${focusMode ? " focus" : ""}`}
+      data-phone-reading={phoneReading ? 'true' : undefined}
       data-role="reader-view" role={focusMode ? "dialog" : undefined} aria-modal={focusMode || undefined}
       aria-label={focusMode ? `Focused reading: ${work.title}` : undefined}>
       {/* Header row 1 — the work's identity and its controls share ONE band:
@@ -401,14 +452,14 @@ export default function ReaderView({
             inside the focus inset) so the exit control is reachable at every
             scroll depth rather than only at the top of the reading surface. */}
         <div className="rd-rv-bar" data-role="reader-view-bar">
-          <button type="button" className="rd-rv-back" data-role="reader-back" onClick={() => onBack && onBack()}>
-            <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" /> {backLabel}
+          <button type="button" className="rd-rv-back" data-role="reader-back" onClick={() => focusMode ? changeFocus(false) : onBack?.()}>
+            <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" /> {phoneReading ? 'Back' : backLabel}
           </button>
           <span className="sp" />
           {work.archivedAt ? <span className="rd-vis private rd-rv-archived">
             <Archive size={12} strokeWidth={1.8} aria-hidden="true" /> Archived
           </span> : null}
-          {onTogglePaper ? (
+          {onTogglePaper && !phoneReading ? (
             <div className="rd-seg sm" role="group" aria-label="Reading mode">
               <button type="button" className={paperMode ? "" : "on"} aria-pressed={!paperMode}
                 onClick={() => onTogglePaper(false)}>Ink</button>
@@ -419,7 +470,7 @@ export default function ReaderView({
           <button ref={focusCloseRef} type="button" className={`rd-ghostbtn${focusMode ? " on" : ""}`}
             data-role="reader-focus-toggle" aria-pressed={focusMode} onClick={(event) => {
               if (!focusMode) focusTriggerRef.current = event.currentTarget;
-              setFocusMode((value) => !value);
+              changeFocus(!focusMode);
             }}>
             <BookOpen size={14} aria-hidden="true" /> {focusMode ? "Close focus" : "Focus"}
           </button>
@@ -436,26 +487,27 @@ export default function ReaderView({
               <Share2 size={14} strokeWidth={1.8} aria-hidden="true" /> Share
             </button>
           ) : null}
-          {onEdit && !work.archivedAt ? (
+          {phoneReading && !focusMode && <button type="button" className="rd-ghostbtn" onClick={() => setMoreOpen(true)}>More</button>}
+          {!phoneReading && onEdit && !work.archivedAt ? (
             <button type="button" className="rd-ghostbtn" onClick={() => onEdit(work)} disabled={mutationPending}>
               <PenLine size={14} strokeWidth={1.8} aria-hidden="true" /> Edit
             </button>
           ) : null}
-          {onArchive && !work.archivedAt ? (
+          {!phoneReading && onArchive && !work.archivedAt ? (
             <button type="button" className="rd-ghostbtn" onClick={() => onArchive(work)}
               disabled={mutationPending} aria-busy={mutationPending || undefined}>
               {mutationPending ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> : <Archive size={14} strokeWidth={1.8} aria-hidden="true" />}
               {mutationPending ? "Working…" : "Archive"}
             </button>
           ) : null}
-          {onRestore && work.archivedAt ? (
+          {!phoneReading && onRestore && work.archivedAt ? (
             <button type="button" className="rd-ghostbtn" onClick={() => onRestore(work)}
               disabled={mutationPending} aria-busy={mutationPending || undefined}>
               {mutationPending ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> : <RotateCcw size={14} strokeWidth={1.8} aria-hidden="true" />}
               {mutationPending ? "Working…" : "Restore"}
             </button>
           ) : null}
-          {onDelete ? (
+          {!phoneReading && onDelete ? (
             <button type="button" className="rd-ghostbtn danger" onClick={() => onDelete(work)} disabled={mutationPending}>
               <Trash2 size={14} strokeWidth={1.8} aria-hidden="true" /> Delete
             </button>
@@ -479,7 +531,7 @@ export default function ReaderView({
                 toolbar — most obviously in Focus, where the layer is taller than
                 the viewport. Centred here they sit between the standfirst and
                 the byline and never overlap the page at all. */}
-            {bodyParas.length && pageCount > 1 ? (
+            {paged && bodyParas.length && pageCount > 1 ? (
               <nav className="rd-page-turner" aria-label="Work pages">
                 <button type="button" className="rd-btn sm" disabled={pageIndex === 0}
                   onClick={() => goToPage(pageIndex - 1)}>
@@ -524,9 +576,9 @@ export default function ReaderView({
         // article body is still ONE semantic element — pages are a layout of
         // this text, never a copy of it.
         <div className="rd-rv-page" data-role="reader-page">
-          <div ref={bodyRef} className="rd-rv-body rd-paged" tabIndex={0}
+          <div ref={bodyRef} className={`rd-rv-body${paged ? ' rd-paged' : ' rd-continuous'}`} tabIndex={0}
             aria-label="Work text" onScroll={onBodyScroll}>
-            {bodyParas.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            {bodyParas.map((paragraph, index) => <p key={index} data-reading-anchor={index}>{paragraph}</p>)}
           </div>
         </div>
       ) : work.excerpt ? (
@@ -562,6 +614,18 @@ export default function ReaderView({
           <ReaderDiscussionEntry entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} />
         )} />
       ) : null}
+      {moreOpen && <ReaderDialog title="Reading options" onClose={() => setMoreOpen(false)}>
+        {onTogglePaper && <div className="rd-seg" role="group" aria-label="Reading mode">
+          <button type="button" aria-pressed={!paperMode} onClick={() => onTogglePaper(false)}>Ink</button>
+          <button type="button" aria-pressed={paperMode} onClick={() => onTogglePaper(true)}>Paper</button>
+        </div>}
+        <div className="rd-reading-options">
+          {onEdit && !work.archivedAt && <button className="rd-btn" type="button" onClick={() => { setMoreOpen(false); onEdit(work); }}>Edit work</button>}
+          {onArchive && !work.archivedAt && <button className="rd-btn" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onArchive(work); }}>Archive work</button>}
+          {onRestore && work.archivedAt && <button className="rd-btn" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onRestore(work); }}>Restore work</button>}
+          {onDelete && <button className="rd-btn danger" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onDelete(work); }}>Delete work</button>}
+        </div>
+      </ReaderDialog>}
     </article>
   );
 }

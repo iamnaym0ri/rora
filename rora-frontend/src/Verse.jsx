@@ -29,6 +29,8 @@ import {
   resolveDesignStudioRuntimeVerseId,
 } from "./main/utils/channelHubDesignAuthority.js";
 import useBodyScrollLock from "./main/mobile/useBodyScrollLock.js";
+import useMobileViewport from "./main/mobile/useMobileViewport.js";
+import { readerPresentationStyle } from "./blocks/features/reader/readerPresentationTokens.js";
 import { useVerse, useVerseManifest, useVerseBlockMode } from "./verseContext.js";
 import { GridLayout, ChatLayout, ChatHubLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
 import "./verse-channel-hub.css";
@@ -135,6 +137,10 @@ export default function Verse({ payload }) {
   } = useVerse();
   const manifest = useVerseManifest();
   const blockMode = useVerseBlockMode();
+  const { isPhone } = useMobileViewport();
+  const inkPhone = isPhone && manifest?.recipe?.key === 'reader'
+    && (!recipeState?.layoutKey || recipeState.layoutKey === 'reader.layout.ink_archive.v1');
+  const commandBackRef = useRef(null);
 
   const { layout, features, regions } = payload;
 
@@ -433,6 +439,13 @@ export default function Verse({ payload }) {
   }, [retainedOverlay?.type, routeOverlayIdentity]);
 
   const overlay = routeOverlay || retainedOverlay;
+  const commandPage = inkPhone && overlay?.type === 'actionSheet' && overlay?.props?.sheet === 'commandPanel';
+  const dismissOverlay = () => {
+    if (commandPage && commandBackRef.current) commandBackRef.current();
+    else emitIntent({ type: 'CLOSE_OVERLAY', from: 'VerseLayerBack' });
+  };
+  const dismissOverlayRef = useRef(dismissOverlay);
+  dismissOverlayRef.current = dismissOverlay;
   const overlayRootRef = useRef(null);
   const overlayPanelRef = useRef(null);
   const overlayTriggerRef = useRef(null);
@@ -467,7 +480,7 @@ export default function Verse({ payload }) {
       if (event.defaultPrevented) return;
       if (event.key === "Escape") {
         event.preventDefault();
-        emitIntent({ type: "CLOSE_OVERLAY", from: "OverlayRootKeyboard" });
+        dismissOverlayRef.current();
         return;
       }
       if (!overlayIsModal || event.key !== "Tab") return;
@@ -506,7 +519,7 @@ export default function Verse({ payload }) {
   // A hardware back press closes the open overlay (Command Panel, Design
   // Studio, an action sheet) through the same intent Escape and the backdrop
   // use, before the router is asked to leave the Verse.
-  useDismissLayer(Boolean(overlay?.type), () => emitIntent({ type: "CLOSE_OVERLAY", from: "NativeBack" }));
+  useDismissLayer(Boolean(overlay?.type), () => dismissOverlayRef.current());
 
   let OverlayNode = null;
 
@@ -554,22 +567,22 @@ export default function Verse({ payload }) {
             launchVerseId: props.canonicalVerseId,
           }),
         }
-        : { verseId: payload.id, ...props };
+        : { verseId: payload.id, ...props, ...(commandPage ? { phonePage: true, commandBackRef } : {}) };
 
       OverlayNode = (
         <div
           ref={overlayRootRef}
-          className={`v-overlay-root variant-${variant}`}
+          className={`v-overlay-root variant-${variant}${commandPage ? ' rd rd-command-page' : ''}`}
           data-phase={overlayPhase}
           data-region-policy={isChannelHubSurface ? "four_region_chat" : undefined}
-          role="dialog"
-          aria-modal={variant === "modal" ? "true" : "false"}
+          role={commandPage ? 'region' : 'dialog'}
+          aria-modal={commandPage ? undefined : variant === "modal" ? "true" : "false"}
           aria-label={shell.ariaLabel || undefined}
-          style={isChannelHubSurface ? designStyle : undefined}
+          style={commandPage ? { ...designStyle, ...readerPresentationStyle(recipeState?.presentation?.surfaces) } : isChannelHubSurface ? designStyle : undefined}
         >
           <div
             className={`v-overlay-backdrop backdrop-${backdrop}`}
-            onPointerDown={() => emitIntent({ type: "CLOSE_OVERLAY", from: "OverlayRoot" })}
+            onPointerDown={() => dismissOverlayRef.current()}
           />
           <div
             ref={overlayPanelRef}

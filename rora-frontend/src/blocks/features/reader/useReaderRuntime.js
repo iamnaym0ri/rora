@@ -1355,6 +1355,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       identityEditor, curatorEditor, profileOverlay, discussion, setupVisible, textNote, toast, notice,
     },
     actions: {
+      exitToMain: () => requestTransition(() => emitIntent?.({ type: "EXIT_VERSE", from: "ReaderFrame" }), "Discard this draft and exit the Verse?"),
       load, loadMore, loadMoreArchived, loadMoreResources, retryWorks, retryResources, retryAll,
       setSection, setTopic, openWork, closeWork, beginCompose, closeCompose,
       setDraft, saveDraft, featureWork, requestArchive, requestRestore, requestDelete,

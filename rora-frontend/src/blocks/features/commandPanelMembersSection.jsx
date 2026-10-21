@@ -170,6 +170,7 @@ export default function CommandPanelMembersSection({
   initialMemberId = null,
   initialMemberQuery = "",
   onOpenInvite = null,
+  inviteAvailable = true,
 } = {}) {
   const {
     rawPayload,
@@ -545,7 +546,7 @@ export default function CommandPanelMembersSection({
             Roles
           </button>
         )}
-        {isOwner && <button type="button" className="v-command-panel-members-invite" onClick={invite}>+ Invite</button>}
+        {isOwner && inviteAvailable && <button type="button" className="v-command-panel-members-invite" onClick={invite}>+ Invite</button>}
       </div>
 
       {isOwner && rolesOpen && (
@@ -878,7 +879,7 @@ export default function CommandPanelMembersSection({
           {filtered.length === 0 && (
             <div className="v-command-panel-members-state">
               {query ? `No directory records match “${query}”.` : "No one to show yet."}
-              {isOwner && !query && <button type="button" onClick={invite}>Invite someone</button>}
+              {isOwner && inviteAvailable && !query && <button type="button" onClick={invite}>Invite someone</button>}
             </div>
           )}
           <div className="v-command-panel-members-list" role="list">

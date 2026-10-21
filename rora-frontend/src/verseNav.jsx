@@ -490,7 +490,7 @@ function toLoadingVerseName(rawVerseName) {
   const key = String(rawVerseName || "").trim().toLowerCase();
   if (!key) return "Verse";
   if (VERSE_LOADING_NAME_MAP[key]) return VERSE_LOADING_NAME_MAP[key];
-  return `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+  return "Verse";
 }
 
 function toVerseEntryError(error, stage) {
@@ -2287,13 +2287,13 @@ export default function VerseNav() {
         }
 
         case "EXIT_VERSE": {
-          // Universal rule for EVERY self-verse recipe/archetype: leaving runs
-          // through the Command Panel. Only the panel itself may complete the
-          // exit — no recipe gets a private bypass.
+          // The B6 Reader frame has an explicit exit, guarded by its draft
+          // transition. It shares the panel's origin return and history cleanup.
+          // Older recipe chrome still opens the panel before leaving.
           if (
             canonicalVerseMode === "self-verse" &&
             verseManifest?.runtime?.commandPanel?.enabled !== false &&
-            intent.from !== "CommandPanelBlock"
+            intent.from !== "CommandPanelBlock" && intent.from !== "ReaderFrame"
           ) {
             patchState({
               overlayOverride: {
@@ -5896,8 +5896,11 @@ export default function VerseNav() {
   if (verseRouteUnauthorized) return null;
 
   if (!rawPayload) {
-    const loadingVerseKey = normalizeVerseAvailabilityKey(canonicalVerseType || verseName);
-    const loadingVerseNativeName = toLoadingVerseName(loadingVerseKey || verseName);
+    // A created Verse's template is not its identity. Only a predefined route
+    // may supply a predefined loading name before the entry payload arrives.
+    const loadingVerseKey = normalizeVerseAvailabilityKey(verseName);
+    const loadingVerseNativeName = String(state?.verseEntry?.name || '').trim()
+      || toLoadingVerseName(loadingVerseKey || verseName);
     const loadingVerseStyleClass = VERSE_LOADING_STYLE_CLASS_MAP[loadingVerseKey] || "";
     const entryFailed = entryState.phase === "error";
 
@@ -5933,10 +5936,10 @@ export default function VerseNav() {
                 Entering The{" "}
                 {/* A full title ("Aesthetic Verse") carries its own "Verse"; its
                     words keep the same gap as the line's other words. */}
-                <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()} style={{ wordSpacing: "0.28em" }}>
+                <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()} style={{ wordSpacing: "0.28em", fontFamily: state?.verseEntry?.nativeFontFamily || undefined }}>
                   {loadingVerseNativeName}
                 </span>
-                {/\sverse$/i.test(loadingVerseNativeName) ? null : " Verse"}
+                {/(?:^|\s)verse$/i.test(loadingVerseNativeName) ? null : " Verse"}
               </p>
             </>
           )}

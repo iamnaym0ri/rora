@@ -74,18 +74,25 @@ export default function ReaderDialog({
     if (!surface) return undefined;
     // Only restore what this overlay itself silenced, so a stacked overlay can
     // never un-silence the archive for the overlay still underneath it.
-    const silenced = Array.from(surface.children)
-      .filter((node) => node !== scrim && !node.contains(scrim) && !node.hasAttribute("inert"));
-    for (const node of silenced) {
-      node.setAttribute("inert", "");
-      node.setAttribute("aria-hidden", "true");
-    }
-    return () => {
-      for (const node of silenced) {
-        node.removeAttribute("inert");
-        node.removeAttribute("aria-hidden");
+    const silenced = [];
+    const isolateFrame = Boolean(scrim.closest('.rd-ink, .rd-command-page'));
+    let branch = scrim;
+    do {
+      for (const node of branch.parentElement?.children || []) {
+        if (node === branch || node.hasAttribute('inert')) continue;
+        silenced.push([node, node.getAttribute('aria-hidden')]);
+        node.setAttribute('inert', '');
+        node.setAttribute('aria-hidden', 'true');
       }
-    };
+      branch = branch.parentElement;
+    } while (isolateFrame && branch?.parentElement && branch !== document.body);
+    return () => {
+      for (const [node, ariaHidden] of silenced) {
+        node.removeAttribute('inert');
+        if (ariaHidden === null) node.removeAttribute('aria-hidden');
+        else node.setAttribute('aria-hidden', ariaHidden);
+      }
+    }
   }, []);
 
   // Initial focus lands inside the overlay; on close it returns to the exact
@@ -97,18 +104,21 @@ export default function ReaderDialog({
       || panel?.querySelector("[data-reader-autofocus]")
       || focusableWithin(panel)[0]
       || panel;
-    window.requestAnimationFrame(() => {
-      if (target && typeof target.focus === "function") target.focus();
+    const frame = window.requestAnimationFrame(() => {
+      if (target?.isConnected && typeof target.focus === "function") target.focus({ preventScroll: true });
     });
     return () => {
+      window.cancelAnimationFrame(frame);
+      const active = document.activeElement;
+      if (active && active !== document.body && active !== target && !panel?.contains(active)) return;
       const trigger = returnFocusRef.current;
       if (trigger && document.contains(trigger) && typeof trigger.focus === "function") {
-        trigger.focus();
+        trigger.focus({ preventScroll: true });
         if (document.activeElement === trigger) return;
       }
       const fallback = document.querySelector('[data-reader-surface="true"] #rd-main')
         || document.querySelector('[data-reader-surface="true"]');
-      if (fallback && typeof fallback.focus === "function") fallback.focus();
+      if (fallback && typeof fallback.focus === "function") fallback.focus({ preventScroll: true });
     };
     // The overlay owns focus for exactly one mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps

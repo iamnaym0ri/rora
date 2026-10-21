@@ -1,24 +1,18 @@
 // READER LAYOUT — "Ink Archive" (reader.layout.ink_archive.v1).
 //
-// The CANONICAL arrangement and the compatibility default: every Reader Verse
-// created before layout selection existed resolves here, and nothing about its
-// composition is redesigned by this pass. The placement below was lifted
-// verbatim out of `readerArchiveBlock.jsx` — the three-track mast, the ~95%
-// page canvas, the identity → setup → curator/notes → Featured → Works reading
-// order, and the four destination pages — so a canonical archive renders exactly
-// what it rendered before the host existed.
-//
-// The ONE deliberate change is the bounded R-11 parity correction: at ≤680px the
-// mast now composes as a title row above a separate control row, and every mast
-// control keeps intrinsic width. That lives entirely in
-// `verse-reader-ink-archive.css`; desktop and tablet geometry is untouched.
+// Canonical arrangement and compatibility default. B6 repairs the phone frame,
+// route position and reading mode here; the archive home composition remains
+// pending its design checkpoint. Desktop/tablet keep the existing arrangement.
 //
 // This root owns no transport, cache, timer, draft, permission or normalization.
 // It receives the already-authorized grouped model from `ReaderArchiveHost`.
 
 import {
-  Archive, Bookmark, Library, ListFilter, Loader2, PenLine, Send as Share2, Star, User,
+  Archive, ArrowLeft, Bookmark, Library, ListFilter, Loader2, Menu, PenLine, Send as Share2, Star, User,
 } from "lucide-react";
+import { useVerse } from "../../../../verseContext.js";
+import useMobileViewport from "../../../../main/mobile/useMobileViewport.js";
+import useReaderPosition from "../useReaderPosition.js";
 
 import ReaderComposer from "../ReaderComposer.jsx";
 import ReaderReferenceShelf from "../ReaderReferenceShelf.jsx";
@@ -49,6 +43,8 @@ export default function ReaderInkArchiveRoot({
   paperMode, setPaperMode, resolvedDesignStyle, focusRefs, overlays, ui,
   setupOpen, onToggleSetupOpen, workRowCtx,
 }) {
+  const verse = useVerse();
+  const { isPhone } = useMobileViewport();
   const {
     works, archivedWorks, savedWorks, resources, loading, paging, nextCursor,
     archivedCursor, archivedPaging, resourceCursor, resourcesPaging,
@@ -61,6 +57,13 @@ export default function ReaderInkArchiveRoot({
     worksState, resourcesState, archivedState, worksPending, fatal, activeMutationPending,
   } = derived;
   const { verseTitle, archiveTitle, archiveDescription, curator, notes } = identity;
+  useReaderPosition({
+    mainRef: focusRefs.mainRef,
+    enabled: isPhone,
+    scope: `${verse.verseId}:${server.runtime?.viewer?.subaccountId || ''}:ink_archive`,
+    route: compose ? `compose:${compose.work?.id || 'new'}`
+      : activeWork ? `work:${activeWork.id}` : `list:${nav.section}:${nav.topic}`,
+  });
   // In a draft preview the archive shows its whole prepared structure, with
   // placeholders where content will go — never the first-run leaf.
   const preview = useDraftPreview();
@@ -78,7 +81,14 @@ export default function ReaderInkArchiveRoot({
   // title is gone — the title itself is now the identity.
   const renderChrome = () => (
     <div className="rd-chrome">
+      {isPhone && <button type="button" className="rd-phone-exit" onClick={actions.exitToMain} aria-label="Exit Verse to Rora">
+        <ArrowLeft size={20} aria-hidden="true" />
+      </button>}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
+      {isPhone && <button type="button" className="rd-phone-menu" data-role="verse-command-launcher"
+        onClick={() => verse.emitIntent({ type: "OPEN_COMMAND_PANEL", from: "ReaderFrame", payload: {} })} aria-label="Open Verse menu">
+        <Menu size={20} aria-hidden="true" />
+      </button>}
       <nav className="rd-nav" aria-label="Reader sections">
         {[
           ...READER_SECTIONS,
@@ -372,6 +382,7 @@ export default function ReaderInkArchiveRoot({
     if (activeWork) {
       return (
         <ReaderView work={activeWork} resources={attachedResources}
+          phoneReading={isPhone}
           resourcesLoading={resourcesState === "loading"} onBack={actions.closeWork}
           onShare={activeWork.archivedAt ? null : actions.shareWork} onOpenResource={actions.openResource}
           paperMode={paperMode} onTogglePaper={setPaperMode}

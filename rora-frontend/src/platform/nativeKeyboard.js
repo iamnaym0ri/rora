@@ -69,6 +69,15 @@ function revealFocusedField() {
     const hidden = rect.bottom - visibleBottom;
     if (hidden <= 0) return;
     if (scroller) {
+      // Ink's phone frame already subtracts the native cover. Reveal within
+      // that live scrollport without adding the same keyboard space twice.
+      // Main retains its existing anchored-sheet policy.
+      if (field.closest('.rd-ink, .rd-command-page')
+        && scroller.getBoundingClientRect().bottom <= window.innerHeight - cover + 1) {
+        undoReveal();
+        scroller.scrollBy({ top: hidden, behavior: 'auto' });
+        return;
+      }
       if (!made || made.el !== scroller) {
         undoReveal();
         made = { kind: "room", el: scroller, previous: scroller.style.paddingBottom };

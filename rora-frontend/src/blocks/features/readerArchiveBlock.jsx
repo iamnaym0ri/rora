@@ -47,6 +47,7 @@ import "../../verse-reader.css";
 import "../../verse-reader-ink-archive.css";
 import "../../verse-reader-reading-room.css";
 import "../../verse-reader-broadsheet.css";
+import "../../verse-reader-phone.css";
 
 export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data = {}, behavior = {} }) {
   const verse = useVerse();

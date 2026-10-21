@@ -1598,7 +1598,7 @@ export function getActionSheetRegistry() {
   return SHEET_REGISTRY;
 }
 
-export default function ActionSheetBlock({ sheet, payload, title }) {
+export default function ActionSheetBlock({ sheet, payload, title, phonePage = false, commandBackRef }) {
   const {
     emitIntent,
     verseId,
@@ -1696,7 +1696,8 @@ export default function ActionSheetBlock({ sheet, payload, title }) {
         </div>
       )}
       {Component ? (
-        <Component payload={payload || {}} ctx={ctx} close={close} refresh={refresh} />
+        <Component payload={payload || {}} ctx={ctx} close={close} refresh={refresh}
+          {...(componentOwnsChrome ? { phonePage, commandBackRef } : {})} />
       ) : (
         <div className="v-sheet-body">
           <div className="v-sheet-row" data-role="sheet-error">

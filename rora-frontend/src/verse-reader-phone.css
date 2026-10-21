@@ -1,0 +1,100 @@
+/* B6's first vertical slice. Behaviour is scoped to Ink Archive phones;
+ * every colour/type role still comes from this Verse's Reader projection. */
+@media (max-width: 599.98px) {
+  .rd.rd-ink {
+    box-sizing: border-box;
+    padding-top: var(--verse-safe-top, env(safe-area-inset-top, 0px));
+    padding-bottom: max(var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)), var(--mobile-keyboard-inset, 0px));
+  }
+  .rd-ink .rd-chrome {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center; gap: 4px; padding: 4px 12px 0;
+    flex: none; background: var(--rdz-mast-bg, var(--rd-bg));
+  }
+  .rd-ink .rd-chrome > .nm { grid-column: 2; grid-row: 1; width: 100%; text-align: center; margin: 0; font-family: var(--rora-font-display, var(--rd-italic)); white-space: normal; overflow-wrap: anywhere; }
+  .rd-phone-exit, .rd-phone-menu {
+    min-width: 44px; min-height: 44px; display: grid; place-items: center;
+    padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--rd-tx);
+  }
+  .rd-phone-exit { grid-column: 1; grid-row: 1; }
+  .rd-phone-menu { grid-column: 3; grid-row: 1; }
+  .rd-ink .rd-chrome .rd-nav { grid-row: 2; grid-column: 1 / -1; width: 100%; overflow-x: auto; padding: 4px 0; }
+  .rd-ink .rd-chrome .rd-nav button { min-height: 44px; flex: none; }
+  .rd.rd-ink .rd-chrome .rd-mast-acts { display: none; }
+  .verse-surface:has(.rd-ink) > .rora-cmd-launcher { display: none; }
+  .rd-ink .rd-scroll { min-height: 0; overscroll-behavior: contain; scroll-padding-block: 16px; }
+
+  .rd-ink .rd-note-scrim, .rd-command-page .rd-note-scrim {
+    padding: var(--verse-safe-top, env(safe-area-inset-top, 0px)) 0
+      max(var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)), var(--mobile-keyboard-inset, 0px));
+    align-items: end;
+  }
+  .rd-ink .rd-note, .rd-command-page .rd-note {
+    max-height: 100%; width: 100%; margin: 0; min-height: 0;
+  }
+  .rd-ink .rd-note-body, .rd-command-page .rd-note-body { min-height: 0; overscroll-behavior: contain; }
+  .rd-ink :is(input, textarea, select) { scroll-margin-block: 20px; }
+
+  /* Continuous text belongs to the live Reader scroll owner, with no nested
+   * horizontal gestures. The existing paged implementation remains in Focus. */
+  .rd-ink .rd-readerview[data-phone-reading] { width: 100%; padding: 8px 0 24px; }
+  .rd-ink .rd-readerview[data-phone-reading].paper { padding: 16px; }
+  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-topline { display: flex; flex-direction: column; gap: 24px; }
+  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-bar { order: 0; display: flex; width: 100%; max-width: none; gap: 4px; flex-wrap: wrap; padding: 0; margin: 0; }
+  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-bar :is(button, .rd-ghostbtn) { min-height: 44px; padding-inline: 8px; font-size: 13px; }
+  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-head { order: 1; width: 100%; }
+  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-head h1 { font-size: clamp(28px, 8vw, 38px); overflow-wrap: anywhere; }
+  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-byline { display: flex; flex-direction: column; align-items: start; gap: 12px; }
+  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-page { margin-top: 24px; padding: 0; border: 0; box-shadow: none; background: transparent; }
+  .rd-ink .rd-rv-body.rd-continuous { width: 100%; max-width: 68ch; min-height: 0; height: auto; overflow: visible; columns: auto; font-size: 18px; line-height: 1.75; }
+  .rd-reading-options { display: grid; gap: 12px; margin-top: 20px; }
+  .rd-ink .rd-readerview[data-phone-reading].focus {
+    display: flex; flex-direction: column; gap: 12px; overflow: hidden; height: 100%;
+    padding: calc(var(--verse-safe-top, env(safe-area-inset-top, 0px)) + 8px) 20px
+      calc(max(var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)), var(--mobile-keyboard-inset, 0px)) + 12px);
+  }
+  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-topline { display: contents; }
+  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-bar { position: static; flex: none; }
+  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-bar > :not([data-role="reader-back"]):not([data-role="reader-focus-toggle"]) { display: none; }
+  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-head { order: 0; flex: none; }
+  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-head :is(.topic, .deck, .rd-rv-meta) { display: none; }
+  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-head h1 { font-size: 20px; margin: 0 0 8px; }
+  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-byline { padding: 0; border: 0; }
+  .rd-ink .rd-readerview[data-phone-reading].focus .rd-page-turner { display: flex; justify-content: space-between; width: 100%; gap: 8px; font-size: 12px; }
+  .rd-ink .rd-readerview[data-phone-reading].focus .rd-page-turner button { min-height: 44px; font-size: 12px; padding-inline: 6px; }
+  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-page { flex: 1; min-height: 0; width: 100%; margin: 0; display: block; }
+  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-body.rd-paged { width: 100%; height: 100%; block-size: 100%; min-height: 0; font-size: 18px; line-height: 1.75; }
+
+  /* The existing command providers and forms now occupy a phone page. It
+   * covers the frame, retains the underlying live list, and owns nested Back. */
+  .rora-verse-runtime.is-phone .v-overlay-root.rd.rd-command-page.variant-modal {
+    position: fixed; inset: 0; height: 100%; min-height: 0; display: flex;
+    padding: var(--verse-safe-top, env(safe-area-inset-top, 0px)) 0
+      max(var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)), var(--mobile-keyboard-inset, 0px));
+    box-sizing: border-box; background: var(--rd-bg); animation: none; transition: none;
+  }
+  .rd-command-page > .v-overlay-backdrop { display: none; }
+  .rora-verse-runtime.is-phone .v-overlay-root.rd.rd-command-page.variant-modal > .v-overlay-panel.v-overlay-panel--command-panel { width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important; margin: 0 !important; border: 0; border-radius: 0 !important; padding: 0; transform: none !important; opacity: 1 !important; background: var(--rd-bg); box-shadow: none; }
+  .rd-command-page .v-sheet { height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: var(--rd-bg); }
+  .rd-command-page .v-command-panel {
+    --cmd-bg: var(--rd-bg); --cmd-panel: var(--rd-panel); --cmd-panel-strong: var(--rd-elev);
+    --cmd-line: var(--rd-line); --cmd-line-strong: var(--rd-line-s);
+    --cmd-text: var(--rd-tx); --cmd-muted: var(--rd-dim); --cmd-dim: var(--rd-faint);
+    border: 0; border-radius: 0; font-family: var(--rd-ui);
+  }
+  .rd-command-page .v-command-panel-head { background: var(--rdz-mast-bg, var(--rd-bg)); padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .rd-command-name { flex: 1; min-width: 0; color: var(--rdz-verse-title, var(--rd-tx)); font-family: var(--rora-font-display, var(--rd-italic)); font-size: 20px; overflow-wrap: anywhere; }
+  .rd-command-page :is(.v-command-panel-head-glyph, .v-command-panel-head-hint, .v-command-panel-audience-head, .v-command-panel-close, .v-command-panel-foot) { display: none; }
+  .rd-command-page .v-command-panel-search { flex: 1 0 100%; height: 44px; order: 3; }
+  .rd-command-page .v-command-panel-exit { height: 44px; color: var(--rd-tx); background: transparent; text-transform: none; letter-spacing: 0; }
+  .rd-command-page .v-command-panel-exit svg { color: inherit; }
+  .rd-command-page .v-command-panel-body { display: flex; flex-direction: column; }
+  .rd-command-page .v-command-panel-section-nav { display: flex; flex-direction: column; flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px; background: var(--rd-bg); border: 0; gap: 4px; }
+  .rd-command-page .v-command-panel-section-btn { flex: none; width: 100%; min-height: 56px; font: 500 16px/1.4 var(--rd-ui); letter-spacing: 0; text-transform: none; color: var(--rd-tx); border: 0; border-radius: 10px; background: var(--rd-panel); padding: 12px; }
+  .rd-command-page .v-command-panel-section-btn .v-command-panel-section-icon { color: var(--rd-brass); }
+  .rd-command-page .v-command-panel-content { min-height: 0; background: var(--rd-bg); overscroll-behavior: contain; }
+  .rd-command-page [data-phone-section="false"] .v-command-panel-content,
+  .rd-command-page [data-phone-section="true"] .v-command-panel-section-nav { display: none; }
+  .rd-command-page .v-command-panel-section-headline { font: 600 20px/1.3 var(--rd-ui); letter-spacing: 0; text-transform: none; color: var(--rd-tx); }
+  .rd-command-page :is(input, textarea, select) { font-size: 16px; scroll-margin-block: 16px; }
+}

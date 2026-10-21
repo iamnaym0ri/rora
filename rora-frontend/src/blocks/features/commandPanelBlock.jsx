@@ -72,7 +72,7 @@ import {
   terminalSuggestions,
 } from "../../commands/commandTerminal.js";
 import CommandTerminalResult from "../../commands/commandTerminalResult.jsx";
-import { confirmDestructive } from "../../commands/commandConfirmation.js";
+import { confirmDestructive, CONSENT_ACTION } from "../../commands/commandConfirmation.js";
 import ConfirmDestructiveDialog from "../../commands/ConfirmDestructiveDialog.jsx";
 import {
   PANEL_TIER,
@@ -163,7 +163,7 @@ function commandRoleLabel(cmd) {
   return null;
 }
 
-export default function CommandPanelBlock({ payload }) {
+export default function CommandPanelBlock({ payload, phonePage = false, commandBackRef }) {
   const {
     emitIntent,
     verseId,
@@ -198,6 +198,13 @@ export default function CommandPanelBlock({ payload }) {
   });
   const inputRef = useRef(null);
   const panelRef = useRef(null);
+  const [phoneSection, setPhoneSection] = useState(Boolean(payload?.initialSection || payload?.initialQuery));
+  const editedRef = useRef(false);
+  const guardPage = useCallback(async (proceed) => {
+    if (phonePage && editedRef.current && !(await confirmDestructive(CONSENT_ACTION.PANEL_LEAVE))) return;
+    editedRef.current = false;
+    proceed();
+  }, [phonePage]);
   const terminalMemberLoadRef = useRef(null);
   const completionSelectionRef = useRef(null);
 
@@ -522,24 +529,38 @@ export default function CommandPanelBlock({ payload }) {
   useEffect(() => {
     const t = setTimeout(() => {
       try {
-        if (panelTier === PANEL_TIER.OPERATOR) inputRef.current?.focus();
+        if (panelTier === PANEL_TIER.OPERATOR && !phonePage) inputRef.current?.focus();
         else panelRef.current?.focus();
       } catch { /* swallow */ }
     }, 0);
     return () => clearTimeout(t);
-  }, [panelTier]);
+  }, [panelTier, phonePage]);
 
   const close = useCallback(() => {
-    emitIntent({ type: "CLOSE_OVERLAY", from: "CommandPanelBlock" });
-  }, [emitIntent]);
+    guardPage(() => emitIntent({ type: 'CLOSE_OVERLAY', from: 'CommandPanelBlock' }));
+  }, [emitIntent, guardPage]);
+  const goBack = useCallback(() => {
+    guardPage(() => {
+      if (phonePage && phoneSection) {
+        setPhoneSection(false);
+        setQuery('');
+        setActiveSectionPayload({});
+      } else emitIntent({ type: "CLOSE_OVERLAY", from: "CommandPanelBlock" });
+    });
+  }, [emitIntent, guardPage, phonePage, phoneSection]);
+  useEffect(() => {
+    if (!phonePage || !commandBackRef) return undefined;
+    commandBackRef.current = goBack;
+    return () => { commandBackRef.current = null; };
+  }, [phonePage, commandBackRef, goBack]);
 
   const exitVerse = useCallback(() => {
-    emitIntent({
+    guardPage(() => emitIntent({
       type: "EXIT_VERSE",
       from: "CommandPanelBlock",
       payload: { verseId },
-    });
-  }, [emitIntent, verseId]);
+    }));
+  }, [emitIntent, verseId, guardPage]);
 
   // Embedded commands already target this mounted panel. Let the registered
   // handler hand navigation back to the panel instead of replacing the same
@@ -548,6 +569,7 @@ export default function CommandPanelBlock({ payload }) {
   const applyEmbeddedNavigation = useCallback((nextPayload = {}) => {
     const next = nextPayload && typeof nextPayload === "object" ? nextPayload : {};
     setActiveSection(resolveInitialSection(next));
+    setPhoneSection(true);
     setActiveSectionPayload(next);
     setQuery(Object.prototype.hasOwnProperty.call(next, "initialQuery")
       ? String(next.initialQuery || "")
@@ -783,9 +805,9 @@ export default function CommandPanelBlock({ payload }) {
       if (cmd) void runCommand(cmd, { terminalInput: cmd.label || cmd.id });
     } else if (event.key === "Escape") {
       event.preventDefault();
-      close();
+      goBack();
     }
-  }, [flat, activeIndex, runCommand, runTerminalInput, close, showDataSection, query, selectionExplicit]);
+  }, [flat, activeIndex, runCommand, runTerminalInput, goBack, showDataSection, query, selectionExplicit]);
 
   // Recipe manifests can disable the operator console, but never the ordinary
   // audience shell: members and visitors still need its Verse facts and the
@@ -843,18 +865,25 @@ export default function CommandPanelBlock({ payload }) {
       className="v-command-panel v-command-panel--admin"
       data-role="command-panel"
       data-tier={panelTier}
+      data-phone-page={phonePage ? 'true' : undefined}
+      data-phone-section={phoneSection ? 'true' : 'false'}
+      onInputCapture={phonePage ? (event) => {
+        if (!event.target.closest('.v-command-panel-search') && event.target.closest('form, [data-command-id]')) editedRef.current = true;
+      } : undefined}
       tabIndex={-1}
       onKeyDown={panelTier === PANEL_TIER.OPERATOR ? undefined : (event) => {
         if (event.key === "Escape") {
           event.preventDefault();
-          close();
+          goBack();
         }
       }}
-      role="dialog"
-      aria-modal="true"
+      role={phonePage ? 'region' : 'dialog'}
+      aria-modal={phonePage ? undefined : 'true'}
       aria-label={panelTier === PANEL_TIER.OPERATOR ? "Verse command panel" : "Verse menu"}
     >
       <div className="v-command-panel-head">
+        {phonePage && <button type="button" className="rd-btn" onClick={goBack} aria-label={phoneSection ? 'Back to Verse menu' : 'Back to Verse'}>← Back</button>}
+        {phonePage && <div className="rd-command-name">{rawPayload?.verse?.name || rawPayload?.verse?.compiled_payload?.name || 'Verse menu'}</div>}
         <span className="v-command-panel-head-glyph" aria-hidden="true">
           {panelTier === PANEL_TIER.OPERATOR
             ? <Terminal size={17} strokeWidth={2} />
@@ -869,9 +898,9 @@ export default function CommandPanelBlock({ payload }) {
                 type="text"
                 className="v-command-panel-input"
                 data-role="command-panel-input"
-                placeholder="Search or run…  @members  #channels"
+                placeholder={phonePage ? 'Search commands' : 'Search or run…  @members  #channels'}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { setQuery(e.target.value); if (phonePage) setPhoneSection(true); }}
                 onKeyDown={onKeyDown}
                 autoComplete="off"
                 aria-autocomplete="list"
@@ -925,7 +954,7 @@ export default function CommandPanelBlock({ payload }) {
                 data-role="command-panel-section-button"
                 data-section={section.key}
                 data-active={active ? "true" : "false"}
-                onClick={() => setActiveSection(section.key)}
+                onClick={() => guardPage(() => { setActiveSection(section.key); setPhoneSection(true); })}
               >
                 <span className="v-command-panel-section-main">
                   <span className="v-command-panel-section-icon" aria-hidden="true">
@@ -976,10 +1005,10 @@ export default function CommandPanelBlock({ payload }) {
             <CommandPanelMembersSection
               initialMemberId={activeSectionPayload?.initialMemberId ?? null}
               initialMemberQuery={activeSectionPayload?.initialMemberQuery || ""}
+              inviteAvailable={allCommands.some((command) => command?.id === "comms:invite")}
               onOpenInvite={() => {
                 const inviteCommand = allCommands.find((command) => command?.id === "comms:invite") || null;
                 if (inviteCommand) void runCommand(inviteCommand, { terminalInput: inviteCommand.label });
-                else applyEmbeddedNavigation({ initialSection: "members", focusCommandId: "comms:invite" });
               }}
             />
           )}

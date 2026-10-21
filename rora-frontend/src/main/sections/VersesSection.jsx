@@ -1,6 +1,8 @@
 import VerseDescription from '../engagement/VerseDescription.jsx';
 import VerseFavouriteIcon from '../components/VerseFavouriteIcon.jsx';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
+import { buildDeepLinkOrigin, rememberDeepLinkOrigin, DEEP_LINK_RESTORE_STATE_KEY } from '../utils/deepLinkReturn.js';
+import { restoreElementScroll } from '../../platform/restoreElementScroll.js';
 import { verseDisplayName, verseDescription, verseDisplayPacket, NO_VERSE_DESCRIPTION } from '../utils/verseDisplay.js';
 import { likeVerseEngagement } from '../engagement/useVerseEngagement.js';
 import VerseEngagementActions from '../engagement/VerseEngagementActions.jsx';
@@ -320,7 +322,9 @@ function navigateToOwnedVerse(navigate, verse) {
   const path = resolveVerseEntryPath(verse) || (verse?.slug ? `/verse/${encodeURIComponent(verse.slug)}/feed` : "");
   if (!path) return;
   const verseId = Number(verse?.verseId || verse?.verse_id);
-  navigate(path, Number.isFinite(verseId) && verseId > 0 ? { state: { verseId } } : undefined);
+  navigate(path, Number.isFinite(verseId) && verseId > 0 ? { state: {
+    verseId, verseEntry: { name: verseDisplayName(verse), nativeFontFamily: verse?.identity?.nativeFontFamily || null },
+  } } : undefined);
 }
 
 function isBrowseLibraryComingSoon(row) {
@@ -534,6 +538,21 @@ export default function VersesSection({ versePriorityContext = null }) {
     setVerseTopbarLabel,
     toggleVerseBrowseMode,
   } = useMain();
+
+  const hubStageRef = useRef(null);
+  const restoredHubRef = useRef(null);
+  const bindHubStage = useCallback((node) => {
+    hubStageRef.current = node;
+    if (!node) return undefined;
+    const restore = location.state?.[DEEP_LINK_RESTORE_STATE_KEY];
+    const key = `${location.key}:${user?.id}:${restore?.createdAt}`;
+    if (restore?.scrollOwner !== 'verseHub' || restore.accountId !== String(user?.id || '')
+      || Date.now() - restore.createdAt > 10000
+      || (restoredHubRef.current?.key === key && restoredHubRef.current.node !== node)) return undefined;
+    restoredHubRef.current = { key, node };
+    const cancel = restoreElementScroll(node, restore.scrollY);
+    return () => { cancel(); hubStageRef.current = null; };
+  }, [location.key, location.state, user?.id]);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [rememberedHub] = useState(() => rememberedHubFor(user?.id));
@@ -1372,6 +1391,10 @@ export default function VersesSection({ versePriorityContext = null }) {
       return;
     }
 
+    if (hubStageRef.current) rememberDeepLinkOrigin(buildDeepLinkOrigin(location, {
+      scrollOwner: 'verseHub', accountId: user?.id, scrollY: hubStageRef.current.scrollTop,
+    }));
+
     void emitVerseEnter({
       verseKey: key,
       surface: "versesHub",
@@ -1385,7 +1408,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       return;
     }
     navigate(`/verse/${encodeURIComponent(key)}`);
-  }, [navigate, resolveHubEventContext]);
+  }, [navigate, resolveHubEventContext, location, user?.id]);
 
   const joinVerse = useCallback((verse) => {
     openVersePreview(verse.slug || recommendationVerseKey(verse), "library");
@@ -2334,6 +2357,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           <div
             key={phoneVerseView}
             className="main-verses-mobile-stage"
+            ref={bindHubStage}
             data-tutorial-anchor={phoneVerseView === "discover" ? undefined : "verse-hub-yours"}
           >
             {phoneVerseView === "owned" && myVersesError ? <p role="alert">{myVersesError} <button type="button" onClick={fetchMyVerses}>Retry</button></p> : null}

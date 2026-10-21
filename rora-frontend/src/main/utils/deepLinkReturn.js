@@ -30,6 +30,7 @@ export function buildDeepLinkOrigin(location = {}, options = {}) {
     state: cleanState(location?.state),
     focusId: String(options.focusId || "").trim() || null,
     scrollY: Number.isFinite(scrollY) && scrollY >= 0 ? scrollY : null,
+    ...(options.scrollOwner === 'verseHub' ? { scrollOwner: 'verseHub', accountId: String(options.accountId || '') } : {}),
     createdAt: Date.now(),
   };
 }
@@ -45,6 +46,7 @@ export function normalizeDeepLinkOrigin(value) {
     state: cleanState(value.state),
     focusId: String(value.focusId || "").trim() || null,
     scrollY: Number.isFinite(scrollY) && scrollY >= 0 ? scrollY : null,
+    ...(value.scrollOwner === 'verseHub' ? { scrollOwner: 'verseHub', accountId: String(value.accountId || '') } : {}),
     createdAt,
   };
 }
@@ -83,8 +85,9 @@ export function rememberDeepLinkOrigin(origin) {
 
   try {
     const existing = readPendingDeepLinkOrigin();
-    const next = existing?.path === normalized.path && existing.focusId && !normalized.focusId
-      ? { ...normalized, focusId: existing.focusId, scrollY: existing.scrollY }
+    const next = existing?.path === normalized.path && (existing.focusId || existing.scrollOwner) && !normalized.focusId && !normalized.scrollOwner
+      ? { ...normalized, focusId: existing.focusId, scrollY: existing.scrollY,
+        ...(existing.scrollOwner ? { scrollOwner: existing.scrollOwner, accountId: existing.accountId } : {}) }
       : normalized;
     target.setItem(STORAGE_KEY, JSON.stringify(next));
     return next;
@@ -114,6 +117,7 @@ export function deepLinkRestoreState(origin) {
     [DEEP_LINK_RESTORE_STATE_KEY]: {
       focusId: normalized.focusId,
       scrollY: normalized.scrollY,
+      ...(normalized.scrollOwner ? { scrollOwner: normalized.scrollOwner, accountId: normalized.accountId } : {}),
       createdAt: Date.now(),
     },
   };
