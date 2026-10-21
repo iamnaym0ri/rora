@@ -35,5 +35,7 @@
   .rd-reader-phone .rd-work .excerpt { font-size: 15px; line-height: 1.55; }
   .rd-reader-phone :is(.rd-work-open,.rd-profile-link,.rd-topics button) { min-height: 44px; }
   .rd-reader-phone .rd-work .foot { flex-wrap: wrap; gap: 8px; }
-  .rd-reader-phone :is(.rd-kick, .rd-work .topic, .rd-featmark) { color: var(--rd-dim); }
+  .rd-reader-phone :is(.rd-kick, .rd-work .topic, .rd-featmark, .rd-rv-head .topic, .rd-compose .ct) { color: var(--rd-dim); }
+  .rd-reader-phone :is(input,textarea)::placeholder { color: var(--rd-dim); opacity: 1; }
+  .rd-reader-phone .rd-seg button.on { color: var(--rd-bg); background: var(--rd-tx); }
 }

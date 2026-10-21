@@ -12,7 +12,7 @@ export function commandTextContrast(root) {
     const css=getComputedStyle(element), rect=element.getBoundingClientRect();
     if(!rect.width||!rect.height||css.visibility!=='visible')continue;
     const text=[...element.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
-    const control=element.matches('select') ? element.selectedOptions[0]?.textContent : element.matches('input:not([type=hidden]),textarea') ? element.value||element.placeholder : '';
+    const control=element.matches('select') ? element.selectedOptions[0]?.textContent : element.matches('input:not([type=hidden],[type=checkbox],[type=radio],[type=file],[type=range]),textarea') ? element.value||element.placeholder : '';
     if(!text&&!control)continue;
     const placeholder=!text&&!element.value&&!!element.placeholder;
     const ink=placeholder?getComputedStyle(element,'::placeholder'):css;
