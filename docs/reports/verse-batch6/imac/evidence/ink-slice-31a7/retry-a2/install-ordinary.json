@@ -1,0 +1,37 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "install",
+      "app",
+      "--device",
+      "2DC98319-C439-5E32-8993-AB992FE43FB9",
+      "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-slice-artifacts/ordinary.app",
+      "--json-output",
+      "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/imac/evidence/ink-slice-31a7/retry-a2/install-ordinary.json"
+    ],
+    "commandType" : "devicectl.device.install.app",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 3,
+    "outcome" : "success",
+    "version" : "506.7"
+  },
+  "result" : {
+    "deviceIdentifier" : "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "installedApplications" : [
+      {
+        "bundleID" : "com.rorasocial.app",
+        "databaseSequenceNumber" : 4252,
+        "databaseUUID" : "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+        "installationURL" : "file:///private/var/containers/Bundle/Application/2741250F-7A32-4BE4-B2D3-EC5A7C581584/ordinary.app/",
+        "launchServicesIdentifier" : "unknown",
+        "options" : {
+
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-21T06:13:08.808Z",
+  "method": "read-only Web Inspector, 12-file chunks",
+  "origin": "capacitor://app.rorasocial.com",
+  "entry": [
+    "capacitor://app.rorasocial.com/assets/index-Dbmz9NAi.js",
+    "",
+    ""
+  ],
+  "fixture": false,
+  "count": 152,
+  "matching": 152,
+  "mismatches": []
+}

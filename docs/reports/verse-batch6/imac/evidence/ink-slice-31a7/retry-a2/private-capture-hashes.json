@@ -1,0 +1,22 @@
+[
+  {
+    "file": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-slice-artifacts/private/retry-a2/current.png",
+    "sha256": "37b4ba5bb912fc1db5e855cfc6e3b7086cebc67f362a998a1b9010f523d33610",
+    "scope": "real-account screenshots remain local; no pixels committed"
+  },
+  {
+    "file": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-slice-artifacts/private/retry-a2/final-feed.png",
+    "sha256": "65961ca2c64d15a4a483fdc09fc553faa5147682fee098b8f79da09e68af94bb",
+    "scope": "real-account screenshots remain local; no pixels committed"
+  },
+  {
+    "file": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-slice-artifacts/private/retry-a2/ordinary-after.png",
+    "sha256": "4223b23e50d045da427b59235048754703a6a9787171750c01b8582aeb4b2a67",
+    "scope": "real-account screenshots remain local; no pixels committed"
+  },
+  {
+    "file": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-slice-artifacts/private/retry-a2/pre-feed.png",
+    "sha256": "80a6ec40b1917ee982278ea3f94a7dfa5aa0511a790ef83418b70262b32554b3",
+    "scope": "real-account screenshots remain local; no pixels committed"
+  }
+]

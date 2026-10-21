@@ -26,6 +26,8 @@ elif cmd=='tap':
     target=run(W,query); log({'action':'locate','selector':selector,'target':target})
     if not target['ok']: raise SystemExit('Refused absent, occluded or offscreen target '+json.dumps(target))
     if any(word in (target.get('label') or '').lower() for word in ['send','publish','delete','share','like','join','report','follow','save changes']): raise SystemExit('Refused consequential control')
+    state=run(I,'app-state'); log({'action':'foreground-before-tap','state':state})
+    if state.get('state')!=4: raise SystemExit('Refused tap: Rora is not foreground')
     log({'action':'native-tap','target':target,'result':run(I,'tap',str(target['x']),str(target['y']))})
 elif cmd=='swipe':
     run(I,'screenshot',str(E/(label+'-before.png')))

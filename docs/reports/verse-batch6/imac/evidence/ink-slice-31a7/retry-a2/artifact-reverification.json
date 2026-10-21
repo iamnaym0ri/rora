@@ -1,0 +1,10 @@
+{
+  "ordinaryZipSha256": "e54b4fd7ede92b9026bc806f2cc55aa0630b2b285f2bdb2fdaa489f28f4c6211",
+  "ordinaryAssetsVerified": 152,
+  "appAndDylibVerified": true,
+  "codeSignature": "valid",
+  "manifestUnchanged": true,
+  "androidReportLF": "804dcec6ff7dc6c4171e9568e7c19d74caa4f1bca3dbb55fa0d9a8a7b3aa22b3",
+  "androidReportCRLF": "1e70956c1843ed629b60086c37a7bf40d6753ff834f00901f6b34ea5a93527a3",
+  "androidReportHashExplanation": "handoff hashes CRLF working copy; committed LF content equal after line-ending normalization"
+}

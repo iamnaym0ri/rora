@@ -1,0 +1,21 @@
+{
+  "execution": "imac-mvhnyryi-ywsv2",
+  "attempt": "a2",
+  "unsupportedAction": {
+    "action": "ios-device-observation",
+    "go": false,
+    "reason": "not in allowed_side_effects [ios-build,ios-install]",
+    "executionError": "WDA start was in the same orchestration after the rejection; it was immediately stopped. No Rora build/install or UI input occurred."
+  },
+  "correctedWdaGate": {
+    "action": "ios-build",
+    "go": true,
+    "scope": "existing WDA xcodebuild test-without-building, no Rora rebuild"
+  },
+  "ordinaryInstallGate": {
+    "action": "ios-install",
+    "go": true,
+    "scope": "one ordinary in-place restoration after fresh fixture identity and real storage verification"
+  },
+  "oldInterruption": "resolved by owner retry and fresh unlocked/foreground Rora inspection; no renewed owner question"
+}
