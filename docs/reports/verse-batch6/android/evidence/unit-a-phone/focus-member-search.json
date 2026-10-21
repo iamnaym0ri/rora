@@ -1,0 +1,21 @@
+{
+  "evidence": "native-js-located",
+  "at": "2026-10-21T00:19:58.121Z",
+  "ok": true,
+  "action": "tap",
+  "element": {
+    "x": 540,
+    "y": 780,
+    "css": {
+      "x": 192,
+      "y": 277,
+      "w": 333,
+      "h": 40
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "input",
+    "label": "Search people in this Verse"
+  },
+  "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+}

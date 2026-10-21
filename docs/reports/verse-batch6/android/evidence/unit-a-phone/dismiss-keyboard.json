@@ -1,0 +1,16 @@
+{
+  "evidence": "native",
+  "at": "2026-10-21T00:20:13.119Z",
+  "ok": true,
+  "action": "key",
+  "key": "BACK",
+  "code": 4,
+  "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+  "screen": {
+    "awake": true,
+    "keyguard": false,
+    "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "keyboardShown": false,
+    "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+  }
+}

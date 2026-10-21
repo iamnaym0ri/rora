@@ -1,0 +1,21 @@
+{
+  "evidence": "native-js-located",
+  "at": "2026-10-21T00:16:51.065Z",
+  "ok": true,
+  "action": "tap",
+  "element": {
+    "x": 216,
+    "y": 1502,
+    "css": {
+      "x": 77,
+      "y": 534,
+      "w": 104,
+      "h": 34
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "button",
+    "label": "Enter"
+  },
+  "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+}
