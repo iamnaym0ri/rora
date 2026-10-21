@@ -1,0 +1,129 @@
+{
+  "method": "Chromium documentation rendering only, not app or physical proof",
+  "errors": [],
+  "frames": [
+    {
+      "theme": "foundry",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 695,
+          "scrollHeight": 695,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "porcelain",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "content": [
+        {
+          "height": 499,
+          "scrollHeight": 499,
+          "overflow": "auto"
+        }
+      ],
+      "composer": 58
+    },
+    {
+      "theme": "terrace",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "content": [
+        {
+          "height": 695,
+          "scrollHeight": 912,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "porcelain",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "content": [
+        {
+          "height": 145,
+          "scrollHeight": 410,
+          "overflow": "auto"
+        }
+      ],
+      "composer": 58
+    },
+    {
+      "theme": "foundry",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 695,
+          "scrollHeight": 695,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "porcelain",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "content": [
+        {
+          "height": 695,
+          "scrollHeight": 695,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "foundry",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 695,
+          "scrollHeight": 695,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "porcelain",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "content": [
+        {
+          "height": 695,
+          "scrollHeight": 695,
+          "overflow": "auto"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Inter",
+    "Inter",
+    "Inter",
+    "Spectral",
+    "Spectral",
+    "Archivo",
+    "Archivo"
+  ]
+}

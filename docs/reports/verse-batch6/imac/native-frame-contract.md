@@ -41,3 +41,11 @@ Baseline Main1956 →0 is also a DOM restoration seam: `.main-verses-mobile-stag
 ## Coverage gate
 
 Native focus/return must be measured on iPhone; Android's corresponding frame/Back needs its own physical slice proof. This native source alone is not P2, all-layout review, keyboard-complete, large-text-complete, or Stage1 complete. The next client slice must carry the native commit and meet D1–D10 at the actual text/keyboard sizes. See the paired baseline and [native verification](native-origin-report.md) for fixture limits.
+
+### NR-1 / C6-NATIVE-01 — binding release condition
+
+Server review #591 passed exact native source `31456da52dbba75959a05b64ab4a3816ec3e7731` with this condition: the hold matches **every local iPhone `/verse/:name/*` route**, not just Reader. Before native `1a00eb448dc2ff5ff0695c1a3799c8689ed527c8` enters a combined R or owner build, the integrated client must show physical iPhone focused-field **and primary-action visibility** for Reader, Channel Hub, Showcase, Command Panel, Design Studio inspector, Aesthetic and live legacy recipes. Correct placement and scrolling must survive keyboard dismissal and Back. Do not release native-only as keyboard-complete or infer recipe coverage from route-policy tests.
+
+Server source audit found that the existing `.layout-chat-hub` keyboard rule misses the mounted Switchboard host; Showcase and Reader also lack sufficient visible-height consumption, and the old panel measures800px with the keyboard. URL-only native policy cannot distinguish these recipes. No new bridge is justified by that fact: consume the delivered measurements in each real mounted surface, including portals.
+
+The [Channel Hub round](channel-hub-direction.md) adds **baseline**, not repaired, physical evidence for Stage Forward Rail: empty `case_law` composer focus changes outerY0→388, root y0→−388, visible896→508; field y774→386 and send control y780→392. Native Done restores outer0/visible896. The field is visible only because the whole page pans and loses its identity. The native-only build was not reinstalled this turn. This confirms why Channel Hub needs its inner frame before the hold can be integrated; it does not close NR-1 for Channel Hub or any other surface.
