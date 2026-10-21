@@ -195,3 +195,24 @@ Android's B6-D-FREEZE-03: nine comparisons, read from a throwaway regeneration o
 No permission is relaxed and no stored data or lock changes (V4).
 
 Combined result: freeze 9561/9561, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A client older than `57418695` now fails by exactly these comparisons. That is intended.
+
+## VERSE-B6 reconciliation 8 (android product `583d8b02`, publication `2f401275`, 2026-10-21)
+
+Android's B6-E-FREEZE-01 (Unit E foundation, Showcase): nine comparisons, read from a throwaway regeneration of this backend-logic + `2f401275` and applied structurally (line numbers kept; nothing else moved).
+
+* **`showcase_wall` `showcase:view-setup`**, eight fields:
+  * `intent` `SHOWCASE_RUNTIME_ACTION` → `OPEN_COMMAND_PANEL`;
+  * `payloadShape` `{action, recipe, source}` → `{initialSection}` (`"setup"`);
+  * `embeddedSection` → `setup`;
+  * `destinationShapes` runtime-dispatch → embedded;
+  * `destinationSheets` += `commandPanel`;
+  * `destinationComponents` += `CommandPanelSetupSection`;
+  * `handlerBodyHash` `bb5bb9d4…` → `edfb6d6c…`;
+  * `terminalAuthority` → client-only (the section's own reads carry the authority).
+
+  This is Reader's reconciliation 2 for Showcase. Setup was a window event to the mounted wall, with no listener count, acknowledgement or rejection, and nothing at all when the wall was unmounted. It is now the embedded `CommandPanelSetupSection`, which reads the server's owner-only `setup_progress` (C6-SETUP; Showcase existence reads, SC-4). The gate is unchanged: `requiredRole: "owner"`, `verse.settings.manage`.
+* **`EXIT_VERSE` `bodyHash`** `f946edd0dfa0b99b` → `030c6f51e47e07ae` (`bodyChars` 848 → 883). The arm adds the sender `ShowcaseFrame` to the direct-exit exemption (`CommandPanelBlock`, `ReaderFrame`, `ChannelHubPhone`). The Showcase phone frame emits it only at the root, after its own steps back: composer, open work, series filter, then non-wall section. It leaves for the stored Main origin; a signed-out visitor goes to `/main` without the intent. This is the owner's Exit Verse rule, the same as C6-FRAME-01. The worded Exit Verse stays the last Menu entry.
+
+No permission is relaxed and no stored data or lock changes (V4).
+
+Combined result: freeze 9561/9561, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A client older than `583d8b02` now fails by exactly these comparisons. That is intended.

@@ -23434,13 +23434,11 @@
       "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "SHOWCASE_RUNTIME_ACTION",
+      "intent": "OPEN_COMMAND_PANEL",
       "payloadShape": {
-        "action": "string",
-        "recipe": "string",
-        "source": "string"
+        "initialSection": "string"
       },
-      "embeddedSection": null,
+      "embeddedSection": "setup",
       "priority": 10,
       "telemetryKey": "command.showcase.view_setup",
       "badge": null,
@@ -23473,12 +23471,19 @@
       "capabilityGate": "setup",
       "intentResolves": true,
       "destinationShapes": [
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
       "verseNavLine": 3785,
-      "handlerBodyHash": "bb5bb9d4c31f40d9",
-      "destinationComponents": [],
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelSetupSection",
+          "source": "blocks/features/commandPanelOperationalSections.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -23498,8 +23503,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "showcaseRuntimeService (on the later submit, not on dispatch)",
-        "enforces": "window CustomEvent with no listener count, acknowledgement or rejection; vanishes when the wall is unmounted"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [
         "H04"

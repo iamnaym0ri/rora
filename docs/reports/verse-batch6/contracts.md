@@ -612,6 +612,13 @@ Never relax a permission to obtain data for a design.
 - **Share:** `POST /verses/:id/showcase/share` hands out Rora's canonical links. The wall gets `/s/verse/<id>/<slug>`, a work gets `/s/verse-post/<workId>/<slug>`, with `url` absolute on the public origin. The wall's own address (`/showcase/<slug>`) is never handed out; it stays reachable only by its direct address. The runtime projection's `share` is `{ slug, path, url, publiclyReadable }` (`wallPath` removed).
 - **Nothing else is relaxed.**
 - **android:** use `data.url` (never `window.location.origin + path`, which is the WebView's origin on a phone).
+- **E-PUBLIC-SHARE-01 (set 19): the signed-out wall's own Share.** `GET /verses/showcase/public/:slug/wall` now carries **`share: { wallUrl: string | null }`**.
+  - `wallUrl` is the same canonical `/s/verse/<id>/<slug>` link members share (`shareTargets`), absolute on the public origin.
+  - It is `null` when no public site origin is configured, never a relative path.
+  - The value is identical for every viewer, so the wall stays shared-cacheable (`max-age=30`).
+  - It names only the public Verse already shown and grants nothing. No new personal data, no slug invented.
+  - An invite-only or private Verse has no public wall (404), so it has no share.
+  - **android:** a visitor's Share uses `share.wallUrl`; when it is `null`, refuse Share locally. The work link is the client's `/s/verse-post/<workId>` on that same origin (`publicShowcaseShareUrl`).
 
 ---
 
@@ -657,7 +664,8 @@ These are the two migrations written and proven; **neither is applied**. Both go
 | 3 | 2026-10-21 | backend `2609c1c9` + `db2626d1` (pin 409); docs `c0e456cd` | full C6-CMD.SC and C6-CMD.CH maps; C6-CMD.SH shared sections; SH-1 (mute ignored in Reader/Showcase discussions) fixed; R1 report-queue projection (no reporter id) and R2 report dedupe; CH-1, CH-2, CH-4, SC-3 client contracts; C6-DS (Design Studio check incl. 3 disposable-Postgres proofs); C6-OPS operation map; C6-LIM named limitations (CH-L1 with a NEW SYSTEM proposal); F2 answered (client-only) |
 | 4 | 2026-10-21 | backend `394d0d87`; this revision's docs commit | C6-FRAME-01 (android's Reader frame exit reviewed, frozen `EXIT_VERSE` reconciled); C6-ID.F2 contract: cold-entry `identity` on `/verses/resolve/:slug` |
 | 5 | 2026-10-21 | docs `48d078d8` | C6-NATIVE-01 assembly gate from the ios-review of `31456da5` (native `1a00eb44` passes; release only with every /verse input surface proven on iPhone) |
-| 18 | 2026-10-21 | this revision's commit | D-RECOVERY-01: `GET /verses/:id/moderation/reports/:reportId` (by-id status read) and the queue's failed read as `503 REPORTS_READ_FAILED`; C6-OPS report-resolve recovery; freeze reconciliation 7 (`owner:access-requests` → embedded access page) |
+| 19 | 2026-10-21 | this revision's commit | E-PUBLIC-SHARE-01: `share: { wallUrl }` on the public Showcase wall (C6-AUTH.Q1); command freeze reconciliation 8 (`showcase:view-setup` embedded Setup; `EXIT_VERSE` ShowcaseFrame sender) |
+| 18 | 2026-10-21 | `01fc78ab` | D-RECOVERY-01: `GET /verses/:id/moderation/reports/:reportId` (by-id status read) and the queue's failed read as `503 REPORTS_READ_FAILED`; C6-OPS report-resolve recovery; freeze reconciliation 7 (`owner:access-requests` → embedded access page) |
 | 17 | 2026-10-21 | `2b0b72a7` | S-GRANT-NAME: owner-only `member: {subaccountId, displayName} \| null` on `recipeState.channel_grants` and the owner's `access_requests` (Verse persona only) |
 | 16 | 2026-10-21 | `9cbeab7f` | Android B6-D-FREEZE-01: C6-CH-GRANT client implementation reviewed (S-GRANT-NAME opened); CH-4 accent-only Channel Hub legacy design; command freeze reconciliation 5 (11 comparisons) |
 | 15 | 2026-10-21 | `b1ad95e7` | Android B6-C-FREEZE-02: L10 implemented by android `ac59d5dc` (accent-only legacy Reader design editor) and reviewed; command freeze reconciliation 4 (`reader:design` payload shape; `designCustomize` imports `useEffect`) |

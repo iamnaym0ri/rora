@@ -1,0 +1,18 @@
+VERSE-B6 server set 19, rora-Server, 2026-10-21T22:27:57Z
+
+== focused (head) ==
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+
+== negative control: same file with showcaseRuntimeService.js at 01fc78ab ==
+2 failed (the two share cases) | 21 passed (authority cases guard existing behaviour)
+
+== freeze: this backend-logic + android 2f401275 (product 583d8b02) ==
+Command Panel operations contract — 18/18; Command Panel freeze (Phase 0a) — 9561/9561; exit 0
+
+== whole backend vitest vs dec33f21 (placeholder env) ==
+head: 238 files, 58 failed (inherited), tests 2487/2481 passed; failing at head but not base: []; new failing tests: 0
+
+== legal ==
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+showcaseRuntimeService.js re-bound; activationAllowed=false
