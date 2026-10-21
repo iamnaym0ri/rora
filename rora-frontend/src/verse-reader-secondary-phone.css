@@ -121,3 +121,10 @@
   .rd-studio-page .dsx[data-short="1"] .dsx-head .dsx-verse-name { align-self: center; grid-row: 1 / 3; }
   .rd-studio-page .dsx .dsx-barmsg span { display: none; }
 }
+
+@media (max-width:599.98px) {
+  .rora-verse-runtime .rd-design-page .v-sheet :is(.v-sheet-btn,.v-sheet-close,.v-sheet-input) { color: var(--rd-tx); background: var(--rd-panel); border-color: var(--rd-line-s); }
+  .rora-verse-runtime .rd-design-page .v-sheet .v-sheet-btn:hover { color: var(--rd-tx); background: var(--rd-elev); }
+  .rd-design-page .v-sheet .v-design-custom-accent { height: auto; min-height: 44px; max-width: 100%; white-space: normal; }
+  .rd-design-page .v-design-swatch[data-selected="true"] { box-shadow: 0 0 0 2px var(--rd-bg), 0 0 0 4px var(--rd-tx); }
+}

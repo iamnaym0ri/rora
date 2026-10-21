@@ -1,3 +1,4 @@
+import {commandTextContrast} from '../fixtures/verse-b6-contrast.mjs';
 import { test, expect } from '@playwright/test';
 import { openReader, mockReaderApi, SLUG, VERSE_ID } from './reader-stabilization.fixture';
 import { mockAuthenticatedApi, waitForAppReady } from './helpers';
@@ -77,7 +78,7 @@ for (const layout of ['ink_archive', 'reading_room', 'broadsheet']) test(`unboun
   await page.locator('[data-role="design-accent"]').fill('#469bca');
   await page.locator('[data-role="sheet-submit"]').click();
   await expect(page.getByText('Design updated.',{exact:true})).toBeVisible();
-  expect(writes).toHaveLength(1);expect(writes[0].builder_config.designProfile).toEqual({density:'comfortable',typography:'serif',accent:'#469bca'});
+  expect(writes).toHaveLength(1);expect(writes[0].builder_config.designProfile).toMatchObject({density:'comfortable',typography:'serif',accent:'#469bca',emptyState:'minimal',navigationSkin:'lobby',palette:'mono',surface:'dark'});
   expect(JSON.stringify(writes)).not.toContain('reader.layout.');
   await page.reload();
   const root=page.locator(layout==='ink_archive'?'.rd-ink':`.rd-phone-${layout}`);await expect(root).toBeVisible();
@@ -85,4 +86,20 @@ for (const layout of ['ink_archive', 'reading_room', 'broadsheet']) test(`unboun
   // The overlay is a route coordinate and correctly survives reload.
   await expect(page.locator('.rd-design-page')).toBeVisible();
   await page.getByRole('button',{name:'Custom',exact:true}).click();await expect(page.locator('[data-role="design-accent"]')).toHaveValue('#469bca');
+});
+
+
+test.describe('legacy tool chrome and failure',()=>{
+ test.use({isMobile:true,hasTouch:true});
+ for(const preset of [0,1])for(const scale of [100,200])test(`legacy chrome ${preset} ${scale}`,async({page})=>{
+  await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+  await openReader(page,{width:384,height:832},'owner',{layoutKey:'reader.layout.ink_archive.v1',presentationSurfaces:resolveReaderPresentationV2(READER_PRESETS_V2[preset])});
+  await page.route(`**/verses/${VERSE_ID}/admin/config`,r=>r.fulfill({status:404,json:{message:'Unavailable'}}));
+  await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();await page.getByRole('textbox',{name:/Search/i}).fill('Customize design');await page.locator('[data-command-id="reader:design"]').click();
+  await page.evaluate(s=>document.documentElement.style.setProperty('-webkit-text-size-adjust',s+'%'),scale);
+  await page.getByRole('button',{name:'Custom',exact:true}).click();await page.locator('[data-role="design-accent"]').fill('#469bca');await page.locator('[data-role="sheet-submit"]').click();
+  await expect(page.locator('[data-role="sheet-error"]')).toBeVisible();await expect(page.locator('[data-role="sheet-success"]')).toHaveCount(0);
+  const result=await page.locator('.rd-design-page').evaluate((el,fn)=>{const frame=el.getBoundingClientRect();return {contrast:(0,eval)('('+fn+')')(el),outer:scrollY,controls:[...el.querySelectorAll('button,input')].filter(e=>e.getBoundingClientRect().height).map(e=>({text:e.textContent,rect:e.getBoundingClientRect().toJSON(),frame:frame.toJSON()}))}},commandTextContrast.toString());
+  expect(result.contrast.failures).toEqual([]);expect(result.outer).toBe(0);for(const c of result.controls){expect(c.rect.width).toBeGreaterThanOrEqual(44);expect(c.rect.height).toBeGreaterThanOrEqual(44);expect(c.rect.right).toBeLessThanOrEqual(c.frame.right+1);expect(c.rect.left).toBeGreaterThanOrEqual(c.frame.left-1);}
+ });
 });
