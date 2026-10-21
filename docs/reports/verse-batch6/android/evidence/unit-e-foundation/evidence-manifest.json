@@ -1,0 +1,191 @@
+{
+  "productSource": "583d8b0263d02f268a0adbb54e3d326757a6df57",
+  "byteSource": "git-index canonical blobs",
+  "files": [
+    {
+      "path": "browser-cancelled-setup.txt",
+      "sha256": "c560ce78f54934acf48c49f8267a59777fd9101858e5b1f1c5098ebfb0104972",
+      "bytes": 844
+    },
+    {
+      "path": "browser-cold-retry.txt",
+      "sha256": "9db7690d71679af41c5beecbf261141bbe9dd712c13aec2f9976c3fa7e843f40",
+      "bytes": 984
+    },
+    {
+      "path": "browser-corrected.txt",
+      "sha256": "16bff83874b7abef02d1ab54913676a79c306391c26dafbb651a2405661f019c",
+      "bytes": 5737
+    },
+    {
+      "path": "browser-final.txt",
+      "sha256": "2af9753f4f77587373d1d9f59d8e3732750cba8492b453a24c5a2d0fbbc60f66",
+      "bytes": 5642
+    },
+    {
+      "path": "browser-first.txt",
+      "sha256": "34a171b41cdeef26207f798aa352f74938b29d1a871be1f7a2a78510985b625d",
+      "bytes": 6233
+    },
+    {
+      "path": "browser-second.txt",
+      "sha256": "950c8a84714941052f3b54b12d0331d4536a538e61c625aafa0e46b583937433",
+      "bytes": 2495
+    },
+    {
+      "path": "captures/verse-b6-showcase-cabinet--09006-eturn-and-native-Back-owner/large-home.png",
+      "sha256": "dc70d3198809c260811c8b9b92783d500737ec43d822106097ef92dd26c7579c",
+      "bytes": 58733
+    },
+    {
+      "path": "captures/verse-b6-showcase-cabinet--2ad9c-rrival-work-return-and-Menu/arrival.png",
+      "sha256": "a027c9b62667933ef055204287dee3884e01b93f66367349b1ec5e594281bc24",
+      "bytes": 66177
+    },
+    {
+      "path": "captures/verse-b6-showcase-cabinet--2ad9c-rrival-work-return-and-Menu/menu.png",
+      "sha256": "beacc0026b178a514a1640b788c5e94082a85a41d9bd1e964b338c8390a401c3",
+      "bytes": 29405
+    },
+    {
+      "path": "captures/verse-b6-showcase-cabinet--2ad9c-rrival-work-return-and-Menu/work.png",
+      "sha256": "36d37ce06c45f03b9e549c39e5718440eb5b0561c8f86e3740a2b57c82f4c886",
+      "bytes": 36518
+    },
+    {
+      "path": "captures/verse-b6-showcase-cabinet--85ad2-rrival-work-return-and-Menu/arrival.png",
+      "sha256": "6a5f7df3654fc88b2a71c5818078fda3f6b16dd93c9bea1fd00fa2ca86b69d55",
+      "bytes": 65143
+    },
+    {
+      "path": "captures/verse-b6-showcase-cabinet--85ad2-rrival-work-return-and-Menu/menu.png",
+      "sha256": "a7149c50348a88d21f1ba5cbc0eeb68f1f1d7f818086fbaa697573347e8f51bc",
+      "bytes": 29008
+    },
+    {
+      "path": "captures/verse-b6-showcase-cabinet--85ad2-rrival-work-return-and-Menu/work.png",
+      "sha256": "c39d8167b25329f9d1e42d0050518caca32e78d734659738df7841a6ff04dc24",
+      "bytes": 39173
+    },
+    {
+      "path": "captures/verse-b6-showcase-homeRail-4964b-eturn-and-native-Back-owner/large-home.png",
+      "sha256": "30c757086969132cbc4c5411534815cbd58ac9201a8bf1e70bc621b517a6ee59",
+      "bytes": 60983
+    },
+    {
+      "path": "captures/verse-b6-showcase-homeRail-5781f-rrival-work-return-and-Menu/arrival.png",
+      "sha256": "6fd5098f2c5c5fb37fbaecf857de88f9e9cadb5dea22281c1f77d1a1e58a8a42",
+      "bytes": 52792
+    },
+    {
+      "path": "captures/verse-b6-showcase-homeRail-5781f-rrival-work-return-and-Menu/menu.png",
+      "sha256": "a7149c50348a88d21f1ba5cbc0eeb68f1f1d7f818086fbaa697573347e8f51bc",
+      "bytes": 29008
+    },
+    {
+      "path": "captures/verse-b6-showcase-homeRail-5781f-rrival-work-return-and-Menu/work.png",
+      "sha256": "24d6b8dba1450df427e045ab864d3e73d40c1be280b7f3ffe10a048b6ee2a032",
+      "bytes": 46408
+    },
+    {
+      "path": "captures/verse-b6-showcase-homeRail-5ba9c-rrival-work-return-and-Menu/arrival.png",
+      "sha256": "c72fdd3742f60f82371037e25e03b4997516bf59c199220116e6db335a223495",
+      "bytes": 57851
+    },
+    {
+      "path": "captures/verse-b6-showcase-homeRail-5ba9c-rrival-work-return-and-Menu/menu.png",
+      "sha256": "beacc0026b178a514a1640b788c5e94082a85a41d9bd1e964b338c8390a401c3",
+      "bytes": 29405
+    },
+    {
+      "path": "captures/verse-b6-showcase-homeRail-5ba9c-rrival-work-return-and-Menu/work.png",
+      "sha256": "d2927b6e81d31e0384a735297e996ab0b121533eeb4f202317d29d6ee19b837b",
+      "bytes": 46407
+    },
+    {
+      "path": "captures/verse-b6-showcase-promenad-498f9-eturn-and-native-Back-owner/large-home.png",
+      "sha256": "92b2a9b1f2b32864f1638dce4092b6715d364ed92105c998b8febc3f44b41b47",
+      "bytes": 58770
+    },
+    {
+      "path": "captures/verse-b6-showcase-promenad-78677-rrival-work-return-and-Menu/arrival.png",
+      "sha256": "bfe5c268346446ebd1d7c939b6e6a1e204ed9fab125efe9707b4db3403534feb",
+      "bytes": 55923
+    },
+    {
+      "path": "captures/verse-b6-showcase-promenad-78677-rrival-work-return-and-Menu/menu.png",
+      "sha256": "a7149c50348a88d21f1ba5cbc0eeb68f1f1d7f818086fbaa697573347e8f51bc",
+      "bytes": 29008
+    },
+    {
+      "path": "captures/verse-b6-showcase-promenad-78677-rrival-work-return-and-Menu/work.png",
+      "sha256": "7c87c41f15091aecb14e911c4d5fa698e3ff8463b389617db853e1cb4767c8ae",
+      "bytes": 42503
+    },
+    {
+      "path": "captures/verse-b6-showcase-promenad-9e257-rrival-work-return-and-Menu/arrival.png",
+      "sha256": "b0d82bcc19d97cc7a10d3d13eee824efd75270eadb18d9929411454c9ddd03c6",
+      "bytes": 56101
+    },
+    {
+      "path": "captures/verse-b6-showcase-promenad-9e257-rrival-work-return-and-Menu/menu.png",
+      "sha256": "beacc0026b178a514a1640b788c5e94082a85a41d9bd1e964b338c8390a401c3",
+      "bytes": 29405
+    },
+    {
+      "path": "captures/verse-b6-showcase-promenad-9e257-rrival-work-return-and-Menu/work.png",
+      "sha256": "74de9e85f4ee74b4e7896a324462c04c021b492247f4f930c6c11e3590c0f50e",
+      "bytes": 38783
+    },
+    {
+      "path": "cold-start-timeout.md",
+      "sha256": "3d7ba49442f9356be3bcf55c18cfac03fb0ee3fbe560edea90ae024629a42ea8",
+      "bytes": 97
+    },
+    {
+      "path": "command-gate.txt",
+      "sha256": "13c7d2f5be9538c57d355dba3770de5ecae781c9d897e8502739d0fd0308ff4a",
+      "bytes": 3489
+    },
+    {
+      "path": "legal.txt",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "bytes": 181
+    },
+    {
+      "path": "lint-baseline.txt",
+      "sha256": "7aa34a0974f30c0525624d2a70443a8b882c56f932b72252dc34c27d9f67fb1e",
+      "bytes": 1703
+    },
+    {
+      "path": "lint-final.txt",
+      "sha256": "d6c8299c25133c22d4c8571801c91190e85778f4b7f40e7976b9939ca19ccc7c",
+      "bytes": 1764
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "c64b03faaf76df045abb11522ea2ba7bf6964ebe2d1d6a7a8d837e1a98105345",
+      "bytes": 147
+    },
+    {
+      "path": "share-test.txt",
+      "sha256": "ed5c7e15cb637c731f9e593f7e2cb690ec21dfe904bbdf97b52a2a1d45161779",
+      "bytes": 204
+    },
+    {
+      "path": "source-carry.json",
+      "sha256": "6d68c22c1fbfab3c1690b9d1aeb27823e97ec7591b4b96b5a6dcd8b0f1b04179",
+      "bytes": 930
+    },
+    {
+      "path": "source-trees.json",
+      "sha256": "7a2d580770ef0abc0e9f7c2754432182af44baa76d9ce1a80dbb41dbf7ddfee2",
+      "bytes": 482
+    },
+    {
+      "path": "verification.json",
+      "sha256": "ef72ef69b43fe2b4712abb288dfc6fcde94cac8baac826b29f07841466e177fc",
+      "bytes": 1221
+    }
+  ]
+}

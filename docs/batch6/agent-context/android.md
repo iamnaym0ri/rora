@@ -2,7 +2,7 @@
 
 ## 1 RESUME HERE
 
-UnitE foundation checkpoint / android-continue execution android-mviir6q4-ruedl. Worktree C:/rw/main-b4; branch android/verse-b6; product E1_SOURCE, publication is docs/evidence child. Started445447c031fa76975965d89659258683d954075d, whose combined D+C/Q12 review remains independently bound. Coordinator explicitly authorized pipelinedE. Server01fc78ab was already integrated; no new server merge.
+UnitE foundation checkpoint / android-continue execution android-mviir6q4-ruedl. Worktree C:/rw/main-b4; branch android/verse-b6; product 583d8b0263d02f268a0adbb54e3d326757a6df57, publication is docs/evidence child. Started445447c031fa76975965d89659258683d954075d, whose combined D+C/Q12 review remains independently bound. Coordinator explicitly authorized pipelinedE. Server01fc78ab was already integrated; no new server merge.
 
 DONE C/I: all3Q9 phone homes (HomeRail collection, Promenade horizontal exhibition, Cabinet records), existing runtime/scroll owners, nested/root Back, gallery positions, isolated More, official-title/artist separation, two real presets across home/work/Menu. Showcase Menu/Studio phone-page palette adapter; setup command now opens Setup page. Member share consumes server canonical URL; definitive runtime denial clears retained work. Main/draft-preview renderers unchanged; no new system. Not finalE/slice/phone proof.
 
@@ -19,7 +19,7 @@ WORKTREE: turn-owned source/tests/docs committed. Preserve original5untracked pa
 
 ## 2 READ FIRST
 
-- NOW: docs/reports/verse-batch6/android/unit-e-foundation-2026-10-21.md and evidence/unit-e-foundation/{verification.json,command-gate.txt,browser-corrected.txt}. Product E1_SOURCE.
+- NOW: docs/reports/verse-batch6/android/unit-e-foundation-2026-10-21.md and evidence/unit-e-foundation/{verification.json,command-gate.txt,browser-corrected.txt}. Product 583d8b0263d02f268a0adbb54e3d326757a6df57.
 - Accepted Showcase direction: fetched origin/ios/verse-b6 file docs/reports/verse-batch6/imac/showcase-direction.md atb4accbf8997b8f9850310201c7a3b944db4733e0; Q9 supersedes its old pending owner-option wording. Contracts C6-CMD.SC/SC-3, C6-OP.1/SC-OP/Q4.
 
 - NOW: docs/reports/verse-batch6/android/unit-d-complete-2026-10-21.md; evidence/unit-d-complete/{verification.json,source-trees.json,source-carry.json,evidence-manifest.json}; productbd9b9c9e.

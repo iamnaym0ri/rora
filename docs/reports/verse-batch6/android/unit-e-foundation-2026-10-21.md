@@ -1,6 +1,6 @@
 # Unit E — Showcase phone foundation
 
-Android / VERSE-B6 revision1 / 21 October2026. Task android-continue, execution android-mviir6q4-ruedl. Source begins at445447c031fa76975965d89659258683d954075d, the exact UnitD slice under independent review. Product source: E1_SOURCE. Final publication adds this report/evidence pins only. Server01fc78abe9b404ca01047accc798607268ebc446 already integrated; no new server commit merged.
+Android / VERSE-B6 revision1 / 21 October2026. Task android-continue, execution android-mviir6q4-ruedl. Source begins at445447c031fa76975965d89659258683d954075d, the exact UnitD slice under independent review. Product source: 583d8b0263d02f268a0adbb54e3d326757a6df57. Final publication adds this report/evidence pins only. Server01fc78abe9b404ca01047accc798607268ebc446 already integrated; no new server commit merged.
 
 This is a substantial UnitE progress checkpoint and contract request, **not the final Showcase slice**. The coordinator explicitly authorized pipelining E while the iMac reviews445447c0. Nothing here changes that review's immutable source. B6-1.04/.05/.06/.15/.16/.17/.19/.22/.23/.24 advance; all remain open across Stage1.
 
@@ -30,7 +30,7 @@ Legal: only the changed verseNav binding refreshed; activationAllowed=false. Fou
 
 ### B6-E-FREEZE-01 [C/I; blocks APK build]
 
-Reconcile exactly these intended comparisons against E1_SOURCE after reviewing the behaviour:
+Reconcile exactly these intended comparisons against 583d8b0263d02f268a0adbb54e3d326757a6df57 after reviewing the behaviour:
 
 1. showcase_wall/showcase:view-setup: intent SHOWCASE_RUNTIME_ACTION → OPEN_COMMAND_PANEL; payloadShape becomes {initialSection:string}; embeddedSection becomes setup; destinationShapes runtime-dispatch → embedded; destinationSheets adds commandPanel; handlerBodyHash bb5bb9d4c31f40d9 → edfb6d6c3198855c; destinationComponents adds CommandPanelSetupSection; terminalAuthority becomes the existing embedded client page. Owner/settings.manage gate remains unchanged; real task commands and persisted setup truth remain server-owned. The old host handler remains for compatibility.
 2. EXIT_VERSE bodyHash f946edd0dfa0b99b → 030c6f51e47e07ae: adds ShowcaseFrame beside ReaderFrame/ChannelHubPhone in the direct root-exit exemption. It calls the existing stored-Main-origin/history cleanup. No authority change.

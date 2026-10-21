@@ -2,7 +2,7 @@
 
 ## Android
 
-Current product source: E1_SOURCE on android/verse-b6; publication adds evidence/docs pins. [Resume context](../../batch6/agent-context/android.md), [Unit E foundation report](android/unit-e-foundation-2026-10-21.md), [evidence](android/evidence/unit-e-foundation/verification.json), [ledger](ledger.md).
+Current product source: 583d8b0263d02f268a0adbb54e3d326757a6df57 on android/verse-b6; publication adds evidence/docs pins. [Resume context](../../batch6/agent-context/android.md), [Unit E foundation report](android/unit-e-foundation-2026-10-21.md), [evidence](android/evidence/unit-e-foundation/verification.json), [ledger](ledger.md).
 
 UnitE is pipelined by the coordinator while iMac reviews exact445447c031fa76975965d89659258683d954075d. Three Q9 phone homes, original gallery/URL owners, vertical/horizontal returns, More isolation, official title/artist, and configured Menu pages are implemented in source/isolated fixtures. Canonical member sharing uses the server URL; definitive denial clears retained work. No new P2/build/install/O; not a Showcase slice. MAIN UI TOUCHED: none this turn; prior Q5/Q10/Q12 unchanged. NEW SYSTEM: none.
 

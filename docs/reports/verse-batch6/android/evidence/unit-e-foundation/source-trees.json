@@ -1,0 +1,11 @@
+{
+  "productSource": "583d8b0263d02f268a0adbb54e3d326757a6df57",
+  "trees": {
+    "rora-frontend": "f94827c6a5735baf1e0e60ef01a47a1f8d50f411",
+    "rora-frontend/src": "802d9daec9d126c65c60be7fa94d97cb751f0b4f",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "64665a1fc248b07af8212c527647b3694a814da8",
+    "shared": "1390ab03e77ca67937f980c5318eb54230568bde"
+  }
+}
