@@ -1,0 +1,10 @@
+{"name":"preview","version":"V2","palette":"daylight","scale":"200","outer":0,"failures":[],"contrast":[],"fieldBottom":143,"visible":832}
+file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-c-close/capture-studio.mjs:47
+  throw new Error('Target not reached: ' + expression);
+        ^
+
+Error: Target not reached: document.querySelector('button[aria-label="Open design map"]')
+    at tap (file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-c-close/capture-studio.mjs:47:9)
+    at async file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-c-close/capture-studio.mjs:78:3
+
+Node.js v24.21.0

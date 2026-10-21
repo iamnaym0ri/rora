@@ -1,0 +1,183 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts verse-b6-reader-operations.spec.ts -g resource creation
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:34620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:27744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\visual\verse-b6-reader-operations.spec.ts:88:66 › ink_archive: resource creation partial outcome, edit failure and removal remain truthful (1.0m)
+(node:34648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\visual\verse-b6-reader-operations.spec.ts:88:66 › reading_room: resource creation partial outcome, edit failure and removal remain truthful (1.0m)
+(node:8752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\visual\verse-b6-reader-operations.spec.ts:88:66 › broadsheet: resource creation partial outcome, edit failure and removal remain truthful (1.0m)
+
+
+  1) tests\visual\verse-b6-reader-operations.spec.ts:88:66 › ink_archive: resource creation partial outcome, edit failure and removal remain truthful 
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Save resource', exact: true })[22m
+    [2m    - locator resolved to <button type="submit" aria-label="Save resource" data-role="resource-edit-save" class="v-command-panel-resource-btn primary">…</button>[22m
+    [2m  - attempting click action[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m    - waiting 20ms[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m      - waiting 100ms[22m
+    [2m    56 × waiting for element to be visible, enabled and stable[22m
+    [2m       - element is visible, enabled and stable[22m
+    [2m       - scrolling into view if needed[22m
+    [2m       - done scrolling[22m
+    [2m       - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m     - retrying click action[22m
+    [2m       - waiting 500ms[22m
+
+
+      108 |   await expect(page.locator('[data-role="resource-edit-form"]').getByLabel('Title',{exact:true})).toHaveValue('Retained local edit');
+      109 |   expect(item.title).toBe('New reference');rejectEdit=false;
+    > 110 |   await page.getByRole('button',{name:'Save resource',exact:true}).click();
+          |                                                                    ^
+      111 |   await expect(page.locator('[data-role="resource-edit-form"]')).toHaveCount(0);expect(item.title).toBe('Retained local edit');
+      112 |   page.once('dialog',d=>d.accept());await page.locator('[data-role="resource-delete"]').click();
+      113 |   await expect(page.locator('.v-command-panel-resources')).toContainText('Removed from library. Stored bytes and existing placement links were retained');
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-operations.spec.ts:110:68
+
+    Error Context: test-results\verse-b6\verse-b6-reader-operations-549bc-and-removal-remain-truthful\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-operations-549bc-and-removal-remain-truthful\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-operations-549bc-and-removal-remain-truthful\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-reader-operations.spec.ts:88:66 › reading_room: resource creation partial outcome, edit failure and removal remain truthful 
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Save resource', exact: true })[22m
+    [2m    - locator resolved to <button type="submit" aria-label="Save resource" data-role="resource-edit-save" class="v-command-panel-resource-btn primary">…</button>[22m
+    [2m  - attempting click action[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m    - waiting 20ms[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m      - waiting 100ms[22m
+    [2m    100 × waiting for element to be visible, enabled and stable[22m
+    [2m        - element is visible, enabled and stable[22m
+    [2m        - scrolling into view if needed[22m
+    [2m        - done scrolling[22m
+    [2m        - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m      - retrying click action[22m
+    [2m        - waiting 500ms[22m
+
+
+      108 |   await expect(page.locator('[data-role="resource-edit-form"]').getByLabel('Title',{exact:true})).toHaveValue('Retained local edit');
+      109 |   expect(item.title).toBe('New reference');rejectEdit=false;
+    > 110 |   await page.getByRole('button',{name:'Save resource',exact:true}).click();
+          |                                                                    ^
+      111 |   await expect(page.locator('[data-role="resource-edit-form"]')).toHaveCount(0);expect(item.title).toBe('Retained local edit');
+      112 |   page.once('dialog',d=>d.accept());await page.locator('[data-role="resource-delete"]').click();
+      113 |   await expect(page.locator('.v-command-panel-resources')).toContainText('Removed from library. Stored bytes and existing placement links were retained');
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-operations.spec.ts:110:68
+
+    Error Context: test-results\verse-b6\verse-b6-reader-operations-03cf6-and-removal-remain-truthful\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-operations-03cf6-and-removal-remain-truthful\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-operations-03cf6-and-removal-remain-truthful\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\verse-b6-reader-operations.spec.ts:88:66 › broadsheet: resource creation partial outcome, edit failure and removal remain truthful 
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Save resource', exact: true })[22m
+    [2m    - locator resolved to <button type="submit" aria-label="Save resource" data-role="resource-edit-save" class="v-command-panel-resource-btn primary">…</button>[22m
+    [2m  - attempting click action[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m    - waiting 20ms[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m      - waiting 100ms[22m
+    [2m    97 × waiting for element to be visible, enabled and stable[22m
+    [2m       - element is visible, enabled and stable[22m
+    [2m       - scrolling into view if needed[22m
+    [2m       - done scrolling[22m
+    [2m       - <div class="rora-service-layer is-visible">…</div> intercepts pointer events[22m
+    [2m     - retrying click action[22m
+    [2m       - waiting 500ms[22m
+
+
+      108 |   await expect(page.locator('[data-role="resource-edit-form"]').getByLabel('Title',{exact:true})).toHaveValue('Retained local edit');
+      109 |   expect(item.title).toBe('New reference');await page.getByRole('dialog',{name:'Rora is temporarily unavailable'}).getByRole('button',{name:'Close',exact:true}).click();rejectEdit=false;
+    > 110 |   await page.getByRole('button',{name:'Save resource',exact:true}).click();
+          |                                                                    ^
+      111 |   await expect(page.locator('[data-role="resource-edit-form"]')).toHaveCount(0);expect(item.title).toBe('Retained local edit');
+      112 |   await page.locator('[data-role="resource-delete"]').click();await page.getByRole('alertdialog').getByRole('button',{name:'Yes, do it',exact:true}).click();
+      113 |   await expect(page.locator('.v-command-panel-resources')).toContainText(cleanup==='cleanup_retry_required'?'File and placement cleanup is still pending.':cleanup==='retained_current_reference'?'A file still used elsewhere was kept.':'Its stored file was deleted.');
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-operations.spec.ts:110:68
+
+    Error Context: test-results\verse-b6\verse-b6-reader-operations-8f941-and-removal-remain-truthful\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-operations-8f941-and-removal-remain-truthful\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-operations-8f941-and-removal-remain-truthful\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests\visual\verse-b6-reader-operations.spec.ts:88:66 › ink_archive: resource creation partial outcome, edit failure and removal remain truthful 
+    tests\visual\verse-b6-reader-operations.spec.ts:88:66 › reading_room: resource creation partial outcome, edit failure and removal remain truthful 
+    tests\visual\verse-b6-reader-operations.spec.ts:88:66 › broadsheet: resource creation partial outcome, edit failure and removal remain truthful 

@@ -1,4 +1,4 @@
-# Unit B installed fixture
+# Reader Unit B/C installed fixture
 
 This opt-in fixture mounts the product app, Main Hub, Reader and Command Panel with synthetic owner data. It has two separate Verse IDs with the existing Scholarly Slate and Ivory Dossier V2 configurations. No product entrypoint imports it.
 
@@ -11,3 +11,7 @@ Safety: CSP allows same-origin connections only; axios reads static fixture resp
 Use native inputs and current target inspection. Never press live mutation controls. Return to the exact ordinary APK after fixture observation; verify its hash and source, absence of fixture markers/assets/hostname, and legitimate preservation again. No fixture artifact can be a release artifact.
 
 Long-visit return regression: scroll Main Joined before entering either Verse. In the Verse, the fixture-only **Advance fixture time 28 minutes** button advances Date.now without running 28 minutes of timers. It removes itself immediately. Exit with the root arrow, then repeat with the Menu's Exit Verse row and a freshly captured Main offset. Inspect `__B6_DEVICE_FIXTURE__.clock` and the Main scroll element to bind elapsed time and restored position. This is native interaction with an isolated clock, not a real 28-minute wait or background-lifecycle test. Include this label in evidence. The ordinary artifact must contain neither this control nor its marker text.
+
+Unit C: the data generator includes both palettes for Reading Room and Broadsheet plus bound V1 and unbound Ink Archive examples. V1/V2 Studio bootstraps use the current contract and compiled fixture projection. The installed fixture rejects Apply/legacy writes with503 so failure copy can be observed safely; browser suites separately prove successful Apply/reload and all three locked layout round-trips. Creator native checks only focus empty fields; no generated Verse is written on the device.
+
+The final Unit C capture helpers and receipt live under `docs/reports/verse-batch6/android/evidence/unit-c-final-phone/` and `unit-c-scope-copy/`; their report names the precise broad-sweep and final-delta sources. Use the iPhone's own native packaging and preservation process, not Android's generated Capacitor config.

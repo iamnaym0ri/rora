@@ -1,0 +1,129 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6.config.ts verse-b6-reader-operations.spec.ts -g lifecycle
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:17916) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:34176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\visual\verse-b6-reader-operations.spec.ts:61:66 › ink_archive: owner lifecycle uses versioned canonical operations (37.2s)
+(node:10340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\visual\verse-b6-reader-operations.spec.ts:61:66 › reading_room: owner lifecycle uses versioned canonical operations (14.2s)
+(node:26516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\visual\verse-b6-reader-operations.spec.ts:61:66 › broadsheet: owner lifecycle uses versioned canonical operations (14.4s)
+
+
+  1) tests\visual\verse-b6-reader-operations.spec.ts:61:66 › ink_archive: owner lifecycle uses versioned canonical operations 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Work unfeatured.', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Work unfeatured.', { exact: true })[22m
+
+
+      65 |   const more=()=>page.getByRole('button',{name:'More',exact:true}).click();
+      66 |   await more();await page.getByRole('button',{name:'Unfeature work',exact:true}).click();
+    > 67 |   await expect(page.getByText('Work unfeatured.',{exact:true})).toBeVisible();
+         |                                                                 ^
+      68 |   await more();await page.getByRole('button',{name:'Edit work',exact:true}).click();
+      69 |   await page.getByLabel('Title',{exact:true}).fill('Revised fixture title');
+      70 |   await page.getByRole('button',{name:'Save changes',exact:true}).click();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-operations.spec.ts:67:65
+
+    Error Context: test-results\verse-b6\verse-b6-reader-operations-e2078-sioned-canonical-operations\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-operations-e2078-sioned-canonical-operations\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-operations-e2078-sioned-canonical-operations\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-reader-operations.spec.ts:61:66 › reading_room: owner lifecycle uses versioned canonical operations 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Work unfeatured.', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Work unfeatured.', { exact: true })[22m
+
+
+      65 |   const more=()=>page.getByRole('button',{name:'More',exact:true}).click();
+      66 |   await more();await page.getByRole('button',{name:'Unfeature work',exact:true}).click();
+    > 67 |   await expect(page.getByText('Work unfeatured.',{exact:true})).toBeVisible();
+         |                                                                 ^
+      68 |   await more();await page.getByRole('button',{name:'Edit work',exact:true}).click();
+      69 |   await page.getByLabel('Title',{exact:true}).fill('Revised fixture title');
+      70 |   await page.getByRole('button',{name:'Save changes',exact:true}).click();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-operations.spec.ts:67:65
+
+    Error Context: test-results\verse-b6\verse-b6-reader-operations-1aecd-sioned-canonical-operations\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-operations-1aecd-sioned-canonical-operations\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-operations-1aecd-sioned-canonical-operations\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\verse-b6-reader-operations.spec.ts:61:66 › broadsheet: owner lifecycle uses versioned canonical operations 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Work unfeatured.', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Work unfeatured.', { exact: true })[22m
+
+
+      65 |   const more=()=>page.getByRole('button',{name:'More',exact:true}).click();
+      66 |   await more();await page.getByRole('button',{name:'Unfeature work',exact:true}).click();
+    > 67 |   await expect(page.getByText('Work unfeatured.',{exact:true})).toBeVisible();
+         |                                                                 ^
+      68 |   await more();await page.getByRole('button',{name:'Edit work',exact:true}).click();
+      69 |   await page.getByLabel('Title',{exact:true}).fill('Revised fixture title');
+      70 |   await page.getByRole('button',{name:'Save changes',exact:true}).click();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-operations.spec.ts:67:65
+
+    Error Context: test-results\verse-b6\verse-b6-reader-operations-c1cf6-sioned-canonical-operations\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-operations-c1cf6-sioned-canonical-operations\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-operations-c1cf6-sioned-canonical-operations\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests\visual\verse-b6-reader-operations.spec.ts:61:66 › ink_archive: owner lifecycle uses versioned canonical operations 
+    tests\visual\verse-b6-reader-operations.spec.ts:61:66 › reading_room: owner lifecycle uses versioned canonical operations 
+    tests\visual\verse-b6-reader-operations.spec.ts:61:66 › broadsheet: owner lifecycle uses versioned canonical operations 

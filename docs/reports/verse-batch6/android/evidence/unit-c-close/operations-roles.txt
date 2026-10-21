@@ -1,0 +1,27 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6.config.ts verse-b6-reader-operations.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:1696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:31812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › ink_archive owner: authority, discussion, saved work and profile (21.2s)
+  ok  2 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › ink_archive member: authority, discussion, saved work and profile (12.7s)
+  ok  3 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › ink_archive custom: authority, discussion, saved work and profile (12.5s)
+  ok  4 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › reading_room owner: authority, discussion, saved work and profile (13.0s)
+  ok  5 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › reading_room member: authority, discussion, saved work and profile (18.0s)
+  ok  6 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › reading_room custom: authority, discussion, saved work and profile (17.1s)
+  ok  7 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › broadsheet owner: authority, discussion, saved work and profile (19.7s)
+  ok  8 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › broadsheet member: authority, discussion, saved work and profile (24.0s)
+  ok  9 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › broadsheet custom: authority, discussion, saved work and profile (19.9s)
+  ok 10 tests\visual\verse-b6-reader-operations.spec.ts:46:66 › ink_archive: failed save retains unsaved state, work conflict retains draft (17.5s)
+  ok 11 tests\visual\verse-b6-reader-operations.spec.ts:46:66 › reading_room: failed save retains unsaved state, work conflict retains draft (20.0s)
+  ok 12 tests\visual\verse-b6-reader-operations.spec.ts:46:66 › broadsheet: failed save retains unsaved state, work conflict retains draft (20.3s)
+
+  12 passed (3.7m)

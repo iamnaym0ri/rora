@@ -1,0 +1,3 @@
+{"name":"preview","version":"V1","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":147.71111297607422,"visible":832}
+{"name":"top_mast","version":"V1","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":205.42222595214844,"visible":832}
+{"name":"keyboard","version":"V1","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":341.8611145019531,"visible":474}
