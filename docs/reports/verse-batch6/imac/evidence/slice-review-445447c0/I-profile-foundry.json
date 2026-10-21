@@ -1,0 +1,268 @@
+{
+  "rect": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "text": "Close profile×Editing your profileFixture CuratorPreviewEditIdentity & pictures−Display name15/80Profile pictureNONEAdd profile pictureBannerNONEAdd bannerAbout+Biography52/400An isolated curator profile for native input review.What I listen to+Listening note16/160Artists 1/501Remove Artists 1−Add artistGenres 1/501Remove Genres 1−Add genreRemove this sectionProfile canvas+Your profile currently uses the Verse's own background. You can paint your own instead.Paint my canvasNO CHANGESReset allCancelSave",
+  "background": "rgb(21, 21, 22)",
+  "buttons": [
+    {
+      "text": "Close profile×",
+      "rect": {
+        "x": 358,
+        "y": 12,
+        "width": 44,
+        "height": 44,
+        "top": 12,
+        "right": 402,
+        "bottom": 56,
+        "left": 358
+      },
+      "label": null
+    },
+    {
+      "text": "Preview",
+      "rect": {
+        "x": 20,
+        "y": 20,
+        "width": 160,
+        "height": 44,
+        "top": 20,
+        "right": 180,
+        "bottom": 64,
+        "left": 20
+      },
+      "label": null
+    },
+    {
+      "text": "Edit",
+      "rect": {
+        "x": 182,
+        "y": 20,
+        "width": 160,
+        "height": 44,
+        "top": 20,
+        "right": 342,
+        "bottom": 64,
+        "left": 182
+      },
+      "label": null
+    },
+    {
+      "text": "Identity & pictures−",
+      "rect": {
+        "x": 17,
+        "y": 69,
+        "width": 370,
+        "height": 48,
+        "top": 69,
+        "right": 387,
+        "bottom": 117,
+        "left": 17
+      },
+      "label": null
+    },
+    {
+      "text": "Add profile picture",
+      "rect": {
+        "x": 46,
+        "y": 363,
+        "width": 144.84375,
+        "height": 44,
+        "top": 363,
+        "right": 190.84375,
+        "bottom": 407,
+        "left": 46
+      },
+      "label": null
+    },
+    {
+      "text": "Add banner",
+      "rect": {
+        "x": 46,
+        "y": 589,
+        "width": 103.140625,
+        "height": 44,
+        "top": 589,
+        "right": 149.140625,
+        "bottom": 633,
+        "left": 46
+      },
+      "label": null
+    },
+    {
+      "text": "About+",
+      "rect": {
+        "x": 17,
+        "y": 672,
+        "width": 370,
+        "height": 48,
+        "top": 672,
+        "right": 387,
+        "bottom": 720,
+        "left": 17
+      },
+      "label": null
+    },
+    {
+      "text": "What I listen to+",
+      "rect": {
+        "x": 17,
+        "y": 730,
+        "width": 370,
+        "height": 48,
+        "top": 730,
+        "right": 387,
+        "bottom": 778,
+        "left": 17
+      },
+      "label": null
+    },
+    {
+      "text": "Remove Artists 1−",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "label": null
+    },
+    {
+      "text": "Add artist",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "label": null
+    },
+    {
+      "text": "Remove Genres 1−",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "label": null
+    },
+    {
+      "text": "Add genre",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "label": null
+    },
+    {
+      "text": "Remove this section",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "label": null
+    },
+    {
+      "text": "Profile canvas+",
+      "rect": {
+        "x": 17,
+        "y": 788,
+        "width": 370,
+        "height": 48,
+        "top": 788,
+        "right": 387,
+        "bottom": 836,
+        "left": 17
+      },
+      "label": null
+    },
+    {
+      "text": "Paint my canvas",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "label": null
+    },
+    {
+      "text": "Reset all",
+      "rect": {
+        "x": 159.59375,
+        "y": 840,
+        "width": 85.4375,
+        "height": 44,
+        "top": 840,
+        "right": 245.03125,
+        "bottom": 884,
+        "left": 159.59375
+      },
+      "label": null
+    },
+    {
+      "text": "Cancel",
+      "rect": {
+        "x": 253.03125,
+        "y": 840,
+        "width": 74.390625,
+        "height": 44,
+        "top": 840,
+        "right": 327.421875,
+        "bottom": 884,
+        "left": 253.03125
+      },
+      "label": null
+    },
+    {
+      "text": "Save",
+      "rect": {
+        "x": 335.421875,
+        "y": 840,
+        "width": 62.578125,
+        "height": 44,
+        "top": 840,
+        "right": 398,
+        "bottom": 884,
+        "left": 335.421875
+      },
+      "label": null
+    }
+  ]
+}

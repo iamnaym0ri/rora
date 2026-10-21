@@ -1,0 +1,185 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:50:42.344Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    },
+    "label": "Verse command panel"
+  },
+  "rows": [
+    {
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 56,
+        "width": 66,
+        "height": 44,
+        "top": 56,
+        "right": 78,
+        "bottom": 100,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Back to Verse menu"
+    },
+    {
+      "text": "Reports",
+      "r": {
+        "x": 18,
+        "y": 173,
+        "width": 73.265625,
+        "height": 44,
+        "top": 173,
+        "right": 91.265625,
+        "bottom": 217,
+        "left": 18
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Restricted channels",
+      "r": {
+        "x": 99.265625,
+        "y": 173,
+        "width": 152.484375,
+        "height": 44,
+        "top": 173,
+        "right": 251.75,
+        "bottom": 217,
+        "left": 99.265625
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Reports",
+      "r": {
+        "x": 18,
+        "y": 235,
+        "width": 378,
+        "height": 25.1875,
+        "top": 235,
+        "right": 396,
+        "bottom": 260.1875,
+        "left": 18
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "open\nreviewing\nescalated\nresolved\ndismissed\nAll",
+      "r": {
+        "x": 63.671875,
+        "y": 278.1875,
+        "width": 116,
+        "height": 42,
+        "top": 278.1875,
+        "right": 179.671875,
+        "bottom": 320.1875,
+        "left": 63.671875
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Report status"
+    },
+    {
+      "text": "Review report 17",
+      "r": {
+        "x": 35,
+        "y": 492,
+        "width": 44,
+        "height": 44,
+        "top": 492,
+        "right": 79,
+        "bottom": 536,
+        "left": 35
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Review report 17"
+    },
+    {
+      "text": "Resolve report 17",
+      "r": {
+        "x": 87,
+        "y": 492,
+        "width": 44,
+        "height": 44,
+        "top": 492,
+        "right": 131,
+        "bottom": 536,
+        "left": 87
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Resolve report 17"
+    },
+    {
+      "text": "Dismiss report 17",
+      "r": {
+        "x": 139,
+        "y": 492,
+        "width": 44,
+        "height": 44,
+        "top": 492,
+        "right": 183,
+        "bottom": 536,
+        "left": 139
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Dismiss report 17"
+    },
+    {
+      "text": "Escalate report 17",
+      "r": {
+        "x": 191,
+        "y": 492,
+        "width": 44,
+        "height": 44,
+        "top": 492,
+        "right": 235,
+        "bottom": 536,
+        "left": 191
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Escalate report 17"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Open Bench\nModeration\nReports\nRestricted channels\nReports\nStatus open\nreviewing\nescalated\nresolved\ndismissed\nAll\nSynthetic report \u00b7 message\n\nReported by a member \u00b7 open\n\nIsolated review context. No live report was created."
+}

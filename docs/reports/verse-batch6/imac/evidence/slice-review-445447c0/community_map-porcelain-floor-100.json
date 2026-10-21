@@ -1,0 +1,246 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:04:09.612Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-community-map/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "label": null
+  },
+  "rows": [
+    {
+      "text": "Exit Verse",
+      "r": {
+        "x": 12,
+        "y": 52,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "right": 56,
+        "bottom": 96,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Exit Verse"
+    },
+    {
+      "text": "Open Verse menu",
+      "r": {
+        "x": 358,
+        "y": 52,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "right": 402,
+        "bottom": 96,
+        "left": 358
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open Verse menu"
+    },
+    {
+      "text": "Rooms",
+      "r": {
+        "x": 20,
+        "y": 115.203125,
+        "width": 92.59375,
+        "height": 33.59375,
+        "top": 115.203125,
+        "right": 112.59375,
+        "bottom": 148.796875,
+        "left": 20
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Search channels",
+      "r": {
+        "x": 350,
+        "y": 110,
+        "width": 44,
+        "height": 44,
+        "top": 110,
+        "right": 394,
+        "bottom": 154,
+        "left": 350
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Search channels"
+    },
+    {
+      "text": "Welcome",
+      "r": {
+        "x": 60.5,
+        "y": 263.5,
+        "width": 91.296875,
+        "height": 30,
+        "top": 263.5,
+        "right": 151.796875,
+        "bottom": 293.5,
+        "left": 60.5
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Open conversation\nWhat are you working on today?",
+      "r": {
+        "x": 35,
+        "y": 317.5,
+        "width": 344,
+        "height": 79.5,
+        "top": 317.5,
+        "right": 379,
+        "bottom": 397,
+        "left": 35
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 2\nWhat are you working on today?",
+      "r": {
+        "x": 35,
+        "y": 397,
+        "width": 344,
+        "height": 79.5,
+        "top": 397,
+        "right": 379,
+        "bottom": 476.5,
+        "left": 35
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 3\nWhat are you working on today?",
+      "r": {
+        "x": 35,
+        "y": 476.5,
+        "width": 344,
+        "height": 79.5,
+        "top": 476.5,
+        "right": 379,
+        "bottom": 556,
+        "left": 35
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 4\nWhat are you working on today?",
+      "r": {
+        "x": 35,
+        "y": 556,
+        "width": 344,
+        "height": 79.5,
+        "top": 556,
+        "right": 379,
+        "bottom": 635.5,
+        "left": 35
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 5\nWhat are you working on today?",
+      "r": {
+        "x": 35,
+        "y": 635.5,
+        "width": 344,
+        "height": 79.5,
+        "top": 635.5,
+        "right": 379,
+        "bottom": 715,
+        "left": 35
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 6\nWhat are you working on today?",
+      "r": {
+        "x": 35,
+        "y": 715,
+        "width": 344,
+        "height": 79.5,
+        "top": 715,
+        "right": 379,
+        "bottom": 794.5,
+        "left": 35
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 7\nWhat are you working on today?",
+      "r": {
+        "x": 35,
+        "y": 794.5,
+        "width": 344,
+        "height": 79.5,
+        "top": 794.5,
+        "right": 379,
+        "bottom": 874,
+        "left": 35
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 8\nWhat are you working on today?",
+      "r": {
+        "x": 35,
+        "y": 874,
+        "width": 344,
+        "height": 79.5,
+        "top": 874,
+        "right": 379,
+        "bottom": 953.5,
+        "left": 35
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "floor": 0,
+  "inert": false,
+  "controlsCSS": [],
+  "text": "Open Bench\nRooms\n\nA community of makers, conversations and shared discoveries.\n\n01\nWelcome\nOpen conversation\nWhat are you working on today?\nShared observations 2\nWhat are you working on today?\nShared observations 3\nWhat are you working on today?\nShared observations 4\nWhat are you working on today?\nShared observations 5\nWhat are you working on today?\nShared observations 6\nWhat are you working on today?\nShared observations 7\nWhat are you working on today?\nShared observations 8\nWhat are you working on today?\n02\nCommunity\nOpen conversation\nWhat are you working on today?\nShared observations 2\nWhat are you working on today?\nShared observations 3\nWhat are you working on today?\nShared observations 4\nWhat are you working on today?\nShared observations 5\nWhat are you working on today?\nShared observations 6\nWhat are you working on today?\nShared observations 7\nWhat are you working on today?\nShared observations 8\nWhat are you working on today?\n03\nMedia\nOpen conversation\nWhat are you working on today?\nShared observations 2\nWhat are you working on today?\nShared observations 3\nWhat are you working on today?\nShared observations 4\nWhat are you working on today?\nShared observations 5\nWhat are you working on today?\nShared observations 6\nWhat are you working on today?\nShared observations 7\nWhat are you working on today?\nShared observations 8\nWhat are you working on today?"
+}

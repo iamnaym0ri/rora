@@ -1,0 +1,111 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:51:17.329Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "TEXTAREA",
+    "rect": {
+      "x": 36,
+      "y": 382.921875,
+      "width": 342,
+      "height": 118,
+      "top": 382.921875,
+      "right": 378,
+      "bottom": 500.921875,
+      "left": 36
+    },
+    "label": "Report decision note",
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 65,
+        "width": 66,
+        "height": 44,
+        "top": 65,
+        "right": 78,
+        "bottom": 109,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Back to Verse menu"
+    },
+    {
+      "text": "Report decision note",
+      "r": {
+        "x": 36,
+        "y": 382.921875,
+        "width": 342,
+        "height": 118,
+        "top": 382.921875,
+        "right": 378,
+        "bottom": 500.921875,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Report decision note"
+    },
+    {
+      "text": "Review report",
+      "r": {
+        "x": 36,
+        "y": 511.421875,
+        "width": 204.984375,
+        "height": 64,
+        "top": 511.421875,
+        "right": 240.984375,
+        "bottom": 575.421875,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Cancel report decision",
+      "r": {
+        "x": 240.984375,
+        "y": 521.921875,
+        "width": 44,
+        "height": 44,
+        "top": 521.921875,
+        "right": 284.984375,
+        "bottom": 565.921875,
+        "left": 240.984375
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Cancel report decision"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Open Bench\nModeration\nReports\nRestricted channels\nReports\nStatus open\nreviewing\nescalated\nresolved\ndismissed\nAll\nSynthetic report \u00b7 message\n\nReported by a member \u00b7 open\n\nIsolated review context. No live report was created.\n\nReview report? The reported content will stay unchanged.\n\nOptional noteReview report"
+}

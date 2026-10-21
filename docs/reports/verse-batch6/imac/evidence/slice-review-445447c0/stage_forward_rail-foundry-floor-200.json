@@ -1,0 +1,186 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:53:30.568Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-stage-forward-rail/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "label": null
+  },
+  "rows": [
+    {
+      "text": "Exit Verse",
+      "r": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Exit Verse"
+    },
+    {
+      "text": "Open Verse menu",
+      "r": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open Verse menu"
+    },
+    {
+      "text": "Conversations",
+      "r": {
+        "x": 20,
+        "y": 114,
+        "width": 322,
+        "height": 134.375,
+        "top": 114,
+        "right": 342,
+        "bottom": 248.375,
+        "left": 20
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Search channels",
+      "r": {
+        "x": 350,
+        "y": 159.1875,
+        "width": 44,
+        "height": 44,
+        "top": 159.1875,
+        "right": 394,
+        "bottom": 203.1875,
+        "left": 350
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Search channels"
+    },
+    {
+      "text": "Welcome",
+      "r": {
+        "x": 76.453125,
+        "y": 429.875,
+        "width": 176.953125,
+        "height": 60,
+        "top": 429.875,
+        "right": 253.40625,
+        "bottom": 489.875,
+        "left": 76.453125
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Open conversation",
+      "r": {
+        "x": 36,
+        "y": 497.875,
+        "width": 358,
+        "height": 115,
+        "top": 497.875,
+        "right": 394,
+        "bottom": 612.875,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 2",
+      "r": {
+        "x": 36,
+        "y": 612.875,
+        "width": 358,
+        "height": 115,
+        "top": 612.875,
+        "right": 394,
+        "bottom": 727.875,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 3",
+      "r": {
+        "x": 36,
+        "y": 727.875,
+        "width": 358,
+        "height": 115,
+        "top": 727.875,
+        "right": 394,
+        "bottom": 842.875,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 4",
+      "r": {
+        "x": 36,
+        "y": 842.875,
+        "width": 358,
+        "height": 115,
+        "top": 842.875,
+        "right": 394,
+        "bottom": 957.875,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "floor": 0,
+  "inert": false,
+  "controlsCSS": [],
+  "text": "Kiln Assembly\nConversations\n\nA community of makers, conversations and shared discoveries.\n\n01\nWelcome\nOpen conversation\nShared observations 2\nShared observations 3\nShared observations 4\nShared observations 5\nShared observations 6\nShared observations 7\nShared observations 8\n02\nCommunity\nOpen conversation\nShared observations 2\nShared observations 3\nShared observations 4\nShared observations 5\nShared observations 6\nShared observations 7\nShared observations 8\n03\nMedia\nOpen conversation\nShared observations 2\nShared observations 3\nShared observations 4\nShared observations 5\nShared observations 6\nShared observations 7\nShared observations 8"
+}

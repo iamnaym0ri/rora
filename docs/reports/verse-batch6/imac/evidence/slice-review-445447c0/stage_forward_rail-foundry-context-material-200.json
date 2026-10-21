@@ -1,0 +1,282 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:55:13.374Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-stage-forward-rail/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 331.8125,
+      "y": 65,
+      "width": 67.1875,
+      "height": 44,
+      "top": 65,
+      "right": 399,
+      "bottom": 109,
+      "left": 331.8125
+    },
+    "label": "Close Material panel",
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Material",
+      "r": {
+        "x": 15,
+        "y": 61,
+        "width": 147.890625,
+        "height": 52,
+        "top": 61,
+        "right": 162.890625,
+        "bottom": 113,
+        "left": 15
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Close Material panel",
+      "r": {
+        "x": 331.8125,
+        "y": 65,
+        "width": 67.1875,
+        "height": 44,
+        "top": 65,
+        "right": 399,
+        "bottom": 109,
+        "left": 331.8125
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Close Material panel"
+    },
+    {
+      "text": "Resource 41-1\napplication/pdf\nVerse-wide",
+      "r": {
+        "x": 13,
+        "y": 138,
+        "width": 388,
+        "height": 78,
+        "top": 138,
+        "right": 401,
+        "bottom": 216,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open material: Resource 41-1"
+    },
+    {
+      "text": "Resource 41-2\nlink\nVerse-wide",
+      "r": {
+        "x": 13,
+        "y": 222,
+        "width": 388,
+        "height": 78,
+        "top": 222,
+        "right": 401,
+        "bottom": 300,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open material: Resource 41-2"
+    },
+    {
+      "text": "Resource 41-3\nlink\nVerse-wide",
+      "r": {
+        "x": 13,
+        "y": 306,
+        "width": 388,
+        "height": 78,
+        "top": 306,
+        "right": 401,
+        "bottom": 384,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open material: Resource 41-3"
+    },
+    {
+      "text": "Resource 41-4\nlink\nVerse-wide",
+      "r": {
+        "x": 13,
+        "y": 390,
+        "width": 388,
+        "height": 78,
+        "top": 390,
+        "right": 401,
+        "bottom": 468,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open material: Resource 41-4"
+    },
+    {
+      "text": "Resource 41-5\nlink\nVerse-wide",
+      "r": {
+        "x": 13,
+        "y": 474,
+        "width": 388,
+        "height": 78,
+        "top": 474,
+        "right": 401,
+        "bottom": 552,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open material: Resource 41-5"
+    },
+    {
+      "text": "Resource 41-6\nlink\nVerse-wide",
+      "r": {
+        "x": 13,
+        "y": 558,
+        "width": 388,
+        "height": 78,
+        "top": 558,
+        "right": 401,
+        "bottom": 636,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open material: Resource 41-6"
+    },
+    {
+      "text": "Resource 41-7\nlink\nVerse-wide",
+      "r": {
+        "x": 13,
+        "y": 642,
+        "width": 388,
+        "height": 78,
+        "top": 642,
+        "right": 401,
+        "bottom": 720,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open material: Resource 41-7"
+    },
+    {
+      "text": "Resource 41-8\nlink\nVerse-wide",
+      "r": {
+        "x": 13,
+        "y": 726,
+        "width": 388,
+        "height": 78,
+        "top": 726,
+        "right": 401,
+        "bottom": 804,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open material: Resource 41-8"
+    },
+    {
+      "text": "Resource 41-9\nlink\nVerse-wide",
+      "r": {
+        "x": 13,
+        "y": 810,
+        "width": 388,
+        "height": 78,
+        "top": 810,
+        "right": 401,
+        "bottom": 888,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open material: Resource 41-9"
+    },
+    {
+      "text": "Resource 41-10\nlink\nVerse-wide",
+      "r": {
+        "x": 13,
+        "y": 894,
+        "width": 388,
+        "height": 78,
+        "top": 894,
+        "right": 401,
+        "bottom": 972,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open material: Resource 41-10"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/a80b87f3-1dcc-4038-90f8-b894a4c021fc",
+      "naturalWidth": 512,
+      "naturalHeight": 512
+    }
+  ],
+  "inert": true,
+  "controlsCSS": [
+    {
+      "class": "sbw-history-button",
+      "width": "89.1875px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "16.799999px 33.599998px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "28px",
+      "textSize": "200%"
+    },
+    {
+      "class": "sbw-composer-attach-btn",
+      "width": "69.1875px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "16.799999px 33.599998px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "28px",
+      "textSize": "200%"
+    },
+    {
+      "class": "sbw-composer-gif-btn",
+      "width": "69.1875px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "16.799999px 33.599998px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "28px",
+      "textSize": "200%"
+    },
+    {
+      "class": "sbw-composer-send",
+      "width": "69.1875px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "16.799999px 33.599998px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "28px",
+      "textSize": "200%"
+    }
+  ],
+  "text": "Kiln Assembly\nChannels\nPeople\nMaterial\nReferences\nShared observations 2\n\nA place for thoughtful conversation.\n\nLE\nLena\nOct 21 \u00b7 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 \u00b7 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 \u00b7 02:28 UTC\nMedia study: authorized\nMedia study: denied\nImage preview unavailable\nMedia study: withheld\nMaterial\nResource 41-1\napplication/pdf\nVerse-wide\nResource 41-2\nlink\nVerse-wide\nResource 41-3\nlink\nVerse-wide\nResource 41-4\nlink\nVerse-wide\nResource 41-5\nlink\nVerse-wide\nResource 41-6\nlink\nVerse-wide\nResource 41-7\nlink\nVerse-wide\nResource 41-8\nlink\nVerse-wide\nResource 41-9\nlink\nVerse-wide\nResource 41-10\nlink\nVerse-wide\nResource 41-11\napplication/pdf\nVerse-wide\nResource 41-12\nlink\nVerse-wide\nResource 41-13\nlink\nVerse-wide\nResource 41-14\nlink\nVerse-wide\nResource 41-15\nlink\nVerse-wide\nResource 41-16\nlink\nVerse-wide\nResource 41-17\nlink\nVerse-wide\nResource 41-18\nlink\nVerse-wide\nResource 41-19\nlink\nVerse-wide\nResource 41-20\nlink\nVerse-wide\nResource 41-21\napplication/pdf\nVerse-wide\nResource 41-22\nlink\nVerse-wide\nResource 41-23\nlink\nVerse-wide\nResource 41-24\nlink\nVerse-wide\nResource 41-25\nlink\nVerse-wide\nResource 41-26\nlink\nVerse-wide\nResource 41-27\nlink\nVerse-wide\nResource 41-28\nlink\nVerse-wide\nResource 41-29\nlink\nVerse-wide\nResource 41-30\nlink\nVerse-wide\nResource 41-31\napplication/pdf\nVerse-wide\nResource 41-32\nlink\nVerse-wide\nResource 41-33\nlink\nVerse-wide\nResource 41-34\nlink\nVerse-wide\nResource 41-35\nlink\nVerse-wide\nResource 41-36\nlink\nVerse-wide\nResource 41-37\nlink\nVerse-wide\nResource 41-38\nlink\nVerse-wide\nResource 41-39\nlink\nVerse-wide\nResource 41-40\nlink\nVerse-wide\nResource 41-41\napplication/pdf\nVerse-wide\nResource 41-42\nlink\nVerse-wide\nResource 41-43\nlink\nVerse-wide\nResource 41-44\nlink\nVerse-wide\nResource 41-45\nlink\nVerse-wide\nResource 41-46\nlink\nVerse-wide\nResource 41-47\nlink\nVerse-wide\nResource 41-48\nlink\nVerse-wide\nResource 41-49\nlink\nVerse-wide\nResource 41-50\nlink\nVerse-wide\nLoad more material"
+}

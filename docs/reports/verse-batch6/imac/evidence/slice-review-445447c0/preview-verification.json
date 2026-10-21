@@ -1,0 +1,8 @@
+{
+  "client": "445447c031fa76975965d89659258683d954075d",
+  "captures": 32,
+  "expected": 32,
+  "pass": true,
+  "failures": [],
+  "sourceCarry": "Android 100 fresh and 200 by inspected equality; #689 unchanged Reader evidence retained"
+}

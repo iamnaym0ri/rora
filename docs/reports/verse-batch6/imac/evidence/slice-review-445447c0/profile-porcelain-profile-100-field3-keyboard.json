@@ -1,0 +1,882 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:42:23.324Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 42,
+      "y": 684,
+      "width": 110,
+      "height": 44,
+      "top": 684,
+      "right": 152,
+      "bottom": 728,
+      "left": 42
+    },
+    "label": "Stop 2 hex value",
+    "value": "#181820"
+  },
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "chp-close",
+      "text": "Close profile\n\u00d7",
+      "r": {
+        "x": 358,
+        "y": 12,
+        "width": 44,
+        "height": 44,
+        "top": 12,
+        "right": 402,
+        "bottom": 56,
+        "left": 358
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "H2",
+      "class": "chp-sr",
+      "text": "Fixture Curator",
+      "r": {
+        "x": 15,
+        "y": 15,
+        "width": 1,
+        "height": 1,
+        "top": 15,
+        "right": 16,
+        "bottom": 16,
+        "left": 15
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-segment-btn",
+      "text": "Preview",
+      "r": {
+        "x": 20,
+        "y": 20,
+        "width": 160,
+        "height": 44,
+        "top": 20,
+        "right": 180,
+        "bottom": 64,
+        "left": 20
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-segment-btn",
+      "text": "Edit",
+      "r": {
+        "x": 182,
+        "y": 20,
+        "width": 160,
+        "height": 44,
+        "top": 20,
+        "right": 342,
+        "bottom": 64,
+        "left": 182
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "H3",
+      "class": "chpe-accordion-head",
+      "text": "Identity & pictures\n+",
+      "r": {
+        "x": 17,
+        "y": -32,
+        "width": 380,
+        "height": 48,
+        "top": -32,
+        "right": 397,
+        "bottom": 16,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-accordion-btn",
+      "text": "Identity & pictures\n+",
+      "r": {
+        "x": 17,
+        "y": -32,
+        "width": 380,
+        "height": 48,
+        "top": -32,
+        "right": 397,
+        "bottom": 16,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "H3",
+      "class": "chpe-accordion-head",
+      "text": "About\n+",
+      "r": {
+        "x": 17,
+        "y": 26,
+        "width": 380,
+        "height": 48,
+        "top": 26,
+        "right": 397,
+        "bottom": 74,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-accordion-btn",
+      "text": "About\n+",
+      "r": {
+        "x": 17,
+        "y": 26,
+        "width": 380,
+        "height": 48,
+        "top": 26,
+        "right": 397,
+        "bottom": 74,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "H3",
+      "class": "chpe-accordion-head",
+      "text": "What I listen to\n+",
+      "r": {
+        "x": 17,
+        "y": 84,
+        "width": 380,
+        "height": 48,
+        "top": 84,
+        "right": 397,
+        "bottom": 132,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-accordion-btn",
+      "text": "What I listen to\n+",
+      "r": {
+        "x": 17,
+        "y": 84,
+        "width": 380,
+        "height": 48,
+        "top": 84,
+        "right": 397,
+        "bottom": 132,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "H3",
+      "class": "chpe-accordion-head",
+      "text": "Profile canvas\nEDITED\n\u2212",
+      "r": {
+        "x": 17,
+        "y": 142,
+        "width": 380,
+        "height": 48,
+        "top": 142,
+        "right": 397,
+        "bottom": 190,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-accordion-btn",
+      "text": "Profile canvas\nEDITED\n\u2212",
+      "r": {
+        "x": 17,
+        "y": 142,
+        "width": 380,
+        "height": 48,
+        "top": 142,
+        "right": 397,
+        "bottom": 190,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-segment-btn",
+      "text": "Solid",
+      "r": {
+        "x": 35,
+        "y": 209,
+        "width": 52.796875,
+        "height": 44,
+        "top": 209,
+        "right": 87.796875,
+        "bottom": 253,
+        "left": 35
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-segment-btn",
+      "text": "Gradient",
+      "r": {
+        "x": 89.796875,
+        "y": 209,
+        "width": 73.828125,
+        "height": 44,
+        "top": 209,
+        "right": 163.625,
+        "bottom": 253,
+        "left": 89.796875
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-segment-btn",
+      "text": "Radial",
+      "r": {
+        "x": 165.625,
+        "y": 209,
+        "width": 60.0625,
+        "height": 44,
+        "top": 209,
+        "right": 225.6875,
+        "bottom": 253,
+        "left": 165.625
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "INPUT",
+      "class": "chpe-range",
+      "text": null,
+      "r": {
+        "x": 33,
+        "y": 313,
+        "width": 228.1875,
+        "height": 16,
+        "top": 313,
+        "right": 261.1875,
+        "bottom": 329,
+        "left": 33
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "INPUT",
+      "class": "chpe-input chpe-num-input",
+      "text": "Angle in degrees",
+      "r": {
+        "x": 271.1875,
+        "y": 299,
+        "width": 84,
+        "height": 44,
+        "top": 299,
+        "right": 355.1875,
+        "bottom": 343,
+        "left": 271.1875
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": "Angle in degrees"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-swatch",
+      "text": "Ink",
+      "r": {
+        "x": 42,
+        "y": 428,
+        "width": 44,
+        "height": 44,
+        "top": 428,
+        "right": 86,
+        "bottom": 472,
+        "left": 42
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-swatch",
+      "text": "Slate",
+      "r": {
+        "x": 92,
+        "y": 428,
+        "width": 44,
+        "height": 44,
+        "top": 428,
+        "right": 136,
+        "bottom": 472,
+        "left": 92
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-swatch",
+      "text": "Ember",
+      "r": {
+        "x": 142,
+        "y": 428,
+        "width": 44,
+        "height": 44,
+        "top": 428,
+        "right": 186,
+        "bottom": 472,
+        "left": 142
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-swatch",
+      "text": "Moss",
+      "r": {
+        "x": 192,
+        "y": 428,
+        "width": 44,
+        "height": 44,
+        "top": 428,
+        "right": 236,
+        "bottom": 472,
+        "left": 192
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-swatch",
+      "text": "Iris",
+      "r": {
+        "x": 242,
+        "y": 428,
+        "width": 44,
+        "height": 44,
+        "top": 428,
+        "right": 286,
+        "bottom": 472,
+        "left": 242
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "INPUT",
+      "class": "chpe-input chpe-hex",
+      "text": "Stop 1 hex value",
+      "r": {
+        "x": 42,
+        "y": 478,
+        "width": 110,
+        "height": 44,
+        "top": 478,
+        "right": 152,
+        "bottom": 522,
+        "left": 42
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": "Stop 1 hex value"
+    },
+    {
+      "tag": "INPUT",
+      "class": "chpe-range",
+      "text": "Stop 1 position",
+      "r": {
+        "x": 44,
+        "y": 544,
+        "width": 184.1875,
+        "height": 16,
+        "top": 544,
+        "right": 228.1875,
+        "bottom": 560,
+        "left": 44
+      },
+      "font": "system-ui",
+      "label": "Stop 1 position"
+    },
+    {
+      "tag": "INPUT",
+      "class": "chpe-input chpe-num-input",
+      "text": "Stop 1 position value",
+      "r": {
+        "x": 238.1875,
+        "y": 530,
+        "width": 84,
+        "height": 44,
+        "top": 530,
+        "right": 322.1875,
+        "bottom": 574,
+        "left": 238.1875
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": "Stop 1 position value"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chp-btn",
+      "text": "Remove stop 1\u2212",
+      "r": {
+        "x": 330.1875,
+        "y": 530,
+        "width": 41.8125,
+        "height": 44,
+        "top": 530,
+        "right": 372,
+        "bottom": 574,
+        "left": 330.1875
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-swatch",
+      "text": "Ink",
+      "r": {
+        "x": 42,
+        "y": 634,
+        "width": 44,
+        "height": 44,
+        "top": 634,
+        "right": 86,
+        "bottom": 678,
+        "left": 42
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-swatch",
+      "text": "Slate",
+      "r": {
+        "x": 92,
+        "y": 634,
+        "width": 44,
+        "height": 44,
+        "top": 634,
+        "right": 136,
+        "bottom": 678,
+        "left": 92
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-swatch",
+      "text": "Ember",
+      "r": {
+        "x": 142,
+        "y": 634,
+        "width": 44,
+        "height": 44,
+        "top": 634,
+        "right": 186,
+        "bottom": 678,
+        "left": 142
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-swatch",
+      "text": "Moss",
+      "r": {
+        "x": 192,
+        "y": 634,
+        "width": 44,
+        "height": 44,
+        "top": 634,
+        "right": 236,
+        "bottom": 678,
+        "left": 192
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-swatch",
+      "text": "Iris",
+      "r": {
+        "x": 242,
+        "y": 634,
+        "width": 44,
+        "height": 44,
+        "top": 634,
+        "right": 286,
+        "bottom": 678,
+        "left": 242
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "INPUT",
+      "class": "chpe-input chpe-hex",
+      "text": "Stop 2 hex value",
+      "r": {
+        "x": 42,
+        "y": 684,
+        "width": 110,
+        "height": 44,
+        "top": 684,
+        "right": 152,
+        "bottom": 728,
+        "left": 42
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": "Stop 2 hex value"
+    },
+    {
+      "tag": "INPUT",
+      "class": "chpe-range",
+      "text": "Stop 2 position",
+      "r": {
+        "x": 44,
+        "y": 750,
+        "width": 184.1875,
+        "height": 16,
+        "top": 750,
+        "right": 228.1875,
+        "bottom": 766,
+        "left": 44
+      },
+      "font": "system-ui",
+      "label": "Stop 2 position"
+    },
+    {
+      "tag": "INPUT",
+      "class": "chpe-input chpe-num-input",
+      "text": "Stop 2 position value",
+      "r": {
+        "x": 238.1875,
+        "y": 736,
+        "width": 84,
+        "height": 44,
+        "top": 736,
+        "right": 322.1875,
+        "bottom": 780,
+        "left": 238.1875
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": "Stop 2 position value"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chp-btn",
+      "text": "Remove stop 2\u2212",
+      "r": {
+        "x": 330.1875,
+        "y": 736,
+        "width": 41.8125,
+        "height": 44,
+        "top": 736,
+        "right": 372,
+        "bottom": 780,
+        "left": 330.1875
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chp-btn",
+      "text": "Add stop",
+      "r": {
+        "x": 31,
+        "y": 805,
+        "width": 87.0625,
+        "height": 44,
+        "top": 805,
+        "right": 118.0625,
+        "bottom": 849,
+        "left": 31
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chp-btn",
+      "text": "Reset all",
+      "r": {
+        "x": 159.59375,
+        "y": 818,
+        "width": 85.4375,
+        "height": 44,
+        "top": 818,
+        "right": 245.03125,
+        "bottom": 862,
+        "left": 159.59375
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chp-btn",
+      "text": "Cancel",
+      "r": {
+        "x": 253.03125,
+        "y": 818,
+        "width": 74.390625,
+        "height": 44,
+        "top": 818,
+        "right": 327.421875,
+        "bottom": 862,
+        "left": 253.03125
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chp-btn",
+      "text": "Save",
+      "r": {
+        "x": 335.421875,
+        "y": 818,
+        "width": 62.578125,
+        "height": 44,
+        "top": 818,
+        "right": 398,
+        "bottom": 862,
+        "left": 335.421875
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Close profile\n\u00d7\nFixture Curator\nPreview\nEdit\nIdentity & pictures\n+\nAbout\n+\nWhat I listen to\n+\nProfile canvas\nEDITED\n\u2212\nSolid\nGradient\nRadial\nAngle\ndeg\nColour stops\n2/5\nStop 1\nInk\nSlate\nEmber\nMoss\nIris\nRemove stop 1\u2212\nStop 2\nInk\nSlate\nEmber\nMoss\nIris\nRemove stop 2\u2212\nAdd stop\nREADABLE\nBody text clears 16.32:1 across the whole background.\nReset to inherited\n\nEDITED\n1 change\n\nReset all\nCancel\nSave",
+  "profileStyle": {
+    "root": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "panel": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "profileBackground": "rgb(21, 21, 22)",
+    "verseBackground": "rgb(242, 242, 239)",
+    "verseFont": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+    "profileFont": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+    "close": {
+      "x": 358,
+      "y": 12,
+      "width": 44,
+      "height": 44,
+      "top": 12,
+      "right": 402,
+      "bottom": 56,
+      "left": 358
+    },
+    "bodyChildren": [
+      {
+        "id": "root",
+        "class": "",
+        "inert": true
+      },
+      {
+        "id": "",
+        "class": "chp-root sbw",
+        "inert": false
+      }
+    ],
+    "inputs": [
+      {
+        "label": null,
+        "labels": [
+          "Angle"
+        ],
+        "rect": {
+          "x": 33,
+          "y": 313,
+          "width": 228.1875,
+          "height": 16,
+          "top": 313,
+          "right": 261.1875,
+          "bottom": 329,
+          "left": 33
+        }
+      },
+      {
+        "label": "Angle in degrees",
+        "labels": [],
+        "rect": {
+          "x": 271.1875,
+          "y": 299,
+          "width": 84,
+          "height": 44,
+          "top": 299,
+          "right": 355.1875,
+          "bottom": 343,
+          "left": 271.1875
+        }
+      },
+      {
+        "label": "Stop 1 hex value",
+        "labels": [
+          "Stop 1"
+        ],
+        "rect": {
+          "x": 42,
+          "y": 478,
+          "width": 110,
+          "height": 44,
+          "top": 478,
+          "right": 152,
+          "bottom": 522,
+          "left": 42
+        }
+      },
+      {
+        "label": "Stop 1 position",
+        "labels": [],
+        "rect": {
+          "x": 44,
+          "y": 544,
+          "width": 184.1875,
+          "height": 16,
+          "top": 544,
+          "right": 228.1875,
+          "bottom": 560,
+          "left": 44
+        }
+      },
+      {
+        "label": "Stop 1 position value",
+        "labels": [],
+        "rect": {
+          "x": 238.1875,
+          "y": 530,
+          "width": 84,
+          "height": 44,
+          "top": 530,
+          "right": 322.1875,
+          "bottom": 574,
+          "left": 238.1875
+        }
+      },
+      {
+        "label": "Stop 2 hex value",
+        "labels": [
+          "Stop 2"
+        ],
+        "rect": {
+          "x": 42,
+          "y": 684,
+          "width": 110,
+          "height": 44,
+          "top": 684,
+          "right": 152,
+          "bottom": 728,
+          "left": 42
+        }
+      },
+      {
+        "label": "Stop 2 position",
+        "labels": [],
+        "rect": {
+          "x": 44,
+          "y": 750,
+          "width": 184.1875,
+          "height": 16,
+          "top": 750,
+          "right": 228.1875,
+          "bottom": 766,
+          "left": 44
+        }
+      },
+      {
+        "label": "Stop 2 position value",
+        "labels": [],
+        "rect": {
+          "x": 238.1875,
+          "y": 736,
+          "width": 84,
+          "height": 44,
+          "top": 736,
+          "right": 322.1875,
+          "bottom": 780,
+          "left": 238.1875
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,350 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:03:19.338Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-community-map/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 802,
+      "top": 48,
+      "right": 414,
+      "bottom": 850,
+      "left": 0
+    },
+    "label": null
+  },
+  "rows": [
+    {
+      "text": "Open design map",
+      "r": {
+        "x": 8,
+        "y": 75.265625,
+        "width": 44,
+        "height": 44,
+        "top": 75.265625,
+        "right": 52,
+        "bottom": 119.265625,
+        "left": 8
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Open design map"
+    },
+    {
+      "text": "Design Studio",
+      "r": {
+        "x": 8,
+        "y": 96.765625,
+        "width": 1,
+        "height": 1,
+        "top": 96.765625,
+        "right": 9,
+        "bottom": 97.765625,
+        "left": 8
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Close Design Studio",
+      "r": {
+        "x": 362,
+        "y": 75.265625,
+        "width": 44,
+        "height": 44,
+        "top": 75.265625,
+        "right": 406,
+        "bottom": 119.265625,
+        "left": 362
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Close Design Studio"
+    },
+    {
+      "text": "Context islands",
+      "r": {
+        "x": 10,
+        "y": 154.53125,
+        "width": 238,
+        "height": 44,
+        "top": 154.53125,
+        "right": 248,
+        "bottom": 198.53125,
+        "left": 10
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Undo last change",
+      "r": {
+        "x": 256,
+        "y": 154.53125,
+        "width": 44,
+        "height": 44,
+        "top": 154.53125,
+        "right": 300,
+        "bottom": 198.53125,
+        "left": 256
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Undo last change"
+    },
+    {
+      "text": "Redo last undone change",
+      "r": {
+        "x": 308,
+        "y": 154.53125,
+        "width": 44,
+        "height": 44,
+        "top": 154.53125,
+        "right": 352,
+        "bottom": 198.53125,
+        "left": 308
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Redo last undone change"
+    },
+    {
+      "text": "Compare the recipe base and your preview",
+      "r": {
+        "x": 360,
+        "y": 154.53125,
+        "width": 44,
+        "height": 44,
+        "top": 154.53125,
+        "right": 404,
+        "bottom": 198.53125,
+        "left": 360
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Compare the recipe base and your preview"
+    },
+    {
+      "text": "Preview",
+      "r": {
+        "x": 8,
+        "y": 212.53125,
+        "width": 197.5,
+        "height": 44,
+        "top": 212.53125,
+        "right": 205.5,
+        "bottom": 256.53125,
+        "left": 8
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Edit",
+      "r": {
+        "x": 208.5,
+        "y": 212.53125,
+        "width": 197.5,
+        "height": 44,
+        "top": 212.53125,
+        "right": 406,
+        "bottom": 256.53125,
+        "left": 208.5
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Context islands",
+      "r": {
+        "x": 14,
+        "y": 277.53125,
+        "width": 273.8125,
+        "height": 43.5,
+        "top": 277.53125,
+        "right": 287.8125,
+        "bottom": 321.03125,
+        "left": 14
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "#08090C",
+      "r": {
+        "x": 24,
+        "y": 626.3125,
+        "width": 44,
+        "height": 44,
+        "top": 626.3125,
+        "right": 68,
+        "bottom": 670.3125,
+        "left": 24
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "#08090C"
+    },
+    {
+      "text": "#101218",
+      "r": {
+        "x": 74,
+        "y": 626.3125,
+        "width": 44,
+        "height": 44,
+        "top": 626.3125,
+        "right": 118,
+        "bottom": 670.3125,
+        "left": 74
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "#101218"
+    },
+    {
+      "text": "#1B2029",
+      "r": {
+        "x": 124,
+        "y": 626.3125,
+        "width": 44,
+        "height": 44,
+        "top": 626.3125,
+        "right": 168,
+        "bottom": 670.3125,
+        "left": 124
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "#1B2029"
+    },
+    {
+      "text": "#3A4150",
+      "r": {
+        "x": 174,
+        "y": 626.3125,
+        "width": 44,
+        "height": 44,
+        "top": 626.3125,
+        "right": 218,
+        "bottom": 670.3125,
+        "left": 174
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "#3A4150"
+    },
+    {
+      "text": "#6B7280",
+      "r": {
+        "x": 224,
+        "y": 626.3125,
+        "width": 44,
+        "height": 44,
+        "top": 626.3125,
+        "right": 268,
+        "bottom": 670.3125,
+        "left": 224
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "#6B7280"
+    },
+    {
+      "text": "#A3ABBA",
+      "r": {
+        "x": 274,
+        "y": 626.3125,
+        "width": 44,
+        "height": 44,
+        "top": 626.3125,
+        "right": 318,
+        "bottom": 670.3125,
+        "left": 274
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "#A3ABBA"
+    },
+    {
+      "text": "#E4E9F2",
+      "r": {
+        "x": 324,
+        "y": 626.3125,
+        "width": 44,
+        "height": 44,
+        "top": 626.3125,
+        "right": 368,
+        "bottom": 670.3125,
+        "left": 324
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "#E4E9F2"
+    },
+    {
+      "text": "#FFFFFF",
+      "r": {
+        "x": 24,
+        "y": 684.296875,
+        "width": 44,
+        "height": 44,
+        "top": 684.296875,
+        "right": 68,
+        "bottom": 728.296875,
+        "left": 24
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "#FFFFFF"
+    },
+    {
+      "text": "Hex value",
+      "r": {
+        "x": 106,
+        "y": 677.3125,
+        "width": 275,
+        "height": 57.984375,
+        "top": 677.3125,
+        "right": 381,
+        "bottom": 735.296875,
+        "left": 106
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, monospace",
+      "label": "Hex value"
+    },
+    {
+      "text": "Review",
+      "r": {
+        "x": 287.796875,
+        "y": 799.5,
+        "width": 114.203125,
+        "height": 44,
+        "top": 799.5,
+        "right": 402,
+        "bottom": 843.5,
+        "left": 287.796875
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Design Studio\nKiln Assembly\nRecipe default\nContext islands\nPreview\nEdit\nContext islands\n1 VALUE\nAPPLIES TO\nEntire Verse\n1 OF 1\n\nEvery page uses this setting unless it has its own. No individual items are available here.\n\nContext island colour\nINHERITED\nOne colour shared by the People/Material/Reference controls and the panel they open.\nRecipe default\nReview"
+}

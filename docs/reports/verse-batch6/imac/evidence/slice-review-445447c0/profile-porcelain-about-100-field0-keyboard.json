@@ -1,0 +1,389 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:40:46.514Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "TEXTAREA",
+    "rect": {
+      "x": 31,
+      "y": 214.75,
+      "width": 352,
+      "height": 145.53125,
+      "top": 214.75,
+      "right": 383,
+      "bottom": 360.28125,
+      "left": 31
+    },
+    "label": null,
+    "value": "An isolated curator profile for native input review."
+  },
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "chp-close",
+      "text": "Close profile\n\u00d7",
+      "r": {
+        "x": 358,
+        "y": 12,
+        "width": 44,
+        "height": 44,
+        "top": 12,
+        "right": 402,
+        "bottom": 56,
+        "left": 358
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "H2",
+      "class": "chp-sr",
+      "text": "Fixture Curator",
+      "r": {
+        "x": 15,
+        "y": 15,
+        "width": 1,
+        "height": 1,
+        "top": 15,
+        "right": 16,
+        "bottom": 16,
+        "left": 15
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-segment-btn",
+      "text": "Preview",
+      "r": {
+        "x": 20,
+        "y": 20,
+        "width": 160,
+        "height": 44,
+        "top": 20,
+        "right": 180,
+        "bottom": 64,
+        "left": 20
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-segment-btn",
+      "text": "Edit",
+      "r": {
+        "x": 182,
+        "y": 20,
+        "width": 160,
+        "height": 44,
+        "top": 20,
+        "right": 342,
+        "bottom": 64,
+        "left": 182
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "H3",
+      "class": "chpe-accordion-head",
+      "text": "Identity & pictures\n+",
+      "r": {
+        "x": 17,
+        "y": 69,
+        "width": 380,
+        "height": 48,
+        "top": 69,
+        "right": 397,
+        "bottom": 117,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-accordion-btn",
+      "text": "Identity & pictures\n+",
+      "r": {
+        "x": 17,
+        "y": 69,
+        "width": 380,
+        "height": 48,
+        "top": 69,
+        "right": 397,
+        "bottom": 117,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "H3",
+      "class": "chpe-accordion-head",
+      "text": "About\n\u2212",
+      "r": {
+        "x": 17,
+        "y": 127,
+        "width": 380,
+        "height": 48,
+        "top": 127,
+        "right": 397,
+        "bottom": 175,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-accordion-btn",
+      "text": "About\n\u2212",
+      "r": {
+        "x": 17,
+        "y": 127,
+        "width": 380,
+        "height": 48,
+        "top": 127,
+        "right": 397,
+        "bottom": 175,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "TEXTAREA",
+      "class": "chpe-textarea",
+      "text": null,
+      "r": {
+        "x": 31,
+        "y": 214.75,
+        "width": 352,
+        "height": 145.53125,
+        "top": 214.75,
+        "right": 383,
+        "bottom": 360.28125,
+        "left": 31
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "H3",
+      "class": "chpe-accordion-head",
+      "text": "What I listen to\n+",
+      "r": {
+        "x": 17,
+        "y": 384.28125,
+        "width": 380,
+        "height": 48,
+        "top": 384.28125,
+        "right": 397,
+        "bottom": 432.28125,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-accordion-btn",
+      "text": "What I listen to\n+",
+      "r": {
+        "x": 17,
+        "y": 384.28125,
+        "width": 380,
+        "height": 48,
+        "top": 384.28125,
+        "right": 397,
+        "bottom": 432.28125,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "H3",
+      "class": "chpe-accordion-head",
+      "text": "Profile canvas\n+",
+      "r": {
+        "x": 17,
+        "y": 442.28125,
+        "width": 380,
+        "height": 48,
+        "top": 442.28125,
+        "right": 397,
+        "bottom": 490.28125,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chpe-accordion-btn",
+      "text": "Profile canvas\n+",
+      "r": {
+        "x": 17,
+        "y": 442.28125,
+        "width": 380,
+        "height": 48,
+        "top": 442.28125,
+        "right": 397,
+        "bottom": 490.28125,
+        "left": 17
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chp-btn",
+      "text": "Reset all",
+      "r": {
+        "x": 159.59375,
+        "y": 818,
+        "width": 85.4375,
+        "height": 44,
+        "top": 818,
+        "right": 245.03125,
+        "bottom": 862,
+        "left": 159.59375
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chp-btn",
+      "text": "Cancel",
+      "r": {
+        "x": 253.03125,
+        "y": 818,
+        "width": 74.390625,
+        "height": 44,
+        "top": 818,
+        "right": 327.421875,
+        "bottom": 862,
+        "left": 253.03125
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chp-btn",
+      "text": "Save",
+      "r": {
+        "x": 335.421875,
+        "y": 818,
+        "width": 62.578125,
+        "height": 44,
+        "top": 818,
+        "right": 398,
+        "bottom": 862,
+        "left": 335.421875
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Close profile\n\u00d7\nEditing your profile\nFixture Curator\nPreview\nEdit\nIdentity & pictures\n+\nAbout\n\u2212\nBiography\n52/400\nWhat I listen to\n+\nProfile canvas\n+\n\nNO CHANGES\n\nReset all\nCancel\nSave",
+  "profileStyle": {
+    "root": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "panel": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "profileBackground": "rgb(21, 21, 22)",
+    "verseBackground": "rgb(242, 242, 239)",
+    "verseFont": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+    "profileFont": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+    "close": {
+      "x": 358,
+      "y": 12,
+      "width": 44,
+      "height": 44,
+      "top": 12,
+      "right": 402,
+      "bottom": 56,
+      "left": 358
+    },
+    "bodyChildren": [
+      {
+        "id": "root",
+        "class": "",
+        "inert": true
+      },
+      {
+        "id": "",
+        "class": "chp-root sbw",
+        "inert": false
+      }
+    ],
+    "inputs": [
+      {
+        "label": null,
+        "labels": [
+          "Biography52/400"
+        ],
+        "rect": {
+          "x": 31,
+          "y": 214.75,
+          "width": 352,
+          "height": 145.53125,
+          "top": 214.75,
+          "right": 383,
+          "bottom": 360.28125,
+          "left": 31
+        }
+      }
+    ]
+  }
+}

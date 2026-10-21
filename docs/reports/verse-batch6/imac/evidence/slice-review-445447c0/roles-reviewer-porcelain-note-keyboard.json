@@ -1,0 +1,120 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:28:12.469Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-switchboard-reviewer/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "TEXTAREA",
+    "rect": {
+      "x": 36,
+      "y": 430.5,
+      "width": 342,
+      "height": 70,
+      "top": 430.5,
+      "right": 378,
+      "bottom": 500.5,
+      "left": 36
+    },
+    "label": "Report decision note",
+    "value": ""
+  },
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "rd-btn",
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 56,
+        "width": 66,
+        "height": 44,
+        "top": 56,
+        "right": 78,
+        "bottom": 100,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Back to Verse menu"
+    },
+    {
+      "tag": "TEXTAREA",
+      "class": "",
+      "text": "Report decision note",
+      "r": {
+        "x": 36,
+        "y": 430.5,
+        "width": 342,
+        "height": 70,
+        "top": 430.5,
+        "right": 378,
+        "bottom": 500.5,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Report decision note"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "",
+      "text": "Review report",
+      "r": {
+        "x": 36,
+        "y": 511,
+        "width": 113.5,
+        "height": 44,
+        "top": 511,
+        "right": 149.5,
+        "bottom": 555,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "",
+      "text": "Cancel report decision",
+      "r": {
+        "x": 149.5,
+        "y": 506,
+        "width": 44,
+        "height": 44,
+        "top": 506,
+        "right": 193.5,
+        "bottom": 550,
+        "left": 149.5
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Cancel report decision"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Open Bench\nModeration\nReports\nReports\nStatus open\nreviewing\nescalated\nresolved\ndismissed\nAll\nSynthetic report \u00b7 message\n\nReported by a member \u00b7 open\n\nIsolated review context. No live report was created.\n\nReview report? The reported content will stay unchanged.\n\nOptional noteReview report",
+  "formTargets": []
+}

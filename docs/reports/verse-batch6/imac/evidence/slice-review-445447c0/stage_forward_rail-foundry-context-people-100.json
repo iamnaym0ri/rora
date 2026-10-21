@@ -1,0 +1,342 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:55:04.824Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-stage-forward-rail/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 355,
+      "y": 61,
+      "width": 44,
+      "height": 44,
+      "top": 61,
+      "right": 399,
+      "bottom": 105,
+      "left": 355
+    },
+    "label": "Close People panel",
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "People",
+      "r": {
+        "x": 15,
+        "y": 70,
+        "width": 64.484375,
+        "height": 26,
+        "top": 70,
+        "right": 79.484375,
+        "bottom": 96,
+        "left": 15
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Close People panel",
+      "r": {
+        "x": 355,
+        "y": 61,
+        "width": 44,
+        "height": 44,
+        "top": 61,
+        "right": 399,
+        "bottom": 105,
+        "left": 355
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Close People panel"
+    },
+    {
+      "text": "M4\nMember 41-1YOU\nOWNER\nAway",
+      "r": {
+        "x": 13,
+        "y": 152.25,
+        "width": 388,
+        "height": 52,
+        "top": 152.25,
+        "right": 401,
+        "bottom": 204.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-1, owner, you, Away"
+    },
+    {
+      "text": "M4\nMember 41-2\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 206.25,
+        "width": 388,
+        "height": 52,
+        "top": 206.25,
+        "right": 401,
+        "bottom": 258.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-2, member, Away"
+    },
+    {
+      "text": "M4\nMember 41-3\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 260.25,
+        "width": 388,
+        "height": 52,
+        "top": 260.25,
+        "right": 401,
+        "bottom": 312.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-3, member, Away"
+    },
+    {
+      "text": "M4\nMember 41-4\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 314.25,
+        "width": 388,
+        "height": 52,
+        "top": 314.25,
+        "right": 401,
+        "bottom": 366.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-4, member, Away"
+    },
+    {
+      "text": "M4\nMember 41-5\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 368.25,
+        "width": 388,
+        "height": 52,
+        "top": 368.25,
+        "right": 401,
+        "bottom": 420.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-5, member, Away"
+    },
+    {
+      "text": "M4\nMember 41-6\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 422.25,
+        "width": 388,
+        "height": 52,
+        "top": 422.25,
+        "right": 401,
+        "bottom": 474.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-6, member, Away"
+    },
+    {
+      "text": "M4\nMember 41-7\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 476.25,
+        "width": 388,
+        "height": 52,
+        "top": 476.25,
+        "right": 401,
+        "bottom": 528.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-7, member, Away"
+    },
+    {
+      "text": "M4\nMember 41-8\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 530.25,
+        "width": 388,
+        "height": 52,
+        "top": 530.25,
+        "right": 401,
+        "bottom": 582.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-8, member, Away"
+    },
+    {
+      "text": "M4\nMember 41-9\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 584.25,
+        "width": 388,
+        "height": 52,
+        "top": 584.25,
+        "right": 401,
+        "bottom": 636.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-9, member, Away"
+    },
+    {
+      "text": "M4\nMember 41-10\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 638.25,
+        "width": 388,
+        "height": 52,
+        "top": 638.25,
+        "right": 401,
+        "bottom": 690.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-10, member, Away"
+    },
+    {
+      "text": "M4\nMember 41-11\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 692.25,
+        "width": 388,
+        "height": 52,
+        "top": 692.25,
+        "right": 401,
+        "bottom": 744.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-11, member, Away"
+    },
+    {
+      "text": "M4\nMember 41-12\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 746.25,
+        "width": 388,
+        "height": 52,
+        "top": 746.25,
+        "right": 401,
+        "bottom": 798.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-12, member, Away"
+    },
+    {
+      "text": "M4\nMember 41-13\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 800.25,
+        "width": 388,
+        "height": 52,
+        "top": 800.25,
+        "right": 401,
+        "bottom": 852.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-13, member, Away"
+    },
+    {
+      "text": "M4\nMember 41-14\nMEMBER\nAway",
+      "r": {
+        "x": 13,
+        "y": 854.25,
+        "width": 388,
+        "height": 52,
+        "top": 854.25,
+        "right": 401,
+        "bottom": 906.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open profile for Member 41-14, member, Away"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/a80b87f3-1dcc-4038-90f8-b894a4c021fc",
+      "naturalWidth": 512,
+      "naturalHeight": 512
+    }
+  ],
+  "inert": true,
+  "controlsCSS": [
+    {
+      "class": "sbw-history-button",
+      "width": "55.59375px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "8.4px 16.799999px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "14px",
+      "textSize": "auto"
+    },
+    {
+      "class": "sbw-composer-attach-btn",
+      "width": "44px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "8.4px 16.799999px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "14px",
+      "textSize": "auto"
+    },
+    {
+      "class": "sbw-composer-gif-btn",
+      "width": "44px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "8.4px 16.799999px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "14px",
+      "textSize": "auto"
+    },
+    {
+      "class": "sbw-composer-send",
+      "width": "44px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "8.4px 16.799999px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "14px",
+      "textSize": "auto"
+    }
+  ],
+  "text": "Kiln Assembly\nChannels\nPeople\nMaterial\nReferences\nShared observations 2\n\nA place for thoughtful conversation.\n\nLE\nLena\nOct 21 \u00b7 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 \u00b7 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 \u00b7 02:28 UTC\nMedia study: authorized\nMedia study: denied\nImage preview unavailable\nMedia study: withheld\nPeople\n\nMEMBERS \u00b7 100\n\nM4\nMember 41-1YOU\nOWNER\nAway\nM4\nMember 41-2\nMEMBER\nAway\nM4\nMember 41-3\nMEMBER\nAway\nM4\nMember 41-4\nMEMBER\nAway\nM4\nMember 41-5\nMEMBER\nAway\nM4\nMember 41-6\nMEMBER\nAway\nM4\nMember 41-7\nMEMBER\nAway\nM4\nMember 41-8\nMEMBER\nAway\nM4\nMember 41-9\nMEMBER\nAway\nM4\nMember 41-10\nMEMBER\nAway\nM4\nMember 41-11\nMEMBER\nAway\nM4\nMember 41-12\nMEMBER\nAway\nM4\nMember 41-13\nMEMBER\nAway\nM4\nMember 41-14\nMEMBER\nAway\nM4\nMember 41-15\nMEMBER\nAway\nM4\nMember 41-16\nMEMBER\nAway\nM4\nMember 41-17\nMEMBER\nAway\nM4\nMember 41-18\nMEMBER\nAway\nM4\nMember 41-19\nMEMBER\nAway\nM4\nMember 41-20\nMEMBER\nAway\nM4\nMember 41-21\nMEMBER\nAway\nM4\nMember 41-22\nMEMBER\nAway\nM4\nMember 41-23\nMEMBER\nAway\nM4\nMember 41-24\nMEMBER\nAway\nM4\nMember 41-25\nMODERATOR\nAway\nM4\nMember 41-26\nMEMBER\nAway\nM4\nMember 41-27\nMEMBER\nAway\nM4\nMember 41-28\nMEMBER\nAway\nM4\nMember 41-29\nMEMBER\nAway\nM4\nMember 41-30\nMEMBER\nAway\nM4\nMember 41-31\nMEMBER\nAway\nM4\nMember 41-32\nMEMBER\nAway\nM4\nMember 41-33\nMEMBER\nAway\nM4\nMember 41-34\nMEMBER\nAway\nM4\nMember 41-35\nMEMBER\nAway\nM4\nMember 41-36\nMEMBER\nAway\nM4\nMember 41-37\nMEMBER\nAway\nM4\nMember 41-38\nMEMBER\nAway\nM4\nMember 41-39\nMEMBER\nAway\nM4\nMember 41-40\nMEMBER\nAway\nM4\nMember 41-41\nMEMBER\nAway\nM4\nMember 41-42\nMEMBER\nAway\nM4\nMember 41-43\nMEMBER\nAway\nM4\nMember 41-44\nMEMBER\nAway\nM4\nMember 41-45\nMEMBER\nAway\nM4\nMember 41-46\nMEMBER\nAway\nM4\nMember 41-47\nMEMBER\nAway\nM4\nMember 41-48\nMEMBER\nAway\nM4\nMember 41-49\nMEMBER\nAway\nM4\nMember 41-50\nMODERATOR\nAway\nLoad more members"
+}

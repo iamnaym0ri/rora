@@ -1,0 +1,44 @@
+[2m[WebServer] [22m(node:54518) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:54522) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:54522) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/visual/verse-b6-channel-imac-review.spec.ts:7:46 › review foundry icon contrast and enlarged composer (22.8s)
+  ✘  2 tests/visual/verse-b6-channel-imac-review.spec.ts:7:46 › review porcelain icon contrast and enlarged composer (6.1s)
+
+
+  1) tests/visual/verse-b6-channel-imac-review.spec.ts:7:46 › review porcelain icon contrast and enlarged composer
+
+    Error: enabled Close icon vs configured surface
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m3[39m
+    Received:    [31m1.2762335774312095[39m
+
+      15 |  await page.screenshot({path:evidence+'I-'+palette+'-gif.png'});
+      16 |  const close=(icons as any[]).find(e=>e.label==='Close GIF picker');
+    > 17 |  expect.soft(close.ratio,'enabled Close icon vs configured surface').toBeGreaterThanOrEqual(3);
+         |                                                                      ^
+      18 |  expect.soft(composer.rect.right,'composer control inside viewport').toBeLessThanOrEqual(composer.width);
+      19 | });
+      20 |
+        at /Users/josh/Projects/rora-main-b4/.b6-builds/unit-d-445447/rora-frontend/tests/visual/verse-b6-channel-imac-review.spec.ts:17:70
+
+    Error Context: test-results/verse-b6-channel/verse-b6-channel-imac-revi-ee996-trast-and-enlarged-composer/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/verse-b6-channel/verse-b6-channel-imac-revi-ee996-trast-and-enlarged-composer/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/verse-b6-channel/verse-b6-channel-imac-revi-ee996-trast-and-enlarged-composer/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/visual/verse-b6-channel-imac-review.spec.ts:7:46 › review porcelain icon contrast and enlarged composer
+  1 passed (34.5s)

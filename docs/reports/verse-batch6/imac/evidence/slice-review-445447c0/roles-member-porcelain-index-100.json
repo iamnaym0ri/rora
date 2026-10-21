@@ -1,0 +1,153 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:26:11.788Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-switchboard-member/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    },
+    "label": "Verse menu"
+  },
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "rd-btn",
+      "text": "Back to Verse",
+      "r": {
+        "x": 12,
+        "y": 56,
+        "width": 66,
+        "height": 44,
+        "top": 56,
+        "right": 78,
+        "bottom": 100,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Back to Verse"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-section-btn is-active",
+      "text": "You & this Verse",
+      "r": {
+        "x": 12,
+        "y": 121,
+        "width": 390,
+        "height": 56,
+        "top": 121,
+        "right": 402,
+        "bottom": 177,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-section-btn ",
+      "text": "Your resources",
+      "r": {
+        "x": 12,
+        "y": 181,
+        "width": 390,
+        "height": 56,
+        "top": 181,
+        "right": 402,
+        "bottom": 237,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-section-btn ",
+      "text": "People",
+      "r": {
+        "x": 12,
+        "y": 241,
+        "width": 390,
+        "height": 56,
+        "top": 241,
+        "right": 402,
+        "bottom": 297,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-section-btn v-command-panel-index-exit",
+      "text": "Exit Verse",
+      "r": {
+        "x": 12,
+        "y": 313,
+        "width": 390,
+        "height": 56,
+        "top": 313,
+        "right": 402,
+        "bottom": 369,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Exit Verse"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-section-btn",
+      "text": "Colour state samples",
+      "r": {
+        "x": 12,
+        "y": 373,
+        "width": 390,
+        "height": 56,
+        "top": 373,
+        "right": 402,
+        "bottom": 429,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Open Bench\nYou & this Verse\nYour resources\nPeople\nExit Verse\nColour state samples",
+  "formTargets": []
+}

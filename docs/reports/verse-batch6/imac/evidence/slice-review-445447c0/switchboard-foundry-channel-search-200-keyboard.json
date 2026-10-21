@@ -1,0 +1,156 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:37:44.421Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 20,
+      "y": 193.1875,
+      "width": 374,
+      "height": 58,
+      "top": 193.1875,
+      "right": 394,
+      "bottom": 251.1875,
+      "left": 20
+    },
+    "label": "Search loaded channels",
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Back",
+      "r": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Back"
+    },
+    {
+      "text": "Open Verse menu",
+      "r": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open Verse menu"
+    },
+    {
+      "text": "The Floor",
+      "r": {
+        "x": 20,
+        "y": 114,
+        "width": 245.453125,
+        "height": 67.1875,
+        "top": 114,
+        "right": 265.453125,
+        "bottom": 181.1875,
+        "left": 20
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Close search",
+      "r": {
+        "x": 350,
+        "y": 125.59375,
+        "width": 44,
+        "height": 44,
+        "top": 125.59375,
+        "right": 394,
+        "bottom": 169.59375,
+        "left": 350
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Close search"
+    },
+    {
+      "text": "Search loaded channels",
+      "r": {
+        "x": 20,
+        "y": 193.1875,
+        "width": 374,
+        "height": 58,
+        "top": 193.1875,
+        "right": 394,
+        "bottom": 251.1875,
+        "left": 20
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Search loaded channels"
+    },
+    {
+      "text": "Open conversation\nWhat are you working on today?",
+      "r": {
+        "x": 20,
+        "y": 496.6875,
+        "width": 374,
+        "height": 218,
+        "top": 496.6875,
+        "right": 394,
+        "bottom": 714.6875,
+        "left": 20
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 2\nWhat are you working on today?",
+      "r": {
+        "x": 20,
+        "y": 714.6875,
+        "width": 374,
+        "height": 218,
+        "top": 714.6875,
+        "right": 394,
+        "bottom": 932.6875,
+        "left": 20
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "floor": 0,
+  "inert": false,
+  "text": "Kiln Assembly\nThe Floor\nWelcome\nCommunity\nMedia\n\nA community of makers, conversations and shared discoveries.\n\nOpen conversation\nWhat are you working on today?\nShared observations 2\nWhat are you working on today?\nShared observations 3\nWhat are you working on today?\nShared observations 4\nWhat are you working on today?\nShared observations 5\nWhat are you working on today?\nShared observations 6\nWhat are you working on today?\nShared observations 7\nWhat are you working on today?\nShared observations 8\nWhat are you working on today?"
+}

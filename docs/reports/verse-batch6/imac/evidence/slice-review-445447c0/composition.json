@@ -1,0 +1,12 @@
+{
+  "client": "445447c031fa76975965d89659258683d954075d",
+  "native": "1a00eb448dc2ff5ff0695c1a3799c8689ed527c8",
+  "composition": "53a5b800fd63f66220cfc8f811ef4a253e915ca8",
+  "pushedRef": "ios/review-445447-combined",
+  "nativeOnlyDelta": [
+    "rora-frontend/ios/App/App/RoraMainScrollPolicy.swift",
+    "rora-frontend/ios/App/App/SceneDelegate.swift",
+    "rora-frontend/ios/App/Tests/MainScrollPolicyFixtures/main.swift"
+  ],
+  "productChangesByReviewer": false
+}

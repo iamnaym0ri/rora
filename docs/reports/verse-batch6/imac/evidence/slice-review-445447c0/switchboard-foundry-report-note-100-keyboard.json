@@ -1,0 +1,111 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:42:19.736Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "TEXTAREA",
+    "rect": {
+      "x": 36,
+      "y": 430.25,
+      "width": 342,
+      "height": 70,
+      "top": 430.25,
+      "right": 378,
+      "bottom": 500.25,
+      "left": 36
+    },
+    "label": "Report decision note",
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 56,
+        "width": 66,
+        "height": 44,
+        "top": 56,
+        "right": 78,
+        "bottom": 100,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Back to Verse menu"
+    },
+    {
+      "text": "Report decision note",
+      "r": {
+        "x": 36,
+        "y": 430.25,
+        "width": 342,
+        "height": 70,
+        "top": 430.25,
+        "right": 378,
+        "bottom": 500.25,
+        "left": 36
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Report decision note"
+    },
+    {
+      "text": "Review report",
+      "r": {
+        "x": 36,
+        "y": 510.75,
+        "width": 107.53125,
+        "height": 44,
+        "top": 510.75,
+        "right": 143.53125,
+        "bottom": 554.75,
+        "left": 36
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Cancel report decision",
+      "r": {
+        "x": 143.53125,
+        "y": 505.75,
+        "width": 44,
+        "height": 44,
+        "top": 505.75,
+        "right": 187.53125,
+        "bottom": 549.75,
+        "left": 143.53125
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Cancel report decision"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Kiln Assembly\nModeration\nReports\nRestricted channels\nReports\nStatus open\nreviewing\nescalated\nresolved\ndismissed\nAll\nSynthetic report \u00b7 message\n\nReported by a member \u00b7 open\n\nIsolated review context. No live report was created.\n\nReview report? The reported content will stay unchanged.\n\nOptional noteReview report"
+}

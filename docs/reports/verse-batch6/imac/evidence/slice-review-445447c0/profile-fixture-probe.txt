@@ -1,0 +1,13 @@
+[2m[WebServer] [22m(node:55917) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:55921) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55921) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/visual/verse-b6-channel-imac-profile.spec.ts:8:46 › existing Hub profile foundry (26.7s)
+  ✓  2 tests/visual/verse-b6-channel-imac-profile.spec.ts:8:46 › existing Hub profile porcelain (7.8s)
+
+  2 passed (40.8s)

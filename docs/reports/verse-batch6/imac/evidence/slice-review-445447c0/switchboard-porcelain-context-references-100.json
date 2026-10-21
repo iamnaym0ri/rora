@@ -1,0 +1,312 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:49:45.614Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 355,
+      "y": 61,
+      "width": 44,
+      "height": 44,
+      "top": 61,
+      "right": 399,
+      "bottom": 105,
+      "left": 355
+    },
+    "label": "Close Reference panel",
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Reference",
+      "r": {
+        "x": 15,
+        "y": 70,
+        "width": 98.796875,
+        "height": 26,
+        "top": 70,
+        "right": 113.796875,
+        "bottom": 96,
+        "left": 15
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Close Reference panel",
+      "r": {
+        "x": 355,
+        "y": 61,
+        "width": 44,
+        "height": 44,
+        "top": 61,
+        "right": 399,
+        "bottom": 105,
+        "left": 355
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Close Reference panel"
+    },
+    {
+      "text": "Pin\nReference 41-2\nBounded pinned excerpt 2.",
+      "r": {
+        "x": 13,
+        "y": 194.25,
+        "width": 388,
+        "height": 53,
+        "top": 194.25,
+        "right": 401,
+        "bottom": 247.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open pin: Reference 41-2"
+    },
+    {
+      "text": "Pin\nReference 41-3\nBounded pinned excerpt 3.",
+      "r": {
+        "x": 13,
+        "y": 253.25,
+        "width": 388,
+        "height": 53,
+        "top": 253.25,
+        "right": 401,
+        "bottom": 306.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open pin: Reference 41-3"
+    },
+    {
+      "text": "Pin\nReference 41-4\nBounded pinned excerpt 4.",
+      "r": {
+        "x": 13,
+        "y": 312.25,
+        "width": 388,
+        "height": 53,
+        "top": 312.25,
+        "right": 401,
+        "bottom": 365.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open pin: Reference 41-4"
+    },
+    {
+      "text": "Pin\nReference 41-5\nBounded pinned excerpt 5.",
+      "r": {
+        "x": 13,
+        "y": 371.25,
+        "width": 388,
+        "height": 53,
+        "top": 371.25,
+        "right": 401,
+        "bottom": 424.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open pin: Reference 41-5"
+    },
+    {
+      "text": "Pin\nReference 41-6\nBounded pinned excerpt 6.",
+      "r": {
+        "x": 13,
+        "y": 430.25,
+        "width": 388,
+        "height": 53,
+        "top": 430.25,
+        "right": 401,
+        "bottom": 483.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open pin: Reference 41-6"
+    },
+    {
+      "text": "Pin\nReference 41-7\nBounded pinned excerpt 7.",
+      "r": {
+        "x": 13,
+        "y": 489.25,
+        "width": 388,
+        "height": 53,
+        "top": 489.25,
+        "right": 401,
+        "bottom": 542.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open pin: Reference 41-7"
+    },
+    {
+      "text": "Note\nReference 41-8\nBounded pinned excerpt 8.",
+      "r": {
+        "x": 13,
+        "y": 548.25,
+        "width": 388,
+        "height": 53,
+        "top": 548.25,
+        "right": 401,
+        "bottom": 601.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open note: Reference 41-8"
+    },
+    {
+      "text": "Pin\nReference 41-9\nBounded pinned excerpt 9.",
+      "r": {
+        "x": 13,
+        "y": 607.25,
+        "width": 388,
+        "height": 53,
+        "top": 607.25,
+        "right": 401,
+        "bottom": 660.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open pin: Reference 41-9"
+    },
+    {
+      "text": "Pin\nReference 41-10\nBounded pinned excerpt 10.",
+      "r": {
+        "x": 13,
+        "y": 666.25,
+        "width": 388,
+        "height": 53,
+        "top": 666.25,
+        "right": 401,
+        "bottom": 719.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open pin: Reference 41-10"
+    },
+    {
+      "text": "Pin\nReference 41-11\nBounded pinned excerpt 11.",
+      "r": {
+        "x": 13,
+        "y": 725.25,
+        "width": 388,
+        "height": 53,
+        "top": 725.25,
+        "right": 401,
+        "bottom": 778.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open pin: Reference 41-11"
+    },
+    {
+      "text": "Rule\nReference 41-12\nBounded pinned excerpt 12.",
+      "r": {
+        "x": 13,
+        "y": 784.25,
+        "width": 388,
+        "height": 53,
+        "top": 784.25,
+        "right": 401,
+        "bottom": 837.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open rule: Reference 41-12"
+    },
+    {
+      "text": "Pin\nReference 41-13\nBounded pinned excerpt 13.",
+      "r": {
+        "x": 13,
+        "y": 843.25,
+        "width": 388,
+        "height": 53,
+        "top": 843.25,
+        "right": 401,
+        "bottom": 896.25,
+        "left": 13
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open pin: Reference 41-13"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/5e249cf8-5ec6-45ed-9e06-4f9d3477a466",
+      "naturalWidth": 512,
+      "naturalHeight": 512
+    }
+  ],
+  "inert": true,
+  "controlsCSS": [
+    {
+      "class": "sbw-history-button",
+      "width": "55.59375px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "8.4px 16.799999px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "14px",
+      "textSize": "auto"
+    },
+    {
+      "class": "sbw-composer-attach-btn",
+      "width": "44px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "8.4px 16.799999px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "14px",
+      "textSize": "auto"
+    },
+    {
+      "class": "sbw-composer-gif-btn",
+      "width": "44px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "8.4px 16.799999px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "14px",
+      "textSize": "auto"
+    },
+    {
+      "class": "sbw-composer-send",
+      "width": "44px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "8.4px 16.799999px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "14px",
+      "textSize": "auto"
+    }
+  ],
+  "text": "Open Bench\nChannels\nPeople\nMaterial\nReferences\nShared observations 2\n\nA place for thoughtful conversation.\n\nLE\nLena\nOct 21 \u00b7 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 \u00b7 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 \u00b7 02:28 UTC\nMedia study: authorized\nMedia study: denied\nImage preview unavailable\nMedia study: withheld\nReference\nRestricted\nRestricted pin\nThis reference is no longer available.\nPin\nReference 41-2\nBounded pinned excerpt 2.\nPin\nReference 41-3\nBounded pinned excerpt 3.\nPin\nReference 41-4\nBounded pinned excerpt 4.\nPin\nReference 41-5\nBounded pinned excerpt 5.\nPin\nReference 41-6\nBounded pinned excerpt 6.\nPin\nReference 41-7\nBounded pinned excerpt 7.\nNote\nReference 41-8\nBounded pinned excerpt 8.\nPin\nReference 41-9\nBounded pinned excerpt 9.\nPin\nReference 41-10\nBounded pinned excerpt 10.\nPin\nReference 41-11\nBounded pinned excerpt 11.\nRule\nReference 41-12\nBounded pinned excerpt 12.\nPin\nReference 41-13\nBounded pinned excerpt 13.\nPin\nReference 41-14\nBounded pinned excerpt 14.\nNote\nReference 41-15\nBounded pinned excerpt 15.\nPin\nReference 41-16\nBounded pinned excerpt 16.\nPin\nReference 41-17\nBounded pinned excerpt 17.\nRestricted\nRestricted pin\nThis reference is no longer available.\nPin\nReference 41-19\nBounded pinned excerpt 19.\nPin\nReference 41-20\nBounded pinned excerpt 20.\nPin\nReference 41-21\nBounded pinned excerpt 21.\nNote\nReference 41-22\nBounded pinned excerpt 22.\nRule\nReference 41-23\nBounded pinned excerpt 23.\nPin\nReference 41-24\nBounded pinned excerpt 24.\nPin\nReference 41-25\nBounded pinned excerpt 25.\nPin\nReference 41-26\nBounded pinned excerpt 26.\nPin\nReference 41-27\nBounded pinned excerpt 27.\nPin\nReference 41-28\nBounded pinned excerpt 28.\nNote\nReference 41-29\nBounded pinned excerpt 29.\nPin\nReference 41-30\nBounded pinned excerpt 30.\nPin\nReference 41-31\nBounded pinned excerpt 31.\nPin\nReference 41-32\nBounded pinned excerpt 32.\nPin\nReference 41-33\nBounded pinned excerpt 33.\nRule\nReference 41-34\nBounded pinned excerpt 34.\nRestricted\nRestricted pin\nThis reference is no longer available.\nNote\nReference 41-36\nBounded pinned excerpt 36.\nPin\nReference 41-37\nBounded pinned excerpt 37.\nPin\nReference 41-38\nBounded pinned excerpt 38.\nPin\nReference 41-39\nBounded pinned excerpt 39.\nPin\nReference 41-40\nBounded pinned excerpt 40.\nPin\nReference 41-41\nBounded pinned excerpt 41.\nPin\nReference 41-42\nBounded pinned excerpt 42.\nNote\nReference 41-43\nBounded pinned excerpt 43.\nPin\nReference 41-44\nBounded pinned excerpt 44.\nRule\nReference 41-45\nBounded pinned excerpt 45.\nPin\nReference 41-46\nBounded pinned excerpt 46.\nPin\nReference 41-47\nBounded pinned excerpt 47.\nPin\nReference 41-48\nBounded pinned excerpt 48.\nPin\nReference 41-49\nBounded pinned excerpt 49.\nNote\nReference 41-50\nBounded pinned excerpt 50.\nLoad more references"
+}

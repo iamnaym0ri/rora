@@ -1,0 +1,153 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:19:03.270Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 20,
+      "y": 183.90625,
+      "width": 374,
+      "height": 59,
+      "top": 183.90625,
+      "right": 394,
+      "bottom": 242.90625,
+      "left": 20
+    },
+    "label": null,
+    "value": ""
+  },
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "v-sheet-close",
+      "text": "\u00d7",
+      "r": {
+        "x": 354,
+        "y": 54,
+        "width": 44,
+        "height": 58.234375,
+        "top": 54,
+        "right": 398,
+        "bottom": 112.234375,
+        "left": 354
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": "Close"
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-sheet-input",
+      "text": null,
+      "r": {
+        "x": 20,
+        "y": 183.90625,
+        "width": 374,
+        "height": 59,
+        "top": 183.90625,
+        "right": 394,
+        "bottom": 242.90625,
+        "left": 20
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-sheet-input",
+      "text": null,
+      "r": {
+        "x": 20,
+        "y": 299.578125,
+        "width": 374,
+        "height": 59,
+        "top": 299.578125,
+        "right": 394,
+        "bottom": 358.578125,
+        "left": 20
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "INPUT",
+      "class": "",
+      "text": null,
+      "r": {
+        "x": 22,
+        "y": 384.890625,
+        "width": 16,
+        "height": 16,
+        "top": 384.890625,
+        "right": 38,
+        "bottom": 400.890625,
+        "left": 22
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-sheet-btn secondary",
+      "text": "Cancel",
+      "r": {
+        "x": 246,
+        "y": 440.203125,
+        "width": 132,
+        "height": 55,
+        "top": 440.203125,
+        "right": 378,
+        "bottom": 495.203125,
+        "left": 246
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-sheet-btn primary",
+      "text": "Create room",
+      "r": {
+        "x": 163.609375,
+        "y": 503.203125,
+        "width": 214.390625,
+        "height": 55,
+        "top": 503.203125,
+        "right": 378,
+        "bottom": 558.203125,
+        "left": 163.609375
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "New chatroom\n\u00d7\nNAME\nTOPIC\nPrivate (invite-only)\nCancel\nCreate room"
+}

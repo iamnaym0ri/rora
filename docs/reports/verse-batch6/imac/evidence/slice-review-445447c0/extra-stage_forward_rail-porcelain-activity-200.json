@@ -1,0 +1,101 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:34:25.753Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-stage-forward-rail/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    },
+    "label": "Verse command panel"
+  },
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "rd-btn",
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 65,
+        "width": 66,
+        "height": 44,
+        "top": 65,
+        "right": 78,
+        "bottom": 109,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Back to Verse menu"
+    },
+    {
+      "tag": "H3",
+      "class": "",
+      "text": "Channel activity",
+      "r": {
+        "x": 18,
+        "y": 234,
+        "width": 378,
+        "height": 50.390625,
+        "top": 234,
+        "right": 396,
+        "bottom": 284.390625,
+        "left": 18
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "SELECT",
+      "class": "",
+      "text": "24 hours\n7 days\n30 days",
+      "r": {
+        "x": 111.453125,
+        "y": 320.390625,
+        "width": 190,
+        "height": 61,
+        "top": 320.390625,
+        "right": 301.453125,
+        "bottom": 381.390625,
+        "left": 111.453125
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Channel activity period"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Open Bench\nAnalytics\nChannel activity\nPeriod 24 hours\n7 days\n30 days\nMessages\n12\nPeople posting\nUnavailable\nPins\nUnavailable"
+}

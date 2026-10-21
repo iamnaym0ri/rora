@@ -1,0 +1,185 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:55:45.192Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-stage-forward-rail/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    },
+    "label": "Verse command panel"
+  },
+  "rows": [
+    {
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 56,
+        "width": 66,
+        "height": 44,
+        "top": 56,
+        "right": 78,
+        "bottom": 100,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Back to Verse menu"
+    },
+    {
+      "text": "Reports",
+      "r": {
+        "x": 18,
+        "y": 173,
+        "width": 71.5625,
+        "height": 44,
+        "top": 173,
+        "right": 89.5625,
+        "bottom": 217,
+        "left": 18
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Restricted channels",
+      "r": {
+        "x": 97.5625,
+        "y": 173,
+        "width": 145.234375,
+        "height": 44,
+        "top": 173,
+        "right": 242.796875,
+        "bottom": 217,
+        "left": 97.5625
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Reports",
+      "r": {
+        "x": 18,
+        "y": 235,
+        "width": 378,
+        "height": 25.1875,
+        "top": 235,
+        "right": 396,
+        "bottom": 260.1875,
+        "left": 18
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "open\nreviewing\nescalated\nresolved\ndismissed\nAll",
+      "r": {
+        "x": 61.28125,
+        "y": 278.1875,
+        "width": 112,
+        "height": 41,
+        "top": 278.1875,
+        "right": 173.28125,
+        "bottom": 319.1875,
+        "left": 61.28125
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Report status"
+    },
+    {
+      "text": "Review report 17",
+      "r": {
+        "x": 35,
+        "y": 467.75,
+        "width": 44,
+        "height": 44,
+        "top": 467.75,
+        "right": 79,
+        "bottom": 511.75,
+        "left": 35
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Review report 17"
+    },
+    {
+      "text": "Resolve report 17",
+      "r": {
+        "x": 87,
+        "y": 467.75,
+        "width": 44,
+        "height": 44,
+        "top": 467.75,
+        "right": 131,
+        "bottom": 511.75,
+        "left": 87
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Resolve report 17"
+    },
+    {
+      "text": "Dismiss report 17",
+      "r": {
+        "x": 139,
+        "y": 467.75,
+        "width": 44,
+        "height": 44,
+        "top": 467.75,
+        "right": 183,
+        "bottom": 511.75,
+        "left": 139
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Dismiss report 17"
+    },
+    {
+      "text": "Escalate report 17",
+      "r": {
+        "x": 191,
+        "y": 467.75,
+        "width": 44,
+        "height": 44,
+        "top": 467.75,
+        "right": 235,
+        "bottom": 511.75,
+        "left": 191
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Escalate report 17"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Kiln Assembly\nModeration\nReports\nRestricted channels\nReports\nStatus open\nreviewing\nescalated\nresolved\ndismissed\nAll\nSynthetic report \u00b7 message\n\nReported by a member \u00b7 open\n\nIsolated review context. No live report was created."
+}

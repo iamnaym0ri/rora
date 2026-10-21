@@ -1,0 +1,386 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:11:40.961Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/studio-v1-1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 10,
+      "y": 116.265625,
+      "width": 238,
+      "height": 44,
+      "top": 116.265625,
+      "right": 248,
+      "bottom": 160.265625,
+      "left": 10
+    },
+    "label": null,
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Open design map",
+      "r": {
+        "x": 8,
+        "y": 56.125,
+        "width": 44,
+        "height": 44,
+        "top": 56.125,
+        "right": 52,
+        "bottom": 100.125,
+        "left": 8
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": "Open design map"
+    },
+    {
+      "text": "Design Studio",
+      "r": {
+        "x": 8,
+        "y": 77.625,
+        "width": 1,
+        "height": 1,
+        "top": 77.625,
+        "right": 9,
+        "bottom": 78.625,
+        "left": 8
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": null
+    },
+    {
+      "text": "Close Design Studio",
+      "r": {
+        "x": 362,
+        "y": 56.125,
+        "width": 44,
+        "height": 44,
+        "top": 56.125,
+        "right": 406,
+        "bottom": 100.125,
+        "left": 362
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": "Close Design Studio"
+    },
+    {
+      "text": "Presets",
+      "r": {
+        "x": 10,
+        "y": 116.265625,
+        "width": 238,
+        "height": 44,
+        "top": 116.265625,
+        "right": 248,
+        "bottom": 160.265625,
+        "left": 10
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": null
+    },
+    {
+      "text": "Undo last change",
+      "r": {
+        "x": 256,
+        "y": 116.265625,
+        "width": 44,
+        "height": 44,
+        "top": 116.265625,
+        "right": 300,
+        "bottom": 160.265625,
+        "left": 256
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": "Undo last change"
+    },
+    {
+      "text": "Redo last undone change",
+      "r": {
+        "x": 308,
+        "y": 116.265625,
+        "width": 44,
+        "height": 44,
+        "top": 116.265625,
+        "right": 352,
+        "bottom": 160.265625,
+        "left": 308
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": "Redo last undone change"
+    },
+    {
+      "text": "Compare the recipe base and your preview",
+      "r": {
+        "x": 360,
+        "y": 116.265625,
+        "width": 44,
+        "height": 44,
+        "top": 116.265625,
+        "right": 404,
+        "bottom": 160.265625,
+        "left": 360
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": "Compare the recipe base and your preview"
+    },
+    {
+      "text": "Preview",
+      "r": {
+        "x": 8,
+        "y": 174.265625,
+        "width": 197.5,
+        "height": 44,
+        "top": 174.265625,
+        "right": 205.5,
+        "bottom": 218.265625,
+        "left": 8
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": null
+    },
+    {
+      "text": "Presets",
+      "r": {
+        "x": 208.5,
+        "y": 174.265625,
+        "width": 197.5,
+        "height": 44,
+        "top": 174.265625,
+        "right": 406,
+        "bottom": 218.265625,
+        "left": 208.5
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": null
+    },
+    {
+      "text": "Desktop 1440\n\u25be",
+      "r": {
+        "x": 12,
+        "y": 233.265625,
+        "width": 118.21875,
+        "height": 44,
+        "top": 233.265625,
+        "right": 130.21875,
+        "bottom": 277.265625,
+        "left": 12
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": null
+    },
+    {
+      "text": "Default\n\u25be",
+      "r": {
+        "x": 136.21875,
+        "y": 233.265625,
+        "width": 82.21875,
+        "height": 44,
+        "top": 233.265625,
+        "right": 218.4375,
+        "bottom": 277.265625,
+        "left": 136.21875
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": null
+    },
+    {
+      "text": "Fit 28%\n\u25be",
+      "r": {
+        "x": 224.4375,
+        "y": 233.265625,
+        "width": 82.21875,
+        "height": 44,
+        "top": 233.265625,
+        "right": 306.65625,
+        "bottom": 277.265625,
+        "left": 224.4375
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": null
+    },
+    {
+      "text": "Review",
+      "r": {
+        "x": 327,
+        "y": 799.5,
+        "width": 75,
+        "height": 44,
+        "top": 799.5,
+        "right": 402,
+        "bottom": 843.5,
+        "left": 327
+      },
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Design Studio\nNight V1\nRecipe default\nPresets\nPreview\nPresets\nDesktop 1440\n\u25be\nDefault\n\u25be\nFit 28%\n\u25be\nWHOLE COMPOSITION \u00b7 SPECIMEN\nRECIPE DEFAULT\nThe Ink Archive\nArchive\nReferences\nCurator\nNew work\nShare\nREADER \u00b7 ARCHIVE\nMarginalia\n\nA quiet archive of essays, papers and the sources behind them.\n\nE\nCURATOR\nE. Marchetti\n\nArchivist of quiet systems, working notes and the sources behind them.\n\nShare archive\nEdit archive identity\n12\nWORKS\n5\nTOPICS\n9\nREFERENCES\n2\nFEATURED\n\u2713\nAll\nEssays\nPapers\nNotes\nSources\nCorrespondence\nMarginalia\n\u2605 FEATURED\nOpen Methods in Quiet Systems\nA short abstract introducing the working paper and its sources.\nEvery archive keeps two kinds of memory: the record it publishes and the sources it can still point at. The second is the harder one to keep.\nPapers \u00b7 20 Jun 2026 \u00b7 7 min\nWorks\nPAPERS \u00b7 20 JUN 2026\nOpen Methods in Quiet Systems\nE. Marchetti \u00b7 7 min\nESSAYS \u00b7 20 JUN 2026\nMarginalia as Method\nE. Marchetti \u00b7 4 min\nNOTES \u00b7 20 JUN 2026\nNotes Toward a Reference Shelf\nE. Marchetti \u00b7 3 min\nDiscussion\n2 threads\nAdd a thoughtful response\u2026\nM. Rowan \u00b7 recently\n\nThe distinction between a record and its sources feels useful here.\n\nThat is the hinge of the essay for me too.\nA. Vale \u00b7 recently\n\nI would like to see the archive method applied to correspondence next.\n\nPreview \u00b7 not applied\nPreviewing: Entire Verse\nRecipe default\nReview",
+  "preview": {
+    "rows": [
+      {
+        "text": "FrameDesktop 1440\u25be",
+        "rect": {
+          "x": 12,
+          "y": 233.265625,
+          "width": 118.21875,
+          "height": 44,
+          "top": 233.265625,
+          "right": 130.21875,
+          "bottom": 277.265625,
+          "left": 12
+        },
+        "textRect": {
+          "x": 21,
+          "y": 246.765625,
+          "width": 100.21875,
+          "height": 17,
+          "top": 246.765625,
+          "right": 121.21875,
+          "bottom": 263.765625,
+          "left": 21
+        },
+        "outside": false,
+        "textOutside": false,
+        "client": 116,
+        "scroll": 116
+      },
+      {
+        "text": "StateDefault\u25be",
+        "rect": {
+          "x": 136.21875,
+          "y": 233.265625,
+          "width": 82.21875,
+          "height": 44,
+          "top": 233.265625,
+          "right": 218.4375,
+          "bottom": 277.265625,
+          "left": 136.21875
+        },
+        "textRect": {
+          "x": 145.21875,
+          "y": 246.765625,
+          "width": 64.21875,
+          "height": 17,
+          "top": 246.765625,
+          "right": 209.4375,
+          "bottom": 263.765625,
+          "left": 145.21875
+        },
+        "outside": false,
+        "textOutside": false,
+        "client": 80,
+        "scroll": 80
+      },
+      {
+        "text": "ViewFit 28%\u25be",
+        "rect": {
+          "x": 224.4375,
+          "y": 233.265625,
+          "width": 82.21875,
+          "height": 44,
+          "top": 233.265625,
+          "right": 306.65625,
+          "bottom": 277.265625,
+          "left": 224.4375
+        },
+        "textRect": {
+          "x": 233.4375,
+          "y": 246.765625,
+          "width": 64.21875,
+          "height": 17,
+          "top": 246.765625,
+          "right": 297.65625,
+          "bottom": 263.765625,
+          "left": 233.4375
+        },
+        "outside": false,
+        "textOutside": false,
+        "client": 80,
+        "scroll": 80
+      },
+      {
+        "text": "Preview \u00b7 not applied",
+        "rect": {
+          "x": 10,
+          "y": 748.515625,
+          "width": 394,
+          "height": 15.390625,
+          "top": 748.515625,
+          "right": 404,
+          "bottom": 763.90625,
+          "left": 10
+        },
+        "textRect": {
+          "x": 10,
+          "y": 748.2109375,
+          "width": 151.5999755859375,
+          "height": 16,
+          "top": 748.2109375,
+          "right": 161.5999755859375,
+          "bottom": 764.2109375,
+          "left": 10
+        },
+        "outside": false,
+        "textOutside": false,
+        "client": 394,
+        "scroll": 394
+      },
+      {
+        "text": "Previewing: Entire Verse",
+        "rect": {
+          "x": 10,
+          "y": 767.90625,
+          "width": 394,
+          "height": 16.09375,
+          "top": 767.90625,
+          "right": 404,
+          "bottom": 784,
+          "left": 10
+        },
+        "textRect": {
+          "x": 10,
+          "y": 767.953125,
+          "width": 165.60000610351562,
+          "height": 16,
+          "top": 767.953125,
+          "right": 175.60000610351562,
+          "bottom": 783.953125,
+          "left": 10
+        },
+        "outside": false,
+        "textOutside": false,
+        "client": 394,
+        "scroll": 394
+      }
+    ],
+    "popover": []
+  }
+}

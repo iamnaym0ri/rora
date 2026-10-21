@@ -1,0 +1,109 @@
+{
+  "at": "2026-10-21T22:18:06.403Z",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/main/verses",
+  "outer": 0,
+  "contrastRows": [
+    {
+      "text": "The Salt Line",
+      "ratio": 17.962707794484956,
+      "class": "",
+      "placeholder": true,
+      "disabled": false,
+      "compositedForeground": [
+        246,
+        248,
+        252,
+        1
+      ],
+      "compositedBackground": [
+        13.807843137254903,
+        15.752941176470587,
+        17.698039215686272,
+        1
+      ],
+      "backgroundSamples": 1
+    },
+    {
+      "text": "the-salt-line",
+      "ratio": 18.20957372056315,
+      "class": "",
+      "placeholder": true,
+      "disabled": false,
+      "compositedForeground": [
+        246,
+        248,
+        252,
+        1
+      ],
+      "compositedBackground": [
+        11.862745098039216,
+        13.823529411764705,
+        15.784313725490195,
+        1
+      ],
+      "backgroundSamples": 1
+    },
+    {
+      "text": "A quiet archive for essays about coastal erosion \u2014 field notes, survey data, and letters from the people who live there.\n\nTry: \"A gallery for four years of still-life photographs made in one kitchen.\" \u00b7 \"A community for people restoring old bicycles, with channels for parts and progress.\" \u00b7 \"An independent journal of restaurant writing from one city.\"",
+      "ratio": 18.637240068575224,
+      "class": "",
+      "placeholder": true,
+      "disabled": false,
+      "compositedForeground": [
+        246,
+        248,
+        252,
+        1
+      ],
+      "compositedBackground": [
+        8.92156862745098,
+        9.905882352941177,
+        11.874509803921569,
+        1
+      ],
+      "backgroundSamples": 1
+    },
+    {
+      "text": "0 / 1000",
+      "ratio": 5.949403882146134,
+      "class": "vg-hint vg-count",
+      "placeholder": false,
+      "disabled": false,
+      "compositedForeground": [
+        137.55,
+        139.1,
+        142.20000000000002,
+        1
+      ],
+      "compositedBackground": [
+        5,
+        6,
+        8,
+        1
+      ],
+      "backgroundSamples": 1
+    },
+    {
+      "text": "Assemble sends your description and generated setup drafts to OpenAI to plan your Verse. Include only details you want processed for this setup.",
+      "ratio": 19.06467741130268,
+      "class": "vg-hint",
+      "placeholder": false,
+      "disabled": false,
+      "compositedForeground": [
+        246,
+        248,
+        252,
+        1
+      ],
+      "compositedBackground": [
+        5,
+        6,
+        8,
+        1
+      ],
+      "backgroundSamples": 1
+    }
+  ],
+  "unsupported": []
+}

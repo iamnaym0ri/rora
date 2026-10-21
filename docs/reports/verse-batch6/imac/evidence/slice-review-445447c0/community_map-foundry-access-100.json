@@ -1,0 +1,155 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:02:45.022Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-community-map/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    },
+    "label": "Verse command panel"
+  },
+  "rows": [
+    {
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 56,
+        "width": 66,
+        "height": 44,
+        "top": 56,
+        "right": 78,
+        "bottom": 100,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Back to Verse menu"
+    },
+    {
+      "text": "Channel access",
+      "r": {
+        "x": 34,
+        "y": 207,
+        "width": 346,
+        "height": 25.1875,
+        "top": 207,
+        "right": 380,
+        "bottom": 232.1875,
+        "left": 34
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Requests",
+      "r": {
+        "x": 34,
+        "y": 314.6875,
+        "width": 346,
+        "height": 25.1875,
+        "top": 314.6875,
+        "right": 380,
+        "bottom": 339.875,
+        "left": 34
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Approve request 7",
+      "r": {
+        "x": 51,
+        "y": 494.4375,
+        "width": 44,
+        "height": 44,
+        "top": 494.4375,
+        "right": 95,
+        "bottom": 538.4375,
+        "left": 51
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Approve request 7"
+    },
+    {
+      "text": "Deny request 7",
+      "r": {
+        "x": 103,
+        "y": 494.4375,
+        "width": 44,
+        "height": 44,
+        "top": 494.4375,
+        "right": 147,
+        "bottom": 538.4375,
+        "left": 103
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Deny request 7"
+    },
+    {
+      "text": "Who has access",
+      "r": {
+        "x": 34,
+        "y": 573.4375,
+        "width": 346,
+        "height": 25.1875,
+        "top": 573.4375,
+        "right": 380,
+        "bottom": 598.625,
+        "left": 34
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Withdraw channel access for Ari in this Verse",
+      "r": {
+        "x": 51,
+        "y": 729.9375,
+        "width": 44,
+        "height": 44,
+        "top": 729.9375,
+        "right": 95,
+        "bottom": 773.9375,
+        "left": 51
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Withdraw channel access for Ari in this Verse"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Kiln Assembly\nModeration\nChannel access\n\nApprove a request to admit that member to its channel. Their membership, role and mute still apply.\n\nRequests\nstart-here\n\nLena in this Verse\n\npending\n\nWho has access\nstart-here\n\nAri in this Verse\n\n"
+}

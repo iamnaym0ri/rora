@@ -1,0 +1,170 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:19:57.773Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 20,
+      "y": 286.1875,
+      "width": 374,
+      "height": 59,
+      "top": 286.1875,
+      "right": 394,
+      "bottom": 345.1875,
+      "left": 20
+    },
+    "label": null,
+    "value": ""
+  },
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "v-sheet-close",
+      "text": "\u00d7",
+      "r": {
+        "x": 354,
+        "y": 54,
+        "width": 44,
+        "height": 58.234375,
+        "top": 54,
+        "right": 398,
+        "bottom": 112.234375,
+        "left": 354
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": "Close"
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-sheet-input",
+      "text": null,
+      "r": {
+        "x": 20,
+        "y": 286.1875,
+        "width": 374,
+        "height": 59,
+        "top": 286.1875,
+        "right": 394,
+        "bottom": 345.1875,
+        "left": 20
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-sheet-input",
+      "text": null,
+      "r": {
+        "x": 20,
+        "y": 401.859375,
+        "width": 374,
+        "height": 59,
+        "top": 401.859375,
+        "right": 394,
+        "bottom": 460.859375,
+        "left": 20
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-sheet-input",
+      "text": null,
+      "r": {
+        "x": 20,
+        "y": 517.53125,
+        "width": 374,
+        "height": 59,
+        "top": 517.53125,
+        "right": 394,
+        "bottom": 576.53125,
+        "left": 20
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "SELECT",
+      "class": "v-sheet-input",
+      "text": "text\nannouncements\nrules\nmedia",
+      "r": {
+        "x": 140,
+        "y": 588.53125,
+        "width": 254,
+        "height": 59,
+        "top": 588.53125,
+        "right": 394,
+        "bottom": 647.53125,
+        "left": 140
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "SELECT",
+      "class": "v-sheet-input",
+      "text": "members\nmods only\nowner only",
+      "r": {
+        "x": 140,
+        "y": 688.03125,
+        "width": 254,
+        "height": 59,
+        "top": 688.03125,
+        "right": 394,
+        "bottom": 747.03125,
+        "left": 140
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "SELECT",
+      "class": "v-sheet-input",
+      "text": "members\nmods only\nowner only",
+      "r": {
+        "x": 140,
+        "y": 816.046875,
+        "width": 254,
+        "height": 59,
+        "top": 816.046875,
+        "right": 394,
+        "bottom": 875.046875,
+        "left": 140
+      },
+      "font": "system-ui",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "New channel\n\u00d7\nIn room:\n#Welcome\nNAME\nSLUG\nTOPIC\nKIND\nWHO CAN POST\nWHO CAN READ\nPOSTING MODE\nCancel\nCreate channel"
+}

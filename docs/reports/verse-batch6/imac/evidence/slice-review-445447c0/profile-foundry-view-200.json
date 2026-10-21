@@ -1,0 +1,189 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:36:14.464Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "label": null
+  },
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "chp-close",
+      "text": "Close profile\n\u00d7",
+      "r": {
+        "x": 358,
+        "y": 12,
+        "width": 44,
+        "height": 44,
+        "top": 12,
+        "right": 402,
+        "bottom": 56,
+        "left": 358
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "H2",
+      "class": "chp-name",
+      "text": "Fixture Curator",
+      "r": {
+        "x": 119,
+        "y": 108,
+        "width": 277,
+        "height": 120.9375,
+        "top": 108,
+        "right": 396,
+        "bottom": 228.9375,
+        "left": 119
+      },
+      "font": "Cormorant Garamond, Times New Roman, serif",
+      "label": null
+    },
+    {
+      "tag": "H3",
+      "class": "chp-section-label",
+      "text": "About",
+      "r": {
+        "x": 18,
+        "y": 339.9375,
+        "width": 378,
+        "height": 36,
+        "top": 339.9375,
+        "right": 396,
+        "bottom": 375.9375,
+        "left": 18
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "H3",
+      "class": "chp-section-label",
+      "text": "Listening to",
+      "r": {
+        "x": 35,
+        "y": 588.375,
+        "width": 344,
+        "height": 36,
+        "top": 588.375,
+        "right": 379,
+        "bottom": 624.375,
+        "left": 35
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "chp-btn",
+      "text": "Edit profile",
+      "r": {
+        "x": 18,
+        "y": 847.21875,
+        "width": 164.203125,
+        "height": 59,
+        "top": 847.21875,
+        "right": 182.203125,
+        "bottom": 906.21875,
+        "left": 18
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Close profile\n\u00d7\nF\nActive now\nFixture Curator\n\nOwner\n\u00b7You\n\u00b7Active now\n\nAbout\n\nAn isolated curator profile for native input review.\n\nMember since March 2026\nListening to\n\nQuiet listening.\n\n01\nSynthetic artist\nAmbient\nEdit profile",
+  "profileStyle": {
+    "root": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "panel": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "profileBackground": "rgb(21, 21, 22)",
+    "verseBackground": "rgb(20, 18, 15)",
+    "verseFont": "Archivo, system-ui, sans-serif",
+    "profileFont": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+    "close": {
+      "x": 358,
+      "y": 12,
+      "width": 44,
+      "height": 44,
+      "top": 12,
+      "right": 402,
+      "bottom": 56,
+      "left": 358
+    },
+    "bodyChildren": [
+      {
+        "id": "root",
+        "class": "",
+        "inert": true
+      },
+      {
+        "id": "",
+        "class": "",
+        "inert": true
+      },
+      {
+        "id": "",
+        "class": "chp-root sbw",
+        "inert": false
+      }
+    ],
+    "inputs": []
+  }
+}

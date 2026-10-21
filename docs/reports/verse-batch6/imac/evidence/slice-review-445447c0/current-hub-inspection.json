@@ -1,0 +1,625 @@
+{
+  "path": "/main/verses",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/inbox/v2/unread-count"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/metadata"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/joined-list"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/engagement"
+    },
+    {
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/engagement"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/inbox/v2/unread-count"
+    },
+    {
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/engagement"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/inbox/v2/unread-count"
+    },
+    {
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/engagement"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/engagement"
+    }
+  ],
+  "images": [
+    {
+      "src": "capacitor://b6-reader-fixture.local/assets/star-Dh0mySMb.png",
+      "natural": 625
+    }
+  ],
+  "buttons": [
+    {
+      "label": "Open Search your joined verses",
+      "text": ""
+    },
+    {
+      "label": "Open inbox",
+      "text": ""
+    },
+    {
+      "label": "Open menu",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Joined"
+    },
+    {
+      "label": null,
+      "text": "Library"
+    },
+    {
+      "label": null,
+      "text": "Owned"
+    },
+    {
+      "label": null,
+      "text": "Create"
+    },
+    {
+      "label": "Open details for Daylight Edition",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Daylight Letters",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Daylight Rooms",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Daylight unbound",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Daylight V1",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Field Notebook",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Kiln Assembly",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Kiln Assembly Member",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Kiln Assembly Rail",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Kiln Assembly Reviewer",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Kiln Assembly Terraces",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Night Edition",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Night Margins",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Night Rooms",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Night unbound",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Night V1",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Open Bench",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Open Bench Member",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Open Bench Rail",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Open Bench Reviewer",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Open details for Open Bench Terraces",
+      "text": ""
+    },
+    {
+      "label": "Favourite verse",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013"
+    },
+    {
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013"
+    },
+    {
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013"
+    },
+    {
+      "label": "Feed",
+      "text": ""
+    },
+    {
+      "label": "Messages",
+      "text": ""
+    },
+    {
+      "label": "Verse Hub",
+      "text": ""
+    },
+    {
+      "label": "Overview",
+      "text": ""
+    },
+    {
+      "label": "Profile",
+      "text": ""
+    }
+  ]
+}

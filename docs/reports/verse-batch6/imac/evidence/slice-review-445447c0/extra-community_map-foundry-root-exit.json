@@ -1,0 +1,16 @@
+{
+  "origin": {
+    "path": "/main/verses",
+    "scroll": 2998
+  },
+  "before": {
+    "path": "/verse/foundry-community-map/feed",
+    "view": "floor"
+  },
+  "after": {
+    "path": "/main/verses",
+    "scroll": 2998,
+    "outer": 0
+  },
+  "pass": true
+}
