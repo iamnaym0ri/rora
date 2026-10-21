@@ -293,22 +293,30 @@ function isCleanActiveResource(resource) {
   return (resource.moderationStatus ?? resource.moderation_status) === "clean";
 }
 
-export function deriveReaderSetup({ tasks, archiveDescription, works, resources, shareCompleted, persistedKeys }) {
+/**
+ * `facts` (optional) carries existence answers read from the Verse itself:
+ * `{ hasActiveWork, hasTopic, hasFeatured }`, each true, false or null
+ * (unknown), and `hasReference` / `hasShared` = null when that probe failed.
+ * A given fact replaces the answer derived from the other inputs; an unknown
+ * fact yields `done: null`, never a definite "not done" (SR6-05).
+ */
+export function deriveReaderSetup({ tasks, archiveDescription, works, resources, shareCompleted, persistedKeys, facts = null }) {
   const supported = new Set(Object.keys(READER_SETUP_TASK_COMMANDS));
   const persisted = persistedKeys instanceof Set ? persistedKeys : new Set(persistedKeys || []);
   const activeWorks = (works || []).filter((work) => !work?.reader?.archivedAt);
   const topics = new Set(activeWorks.map((work) => String(work?.reader?.topicKey || "").trim()).filter(Boolean));
   const validResources = (resources || []).filter(isCleanActiveResource);
+  const fact = (name, derived) => (facts && Object.prototype.hasOwnProperty.call(facts, name) ? facts[name] : derived);
   const done = {
     "add-archive-description": Boolean(String(archiveDescription || "").trim()),
-    "choose-topics": topics.size > 0,
-    "publish-first-work": activeWorks.length > 0,
-    "add-first-reference": validResources.length > 0,
-    "feature-work": activeWorks.some((work) => work?.reader?.featured === true),
+    "choose-topics": fact("hasTopic", topics.size > 0),
+    "publish-first-work": fact("hasActiveWork", activeWorks.length > 0),
+    "add-first-reference": fact("hasReference", validResources.length > 0),
+    "feature-work": fact("hasFeatured", activeWorks.some((work) => work?.reader?.featured === true)),
     // Sharing leaves no trace on the Verse, so this one step is the persisted
     // record of a link the owner actually shared or copied
     // (`POST /verses/:id/setupTasks/share-reader/done`), never a page-local flag.
-    "share-reader": shareCompleted === true || persisted.has("share-reader"),
+    "share-reader": shareCompleted === true || persisted.has("share-reader") || fact("hasShared", false),
   };
   return (Array.isArray(tasks) ? tasks : [])
     .filter((task) => supported.has(String(task?.key || "")))
@@ -316,62 +324,86 @@ export function deriveReaderSetup({ tasks, archiveDescription, works, resources,
       ...task,
       ...(READER_SETUP_TASK_COPY[task.key] || {}),
       commandId: READER_SETUP_TASK_COMMANDS[task.key],
-      done: done[task.key] === true,
+      done: done[task.key] === null ? null : done[task.key] === true,
     }));
 }
 
-const READER_SETUP_WORK_SCAN = 200;
+const READER_SETUP_PAGE = 50;
+const READER_SETUP_MAX_PAGES = 20;
 
 /**
- * The Reader's setup facts, read from the Verse itself (VERSE-B6 L2). One
- * authority for the archive's own checklist and the Command Panel. Owner-only by
- * construction: callers pass an owner context.
+ * Does a qualifying work exist? Qualifying = a Reader work of this Verse, not
+ * archived (filtered in the query, so archived rows never fill the window),
+ * and not removed or quarantined (the same publication read the archive list
+ * applies, per page). `refine` narrows to topic-bearing or featured works.
+ * Pages until it finds one or the rows run out (SR6-05): an incomplete scan is
+ * reported as unknown (null), never as false.
+ */
+async function readerWorkExists(context, refine = (query) => query) {
+  for (let page = 0; page < READER_SETUP_MAX_PAGES; page += 1) {
+    const from = page * READER_SETUP_PAGE;
+    const { data, error } = await refine(supabase.from("rora_posts")
+      .select("id, user_id, verse_id, visibility, metadata, updated_at")
+      .eq("verse_id", String(context.verseId))
+      .contains("metadata", { reader: { kind: "work" } })
+      .is("metadata->reader->>archivedAt", null))
+      .order("updated_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, from + READER_SETUP_PAGE - 1);
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    if (!rows.length) return false;
+    const readable = await filterRecipePublicationRows(rows, context.userId);
+    if (readable.some((row) => projectReaderMetadata(row.metadata) && !projectReaderMetadata(row.metadata).archivedAt)) return true;
+    if (rows.length < READER_SETUP_PAGE) return false;
+  }
+  return null;
+}
+
+/**
+ * The Reader's setup facts, read from the Verse itself (VERSE-B6 L2, SR6-05).
+ * One authority for the archive's own checklist and the Command Panel.
+ * Owner-only by construction: callers pass an owner context.
  */
 async function readReaderSetup(context) {
   const tasks = Array.isArray(context.manifest?.recipe?.firstRunTasks) ? context.manifest.recipe.firstRunTasks : [];
   if (!tasks.length) return [];
   const readerFeature = findReaderFeature(context.verse.compiled_payload) || {};
   const configUi = isObject(readerFeature?.props?.ui) ? readerFeature.props.ui : {};
-  const works = supabase.from("rora_posts")
-    .select("id, user_id, verse_id, visibility, metadata, updated_at")
-    .eq("verse_id", String(context.verseId))
-    .contains("metadata", { reader: { kind: "work" } })
-    .order("updated_at", { ascending: false })
-    .limit(READER_SETUP_WORK_SCAN);
-  // Featuring is exact: a featured work older than the scan still counts.
-  const featured = supabase.from("rora_posts")
-    .select("id, user_id, verse_id, visibility, metadata, updated_at")
-    .eq("verse_id", String(context.verseId))
-    .contains("metadata", { reader: { kind: "work", featured: true } })
-    .limit(5);
-  const [worksResult, featuredResult, resources, setupRows] = await Promise.all([
-    works,
-    featured,
+  const [hasActiveWork, hasTopic, hasFeatured, resources, setupRows] = await Promise.all([
+    readerWorkExists(context),
+    // A work without a topic stores topicKey "" (readerMetadata), so
+    // "has a topic" is a non-empty key: ILIKE '_%' (NULL never matches).
+    readerWorkExists(context, (query) => query.ilike("metadata->reader->>topicKey", "_%")),
+    // Featuring is a strict boolean (mutate_reader_work_v1), and archiving
+    // clears it; the same paging applies, so a removed featured work can't
+    // hide a valid one.
+    readerWorkExists(context, (query) => query.eq("metadata->reader->>featured", "true")),
     verseResourceModel.listResourcesForVerse({
       verseId: context.verseId, statuses: ["active"], includeRemoved: false, limit: 100,
     }).catch((err) => {
       logger.warn({ err, verseId: context.verseId, where: "reader.setup.resources" }, "Reader reference probe failed");
-      return [];
+      return null;
     }),
-    verseModel.listVerseSetupTasksForUser({ verseId: context.verseId, userId: context.userId }).catch(() => []),
+    verseModel.listVerseSetupTasksForUser({ verseId: context.verseId, userId: context.userId }).catch((err) => {
+      logger.warn({ err, verseId: context.verseId, where: "reader.setup.persisted" }, "Reader setup record read failed");
+      return null;
+    }),
   ]);
-  if (worksResult.error) throw worksResult.error;
-  if (featuredResult.error) throw featuredResult.error;
-  const byId = new Map();
-  for (const row of [...(worksResult.data || []), ...(featuredResult.data || [])]) byId.set(String(row.id), row);
-  // The same removal rule the archive list applies: a removed or quarantined
-  // work does not finish a step.
-  const visibleRows = await filterRecipePublicationRows([...byId.values()], context.userId);
-  const setupWorks = visibleRows.map((row) => ({ reader: projectReaderMetadata(row.metadata) })).filter((work) => work.reader);
   const persistedKeys = new Set((setupRows || [])
     .filter((row) => row?.completed_at != null)
     .map((row) => String(row.task_key)));
+  const facts = { hasActiveWork, hasTopic, hasFeatured };
+  // A probe that failed is unknown, never "not done" (SR6-05).
+  if (resources === null) facts.hasReference = null;
+  if (setupRows === null) facts.hasShared = null;
   return deriveReaderSetup({
     tasks,
     archiveDescription: configUi.subtitle,
-    works: setupWorks,
-    resources,
+    works: [],
+    resources: resources || [],
     persistedKeys,
+    facts,
   });
 }
 
@@ -383,7 +415,11 @@ export async function readerSetupProgress({ verseId, userId }) {
   const context = await resolveReaderRuntimeAuthority({ verseId, userId });
   if (!context.isOwner) return [];
   const rows = await readReaderSetup(context);
-  return rows.map((task) => ({ key: task.key, done: task.done === true, commandId: task.commandId }));
+  // `done: null` = not observed (SR6-05: the Verse couldn't be read to an
+  // answer). It means what an absent key means in `setup_progress`: the panel
+  // falls back to the persisted record, never a definite "not done". The row
+  // stays so its `commandId` still resolves.
+  return rows.map((task) => ({ key: task.key, done: task.done === null ? null : task.done === true, commandId: task.commandId }));
 }
 
 /**

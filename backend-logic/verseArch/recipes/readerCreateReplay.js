@@ -1,88 +1,138 @@
-// Reader work create: keyed replay (VERSE-B6 C6-OP.1, option (a)).
+// Reader work create: one durable operation per key (VERSE-B6 C6-OP.1, SR6-01..03).
 //
-// A Reader work is published through the generic `create_verse_post` RPC, a
-// plain INSERT with no retry coordinate (read from the live catalog, B6 unit
-// A). A create whose response is lost and is then retried would publish the
-// same work twice. This module closes that for the realistic case — a client
-// that retries the SAME operation after an ambiguous response — the same way
-// the Showcase typed writer already does: the durable work row carries the
-// client's operation key, and a retry finds it before anything is written.
+// A Reader work used to be published through `create_verse_post`, a plain
+// INSERT with no retry coordinate, so a lost response retried could publish
+// twice. Set 2 added a read-before-insert replay; the iMac review (SR6-01)
+// showed a retry arriving while the original request is still running can pass
+// that read and commit a second work.
 //
-// Rules:
-//   · the key is OPTIONAL, so an older client keeps today's behaviour exactly;
-//   · a present key must be a UUID; anything else is refused, never ignored;
-//   · the key is scoped to its author and Verse (`user_id`, `verse_id`), so
-//     nobody else's key can ever match;
-//   · the same key with a DIFFERENT request is a conflict (409), never a replay
-//     of something the client did not send;
-//   · the replay check runs before media upload and before the insert, so a
-//     retry writes nothing at all.
+// The durable boundary is now the one B5 built for Main posts on the SAME
+// table: a keyed create is written with `client_operation_id` and
+// `client_request_hash`, and the live `record_client_operation` trigger writes
+// its receipt in the same transaction under the receipts primary key
+// (user_id, kind 'main_post', operation_id). Two requests carrying one key
+// cannot both commit; the second fails on that key and reads the committed row
+// back. No migration: the trigger, the receipts table and the operation helper
+// are existing B5 infrastructure (`roraArch/reliability/operationIdentity.js`).
 //
-// Limit (recorded in contracts.md C6-OP.1): two CONCURRENT submissions of one
-// key can both pass the lookup. The client sends one operation at a time; the
-// full guarantee (the existing receipt trigger via `create_verse_post_v2`) is
-// option (b), a separate sensitive proposal.
+// Recovery is status-first and runs before any admission check that only a NEW
+// create needs (SR6-03), and it reports the CURRENT publication truth (SR6-02):
+//   · committed and readable      → 200 { replayed: true } plus the current
+//                                   review state, or `review.status:"unknown"`
+//                                   when the moderation state can't be read;
+//   · committed, no longer readable (removed/quarantined/gone)
+//                                 → 410 READER_CREATE_COMMITTED_UNAVAILABLE;
+//   · same key, different request → 409 READER_IDEMPOTENCY_MISMATCH;
+//   · key older than the receipt retention → 410 READER_CREATE_KEY_EXPIRED;
+//   · anything ambiguous (a read or write that failed without an answer)
+//                                 → 503 READER_CREATE_STATE_UNKNOWN, retryable:
+//                                   resend the same key and request.
 
-import crypto from "node:crypto";
-import { supabase } from "../../shared/db.js";
+import { requestOperation, readOperationResult } from "../../roraArch/reliability/operationIdentity.js";
+import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 
-export const READER_CREATE_INTAKE_FIELD = "readerIntake";
+export const READER_CREATE_OPERATION_KIND = "main_post";
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+/**
+ * The B5 operation for a keyed Reader create. The key arrives as the standard
+ * `Idempotency-Key` header or, for the set-2 contract, `meta.idempotencyKey`;
+ * both are accepted and must agree. The fingerprint is B5's keyed digest of the
+ * request: the parsed `meta` and other fields (canonical, key order ignored),
+ * params, and every uploaded file's name, type, size and sha256.
+ * @returns {{ ok: true, operation: object|null } | { ok: false, code: string }}
+ */
+export async function readerCreateOperation(req, meta, userId) {
+  const header = req?.get?.("Idempotency-Key") || req?.headers?.["idempotency-key"] || "";
+  const alias = meta && typeof meta === "object" && meta.idempotencyKey != null ? String(meta.idempotencyKey) : "";
+  if (!header && !alias) return { ok: true, operation: null };
+  if (header && alias && header.trim().toLowerCase() !== alias.trim().toLowerCase()) {
+    return { ok: false, code: "READER_IDEMPOTENCY_KEY_INVALID" };
+  }
+  try {
+    const operation = await requestOperation({
+      headers: { "idempotency-key": (header || alias).trim() },
+      // The PARSED `meta`: B5's fingerprint canonicalizes objects (sorted
+      // keys), so a client that re-serializes the same draft matches; the raw
+      // multipart string would make key order or spacing a false conflict.
+      body: { ...(req?.body || {}), meta: meta && typeof meta === "object" ? meta : req?.body?.meta },
+      params: req?.params || {},
+      files: req?.files || [],
+    }, userId, READER_CREATE_OPERATION_KIND);
+    return { ok: true, operation };
+  } catch (err) {
+    if (err?.code === "invalid_operation_identity") return { ok: false, code: "READER_IDEMPOTENCY_KEY_INVALID" };
+    throw err;
+  }
+}
 
-function stableStringify(value) {
-  if (value === null || value === undefined || typeof value !== "object") return JSON.stringify(value ?? null);
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
-  const keys = Object.keys(value).filter((key) => value[key] !== undefined).sort();
-  return `{${keys.map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(",")}}`;
+const MISMATCH = Object.freeze({
+  status: 409,
+  body: { ok: false, code: "READER_IDEMPOTENCY_MISMATCH", error: "This retry key was already used for a different work." },
+});
+const EXPIRED = Object.freeze({
+  status: 410,
+  body: { ok: false, code: "READER_CREATE_KEY_EXPIRED", error: "This retry key has expired." },
+});
+const committedUnavailable = (postId = null) => ({
+  status: 410,
+  body: { ok: false, committed: true, ...(postId == null ? {} : { postId }), code: "READER_CREATE_COMMITTED_UNAVAILABLE",
+    error: "This work was published but is no longer available." },
+});
+const STATE_UNKNOWN = Object.freeze({
+  status: 503,
+  body: { ok: false, code: "READER_CREATE_STATE_UNKNOWN", retryable: true,
+    error: "We couldn't confirm whether this work was published. Retry with the same key to find out." },
+});
+
+/**
+ * Any failure of a KEYED create, as a typed outcome. The B5 operation errors
+ * keep their meaning; anything else is "unknown": the client resends the SAME
+ * key and identical request, which the receipt boundary makes safe (recovery
+ * answers if it committed; otherwise it is created once).
+ */
+export function readerCreateErrorOutcome(err) {
+  if (err?.code === "idempotency_conflict") return MISMATCH;
+  if (err?.code === "operation_expired") return EXPIRED;
+  if (err?.code === "operation_committed_unavailable") return committedUnavailable();
+  return STATE_UNKNOWN;
 }
 
 /**
- * The operation key a Reader create carries at `meta.idempotencyKey`.
- * @returns {{ ok: true, key: string|null } | { ok: false }}
+ * What a committed Reader create answers NOW. `row` is the committed work
+ * (from the receipt, or from the losing side of a concurrent insert).
  */
-export function readReaderCreateKey(meta) {
-  const raw = meta && typeof meta === "object" ? meta.idempotencyKey : undefined;
-  if (raw === undefined || raw === null || raw === "") return { ok: true, key: null };
-  const key = String(raw).trim().toLowerCase();
-  return UUID_RE.test(key) ? { ok: true, key } : { ok: false };
+export async function readerCreateCommittedOutcome(row, { verseId, userId }) {
+  if (Number(row?.user_id) !== Number(userId) || String(row?.verse_id) !== String(verseId)
+      || !row?.metadata || typeof row.metadata.reader !== "object") {
+    return MISMATCH;
+  }
+  const [readable] = await filterRecipePublicationRows([row], userId);
+  if (!readable) return committedUnavailable(row.id);
+  let review = null;
+  try {
+    // A successful read with no pending review means published (or approved
+    // since): the original hold in the stored metadata is history, not truth.
+    review = await getRecipePublicationReview(row.id);
+  } catch {
+    // Unknown is not success: the client must not show "Published".
+    review = { status: "unknown", reason: "publication_state_unavailable" };
+  }
+  return { status: 200, row, review };
 }
 
 /**
- * What "the same request" means: the Reader fields exactly as the client sent
- * them (never the normalized copy, which carries server-stamped values such as
- * `publishedAt`), the body, the visibility and the media descriptors the client
- * declared. Uploaded bytes are not hashed (they are not re-uploaded on a replay).
+ * Status-first recovery for a keyed Reader create. Null when the operation has
+ * never committed (a new create may proceed).
  */
-export function readerCreateRequestHash({ caption, visibility, reader, mediaMeta }) {
-  const canonical = stableStringify({
-    caption: String(caption || ""),
-    visibility: String(visibility || "public"),
-    reader: reader || null,
-    mediaMeta: Array.isArray(mediaMeta) ? mediaMeta : null,
-  });
-  return crypto.createHash("sha256").update(canonical, "utf8").digest("hex");
-}
-
-export function readerIntakeMetadata({ key, requestHash }) {
-  return { [READER_CREATE_INTAKE_FIELD]: { key, requestHash } };
-}
-
-/** The work this author already created in this Verse with this key, if any. */
-export async function findReaderCreateReplay({ verseId, userId, key, db = supabase }) {
-  const { data, error } = await db
-    .from("rora_posts")
-    .select("*")
-    .eq("verse_id", String(verseId))
-    .eq("user_id", Number(userId))
-    .contains("metadata", { [READER_CREATE_INTAKE_FIELD]: { key } })
-    .limit(1);
-  if (error) throw error;
-  return Array.isArray(data) ? data[0] || null : null;
-}
-
-/** "replay" when the stored request matches, "mismatch" otherwise. */
-export function classifyReaderCreateReplay(prior, requestHash) {
-  const stored = prior?.metadata?.[READER_CREATE_INTAKE_FIELD]?.requestHash;
-  return stored && stored === requestHash ? "replay" : "mismatch";
+export async function recoverReaderCreate(operation, { verseId, userId }) {
+  if (!operation) return null;
+  try {
+    const row = await readOperationResult(operation);
+    if (!row) return null;
+    return await readerCreateCommittedOutcome(row, { verseId, userId });
+  } catch (err) {
+    // Includes a receipt that can't be read: never proceed to a new create on
+    // an unknown answer (it would be refused by the receipt key anyway).
+    return readerCreateErrorOutcome(err);
+  }
 }

@@ -68,13 +68,11 @@ import {
   readerSetupProgress,
 } from "./recipes/readerRuntimeService.js";
 import {
-  classifyReaderCreateReplay,
-  findReaderCreateReplay,
-  readReaderCreateKey,
-  readerCreateRequestHash,
-  readerIntakeMetadata,
+  readerCreateCommittedOutcome,
+  readerCreateErrorOutcome,
+  readerCreateOperation,
+  recoverReaderCreate,
 } from "./recipes/readerCreateReplay.js";
-import { getRecipePublicationReview } from "./recipes/recipePublicationRead.js";
 import { verseDisplayName } from "../roraArch/contracts/verseDisplayName.js";
 import { nativeFontFamilyOf } from "../roraArch/contracts/verseNativeFont.js";
 import {
@@ -4813,6 +4811,15 @@ function projectMediaCollectionForResponse(value) {
   return value;
 }
 
+// VERSE-B6 C6-OP.1: one response shape for a recovered Reader create.
+function sendReaderCreateOutcome(res, outcome) {
+  if (outcome.row) {
+    return res.status(200).json({ ok: true, replayed: true, postId: outcome.row.id,
+      post: projectVersePostForResponse(outcome.row), ...(outcome.review ? { review: outcome.review } : {}) });
+  }
+  return res.status(outcome.status).json(outcome.body);
+}
+
 export function projectVersePostForResponse(post) {
   if (!post || typeof post !== "object") return post;
   const media = projectMediaCollectionForResponse(post.media);
@@ -5982,7 +5989,7 @@ async function ensureAestheticTrackerInitialized(userId, traceId, reqForLog) {
   }
 }
 
-async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder } = {}) {
+async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder, requestKey } = {}) {
   const safeMeta = Array.isArray(mediaMeta) ? mediaMeta : [];
   const out = [];
 
@@ -6004,7 +6011,10 @@ async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder }
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
     const meta = pendingMeta[i] || {};
-    const uploaded = await uploadToBucket({ file: f, folder });
+    // A keyed create (VERSE-B6 SR6-01) uploads to deterministic object keys,
+    // exactly as Main's keyed post does, so a racing retry overwrites rather
+    // than orphans.
+    const uploaded = await uploadToBucket({ file: f, folder, ...(requestKey ? { requestKey: `${requestKey}:${i}` } : {}) });
 
     out.push({
       id: meta.id || crypto.randomUUID(),
@@ -13637,6 +13647,8 @@ export async function deleteSearchHistory(req, res) {
 }
 
 export async function createAestheticPost(req, res) {
+  // A keyed Reader create (VERSE-B6 SR6-01); read by the catch below.
+  let readerOperation = null;
   try {
     const traceId = getTraceId(req);
     const meta = safeJsonParse(req.body?.meta, {});
@@ -13686,7 +13698,6 @@ export async function createAestheticPost(req, res) {
     // Reader works behind the server-side manifest guard. Non-Reader posts skip
     // this entirely and keep the legacy aesthetic-only metadata shape.
     let readerMeta = null;
-    let readerIntake = null;
     const readerContext = await isReaderVerseContext(ctx);
     const rawReaderCreate =
       meta && typeof meta.reader === "object" && !Array.isArray(meta.reader) ? meta.reader : null;
@@ -13717,6 +13728,17 @@ export async function createAestheticPost(req, res) {
           fields: unsupportedReaderFields.slice(0, 12),
         });
       }
+      // VERSE-B6 C6-OP.1 (SR6-01..03): a keyed create is one durable B5
+      // operation. Recover a committed one FIRST, before any admission check
+      // that only a new create needs (references, body limits, the gate), so a
+      // retry learns the truth about its own earlier submission.
+      const keyed = await readerCreateOperation(req, meta, userId);
+      if (!keyed.ok) {
+        return res.status(400).json({ ok: false, error: "Invalid retry key.", code: keyed.code });
+      }
+      readerOperation = keyed.operation;
+      const recovered = await recoverReaderCreate(readerOperation, { verseId: numericVerseId, userId });
+      if (recovered) return sendReaderCreateOutcome(res, recovered);
       const { reader, errors } = normalizeReaderMetadata(rawReaderCreate, { mode: "create" });
       if (errors.length) {
         return res
@@ -13740,41 +13762,13 @@ export async function createAestheticPost(req, res) {
       if (caption.length > 250000) {
         return res.status(400).json({ ok: false, error: "Reader work body is too long.", code: "READER_BODY_INVALID" });
       }
-      // VERSE-B6 C6-OP.1 (a): a keyed create is replayed, never published twice.
-      // Before media upload and before the insert, so a retry writes nothing.
-      const createKey = readReaderCreateKey(meta);
-      if (!createKey.ok) {
-        return res.status(400).json({ ok: false, error: "Invalid retry key.", code: "READER_IDEMPOTENCY_KEY_INVALID" });
-      }
-      if (createKey.key) {
-        // The client's exact request: the raw Reader fields as sent, not the
-        // normalized copy (which stamps `publishedAt` with the server's clock).
-        const requestHash = readerCreateRequestHash({
-          caption, visibility: meta.visibility || "public", reader: rawReaderCreate, mediaMeta: meta.mediaMeta,
-        });
-        const prior = await findReaderCreateReplay({ verseId: numericVerseId, userId, key: createKey.key });
-        if (prior) {
-          if (classifyReaderCreateReplay(prior, requestHash) !== "replay") {
-            return res.status(409).json({
-              ok: false,
-              error: "This retry key was already used for a different work.",
-              code: "READER_IDEMPOTENCY_MISMATCH",
-            });
-          }
-          const review = await getRecipePublicationReview(prior.id).catch(() => null)
-            || (prior.metadata?.moderationGate?.hold
-              ? { status: "in_review", reason: prior.metadata.moderationGate.holdReason || "awaiting_human_review" }
-              : null);
-          return res.json({ ok: true, replayed: true, postId: prior.id, post: projectVersePostForResponse(prior),
-            ...(review ? { review } : {}) });
-        }
-        readerIntake = readerIntakeMetadata({ key: createKey.key, requestHash });
-      }
     }
 
     const files = Array.isArray(req.files) ? req.files : [];
     const media = await buildMediaFromMetaAndFiles(meta.mediaMeta, files, {
       folder: `verse/${verseType}/posts/${userId}`,
+      // Keyed: a racing retry writes the same object keys, never orphans.
+      requestKey: readerOperation?.id,
     });
 
     // Showcase Wall recipe (gallery_showcase.showcase_wall): Works are created
@@ -13967,7 +13961,6 @@ export async function createAestheticPost(req, res) {
         ...(gateBlock ? { moderationGate: gateBlock } : {}),
         seed: meta.seed || null,
         ...(readerMeta ? { reader: readerMeta } : {}),
-        ...(readerMeta && readerIntake ? readerIntake : {}),
         // Showcase Works never reach this writer — see the typed-route gate above.
         ...(collectionAtlasMeta ? { collectionAtlas: collectionAtlasMeta } : {}),
         ...(discoveryLoopMeta ? { discoveryLoop: discoveryLoopMeta } : {}),
@@ -13975,11 +13968,18 @@ export async function createAestheticPost(req, res) {
       ...v2,
       // Force the text-first archive semantics for Reader works.
       ...(readerMeta ? READER_FEED_V2 : {}),
+      // VERSE-B6 SR6-01: the durable receipt boundary for a keyed Reader create.
+      ...(readerMeta && readerOperation ? { operation: readerOperation } : {}),
       // Force the text_image/masonry/contextual semantics for Atlas entries.
       ...(collectionAtlasMeta ? COLLECTION_ATLAS_FEED_V2 : {}),
       // Force the image-dominant/masonry/gallery semantics for Discovery Loop.
       ...(discoveryLoopMeta ? DISCOVERY_LOOP_FEED_V2 : {}),
     });
+    // The other request carrying this key committed first (SR6-01): answer
+    // with that committed work's current truth; its side effects already ran.
+    if (post?.operationReplayed) {
+      return sendReaderCreateOutcome(res, await readerCreateCommittedOutcome(post, { verseId: numericVerseId, userId }));
+    }
     // Fence the bytes to match the post. Awaited rather than fired and
     // forgotten, unlike the embedding kick below: an unfenced object is
     // publicly cacheable from the moment the post exists, so the gap between
@@ -14029,6 +14029,10 @@ export async function createAestheticPost(req, res) {
       ...(gateBlock?.hold ? { review: { status: "in_review", reason: gateBlock.holdReason } } : {}) });
   } catch (e) {
     logger.error({ err: e, context: 'createAestheticPost' }, 'Create aesthetic post failed');
+    // A keyed Reader create never answers an ambiguous failure as definitive:
+    // a typed operation outcome, or "unknown — resend the same key", which the
+    // receipt boundary makes safe.
+    if (readerOperation) return sendReaderCreateOutcome(res, readerCreateErrorOutcome(e));
     res.status(400).json({ ok: false, error: e.message || "create failed" });
   }
 }
