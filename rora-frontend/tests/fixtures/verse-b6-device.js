@@ -24,9 +24,12 @@ axios.defaults.adapter = async config => {
   if (/\/verses\/(hub|joined|joined-list)$/.test(path)) response = { status: 200, data: { joined, subaccounts: joined, directory: [], recommended: [], settingsContext: {} } };
   if (path === '/rora/main/verses/metadata') response = { status: 200, data: { metadata: Object.fromEntries(joined.map(v => [v.slug, { ...v, description: 'An isolated collection of essays and letters.', hero: null }])) } };
   if (path === '/rora/main/verses/engagement') response = { status: 200, data: { items: joined.map(v => ({ verseId: v.verseId, counts: { likes: 0, comments: 0, shares: 0 }, viewer: { canLike: false, canComment: false, canShare: false } })) } };
-  for (const v of data.variants) if (v.responses[path]) response = v.responses[path];
+  for (const v of data.variants) {
+    const key = path === `/verses/enter/${v.id}` ? `/verses/enter/${v.slug}` : path;
+    if (v.responses[key]) response = v.responses[key];
+  }
   response ||= data.common[path];
-  if (method !== 'GET') response = /\/presence(?:\/|$)/.test(path) || /\/activity/.test(path)
+  if (method !== 'GET' && !/^\/verses\/enter\/\d+$/.test(path)) response = /\/presence(?:\/|$)/.test(path) || /\/activity/.test(path) || path === '/rora/main/verses/event'
     ? { status: 200, data: { ok: true, presence: { total: 0, members: [] } } }
     : { status: 503, data: { message: 'Writes are disabled in this phone fixture.' } };
   if (!response) { proof.blocked.push(path); response = { status: 200, data: {} }; }
