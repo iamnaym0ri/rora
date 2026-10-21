@@ -4,31 +4,31 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source`, 2026-10-21, set 17. Freeze reconciliation 6 against android `8e0cb7f4` (publication `c4cd7579`): one entry, `authorizeRequiredRole` in the Command Panel. Freeze 9561/9561. Published as server-source; see the TURN LOG.
+- **Last turn:** `server-continue-after-source`, 2026-10-21, set 18. Freeze reconciliation 7 against android `57418695` (publication `ecac83fc`): 9 entries, 9561/9561. D-RECOVERY-01: new `GET /verses/:id/moderation/reports/:reportId`, and the queue's failed read is now 503 `REPORTS_READ_FAILED`. Published as server-source; see the TURN LOG.
 - **Uncommitted files:** none after the turn's commit. Never commit `/tmp` material or other roles' untracked files.
 - **Done:**
-  - contracts through revision 17;
+  - contracts through revision 18;
   - SR6-01..09 closed;
   - owner Q4, Q5, Q6, Q10 and Q11 implemented;
-  - freeze reconciliations 1–6;
-  - S-GRANT-NAME closed (set 16, `member` field).
+  - freeze reconciliations 1–7;
+  - S-GRANT-NAME (set 16) and D-RECOVERY-01 (set 18).
 - **Next, in order:**
-  1. Each turn, check android's latest handoff for freeze deltas (#75). Android now batches them into one list per turn: reconcile them together, as in sets 13–17.
+  1. Each turn, reconcile android's batched freeze deltas (#75) against the exact product commit, as in sets 13–18.
   2. Answer android contract requests. Remaining partner rows: 1.12, 1.14, 1.18–1.22, 1.25.
   3. `server-complete` ONLY when android units C–E are done and no backend work remains.
-  4. Assembly on `server/verse-b6-r` and the ONE release proposal.
-- **Release proposal:** any fact that needs the live catalog (e.g. Track A rows, the purge md5, the grants migration's preconditions) must be an OWNER-RUN check (#86).
+  4. Assembly on `server/verse-b6-r` and the ONE release proposal. Live-catalog facts become owner-run checks (#86).
 - **Open owner items:**
   - Track A siblings `created_by_user_id` and `granted_owner_user_id`;
   - the wider deletion census (`evidence/set12-wider-census.txt`);
   - Main post create and the legacy Feed post still answer 500 for an inspector refusal.
+- **Notes for android:** the by-id report read is outside their `axios.jsx` local-read regex (`moderation/reports` exactly).
 - **Blockers:** none.
 
 ## 2. READ FIRST
 
 1. `docs/reports/verse-batch6/index.md`, server section (current state, release inputs, board).
 2. `docs/reports/verse-batch6/contracts.md`, revision log at the end, then C6-CH-GRANT, C6-MAIN-UPLOAD, C6-DEL-TRACKA and C6-OP.1.
-3. The latest set reports in `docs/reports/verse-batch6/server/` (`set17`, `set16`, `set15`, `set14`, `set13`, `set12`, `set10`).
+3. The latest set reports in `docs/reports/verse-batch6/server/` (`set18` back to `set10`).
 4. `backend-logic/tests/commandPanelFreeze/README.md` (reconciliations 1–5).
 5. The brief: `/home/iamnaym0ri/.local/state/rora-relay/briefs/VERSE-B6-r1.md`.
 
@@ -57,6 +57,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
   - Label disposable-PostgreSQL proofs I, never P2.
   - Describe handlers exactly as they are (SR6-09): Look Into sends carry no `definite`/`operation`, and a group update saves its name before the avatar refusal.
   - Verify a coordinator's premise in source before building on it: "as access_requests already does" was false in set 16.
+  - Source-level tests that count call sites (e.g. `verseB6CommandPanelOps` R1's count of `projectVerseReportForQueue`) must be updated when a route is added on purpose. Run the whole suite before publishing.
 
 ## 4. TURN LOG
 
@@ -67,4 +68,5 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-21 set 14 (`b1ad95e7`): freeze reconciliation 4 (Reader accent-only design, android `ac59d5dc`).
 - 10-21 set 15 (`9cbeab7f`): freeze reconciliation 5 (Channel Hub unit D, android `c820d5ac`, 11 comparisons, 9561/9561); C6-CH-GRANT client review; S-GRANT-NAME opened; context file created.
 - 10-21 set 16 (`2b0b72a7`): S-GRANT-NAME, `member` on the owner's channel_grants and access_requests; 7/7 tests; freeze 9561/9561.
-- 10-21 set 17 (this turn's commit, see the board): freeze reconciliation 6 (android `8e0cb7f4`, `authorizeRequiredRole`, 9561/9561); #86 applied (production-read recipe removed).
+- 10-21 set 17 (`7bd70271`): freeze reconciliation 6 (android `8e0cb7f4`, `authorizeRequiredRole`, 9561/9561); #86 applied (production-read recipe removed).
+- 10-21 set 18 (this turn's commit, see the board): freeze reconciliation 7 (android `57418695`, 9 entries); D-RECOVERY-01 by-id report read and queue 503; tests 9/9.

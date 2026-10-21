@@ -161,6 +161,10 @@ router.get(
         limit: req.query.limit || 50,
         beforeId: req.query.cursor || null,
       });
+      // VERSE-B6 D-RECOVERY-01: a failed read is not an empty queue.
+      if (result.error === "read_failed") {
+        return res.status(503).json({ error: "Reports could not be read", code: "REPORTS_READ_FAILED", traceId: tid });
+      }
       return res.json({
         reports: (result.reports || []).map((row) => moderationService.projectVerseReportForQueue(row, userId)).filter(Boolean),
         nextCursor: result.nextCursor,
@@ -170,6 +174,45 @@ router.get(
     } catch (err) {
       logger.error({ err, where: "listReports" }, "moderation list reports failed");
       return sendError(res, tid, 500, "Failed to list reports");
+    }
+  },
+);
+
+// ─── GET /verses/:id/moderation/reports/:reportId ───────────────────
+// VERSE-B6 D-RECOVERY-01: the current state of ONE report, for a client that
+// must learn whether its decision committed (a lost PATCH answer). Same gate
+// and projection as the queue; 404 when the id is not this Verse's report.
+router.get(
+  "/:id/moderation/reports/:reportId",
+  requireAuth,
+  async (req, res) => {
+    const tid = traceId(req, res);
+    try {
+      const userId = req.user?.id;
+      if (!userId) return sendError(res, tid, 401, "Unauthorized");
+      const verseId = Number(req.params.id);
+      const reportId = Number(req.params.reportId);
+      if (!Number.isSafeInteger(reportId) || reportId <= 0) return sendError(res, tid, 400, "Invalid report id");
+      const access = await resolveAccess({ verseId, userId });
+      if (!access.ok) return sendError(res, tid, access.code, access.error);
+      if (!isOwnerOrMod(access)) {
+        return sendError(res, tid, 403, "Only owner or mod can view the queue");
+      }
+      const result = await moderationService.getReport({ verseId, reportId });
+      if (result.error === "read_failed") {
+        return res.status(503).json({ error: "Report could not be read", code: "REPORT_READ_FAILED", traceId: tid });
+      }
+      if (!result.report) {
+        return res.status(404).json({ error: "Report not found", code: "REPORT_NOT_FOUND", available: result.available !== false, traceId: tid });
+      }
+      return res.json({
+        report: moderationService.projectVerseReportForQueue(result.report, userId),
+        available: true,
+        traceId: tid,
+      });
+    } catch (err) {
+      logger.error({ err, where: "getReport" }, "moderation get report failed");
+      return sendError(res, tid, 500, "Failed to read report");
     }
   },
 );

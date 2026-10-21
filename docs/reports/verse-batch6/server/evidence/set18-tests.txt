@@ -1,0 +1,18 @@
+VERSE-B6 server set 18, rora-Server, 2026-10-21T18:57:08Z
+
+== focused (head) ==
+ Test Files  2 passed (2)
+      Tests  32 passed (32)
+
+== negative control: tests/verseB6ReportRecovery.test.mjs with moderationRoutes.js + verseModerationService.js at 7bd70271 ==
+7 failed | 2 passed (empty-queue and pagination cases unchanged by design)
+
+== freeze: this backend-logic + android ecac83fc (product 57418695) ==
+Command Panel operations contract — 18/18; Command Panel freeze (Phase 0a) — 9561/9561; exit 0
+
+== whole backend vitest vs dec33f21 (placeholder env) ==
+before the R1 count update: head 238 files, only new failure verseB6CommandPanelOps R1 (projection count 3 -> 4, intended); after the update the file passes 23/23 -> no new failing file or test
+
+== legal ==
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+no bound file changed; activationAllowed=false

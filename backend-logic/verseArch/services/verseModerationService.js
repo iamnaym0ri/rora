@@ -934,6 +934,43 @@ export function projectVerseReportForQueue(row, viewerUserId = null) {
   };
 }
 
+// Resource reports carry the snapshot recorded when they were filed.
+async function hydrateResourceSnapshots(rows, { db, verseId }) {
+  const resourceReportIds = (Array.isArray(rows) ? rows : [])
+    .filter((row) => String(row?.target_type || "").toLowerCase() === "resource")
+    .map((row) => Number(row.id))
+    .filter((id) => Number.isFinite(id));
+  if (resourceReportIds.length === 0) return rows;
+  try {
+    const { data, error } = await db
+      .from("verse_moderation_actions")
+      .select("id, report_id, metadata")
+      .in("report_id", resourceReportIds)
+      .eq("action", "created")
+      .order("id", { ascending: true });
+    if (error) {
+      if (isMissingTable(error)) return rows;
+      logger.warn({ err: error, verseId }, "resource report snapshot hydration failed");
+      return rows;
+    }
+    const byReport = new Map();
+    for (const action of Array.isArray(data) ? data : []) {
+      const reportId = Number(action?.report_id);
+      const snapshot = action?.metadata?.resource_snapshot;
+      if (!Number.isFinite(reportId) || !snapshot || typeof snapshot !== "object") continue;
+      if (!byReport.has(reportId)) byReport.set(reportId, snapshot);
+    }
+    if (byReport.size === 0) return rows;
+    return rows.map((row) => {
+      const snapshot = byReport.get(Number(row.id));
+      return snapshot ? { ...row, resource_snapshot: snapshot } : row;
+    });
+  } catch (err) {
+    logger.warn({ err, verseId }, "resource report snapshot hydration threw");
+    return rows;
+  }
+}
+
 export async function listReports({
   verseId,
   status = null,
@@ -945,41 +982,6 @@ export async function listReports({
 }) {
   if (!verseId) return { available: true, reports: [], nextCursor: null };
   const cap = clampNumber(limit, 100) || 50;
-  async function hydrateResourceSnapshots(rows) {
-    const resourceReportIds = (Array.isArray(rows) ? rows : [])
-      .filter((row) => String(row?.target_type || "").toLowerCase() === "resource")
-      .map((row) => Number(row.id))
-      .filter((id) => Number.isFinite(id));
-    if (resourceReportIds.length === 0) return rows;
-    try {
-      const { data, error } = await db
-        .from("verse_moderation_actions")
-        .select("id, report_id, metadata")
-        .in("report_id", resourceReportIds)
-        .eq("action", "created")
-        .order("id", { ascending: true });
-      if (error) {
-        if (isMissingTable(error)) return rows;
-        logger.warn({ err: error, verseId }, "resource report snapshot hydration failed");
-        return rows;
-      }
-      const byReport = new Map();
-      for (const action of Array.isArray(data) ? data : []) {
-        const reportId = Number(action?.report_id);
-        const snapshot = action?.metadata?.resource_snapshot;
-        if (!Number.isFinite(reportId) || !snapshot || typeof snapshot !== "object") continue;
-        if (!byReport.has(reportId)) byReport.set(reportId, snapshot);
-      }
-      if (byReport.size === 0) return rows;
-      return rows.map((row) => {
-        const snapshot = byReport.get(Number(row.id));
-        return snapshot ? { ...row, resource_snapshot: snapshot } : row;
-      });
-    } catch (err) {
-      logger.warn({ err, verseId }, "resource report snapshot hydration threw");
-      return rows;
-    }
-  }
   try {
     let q = db
       .from("verse_moderation_reports")
@@ -999,10 +1001,39 @@ export async function listReports({
     }
     const rows = Array.isArray(data) ? data : [];
     const nextCursor = rows.length === cap ? rows[rows.length - 1]?.id || null : null;
-    return { available: true, reports: await hydrateResourceSnapshots(rows), nextCursor };
+    return { available: true, reports: await hydrateResourceSnapshots(rows, { db, verseId }), nextCursor };
   } catch (err) {
     logger.error({ err, verseId }, "listReports threw");
     return { available: true, reports: [], nextCursor: null, error: "read_failed" };
+  }
+}
+
+/**
+ * One report of this Verse, by id (VERSE-B6 D-RECOVERY-01). A client that sent
+ * a decision and lost the answer reads the report's CURRENT state here instead
+ * of searching pages of the queue. Answers `{ available, report }`: `report` is
+ * null when no report with that id belongs to this Verse; a failed read is
+ * `{ error: "read_failed" }`, never an absent report.
+ */
+export async function getReport({ verseId, reportId, db = supabase }) {
+  try {
+    const { data, error } = await db
+      .from("verse_moderation_reports")
+      .select("*")
+      .eq("verse_id", Number(verseId))
+      .eq("id", Number(reportId))
+      .maybeSingle();
+    if (error) {
+      if (isMissingTable(error)) return { available: false, report: null };
+      logger.error({ err: error, verseId, reportId }, "getReport failed");
+      return { available: true, report: null, error: "read_failed" };
+    }
+    if (!data) return { available: true, report: null };
+    const [hydrated] = await hydrateResourceSnapshots([data], { db, verseId });
+    return { available: true, report: hydrated };
+  } catch (err) {
+    logger.error({ err, verseId, reportId }, "getReport threw");
+    return { available: true, report: null, error: "read_failed" };
   }
 }
 

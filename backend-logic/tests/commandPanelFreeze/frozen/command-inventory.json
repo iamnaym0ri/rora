@@ -2546,9 +2546,12 @@
       "requiredCapability": "verse.access.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_ACCESS_REQUESTS_SHEET",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string",
+        "moderationPage": "string"
+      },
+      "embeddedSection": "moderation",
       "priority": 50,
       "telemetryKey": "command.channel_hub.access_requests",
       "badge": "<number>",
@@ -2581,17 +2584,17 @@
       "capabilityGate": "owner",
       "intentResolves": true,
       "destinationShapes": [
-        "sheet"
+        "embedded"
       ],
       "destinationSheets": [
-        "accessRequests"
+        "commandPanel"
       ],
       "verseNavLine": 3553,
-      "handlerBodyHash": "c70bf75cf1278931",
+      "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
-          "component": "AccessRequestsSheet",
-          "source": "blocks/features/actionSheetBlock.jsx"
+          "component": "CommandPanelBlock",
+          "source": "blocks/features/commandPanelBlock.jsx"
         }
       ],
       "destinationHttp": [],
@@ -2613,8 +2616,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "verseService access-request handler",
-        "enforces": "canonical owner; APPROVE is still refused server-side with 409 ACCESS_APPROVAL_UNSUPPORTED, and the client no longer offers it (Phase 0, H09)"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
