@@ -1,0 +1,181 @@
+{
+  "evidence": "C registered V2 preset projection; I synthetic proposed composition, not runtime rendering or phone proof",
+  "source": "dec33f2181d378b97cae4d62e7281a672d27692d",
+  "layout": "reader.layout.ink_archive.v1",
+  "instances": [
+    {
+      "name": "Field Ledger",
+      "archive": "Letters from the field",
+      "author": "Mira Vale",
+      "preset": "reader.preset.ivoryDossier.v1",
+      "title": "What the river keeps",
+      "topic": "FIELD NOTES",
+      "intro": "A notebook of places, seasons and the things we notice slowly.",
+      "excerpt": "The river was lower than we remembered. Along its banks, small stones held the shape of last winter’s water.",
+      "second": "A map of familiar paths",
+      "third": "The orchard in November",
+      "presentation": {
+        "reader_shell": {
+          "interfaceFontFamily": "ibmPlexSans",
+          "readerBackground": "#EFE9DC"
+        },
+        "top_mast": {
+          "mastBackground": "#E6DDCB",
+          "verseTitleColor": "#221F18"
+        },
+        "archive_identity": {
+          "displayNameColor": "#221F18",
+          "displayNameFontFamily": "spectral",
+          "displayNameScale": 0.86
+        },
+        "topic_rail": {
+          "railBackground": "#E0D6C2"
+        },
+        "curator_card": {
+          "cardBackground": {
+            "mode": "solid",
+            "color": "#E6DDCB"
+          },
+          "curatorNameFontFamily": "spectral"
+        },
+        "works": {
+          "workTitleFontFamily": "spectral"
+        },
+        "discussion": {
+          "discussionBackground": "#E0D6C2"
+        }
+      },
+      "tokens": {
+        "--rdz-bg": "#EFE9DC",
+        "--rdz-ui-font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "--rdz-mast-bg": "#E6DDCB",
+        "--rdz-verse-title": "#221F18",
+        "--rdz-archive-name-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--rdz-archive-name-color": "#221F18",
+        "--rdz-archive-name-scale": "0.86",
+        "--rdz-topicrail-bed": "#E0D6C2",
+        "--rdz-curator-bed": "#E6DDCB",
+        "--rdz-curator-name-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--rdz-work-title-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--rdz-tx": "#0D0D0C",
+        "--rdz-dim": "#514F4B",
+        "--rdz-faint": "#64625C",
+        "--rdz-bone": "#181716",
+        "--rdz-panel": "#E8E2D6",
+        "--rdz-elev": "#E3DDD1",
+        "--rdz-elev2": "#DAD4C9",
+        "--rdz-line": "rgba(24, 22, 18, 0.09)",
+        "--rdz-line-s": "rgba(24, 22, 18, 0.17)",
+        "--rdz-line-xs": "rgba(24, 22, 18, 0.045)",
+        "--rdz-curator-ink": "#0D0C0B",
+        "--rdz-curator-dim": "#4E4B45",
+        "--rdz-curator-line": "rgba(24, 22, 18, 0.34)",
+        "--rdz-curator-btn-bed": "rgba(24, 22, 18, 0.05)",
+        "--rdz-curator-avatar-bed": "rgba(24, 22, 18, 0.08)",
+        "--rdz-curator-accent": "#736F66",
+        "--rdz-topicrail-ink": "#0C0C0B",
+        "--rdz-topicrail-dim": "#4C4942",
+        "--rdz-topicrail-line": "rgba(24, 22, 18, 0.24)",
+        "--rdz-topicrail-chip": "transparent",
+        "--rdz-topicrail-sel": "#282723",
+        "--rdz-topicrail-sel-ink": "#FFFFFF",
+        "--rdz-discussion-bg": "#E0D6C2",
+        "--rdz-discussion-ink": "#0C0C0B",
+        "--rdz-discussion-dim": "#4C4942",
+        "--rdz-discussion-line": "rgba(24, 22, 18, 0.17)"
+      }
+    },
+    {
+      "name": "Queue Studies",
+      "archive": "Notes on waiting",
+      "author": "Rowan Chen",
+      "preset": "reader.preset.scholarlySlate.v1",
+      "title": "When the queue is full",
+      "topic": "SYSTEMS",
+      "intro": "Essays on the systems that quietly shape everyday life.",
+      "excerpt": "A queue is a decision about who waits. Its limits are part of the system’s design, even when nobody has written them down.",
+      "second": "The shape of a timeout",
+      "third": "Keeping a useful log",
+      "presentation": {
+        "reader_shell": {
+          "interfaceFontFamily": "ibmPlexMono",
+          "readerBackground": "#0D1014"
+        },
+        "top_mast": {
+          "mastBackground": "#131820",
+          "verseTitleColor": "#E7EDF5"
+        },
+        "archive_identity": {
+          "displayNameColor": "#E7EDF5",
+          "displayNameFontFamily": "spaceGrotesk",
+          "displayNameScale": 0.8
+        },
+        "topic_rail": {
+          "railBackground": "#161C25"
+        },
+        "curator_card": {
+          "cardBackground": {
+            "mode": "linear_gradient",
+            "angle": 180,
+            "stops": [
+              {
+                "position": 0,
+                "color": "#1A222D"
+              },
+              {
+                "position": 1,
+                "color": "#111820"
+              }
+            ]
+          },
+          "curatorNameFontFamily": "spaceGrotesk"
+        },
+        "works": {
+          "workTitleFontFamily": "spaceGrotesk"
+        },
+        "discussion": {
+          "discussionBackground": "#161C25"
+        }
+      },
+      "tokens": {
+        "--rdz-bg": "#0D1014",
+        "--rdz-ui-font": "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", \"Menlo\", monospace",
+        "--rdz-mast-bg": "#131820",
+        "--rdz-verse-title": "#E7EDF5",
+        "--rdz-archive-name-font": "\"Space Grotesk\", \"Segoe UI\", system-ui, sans-serif",
+        "--rdz-archive-name-color": "#E7EDF5",
+        "--rdz-archive-name-scale": "0.8",
+        "--rdz-topicrail-bed": "#161C25",
+        "--rdz-curator-bed": "linear-gradient(180deg, #1A222D 0%, #111820 100%)",
+        "--rdz-curator-name-font": "\"Space Grotesk\", \"Segoe UI\", system-ui, sans-serif",
+        "--rdz-work-title-font": "\"Space Grotesk\", \"Segoe UI\", system-ui, sans-serif",
+        "--rdz-tx": "#F2F2F2",
+        "--rdz-dim": "#ADAEAF",
+        "--rdz-faint": "#999B9C",
+        "--rdz-bone": "#E7E7E8",
+        "--rdz-panel": "#14171B",
+        "--rdz-elev": "#191C20",
+        "--rdz-elev2": "#222529",
+        "--rdz-line": "rgba(241, 236, 224, 0.09)",
+        "--rdz-line-s": "rgba(241, 236, 224, 0.17)",
+        "--rdz-line-xs": "rgba(241, 236, 224, 0.045)",
+        "--rdz-curator-ink": "#F2F3F3",
+        "--rdz-curator-dim": "#B1B4B8",
+        "--rdz-curator-line": "rgba(255, 255, 255, 0.34)",
+        "--rdz-curator-btn-bed": "rgba(255, 255, 255, 0.06)",
+        "--rdz-curator-avatar-bed": "rgba(255, 255, 255, 0.09)",
+        "--rdz-curator-accent": "#8D9196",
+        "--rdz-topicrail-ink": "#F2F3F3",
+        "--rdz-topicrail-dim": "#B0B2B5",
+        "--rdz-topicrail-line": "rgba(255, 255, 255, 0.24)",
+        "--rdz-topicrail-chip": "transparent",
+        "--rdz-topicrail-sel": "#D5D6D8",
+        "--rdz-topicrail-sel-ink": "#101010",
+        "--rdz-discussion-bg": "#161C25",
+        "--rdz-discussion-ink": "#F2F3F3",
+        "--rdz-discussion-dim": "#B0B2B5",
+        "--rdz-discussion-line": "rgba(241, 236, 224, 0.17)"
+      }
+    }
+  ]
+}

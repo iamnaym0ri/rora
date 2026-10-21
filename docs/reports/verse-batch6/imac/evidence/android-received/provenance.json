@@ -1,0 +1,31 @@
+{
+  "sourceCommit": "9b598e980fd4febb3611a577da732a7d3cb42eec",
+  "evidence": "Android native captures and read-only JS measurements; consumed from #575; not iMac-performed Android inputs",
+  "files": [
+    {
+      "path": "reader-root.png",
+      "source": "docs/reports/verse-batch6/android/evidence/unit-a-phone/reader-root.png",
+      "sha256": "8ef2a4f33d3cb03ccc07af0c9f08c550e2e4e1ec819c7d8b0f2e03873dc1c5c0"
+    },
+    {
+      "path": "member-menu.png",
+      "source": "docs/reports/verse-batch6/android/evidence/unit-a-phone/member-menu.png",
+      "sha256": "b968b6e28efd043c5d36920aaffef6db9cee0469353ccbdb780757a6df221f10"
+    },
+    {
+      "path": "member-menu-keyboard.png",
+      "source": "docs/reports/verse-batch6/android/evidence/unit-a-phone/member-menu-keyboard.png",
+      "sha256": "64259890286356d5dd2d73e5cb9fc121148356b2d9fb891beafa1be9cb59c089"
+    },
+    {
+      "path": "reader-root-geometry.json",
+      "source": "docs/reports/verse-batch6/android/evidence/unit-a-phone/reader-root-geometry.json",
+      "sha256": "3c31aeead4e9c77b54a0607d510b59b14a9beb50916b19fd469c14f81efa945d"
+    },
+    {
+      "path": "menu-keyboard-geometry.json",
+      "source": "docs/reports/verse-batch6/android/evidence/unit-a-phone/menu-keyboard-geometry.json",
+      "sha256": "708eb4164fca68a5cf4dea4bf0167952d6dc2b98dba4d87933ed58f53ada285b"
+    }
+  ]
+}

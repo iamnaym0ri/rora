@@ -1,8 +1,8 @@
 # Reader direction for B6 Stage 1
 
-20 October 2026 Central / 21 October UTC. Requirements B6-1.02, 1.04–1.10, 1.16, 1.24. Design checkpoint, not an implementation or physical acceptance report. Read [Unit A status](unit-a-report.md) first.
+20 October 2026 Central / 21 October UTC. Requirements B6-1.02, 1.04–1.10, 1.16, 1.24. Design checkpoint, not an implementation or physical acceptance report. Read the latest [physical Unit A report](unit-a-phone-report.md) first.
 
-Retry update: [fresh preservation and device status](unit-a-retry-report.md). **Owner V15:** Stage 1 must match or exceed Main's UI/UX quality across home, work, discussion, Command Panel, creator, sheets and errors. Visible clipping, jumps, flashes, cramped layouts, engineering copy or desktop forms are review failures now. Stage 2 deepens the experience; it does not excuse these defects. Equal craft does not mean equal styling: V13 and V14 remain in force.
+Latest update: [current paired findings and iPhone journeys](unit-a-phone-report.md). Prior automation and mail-prompt blockers are resolved. **Owner V15:** Stage 1 must match or exceed Main's UI/UX quality across home, work, discussion, Command Panel, creator, sheets and errors. Visible clipping, jumps, flashes, cramped layouts, engineering copy or desktop forms are review failures now. Stage 2 deepens the experience; it does not excuse these defects. Equal craft does not mean equal styling: V13 and V14 remain in force.
 
 Open the [comparison board](boards/reader-direction.html). It includes all three homes, reading and Command Panel comparisons. Portable home boards: [Ink](boards/reader-ink-comparison.png), [Room](boards/reader-room-comparison.png), [Broadsheet](boards/reader-broad-comparison.png). Images are historical isolated runtime/prototype evidence (I), not screenshots of the current phones. Every prototype uses synthetic content, a 390×844 frame and simulated 47/34 safe areas; settings and outcomes are partly placeholders.
 
@@ -10,7 +10,7 @@ Open the [comparison board](boards/reader-direction.html). It includes all three
 
 Keep Reader's editorial identity and each Verse's supported configuration. The three homes should differ in what the reader does first: browse an archive, choose a topic room, or begin the lead work. Shared behavior means reliable Back, focus, scroll and safe-area handling, not identical homes or colors.
 
-The coordinator can present the boards as one visual checkpoint when the phone evidence is available. The meaningful identity trade-off is **Broadsheet's compact persistent official Verse title versus a large repeated masthead before the lead**. Recommend the compact native-font title: orientation stays visible and the work retains first-screen priority. The older Broadsheet proposal omits that title and must be corrected. Ask the owner to accept or adjust the three compositions and this title treatment together. O remains pending. This does not reopen the settled continuous-reading, optional Focus, root-exit, all-layouts or Command-Panel-page decisions.
+The coordinator can present these boards with the [Aesthetic principles and same-layout/two-Verse board](boards/verse-principles.html) and current phone findings as one visual checkpoint. Android’s Aesthetic study is still due. The meaningful identity trade-off is **Broadsheet's compact persistent official Verse title versus a large repeated masthead before the lead**. Recommend the compact native-font title: orientation stays visible and the work retains first-screen priority. The older Broadsheet proposal omits that title and must be corrected. Ask the owner to accept or adjust the three compositions and this title treatment together. O remains pending. This does not reopen the settled continuous-reading, optional Focus, root-exit, all-layouts or Command-Panel-page decisions.
 
 ## Per-layout composition
 
@@ -45,8 +45,19 @@ Targets should remain at least 44×44 pt on iPhone with spacing. Compact content
 
 | Guidance read | Pinned version | Decision informed | Outcome/evidence |
 |---|---|---|---|
-| `rora-iphone` skill and device README | Local skill read 2026-10-21; WDA 16.15.0 | Native input is required for touch/keyboard proof; stop at device authorization failure | `evidence/unit-a/device-blocker.txt`; no touch claim |
-| Impeccable SKILL, adapt, adapt.native, ios, mode-read, clarify and craft-floor references | 4.6.0 / `08d5b470495d242ca0470f4aeae1956c3a074f83` | Recompose around the primary reading task; separate navigation from actions; label consequence/outcome clearly | Three layout boards and this direction; I/C only |
-| Vercel Web Interface Guidelines `command.md` | `434b7f91364665f2f733b310ec54809bf8f37937` | Visible labels, focus not obscured, safe-area treatment, restrained autofocus and reduced motion | Requirements above and source reconciliation; device acceptance pending |
+| `rora-iphone` skill and device README | Local skill read 2026-10-21; WDA 16.15.0 | Native input is required for touch/keyboard proof; stop at device authorization failure | `unit-a-phone-report.md`: native input and read-only measurements separated; OS prompt stopped and resumed after owner dismissal |
+| Impeccable SKILL, adapt, adapt.native, ios, mode-read, clarify and craft-floor references | 4.6.0 / `08d5b470495d242ca0470f4aeae1956c3a074f83` | Recompose around the primary reading task; separate navigation from actions; label consequence/outcome clearly | Three layout boards plus V16 same-layout/configuration boards; I/C direction grounded in current P2 findings |
+| Vercel Web Interface Guidelines `command.md` | `434b7f91364665f2f733b310ec54809bf8f37937` | Visible labels, focus not obscured, safe-area treatment, restrained autofocus and reduced motion | Current safe-area, focus-pan and menu failures; repaired-device acceptance pending |
 
 The kit's `02-SKILLS-AND-SOURCES.md` prescribes direct-context text use and no vendor installers/hooks. No launcher, download, detector, engine or new dependency was run. Generic native typography/framework preferences do not override Rora's existing React/Capacitor architecture, editorial fonts, V13 or V14. No new native dependency or unmeasured native fix is proposed.
+
+
+## V16/V17 reconciliation after the current phone round
+
+Use Aesthetic's **ownership of the whole journey**, task-specific navigation, clear exit and consistent hierarchy as principles. Do not reuse its assets, label set, sparkles, near-black palette or social dock. The [principles board](boards/verse-principles.html) maps each principle to archive-first Ink, index/shelf-first Reading Room and lead/edition-first Broadsheet. The iPhone study covers Main → Aesthetic Feed → Explore → Main; Android study and measured motion remain open.
+
+The board's two synthetic Ink Archive Verses use current Ivory Dossier and Scholarly Slate V2 tokens, not invented themes. They differ across home, work, command pages, discussion and failure states. Their archive-name sizes preserve the contracted relationship to the official name. Body text stays readable; V2 discussion background is not offered as a V1 coordinate. Drawings do not prove Design Studio saves or operation behavior. Existing unbound/V1/V2 and content/identity authorities stay intact.
+
+Current physical evidence changes implementation priorities: consume already-delivered native insets; remove the member menu's generic black desktop presentation; stop iPhone outer pan (37px menu search, 388px discussion); start work at its title; restore collection and Main list positions. Focus's launcher was inert in this current sample, so the earlier broad interaction-interception claim is not confirmed; its visible overlap remains a composition issue. Review ReaderDialog separately.
+
+Reader remains works/text/archive/discussion. Channel Hub remains channels/conversations; Showcase remains galleries/media. No new system or capability is proposed. D1–D3/D5/D6/D8–D10 have current evidence or direction; D4 has three Reader compositions only, D7 has source constraints only. Every client-slice and final candidate must be scored against all D1–D10 on both phones, including two configured instances of the same layout, full command operations and supported Studio versions. No baseline defect shown here is a delivered fix.

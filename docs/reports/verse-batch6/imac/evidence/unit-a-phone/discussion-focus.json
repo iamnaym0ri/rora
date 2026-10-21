@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "CE040000-0000-0000-936D-010000000000",
+  "label": "Add to the discussion",
+  "rect": {
+   "y": 599,
+   "x": 45,
+   "width": 324,
+   "height": 89
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

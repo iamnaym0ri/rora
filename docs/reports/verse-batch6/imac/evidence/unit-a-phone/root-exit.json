@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "53050000-0000-0000-936D-010000000000",
+  "label": "Exit Verse",
+  "rect": {
+   "y": 79,
+   "x": 233,
+   "width": 120,
+   "height": 37
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

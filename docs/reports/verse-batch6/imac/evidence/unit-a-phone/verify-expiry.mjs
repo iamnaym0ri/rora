@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import {createRecoveryStore, RECOVERY_TTL, RECOVERY_KEY} from '../../../../../../rora-frontend/src/platform/recoveryStore.js';
+const read = f => JSON.parse(fs.readFileSync(new URL(f,import.meta.url)));
+const before=read('before.json'),after=read('final.json');
+const missing=before.rows.filter(r=>!after.rows.some(a=>a.key===r.key));
+const predicted=before.rows.filter(r=>!['action','mutation'].includes(r.type)&&r.at+RECOVERY_TTL<=Date.parse(after.at));
+assert.deepEqual(missing,predicted);
+assert.equal(missing.length,2);
+assert.equal(missing[0].valueHash,crypto.createHash('sha256').update(JSON.stringify('')).digest('hex'));
+assert.equal(missing[1].valueHash,crypto.createHash('sha256').update(JSON.stringify(false)).digest('hex'));
+for(const row of after.rows)assert.deepEqual(row,before.rows.find(r=>r.key===row.key));
+assert.equal(after.counts.actions,3);
+assert.equal(after.durable.matchesWorking,true);
+// Isolated in-memory source exercise; deliberately never connected to a device.
+let raw=JSON.stringify({v:1,rows:before.rows.map(({account,key,type,at})=>({account,key,type,at,value:'synthetic-preserved-value'}))});
+const storage={getItem:k=>k===RECOVERY_KEY?raw:null,setItem:(k,v)=>{assert.equal(k,RECOVERY_KEY);raw=v;}};
+const store=createRecoveryStore({storage,now:()=>Date.parse(after.at)});
+assert.equal(store.retainAccount(28),true);
+assert.deepEqual(JSON.parse(raw).rows.map(r=>r.key),after.rows.map(r=>r.key));
+const result={method:'C exact metadata/hash comparison + I current recoveryStore in-memory expiry; no claim of observing the runtime caller that persisted pruning',expired:missing.map(r=>({key:r.key,type:r.type,at:new Date(r.at).toISOString(),expires:new Date(r.at+RECOVERY_TTL).toISOString(),emptyKind:r.textChars===0?'empty string':'false reply marker'})),remainingRows:after.rows.length,remainingDrafts:after.counts.drafts,failedActions:after.counts.actions,allRetainedRowsIdentical:true,durableMatchesWorking:true,syntheticCurrentStorePredictsExactMissingKeys:true};
+fs.writeFileSync(new URL('expiry-verification.json',import.meta.url),JSON.stringify(result,null,2)+'\n');
+console.info(JSON.stringify(result));

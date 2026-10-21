@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "AF040000-0000-0000-936D-010000000000",
+  "label": "Back to archive",
+  "rect": {
+   "y": 84,
+   "x": 16,
+   "width": 139,
+   "height": 44
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

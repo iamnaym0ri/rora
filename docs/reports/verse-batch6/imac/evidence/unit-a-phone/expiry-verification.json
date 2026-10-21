@@ -1,0 +1,25 @@
+{
+  "method": "C exact metadata/hash comparison + I current recoveryStore in-memory expiry; no claim of observing the runtime caller that persisted pruning",
+  "expired": [
+    {
+      "key": "draft:comment:237:reader:2937",
+      "type": "draft",
+      "at": "2026-10-14T00:30:42.765Z",
+      "expires": "2026-10-21T00:30:42.765Z",
+      "emptyKind": "empty string"
+    },
+    {
+      "key": "draft:comment:237:reader:2937:reply",
+      "type": "draft",
+      "at": "2026-10-14T00:30:42.765Z",
+      "expires": "2026-10-21T00:30:42.765Z",
+      "emptyKind": "false reply marker"
+    }
+  ],
+  "remainingRows": 31,
+  "remainingDrafts": 28,
+  "failedActions": 3,
+  "allRetainedRowsIdentical": true,
+  "durableMatchesWorking": true,
+  "syntheticCurrentStorePredictsExactMissingKeys": true
+}

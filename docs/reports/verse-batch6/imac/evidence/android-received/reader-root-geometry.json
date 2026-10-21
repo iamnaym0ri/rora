@@ -1,0 +1,122 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-21T00:17:13.707Z",
+  "ok": true,
+  "pid": "12814",
+  "value": {
+    "route": "/verse/my-liblary/feed",
+    "layout": "reading_room",
+    "documentScroll": 0,
+    "history": {
+      "length": 4,
+      "state": {
+        "usr": {
+          "verseId": 303,
+          "verseType": "aesthetic_club",
+          "activeVerseType": "aesthetic_club"
+        },
+        "key": "3nglk9jg"
+      }
+    },
+    "boxes": [
+      {
+        "sel": ".rora-verse-runtime",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        },
+        "scrollTop": 0,
+        "scrollHeight": 832,
+        "overflow": "visible",
+        "safeTop": "36px",
+        "safeBottom": "48px",
+        "keyboard": "0px"
+      },
+      {
+        "sel": ".rd",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        },
+        "scrollTop": 0,
+        "scrollHeight": 832,
+        "overflow": "visible",
+        "safeTop": "36px",
+        "safeBottom": "48px",
+        "keyboard": "0px"
+      },
+      {
+        "sel": ".rd-scroll",
+        "rect": {
+          "x": 0,
+          "y": 56,
+          "width": 384,
+          "height": 713.2888793945312,
+          "top": 56,
+          "right": 384,
+          "bottom": 769.2888793945312,
+          "left": 0
+        },
+        "scrollTop": 0,
+        "scrollHeight": 2598,
+        "overflow": "auto",
+        "safeTop": "36px",
+        "safeBottom": "48px",
+        "keyboard": "0px"
+      },
+      {
+        "sel": ".ra-topbar",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 56,
+          "top": 0,
+          "right": 384,
+          "bottom": 56,
+          "left": 0
+        },
+        "scrollTop": 0,
+        "scrollHeight": 55,
+        "overflow": "visible",
+        "safeTop": "36px",
+        "safeBottom": "48px",
+        "keyboard": "0px"
+      },
+      {
+        "sel": ".ra-dock"
+      },
+      {
+        "sel": ".rora-cmd-launcher__button",
+        "rect": {
+          "x": 327.978759765625,
+          "y": 100.90133666992188,
+          "width": 44.0424690246582,
+          "height": 44.0424919128418,
+          "top": 100.90133666992188,
+          "right": 372.0212287902832,
+          "bottom": 144.94382858276367,
+          "left": 327.978759765625
+        },
+        "scrollTop": 0,
+        "scrollHeight": 43,
+        "overflow": "visible",
+        "safeTop": "36px",
+        "safeBottom": "48px",
+        "keyboard": "0px"
+      }
+    ]
+  }
+}
