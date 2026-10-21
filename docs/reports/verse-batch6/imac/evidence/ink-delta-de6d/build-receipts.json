@@ -1,0 +1,45 @@
+[
+  {
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-delta-artifacts/mobile-build.log",
+    "sha256": "417d1fa7976cf5447aea9daa22db02465284e166bc2418466963ae54e7388351",
+    "keyLines": [
+      "Command Panel operations contract \u2014 18/18 checks passed",
+      "Command Panel freeze (Phase 0a) \u2014 9568/9568 passed",
+      "\u2713 built in 13.44s"
+    ]
+  },
+  {
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-delta-artifacts/xcode-build.log",
+    "sha256": "37ed0a34b75a8a1d215204fd956a65f8d7649de73b3336be634f28caa23e5da5",
+    "keyLines": [
+      "** BUILD SUCCEEDED **"
+    ]
+  },
+  {
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-delta-artifacts/fixture-contracts.log",
+    "sha256": "26aaadc6dc6587f87ce85f2514aa21586205ad9bebf30149f9290b5690698224",
+    "keyLines": [
+      "Command Panel operations contract \u2014 18/18 checks passed",
+      "Command Panel freeze (Phase 0a) \u2014 9568/9568 passed"
+    ]
+  },
+  {
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-delta-artifacts/fixture-vite.log",
+    "sha256": "a4810c79084f74a30a1f194379d4ffdcc7d550dbf4f507952d655ccac332efbd",
+    "keyLines": [
+      "\u2713 built in 16.04s"
+    ]
+  },
+  {
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-delta-artifacts/fixture-xcode.log",
+    "sha256": "177086e41e2f84cf9a487264348e7c72c54146b77cbade8360225bd7cc753825",
+    "keyLines": [
+      "** BUILD SUCCEEDED **"
+    ]
+  },
+  {
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-delta-artifacts/fixture-absence.json",
+    "sha256": "3feea80841ad9fe545a860fd6efbd7afc06c4c9c76373a9d9feace6521ec332c",
+    "keyLines": []
+  }
+]

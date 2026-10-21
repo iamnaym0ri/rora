@@ -1,0 +1,161 @@
+{
+  "source": "de6ddf4ac4fc68603678289a747a4f399f29a4e8",
+  "files": [
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/after.json",
+      "sha256": "5cddd897ad9298e63e14f9ed701475b9cb78329ea25d206376344dce39c74cbf"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/artifact-scan.json",
+      "sha256": "9445ba2f92a2fcf2f58ccbb94ebf35048aab80f18344b4c8dc64c3dc1c47dfc3"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/before-after.json",
+      "sha256": "053e3b866b15db9928477d16fbf6877ad8fa25a457dc0c4b1077e011269974d3"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/before.json",
+      "sha256": "67361072fc6bd61db9968aa5e866009fdbcf46fb7d8a6c2e5b89c4396496602b"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/final-status.json",
+      "sha256": "028d8265a9de4a3ebb5f849100013e14725ff36afdd49f16d998d82f796d0618"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/menu-after-28min.png",
+      "sha256": "c872dcebd80b6c378fcd8e59312ad66bbb61054bd048ff71c6fdd81e60f1b772"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/menu-clock.json",
+      "sha256": "74fc65d65bbf66584971cf99ac5bfdbeee0802e015a5ba77163f0f2c6676148d"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/menu-main-after.png",
+      "sha256": "2c0a28251dcfbd8580f293ccd26f254b495f7d2001c7b02717648714d5a0c0f4"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/menu-main-before.png",
+      "sha256": "8e93dc0771b7c46ce8bdc62511847bac5d877a0ede2f96398e90fb9e42183e10"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/menu-settled-after.json",
+      "sha256": "7d2efdb952c68e57d59e6abcaa6fbc5f160c1bd2e78913fa016702d814889665"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/menu-settled-clock.json",
+      "sha256": "95122cba235c94439bf77cf7c3f1bb9f6dae3afff2a4d173edf1cc42655d4947"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/menu-settled-main-after.png",
+      "sha256": "ec55f46f004f8fa90144993b8e1786a4c3e883b502afdfd729c004e93287e2bc"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/native-back-clock.json",
+      "sha256": "7dbf6ae5fa387095fcea8f51172b5465f082cdec6df5ab42f2bef74c91e12b1b"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/native-back-main-after.png",
+      "sha256": "9800b3bd48f00e64fedcc18d0b1085ab8436f5832afc7c4480a98af34f0ae885"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/phone-events.jsonl",
+      "sha256": "63ff1940f2b8686fd699695aeedf984262e065e7578965be03fc02718f04fa79"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/pre-install-status.json",
+      "sha256": "e1f85cb1a20ea7707b294ff3315b539ba1e20d3400b26a3aab704cc3aebf17f9"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/pre-restore-status.json",
+      "sha256": "9c8ca482bc1a17bdf1645ac1598fa8acc09414e14e6d1a839109f490b50f7a58"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/root-after-28min.png",
+      "sha256": "a8d4437d557e0311d309d3c658c2a436afb7225fec548bc235f7da009cfbb32b"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/root-clock.json",
+      "sha256": "30ec40f99602d1cd88273a20b39132b8b10668c2a6beee4bd04e10170053ccf7"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/root-main-after.png",
+      "sha256": "2fb34504ae8fccf2855fa590c31184d67c842044ed81e6d7a72da71709946f89"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/root-main-before.png",
+      "sha256": "d08b86ebced64e2f06bd70261b3205c7e4a89e7e5ddd44a55d088585b79ec956"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/long-visit/verification.json",
+      "sha256": "b96792214fb49ff90fb94bfc43c1b6d159b636aa1cf1f92929c3adebab94f516"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/after.json",
+      "sha256": "bbb225ea37c03564f6dc92c0759acb90f050ca310a121dca591b51d392218b50"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/artifact-scan.json",
+      "sha256": "5d9ec8d2ed43293a1dbded2d0505ba304d17a1526efe5543fbb7d437c0499a3c"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/before-fixture.json",
+      "sha256": "1bb12485f2b48775a3f22baf8970a757c6f7bd4d770de8f4f3314403b903c652"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/before.json",
+      "sha256": "024547386f5990c3ee2cc0250d764f197a304efeb00648f3072be6af8372ad54"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/daylight-content-final.json",
+      "sha256": "34d72d5568fae0eaf5f29a7fe4d1366ed7a2c70fcb7d40c11f9fc30fd104db99"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/daylight-content-final.png",
+      "sha256": "0261055d4f8c277fc49f1748c36e1b11be1811148d72076630166238322e08e9"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/daylight-content.png",
+      "sha256": "51dd7bb942f5df081ac1ec556e9d4abc0ac160c6dac59c0d22c521cf43a58c10"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/daylight-identity-final.json",
+      "sha256": "f5f1d4bafb906f34cf33fa879a72c6cc6bbf81f2b79aab1c6736f23e990a9497"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/daylight-identity-final.png",
+      "sha256": "99e7a6ba237c698b726ac318f9de5c7a124d2895c8bddea0fba0280efd31cf0b"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/daylight-identity-keyboard.png",
+      "sha256": "ab35807afb983a65796b0953df4ba2924ec3ff574243de4939f0720f71aae3e2"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/final-status.json",
+      "sha256": "7e7fe71904401952f0d5c924253731d02df4f1d0dffcb6de5ab967c5199be6a7"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/night-content-final.json",
+      "sha256": "13550a7090693adf29e1ba5aef124c3f3d309d9b89488a22d4bf1a80264188d7"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/night-content-final.png",
+      "sha256": "6d91edc5899ebc20035d23712df58cb537f0181a42fc542d1ef940054e962bfc"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/night-identity-final.json",
+      "sha256": "151fb16ca25dfe0dd5d2d477df163ba0ece5b606a5f4a4e50db30002dff51906"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/night-identity-final.png",
+      "sha256": "a066490a3c64112a856fcc2bc761d5eb300070ff08ef5c5bda3dbcd10f71ed92"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/phone-events.jsonl",
+      "sha256": "567c8514c344ce5676facd51ff4b9b3f687707244d2abdf95f21184433f160cd"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/set8-slice-fix/verification.json",
+      "sha256": "0bf7893b550e836386dd632f77380f2c9bc47b75f6b7699d2876ccdc2f79cbcf"
+    }
+  ]
+}
