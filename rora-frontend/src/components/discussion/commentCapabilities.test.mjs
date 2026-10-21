@@ -23,4 +23,5 @@ test('Q5 Main mute survives refresh; old and Main-native API responses stay writ
   assert.equal(commentMuteFailure({ response: { status: 503, data: { code: 'comment_muted' } } }), null);
   assert.deepEqual(commentMuteFailure({ response: { status: 403, data: { code: 'comment_muted' } } }), { canComment: false, canReply: false, muted: true, mutedUntil: null });
   assert.equal(commentMuteNotice('invalid'), 'Muted in this Verse for now.');
+  assert.deepEqual(commentCapabilities({ native: true }, { capabilities: { canComment: false, canReply: false, mutedUntil: response.mutedUntil } }), commentCapabilities(resource, response));
 });

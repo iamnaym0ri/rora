@@ -7,7 +7,8 @@ export function commentCapabilities(resource, response) {
     : { canComment: response?.canComment !== false, canReply: response?.canComment !== false };
   // Missing fields on an older API or a Main-native post retain B5 behaviour.
   // A native capability denial alone is not proof of a mute.
-  if (!capabilities.canComment && response?.mutedUntil) return { ...capabilities, muted: true, mutedUntil: response.mutedUntil };
+  const mutedUntil = resource.native ? response?.capabilities?.mutedUntil : response?.mutedUntil;
+  if (!capabilities.canComment && mutedUntil) return { ...capabilities, muted: true, mutedUntil };
   return capabilities;
 }
 

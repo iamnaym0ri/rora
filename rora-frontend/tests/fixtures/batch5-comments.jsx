@@ -28,7 +28,7 @@ axios.get = async (url, config) => {
   window.calls.push({ method: 'get', url, params: config?.params });
   if (window.mode === 'denied') throw { response: { status: 403, data: {} } };
   if (url.includes('/actions/')) throw { response: { status: 404, data: { code: 'operation_not_found' } } };
-  return { data: { comments: window.fixtureRows, threads: window.fixtureRows, interactions: window.fixtureRows, capabilities: { canComment: !window.mutedUntil, canReply: !window.mutedUntil },
+  return { data: { comments: window.fixtureRows, threads: window.fixtureRows, interactions: window.fixtureRows, capabilities: { canComment: !window.mutedUntil, canReply: !window.mutedUntil, ...(window.mutedUntil ? { mutedUntil: window.mutedUntil } : {}) },
     ...(window.mutedUntil ? { canComment: false, mutedUntil: window.mutedUntil } : {}) } };
 };
 axios.patch = async (url, body, config) => {
