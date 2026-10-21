@@ -99,3 +99,17 @@ Three deliberate changes, reconciled by hand from the live values of a tree comb
 * **`embedded.setup` `http.viaImportedHelper` += `usesObservedSetupCompletion`.** This is a pure recipe-policy function (no network) that makes Reader completion server-observed only (C6-SETUP, set 7 note).
 
 Combined result: freeze 9568/9568, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). This backend-logic alone, against the base client, now fails by these entries plus EXIT_VERSE. That is intended: the expectation describes the B6 client from `3f124096` on.
+
+## VERSE-B6 reconciliation 3 (android product `106f865e`, publication `d7e98c0f`, 2026-10-21)
+
+One deliberate change, android's B6-C-FREEZE-01. Reconciled by hand from the live values of a tree combining this backend-logic with android's `d7e98c0f`. Its client source equals product `106f865e` (`git diff 106f865e d7e98c0f -- rora-frontend` is empty). `regenerate.mjs` was run only in that throwaway tree, to read the live values; its output was not copied, because it would also rewrite the informational `verseNavLine` numbers. Exactly these ten values changed:
+
+* **`READER_RUNTIME_ACTION`** (intent surface): `bodyHash` `e77ceb17a960d789` → `4ab9f5d8fdc5f65d`, `bodyChars` 648 → 876.
+* **The eight Reader commands routed through that intent**, `handlerBodyHash` (same value): `reader:add-reference`, `reader:edit-curator`, `reader:edit-profile`, `reader:feature-work`, `reader:new-work`, `reader:open-curator`, `reader:open-references`, `reader:share-archive`. Seven of them share the changed arm and nothing about them changed: the arm still dispatches them to the Reader runtime exactly as before.
+
+**Why it is intended (the Add Reference repair).** The arm gains one branch. When `reader:add-reference` runs from inside the mounted panel (`intent.onPanelNavigate` present), it moves the current panel to `{initialSection: "resources", resourceAction: "create"}` and returns `accepted({ownsOverlay: true})`. The old path dispatched to the runtime, which re-emitted `OPEN_COMMAND_PANEL` with the same payload (`useReaderRuntime.js` `openAddReference`). Reopening the mounted overlay kept its old search, so the create form never showed: the command was dead.
+- **Destination unchanged.** The payload is identical, the panel's own in-place navigation is the one `OPEN_COMMAND_PANEL` from `CommandPanelBlock` already uses (`applyEmbeddedNavigation`), and destination shapes, sheets, owner gate, axios use and typed-result flags are unchanged in the frozen data.
+- **Gates unchanged.** The command is still declared only when Reader resources exist, with `requiredRole: "mod"` and `verse.resources.manage`. The panel still shows Resources only to an actor whose section is visible (`visibleSections`; an invisible section falls back to the first visible one). The server still refuses resource creation without the owner, cohost or mod role (`verseResourceService.createResource`, 403 `FORBIDDEN`).
+- **One behaviour difference, by design.** From the panel, the archive underneath no longer switches to the Reference Shelf, so the runtime's draft-discard prompt no longer runs: no draft is discarded. Outside the panel (e.g. the shelf's "add first reference"), the runtime path and its prompt are unchanged.
+
+Combined result: freeze 9568/9568, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A tree combining this backend-logic with a client older than `106f865e` now fails by exactly these nine entries. That is intended.
