@@ -1,0 +1,12 @@
+2026-10-21T00:04Z; existing WDA runner, no Rora build/install.
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/josh/.local/share/rora-ios-device/DerivedData/Build/Products/WebDriverAgentRunner_iphoneos26.2-arm64.xctestrun -destination id=00008030-000C4D5C346B402E
+2026-10-20 19:04:32.158895-0500 WebDriverAgentRunner-Runner[93415:11931912] [Default] Failed to initialize for UI testing: Error Domain=com.apple.LocalAuthentication Code=-2 "Canceled by user." UserInfo={NSDebugDescription=Canceled by user., NSLocalizedDescription=Authentication canceled., BiometryType=2}
+*** If you believe this error represents a bug, please attach the result bundle at /Users/josh/Library/Developer/Xcode/DerivedData/WebDriverAgent-fwhbmpxtlcsvmihgstplcplmqyfh/Logs/Test/Test-WebDriverAgentRunner-2026.10.20_19-04-07--0500.xcresult
+Wrote file to /Users/josh/Library/Developer/Xcode/DerivedData/WebDriverAgent-fwhbmpxtlcsvmihgstplcplmqyfh/Logs/Test/Test-WebDriverAgentRunner-2026.10.20_19-04-07--0500.xcresult/Staging/1_Test/Diagnostics/devicectl_diagnostics.zip
+Partial devicectl diagnose bundle located here: /Users/josh/Library/Developer/Xcode/DerivedData/WebDriverAgent-fwhbmpxtlcsvmihgstplcplmqyfh/Logs/Test/Test-WebDriverAgentRunner-2026.10.20_19-04-07--0500.xcresult/Staging/1_Test/Diagnostics/devicectl_diagnostics.zip
+	/Users/josh/Library/Developer/Xcode/DerivedData/WebDriverAgent-fwhbmpxtlcsvmihgstplcplmqyfh/Logs/Test/Test-WebDriverAgentRunner-2026.10.20_19-04-07--0500.xcresult
+Testing failed:
+	WebDriverAgentRunner-Runner (93415) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Authentication canceled. Canceled by user.))
+** TEST EXECUTE FAILED **
+Stopped via iphone stop; forwards 29806 and 29807 stopped. No Rora tap, swipe, type or inspector evaluation executed.
+CoreDevice read-only: paired, wired, connected, booted, iOS 27.0 (24A437), developer mode enabled. These are not UI-automation authorization or unlock proof.

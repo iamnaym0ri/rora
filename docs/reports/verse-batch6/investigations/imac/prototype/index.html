@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reader Phone Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+/* ── Page (outside the phone) ─────────────────────────────────────────── */
+:root {
+  --page-bg: #efebe2; --page-ink: #1c1912; --page-dim: #5d5647; --page-line: #d8d1c2; --page-card: #f8f5ef;
+  --page-accent: #8a6d2c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --page-bg: #141210; --page-ink: #ece6d8; --page-dim: #a59c89; --page-line: #2c2822; --page-card: #1b1815; --page-accent: #c2a35e; }
+}
+:root[data-theme="dark"] { --page-bg: #141210; --page-ink: #ece6d8; --page-dim: #a59c89; --page-line: #2c2822; --page-card: #1b1815; --page-accent: #c2a35e; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page-bg); color: var(--page-ink); font: 14px/1.5 Inter, system-ui, sans-serif; }
+.stage { display: grid; grid-template-columns: minmax(220px, 280px) 430px minmax(260px, 360px); gap: 28px; justify-content: center; padding: 28px 16px 40px; align-items: start; }
+@media (max-width: 1080px) { .stage { grid-template-columns: 1fr; justify-items: center; } .side { width: min(430px, 100%); } }
+.side h1 { font: 600 italic 26px/1.1 "Cormorant Garamond", Georgia, serif; margin: 0 0 4px; }
+.side p { margin: 0 0 12px; color: var(--page-dim); }
+.side .grp { background: var(--page-card); border: 1px solid var(--page-line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.side .grp h2 { font: 600 11px/1.2 "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 8px; color: var(--page-dim); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: 500 13px Inter, sans-serif; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--page-line); background: transparent; color: var(--page-ink); cursor: pointer; min-height: 34px; }
+.seg button[aria-pressed="true"] { background: var(--page-ink); color: var(--page-bg); border-color: var(--page-ink); }
+.journey ol { margin: 0; padding-left: 18px; } .journey li { margin: 0 0 6px; }
+.journey li.done { color: var(--page-accent); }
+.notes h3 { font: 600 14px Inter, sans-serif; margin: 0 0 6px; }
+.notes ul { margin: 0; padding-left: 18px; } .notes li { margin-bottom: 6px; color: var(--page-ink); }
+.notes .why { color: var(--page-dim); font-size: 13px; }
+.legend { font-size: 12px; color: var(--page-dim); }
+.legend b { color: var(--page-ink); }
+
+/* ── Device ───────────────────────────────────────────────────────────── */
+.device { width: 430px; padding: 20px; border-radius: 58px; background: #050505; box-shadow: 0 0 0 2px #2a2724, 0 30px 80px rgba(0,0,0,.35); }
+@media (max-width: 470px) { .device { width: 100%; padding: 8px; border-radius: 40px; } .phone { width: 100% !important; } }
+.phone {
+  /* Simulated iPhone safe areas. The real build reads env(safe-area-inset-*). */
+  --safe-top: 47px; --safe-bottom: 34px; --kb: 0px;
+  position: relative; width: 390px; height: 844px; border-radius: 40px; overflow: hidden;
+  background: var(--bg); color: var(--tx); isolation: isolate;
+}
+.statusbar { position: absolute; inset: 0 0 auto 0; height: var(--safe-top); display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 34px; font: 600 15px Inter, sans-serif; z-index: 90; pointer-events: none; color: var(--tx); }
+.statusbar .island { position: absolute; left: 50%; top: 11px; width: 120px; height: 34px; margin-left: -60px; background: #000; border-radius: 20px; }
+.homebar { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: rgba(241,236,224,.55); z-index: 95; pointer-events: none; }
+.kbd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #2b2a28; z-index: 80; transition: height .22s ease; overflow: hidden; color: #bbb; font: 12px Inter; display: grid; place-items: center; }
+.phone[data-kb="open"] .kbd { height: 300px; }
+@media (prefers-reduced-motion: reduce) { .kbd { transition: none; } }
+
+/* ── Reader tokens (from verse-reader.css; owner-overridable roles marked) ─ */
+.phone {
+  --bg: #0a0908; --panel: #100e0c; --elev: #16130f; --elev2: #1e1a14;
+  --line: rgba(241,236,224,.09); --line-s: rgba(241,236,224,.17);
+  --tx: #f1ece0; --dim: rgba(241,236,224,.66); --faint: rgba(241,236,224,.55); --bone: #e9e2d2;
+  --brass: #c2a35e; --brass-soft: rgba(194,163,94,.13); --brass-ink: #19140a;
+  --f-identity: "Cormorant Garamond", Georgia, serif;   /* --rora-reader-identity-font */
+  --f-work: var(--f-identity);                          /* --rdz-work-title-font */
+  --f-body: "Spectral", Georgia, serif;
+  --f-ui: Inter, system-ui, sans-serif;                 /* --rdz-ui-font */
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+  --body-size: 18px;
+  font-family: var(--f-ui);
+}
+.phone.paper { --bg: #f2ecdf; --panel: #f8f3e8; --elev: #ebe3d3; --elev2: #e2d8c4; --line: rgba(28,25,18,.12); --line-s: rgba(28,25,18,.22); --tx: #1c1912; --dim: rgba(28,25,18,.7); --faint: rgba(28,25,18,.6); --bone: #2a251b; --brass: #8a6d2c; --brass-soft: rgba(138,109,44,.12); }
+
+/* ── Verse frame: one bar, one scroller, optional dock ──────────────────── */
+.frame { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; }
+.bar {
+  position: relative; z-index: 20; padding-top: var(--safe-top); background: color-mix(in srgb, var(--panel) 94%, transparent);
+  border-bottom: 1px solid transparent; transition: border-color .15s;
+}
+.bar.scrolled { border-bottom-color: var(--line); }
+.bar-row { height: 52px; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 4px; padding: 0 6px; }
+.bar-lead { display: flex; justify-content: flex-start; min-width: 0; }
+.bar-trail { display: flex; justify-content: flex-end; gap: 2px; }
+.bar-title { font: 600 italic 18px/1.1 var(--f-identity); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; opacity: 0; transition: opacity .15s; text-align: center; }
+.bar.scrolled .bar-title, .bar.always .bar-title { opacity: 1; }
+.ib { min-width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: none; border: 0; color: var(--tx); font: 500 15px var(--f-ui); border-radius: 12px; cursor: pointer; padding: 0 8px; }
+.ib:focus-visible, button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.ib.back { color: var(--brass); padding-left: 2px; max-width: 150px; }
+.ib.back span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib svg { width: 22px; height: 22px; flex: none; }
+.ib.txt { color: var(--brass); font-weight: 500; }
+.tabs { display: flex; gap: 4px; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: none; min-height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--dim); font: 500 13.5px var(--f-ui); cursor: pointer; }
+.tabs button[aria-current="page"] { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); font-weight: 600; }
+
+.scroller { overflow-y: auto; overscroll-behavior: contain; min-height: 0; -webkit-overflow-scrolling: touch; }
+.page { padding: 8px 20px 28px; }
+.dock { position: relative; z-index: 20; padding: 8px 12px calc(8px + var(--safe-bottom)); background: color-mix(in srgb, var(--panel) 96%, transparent); border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+.dock .where { flex: 1; min-width: 0; font: 500 10.5px/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock .where b { color: var(--bone); font-weight: 500; }
+.pill { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-s); background: none; color: var(--tx); font: 500 14px var(--f-ui); display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.pill.primary { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); font-weight: 600; }
+.pill svg { width: 17px; height: 17px; }
+
+/* Action bar on a work (shared, all layouts) */
+.actbar { position: relative; z-index: 20; padding: 6px 8px calc(6px + var(--safe-bottom)); background: color-mix(in srgb, var(--panel) 96%, transparent); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); }
+.actbar button { min-height: 50px; background: none; border: 0; color: var(--dim); font: 500 11px var(--f-ui); display: grid; justify-items: center; align-content: center; gap: 3px; cursor: pointer; border-radius: 12px; }
+.actbar button svg { width: 22px; height: 22px; }
+.actbar button[aria-pressed="true"] { color: var(--brass); }
+.actbar button .n { font-variant-numeric: tabular-nums; }
+
+/* ── Typography roles ───────────────────────────────────────────────── */
+.kick { font: 500 10.5px/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--brass); }
+.large-title { font: 600 italic 34px/1.05 var(--f-identity); margin: 4px 0 2px; letter-spacing: -.01em; }
+.archive-name { font: 600 italic 21px/1.15 var(--f-identity); color: var(--bone); margin: 10px 0 4px; }
+.desc { font: 300 16px/1.55 var(--f-body); color: var(--dim); margin: 0 0 12px; }
+.meta { font: 400 13px/1.4 var(--f-ui); color: var(--faint); }
+.h2 { font: 600 italic 26px/1.1 var(--f-identity); margin: 26px 0 10px; display: flex; align-items: baseline; gap: 10px; }
+.h2 small { font: 400 11px var(--f-mono); letter-spacing: .12em; color: var(--faint); text-transform: uppercase; }
+.curator-chip { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px 0 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--elev); color: var(--tx); font: 500 14px var(--f-ui); cursor: pointer; }
+.av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--brass-soft); color: var(--brass); font: italic 600 17px var(--f-identity); flex: none; }
+
+/* Topic chips (replaceState, not history) */
+.chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 -20px 6px; padding: 2px 20px 8px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--elev); color: var(--dim); font: 500 13px var(--f-ui); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.chip i { font: normal 11px var(--f-mono); color: var(--faint); }
+.chip[aria-pressed="true"] { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); }
+.chip[aria-pressed="true"] i { color: var(--brass-ink); }
+
+/* Work row — compact, one tap target, owner actions behind ⋯ */
+.row { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 14px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row .open { grid-column: 1 / -1; text-align: left; background: none; border: 0; color: inherit; padding: 0; cursor: pointer; display: grid; gap: 4px; }
+.row .t { font: 600 italic 21px/1.15 var(--f-work); color: var(--tx); }
+.row .x { font: 300 14.5px/1.5 var(--f-body); color: var(--dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.row .m { font: 400 12.5px var(--f-ui); color: var(--faint); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.row .m .saved { color: var(--brass); }
+.row .more { grid-column: 2; grid-row: 1; align-self: start; margin: -8px -10px 0 0; }
+.row.has-more .open { grid-column: 1; }
+.vis { font: 500 10px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line-s); color: var(--dim); }
+
+/* Featured lead card (Ink) */
+.feature { display: block; width: 100%; text-align: left; background: var(--elev); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; color: inherit; cursor: pointer; margin-top: 4px; }
+.feature .t { font: 600 italic 25px/1.12 var(--f-work); margin: 6px 0 6px; display: block; }
+.feature .x { font: 300 15px/1.5 var(--f-body); color: var(--dim); display: block; }
+
+/* Reading Room index (catalogue card) */
+.ix { list-style: none; margin: 0; padding: 0; }
+.ix li + li { border-top: 1px solid var(--line); }
+.ix button { width: 100%; min-height: 52px; display: grid; grid-template-columns: 30px 1fr auto 18px; align-items: center; gap: 8px; background: none; border: 0; color: var(--tx); text-align: left; cursor: pointer; padding: 0 2px; }
+.ix i { font: normal 11px var(--f-mono); color: var(--brass); }
+.ix .lb { font: 600 italic 21px/1.1 var(--f-identity); }
+.ix .ct { font: 400 12px var(--f-mono); color: var(--faint); }
+.ix svg { width: 16px; height: 16px; color: var(--faint); }
+.ix.topics .lb { font: 500 16px var(--f-ui); }
+.card { background: var(--elev); border: 1px solid var(--line); border-radius: 16px; padding: 4px 14px; }
+
+/* Broadsheet lead */
+.lead { padding: 4px 0 20px; border-bottom: 1px solid var(--line); }
+.folio { display: flex; gap: 10px; align-items: baseline; font: 500 10.5px var(--f-mono); letter-spacing: .14em; color: var(--faint); text-transform: uppercase; }
+.folio b { font: 600 italic 30px var(--f-identity); color: var(--brass); letter-spacing: 0; }
+.lead h1 { font: 600 italic 34px/1.06 var(--f-work); margin: 8px 0 8px; }
+.lead .deck { font: 300 17px/1.5 var(--f-body); color: var(--dim); margin: 0 0 12px; }
+.lead .acts { display: flex; gap: 8px; margin-top: 14px; }
+.also { margin-top: 6px; }
+.also button { display: grid; gap: 2px; width: 100%; text-align: left; padding: 12px 0; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; cursor: pointer; }
+.also .k { font: 500 10px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.also .t { font: 600 italic 19px/1.15 var(--f-work); }
+
+/* Work page */
+.work-head { padding: 6px 0 16px; border-bottom: 1px solid var(--line); }
+.work-head h1 { font: 600 italic 32px/1.08 var(--f-work); margin: 8px 0 10px; }
+.work-head .deck { font: 300 17px/1.5 var(--f-body); color: var(--dim); margin: 0 0 12px; }
+.byline { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font: 400 13px var(--f-ui); color: var(--faint); }
+.byline .au { color: var(--tx); font-weight: 500; display: inline-flex; gap: 8px; align-items: center; }
+.presence { margin-top: 8px; font: 400 12.5px var(--f-ui); color: #8fbf98; }
+.prose { font: 300 var(--body-size)/1.72 var(--f-body); color: var(--tx); padding-top: 18px; }
+.prose p { margin: 0 0 1.15em; }
+.prose p:first-child::first-letter { float: left; font: italic 600 3.2em/0.82 var(--f-identity); color: var(--brass); padding: 6px 8px 0 0; }
+.refs { margin-top: 22px; }
+.ref { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: center; width: 100%; min-height: 56px; text-align: left; background: var(--elev); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; color: inherit; margin-top: 8px; cursor: pointer; }
+.ref .ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--elev2); color: var(--brass); font: 600 10px var(--f-mono); }
+.ref .t { font: 500 14px/1.3 var(--f-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ref .d { font: 400 12px var(--f-ui); color: var(--faint); }
+.discussion { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); }
+.comment { padding: 14px 0; border-top: 1px solid var(--line); }
+.comment header { display: flex; justify-content: space-between; gap: 8px; font: 400 12.5px var(--f-ui); color: var(--faint); }
+.comment header b { color: var(--tx); font-weight: 500; }
+.comment p { font: 300 16px/1.6 var(--f-body); margin: 6px 0 4px; }
+.comment .acts { display: flex; gap: 2px; margin-left: -10px; }
+.comment .acts button { min-height: 40px; padding: 0 10px; background: none; border: 0; color: var(--brass); font: 500 13px var(--f-ui); cursor: pointer; }
+.comment.pending p { color: var(--faint); }
+.comment.pending header span::after { content: " · sending"; }
+.reply { margin-left: 18px; padding-left: 14px; border-left: 2px solid var(--line-s); }
+.respond { width: 100%; min-height: 48px; margin-top: 10px; text-align: left; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line-s); background: var(--elev); color: var(--faint); font: 400 15px var(--f-body); cursor: text; }
+
+/* Sheets */
+.scrim { position: absolute; inset: 0; z-index: 60; background: rgba(5,4,3,.55); opacity: 0; pointer-events: none; transition: opacity .18s; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.sheet { position: absolute; left: 0; right: 0; bottom: var(--kb); z-index: 70; background: var(--panel); border-radius: 20px 20px 0 0; border-top: 1px solid var(--line-s); max-height: calc(100% - var(--safe-top) - 24px - var(--kb)); display: grid; grid-template-rows: auto 1fr auto; transform: translateY(105%); transition: transform .22s cubic-bezier(.22,.61,.36,1); }
+.sheet.on { transform: none; }
+@media (prefers-reduced-motion: reduce) { .sheet, .scrim { transition: none; } }
+.sheet-h { display: flex; align-items: center; justify-content: space-between; padding: 10px 8px 4px 20px; }
+.sheet-h h2 { font: 600 italic 22px var(--f-identity); margin: 0; }
+.sheet-b { overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 12px; }
+.sheet-f { padding: 8px 16px calc(10px + var(--safe-bottom)); border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-end; }
+.phone[data-kb="open"] .sheet-f { padding-bottom: 10px; }
+.menu { list-style: none; margin: 0; padding: 0; }
+.menu button { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 4px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--tx); font: 500 15.5px var(--f-ui); text-align: left; cursor: pointer; }
+.menu li:first-child button { border-top: 0; }
+.menu button svg { width: 20px; height: 20px; color: var(--dim); }
+.menu .danger, .menu .danger svg { color: #e07a72; }
+.menu .sep { height: 10px; }
+.menu .hint { font: 400 12.5px var(--f-ui); color: var(--faint); margin-left: auto; }
+textarea.compose { width: 100%; min-height: 96px; resize: none; background: var(--elev); color: var(--tx); border: 1px solid var(--line-s); border-radius: 12px; padding: 12px; font: 300 16px/1.55 var(--f-body); }
+.seg2 { display: flex; background: var(--elev); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+.seg2 button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: none; color: var(--dim); font: 500 14px var(--f-ui); cursor: pointer; }
+.seg2 button[aria-pressed="true"] { background: var(--bone); color: #19140a; }
+.field-l { font: 500 12px var(--f-ui); color: var(--faint); margin: 16px 0 6px; display: block; }
+
+/* Focus: page = viewport */
+.focus { position: absolute; inset: 0; z-index: 85; background: var(--bg); display: grid; grid-template-rows: auto 1fr auto; }
+.focus .fbar { padding: calc(var(--safe-top) + 2px) 8px 0; display: flex; justify-content: space-between; align-items: center; }
+.focus .fpage { overflow: hidden; position: relative; padding: 4px 24px; }
+.focus .fcols { height: 100%; column-width: 342px; column-gap: 48px; column-fill: auto; font: 300 19px/1.75 var(--f-body); transition: transform .28s ease; }
+.focus .fcols p { margin: 0 0 1.1em; }
+.focus .fnav { padding: 6px 16px calc(6px + var(--safe-bottom)); display: flex; justify-content: space-between; align-items: center; font: 400 12px var(--f-mono); color: var(--faint); }
+.focus .zone { position: absolute; top: 0; bottom: 0; width: 34%; background: none; border: 0; cursor: pointer; }
+.focus .zone.l { left: 0; } .focus .zone.r { right: 0; }
+
+/* Command Panel (phone page) */
+.cp-sum { background: var(--elev); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; margin: 6px 0 18px; }
+.cp-sum .t { font: 600 italic 20px var(--f-identity); }
+.cp-group { margin: 0 0 18px; }
+.cp-group h3 { font: 500 11px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin: 0 0 6px 4px; }
+.cp-list { list-style: none; margin: 0; padding: 0 14px; background: var(--elev); border: 1px solid var(--line); border-radius: 16px; }
+.cp-list li + li { border-top: 1px solid var(--line); }
+.cp-list button, .cp-list .static { width: 100%; min-height: 58px; display: grid; grid-template-columns: 30px 1fr auto 16px; gap: 10px; align-items: center; background: none; border: 0; color: var(--tx); text-align: left; padding: 8px 0; cursor: pointer; font: 500 15px var(--f-ui); }
+.cp-list .static { cursor: default; grid-template-columns: 30px 1fr auto; }
+.cp-list svg { width: 20px; height: 20px; color: var(--brass); }
+.cp-list .v { font: 400 13px var(--f-ui); color: var(--faint); max-width: 150px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-list .sub { display: block; font: 400 12.5px/1.35 var(--f-ui); color: var(--faint); margin-top: 2px; }
+.cp-list .lock { font: 500 10px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); border: 1px solid var(--line-s); border-radius: 4px; padding: 2px 6px; }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line-s); cursor: pointer; }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--brass); }
+.savebar { position: relative; z-index: 21; display: flex; gap: 8px; align-items: center; padding: 8px 12px calc(8px + var(--safe-bottom)); background: var(--panel); border-top: 1px solid var(--line); }
+.savebar .st { flex: 1; font: 400 13px var(--f-ui); color: var(--faint); }
+.toast { position: absolute; left: 50%; bottom: calc(var(--safe-bottom) + 84px); transform: translateX(-50%); z-index: 99; background: var(--bone); color: #19140a; font: 500 13.5px var(--f-ui); padding: 10px 16px; border-radius: 12px; opacity: 0; transition: opacity .18s; pointer-events: none; max-width: 330px; text-align: center; }
+.toast.on { opacity: 1; }
+.empty { text-align: center; padding: 34px 10px; }
+.empty h2 { font: 600 italic 26px var(--f-identity); margin: 10px 0 6px; }
+.empty p { font: 300 16px/1.55 var(--f-body); color: var(--dim); margin: 0 auto 16px; max-width: 300px; }
+.skel { height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--elev), var(--elev2), var(--elev)); margin: 10px 0; }
+.err { border: 1px solid rgba(224,122,114,.4); background: rgba(224,122,114,.08); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+.err b { display: block; font: 600 15px var(--f-ui); margin-bottom: 4px; }
+.err p { margin: 0 0 10px; color: var(--dim); font: 400 14px var(--f-ui); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side" aria-label="Prototype controls">
+    <h1>Reader on a phone</h1>
+    <p>Clickable prototype of the proposed mobile blueprint. Synthetic content. One shared Verse frame; three distinct layout compositions.</p>
+    <div class="grp"><h2>Layout</h2><div class="seg" id="ctl-layout"></div></div>
+    <div class="grp"><h2>Viewer</h2><div class="seg" id="ctl-role"></div></div>
+    <div class="grp"><h2>State</h2><div class="seg" id="ctl-state"></div></div>
+    <div class="grp"><h2>Text size</h2><div class="seg" id="ctl-size"></div></div>
+    <div class="grp journey"><h2>Journeys to try</h2><ol id="journey"></ol></div>
+    <p class="legend">Simulated safe areas: <b>47 px</b> top, <b>34 px</b> bottom. Keyboard appears when a text field is focused. Back restores the list position.</p>
+  </aside>
+  <div class="device"><div class="phone" id="phone" data-kb="closed">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span class="island"></span><span>􀙇 100%</span></div>
+    <div class="frame" id="frame"></div>
+    <div class="scrim" id="scrim"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div>
+    <div id="focus"></div>
+    <div class="kbd" aria-hidden="true">Keyboard (simulated)</div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="homebar" aria-hidden="true"></div>
+  </div></div>
+  <aside class="side notes" aria-label="Design notes for this screen">
+    <div class="grp"><h2>This screen</h2><div id="notes"></div></div>
+  </aside>
+</div>
+
+<script>
+/* ── Icons (inline, stroke) ─────────────────────────────────────────── */
+const I = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+  manage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  saved: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>',
+  talk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  aa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18l5-12 5 12M5 14h6M15 18l3-7 3 7M16 16h4"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>',
+  exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>',
+  id: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M14 10h4M14 14h4M6 16c1-2 5-2 6 0"/></svg>',
+  palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 100 18c1 0 1.5-.8 1.2-1.7-.4-1 .3-2.3 1.6-2.3H17a4 4 0 004-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>',
+  layout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 10v10"/></svg>',
+  shelf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 14-4-1"/></svg>',
+  people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 010 6M18 14c2 .6 3 2.6 3 6"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  cog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+  index: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+};
+
+/* ── Synthetic content ───────────────────────────────────────────────── */
+const P = [
+  "Every archive keeps two kinds of memory: the record it publishes and the sources it can still point at, and the distance between those two is the only thing a reader can actually audit.",
+  "The reading measure of a long paragraph is the clearest signal of whether a surface was designed for reading or for scanning, which is why this paragraph runs long enough to exercise the line at phone width.",
+  "A working archive is not a feed. It does not reward returning every hour; it rewards returning with a question, and it keeps the shape of an answer stable long enough to be quoted.",
+  "Marginalia is method: the note in the margin is the part of the reading that survives the reading, and an archive that discards it keeps only the conclusions and none of the work.",
+];
+const prose = (n) => Array.from({ length: n }, (_, i) => P[i % P.length]);
+const TOPICS = ["Papers", "Essays", "Notes", "Letters", "Reviews", "Sources"];
+const WORKS = [
+  { id: 1, t: "Open Methods in Quiet Systems", topic: "Papers", featured: true, min: 9, d: "Jun 20, 2026", x: "Why a method that can be read aloud is a method that can be checked.", body: prose(14), disc: 3, vis: "public", refs: 2 },
+  { id: 2, t: "Marginalia as Method", topic: "Essays", min: 4, d: "Jun 18, 2026", x: "Notes in the margin are the part of reading that survives it.", body: prose(6), disc: 1, vis: "public", saved: true },
+  { id: 3, t: "Notes Toward a Reference Shelf", topic: "Notes", min: 3, d: "Jun 16, 2026", x: "A shelf is a promise that the source will still be there.", body: prose(5), disc: 0, vis: "public" },
+  { id: 4, t: "On the Long Afterlife of Working Papers, Their Annotations, and the Readers Who Return to Them", topic: "Papers", min: 14, d: "Jun 14, 2026", x: "A long title, kept whole: it wraps rather than shrinks.", body: prose(22), disc: 2, vis: "members" },
+  ...Array.from({ length: 28 }, (_, i) => ({
+    id: 10 + i, t: `${TOPICS[i % 6]} No. ${i + 1}: A Study in Quiet Sources`, topic: TOPICS[i % 6], min: 3 + (i % 9),
+    d: `May ${28 - (i % 27)}, 2026`, x: "A short abstract that introduces the work in one or two lines.", body: prose(6 + (i % 10)), disc: i % 3 ? 0 : 2, vis: "public",
+  })),
+];
+const DRAFT_COMMENTS = {
+  1: [
+    { id: "c1", au: "Ada", d: "Jun 21", text: "The footnotes make the method legible for the first time.", replies: [{ id: "c1r", au: "E. Marchetti", d: "Jun 21", text: "That was the intent. Section three is the part worth arguing with." }] },
+    { id: "c2", au: "Reader Guest", d: "Jun 22", text: "Would love the appendix tables as a separate reference." },
+  ],
+};
+const IDENTITY = { verse: "Marginalia", archive: "The Working Papers", desc: "A quiet archive of essays, papers and the sources behind them.", curator: "E. Marchetti" };
+const LAYOUT_NAMES = { ink: "Ink Archive", room: "Reading Room", broad: "Broadsheet" };
+
+/* ── State ──────────────────────────────────────────────────────────── */
+const S = {
+  layout: "ink", role: "member", data: "populated", size: 1,
+  stack: [{ r: "home" }], topic: "all", saved: new Set(WORKS.filter((w) => w.saved).map((w) => w.id)),
+  paper: false, sheet: null, focus: null, comments: JSON.parse(JSON.stringify(DRAFT_COMMENTS)), draft: "",
+  panel: { accent: "#c2a35e", accentSaved: "#c2a35e", discussionDefault: true },
+  journey: new Set(),
+};
+const cur = () => S.stack[S.stack.length - 1];
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const work = (id) => WORKS.find((w) => w.id === Number(id));
+const owner = () => S.role === "owner";
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1800); }
+function mark(step) { S.journey.add(step); renderJourney(); }
+
+/* ── Navigation: push for depth, replace for filters, pop restores scroll ─ */
+function scroller() { return document.querySelector("#frame .scroller"); }
+function push(entry) { const sc = scroller(); if (sc) cur().y = sc.scrollTop; S.stack.push(entry); render(true); }
+function back() {
+  if (S.sheet) return closeSheet();
+  if (S.focus) { S.focus = null; return renderFocus(); }
+  if (S.stack.length > 1) { const left = S.stack.pop(); render(false); if (left.r === "work") mark("back"); if ((left.r === "panel" || left.r === "panelsub") && cur().r !== "panel" && cur().r !== "panelsub") mark("back-panel"); return; }
+  toast("Leaving Marginalia — back to Rora");
+}
+function replaceTopic(t) { S.topic = t; const sc = scroller(); const y = sc ? sc.scrollTop : 0; render(false); scroller().scrollTop = y; }
+
+/* ── Frame pieces ───────────────────────────────────────────────────── */
+function barHtml({ title, lead, trail, always = false, extra = "" }) {
+  return `<header class="bar${always ? " always" : ""}" id="bar"><div class="bar-row">
+    <div class="bar-lead">${lead}</div><div class="bar-title" aria-hidden="${always ? "false" : "true"}">${esc(title)}</div>
+    <div class="bar-trail">${trail}</div></div>${extra}</header>`;
+}
+function leadControl() {
+  if (S.stack.length > 1) {
+    const prev = S.stack[S.stack.length - 2];
+    const label = prev.r === "home" ? (S.layout === "broad" ? "Edition" : S.layout === "room" ? "Index" : "Archive")
+      : prev.r === "work" ? "Work" : prev.r === "panel" ? "Manage" : prev.r === "topic" ? prev.topic : prev.r === "section" ? cap(prev.s) : "Back";
+    return `<button class="ib back" data-a="back" aria-label="Back to ${esc(label)}">${I.back}<span>${esc(label)}</span></button>`;
+  }
+  return `<button class="ib back" data-a="exit" aria-label="Leave this Verse and return to Rora">${I.back}<span>Rora</span></button>`;
+}
+function verseButton() {
+  return owner()
+    ? `<button class="ib" data-a="panel" aria-label="Manage this Verse">${I.manage}</button>`
+    : `<button class="ib" data-a="sheet" data-s="verse" aria-label="Verse menu">${I.more}</button>`;
+}
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ── Screens ─────────────────────────────────────────────────────────── */
+function rowsHtml(list) {
+  return list.map((w) => `<article class="row${owner() ? " has-more" : ""}">
+    <button class="open" data-a="open" data-id="${w.id}"><span class="kick">${esc(w.topic)} · ${esc(w.d)}</span>
+      <span class="t">${esc(w.t)}</span><span class="x">${esc(w.x)}</span>
+      <span class="m">${w.min} min${w.disc ? ` · ${w.disc} ${w.disc === 1 ? "response" : "responses"}` : ""}${w.vis !== "public" ? ` · <span class="vis">${w.vis === "members" ? "Members" : "Private"}</span>` : ""}${S.saved.has(w.id) ? ` · <span class="saved">Saved</span>` : ""}</span></button>
+    ${owner() ? `<button class="ib more" data-a="sheet" data-s="rowmore" data-id="${w.id}" aria-label="Manage “${esc(w.t)}”">${I.more}</button>` : ""}
+  </article>`).join("");
+}
+function filtered() { return S.topic === "all" ? WORKS : WORKS.filter((w) => w.topic === S.topic); }
+function chipsHtml() {
+  const counts = TOPICS.map((t) => [t, WORKS.filter((w) => w.topic === t).length]);
+  return `<div class="chips" role="group" aria-label="Filter by topic">
+    <button class="chip" data-a="topic" data-t="all" aria-pressed="${S.topic === "all"}">All <i>${WORKS.length}</i></button>
+    ${counts.map(([t, n]) => `<button class="chip" data-a="topic" data-t="${t}" aria-pressed="${S.topic === t}">${t} <i>${n}</i></button>`).join("")}</div>`;
+}
+function stateBlock() {
+  if (S.data === "loading") return `<div aria-busy="true"><div class="skel" style="width:40%"></div><div class="skel" style="width:90%;height:22px"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:85%;height:22px;margin-top:26px"></div><div class="skel" style="width:60%"></div></div><p class="sr" role="status">Loading the archive…</p>`;
+  if (S.data === "error") return `<div class="err" role="alert"><b>Works couldn’t load</b><p>The archive identity is fine; the list of works didn’t arrive. Check your connection and try again.</p><button class="pill" data-a="retry">Try again</button></div>`;
+  if (S.data === "empty") return owner()
+    ? `<div class="empty"><div class="kick">The archive is ready</div><h2>Publish the first work</h2><p>A title and a body are enough. Topics, references and featuring can follow.</p><button class="pill primary" data-a="toast" data-m="Opens the work composer (full-screen page with Cancel / Publish in the bar)">${I.pen} New work</button></div>`
+    : `<div class="empty"><div class="kick">Nothing published yet</div><h2>The first work is on its way</h2><p>${esc(IDENTITY.curator)} hasn’t published here yet. Save this Verse and come back.</p></div>`;
+  return null;
+}
+
+function homeInk() {
+  const feat = WORKS.filter((w) => w.featured);
+  const sb = stateBlock();
+  return `<div class="page">
+    <div class="kick">Reader · Archive</div>
+    <h1 class="large-title">${esc(IDENTITY.verse)}</h1>
+    <div class="archive-name">${esc(IDENTITY.archive)}</div>
+    <p class="desc">${esc(IDENTITY.desc)}</p>
+    <button class="curator-chip" data-a="push" data-r="section" data-s="curator"><span class="av">E</span>Curated by ${esc(IDENTITY.curator)}</button>
+    ${sb || `
+    <h2 class="h2">Featured</h2>
+    ${feat.map((w) => `<button class="feature" data-a="open" data-id="${w.id}"><span class="kick">${esc(w.topic)} · ${w.min} min</span><span class="t">${esc(w.t)}</span><span class="x">${esc(w.x)}</span></button>`).join("")}
+    <h2 class="h2">Works <small>${filtered().length}</small></h2>
+    ${chipsHtml()}
+    <div>${rowsHtml(filtered())}</div>
+    ${owner() ? `<button class="pill" style="margin-top:14px" data-a="push" data-r="section" data-s="archived">${I.box} Archived works · 1</button>` : ""}`}
+  </div>`;
+}
+
+function homeRoom() {
+  const sb = stateBlock();
+  const counts = TOPICS.map((t) => [t, WORKS.filter((w) => w.topic === t).length]);
+  return `<div class="page">
+    <div class="kick">Reader · Reading Room</div>
+    <h1 class="large-title">${esc(IDENTITY.verse)}</h1>
+    <div class="archive-name">${esc(IDENTITY.archive)}</div>
+    <p class="desc">${esc(IDENTITY.desc)}</p>
+    ${sb || `
+    <h2 class="h2">Rooms</h2>
+    <div class="card"><ul class="ix">
+      <li><button data-a="push" data-r="topic" data-topic="All works"><i>01</i><span class="lb">All works</span><span class="ct">${WORKS.length}</span>${I.chev}</button></li>
+      <li><button data-a="push" data-r="section" data-s="saved"><i>02</i><span class="lb">Saved</span><span class="ct">${S.saved.size}</span>${I.chev}</button></li>
+      <li><button data-a="push" data-r="section" data-s="references"><i>03</i><span class="lb">References</span><span class="ct">4</span>${I.chev}</button></li>
+      <li><button data-a="push" data-r="section" data-s="curator"><i>04</i><span class="lb">Curator</span><span class="ct"></span>${I.chev}</button></li>
+    </ul></div>
+    <h2 class="h2">Topics</h2>
+    <div class="card"><ul class="ix topics">${counts.map(([t, n], i) => `<li><button data-a="push" data-r="topic" data-topic="${t}"><i>${String(i + 1).padStart(2, "0")}</i><span class="lb">${t}</span><span class="ct">${n}</span>${I.chev}</button></li>`).join("")}</ul></div>
+    <h2 class="h2">On the desk</h2>
+    ${WORKS.filter((w) => w.featured).map((w) => `<button class="feature" data-a="open" data-id="${w.id}"><span class="kick">Featured · ${esc(w.topic)}</span><span class="t">${esc(w.t)}</span><span class="x">${esc(w.x)}</span></button>`).join("")}`}
+  </div>`;
+}
+function topicRoom(topic) {
+  const list = topic === "All works" ? WORKS : WORKS.filter((w) => w.topic === topic);
+  return `<div class="page"><div class="kick">Topic</div><h1 class="large-title">${esc(topic)}</h1><p class="meta">${list.length} works</p><div style="margin-top:8px">${rowsHtml(list)}</div></div>`;
+}
+
+function homeBroad() {
+  const sb = stateBlock();
+  const lead = WORKS.find((w) => w.featured);
+  const also = WORKS.slice(1, 4);
+  return `<div class="page">
+    ${sb ? `<div class="kick">Reader · Edition</div><h1 class="large-title">${esc(IDENTITY.verse)}</h1>${sb}` : `
+    <section class="lead" aria-labelledby="lead-t">
+      <div class="folio"><b>01</b> Featured · ${esc(lead.topic)} · ${lead.min} min</div>
+      <h1 id="lead-t">${esc(lead.t)}</h1>
+      <p class="deck">${esc(lead.x)}</p>
+      <div class="byline"><span class="au"><span class="av">E</span>${esc(IDENTITY.curator)}</span><span>${lead.d}</span><span>${lead.disc} responses</span></div>
+      <div class="acts"><button class="pill primary" data-a="open" data-id="${lead.id}">Begin reading</button>
+        <button class="ib" data-a="save" data-id="${lead.id}" aria-pressed="${S.saved.has(lead.id)}" aria-label="${S.saved.has(lead.id) ? "Saved" : "Save"}">${S.saved.has(lead.id) ? I.saved : I.save}</button>
+        <button class="ib" data-a="toast" data-m="System share sheet: /s/verse-post/&lt;id&gt;" aria-label="Share">${I.share}</button></div>
+    </section>
+    <div class="also"><div class="kick" style="margin:16px 0 4px;color:var(--faint)">Also in this edition</div>
+      ${also.map((w) => `<button data-a="open" data-id="${w.id}"><span class="k">${esc(w.topic)}</span><span class="t">${esc(w.t)}</span><span class="meta">${w.d} · ${w.min} min</span></button>`).join("")}</div>
+    <h2 class="h2">The catalogue <small>${filtered().length}</small></h2>
+    ${chipsHtml()}
+    <div>${rowsHtml(filtered())}</div>
+    <h2 class="h2">Colophon</h2>
+    <button class="curator-chip" data-a="push" data-r="section" data-s="curator"><span class="av">E</span>${esc(IDENTITY.curator)} · ${esc(IDENTITY.archive)}</button>`}
+  </div>`;
+}
+
+function section(s) {
+  if (s === "curator") return `<div class="page"><div class="kick">Curator</div><h1 class="large-title">${esc(IDENTITY.curator)}</h1><p class="desc">Edits ${esc(IDENTITY.archive)}. Writes on method, marginalia and the afterlife of working papers.</p><p class="meta">${WORKS.length} works · 6 topics · 4 references</p>${owner() ? `<button class="pill" data-a="toast" data-m="Opens the curator profile editor (full page, Save in the bar)">${I.pen} Edit curator profile</button>` : ""}</div>`;
+  if (s === "saved") { const list = WORKS.filter((w) => S.saved.has(w.id)); return `<div class="page"><div class="kick">Your shelf</div><h1 class="large-title">Saved</h1>${list.length ? rowsHtml(list) : `<div class="empty"><h2>Nothing saved yet</h2><p>Save a work while reading and it waits here.</p></div>`}</div>`; }
+  if (s === "references") return `<div class="page"><div class="kick">Reference shelf</div><h1 class="large-title">References</h1><p class="desc">Papers, links, files and notes behind the works.</p>${refsHtml(4)}</div>`;
+  if (s === "archived") return `<div class="page"><div class="kick">Only you can see this</div><h1 class="large-title">Archived</h1><p class="desc">Withdrawn works. Restoring returns a work to the archive, unfeatured.</p><article class="row"><button class="open" data-a="toast" data-m="Archived work opens read-only with Restore in ⋯"><span class="kick">Papers · Jul 1, 2026</span><span class="t">Withdrawn Preprint</span></button></article></div>`;
+  return "";
+}
+function refsHtml(n) {
+  const R = [["PDF", "Primary Source Paper (1974 reprint, annotated by the Marginalia Working Group, second corrected impression)", "Public · PDF"], ["LINK", "Source link", "example.com"], ["NOTE", "Member note", "Members only"], ["FILE", "Field recording index", "Public · file"]];
+  return `<div class="refs">${R.slice(0, n).map(([k, t, d]) => `<button class="ref" data-a="toast" data-m="Opens a fresh access link (Resource Core decides access)"><span class="ic">${k}</span><span><span class="t">${esc(t)}</span><span class="d">${esc(d)}</span></span>${I.chev}</button>`).join("")}</div>`;
+}
+
+function workScreen(id) {
+  const w = work(id);
+  const comments = S.comments[w.id] || [];
+  return `<article class="page" aria-labelledby="wt">
+    <header class="work-head"><div class="kick">${esc(w.topic)}</div><h1 id="wt">${esc(w.t)}</h1><p class="deck">${esc(w.x)}</p>
+      <div class="byline"><span class="au"><span class="av">E</span>${esc(IDENTITY.curator)}</span><span>${w.d}</span><span>${w.min} min read</span>${w.vis !== "public" ? `<span class="vis">${w.vis === "members" ? "Members" : "Private"}</span>` : ""}</div>
+      ${w.id === 1 ? `<div class="presence">Ada and 2 others are reading</div>` : ""}
+    </header>
+    <div class="prose">${w.body.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+    ${w.refs ? `<section class="refs" aria-labelledby="rh"><h2 class="h2" id="rh" style="font-size:22px">Attached references</h2>${refsHtml(w.refs)}</section>` : ""}
+    <section class="discussion" id="discussion" aria-labelledby="dh">
+      <h2 class="h2" id="dh" style="margin-top:0">Discussion <small>${countComments(comments)}</small></h2>
+      ${comments.length ? comments.map((c) => commentHtml(c, false)).join("") : `<p class="meta">No responses yet.</p>`}
+      <button class="respond" data-a="sheet" data-s="respond">Write a response…</button>
+    </section>
+  </article>`;
+}
+function countComments(list) { return list.reduce((n, c) => n + 1 + (c.replies ? c.replies.length : 0), 0); }
+function commentHtml(c, reply) {
+  return `<div class="comment${reply ? " reply" : ""}${c.pending ? " pending" : ""}"><header><b>${esc(c.au)}</b><span>${esc(c.d)}</span></header><p>${esc(c.text)}</p>
+    <div class="acts">${!reply ? `<button data-a="sheet" data-s="respond">Reply</button>` : ""}<button data-a="toast" data-m="Report opens a short reason sheet">Report</button></div>
+    ${(c.replies || []).map((r) => commentHtml(r, true)).join("")}</div>`;
+}
+
+/* Command Panel — dedicated phone page. Sections follow the control inventory
+   (command-panel-presentation.md); values here are synthetic. */
+const PANEL = [
+  { group: "Archive", items: [
+    { k: "identity", icon: "id", label: "Identity", v: "The Working Papers", sub: "Archive name, description, notes, curator profile" },
+    { k: "works", icon: "shelf", label: "Works", v: "32 published", sub: "Publish, featured, archived works" },
+    { k: "references", icon: "index", label: "References", v: "4 on the shelf", sub: "Files, links, notes and starter packs" },
+  ] },
+  { group: "Look", items: [
+    { k: "appearance", icon: "palette", label: "Appearance", v: "Warm black · Brass", sub: "Reader colours and type (Design Studio)" },
+    { k: "searchimage", icon: "layout", label: "Image in Rora search", v: "Set", sub: "How this Verse appears in Search and Library" },
+    { k: "layout", icon: "layout", label: "Layout", v: "", lock: "Set at creation", sub: "" },
+  ] },
+  { group: "People & safety", items: [
+    { k: "members", icon: "people", label: "Members & roles", v: "128 members", sub: "Roster, roles, timeouts, private notes" },
+    { k: "moderation", icon: "shield", label: "Reports & moderation", v: "Off", sub: "Automated review add-on; report queue" },
+  ] },
+  { group: "Activity", items: [
+    { k: "activity", icon: "chart", label: "Activity", v: "This week", sub: "Readers, saves, responses, history" },
+    { k: "health", icon: "cog", label: "Health", v: "All good", sub: "Diagnostics and what was checked" },
+    { k: "log", icon: "index", label: "Owner log", v: "", sub: "What you changed here" },
+  ] },
+];
+function panelScreen() {
+  return `<div class="page">
+    <div class="kick">Manage</div><h1 class="large-title">${esc(IDENTITY.verse)}</h1>
+    <div class="cp-sum"><span class="av" style="width:44px;height:44px">M</span><div><div class="t">Reader · ${LAYOUT_NAMES[S.layout]}</div><div class="meta">Public · anyone can join · you are the owner</div></div></div>
+    <section class="cp-group"><ul class="cp-list"><li><button data-a="toast" data-m="Setup opens the Reader’s own checklist; each step jumps to the place it is done">${I.star}<span>Finish setting up<span class="sub">Next: share the Reader</span></span><span class="v">5 of 6</span>${I.chev}</button></li></ul></section>
+    ${PANEL.map((g) => `<section class="cp-group"><h3>${g.group}</h3><ul class="cp-list">${g.items.map((it) => it.lock
+      ? `<li><div class="static">${I[it.icon]}<span>${it.label}<span class="sub">${LAYOUT_NAMES[S.layout]} — chosen when the Verse was created. It can’t be changed here.</span></span><span class="lock">${it.lock}</span></div></li>`
+      : `<li><button data-a="push" data-r="panelsub" data-k="${it.k}">${I[it.icon]}<span>${it.label}<span class="sub">${it.sub}</span></span><span class="v">${it.k === "appearance" ? (S.panel.accentSaved === "#c2a35e" ? "Warm black · Brass" : "Warm black · Custom") : it.v}</span>${I.chev}</button></li>`).join("")}</ul></section>`).join("")}
+    <section class="cp-group"><h3>Leave &amp; lifecycle</h3><ul class="cp-list"><li><button data-a="exit">${I.exit}<span>Exit to Rora<span class="sub">The Verse keeps your place</span></span><span class="v"></span>${I.chev}</button></li>
+      <li><button data-a="toast" data-m="Archive Verse: confirmation page explaining what readers see; restore lives in Rora › Your Verses">${I.box}<span style="color:#e07a72">Archive this Verse…<span class="sub">Takes it out of circulation; nothing is deleted</span></span><span class="v"></span>${I.chev}</button></li></ul></section>
+  </div>`;
+}
+function panelSub(k) {
+  if (k === "appearance") {
+    const opts = [["#c2a35e", "Brass"], ["#b98c74", "Copper"], ["#9fb3a3", "Sage"], ["#a8a2d6", "Iris"], ["#e9e2d2", "Bone"]];
+    return `<div class="page"><div class="kick">Appearance</div><h1 class="large-title">Colours &amp; type</h1>
+      <p class="desc">Changes preview live here and apply to everyone after you save.</p>
+      <span class="field-l">Accent</span><div class="swatches" role="radiogroup" aria-label="Accent colour">${opts.map(([c, n]) => `<button class="swatch" role="radio" aria-checked="${S.panel.accent === c}" aria-pressed="${S.panel.accent === c}" aria-label="${n}" style="background:${c}" data-a="accent" data-c="${c}"></button>`).join("")}</div>
+      <span class="field-l">Preview</span><div class="feature" style="cursor:default"><span class="kick" style="color:${S.panel.accent}">Featured · Papers</span><span class="t">Open Methods in Quiet Systems</span><span class="x">The accent marks kickers, the current tab and primary actions.</span></div>
+      <span class="field-l">Also in this studio</span>
+      <ul class="cp-list"><li><button data-a="toast" data-m="Background — one of the sanctioned warm/cool canvases">${I.palette}<span>Background</span><span class="v">Warm black</span>${I.chev}</button></li>
+      <li><button data-a="toast" data-m="Work title font — the Reader’s own font roles, not body text">${I.pen}<span>Work title font</span><span class="v">Cormorant</span>${I.chev}</button></li>
+      <li><button data-a="toast" data-m="Discussion background">${I.talk}<span>Discussion surface</span><span class="v">Panel</span>${I.chev}</button></li></ul>
+    </div>`;
+  }
+  const it = PANEL.flatMap((g) => g.items).find((x) => x.k === k);
+  return `<div class="page"><div class="kick">${esc(it.label)}</div><h1 class="large-title">${esc(it.label)}</h1><p class="desc">${esc(it.sub)}.</p><p class="meta">Prototype stops here: this subpage would hold the controls listed for “${esc(it.label)}” in the control inventory, each with its current value, save model and permission.</p></div>`;
+}
+
+/* ── Render ─────────────────────────────────────────────────────────── */
+function render(fresh) {
+  const t = cur();
+  const phone = $("#phone");
+  phone.classList.toggle("paper", S.paper);
+  phone.style.setProperty("--body-size", ["16px", "18px", "21px"][S.size]);
+  let bar = "", body = "", foot = "";
+  if (t.r === "home") {
+    const title = IDENTITY.verse;
+    const trail = (S.layout === "broad" ? `<button class="ib txt" data-a="sheet" data-s="index">Index</button>` : "") + verseButton();
+    const tabs = S.layout === "ink" ? `<nav class="tabs" aria-label="Reader sections">${["archive", "saved", "references", "curator"].map((s) => `<button data-a="${s === "archive" ? "noop" : "push"}" data-r="section" data-s="${s}" aria-current="${s === "archive" ? "page" : "false"}">${cap(s)}</button>`).join("")}</nav>` : "";
+    bar = barHtml({ title, lead: leadControl(), trail, extra: tabs });
+    body = S.layout === "ink" ? homeInk() : S.layout === "room" ? homeRoom() : homeBroad();
+    if (S.layout === "room") foot = dockHtml("Index · All rooms");
+  } else if (t.r === "topic") {
+    bar = barHtml({ title: t.topic, lead: leadControl(), trail: verseButton() });
+    body = topicRoom(t.topic); foot = dockHtml(`Topic · <b>${esc(t.topic)}</b>`);
+  } else if (t.r === "section") {
+    bar = barHtml({ title: cap(t.s), lead: leadControl(), trail: verseButton() });
+    body = section(t.s); if (S.layout === "room") foot = dockHtml(`Room · <b>${cap(t.s)}</b>`);
+  } else if (t.r === "work") {
+    const w = work(t.id);
+    bar = barHtml({ title: w.t, lead: leadControl(), trail: `<button class="ib" data-a="sheet" data-s="aa" aria-label="Reading options">${I.aa}</button>` });
+    body = workScreen(t.id);
+    foot = `<nav class="actbar" aria-label="Work actions">
+      <button data-a="save" data-id="${w.id}" aria-pressed="${S.saved.has(w.id)}">${S.saved.has(w.id) ? I.saved : I.save}<span>${S.saved.has(w.id) ? "Saved" : "Save"}</span></button>
+      <button data-a="toast" data-m="System share sheet: /s/verse-post/&lt;id&gt;">${I.share}<span>Share</span></button>
+      <button data-a="jump">${I.talk}<span>${countComments(S.comments[w.id] || []) ? `<span class="n">${countComments(S.comments[w.id] || [])}</span> ` : ""}Discuss</span></button>
+      <button data-a="focus" data-id="${w.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Focus</span></button>
+      <button data-a="sheet" data-s="workmore" data-id="${w.id}">${I.more}<span>More</span></button></nav>`;
+  } else if (t.r === "panel") {
+    bar = barHtml({ title: "Manage", lead: leadControl(), trail: "" });
+    body = panelScreen();
+  } else if (t.r === "panelsub") {
+    bar = barHtml({ title: t.k === "appearance" ? "Appearance" : cap(t.k), lead: leadControl(), trail: "" });
+    body = panelSub(t.k);
+    if (t.k === "appearance") {
+      const dirty = S.panel.accent !== S.panel.accentSaved;
+      foot = `<div class="savebar"><span class="st" role="status">${dirty ? "Unsaved change" : "All changes saved"}</span><button class="pill" data-a="discard" ${dirty ? "" : "disabled"}>Discard</button><button class="pill primary" data-a="savepanel" ${dirty ? "" : "disabled"}>Save</button></div>`;
+    }
+  }
+  $("#frame").innerHTML = `${bar}<main class="scroller" id="main" tabindex="-1">${body}</main>${foot}`;
+  const sc = scroller();
+  sc.scrollTop = fresh ? 0 : (t.y || 0);
+  sc.addEventListener("scroll", () => $("#bar")?.classList.toggle("scrolled", sc.scrollTop > 40), { passive: true });
+  $("#bar")?.classList.toggle("scrolled", sc.scrollTop > 40);
+  renderNotes();
+  renderControls();
+}
+function dockHtml(where) {
+  const action = owner()
+    ? `<button class="pill primary" data-a="toast" data-m="Opens the work composer">${I.plus} New</button>`
+    : `<button class="pill" data-a="toast" data-m="Share this Verse">${I.share} Share</button>`;
+  return `<nav class="dock" aria-label="Reading Room"><button class="pill" data-a="sheet" data-s="index">${I.index} Index</button><span class="where">${where}</span>${action}</nav>`;
+}
+
+/* ── Sheets ─────────────────────────────────────────────────────────── */
+function openSheet(kind, id) { S.sheet = { kind, id }; renderSheet(); }
+function closeSheet() { S.sheet = null; $("#phone").dataset.kb = "closed"; $("#phone").style.setProperty("--kb", "0px"); renderSheet(); }
+function renderSheet() {
+  const el = $("#sheet"), scrim = $("#scrim");
+  if (!S.sheet) { el.classList.remove("on"); scrim.classList.remove("on"); $("#frame").inert = false; return; }
+  $("#frame").inert = true;
+  const k = S.sheet.kind; let title = "", body = "", foot = "";
+  if (k === "verse") { title = IDENTITY.verse; body = `<ul class="menu"><li><button data-a="toast" data-m="System share sheet: Verse link">${I.share} Share this Verse</button></li><li><button data-a="toast" data-m="Opens the report form directly (today this routes to a section members cannot see)">${I.flag} Report this Verse</button></li><li><button data-a="toast" data-m="Leave asks to confirm; your saved works stay for 30 days">${I.exit} Leave this Verse…</button></li><li class="sep"></li><li><button data-a="exit">${I.back} Exit to Rora</button></li></ul>`; }
+  if (k === "workmore") {
+    const w = work(S.sheet.id); title = "This work";
+    body = owner()
+      ? `<ul class="menu"><li><button data-a="toast" data-m="Opens the composer for this work">${I.pen} Edit</button></li><li><button data-a="toast" data-m="Featured — it leads the archive">${I.star} ${w.featured ? "Unfeature" : "Feature"}</button></li><li><button data-a="toast" data-m="Confirmation sheet: archive hides it from readers">${I.box} Archive…</button></li><li class="sep"></li><li><button class="danger" data-a="toast" data-m="Confirmation sheet with the work title; cannot be undone">${I.trash} Delete…</button></li></ul>`
+      : `<ul class="menu"><li><button data-a="toast" data-m="Report opens a short reason sheet">${I.flag} Report this work</button></li></ul>`;
+  }
+  if (k === "rowmore") { const w = work(S.sheet.id); title = w.t.length > 34 ? w.t.slice(0, 32) + "…" : w.t; body = `<ul class="menu"><li><button data-a="toast" data-m="Opens the composer for this work">${I.pen} Edit</button></li><li><button data-a="toast" data-m="Featured">${I.star} ${w.featured ? "Unfeature" : "Feature"}</button></li><li><button data-a="toast" data-m="Confirmation sheet">${I.box} Archive…</button></li><li class="sep"></li><li><button class="danger" data-a="toast" data-m="Confirmation sheet; cannot be undone">${I.trash} Delete…</button></li></ul>`; }
+  if (k === "aa") {
+    title = "Reading";
+    body = `<span class="field-l">Page</span><div class="seg2" role="group" aria-label="Page colour"><button data-a="paper" data-v="0" aria-pressed="${!S.paper}">Ink</button><button data-a="paper" data-v="1" aria-pressed="${S.paper}">Paper</button></div>
+      <span class="field-l">Text size</span><div class="seg2" role="group" aria-label="Text size">${["Smaller", "Default", "Larger"].map((n, i) => `<button data-a="size" data-v="${i}" aria-pressed="${S.size === i}">${n}</button>`).join("")}</div>
+      <p class="meta" style="margin-top:14px">Focus opens the work as full-screen pages, one screen per page.</p>`;
+  }
+  if (k === "respond") {
+    title = "Response";
+    body = `<label class="sr" for="resp">Your response</label><textarea id="resp" class="compose" placeholder="Write a response…">${esc(S.draft)}</textarea><p class="meta">Your draft is kept if you close this.</p>`;
+    foot = `<button class="pill" data-a="closesheet">Close</button><button class="pill primary" data-a="send">Send</button>`;
+  }
+  if (k === "index") {
+    title = "Index";
+    body = `<ul class="menu">${["Archive", "Saved", "References", "Curator"].map((r, i) => `<li><button data-a="${i ? "indexgo" : "closesheet"}" data-s="${r.toLowerCase()}"><span class="kick" style="width:22px">${String(i + 1).padStart(2, "0")}</span>${r}<span class="hint">${[WORKS.length, S.saved.size, 4, ""][i]}</span></button></li>`).join("")}</ul>
+      <span class="field-l">Topics</span><ul class="menu">${TOPICS.map((t) => `<li><button data-a="indextopic" data-t="${t}">${t}<span class="hint">${WORKS.filter((w) => w.topic === t).length}</span></button></li>`).join("")}</ul>`;
+  }
+  el.innerHTML = `<div class="sheet-h"><h2 id="sheet-title">${esc(title)}</h2><button class="ib" data-a="closesheet" aria-label="Close">${I.close}</button></div><div class="sheet-b">${body}</div>${foot ? `<div class="sheet-f">${foot}</div>` : ""}`;
+  el.classList.add("on"); scrim.classList.add("on");
+  const ta = el.querySelector("textarea");
+  if (ta) {
+    ta.addEventListener("focus", () => { $("#phone").dataset.kb = "open"; $("#phone").style.setProperty("--kb", "300px"); });
+    ta.addEventListener("input", () => { S.draft = ta.value; });
+    setTimeout(() => ta.focus(), 60);
+  } else { setTimeout(() => el.querySelector("button")?.focus(), 60); }
+}
+
+/* ── Focus (page = viewport) ─────────────────────────────────────────── */
+function renderFocus() {
+  const host = $("#focus");
+  if (!S.focus) { host.innerHTML = ""; return; }
+  const w = work(S.focus.id);
+  host.innerHTML = `<div class="focus" role="dialog" aria-modal="true" aria-label="Focused reading: ${esc(w.t)}">
+    <div class="fbar"><button class="ib" data-a="unfocus" aria-label="Close focus">${I.close}</button><span class="meta">${esc(w.t.length > 30 ? w.t.slice(0, 28) + "…" : w.t)}</span><button class="ib" data-a="sheet" data-s="aa" aria-label="Reading options">${I.aa}</button></div>
+    <div class="fpage" id="fpage"><div class="fcols" id="fcols">${w.body.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+      <button class="zone l" data-a="fprev" aria-label="Previous page"></button><button class="zone r" data-a="fnext" aria-label="Next page"></button></div>
+    <div class="fnav"><span id="fpos"></span><span>Tap the edges or swipe</span></div></div>`;
+  layoutFocus();
+}
+function layoutFocus() {
+  const cols = $("#fcols"); if (!cols) return;
+  const page = $("#fpage"); const stride = page.clientWidth - 48 + 48;
+  const total = Math.max(1, Math.round(cols.scrollWidth / (page.clientWidth - 48 + 48)) || 1);
+  S.focus.total = total; S.focus.p = Math.min(S.focus.p || 0, total - 1);
+  cols.style.transform = `translateX(${-S.focus.p * stride}px)`;
+  $("#fpos").textContent = `Page ${S.focus.p + 1} of ${total}`;
+}
+
+/* ── Events ─────────────────────────────────────────────────────────── */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-a]"); if (!b) { if (e.target.id === "scrim") closeSheet(); return; }
+  const a = b.dataset.a;
+  if (a === "back") back();
+  else if (a === "exit") { toast("Exit → Rora (the Verse keeps your place)"); }
+  else if (a === "open") { if (S.sheet) closeSheet(); push({ r: "work", id: b.dataset.id }); mark("open"); }
+  else if (a === "push") { const e2 = { r: b.dataset.r, s: b.dataset.s, topic: b.dataset.topic, k: b.dataset.k }; push(e2); if (e2.r === "panelsub") mark("setting"); }
+  else if (a === "topic") replaceTopic(b.dataset.t);
+  else if (a === "save") { const id = Number(b.dataset.id); S.saved.has(id) ? S.saved.delete(id) : S.saved.add(id); render(false); toast(S.saved.has(id) ? "Saved to your shelf" : "Removed from your shelf"); }
+  else if (a === "toast") toast(b.dataset.m);
+  else if (a === "sheet") openSheet(b.dataset.s, b.dataset.id);
+  else if (a === "closesheet") closeSheet();
+  else if (a === "jump") { document.getElementById("discussion")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); mark("discuss"); }
+  else if (a === "send") {
+    const text = S.draft.trim(); if (!text) { toast("Write something first"); return; }
+    const w = cur().id; (S.comments[w] = S.comments[w] || []).push({ id: "n" + Date.now(), au: "You", d: "Now", text, pending: true });
+    S.draft = ""; closeSheet(); render(false); mark("discuss");
+    const sc = scroller(); sc.scrollTop = sc.scrollHeight;
+    setTimeout(() => { S.comments[w].forEach((c) => { c.pending = false; }); render(false); scroller().scrollTop = scroller().scrollHeight; }, 1100);
+  }
+  else if (a === "panel") { push({ r: "panel" }); mark("panel"); }
+  else if (a === "accent") { S.panel.accent = b.dataset.c; $("#phone").style.setProperty("--brass", S.panel.accent); render(false); }
+  else if (a === "savepanel") { S.panel.accentSaved = S.panel.accent; render(false); toast("Saved — readers see it on their next open"); mark("saved"); }
+  else if (a === "discard") { S.panel.accent = S.panel.accentSaved; $("#phone").style.setProperty("--brass", S.panel.accent); render(false); }
+  else if (a === "paper") { S.paper = b.dataset.v === "1"; render(false); renderSheet(); }
+  else if (a === "size") { S.size = Number(b.dataset.v); render(false); renderSheet(); }
+  else if (a === "focus") { S.focus = { id: b.dataset.id, p: 0 }; renderFocus(); }
+  else if (a === "unfocus") { S.focus = null; renderFocus(); }
+  else if (a === "fnext" && S.focus) { S.focus.p = Math.min(S.focus.total - 1, S.focus.p + 1); layoutFocus(); }
+  else if (a === "fprev" && S.focus) { S.focus.p = Math.max(0, S.focus.p - 1); layoutFocus(); }
+  else if (a === "indexgo") { closeSheet(); push({ r: "section", s: b.dataset.s }); }
+  else if (a === "indextopic") { closeSheet(); if (S.layout === "room") push({ r: "topic", topic: b.dataset.t }); else { S.stack = [{ r: "home" }]; replaceTopic(b.dataset.t); } }
+  else if (a === "retry") { S.data = "populated"; render(false); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { if (S.sheet) closeSheet(); else if (S.focus) { S.focus = null; renderFocus(); } }
+  if (S.focus && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { S.focus.p = Math.max(0, Math.min(S.focus.total - 1, S.focus.p + (e.key === "ArrowRight" ? 1 : -1))); layoutFocus(); }
+});
+// Swipe in Focus (a horizontal gesture only; vertical passes through).
+let sx = null;
+document.addEventListener("touchstart", (e) => { if (S.focus) sx = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+document.addEventListener("touchend", (e) => { if (!S.focus || !sx) return; const dx = e.changedTouches[0].clientX - sx[0], dy = e.changedTouches[0].clientY - sx[1]; sx = null; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) { S.focus.p = Math.max(0, Math.min(S.focus.total - 1, S.focus.p + (dx < 0 ? 1 : -1))); layoutFocus(); } }, { passive: true });
+
+/* ── Side panels ─────────────────────────────────────────────────────── */
+function segHtml(id, opts, cur, onPick) {
+  const el = $(id); el.innerHTML = opts.map(([v, l]) => `<button aria-pressed="${cur === v}" data-v="${v}">${l}</button>`).join("");
+  el.onclick = (e) => { const b = e.target.closest("button"); if (b) onPick(b.dataset.v); };
+}
+function renderControls() {
+  segHtml("#ctl-layout", [["ink", "Ink Archive"], ["room", "Reading Room"], ["broad", "Broadsheet"]], S.layout, (v) => { S.layout = v; S.stack = [{ r: "home" }]; S.topic = "all"; closeSheet(); S.focus = null; renderFocus(); render(true); });
+  segHtml("#ctl-role", [["member", "Member"], ["owner", "Owner"]], S.role, (v) => { S.role = v; S.stack = [{ r: "home" }]; render(true); });
+  segHtml("#ctl-state", [["populated", "Populated"], ["loading", "Loading"], ["empty", "Empty"], ["error", "Works failed"]], S.data, (v) => { S.data = v; S.stack = [{ r: "home" }]; render(true); });
+  segHtml("#ctl-size", [["0", "Smaller"], ["1", "Default"], ["2", "Larger"]], String(S.size), (v) => { S.size = Number(v); render(false); });
+}
+function renderJourney() {
+  const steps = [
+    ["open", "Scroll the collection, open a work deep in the list"],
+    ["discuss", "Tap Discuss, write and send a response (keyboard appears)"],
+    ["back", "Back — you land exactly where you were in the list"],
+    ["panel", "Switch to Owner, tap the Manage control in the bar"],
+    ["setting", "Open Appearance, pick an accent (live preview)"],
+    ["saved", "Save — or Discard — in the bottom bar"],
+    ["back-panel", "Back twice to return to the Verse"],
+  ];
+  $("#journey").innerHTML = steps.map(([k, t]) => `<li class="${S.journey.has(k) ? "done" : ""}">${t}${S.journey.has(k) ? " ✓" : ""}</li>`).join("");
+}
+function renderNotes() {
+  const t = cur(); let h = "", items = [];
+  if (t.r === "home") {
+    h = `${LAYOUT_NAMES[S.layout]} · home`;
+    items = {
+      ink: ["Large Verse title on arrival collapses into the bar on scroll (identity first, then content).", "Section tabs stay as the layout’s “familiar top navigation”, but as one 36 px row, not three rows of pills.", "Curator becomes a chip; counts, stat tiles and notes move to Curator and Manage. The first work is now in the first screen.", "Topic chips filter in place (replace, not a history step).", "Owner actions live behind ⋯ on each row."],
+      room: ["Index-first: rooms and the whole topic vocabulary are the home — orientation before consumption.", "Choosing a topic opens its shelf as a page; Back returns to the index.", "The dock is kept as this layout’s signature and is safe-area aware."],
+      broad: ["The lead work and Begin reading own the first screen.", "Index is a bar action that opens a bottom sheet (not a side drawer).", "Catalogue is one column of compact rows; colophon closes the edition."],
+    }[S.layout];
+  } else if (t.r === "work") { h = "Work"; items = ["Continuous vertical reading; the text column is the page.", "Bottom action bar: Save, Share, Discuss (count), Focus, More — thumb reach, no wrapping.", "Owner tools (Edit, Feature, Archive, Delete) in More, destructive last and confirmed.", "Aa holds Ink/Paper and text size; Focus is full-screen pages sized to the screen.", "Back returns to the list at the same position."]; }
+  else if (t.r === "panel") { h = "Manage (Command Panel, phone page)"; items = ["A destination with its own pages, not an overlay.", "Small index: icon, plain label, current value.", "Layout is shown as locked, with the reason.", "Exit to Rora is explicit, not hidden in a header button."]; }
+  else if (t.r === "panelsub") { h = "Manage › subpage"; items = ["Live preview; nothing applies to readers until Save.", "Save bar states: unsaved / saving / saved / failed with retry.", "Back with unsaved changes asks first (not shown)."]; }
+  else { h = "Destination page"; items = ["Pushed page with Back to where you came from.", "Same frame, same bar; the layout keeps its own furniture (dock in Reading Room)."]; }
+  $("#notes").innerHTML = `<h3>${esc(h)}</h3><ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+}
+
+renderJourney();
+render(true);
+</script>
+</body>
+</html>

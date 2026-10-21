@@ -1,0 +1,12 @@
+{
+  "importHashesVerified": 138,
+  "credentialPatternHits": 0,
+  "brokenLocalReportLinks": 0,
+  "boardImagesLoaded": 8,
+  "boardCapturesRendered": 3,
+  "readerLayoutTests": {
+    "passed": 35,
+    "failed": 0
+  },
+  "physicalPhoneChecks": "blocked; not certified"
+}

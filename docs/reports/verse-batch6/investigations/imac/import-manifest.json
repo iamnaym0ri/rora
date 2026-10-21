@@ -1,0 +1,697 @@
+{
+  "source": "/Users/josh/Projects/rora-verse-reader/docs/reports/verse-experience/reader",
+  "sourceHead": "ce477fc694f2805db541b2a8eec67dae869cd584",
+  "importedAt": "2026-10-21",
+  "files": [
+    {
+      "path": "context.md",
+      "sha256": "776336b4fe911962bd03f2293903d56b1600d5391940deb8f66d5543777d99cd",
+      "bytes": 8548
+    },
+    {
+      "path": "inventory.md",
+      "sha256": "3e5eb1ed1d3d364f24608e2163a203d149328201e3bff40ba9bec0b77408afa1",
+      "bytes": 11443
+    },
+    {
+      "path": "experience-blueprint.md",
+      "sha256": "d35c8206ffefd38cb8bc2ae5300cbce2273724ef7baa10f2b6a17f38a87ef955",
+      "bytes": 15673
+    },
+    {
+      "path": "findings.md",
+      "sha256": "20794e60326f2a014e2d721f1cafc9f2a2a112ea8c180465dc22452553cf657e",
+      "bytes": 20172
+    },
+    {
+      "path": "worker-brief.md",
+      "sha256": "72f925522a8f013356fcbd9ce7f7586eafa40740e0cc2e5b2c488590c9b98dcf",
+      "bytes": 11673
+    },
+    {
+      "path": "command-panel-presentation.md",
+      "sha256": "555ea1d85b4bf4add48dbcc06485733d2c0fe93f2ea583f756493e6c0ccc3d3d",
+      "bytes": 15739
+    },
+    {
+      "path": "handoff.md",
+      "sha256": "cb28cf5d6915a7d1790ef7bb72f3fbafa6dc276924743317fdf7ef3ea8e914d9",
+      "bytes": 15350
+    },
+    {
+      "path": "evidence/measurements.ndjson",
+      "sha256": "46749a3d01b45814ff10196478f2b9855144ce9324a1867283c6437d7e9bf970",
+      "bytes": 28862
+    },
+    {
+      "path": "evidence/README.md",
+      "sha256": "987b75854dd9481a4c29ee078c2cb209bdea962b838dad85d95246cf7ce8a2ac",
+      "bytes": 3554
+    },
+    {
+      "path": "evidence/captures/ink-p390-owner-60-command-panel.png",
+      "sha256": "b0b8da55173e60047fa6eb817c89209120f180b7aaed1ea416c80192d5e0c821",
+      "bytes": 119460
+    },
+    {
+      "path": "evidence/captures/ink-p390-owner-03-screen3.png",
+      "sha256": "cc2ba265fb6a58b977e3f5144c504486cd12fb1f013d9302f3eb89f9dd51f570",
+      "bytes": 216243
+    },
+    {
+      "path": "evidence/captures/room-p390-member-01-arrival.png",
+      "sha256": "67cf17c5c845ed966ae490f8d5171624c60ebe009eb0df52c2d24e96205156d7",
+      "bytes": 284376
+    },
+    {
+      "path": "evidence/captures/room-p390-owner-60-command-panel.png",
+      "sha256": "5245cd1cc8985d47a5059fb272fe105f82ef1690dee54f3ff6437b4c9a1d43c6",
+      "bytes": 119870
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-13-work-page.png",
+      "sha256": "bb988e679cda405eeb31dede038904d4eb324a724ee1f0be18fcb5ff01092863",
+      "bytes": 326173
+    },
+    {
+      "path": "evidence/captures/ink-p390-owner-20-work-toolbar.png",
+      "sha256": "bae3541c432dd052bc9e27ee9e7a7e65fde722a356a0190935bf3da45f16b0c5",
+      "bytes": 266254
+    },
+    {
+      "path": "evidence/captures/room-p390-member-15-after-back.png",
+      "sha256": "67cf17c5c845ed966ae490f8d5171624c60ebe009eb0df52c2d24e96205156d7",
+      "bytes": 284376
+    },
+    {
+      "path": "evidence/captures/ink-p414-member-01-arrival.png",
+      "sha256": "6d45066548204dee8f0f6d7e0bf870ef8416594d878211bf4a7adacd750eeaf4",
+      "bytes": 199734
+    },
+    {
+      "path": "evidence/captures/broad-p414-member-01-arrival.png",
+      "sha256": "ad1e7fec34b73dd3186b8fe630dd7586f5e61b56c37254308bfb3022f6ba635f",
+      "bytes": 322301
+    },
+    {
+      "path": "evidence/captures/room-a360-member-01-arrival.png",
+      "sha256": "aa3488be09fa8002c38341ebc572f67016a7b7609d7c882b962aabd230260d9c",
+      "bytes": 272011
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-12-work-top.png",
+      "sha256": "59b98e4c2893a9e525d7ee0c06144df88c9f90b21b4239bd17df68142bea4c25",
+      "bytes": 330759
+    },
+    {
+      "path": "evidence/captures/ink-p390-owner-30-list-rows.png",
+      "sha256": "60d729018a6f43203438cc662834d41d4f883a549e52050e4ec1b0d6613e3ae8",
+      "bytes": 217092
+    },
+    {
+      "path": "evidence/captures/ink-p390-owner-23-focus.png",
+      "sha256": "3ba6d2bd22d6ce7aecce0bd246e3b593245a6474908bfd4348684694dec4a048",
+      "bytes": 178709
+    },
+    {
+      "path": "evidence/captures/room-p390-member-52-works-failure.png",
+      "sha256": "01ffd02e11ad4487b3418c171e224b4f2a2abe1e793f992c670b2e14902aff1b",
+      "bytes": 192878
+    },
+    {
+      "path": "evidence/captures/room-p390-owner-02-screen2.png",
+      "sha256": "aebcaa7a59fa48475633d1d19ca8df1182e521e1d89697ea44d1acd9fe0836af",
+      "bytes": 275469
+    },
+    {
+      "path": "evidence/captures/ink-p390-owner-strip-diagnostic.png",
+      "sha256": "ddb18f128a21dc927e3c5d42ba5073b35ed996b7a02c5f52a153c917ca6c69b8",
+      "bytes": 181412
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-strip-diagnostic.png",
+      "sha256": "108e0ba7c10698fa23caee9b9bb79e27d4749d5d46db28af090685a5c8bc697e",
+      "bytes": 2146712
+    },
+    {
+      "path": "evidence/captures/room-p390-owner-strip-diagnostic.png",
+      "sha256": "5d7ff8559db49ec890b4dc7830feb4620b9792267f13820fbb7ccf54cb14518a",
+      "bytes": 234355
+    },
+    {
+      "path": "evidence/captures/room-p390-owner-01-arrival.png",
+      "sha256": "d57b0dfad6f9111a07621555516e861be19b06bba3376669ac432fc297e9c046",
+      "bytes": 282858
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-14-work-page2.png",
+      "sha256": "ac27b3b9cfa0f0d8b20c2ebd8276a2d6130c1425d68e0ecfda9f30388d73d4e9",
+      "bytes": 255513
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-53-long-identity.png",
+      "sha256": "b58c62cccbb01d75dc13081b5d3cb35602623bed4f715018a35fb5defa18bcc0",
+      "bytes": 203067
+    },
+    {
+      "path": "evidence/captures/ink-a360-member-01-arrival.png",
+      "sha256": "fc2f357e3c1e008b70ebd046e64a413b27d0f4e97521be8c3f4a72c1e1342362",
+      "bytes": 182457
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-15-after-back.png",
+      "sha256": "c5cd58596c9f554635d3a9ddcc344373144557a40a1427e549232750f2382b44",
+      "bytes": 195262
+    },
+    {
+      "path": "evidence/captures/broad-a360-member-01-arrival.png",
+      "sha256": "1464c871cdd55f4f1cfda78f4068126d4823549da094e214a2de68f9e6562843",
+      "bytes": 284925
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-52-works-failure.png",
+      "sha256": "0715fdff52e46f48e5bed3fc96b3012f1f395f616a75c12afa5f5361d1fc62d7",
+      "bytes": 178420
+    },
+    {
+      "path": "evidence/captures/room-p390-member-50-empty.png",
+      "sha256": "47a2f45065ae59f647be4f1f99c401905aac8a78a7b14390e16fcccf1a9340bb",
+      "bytes": 273444
+    },
+    {
+      "path": "evidence/captures/broad-p390-owner-62-back-onto-unstamped.png",
+      "sha256": "89048b04a2cf100a84c1a9f977cea229dae4e29c822f7e2687188f93c98fe7c2",
+      "bytes": 328376
+    },
+    {
+      "path": "evidence/captures/room-p414-member-01-arrival.png",
+      "sha256": "496c54b0ca15a4e4d51bde977620ec85dad9d08ea9ccb8a909e75bfbd3334d31",
+      "bytes": 307994
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-01-arrival.png",
+      "sha256": "c4287c1ec01a77e04c2442f8167454bd46180b8238649136b3936515ef8dfe06",
+      "bytes": 312934
+    },
+    {
+      "path": "evidence/captures/room-p390-member-12-work-top.png",
+      "sha256": "9d757bb23a7d34c02a745eceb7f7e661f26d8060d6c136154e136da63a1fab9d",
+      "bytes": 291489
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-01-arrival.png",
+      "sha256": "c5cd58596c9f554635d3a9ddcc344373144557a40a1427e549232750f2382b44",
+      "bytes": 195262
+    },
+    {
+      "path": "evidence/captures/broad-p390-owner-03-screen3.png",
+      "sha256": "02dcf77908cbc7bca1961086a163667df059123c4c9085eca31b89fbf1ae25a1",
+      "bytes": 278041
+    },
+    {
+      "path": "evidence/captures/room-p390-member-10-list-deep.png",
+      "sha256": "282e482983fbc62346199dea848678246f87fcd0b6be8539940c2c68f0923145",
+      "bytes": 305460
+    },
+    {
+      "path": "evidence/captures/room-p390-owner-21-discussion.png",
+      "sha256": "bd0778c57879588ba7cfe28b069b4ca32486c3a4d1ee56c3881cf178670024a7",
+      "bytes": 148354
+    },
+    {
+      "path": "evidence/captures/broad-p390-owner-23-focus.png",
+      "sha256": "24bb4ddbf220a8bfb0425a393ed42eb1aa1041dc2368f7af517a2918b66d7477",
+      "bytes": 180260
+    },
+    {
+      "path": "evidence/captures/room-p390-member-webkit-12-work-top.png",
+      "sha256": "38338ab27d7e85ceb61312a5a6f5bdf1009b4ca1733dec9f80b7923c5a938b2b",
+      "bytes": 180597
+    },
+    {
+      "path": "evidence/captures/ink-p390-owner-62-back-onto-unstamped.png",
+      "sha256": "fbb30391a576836d15be3b467adcf569c2f316d1cbff4d21d07890d8d311e6da",
+      "bytes": 266352
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-11-work-opened.png",
+      "sha256": "4ef87d8e1d78d2bc0a4fd8b3067712b627d75bbee1d07de8fd6d77d329df54db",
+      "bytes": 169006
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-webkit-12-work-top.png",
+      "sha256": "9a505fa3141d3912e8e73d4dbff7de774c913ceaea9dd33af5a2780208654059",
+      "bytes": 158900
+    },
+    {
+      "path": "evidence/captures/room-p390-member-14-work-page2.png",
+      "sha256": "337913568a6ae0bd257731e83f44840fdfa90e2e5b3fa187d3859bab8b898d39",
+      "bytes": 269047
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-40-index-sheet.png",
+      "sha256": "7342ac256a7cd74a0dd365b24ee79b76be73280f34fa4846e24896d1b01ccba9",
+      "bytes": 118806
+    },
+    {
+      "path": "evidence/captures/room-p390-owner-20-work-toolbar.png",
+      "sha256": "7aff31e44f1d358abba28e94afc848d549baef85869425791674ec25c368558f",
+      "bytes": 315961
+    },
+    {
+      "path": "evidence/captures/broad-p390-owner-61-after-panel-then-back.png",
+      "sha256": "ee8882fcfc7119a2540cfc7f04c8140f2a85fcf449279c739ee27019be9512ed",
+      "bytes": 208350
+    },
+    {
+      "path": "evidence/captures/room-p390-owner-23-focus.png",
+      "sha256": "8e7137b9d8fb4ce2041e0866214fe3d361a4966c3e052995887c70257121e58e",
+      "bytes": 179594
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-13-work-page.png",
+      "sha256": "873a694120c469a1704d28879dfbee427c1b013faff6e61720cd983e96f46e5a",
+      "bytes": 246858
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-52-works-failure.png",
+      "sha256": "4d9d7e2db582e4fca6da3f30c2e6b4909c5944d5f7a31b32c57850145046578c",
+      "bytes": 150048
+    },
+    {
+      "path": "evidence/captures/room-p390-owner-61-after-panel-then-back.png",
+      "sha256": "750e570928e794ca2f02afcc07139dcb6979646d99716578292ca2d4fefdfdac",
+      "bytes": 253447
+    },
+    {
+      "path": "evidence/captures/room-p390-owner-30-list-rows.png",
+      "sha256": "4ef9a4d283a734f53577369e673c078a18a6f187ff944b851fa58fb4ba10ddb7",
+      "bytes": 279832
+    },
+    {
+      "path": "evidence/captures/room-p390-owner-03-screen3.png",
+      "sha256": "ce741d1162bbb5c90e2b48989cae3d11cd70f2f40ca685c0d59d76a3116a86d1",
+      "bytes": 274245
+    },
+    {
+      "path": "evidence/captures/ink-p390-owner-21-discussion.png",
+      "sha256": "ad9b2c776cb6e545bbb118e684dbc2d81a64348a7856ec64f452b2e00c9a15fb",
+      "bytes": 134278
+    },
+    {
+      "path": "evidence/captures/broad-p390-owner-strip-diagnostic.png",
+      "sha256": "c72ef4d6f13411c65f7830db36e56d792e2e580375733bf66ed8088f386564d0",
+      "bytes": 265990
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-10-list-deep.png",
+      "sha256": "7d89ee56e30c9bd65f25f77971a6be354bbcbbd17bb3225cd73b1ce6c9deca17",
+      "bytes": 226145
+    },
+    {
+      "path": "evidence/captures/room-p390-member-53-long-identity.png",
+      "sha256": "cff42497f3a253b75faf71dfa209bbf7f3b26802c4b1dba5501a34c9a371f359",
+      "bytes": 312476
+    },
+    {
+      "path": "evidence/captures/ink-p390-owner-51-empty.png",
+      "sha256": "fa25ac8bbe30411a05ec82146576e8ee7abd22bf208b9a0c6a8a48850d3da5e3",
+      "bytes": 240346
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-webkit-01-arrival.png",
+      "sha256": "0edc665c33b2ab8bd268ddc6dc13b6f3a3dbabf42ff76f74d0ba1334593978f7",
+      "bytes": 174880
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-50-empty.png",
+      "sha256": "2eef3e4bf0f715730d24f057bdd2b2de254ff4651e635908b274122cb7999a02",
+      "bytes": 238409
+    },
+    {
+      "path": "evidence/captures/room-p390-member-strip-diagnostic.png",
+      "sha256": "dca0376a4a19813b5f52ee89f90f6be0d7f53e8f18ec6835a3f2872de08e2685",
+      "bytes": 2084020
+    },
+    {
+      "path": "evidence/captures/room-p390-member-webkit-01-arrival.png",
+      "sha256": "aa182ad62727d73f560c668d048a6bfca93c2161062f9415b1572fd28ac001ad",
+      "bytes": 159386
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-11-work-opened.png",
+      "sha256": "e7e2f6c765d5ffc21ab2fa903cbb95ffc0a6cdeb12b5d5a61942a3c77173bb62",
+      "bytes": 169138
+    },
+    {
+      "path": "evidence/captures/room-p390-member-13-work-page.png",
+      "sha256": "d7359332ca7d3bb5c3d2ee2fcd7d5b4958efc04d826cec3d49870d3a6b593e53",
+      "bytes": 268360
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-15-after-back.png",
+      "sha256": "c4287c1ec01a77e04c2442f8167454bd46180b8238649136b3936515ef8dfe06",
+      "bytes": 312934
+    },
+    {
+      "path": "evidence/captures/ink-p390-owner-01-arrival.png",
+      "sha256": "430fb19d336e2049ff92d776344c422c2ec4c16be696498af7c3ecae12fe3913",
+      "bytes": 204951
+    },
+    {
+      "path": "evidence/captures/ink-p375-member-01-arrival.png",
+      "sha256": "930b9ef827d4d8fe12ba6bac5c2ab98efe14ca6b65ecc86ade58fc851187164e",
+      "bytes": 178125
+    },
+    {
+      "path": "evidence/captures/broad-p375-member-01-arrival.png",
+      "sha256": "da09c1d0aed44066cf9fa65961f6eab5b2b3676acac833247e4693f081a32b55",
+      "bytes": 263265
+    },
+    {
+      "path": "evidence/captures/ink-p390-owner-02-screen2.png",
+      "sha256": "2c8720457fe8a806e8987ddbb96054d1f6a8d6327f4babb4c035362751b7c456",
+      "bytes": 124577
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-webkit-12-work-top.png",
+      "sha256": "2eaeb1c82ffce2bd41f1557a6991a62b0171e8ffd1a39e3a0b87d1fd8902a32e",
+      "bytes": 183739
+    },
+    {
+      "path": "evidence/captures/broad-p390-owner-60-command-panel.png",
+      "sha256": "adc0dda5b5012986ca1d53b19838a094c401d113f6b99b0515d47a2f4e38591f",
+      "bytes": 120294
+    },
+    {
+      "path": "evidence/captures/room-p390-owner-51-empty.png",
+      "sha256": "e4448f9e341ed465908d167299a650ce5c7e9ced26198228e20ad3b78cf3aeec",
+      "bytes": 278900
+    },
+    {
+      "path": "evidence/captures/ink-p390-owner-61-after-panel-then-back.png",
+      "sha256": "db1b876df613d1315487178368871d4e13fccd2aecc352892b994a0309d9e77b",
+      "bytes": 203011
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-webkit-01-arrival.png",
+      "sha256": "19aa65a96ea6b00636a072d86ad294de8759d494dee4afd5a6f48f34f95f39f3",
+      "bytes": 123809
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-14-work-page2.png",
+      "sha256": "d8fc73e3035ee58b36da7ddb44355e5c8fe590f5a8dbf3df9a05f70a0db178ca",
+      "bytes": 316125
+    },
+    {
+      "path": "evidence/captures/room-p390-owner-62-back-onto-unstamped.png",
+      "sha256": "1508053c09faa0651e2bee98a1889d225976f88b1009c5187ae4118c257c6ca8",
+      "bytes": 315936
+    },
+    {
+      "path": "evidence/captures/broad-p390-owner-51-empty.png",
+      "sha256": "bb4438c8e86c3c5537debde76999a892cf948dc96e8c311e066f849c92470048",
+      "bytes": 116500
+    },
+    {
+      "path": "evidence/captures/broad-p390-owner-02-screen2.png",
+      "sha256": "2a40d61170e94f50128ba0eb0c57ae02989a94752693475a4fa69335b7d312c8",
+      "bytes": 150462
+    },
+    {
+      "path": "evidence/captures/room-p390-member-40-index-sheet.png",
+      "sha256": "c9b0254a95869a7fc7838da01cbe06e3087850bf22ef292fdb1a88f1ac64bf6a",
+      "bytes": 94498
+    },
+    {
+      "path": "evidence/captures/broad-p390-owner-20-work-toolbar.png",
+      "sha256": "ffce328f1a89afc079d61bc05ca4c30136fbf7dd4113f5939b6298999dc09db6",
+      "bytes": 328495
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-50-empty.png",
+      "sha256": "ba9d4fcaba8c8aafed4a327ea306745bb136d68629abcaa49f6f68c3d4de0629",
+      "bytes": 120056
+    },
+    {
+      "path": "evidence/captures/broad-p390-owner-01-arrival.png",
+      "sha256": "8418d1375dfd542fb9899e80ceed3a306325614de06968e30d5e88637348c7be",
+      "bytes": 312610
+    },
+    {
+      "path": "evidence/captures/room-p375-member-01-arrival.png",
+      "sha256": "252f1bffe51a0250f155dcdea42c8e64c9094a846a22ac495d6ab5f38db1f8bc",
+      "bytes": 256828
+    },
+    {
+      "path": "evidence/captures/ink-p390-member-12-work-top.png",
+      "sha256": "668bd3c1ba81d2628b43e0567290c8efdd18a9c99647b64e4ba899c7cdfd92eb",
+      "bytes": 246929
+    },
+    {
+      "path": "evidence/captures/broad-p390-owner-30-list-rows.png",
+      "sha256": "59ff74a7cf7c50872162ecce4edad2f055649c40c2f6a0e99421be4d952719a6",
+      "bytes": 282701
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-53-long-identity.png",
+      "sha256": "fe194a1f63a864c1794cba636f2c2e2bca754994378bb30a39b89b399ac19f34",
+      "bytes": 316282
+    },
+    {
+      "path": "evidence/captures/broad-p390-owner-21-discussion.png",
+      "sha256": "04a414c6db01859c8206e87297855413bf3c5cfb335b7e963a4325937e80c43b",
+      "bytes": 167363
+    },
+    {
+      "path": "evidence/captures/room-p390-member-11-work-opened.png",
+      "sha256": "77ab15514b4b394454e538d676aaffebfde7eb612181db4f60456f87cfaa088b",
+      "bytes": 167171
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-10-list-deep.png",
+      "sha256": "225e2442e4e13e3824f5053859f869d096f8e5d329652b9f7b38f16403f44989",
+      "bytes": 306297
+    },
+    {
+      "path": "evidence/captures/broad-p390-member-strip-diagnostic.png",
+      "sha256": "28aa6cdd5451eaf753641ed0b0a5df6f7ba0d6948c58a22c2c2688d6643b22a3",
+      "bytes": 2049640
+    },
+    {
+      "path": "evidence/annotated/A2-open-work-from-deep-list.png",
+      "sha256": "69f36d83e2736c8e56f6329cadbee7fe85897f9b2bd2f4328d834101a9fcd095",
+      "bytes": 267255
+    },
+    {
+      "path": "evidence/annotated/A5-command-panel-phone.png",
+      "sha256": "3c389e47b263cbd31521591cc77a03c584792753cd875260af5858c27bcee43a",
+      "bytes": 249929
+    },
+    {
+      "path": "evidence/annotated/A1-arrival-first-work.png",
+      "sha256": "02a861101dde7fdd13e78f332d71d6d596f9c5726542b8a422d9523964afd2f7",
+      "bytes": 346524
+    },
+    {
+      "path": "evidence/annotated/A3-reading-surface.png",
+      "sha256": "80b7a79adb5853551a24f4b7fd87dc80f126d3dc693b460a59df1494ac812473",
+      "bytes": 408739
+    },
+    {
+      "path": "evidence/annotated/A4-owner-density.png",
+      "sha256": "65f296d54de33c00900a0bba21a177c4c979aee5778ca936c6d785cd11c93c4e",
+      "bytes": 232885
+    },
+    {
+      "path": "evidence/annotated/A6-states.png",
+      "sha256": "bb3848d7406eb347129ebe4a2f859ee8582cddb2bd1b01f8c819a4c62785b0c0",
+      "bytes": 298552
+    },
+    {
+      "path": "evidence/annotated/B1-before-after-arrival.png",
+      "sha256": "de49b2e77bfeaff346c88a9d2c50535c0e49ebe89475033ab54e03d15ffa8d59",
+      "bytes": 328535
+    },
+    {
+      "path": "evidence/annotated/B2-before-after-reading.png",
+      "sha256": "8a49424449a28b80d49fbed17d9c0f8af06bdfd911cff767830e9787c3aa9b6c",
+      "bytes": 377464
+    },
+    {
+      "path": "evidence/annotated/B4-before-after-command-panel.png",
+      "sha256": "07f5a987bf6986fbd65370d41bdadb29945116701d2b34081d9386a07e0f1bfb",
+      "bytes": 268982
+    },
+    {
+      "path": "evidence/annotated/B3-before-after-discussion-keyboard.png",
+      "sha256": "5bcf181624b8b90a20de3978f1c73b2e1c4451f436cf1bbd7fa083b7b8cbfbbd",
+      "bytes": 277139
+    },
+    {
+      "path": "evidence/prototype-captures/P-32-appearance-saved.png",
+      "sha256": "e4b39beedb76f177c4e866d8d524b13d135b946dca21d58e757a6085abe3ca42",
+      "bytes": 151524
+    },
+    {
+      "path": "evidence/prototype-captures/P-broad-14-sent-pending.png",
+      "sha256": "1b0992ade6130d27470d01a1b4f74adf62caacbc1d667dd027e9db44fe60ec9b",
+      "bytes": 128824
+    },
+    {
+      "path": "evidence/prototype-captures/P-40-member-verse-menu.png",
+      "sha256": "bc0ee028e1ebaa51473988b6037072d00a68766ba8346fa516f9a7a5e573d085",
+      "bytes": 131910
+    },
+    {
+      "path": "evidence/prototype-captures/P-broad-13-compose-keyboard.png",
+      "sha256": "230189bec4c2fbbae2121e17039d3c10c458f90bdb4b341b5dcd66905ac4b153",
+      "bytes": 117788
+    },
+    {
+      "path": "evidence/prototype-captures/P-room-11-work-top.png",
+      "sha256": "dff7b57a890a2506cd9e8ae03018d7f917c2e9f85860600a32133e418527bb60",
+      "bytes": 187048
+    },
+    {
+      "path": "evidence/prototype-captures/P-ink-20-owner-arrival.png",
+      "sha256": "df9caac61971660717be49f7db65c4f959eb4cc0b8dbe3354ee44fbec0b1ed21",
+      "bytes": 171228
+    },
+    {
+      "path": "evidence/prototype-captures/P-room-02-topic-shelf.png",
+      "sha256": "0ed06a0472c090fcc0cd9fad90472265f3a80e0b104e55fcc16e17aed68f8ca0",
+      "bytes": 182990
+    },
+    {
+      "path": "evidence/prototype-captures/P-ink-01-arrival.png",
+      "sha256": "70a03256b560df21bbf4a0b5c96c25c979a540ce0ead6b73caf81c9d49857831",
+      "bytes": 169955
+    },
+    {
+      "path": "evidence/prototype-captures/P-51-works-failed.png",
+      "sha256": "3ab84b98bf0ad520a54bf9b4a2b30d86132067ac78476bbee95dc301c1104691",
+      "bytes": 107679
+    },
+    {
+      "path": "evidence/prototype-captures/P-ink-15-after-back.png",
+      "sha256": "1ccb726e07b7492a0f616212d6a878a7362c7ca1232520207bf64e235e6a56db",
+      "bytes": 188881
+    },
+    {
+      "path": "evidence/prototype-captures/P-33-back-in-verse.png",
+      "sha256": "c12f9741ef4c30a943b4ed2a474d03604fc24c0dcf19e017c86bc9180555fb13",
+      "bytes": 171525
+    },
+    {
+      "path": "evidence/prototype-captures/P-ink-12-discussion.png",
+      "sha256": "49283dcb4bc10f8a0b0b16723dd3d230f0cafdcf897ed79701a83efabe667368",
+      "bytes": 171896
+    },
+    {
+      "path": "evidence/prototype-captures/P-ink-21-owner-row-more.png",
+      "sha256": "b35cb6e132f28c8a9fa3411032e2617bbd5d3ab104a9265f8918f851a78a47c3",
+      "bytes": 130530
+    },
+    {
+      "path": "evidence/prototype-captures/P-room-01-arrival.png",
+      "sha256": "c7855ee0f615053bf8847a9b01c964e2d692a621c06c1f6287f77468beafb060",
+      "bytes": 108672
+    },
+    {
+      "path": "evidence/prototype-captures/P-room-13-compose-keyboard.png",
+      "sha256": "33d94091da3818d95ad2f089cd2bda8edddbe63d6e5f8c84087504c0b6f5cf90",
+      "bytes": 117976
+    },
+    {
+      "path": "evidence/prototype-captures/P-broad-12-discussion.png",
+      "sha256": "091aa3b911ef519d34c0e99a8021b3d9cf5ea0c5f4a5aa1827d87de774927bf2",
+      "bytes": 117855
+    },
+    {
+      "path": "evidence/prototype-captures/P-broad-15-after-back.png",
+      "sha256": "d3b9ef13aa0e9a761f266577f91fccae97513a496787fa16973fecfae9ce1b06",
+      "bytes": 189163
+    },
+    {
+      "path": "evidence/prototype-captures/P-room-10-list-deep.png",
+      "sha256": "d24c90d2f35bc15a989e538fcccc001d333d5d38ba6814b6fad3c83c06517812",
+      "bytes": 184413
+    },
+    {
+      "path": "evidence/prototype-captures/P-31-appearance-dirty.png",
+      "sha256": "27e4ea5bba30810f9a83241f2d85abb34636f6465e527c2ee59c8121d8c44c2b",
+      "bytes": 141647
+    },
+    {
+      "path": "evidence/prototype-captures/P-broad-60-focus-page.png",
+      "sha256": "4bed2d5e20c751ca0f2312b0155ecce92b60fc54d36d24c0417288c8af10f82b",
+      "bytes": 195368
+    },
+    {
+      "path": "evidence/prototype-captures/P-ink-14-sent-pending.png",
+      "sha256": "a72af9fd88c6565e3da03ccd31fcf208a5b65ff73e489f6200b5edc7a80cbcbe",
+      "bytes": 169332
+    },
+    {
+      "path": "evidence/prototype-captures/P-ink-13-compose-keyboard.png",
+      "sha256": "6be666365c8d084c453a73707e5d216d8dafa99d8f3b9bd590ad0c59000dae69",
+      "bytes": 120683
+    },
+    {
+      "path": "evidence/prototype-captures/P-30-manage-index.png",
+      "sha256": "b7bab61cddd9303950764db7fad4041151a9d4bafa757d921b7d23df89482878",
+      "bytes": 158962
+    },
+    {
+      "path": "evidence/prototype-captures/P-broad-11-work-top.png",
+      "sha256": "5261ec8c7bc4d65bf9d18b87501f3a67de0b677c088533bc09c71d378a3d8d24",
+      "bytes": 186343
+    },
+    {
+      "path": "evidence/prototype-captures/P-broad-01-arrival.png",
+      "sha256": "6586d2b8cdbaec10a3b1c8c4fb7235bd258aaf3373238edf4ad1a2a81943b340",
+      "bytes": 170665
+    },
+    {
+      "path": "evidence/prototype-captures/P-ink-10-list-deep.png",
+      "sha256": "1ccb726e07b7492a0f616212d6a878a7362c7ca1232520207bf64e235e6a56db",
+      "bytes": 188881
+    },
+    {
+      "path": "evidence/prototype-captures/P-50-member-empty.png",
+      "sha256": "359a71dae3f6c9c2b30349056ec51696b41cc0fcbfb9149d80f5d668eaadafd6",
+      "bytes": 108915
+    },
+    {
+      "path": "evidence/prototype-captures/P-ink-11-work-top.png",
+      "sha256": "01f0738e93b274ca7ab710bedfb4831350186e67faff17a89c1b816b46a2749c",
+      "bytes": 186865
+    },
+    {
+      "path": "evidence/prototype-captures/P-broad-10-list-deep.png",
+      "sha256": "d3b9ef13aa0e9a761f266577f91fccae97513a496787fa16973fecfae9ce1b06",
+      "bytes": 189163
+    },
+    {
+      "path": "evidence/prototype-captures/P-room-15-after-back.png",
+      "sha256": "b60eea4b71ffad0383355dbaa96fa41a5bc4d73096ef475932a70dc8e961b05f",
+      "bytes": 185542
+    },
+    {
+      "path": "evidence/prototype-captures/P-room-12-discussion.png",
+      "sha256": "349b19a080db0d7b313820428f30368114be65d2c10d092f9b78ba281e4723c0",
+      "bytes": 122521
+    },
+    {
+      "path": "evidence/prototype-captures/P-room-14-sent-pending.png",
+      "sha256": "fe0f5466c3b048aee160dd12f5cefdca3b96468cc90d00fa8db1462ae67ac5ca",
+      "bytes": 147160
+    },
+    {
+      "path": "prototype/index.html",
+      "sha256": "2e419202ec6d9d543f07638a8b0e6deade854ec7f3ef80f0141b7f88e6ed8fda",
+      "bytes": 73610
+    }
+  ]
+}
