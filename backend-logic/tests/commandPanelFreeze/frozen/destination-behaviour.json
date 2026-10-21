@@ -666,7 +666,8 @@
         "direct": [],
         "viaClient": [],
         "viaImportedHelper": [
-          "useMemo"
+          "useMemo",
+          "usesObservedSetupCompletion"
         ]
       },
       "confirmation": {

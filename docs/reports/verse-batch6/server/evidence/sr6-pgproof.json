@@ -1,0 +1,38 @@
+{
+  "proof": "tests/verseB6Sr6Boundaries.pgproof.mjs",
+  "ranAt": "2026-10-21T02:13:33.160Z",
+  "server": "17.11 (Debian 17.11-1.pgdg13+2)",
+  "image": "postgres:17",
+  "migration": {
+    "file": "VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql",
+    "sha256": "d41a871bd14dca75dec8939f125010c1566ae011784d13a2e3e9b23cf44adb59"
+  },
+  "rollback": {
+    "file": "VERSE_B6_2026-10-21_verse_report_open_uniqueness.rollback.sql",
+    "sha256": "0d275188b8752bc42ba3f1998836a3169b0018287506055f115613be04b90d8f"
+  },
+  "liveFunctionMd5": {
+    "record_client_operation_v1()": "c71d5b2d46dbbc2e06eb5dffd24abbce",
+    "create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9cbade6fb705ece473441bb6d109753a"
+  },
+  "cells": [
+    "A0 the disposable functions are md5-identical to production",
+    "A1 PAUSE/RETRY/RESUME: the retry waits on the open original, the original commits, the retry fails on the receipt key; one row, one receipt",
+    "A2 the retry commits first; the late original fails at once on the receipt key and recovers the retry's row",
+    "A3 an original that aborts releases the key: the waiting retry commits the only row",
+    "A4 the key is per author: another author's same key is a different operation",
+    "A5 a tombstoned key can't commit; a keyed row without a fingerprint is refused; nothing is left behind",
+    "A6 unkeyed creates are unchanged: no receipt, two submissions are two rows",
+    "A7 the B6 direct insert stores exactly the row create_verse_post stores (all mapped columns, both blank and set)",
+    "B0 pre-check on a clean table returns no group; the migration applies, twice (idempotent), as a unique partial NULLS NOT DISTINCT index",
+    "B1 a member's second OPEN report of the same target is refused by the index (23505, named), as service_role through forced RLS",
+    "B2 the filings it must not block: another member, another target, a non-user reporter (twice), \"\" vs no message",
+    "B3 reviewing and escalated still count as open; resolved and dismissed free the target; open→reviewing→escalated moves never conflict",
+    "B4 two overlapping filings: the second waits on the first, fails 23505 when it commits, and the service read finds the winner",
+    "B5 an overlapping filing whose first attempt aborts files exactly once",
+    "B6 rollback drops only the index (rows untouched); pre-check finds duplicates; the apply then fails atomically and creates nothing",
+    "B7 lock_timeout bounds the build: behind an open write the apply gives up after 5 s (55P03) and changes nothing",
+    "B8 re-apply after rollback restores the same index",
+    "C1 the setup existence filters, as PostgREST renders them, keep exactly the qualifying works"
+  ]
+}

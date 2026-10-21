@@ -3,6 +3,7 @@ import { supabase } from "./db.js";
 import { notePostPublication } from "../verseArch/health/healthSignalRecorder.js";
 import { moderateSharedContent } from "../moderationArch/moderationHooks.js";
 import { logger } from "./logger.js";
+import { insertOperationRow } from "../roraArch/reliability/operationIdentity.js";
 // PHASE 5b — content lifecycle observation, on the SAME fire-and-forget seam
 // the write-time moderation hook already uses. `create_verse_post` /
 // `update_verse_post` are the canonical post writers for every recipe that
@@ -340,7 +341,41 @@ export async function createVersePost({
   focusMode = null,
   compositionMode = null,
   videoDurationClass = null,
+  // VERSE-B6 SR6-01: a keyed create (a B5 operation, kind `main_post`). The row
+  // is written directly with `client_operation_id`/`client_request_hash`, so the
+  // live `record_client_operation` trigger records its receipt in the SAME
+  // transaction under the receipts primary key (user_id, kind, operation_id).
+  // An original and a retry therefore resolve to one row: whichever commits
+  // second fails on that key and `insertOperationRow` reads back the committed
+  // row (`operationReplayed`). Without an operation, the RPC path is unchanged.
+  operation = null,
 }) {
+  if (operation) {
+    const blank = (value) => (value === undefined || value === null || value === "" ? null : value);
+    // The exact mapping `create_verse_post` performs (live definition, read
+    // 2026-10-21); `updated_at` keeps its column default, as the RPC's now().
+    const row = await insertOperationRow("rora_posts", {
+      user_id: userId,
+      verse_subaccount_id: verseSubaccountId,
+      scope: "verse",
+      verse_type: blank(verseType) ?? "aesthetics",
+      verse_id: blank(verseId == null ? null : String(verseId)) ?? "aesthetics",
+      post_type: "post",
+      text_content: blank(caption),
+      media: media ?? [],
+      hashtags: hashtags ?? [],
+      visibility: blank(visibility) ?? "public",
+      metadata: metadata ?? {},
+      content_family: blank(contentFamily) ?? "image_dominant",
+      layout_family: blank(layoutFamily) ?? "masonry",
+      focus_mode: blank(focusMode) ?? "gallery",
+      composition_mode: blank(compositionMode),
+      video_duration_class: blank(videoDurationClass),
+    }, operation);
+    // The other request committed this operation: its side effects already ran.
+    if (row?.operationReplayed) return row;
+    return afterVersePostCreated(row, { userId, verseSubaccountId, verseType, verseId, caption, media, visibility, metadata });
+  }
   const { data, error } = await supabase.rpc("create_verse_post", {
     p_user_id: userId,
     p_verse_subaccount_id: verseSubaccountId,
@@ -359,54 +394,57 @@ export async function createVersePost({
   });
 
   if (error) throw error;
+  if (data) afterVersePostCreated(Array.isArray(data) ? data[0] : data,
+    { userId, verseSubaccountId, verseType, verseId, caption, media, visibility, metadata });
+  return data; // return row or {id}
+}
 
-  // ── Write-time moderation for verse post ──
-  if (data) {
-    const row = Array.isArray(data) ? data[0] : data;
-    if (row?.id) {
-      moderateSharedContent("verse_post", {
-        ...row,
-        user_id: userId,
-        verse_type: verseType,
-        verse_id: verseId,
-        verse_subaccount_id: verseSubaccountId,
-        text_content: caption,
-        media,
-      }, {
-        originArch: "verse",
-        verseType,
-        verseId,
-      }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+// Side effects of a FIRST commit (never of a replay): write-time moderation,
+// the content observation and Track A first publication.
+function afterVersePostCreated(row, { userId, verseSubaccountId, verseType, verseId, caption, media, visibility, metadata }) {
+  if (row?.id) {
+    moderateSharedContent("verse_post", {
+      ...row,
+      user_id: userId,
+      verse_type: verseType,
+      verse_id: verseId,
+      verse_subaccount_id: verseSubaccountId,
+      text_content: caption,
+      media,
+    }, {
+      originArch: "verse",
+      verseType,
+      verseId,
+    }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
-      observeContentChange({
-        verseId: selfVerseIdFrom(verseId, row.verse_id),
-        contentKind: CONTENT_KIND.POST,
-        contentId: String(row.id),
-        change: CONTENT_CHANGE.CREATED,
-        actorUserId: userId,
-        actorSubaccountId: verseSubaccountId,
-        hasMedia: Array.isArray(media) ? media.length > 0 : media != null,
-        visibility: visibility || row.visibility || null,
-        recipeInstanceId: row.recipe_instance_id || null,
-      });
+    observeContentChange({
+      verseId: selfVerseIdFrom(verseId, row.verse_id),
+      contentKind: CONTENT_KIND.POST,
+      contentId: String(row.id),
+      change: CONTENT_CHANGE.CREATED,
+      actorUserId: userId,
+      actorSubaccountId: verseSubaccountId,
+      hasMedia: Array.isArray(media) ? media.length > 0 : media != null,
+      visibility: visibility || row.visibility || null,
+      recipeInstanceId: row.recipe_instance_id || null,
+    });
 
-      // Track A / A2c — first publication. This is the seam BOTH Reader and
-      // Showcase creation pass through. It records nothing for a private row
-      // or for an A2a scaffold container: row creation is not publication.
-      void notePostPublication({
-        verseId: selfVerseIdFrom(verseId, row.verse_id),
-        postId: row.id,
-        userId,
-        metadata,
-        visibility: visibility || row.visibility || null,
-        recipeKey: row.recipe_key || null,
-        recipeInstanceId: row.recipe_instance_id || null,
-        publishedAt: row.created_at ? new Date(row.created_at).toISOString() : null,
-      });
-    }
+    // Track A / A2c — first publication. This is the seam BOTH Reader and
+    // Showcase creation pass through. It records nothing for a private row
+    // or for an A2a scaffold container: row creation is not publication.
+    void notePostPublication({
+      verseId: selfVerseIdFrom(verseId, row.verse_id),
+      postId: row.id,
+      userId,
+      metadata,
+      visibility: visibility || row.visibility || null,
+      recipeKey: row.recipe_key || null,
+      recipeInstanceId: row.recipe_instance_id || null,
+      publishedAt: row.created_at ? new Date(row.created_at).toISOString() : null,
+    });
   }
 
-  return data; // return row or {id}
+  return row;
 }
 
 export async function updateVersePost({

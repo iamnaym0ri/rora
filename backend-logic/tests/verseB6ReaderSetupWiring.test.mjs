@@ -5,7 +5,9 @@
  *        opens — in the compiler catalog (new Verses) and in the server's
  *        read-time projection (existing Verses), and the two agree.
  *   L2   Reader setup progress is derived by the server from the Verse itself,
- *        once, for both the archive and the Command Panel.
+ *        once, for both the archive and the Command Panel; SR6-05: from
+ *        qualifying rows (archived excluded in the query, removed excluded per
+ *        page), and an unreachable answer is `done: null`, never false.
  *   L3   "Share Reader" completes from a persisted record, not a page flag.
  *   L8   a cleared archive description stays cleared; an archive that never
  *        set one keeps today's fallback.
@@ -194,6 +196,63 @@ describe("L2/L3: Reader setup is the server's reading of the Verse", () => {
     expect(Object.fromEntries(rows.map((r) => [r.key, r.done]))).toMatchObject({
       "choose-topics": false, "publish-first-work": false, "feature-work": false,
     });
+  });
+
+  // SR6-05: existence is read from qualifying rows, never from a bounded sample.
+  const progress = async () => Object.fromEntries((await reader.readerSetupProgress({ verseId: 41, userId: 7 })).map((r) => [r.key, r.done]));
+  const archived = (id, extra = {}) => workRow(id, { archivedAt: "2026-10-03T00:00:00Z", ...extra }, { updated_at: "2026-10-30T00:00:00Z" });
+
+  test("SR6-05 (the iMac's repro): 200 recently updated archived works don't hide an older active work with a topic", async () => {
+    for (let id = 100; id < 300; id += 1) mocks.memory.tables.rora_posts.push(archived(id, { topicKey: "old" }));
+    mocks.memory.tables.rora_posts.push(workRow(7, { topicKey: "papers" }, { updated_at: "2026-01-01T00:00:00Z" }));
+    expect(await progress()).toMatchObject({ "publish-first-work": true, "choose-topics": true, "feature-work": false });
+  });
+  test("SR6-05: a qualifying work deep in the archive is found past the first page", async () => {
+    for (let id = 100; id < 220; id += 1) mocks.memory.tables.rora_posts.push(workRow(id, { topicKey: "" }, { updated_at: "2026-10-29T00:00:00Z" }));
+    mocks.memory.tables.rora_posts.push(workRow(8, { topicKey: "papers", featured: true }, { updated_at: "2026-01-01T00:00:00Z" }));
+    expect(await progress()).toMatchObject({ "publish-first-work": true, "choose-topics": true, "feature-work": true });
+  });
+  test("SR6-05: an empty topic key is not a topic", async () => {
+    mocks.memory.tables.rora_posts.push(workRow(9, { topicKey: "" }));
+    expect(await progress()).toMatchObject({ "publish-first-work": true, "choose-topics": false });
+  });
+  test("SR6-05 (old five-row featured probe): removed featured works don't hide a valid older one", async () => {
+    // 200 newer archived works fill any bounded "latest works" window.
+    for (let id = 300; id < 500; id += 1) mocks.memory.tables.rora_posts.push(archived(id));
+    for (let id = 100; id < 160; id += 1) {
+      mocks.memory.tables.rora_posts.push(workRow(id, { featured: true }, { updated_at: "2026-10-29T00:00:00Z" }));
+      mocks.removedIds.add(String(id));
+    }
+    mocks.memory.tables.rora_posts.push(workRow(10, { featured: true }, { updated_at: "2026-01-01T00:00:00Z" }));
+    expect(await progress()).toMatchObject({ "feature-work": true });
+    mocks.removedIds.add("10");
+    expect(await progress()).toMatchObject({ "feature-work": false, "publish-first-work": false });
+  });
+  test("SR6-05: if the answer can't be reached, the step is unknown (null), not a definite false", async () => {
+    // 1001 candidate works, every one removed: past the 20 × 50 bound.
+    for (let id = 100; id < 1101; id += 1) {
+      mocks.memory.tables.rora_posts.push(workRow(id, {}, { updated_at: "2026-10-29T00:00:00Z" }));
+      mocks.removedIds.add(String(id));
+    }
+    const rows = await reader.readerSetupProgress({ verseId: 41, userId: 7 });
+    expect(rows.find((r) => r.key === "publish-first-work")).toEqual({ key: "publish-first-work", done: null, commandId: "reader:new-work" });
+    // Still answered exactly: nothing removed carries a topic or a feature.
+    expect(Object.fromEntries(rows.map((r) => [r.key, r.done]))).toMatchObject({ "choose-topics": false, "feature-work": false });
+    const owner = await reader.getReaderRuntimeProjection({ verseId: 41, userId: 7 });
+    expect(owner.setup.find((r) => r.key === "publish-first-work").done).toBeNull();
+  });
+  test("SR6-05: a failed reference or setup-record read is unknown, not \"not done\"", async () => {
+    const { listResourcesForVerse } = await import("../verseArch/resources/verseResourceModel.js");
+    listResourcesForVerse.mockImplementationOnce(async () => { throw new Error("isolated resource read failure"); });
+    mocks.memory = createMemoryTables({ rora_posts: [], verse_setup_tasks: [], verse_sub_accounts: mocks.memory.tables.verse_sub_accounts },
+      { failures: { "verse_setup_tasks:select": { code: "57014", message: "statement timeout" } } });
+    expect(await progress()).toMatchObject({ "add-first-reference": null, "share-reader": null, "publish-first-work": false });
+  });
+  test("SR6-05: the derivation keeps an unknown fact unknown", () => {
+    const rows = reader.deriveReaderSetup({ tasks: READER_TASKS, archiveDescription: "", works: [], resources: [], persistedKeys: [],
+      facts: { hasActiveWork: null, hasTopic: false, hasFeatured: true } });
+    expect(Object.fromEntries(rows.map((r) => [r.key, r.done]))).toMatchObject({
+      "publish-first-work": null, "choose-topics": false, "feature-work": true });
   });
 
   test("a member gets no setup progress", async () => {

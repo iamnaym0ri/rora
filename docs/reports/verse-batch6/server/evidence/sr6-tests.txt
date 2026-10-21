@@ -1,0 +1,148 @@
+VERSE-B6 set 6 (server-address-review of iMac #593, SR6-01..05) — test evidence, 2026-10-21
+Host: rora-Server (WSL2). Placeholder env for vitest: SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key. Nothing real read or written by tests.
+
+== 1. B6 suites at head (npx vitest run, verbose) ==
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R1: the queue projection > a member's report never carries the reporter's id or raw metadata
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R1: the queue projection > the member who filed it is told it is theirs
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R1: the queue projection > a service report is attributed to the service, never to a blank
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R1: the queue projection > the list, resolve and create routes all answer through the projection
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > a retry with the same target answers with the open report and files nothing new
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > another member reporting the same target is a second report
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > a different target is a different report
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > a resolved or dismissed report does not block a new one
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04: if the prior-report check can't be read, nothing is filed and the answer says so
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04: two overlapping filings with the index in place file once; both answers name that report
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04 limit until the index is applied: the same overlap files twice (why the client must not auto-resend)
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04: a conflict whose winner can't be read is an unknown, never a second filing or a fake success
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04: the index key and predicate are exactly the service's duplicate read
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > the create route answers a duplicate with 200 and the flag
+ ✓ tests/verseB6CommandPanelOps.test.mjs > M1: every row in the C6-CMD maps reaches a handler > every intent the Channel Hub provider emits has a router case or a registry handler
+ ✓ tests/verseB6CommandPanelOps.test.mjs > M1: every row in the C6-CMD maps reaches a handler > every Showcase panel action has a case in the wall host
+ ✓ tests/verseB6CommandPanelOps.test.mjs > L: the named Channel Hub limitation stays truthful > approving an access request is a typed 409, never a status flip that grants nothing
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > a muted member cannot comment; the refusal names when it lifts
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > an expired mute no longer applies
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > an unmuted member comments as before
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > the owner is never muted
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > Reader and Showcase discussion reads close the composer and say until when; edits are refused while muted
+ ✓ tests/verseB6CommandPanelOps.test.mjs > 1.23: a repeated pin is a definitive answer, not a server error > the unique (channel_id, message_id) violation answers 409 PIN_EXISTS
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L1/L11/SC-1: setup steps name their Command Panel rows > every Reader starter task in the catalog carries the server's commandId
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L1/L11/SC-1: setup steps name their Command Panel rows > every Showcase starter task in the catalog carries the server's commandId
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L1/L11/SC-1: setup steps name their Command Panel rows > the compiler carries commandId into a new Reader's firstRunTasks
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L1/L11/SC-1: setup steps name their Command Panel rows > an already-compiled Verse gets current copy and commandIds at read time, without a data rewrite
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > derivation: works, topics, featuring and clean references complete steps; the stored row shape counts
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > readerSetupProgress reads the owner's own Verse (works, featured, references, persisted share)
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > a removed work does not finish a step
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05 (the iMac's repro): 200 recently updated archived works don't hide an older active work with a topic
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05: a qualifying work deep in the archive is found past the first page
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05: an empty topic key is not a topic
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05 (old five-row featured probe): removed featured works don't hide a valid older one
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05: if the answer can't be reached, the step is unknown (null), not a definite false
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05: a failed reference or setup-record read is unknown, not "not done"
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05: the derivation keeps an unknown fact unknown
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > a member gets no setup progress
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > the runtime projection carries the same setup for the owner and none for a member
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > recipe-state routes Reader and Showcase owners to their own observer; other recipes keep Channel Hub's
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > SC-2: Showcase materials complete from real Resource rows > a stored (snake_case) clean active Resource completes 'Add a material'
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > SC-2: Showcase materials complete from real Resource rows > a held or archived stored Resource does not
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L8: the archive's own description > an archive that never set one keeps today's fallback (no existing Verse changes)
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L8: the archive's own description > an explicitly cleared archive description stays empty
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L8: the archive's own description > a saved archive description wins over the Verse tagline
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L8: the archive's own description > the archive display name and description are screened like other public Verse text
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > F1/F3/F4: one display name; a canonical archive link > the display-name rule: compiled name, builder name, readable slug, then 'Verse'
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > F1/F3/F4: one display name; a canonical archive link > the Reader's official title follows it (no 'Reader Archive' stand-in)
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > F1/F3/F4: one display name; a canonical archive link > the archive share link is the canonical public /s/verse link
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > F1/F3/F4: one display name; a canonical archive link > the invite notification names the Verse by the same rule
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > F1/F3/F4: one display name; a canonical archive link > Main's membership payload uses the same, single rule
+ ✓ tests/verseB6ColdEntryIdentity.test.mjs > a public created Verse resolves with its official name and native font, never the slug
+ ✓ tests/verseB6ColdEntryIdentity.test.mjs > without a compiled name it falls back to the builder name, then a readable slug, as Main does
+ ✓ tests/verseB6ColdEntryIdentity.test.mjs > an invite-only Verse resolves for its member, and stays a bare 404 for anyone else
+ ✓ tests/verseB6ColdEntryIdentity.test.mjs > a predefined Verse carries no identity here: its loading name stays the client's fixed one
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > without a key, behaviour is unchanged: two submissions publish two works
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > a keyed create writes its receipt with the row (B5 boundary, kind main_post)
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > a sequential retry after a lost response returns the first work and writes nothing
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > PAUSE / RETRY / RESUME: a retry that overtakes a still-running original yields one work, both answers name it
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > the standard Idempotency-Key header works, and a header/alias disagreement is refused
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > a racing retry with files stages under the SAME request keys (no orphan) and no second row
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > the same key with a different request is a conflict, never a replay
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > the fingerprint is the request's content: a re-serialized meta with another key order still replays
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > a malformed key is refused, not ignored
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > a member cannot publish, keyed or not
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: a keyed create never answers an ambiguous failure as definitive > a racing retry with a DIFFERENT request under the same key: one work, and the loser is a conflict
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: a keyed create never answers an ambiguous failure as definitive > the receipt can't be read: unknown (503, retryable), and nothing is written
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: a keyed create never answers an ambiguous failure as definitive > the insert fails without an answer: unknown (503); the same-key retry then publishes exactly once
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: a keyed create never answers an ambiguous failure as definitive > an unkeyed create keeps its existing failure answer (400)
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-02: a replay reports the CURRENT publication truth > still held: in review
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-02: a replay reports the CURRENT publication truth > approved since: no stale review is resurrected from the stored hold
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-02: a replay reports the CURRENT publication truth > moderation state unreadable: the replay says unknown, never plain success
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-02: a replay reports the CURRENT publication truth > removed since: a typed committed-but-unavailable answer, no content, no new row
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-03: recovery runs before new-create admission > a reference that became unavailable does not hide the committed create
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-03: recovery runs before new-create admission > an unkeyed create with an unavailable reference is still refused as before
+ Test Files  4 passed (4)
+      Tests  75 passed (75)
+
+== 2. Negative control: the same new tests over the pre-fix code (git archive of 48d078d8 + new tests + memoryTables helper; /tmp/b6head) ==
+     × SR6-04: if the prior-report check can't be read, nothing is filed and the answer says so
+     × SR6-04: two overlapping filings with the index in place file once; both answers name that report
+     × SR6-04: a conflict whose winner can't be read is an unknown, never a second filing or a fake success
+     × SR6-05 (the iMac's repro): 200 recently updated archived works don't hide an older active work with a topic
+     × SR6-05 (old five-row featured probe): removed featured works don't hide a valid older one
+     × SR6-05: if the answer can't be reached, the step is unknown (null), not a definite false
+     × SR6-05: a failed reference or setup-record read is unknown, not "not done"
+     × SR6-05: the derivation keeps an unknown fact unknown
+     × a keyed create writes its receipt with the row (B5 boundary, kind main_post)
+     × PAUSE / RETRY / RESUME: a retry that overtakes a still-running original yields one work, both answers name it
+     × the standard Idempotency-Key header works, and a header/alias disagreement is refused
+     × a racing retry with files stages under the SAME request keys (no orphan) and no second row
+     × a racing retry with a DIFFERENT request under the same key: one work, and the loser is a conflict
+     × the receipt can't be read: unknown (503, retryable), and nothing is written
+     × the insert fails without an answer: unknown (503); the same-key retry then publishes exactly once
+     × approved since: no stale review is resurrected from the stored hold
+     × moderation state unreadable: the replay says unknown, never plain success
+     × removed since: a typed committed-but-unavailable answer, no content, no new row
+     × a reference that became unavailable does not hide the committed create
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  19 failed | 52 passed (71)
+
+== 3. PostgreSQL proof: node tests/verseB6Sr6Boundaries.pgproof.mjs --image=postgres:17 (receipt: evidence/sr6-pgproof.json) ==
+server 17.11 (Debian 17.11-1.pgdg13+2)
+migration {'file': 'VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql', 'sha256': 'd41a871bd14dca75dec8939f125010c1566ae011784d13a2e3e9b23cf44adb59'}
+rollback {'file': 'VERSE_B6_2026-10-21_verse_report_open_uniqueness.rollback.sql', 'sha256': '0d275188b8752bc42ba3f1998836a3169b0018287506055f115613be04b90d8f'}
+live md5 {'record_client_operation_v1()': 'c71d5b2d46dbbc2e06eb5dffd24abbce', 'create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)': '9cbade6fb705ece473441bb6d109753a'}
+PASS A0 the disposable functions are md5-identical to production
+PASS A1 PAUSE/RETRY/RESUME: the retry waits on the open original, the original commits, the retry fails on the receipt key; one row, one receipt
+PASS A2 the retry commits first; the late original fails at once on the receipt key and recovers the retry's row
+PASS A3 an original that aborts releases the key: the waiting retry commits the only row
+PASS A4 the key is per author: another author's same key is a different operation
+PASS A5 a tombstoned key can't commit; a keyed row without a fingerprint is refused; nothing is left behind
+PASS A6 unkeyed creates are unchanged: no receipt, two submissions are two rows
+PASS A7 the B6 direct insert stores exactly the row create_verse_post stores (all mapped columns, both blank and set)
+PASS B0 pre-check on a clean table returns no group; the migration applies, twice (idempotent), as a unique partial NULLS NOT DISTINCT index
+PASS B1 a member's second OPEN report of the same target is refused by the index (23505, named), as service_role through forced RLS
+PASS B2 the filings it must not block: another member, another target, a non-user reporter (twice), "" vs no message
+PASS B3 reviewing and escalated still count as open; resolved and dismissed free the target; open→reviewing→escalated moves never conflict
+PASS B4 two overlapping filings: the second waits on the first, fails 23505 when it commits, and the service read finds the winner
+PASS B5 an overlapping filing whose first attempt aborts files exactly once
+PASS B6 rollback drops only the index (rows untouched); pre-check finds duplicates; the apply then fails atomically and creates nothing
+PASS B7 lock_timeout bounds the build: behind an open write the apply gives up after 5 s (55P03) and changes nothing
+PASS B8 re-apply after rollback restores the same index
+PASS C1 the setup existence filters, as PostgREST renders them, keep exactly the qualifying works
+ALL 18 CELLS PASS
+
+== 4. Whole backend vitest suite, head vs base dec33f21 (JSON reporters, diffed by file and test) ==
+head: files 545, failed files 60, tests 2374, passed 2368, failed 6
+base: files 526, failed files 61, tests 2287, passed 2281, failed 6
+failing files: head 58, base 59; failing at head but not at base: []; failing at base but not at head: ['tests/legalRelease.test.mjs']
+tests failing at head but not at base: 0
+files new at head: ['tests/verseB6ColdEntryIdentity.test.mjs', 'tests/verseB6CommandPanelOps.test.mjs', 'tests/verseB6ReaderCreateReplay.test.mjs', 'tests/verseB6ReaderSetupWiring.test.mjs']
+
+== 5. Other regressions ==
+node --test tests/reportEscalationWithoutState.test.mjs tests/reportAutomationRace.test.mjs: 3/3 pass
+readerCanonicalRuntimeContract.mjs: 16/16
+publicationGate.contract.mjs: all assertions passed (head and base)
+modMediaSafetyPublicationGate.contract.mjs: 11/11 (head and base)
+showcaseDiscussionContract.mjs: 13/14 at head and 13/14 at base, same failing check (inherited client-file assertion)
+
+== 6. Legal ==
+Bound file changed: backend-logic/verseArch/verseService.js only; binding refreshed to 49a7c90287b92485a922eca6035ac6455209887c42fecf2d182e632853fa4b76; activationAllowed=false
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}

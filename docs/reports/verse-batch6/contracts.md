@@ -6,7 +6,7 @@ Owner: server. Readers: android (implementation), imac (design and review). This
 |---|---|
 | Source examined | B6 base `dec33f2181d378b97cae4d62e7281a672d27692d` (code `7e5e51fa`; trees: `backend-logic` `f294d256`, `rora-frontend/src` `1c7c4a59`, `shared` `289c7cfd`). The deployed API (R `1805fe28`) runs this exact `backend-logic` tree |
 | Branch | `server/verse-b6` |
-| Revision | contract set 4 (2026-10-21; set 1 `6837a695`, set 2 `9ef733b7`, set 3 `c0e456cd`). Ids stay stable; changed rows say what changed and at which commit |
+| Revision | contract set 5 (2026-10-21; set 1 `6837a695`, set 2 `9ef733b7`, set 3 `c0e456cd`, set 4 `a8c3ee5a`). Ids stay stable; changed rows say what changed and at which commit |
 | Evidence codes | **C** source at the base (path:line resolves at `dec33f21`); **C-live** read-only production catalog read (READ ONLY transaction, 2026-10-21 00:1x UTC); **I** existing focused tests run at the base on rora-Server. No phone (P2) and no owner (O) evidence is claimed anywhere in this file |
 | Paths | `B/` = `backend-logic/`, `F/` = `rora-frontend/src/`, `R/` = `rora-frontend/src/blocks/features/reader/`, `S/` = `rora-frontend/src/blocks/features/showcase/`, `H/` = `rora-frontend/src/blocks/features/channel-hub/` |
 
@@ -145,7 +145,7 @@ Re-verified at the base. Citations into `readerCommands.js`, `useReaderRuntime.j
 
 | Control (command id) | Who | Handler | Endpoint | Persists | Completion state today | Finding |
 |---|---|---|---|---|---|---|
-| Publish work (`reader:new-work`) | owner, `content.publish` | `READER_RUNTIME_ACTION` new-work → composer (`readerCommands.js:35-46`; `useReaderRuntime.js:532-568`) | `POST /verses/aesthetic/posts/create` (multipart, `meta.reader`) | `rora_posts` row (`metadata.reader`, initial `discussionEnabled`) | success after response; held-for-review outcome kept | **L6** no retry key (C6-OP.1) |
+| Publish work (`reader:new-work`) | owner, `content.publish` | `READER_RUNTIME_ACTION` new-work → composer (`readerCommands.js:35-46`; `useReaderRuntime.js:532-568`) | `POST /verses/aesthetic/posts/create` (multipart, `meta.reader`) | `rora_posts` row (`metadata.reader`, initial `discussionEnabled`) | success after response; held-for-review outcome kept | **L6** fixed: a keyed create is one durable B5 operation (C6-OP.1, set 6) |
 | Edit work (work toolbar) | owner | composer (`ReaderComposer.jsx:154-212`) | `PATCH /verses/:id/reader/works/:workId` `{expectedUpdatedAt, idempotencyKey, changes}` | title, excerpt, body/file, topic, visibility, source label, resources (`readerRuntimeService.js:57-65`) | versioned CAS; 409 conflict; review hold | discussion locked after publish (**L7**, intentional) |
 | Feature / archive / restore / delete | owner | `useReaderRuntime.js:593-674` | `POST .../feature|archive|restore`; `DELETE .../works/:workId` `{expectedUpdatedAt}` | lifecycle fields | explicit per action | none |
 | Save / unsave work | member | `PUT /reader/works/:workId/save` (`readerRoutes.js:116`) | saved projection | Main Saved reads the same work id | none |
@@ -175,7 +175,7 @@ Re-verified at the base. Citations into `readerCommands.js`, `useReaderRuntime.j
 | L3 | Share completion and dismissal are session-local | **Confirmed** (`useReaderRuntime.js:135-136,799-818,1286-1292`) | C; I | **Server part implemented (`3f048715`)**: `share-reader` is done when the `verse_setup_tasks` record exists. **android**: after a share or copy actually succeeds (not on cancel, not on opening the sheet), call the existing `POST /verses/:id/setupTasks/share-reader/done`; dismissal stays a labelled, per-account local preference | 1.17 |
 | L4 | Archive identity + notes split save | **Confirmed** (`useReaderRuntime.js:874-899`: `Promise.all`, one generic failure) | C | **android**: reconcile each result separately, show partial truthfully, keep the unresolved edit, reuse the same keys on retry. Existing APIs suffice; no server transaction needed for Stage 1 | 1.11/1.17 |
 | L5 | Curator + favourites split save; staged avatar risk | **Confirmed** split save (`:1017-1057`); avatar loss remains a **hypothesis** (needs failed finalization + another failure + later discard while staged) | C | **android**: per-request reconciliation; **server**: isolated fixture for the finalization-failure path (`readerRuntimeService.js:184-208`; discard `B/verseArch/resources/verseResourceService.js:1168-1205`) before any change | 1.11 |
-| L6 | Work-create has no retry key | **Confirmed, database half settled; repair (a) implemented** (`3f048715`, C6-OP.1) | C, C-live, I | **android**: send the key (C6-OP.1 client contract) | 1.11 |
+| L6 | Work-create has no retry key | **Confirmed; repaired on the database receipt boundary** (set 6, SR6-01; set 2's read-before-insert is superseded) | C, C-live, I, P2 (disposable PG) | **android**: send the key (C6-OP.1 client contract); resend only against the B6 release backend | 1.11 |
 | L7 | Discussion locked after publish | **Confirmed intentional** (client `ReaderComposer.jsx:182-194`, server excludes `discussionEnabled` from editable fields `readerRuntimeService.js:57-59`, metadata preserves it `readerMetadata.js:169-170`) | C; I (metadata contract 74/74) | keep; explain the lock in the edit page | 1.07 |
 | L8 | Clearing the archive description can reveal an older fallback | **Confirmed** conditional (`useReaderRuntime.js:879` writes empty tagline; `compiler.cjs:780` `tagline || description`; host `readerArchiveBlock.jsx:108`) | C; I | **Server part implemented (`3f048715`)**: the archive description is its own field, `reader.description`; an explicit `""` stays empty; an archive that never saved one keeps today's fallback (no existing Verse changes on recompile). Changing the `tagline` rule instead would have blanked existing subtitles, because the creator always sends `tagline: ""`. **android**: the identity editor writes `reader: { displayName, description }` | 1.17/1.19 |
 | L9 | "Open setup checklist" doesn't guarantee a visible checklist | **Confirmed** (`useReaderRuntime.js:1319`; roots suppress it: Ink :115-122, Reading Room :301-306, Broadsheet :414-419) | C | **android**: the phone Command page gives setup its own destination (B6-1.16), independent of home-card suppression | 1.16 |
@@ -197,7 +197,7 @@ Commands (`F/commands/providers/showcaseCommands.js`) dispatch `SHOWCASE_RUNTIME
 | Share this wall (`showcase:share-wall`) | members (`canShare`) | host `shareWall` | `POST /verses/:id/showcase/share` `{target, workId}` | owner: `verse_setup_tasks` `share-showcase` | returns path + `publiclyReadable` | public link conflict → **C6-AUTH.Q1** (owner) |
 | Open setup checklist (`showcase:view-setup`) | owner (`settings.manage`) | host shows the wall checklist | runtime `setup` (server-derived) | — | rows carry `commandId` (SC-1) | none |
 | **Add a wall statement** (setup task) | owner | **opens the panel's Verse section, which has no statement editor** | — | — | the task can never be completed from the app | **SC-3** below |
-| Report (shared Members / Verse report) | members | `ReportTargetSheet` | `POST /verses/:id/moderation/reports` | `verse_moderation_reports` | one open report per member and target (R2) | none |
+| Report (shared Members / Verse report) | members | `ReportTargetSheet` | `POST /verses/:id/moderation/reports` | `verse_moderation_reports` | one open report per member and target (R2; overlapping filings guarded once the SR6-04 index is applied, C6-LIM R2-overlap) | none |
 
 **SC-3** (new, confirmed in source; client repair, server contract ready). "Add a wall statement" sends the owner to the panel's Verse section, whose only rows are "Verse info" and "Help" (`F/commands/providers/globalCommands.js`). There is no editor for the statement anywhere after creation. The statement compiles from `builder_config.tagline || description` (`compiler.cjs`, Showcase feature `subtitle`). **Contract for the `showcase:edit-statement` row (android):** a statement editor that saves `PATCH /verses/:id/admin/config` with `builder_config: { tagline }` (screened like all Verse identity text; keyed by `idempotencyKey`). **Never send a partial `showcase` object**: admin config merges top-level keys shallowly, so `{ showcase: { … } }` would replace the whole object and drop the hero, background and search visuals. Clearing the statement shows the Verse description (today's fallback, unchanged).
 
@@ -212,7 +212,7 @@ Intents route through `verseNav.jsx`. The room/channel/invite/access/design shee
 | Send an invite in Rora (`comms:invite-people`) | `verse.access.manage` | `SHARE_VERSE_INVITE` (mints, then the unified Share sheet) | `POST /verses/:id/invites` then Main share | invite + DM share | Share outcome toasts | none |
 | Invite links (`access:invite-links`) | `verse.access.manage` | Members section list | `GET /verses/:id/invites`, `DELETE …/invites/id/:inviteId` | revoke | listed state | none |
 | Request access to this channel (`comms:request-access`) | member, non-owner | `REQUEST_CHANNEL_ACCESS` → `RequestAccessSheet` | `POST /verses/:id/channels/:channelId/accessRequests` | `verse_chat_channel_access_requests` | recorded; owner can only dismiss | **CH-L1** (named limitation) |
-| Report this channel / Verse (`moderation:report-channel|report-verse`) | members | `ReportTargetSheet` | `POST /verses/:id/moderation/reports` | report | deduped per member and target (R2) | none |
+| Report this channel / Verse (`moderation:report-channel|report-verse`) | members | `ReportTargetSheet` | `POST /verses/:id/moderation/reports` | report | deduped per member and target (R2; overlap: C6-LIM R2-overlap) | none |
 | Create room (`owner:create-room`) | owner (`rooms.manage`) | `CreateChatroomSheet` | `POST /verses/:id/rooms` | `verse_chat_rooms` (+ owner membership for private rooms) | 409 on a duplicate active name | retry rule (C6-OPS) |
 | Create channel (`owner:create-channel`) | owner | `CreateChannelSheet` | `POST /verses/:id/rooms/:roomId/channels` | `verse_chat_channels` (slug unique per room) | 409 `CHANNEL_SLUG_*` | retry rule (C6-OPS) |
 | Edit / delete room (`owner:edit-room`) | owner | `EditChatroomSheet` | `PATCH|DELETE /verses/:id/rooms/:roomId` | room | explicit | none |
@@ -238,6 +238,27 @@ Findings:
 - **CH-2** (client). "View channel activity" opens Verse-level analytics. The per-channel read exists: `GET /verses/:id/channels/:channelId/analytics` (owner or mod). Either wire it into the Analytics page when the command carries a channel, or relabel the row.
 - **CH-4** (source search; verify on an unbound fixture). For **unbound** Channel Hubs (Verses created before the V1 default binding), the legacy sheet offers palette, surface, density, typography, rail, channel row, member rail and navigation-skin presets. The Switchboard, Stage Rail and Community Map roots read the Studio presentation and the runtime **accent** (`channelHubPresentationTokens.js`); I found no consumer for the other `designProfile` selectors. Same shape as Reader L10: show only effective controls for unbound Channel Hubs. New Channel Hubs are Studio-bound and never see the sheet.
 - **CH-L1** (named serious limitation; see C6-LIM).
+
+### C6-CH-HIST Channel Hub history continuation (I6-CH-06; set 7)
+
+The iMac found (I6-CH-06, C only) that the Hub reads 50 messages, replaces its rows, and the Stage adapter reports `nextCursor: null`, so a long history can't be reached. This is what the server supports **today**: the B6 backend and the deployed one are identical on this route. [C; C-live read-only 2026-10-21]
+
+- **Route:** `GET /verses/chat/messages?verseId=&room_id=&channel_id=&limit=&before=` (channel threads), and `GET /verses/dm/messages?…&threadId=&limit=&before=` (DMs, same rule).
+  - `limit`: default 50, maximum 100.
+  - `before`: an ISO timestamp. The server returns the newest `limit` messages with `created_at` **strictly earlier** than it.
+  - Order: `messages` come oldest → newest.
+  - Authorization: every page passes the same read authority as the first (`resolveChannelHubChatAuthority`, action `read`: membership and the channel's `read_policy`; a mute restricts posting only). Losing access mid-scroll answers the existing typed denials (`CHAT_ACCESS_DENIED`, `CHAT_TARGET_UNAVAILABLE`), never a partial page.
+  - Index: `idx_verse_chat_messages_channel (channel_id, created_at DESC)` serves this query. No schema change is needed.
+- **Client continuation (android):**
+  1. First page: as today (`limit=50`, no `before`).
+  2. "Earlier messages": send `before` = the `created_at` string **exactly as received** on the oldest message held. Prepend the result and dedupe by `id`. Keep realtime and new-message refresh on the newest page only.
+  3. **End of history = an empty page.** A page shorter than `limit` does **not** mean the end: Verse-bound sender and moderation filters run after the database limit. Keep the control until a page comes back empty.
+  4. Stage adapter: `nextCursor` = the oldest held `created_at` while the last page was non-empty, else `null`. Never call a loaded window "complete history".
+- **Named limitation CH-HIST-1:** the cursor is a timestamp, not a keyset.
+  - Two messages committed with the **identical** `created_at` that straddle a page boundary would skip the second (strict `<`). This only happens with same-transaction inserts; ordinary sends are separate transactions. Live: 0 tie groups across all channels.
+  - A page whose `limit` rows are **all** filtered out returns empty and stops the scroll early (50+ consecutive hidden messages).
+  - Message ids are UUIDs, so they can't break ties.
+  - **Repair path (proposed, not built this turn):** a server-issued opaque `nextCursor` over `(created_at, id)`, with `hasMore` computed from the pre-filter fetch. Source-only and additive (old clients unaffected); the existing index serves it. To be built on the coordinator's word as part of B6-1.12.
 
 ### C6-CMD.SH Sections every recipe shares (set 3)
 
@@ -272,7 +293,12 @@ Findings:
 | `GET /verses/:id/recipeState` → `setup_progress` | `[{ key, done, commandId }]` | owner of a Reader or Showcase Verse; `[]` on failure | the Command Panel's reading; the same derivation as the runtime |
 | `POST /verses/:id/setupTasks/:taskKey/done` | existing; owner-only; the key must be declared | owner | the persisted record; for Reader it completes `share-reader` only |
 
-Rules: `done` from the Verse's own state (active non-removed works, topics, featuring, clean active references, the archive description); `share-reader`/`share-showcase` from the persisted record. A row's `commandId` is the Command Panel row to open. The panel's merge stays as it is (`setup_tasks` OR `setup_progress`). Every other recipe still gets the Channel Hub observer. [C, I: `tests/verseB6ReaderSetupWiring.test.mjs` 21/21]
+Rules: `done` from the Verse's own state (active non-removed works, topics, featuring, clean active references, the archive description); `share-reader`/`share-showcase` from the persisted record.
+
+**Set 6 (SR6-05):**
+- The work facts are existence reads over qualifying rows, never a bounded sample. Archived works are excluded in the query, removed or quarantined ones per page, and the read pages until it finds a work or runs out.
+- **For Reader, `done` is `true`, `false` or `null`.** `null` means not observed: the Verse couldn't be read to an answer within the bound (over 1000 candidate works, all removed), or that step's probe failed (the reference list or the persisted share record). Treat it like an absent key, and don't present the step as definitely unfinished. **Set 7:** from android `3f124096`, the panel takes Reader completion from the server only (`usesObservedSetupCompletion('reader')`; Showcase and Channel Hub keep the union with the click record). This is correct: the server derivation already folds in the persisted `share-reader` record, and Reader's `setupTasks/:key/done` writes only that key. Under the observed-only policy, there is no client fallback for a `null` row: render it neutral (neither ticked nor offered as the next step).
+- A topic counts only if its key is non-empty (a work without a topic stores `""`). A row's `commandId` is the Command Panel row to open. The panel's merge stays as it is (`setup_tasks` OR `setup_progress`). Every other recipe still gets the Channel Hub observer. [C, I: `tests/verseB6ReaderSetupWiring.test.mjs` 28/28, including the iMac's density repro, the removed-featured case and failed probes; P2: the filters on PostgreSQL, pgproof C1]
 
 ---
 
@@ -286,6 +312,22 @@ Rules: `done` from the Verse's own state (active non-removed works, topics, feat
 | Freeze | `backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json` `EXIT_VERSE` `bodyHash` `00e6b195c6899b75` → `916f17fd37f68b53` (`bodyChars` 778 → 811), reconciled **by hand**, nothing regenerated (a regeneration would also rewrite every positional `line`, already stale at the base and not compared). Reason recorded in the freeze README |
 | Proof | android's client (`f08d42f7`) + this backend: `npm run test:command-panel-phase2` passes (operations 18/18, freeze 9526/9526); `commandPanelPhase6` 39/39, `healthProbes` 44/44, `commandPanelExecution` 148/149 (inherited, same at the base). This branch alone (base client) shows the mirror diff by exactly this entry, as a freeze should |
 | For android | merge `server/verse-b6` (or cherry-pick `394d0d87`) into `android/verse-b6` so the full `npm run build` prebuild is green |
+
+### C6-NATIVE-01 Assembly gate for the iPhone Verse origin hold (set 5; from the ios-review of `31456da5`)
+
+Native `1a00eb44` (reviewed: pass) holds WKWebView's outer origin on **every** local `/verse/:name/*` route on iPhone. The web side has always frozen the document there, so the only effect is that WebKit's keyboard pan no longer lifts a focused field. Any Verse surface that doesn't fit itself into the visible region keeps the field under the keyboard. **Gate:** a combined R (or a dev build handed to the owner) carries `1a00eb44` only with a client candidate that has physical iPhone evidence, at the R's exact bytes, of focused field plus primary action visible for each surface class below, or that shows a class unreachable:
+
+| Surface class | Status at `31456da5` |
+|---|---|
+| Reader work, discussion, dialogs, composer | I6-NATIVE-02 measured failing with the old frame |
+| Channel Hub Switchboard / Stage Rail / Community Map composer and sheets | no keyboard-signal consumption (the `.layout-chat-hub` rule doesn't reach the Switchboard) |
+| Showcase composer, discussion, edit dialogs | no keyboard-signal consumption |
+| Command Panel pages and forms (all recipes) | panel 800px under the keyboard (iMac) |
+| Design Studio inspector | unverified |
+| Aesthetic (predefined) inputs | consumes the signals; verify one focused input |
+| Live legacy-recipe Verses | unverified |
+
+android: every Verse input surface consumes `--mobile-visible-top/height` (or `--mobile-keyboard-inset`) once and reveals inside its own scrollport; never re-enable the outer pan or add a second keyboard bridge. Full review: `docs/reports/verse-batch6/server/ios-review-31456da5.md`.
 
 ## C6-SAVE: split saves and the upload lifecycle
 
@@ -307,18 +349,36 @@ Rules (V3): never one "Saved" over partly failed writes; a local Cancel never un
 
 ### C6-OP.1 Reader work-create (L6), settled against the live catalog
 
-- **Client:** `POST /verses/aesthetic/posts/create` with multipart `meta` and no operation id (`useReaderRuntime.js:565`). [C]
-- **Service:** `createAestheticPost` validates Reader metadata and authority (`verseService.js:13619-13750`), runs the publication gate, then `verseModel.createVersePost` → `sharedModels.createVersePost` → RPC `create_verse_post` (`B/shared/sharedModels.js:326-359`) with no retry coordinate. [C]
+- **Client (at the base):** `POST /verses/aesthetic/posts/create` with multipart `meta` and no operation id (`useReaderRuntime.js:565`). [C]
+- **Service (at the base):** `createAestheticPost` validates Reader metadata and authority (`verseService.js:13619-13750`), runs the publication gate, then `verseModel.createVersePost` → `sharedModels.createVersePost` → RPC `create_verse_post` (`B/shared/sharedModels.js:326-359`) with no retry coordinate. [C]
 - **Database (C-live, read-only, 2026-10-21 UTC):** `public.create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)` (md5 of definition `9cbade6f…`) is a **plain `INSERT … RETURNING`** into `rora_posts`. `rora_posts` has no unique index other than its primary key. It does carry an `AFTER INSERT` trigger `record_client_operation` (`record_client_operation_v1('main_post','user_id')`) that writes a `client_operation_receipts` row **only when `client_operation_id` is set**, and `create_verse_post` never sets it.
-- **Conclusion:** a Reader work create that the server commits but whose response is lost **will publish twice if retried**. There is no deduplication anywhere on this path. This is a data-integrity gap, not a hypothesis. Until it is repaired, the client must never auto-retry a create after an ambiguous response; it must check status first (list the archive for the just-published title) and tell the owner.
-- **Repair (a) implemented (`3f048715`, B6-1.11), source-only, no migration:**
-  - **Client contract (android):** `meta.idempotencyKey` = a fresh UUID per publish operation. Keep it with the draft; on any ambiguous outcome (timeout, network loss, app killed) resend the **same key with the identical payload** (same `caption`, `visibility`, `meta.reader` exactly as before, same `mediaMeta`). New publish = new key. Keyless creates behave exactly as before.
-  - **Server:** `readerCreateReplay.js`. The key is scoped to author and Verse; the lookup runs **before media upload and before the insert**; the durable work row stores `metadata.readerIntake = { key, requestHash }` (sha256 over the client's exact request, never the normalized copy, which stamps `publishedAt`).
-  - **Outcomes:** first create → as today (`{ ok, postId, post, review? }`); replay → `200 { ok, replayed: true, postId, post, review? }` with the **original** work, and a held work still says `in_review`; same key + different request → `409 READER_IDEMPOTENCY_MISMATCH`; malformed key → `400 READER_IDEMPOTENCY_KEY_INVALID`.
-  - **Proof [I]:** `tests/verseB6ReaderCreateReplay.test.mjs` 8/8, running the real handler against an in-memory `rora_posts` whose insert double is exactly the live function (a plain INSERT). The lost-response retry returns the first work and writes nothing, and no second upload happens. The same file against the base: 5/8 fail, and the retry publishes a second work.
-  - **Limit:** two **concurrent** submissions of one key can both pass the lookup. The client must single-flight a publish, which it already does: `saveDraft` returns early while a save is pending or in flight (`useReaderRuntime.js:477`).
-- **(b) stays a separate sensitive proposal, not written:** `create_verse_post_v2` passing `client_operation_id`/`client_request_hash` to the existing `record_client_operation` trigger (receipt kind currently fixed to `main_post`). Only if (a) can't hold; candidate for B6-2.07.
-- **Showcase create:** already keyed and replay-safe for sequential retries (`showcaseIntake`), same concurrency limit as (a). [C]
+- **Conclusion (at the base, and on the deployed API):** a Reader work create that the server commits but whose response is lost **will publish twice if retried**. There is no deduplication anywhere on this path. This is a data-integrity gap, not a hypothesis. Until it is repaired, the client must never auto-retry a create after an ambiguous response; it must check status first (list the archive for the just-published title) and tell the owner.
+- **Set 2's repair (a)** (`3f048715`: a read-before-insert keyed on `metadata.readerIntake`) was **not atomic**. The iMac's review (SR6-01) showed that a retry arriving while the original is still running can pass the read and commit a second work. **Superseded in set 6** by the database boundary below. No `readerIntake` key is written any more; set 2 was never deployed, so no stored row carries one.
+- **Set 6 repair (SR6-01..03), no migration:** a keyed Reader create is a **B5 operation of kind `main_post`**, the existing boundary on the same table.
+  - **Server:** `readerCreateReplay.js` plus `sharedModels.createVersePost({ operation })`. A keyed create is inserted directly with `client_operation_id`/`client_request_hash`, using exactly the `create_verse_post` column mapping (proven equal on PostgreSQL, P2 A7). The live `record_client_operation` trigger takes a per-operation advisory lock and writes the receipt under the receipts primary key `(user_id, 'main_post', operation_id)` **in the inserting transaction**. So an original and a retry can never both commit: the second waits, fails on the key and reads the committed row back (`insertOperationRow`). Unkeyed creates keep the RPC exactly as before.
+  - **Recovery is status-first and runs before any new-create admission** (references, body limits, the publication gate; SR6-03). It reports the **current** publication truth (SR6-02): `review` is the live moderation state (`getRecipePublicationReview`), never the stored hold. An unreadable state is `review: { status: "unknown" }`, never plain success.
+  - **Fingerprint:** B5's keyed digest over the parsed `meta` and the other fields (canonical, so key order and spacing don't matter), the route params, and each file's name, type, size and sha256. **Key scope:** the author and kind `main_post`. A committed row for another Verse, or a non-Reader row, answers 409.
+  - **Uploads:** a keyed create stages files under `<key>:<index>` (B5's staged upload), so a racing retry reuses the same objects instead of orphaning a second set.
+- **Client contract (android):**
+  - **The key:** a fresh UUID per publish operation, sent as the standard `Idempotency-Key` header **or** as `meta.idempotencyKey`. Both are accepted; if both are sent they must be equal. Keep the key, the draft fields and the files with the draft. A new publish gets a new key.
+  - **On any ambiguous outcome** (timeout, network loss, app killed, a 5xx, or `503 READER_CREATE_STATE_UNKNOWN`), resend the **same key with the same content**: the same `caption`, `visibility`, `meta.reader` and `mediaMeta`, and the same file bytes. This is safe under concurrency: at most one work is ever created per key.
+  - **Only against the B6 release backend.** The deployed API (`1805fe28`) ignores the key, so until the release is live the client stays no-blind-retry (status-first: read the archive before resending).
+  - **Outcomes:**
+
+    | Answer | Meaning | Client |
+    |---|---|---|
+    | `200 { ok, postId, post, review? }` | created now | success (`review.status: "in_review"` = held) |
+    | `200 { ok, replayed: true, postId, post, review? }` | this key already created this work | success with the current state. `review.status: "in_review"` = held. `"unknown"` = it is published, but its review state couldn't be read: don't claim "live" |
+    | `409 READER_IDEMPOTENCY_MISMATCH` | the key was used for different content (or another Verse) | definitive; never resend under this key |
+    | `410 READER_CREATE_COMMITTED_UNAVAILABLE` `{ committed: true, postId? }` | it was published, then removed or made unavailable | definitive; don't republish automatically |
+    | `410 READER_CREATE_KEY_EXPIRED` | the receipt is past B5's 30-day retention | definitive; read the archive |
+    | `400 READER_IDEMPOTENCY_KEY_INVALID` | not a UUID, or the header and the alias disagree | client bug |
+    | `503 READER_CREATE_STATE_UNKNOWN` `{ retryable: true }` | the server couldn't learn the answer | resend the same key (bounded, with backoff) |
+
+  - **Proof:**
+    - [I] `tests/verseB6ReaderCreateReplay.test.mjs`, 20/20, runs the real handler, writer, operation identity and gate. It uses an in-memory receipts trigger modelled on the live one. Cases: pause/retry/resume, racing files, racing different content, an unreadable receipt, a failed insert then a safe retry, approved since, unknown state, removed since, a reference that became unavailable, re-serialized `meta`. Against the pre-fix code, 11 of these fail.
+    - [P2] `tests/verseB6Sr6Boundaries.pgproof.mjs` A0–A7, on PostgreSQL 17 with the **live** trigger function (md5 `c71d5b2d…`) and `create_verse_post` (md5 `9cbade6f…`). On two real connections, paused, retried and resumed in both orders, the result is one row and one receipt. An aborted original releases the key; tombstones and missing fingerprints are refused; unkeyed creates are unchanged.
+- **Showcase create:** keyed and replay-safe for **sequential** retries only (`showcaseIntake`, a read-before-insert like set 2's Reader). Two overlapping submissions of one key can both insert. This is a named limitation (C6-LIM **SC-OP**), not part of SR6. [C]
 
 ### C6-OP.2 Native discussion create
 
@@ -357,10 +417,10 @@ Classes:
 
 | Operation | Endpoint | Class | After an ambiguous response | Definitive denials |
 |---|---|---|---|---|
-| Reader work create | `POST /verses/aesthetic/posts/create` + `meta.idempotencyKey` | K (set 2) | resend same key + payload → `replayed: true` | 403 `READER_PUBLICATION_FORBIDDEN`, 404 `READER_NOT_FOUND`, 409 `READER_IDEMPOTENCY_MISMATCH`, 422 `content_refused` |
+| Reader work create | `POST /verses/aesthetic/posts/create` + `Idempotency-Key` or `meta.idempotencyKey` | **K (receipt, set 6)**: atomic, concurrency-safe | resend same key + content → `replayed: true` (B6 release backend only; see C6-OP.1) | 403 `READER_PUBLICATION_FORBIDDEN`, 404 `READER_NOT_FOUND`, 409 `READER_IDEMPOTENCY_MISMATCH`, 410 `READER_CREATE_COMMITTED_UNAVAILABLE` / `READER_CREATE_KEY_EXPIRED`, 422 `content_refused`; 503 `READER_CREATE_STATE_UNKNOWN` is retryable |
 | Reader work edit / feature / archive / restore | `PATCH|POST /verses/:id/reader/works/:workId…` | K + C | resend same key | 409 conflict (reload), review hold |
 | Reader / Showcase work delete | `DELETE …/works/:workId` `{expectedUpdatedAt}` | C | read the work; 404 means it's gone | 404, 409 |
-| Showcase work create | `POST /verses/:id/showcase/works` | K | same key → replay | 409 `SHOWCASE_IDEMPOTENCY_MISMATCH` |
+| Showcase work create | `POST /verses/:id/showcase/works` | **K (sequential only)**: a read-before-insert, so overlapping same-key submissions can both insert (C6-LIM SC-OP) | single-flight; same key → replay once the first has answered; after a timeout, read the wall before resending | 409 `SHOWCASE_IDEMPOTENCY_MISMATCH` |
 | Showcase / Reader profile media | `POST …/showcase/media`, `…/reader/profile/media` | K | same key | 413/415 typed media errors |
 | Save / unsave a work | `PUT /verses/:id/reader/works/:workId/save {saved}` | I | resend | 404 |
 | Reading presence | `POST …/reader/works/:workId/presence` | I (heartbeat) | ignore | 404 |
@@ -379,7 +439,7 @@ Classes:
 | Pin a message | `POST /verses/:id/channels/:channelId/pins` | D (unique channel + message; the 23505 used to surface as a 500, fixed `db2626d1` → 409 `PIN_EXISTS`) | read pins | 409 `PIN_EXISTS` |
 | Channel Hub message send | reliable send route (`channelHub/send`) with idempotency key + intent hash | K (receipt) | same key | 403 `CHAT_ACCESS_DENIED`, 403 `CHAT_MUTED`, 403 `CHAT_ROLE_CANNOT_POST`, 429 |
 | Channel access request | `POST …/channels/:channelId/accessRequests` | D (one pending per member and channel) | on 409 the request already exists | 409 `REQUEST_PENDING` |
-| Verse report | `POST /verses/:id/moderation/reports` | I (set 3: one open report per member and target → `200 duplicate`) | resend | 403, 10/hour rate limit |
+| Verse report | `POST /verses/:id/moderation/reports` | **D once the SR6-04 index is applied**: one open report per member and target, and an overlapping filing answers `200 duplicate` with the first. **Until then, sequential only**: a repeat answers `200 duplicate`, but two overlapping filings can both file | **don't auto-resend** until the index is live (release proposal); after a timeout, a manual resend is safe sequentially. `503 report_check_unavailable` / `report_state_unknown` = this request filed nothing new: say so, don't claim it was sent | 403, 10/hour rate limit |
 | Report resolve | `PATCH …/moderation/reports/:reportId` | transition-checked (`ALLOWED_TRANSITIONS`) | read the report; repeating a final transition is 409 `Cannot transition …` | 403 (escalated needs the owner), 404, 409 |
 | Invite create | `POST /verses/:id/invites` | **U** (each call mints a new token) | list invites before minting again | 403, 429 |
 | Member moderation | `POST /verses/:verseId/members/:subaccountId/moderate` | I for mute/unmute/set role (rewrites the same state); a repeated kick or ban answers 404 (the membership is no longer active) | read the members list | 400 self, 403, 404 |
@@ -396,9 +456,10 @@ Rules for the client:
 | ID | What | Reason | Consequence | Owner path |
 |---|---|---|---|---|
 | **CH-L1** | Channel Hub access requests cannot be approved | Channel access is role-policy based (`read_policy`/`write_policy`: members, mod, owner). There is no per-member grant row, and an approve that changed only a status would grant nothing | members can ask; the owner sees the queue and can only dismiss. To admit someone, the owner changes the channel's policy or the member's role. The sheet already says so | **NEW SYSTEM (proposal, not shipped):** per-channel member grants (a `verse_chat_channel_grants` table, approve = grant, read by `channelPolicyAllows`). It deepens Channel Hub's own purpose (channels and conversations), but it is a migration plus an authority change: an owner decision |
-| **C6-OP.1 concurrency** | two **simultaneous** Reader create submissions with one key both insert | the replay lookup isn't atomic without a database receipt | none in practice: the client single-flights a publish | option (b) `create_verse_post_v2` (sensitive; separate) |
+| **R2-overlap** (until the SR6-04 index is applied) | two **overlapping** filings of one member's report of one target can both file | the duplicate read can't be atomic without a database boundary; the boundary is the partial unique index in `VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql` | a duplicate row in the owner's queue (no data loss). Sequential repeats are already deduplicated, and a failed check files nothing | the migration is in the release proposal for the owner's grant; the client must not auto-resend a report until it is live |
+| **SC-OP** | two **overlapping** Showcase work creates with one key can both insert | `showcaseIntake` is a read-before-insert (the set-2 Reader pattern) | a second identical work if a client resends while the first is still running | client single-flight and status-first resend now. The server fix is the same B5 receipt boundary as Reader (source-only): a Stage 1 candidate if the owner or coordinator wants it |
 
-Not limitations (fixed or with a ready contract): L1–L3, L8, L11, SC-1, SC-2, SH-1, R1, R2 (server, fixed); CH-1, CH-2, CH-4, SC-3, L4, L5, L9, L10, L12, L13 (client, contracts above).
+Not limitations (fixed or with a ready contract): L1–L3, L6 (set 6), L8, L11, SC-1, SC-2, SH-1, R1, R2 sequential repeats (server, fixed); CH-1, CH-2, CH-4, SC-3, L4, L5, L9, L10, L12, L13 (client, contracts above).
 
 ## C6-MAIN: Main integration, traced both ways (set 2; B6-1.20–1.22)
 
@@ -467,12 +528,20 @@ Until the owner decides, nothing changes (no permission is relaxed or removed). 
 |---|---|---|
 | Layout storage for all nine layouts | No | exists (`runtime_flags`) |
 | Reader setup authority (L1–L3) | No | source-only: catalog `commandId`s, server projection, existing `verse_setup_tasks` record via the `setupTasks` route |
-| Reader create dedup (L6) | No: option (a) is implemented, source-only (`3f048715`) | (b) = new `create_verse_post_v2` passing `client_operation_id`/`client_request_hash` to the existing receipt trigger: **sensitive**, not written, only if (a) can't hold |
+| Reader create dedup (L6) | No migration | set 6: the existing B5 receipt trigger `record_client_operation` (kind `main_post`) on `rora_posts` is the boundary; the B6 writer inserts with the operation columns (source-only). Set 2's option (b) is no longer needed |
+| **Report open uniqueness (SR6-04)** | **Yes, for the overlap guarantee** (without it the B6 API is correct for sequential repeats only) | See the notes below the table. **Written and proven, not applied: one item in the release proposal for the owner's grant** |
 | Archive description field (L8) | No | `builder_config.reader.description` is a key inside the existing `reader` config object (jsonb), already allowlisted by `mutationCommandRegistry.js:128` |
 | Keyed native comment edits | No (Stage 2 candidate) | would use existing `mutate_owned_rora_comment_v2` from the native routes: source-only if the receipt kinds fit; to be checked |
 | Image position-only save (L13) | No (default: restrict to upload drafts) | a route through canonical config if the owner wants it |
 
-No migration is written or proposed in this revision (set 2).
+**Report open uniqueness (SR6-04) in detail:**
+- **Files:** `backend-logic/scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql` (sha256 `d41a871bd14dca75dec8939f125010c1566ae011784d13a2e3e9b23cf44adb59`); rollback `…rollback.sql` (sha256 `0d275188b8752bc42ba3f1998836a3169b0018287506055f115613be04b90d8f`).
+- **What it adds:** a new **partial unique index** on `(verse_id, reporter_user_id, target_type, channel_id, room_id, message_id, reported_user_id) NULLS NOT DISTINCT WHERE reporter_type = 'user' AND status IN ('open','reviewing','escalated')`.
+- **Impact:** no row is rewritten and RLS and grants are unchanged. The live table is empty (0 rows, 0 duplicate groups, PostgreSQL 17.6). The build takes a SHARE lock, bounded by `lock_timeout 5s`.
+- **Order:** apply **after** the B6 API is live; the old API would answer a repeat report with a 500.
+- **Proof:** PostgreSQL 17, pgproof B0–B8.
+
+Set 6: this is the only migration written and proven, and it is **not applied**. It goes to the single release proposal for the owner's grant.
 
 ---
 
@@ -484,3 +553,6 @@ No migration is written or proposed in this revision (set 2).
 | 2 | 2026-10-21 | backend `3f048715`, docs `9ef733b7` | server repairs L1/L2/L3/L8/L11, SC-1, SC-2 (new), F1/F3/F4 (F4 new), C6-OP.1 (a) implemented with its client contract; new C6-SETUP; C6-MAIN traced both ways; C6-AUTH.Q1 resolved to an owner question; keyed native create RPC recorded |
 | 3 | 2026-10-21 | backend `2609c1c9` + `db2626d1` (pin 409); docs `c0e456cd` | full C6-CMD.SC and C6-CMD.CH maps; C6-CMD.SH shared sections; SH-1 (mute ignored in Reader/Showcase discussions) fixed; R1 report-queue projection (no reporter id) and R2 report dedupe; CH-1, CH-2, CH-4, SC-3 client contracts; C6-DS (Design Studio check incl. 3 disposable-Postgres proofs); C6-OPS operation map; C6-LIM named limitations (CH-L1 with a NEW SYSTEM proposal); F2 answered (client-only) |
 | 4 | 2026-10-21 | backend `394d0d87`; this revision's docs commit | C6-FRAME-01 (android's Reader frame exit reviewed, frozen `EXIT_VERSE` reconciled); C6-ID.F2 contract: cold-entry `identity` on `/verses/resolve/:slug` |
+| 5 | 2026-10-21 | docs `48d078d8` | C6-NATIVE-01 assembly gate from the ios-review of `31456da5` (native `1a00eb44` passes; release only with every /verse input surface proven on iPhone) |
+| 7 | 2026-10-21 | this revision's commit | Command freeze reconciled to android `3f124096` (reader:feature-work added; reader:view-setup → embedded Setup section; embedded.setup's observed-completion helper), each reviewed against L1/C6-SETUP; C6-SETUP Reader observed-only note; new C6-CH-HIST (I6-CH-06) with named limitation CH-HIST-1 |
+| 6 | 2026-10-21 | `f74dc0b6` | iMac review #593 (SR6-01..05) addressed. C6-OP.1 rewritten on the B5 receipt boundary (atomic; typed outcomes; client contract). C6-OPS: Reader create, Verse report and Showcase create classes corrected. C6-SETUP: `done: null`. C6-LIM: "none in practice" removed; R2-overlap and SC-OP named. C6-SCHEMA: the report-uniqueness migration (written, proven, not applied) |

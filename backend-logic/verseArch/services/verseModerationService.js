@@ -712,12 +712,18 @@ export async function createReport({
     severity,
   };
 
-  // VERSE-B6 1.23 — a member's report is filed once. A retry after a lost
-  // response, or a second tap, finds the same member's still-open report of the
-  // same target and answers with it instead of filing a duplicate into the
-  // owner's queue. Scoped to the reporter: two members reporting one message are
-  // two reports. A resolved or dismissed report does not block a new one.
-  if (isUserReport) {
+  // VERSE-B6 1.23 / SR6-04 — a member's report is filed once.
+  //
+  // The durable boundary is the partial unique index
+  // `verse_moderation_reports_open_member_target_uniq` (migration
+  // VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql): one OPEN report per
+  // member and target. This read answers the ordinary repeat; the index answers
+  // two overlapping requests (the second insert fails with 23505 and is
+  // answered with the first report below). Scoped to the reporter: two members
+  // reporting one message are two reports. A resolved or dismissed report does
+  // not block a new one. If the prior-report check cannot be read, nothing is
+  // filed: an unknown answer is never turned into a second filing.
+  const findOpenPrior = async () => {
     let prior = db
       .from("verse_moderation_reports")
       .select("*")
@@ -726,12 +732,21 @@ export async function createReport({
       .eq("target_type", targetType)
       .in("status", ["open", "reviewing", "escalated"]);
     for (const column of ["channel_id", "room_id", "message_id", "reported_user_id"]) {
+      // Exactly the index's equality (NULLS NOT DISTINCT): null matches null.
       prior = row[column] == null ? prior.is(column, null) : prior.eq(column, row[column]);
     }
-    const { data: priorRows, error: priorError } = await prior.order("id", { ascending: false }).limit(1);
-    if (priorError && !isMissingTable(priorError)) {
-      logger.warn({ err: priorError, verseId }, "report duplicate check failed; filing normally");
-    } else if (Array.isArray(priorRows) && priorRows[0]) {
+    return prior.order("id", { ascending: false }).limit(1);
+  };
+  if (isUserReport) {
+    const { data: priorRows, error: priorError } = await findOpenPrior();
+    if (priorError) {
+      if (isMissingTable(priorError)) {
+        return { ok: false, code: 503, error: "moderation backend not available", available: false };
+      }
+      logger.warn({ err: priorError, verseId }, "report duplicate check failed; nothing filed");
+      return { ok: false, code: 503, error: "report_check_unavailable" };
+    }
+    if (Array.isArray(priorRows) && priorRows[0]) {
       return { ok: true, report: priorRows[0], duplicate: true };
     }
   }
@@ -745,6 +760,15 @@ export async function createReport({
   if (error) {
     if (isMissingTable(error)) {
       return { ok: false, code: 503, error: "moderation backend not available", available: false };
+    }
+    // An overlapping filing of the same open report committed first (SR6-04).
+    if (isUserReport && String(error.code) === "23505") {
+      const { data: winnerRows, error: winnerError } = await findOpenPrior();
+      if (!winnerError && Array.isArray(winnerRows) && winnerRows[0]) {
+        return { ok: true, report: winnerRows[0], duplicate: true };
+      }
+      logger.warn({ err: winnerError || error, verseId }, "report conflict could not be resolved; nothing filed");
+      return { ok: false, code: 503, error: "report_state_unknown" };
     }
     logger.error({ err: error, verseId }, "createReport failed");
     return { ok: false, code: 500, error: "failed to create report" };

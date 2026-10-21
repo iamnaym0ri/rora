@@ -89,3 +89,13 @@ would bury this diff):
   The expectation now describes the B6 client. A tree that combines this
   backend-logic with a client older than `f08d42f7` fails here by exactly this
   one entry, which is the point of the freeze.
+
+## VERSE-B6 reconciliation 2 (android client `3f124096`, 2026-10-21)
+
+Three deliberate changes, reconciled by hand from the live values of a tree combining this backend-logic with android's `3f124096`. Only the entries named below changed; the command order is otherwise identical. `regenerate.mjs` was not run.
+
+* **`reader:feature-work` added** (count 200 → 201). This is the contract's L1 row: owner, `verse.content.publish`; `READER_RUNTIME_ACTION {action: "feature-work"}` → the Reader runtime opens the works list, where Feature lives (`useReaderRuntime.js` `case "feature-work"`). The server's setup map (`READER_SETUP_TASK_COMMANDS["feature-work"]`) names exactly this id. The feature write itself stays the owner-checked `…/reader/works/:workId/feature` CAS.
+* **`reader:view-setup` → `OPEN_COMMAND_PANEL {initialSection: "setup"}`.** It is now an embedded `CommandPanelSetupSection` instead of a runtime dispatch, so `intent`, `payloadShape`, `embeddedSection`, `destinationShapes`, `destinationSheets`, `destinationComponents`, `handlerBodyHash` and `terminalAuthority` (client-only: the section's own reads carry authority) all changed. It is the same pattern fresh creation and Channel Hub already use. The section reads the server's owner-only `setup_progress` with its `commandId`s (C6-SETUP). Owner gate and `verse.settings.manage` are unchanged.
+* **`embedded.setup` `http.viaImportedHelper` += `usesObservedSetupCompletion`.** This is a pure recipe-policy function (no network) that makes Reader completion server-observed only (C6-SETUP, set 7 note).
+
+Combined result: freeze 9568/9568, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). This backend-logic alone, against the base client, now fails by these entries plus EXIT_VERSE. That is intended: the expectation describes the B6 client from `3f124096` on.

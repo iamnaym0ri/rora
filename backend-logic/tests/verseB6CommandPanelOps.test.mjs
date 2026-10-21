@@ -6,7 +6,9 @@
  *       why, its state and an attribution; never the member reporter's Main
  *       user id or raw metadata (U10).
  *   R2  a member's report is filed once: a retry or second tap answers with the
- *       member's own still-open report of the same target (1.23).
+ *       member's own still-open report of the same target (1.23); a failed
+ *       check files nothing; with the SR6-04 index, overlapping filings resolve
+ *       to one report.
  *   M1  every intent the Channel Hub provider emits has a router case; every
  *       Showcase panel action has a host case (no dead row in the maps).
  *   L   the one named Channel Hub limitation (access approval) still answers a
@@ -103,6 +105,66 @@ describe("R2: a member's report is filed once", () => {
     expect(again.duplicate).toBeUndefined();
     expect(again.report.id).not.toBe(first.report.id);
     expect(memory.tables.verse_moderation_reports).toHaveLength(2);
+  });
+  // SR6-04: the boundary is the partial unique index (migration
+  // VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql), modelled here by an
+  // insert trigger with the index's exact key and predicate; the index itself
+  // is proven on PostgreSQL in tests/verseB6Sr6Boundaries.pgproof.mjs.
+  const OPEN = ["open", "reviewing", "escalated"];
+  const KEY_COLUMNS = ["verse_id", "reporter_user_id", "target_type", "channel_id", "room_id", "message_id", "reported_user_id"];
+  const openMemberIndex = { verse_moderation_reports: (row, tables) => {
+    if (row.reporter_type !== "user" || !OPEN.includes(row.status)) return undefined;
+    const clash = tables.verse_moderation_reports.some((other) => other !== row && other.reporter_type === "user"
+      && OPEN.includes(other.status) && KEY_COLUMNS.every((c) => (other[c] ?? null) === (row[c] ?? null)));
+    return clash ? { code: "23505", message: 'duplicate key value violates unique constraint "verse_moderation_reports_open_member_target_uniq"' } : undefined;
+  } };
+
+  test("SR6-04: if the prior-report check can't be read, nothing is filed and the answer says so", async () => {
+    memory = createMemoryTables({ verse_moderation_reports: [], verse_moderation_actions: [] },
+      { failures: { "verse_moderation_reports:select": { code: "57014", message: "canceling statement due to statement timeout" } } });
+    const result = await report();
+    expect(result).toMatchObject({ ok: false, code: 503, error: "report_check_unavailable" });
+    expect(memory.tables.verse_moderation_reports).toHaveLength(0);
+    expect(memory.tables.verse_moderation_actions).toHaveLength(0);
+  });
+  test("SR6-04: two overlapping filings with the index in place file once; both answers name that report", async () => {
+    memory = createMemoryTables({ verse_moderation_reports: [], verse_moderation_actions: [] }, { triggers: openMemberIndex });
+    const [a, b] = await Promise.all([report(), report()]);
+    expect(memory.tables.verse_moderation_reports).toHaveLength(1);
+    const id = memory.tables.verse_moderation_reports[0].id;
+    expect([a, b].map((r) => r.ok)).toEqual([true, true]);
+    expect([a, b].filter((r) => r.duplicate)).toHaveLength(1);
+    expect(a.report.id).toBe(id);
+    expect(b.report.id).toBe(id);
+    expect(memory.tables.verse_moderation_actions).toHaveLength(1);
+  });
+  test("SR6-04 limit until the index is applied: the same overlap files twice (why the client must not auto-resend)", async () => {
+    const [a, b] = await Promise.all([report(), report()]);
+    expect([a.ok, b.ok]).toEqual([true, true]);
+    expect(memory.tables.verse_moderation_reports).toHaveLength(2);
+  });
+  test("SR6-04: a conflict whose winner can't be read is an unknown, never a second filing or a fake success", async () => {
+    // The first read answers "no prior" (the other filing not yet visible to
+    // it); the read after the 23505 fails.
+    let reads = 0;
+    memory = createMemoryTables({ verse_moderation_reports: [], verse_moderation_actions: [] }, { triggers: openMemberIndex,
+      failures: { "verse_moderation_reports:select": () => (++reads > 1 ? { code: "08006", message: "connection failure" } : null) } });
+    memory.tables.verse_moderation_reports.push({ id: 1, verse_id: 900, reporter_user_id: 7, reporter_type: "user", target_type: "verse",
+      channel_id: null, room_id: null, message_id: null, reported_user_id: null, status: "open" });
+    const result = await report();
+    expect(result).toMatchObject({ ok: false, code: 503, error: "report_state_unknown" });
+    expect(memory.tables.verse_moderation_reports).toHaveLength(1);
+    expect(memory.tables.verse_moderation_actions).toHaveLength(0);
+  });
+  test("SR6-04: the index key and predicate are exactly the service's duplicate read", () => {
+    const sql = read("../scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql");
+    const service = read("../verseArch/services/verseModerationService.js");
+    const body = sql.slice(sql.indexOf("CREATE UNIQUE INDEX"));
+    expect(body).toMatch(/\(\s*verse_id,\s*reporter_user_id,\s*target_type,\s*channel_id,\s*room_id,\s*message_id,\s*reported_user_id\s*\)\s*NULLS NOT DISTINCT/);
+    expect(body).toMatch(/WHERE reporter_type = 'user' AND status IN \('open', 'reviewing', 'escalated'\)/);
+    expect(service).toMatch(/\.in\("status", \["open", "reviewing", "escalated"\]\)/);
+    expect(service).toMatch(/for \(const column of \["channel_id", "room_id", "message_id", "reported_user_id"\]\)/);
+    expect(service).toMatch(/prior = row\[column\] == null \? prior\.is\(column, null\) : prior\.eq\(column, row\[column\]\)/);
   });
   test("the create route answers a duplicate with 200 and the flag", () => {
     const routes = read("../verseArch/moderationRoutes.js");

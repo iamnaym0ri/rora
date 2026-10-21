@@ -1,16 +1,15 @@
 /**
- * VERSE-B6 C6-OP.1 (a) — a Reader work create is replayed, never published twice.
+ * VERSE-B6 C6-OP.1 / SR6-01..03 — a keyed Reader work create is ONE durable
+ * operation.
  *
- * Isolated ambiguous-response fixtures. The real handler (`createAestheticPost`),
- * the real Reader authority, metadata validation and publication gate run;
- * `rora_posts` is an in-memory table (tests/helpers/memoryTables.mjs) and the
- * `create_verse_post` RPC is doubled as an INSERT into it — which is exactly
- * what the live function is (read-only catalog read, B6 unit A). No request
- * leaves the process; nothing real is written.
- *
- * "Lost response" is modelled the only way it can be from the server's side:
- * the first request commits and its response is thrown away; the client then
- * sends the same operation again.
+ * The real handler (`createAestheticPost`), the real Verse post writer
+ * (`sharedModels.createVersePost` → B5 `insertOperationRow`), the real B5
+ * operation identity and the real publication gate run. Storage is an isolated
+ * in-memory store whose `rora_posts` insert trigger models the live
+ * `record_client_operation` trigger: a keyed row writes its receipt under the
+ * receipts primary key (user_id, kind, operation_id) and a second row with the
+ * same key fails with 23505 and is undone. The live trigger's own atomicity is
+ * proven on PostgreSQL in tests/verseB6Sr6Boundaries.pgproof.mjs.
  *
  * Run: npx vitest run tests/verseB6ReaderCreateReplay.test.mjs
  */
@@ -24,12 +23,13 @@ const mocks = vi.hoisted(() => {
   process.env.EMBED_WORKER_URL = "https://worker.b6-replay.invalid";
   process.env.RORA_PUBLIC_MEDIA_ORIGIN = "https://api.b6-replay.invalid";
   process.env.RORA_MEDIA_REFERENCE_SECRET = "b6-replay-reference-secret";
+  process.env.RORA_VERIFIER_KEY_ACTIVE = "test1";
+  process.env.RORA_VERIFIER_KEY_TEST1 = Buffer.alloc(32, 7).toString("base64");
   delete process.env.RORA_PUBLICATION_GATE;
   return {
     policy: { active: true, autoRemove: ["b6-refused-fixture"], blocklist: ["b6-held-fixture"], media: false, text: true },
-    memory: null,
-    creates: [],
-    uploads: [],
+    memory: null, uploads: [], subjectState: null, subjectStateFails: false,
+    removedIds: new Set(), resources: [], pause: null, failures: {},
   };
 });
 
@@ -47,32 +47,32 @@ vi.mock("../moderationArch/moderation/policyService.js", () => ({
   getPolicyConfig: async () => ({}),
   invalidatePolicyCache: () => {},
 }));
-vi.mock("../moderationArch/moderation/repository.js", () => ({ getSubjectState: vi.fn(async () => null) }));
-
-// The only database a handler reaches: an isolated in-memory store.
-// Some modules capture the client at import, so it delegates at call time.
+// The CANONICAL moderation state a replay must report (SR6-02).
+vi.mock("../moderationArch/moderation/repository.js", () => ({
+  getSubjectState: vi.fn(async () => {
+    if (mocks.subjectStateFails) throw new Error("isolated moderation read failure");
+    return mocks.subjectState;
+  }),
+}));
+// Storage: an isolated in-memory store. A paused insert models a request that
+// has passed its recovery read and is still running when the retry arrives.
 vi.mock("../shared/db.js", () => ({
   supabase: {
-    from: (...args) => mocks.memory.client.from(...args),
+    from: (table) => {
+      const q = mocks.memory.client.from(table);
+      if (table === "rora_posts" && mocks.pause) {
+        const gate = mocks.pause; mocks.pause = null;
+        const single = q.single.bind(q);
+        q.single = async () => { gate.reached(); await gate.release; return single(); };
+      }
+      return q;
+    },
     rpc: (...args) => mocks.memory.client.rpc(...args),
   },
   query: () => { throw new Error("unexpected legacy SQL"); },
 }));
-
 vi.mock("../verseArch/verseModel.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  // The live create_verse_post is a plain INSERT … RETURNING (no dedup); so is this.
-  createVersePost: vi.fn(async (args) => {
-    const row = {
-      id: 5000 + mocks.creates.length + 1, user_id: args.userId, verse_id: String(args.verseId),
-      verse_subaccount_id: args.verseSubaccountId, text_content: args.caption || null, visibility: args.visibility,
-      metadata: args.metadata, media: args.media, created_at: "2026-10-21T00:00:00.000001+00:00",
-      updated_at: "2026-10-21T00:00:00.000001+00:00",
-    };
-    mocks.creates.push(args);
-    mocks.memory.tables.rora_posts.push(row);
-    return row;
-  }),
   upsertEmbeddingJob: vi.fn(async () => {}),
   fetchVerseById: vi.fn(async () => ({ verse_id: 41, owner_user_id: 7, is_predefined: false,
     compiled_payload: { name: "Fixture Archive", manifest: { verseType: "editorial_journal", recipe: { key: "reader" } } } })),
@@ -82,10 +82,15 @@ vi.mock("../verseArch/services/recipeInstanceService.js", async (importOriginal)
   ...(await importOriginal()),
   getActiveRecipeInstanceForVerse: vi.fn(async () => ({ id: "fixture-instance", status: "active", recipe_key: "reader", archetype_key: "editorial_journal" })),
 }));
+vi.mock("../verseArch/resources/verseResourceModel.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  listResourcesForVerse: vi.fn(async () => mocks.resources),
+}));
 vi.mock("../verseArch/health/healthSignalRecorder.js", async (importOriginal) => ({ ...(await importOriginal()), notePostPublication: () => {} }));
+vi.mock("../verseArch/operationalTelemetry/contentEventEmitter.js", async (importOriginal) => ({ ...(await importOriginal()), observeContentChange: () => {} }));
 vi.mock("../shared/mediaUpload.js", () => ({
-  uploadToBucket: vi.fn(async ({ file, folder }) => {
-    const objectKey = `${folder}/${mocks.uploads.length + 1}-${file.originalname}`;
+  uploadToBucket: vi.fn(async ({ file, folder, requestKey }) => {
+    const objectKey = `${folder}/${requestKey || `${mocks.uploads.length + 1}`}-${file.originalname}`;
     mocks.uploads.push(objectKey);
     return { publicUrl: `https://storage.b6-replay.invalid/storage/v1/object/public/rora-media/${objectKey}`, objectKey, bucket: "rora-media", mediaId: "00000000-0000-4000-8000-000000000123" };
   }),
@@ -94,7 +99,8 @@ vi.mock("../mediaArch/mediaRestrictions.js", async (importOriginal) => ({ ...(aw
 vi.mock("../mediaArch/mediaInvalidation.js", async (importOriginal) => ({ ...(await importOriginal()), dispatchMediaInvalidation: vi.fn(async () => {}) }));
 vi.mock("../moderationArch/moderationHooks.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  filterPosts: vi.fn(async (rows) => rows),
+  filterPosts: vi.fn(async (rows) => rows.map((row) => (mocks.removedIds.has(String(row.id))
+    ? { ...row, _moderation: { moderationState: "removed" } } : row))),
   moderateSharedContent: vi.fn(async () => ({ blocked: false })),
 }));
 vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, text: async () => "{}", json: async () => ({}) })));
@@ -103,6 +109,7 @@ const verseService = await import("../verseArch/verseService.js");
 
 const OWNER = 7;
 const KEY = "0b6c0f3e-1d2a-4c5b-9e8f-7a6b5c4d3e2f";
+const RESOURCE = "11111111-2222-4333-8444-555555555555";
 
 function res() {
   return {
@@ -113,63 +120,136 @@ function res() {
     json(value) { this.body = value; return this; },
   };
 }
-
-async function create(meta, { userId = OWNER, files = [] } = {}) {
+async function create(meta, { userId = OWNER, files = [], header = null } = {}) {
   const response = res();
   await verseService.createAestheticPost({
-    headers: {}, user: { id: userId }, params: {}, query: {}, files,
+    headers: header ? { "idempotency-key": header } : {}, user: { id: userId }, params: {}, query: {}, files,
     body: { meta: JSON.stringify({ caption: "The body of a harmless essay.", visibility: "public", ...meta }) },
     verseCtx: { userId, verseId: 41, verseType: "editorial_journal", subaccount: { id: userId === OWNER ? 9101 : 9102, user_id: userId },
       manifest: { recipe: { key: "reader" } } },
   }, response);
   return response;
 }
-
 const work = (extra = {}) => ({ reader: { kind: "work", title: "On harbours", excerpt: "A short essay.", discussionEnabled: true, ...extra } });
 const rows = () => mocks.memory.tables.rora_posts;
+const receipts = () => mocks.memory.tables.client_operation_receipts || [];
+function pauseNextInsert() {
+  let reached, release;
+  const gate = { reached: null, release: new Promise((r) => { release = r; }) };
+  const arrived = new Promise((r) => { gate.reached = r; });
+  mocks.pause = gate;
+  return { arrived, release };
+}
 
 beforeEach(() => {
-  mocks.creates.length = 0;
   mocks.uploads.length = 0;
+  mocks.subjectState = null;
+  mocks.subjectStateFails = false;
+  mocks.removedIds = new Set();
+  mocks.resources = [{ id: RESOURCE, verse_id: 41, status: "active", moderation_status: "clean", resource_type: "link" }];
+  mocks.pause = null;
+  for (const key of Object.keys(mocks.failures)) delete mocks.failures[key];
   mocks.memory = createMemoryTables({
     rora_posts: [],
+    client_operation_receipts: [],
     verse_sub_accounts: [
       { id: 9101, user_id: 7, verse_id: 41, profiledata: {}, deactivated_at: null, purged_at: null },
       { id: 9102, user_id: 8, verse_id: 41, profiledata: {}, deactivated_at: null, purged_at: null },
     ],
-  });
+  }, { failures: mocks.failures, rpc: {
+    // The unkeyed path keeps the RPC: a plain INSERT with the same mapping.
+    create_verse_post: (args, tables) => {
+      if (mocks.failures.rpcCreate) throw mocks.failures.rpcCreate;
+      const row = { id: 5000 + tables.rora_posts.length, user_id: args.p_user_id, verse_subaccount_id: args.p_verse_subaccount_id,
+        scope: "verse", verse_type: args.p_verse_type, verse_id: String(args.p_verse_id), post_type: "post",
+        text_content: args.p_caption, media: args.p_media || [], visibility: args.p_visibility || "public",
+        metadata: args.p_metadata || {}, created_at: new Date().toISOString() };
+      tables.rora_posts.push(row);
+      return row;
+    },
+  }, triggers: {
+    // The live `record_client_operation_v1('main_post','user_id')`, modelled:
+    // receipt in the same "transaction"; a duplicate key undoes the insert.
+    rora_posts: (row, tables) => {
+      if (!row.client_operation_id) return undefined;
+      const list = (tables.client_operation_receipts ||= []);
+      if (list.some((r) => r.user_id === Number(row.user_id) && r.kind === "main_post" && r.operation_id === row.client_operation_id)) {
+        return { code: "23505", message: 'duplicate key value violates unique constraint "client_operation_receipts_pkey"' };
+      }
+      list.push({ user_id: Number(row.user_id), kind: "main_post", operation_id: row.client_operation_id,
+        request_hash: row.client_request_hash, result_id: row.id, created_at: new Date().toISOString() });
+      return undefined;
+    },
+  } });
 });
 
-describe("Reader work create: keyed replay", () => {
+describe("SR6-01: one durable operation per key", () => {
   test("without a key, behaviour is unchanged: two submissions publish two works", async () => {
     expect((await create(work())).statusCode).toBe(200);
     expect((await create(work())).statusCode).toBe(200);
     expect(rows()).toHaveLength(2);
+    expect(receipts()).toHaveLength(0);
   });
 
-  test("a lost response retried with the same key and payload returns the first work and writes nothing", async () => {
+  test("a keyed create writes its receipt with the row (B5 boundary, kind main_post)", async () => {
     const first = await create({ ...work(), idempotencyKey: KEY });
     expect(first.statusCode).toBe(200);
     expect(rows()).toHaveLength(1);
-    expect(rows()[0].metadata.readerIntake).toMatchObject({ key: KEY });
-    expect(rows()[0].metadata.readerIntake.requestHash).toMatch(/^[0-9a-f]{64}$/);
-    // The response above is "lost". The client retries the same operation.
-    const retry = await create({ ...work(), idempotencyKey: KEY });
-    expect(retry.statusCode).toBe(200);
-    expect(retry.body).toMatchObject({ ok: true, replayed: true, postId: first.body.postId });
-    expect(rows()).toHaveLength(1);
-    expect(mocks.creates).toHaveLength(1);
+    expect(rows()[0]).toMatchObject({ client_operation_id: KEY, scope: "verse", post_type: "post" });
+    expect(rows()[0].metadata.readerIntake).toBeUndefined();
+    expect(receipts()).toEqual([expect.objectContaining({ user_id: OWNER, kind: "main_post", operation_id: KEY, result_id: rows()[0].id })]);
   });
 
-  test("a retry uploads nothing: the replay check runs before media upload", async () => {
+  test("a sequential retry after a lost response returns the first work and writes nothing", async () => {
+    const first = await create({ ...work(), idempotencyKey: KEY });
+    const retry = await create({ ...work(), idempotencyKey: KEY });
+    expect(retry.body).toMatchObject({ ok: true, replayed: true, postId: first.body.postId });
+    expect(rows()).toHaveLength(1);
+  });
+
+  test("PAUSE / RETRY / RESUME: a retry that overtakes a still-running original yields one work, both answers name it", async () => {
+    const meta = { ...work(), idempotencyKey: KEY };
+    const paused = pauseNextInsert();
+    const original = create(meta);        // passes its recovery read, then waits at the insert
+    await paused.arrived;
+    const retry = await create(meta);     // the client gave up and resent the same operation
+    expect(retry.statusCode).toBe(200);
+    expect(rows()).toHaveLength(1);
+    paused.release();                     // the original resumes and reaches the database
+    const resumed = await original;
+    expect(resumed.statusCode).toBe(200);
+    expect(resumed.body).toMatchObject({ ok: true, replayed: true, postId: retry.body.postId });
+    expect(rows()).toHaveLength(1);
+    expect(receipts()).toHaveLength(1);
+  });
+
+  test("the standard Idempotency-Key header works, and a header/alias disagreement is refused", async () => {
+    const first = await create(work(), { header: KEY });
+    expect(first.statusCode).toBe(200);
+    expect((await create(work(), { header: KEY })).body).toMatchObject({ replayed: true, postId: first.body.postId });
+    const clash = await create({ ...work(), idempotencyKey: "2b6c0f3e-1d2a-4c5b-9e8f-7a6b5c4d3e2f" }, { header: KEY });
+    expect(clash.statusCode).toBe(400);
+    expect(clash.body.code).toBe("READER_IDEMPOTENCY_KEY_INVALID");
+  });
+
+  test("a racing retry with files stages under the SAME request keys (no orphan) and no second row", async () => {
     const file = { originalname: "essay.pdf", mimetype: "application/pdf", buffer: Buffer.from("%PDF-1.4 fixture"), size: 16 };
     const meta = { ...work(), idempotencyKey: KEY, mediaMeta: [{ kind: "file", name: "essay.pdf" }] };
-    expect((await create(meta, { files: [file] })).statusCode).toBe(200);
-    expect(mocks.uploads).toHaveLength(1);
-    const retry = await create(meta, { files: [file] });
-    expect(retry.body.replayed).toBe(true);
-    expect(mocks.uploads).toHaveLength(1);
+    const paused = pauseNextInsert();
+    const original = create(meta, { files: [file] });   // uploads, then waits at the insert
+    await paused.arrived;
+    const retry = await create(meta, { files: [file] }); // uploads again (nothing committed yet), commits
+    paused.release();
+    const resumed = await original;                     // loses on the receipt key, replays
+    expect(retry.statusCode).toBe(200);
+    expect(resumed.body).toMatchObject({ replayed: true, postId: retry.body.postId });
+    expect(mocks.uploads).toHaveLength(2);
+    expect(mocks.uploads[0]).toBe(mocks.uploads[1]);    // B5 staged upload: same key reuses the object
+    expect(mocks.uploads[0]).toContain(`${KEY}:0`);
     expect(rows()).toHaveLength(1);
+    // A later sequential retry replays before any upload.
+    expect((await create(meta, { files: [file] })).body.replayed).toBe(true);
+    expect(mocks.uploads).toHaveLength(2);
   });
 
   test("the same key with a different request is a conflict, never a replay", async () => {
@@ -180,6 +260,18 @@ describe("Reader work create: keyed replay", () => {
     expect(rows()).toHaveLength(1);
   });
 
+  test("the fingerprint is the request's content: a re-serialized meta with another key order still replays", async () => {
+    const first = await create({ ...work(), idempotencyKey: KEY });
+    const response = res();
+    const meta = { ...work(), idempotencyKey: KEY, caption: "The body of a harmless essay.", visibility: "public" };
+    const reordered = Object.fromEntries(Object.entries(meta).reverse());
+    await verseService.createAestheticPost({ headers: {}, user: { id: OWNER }, params: {}, query: {}, files: [],
+      body: { meta: JSON.stringify(reordered, null, 2) },
+      verseCtx: { userId: OWNER, verseId: 41, verseType: "editorial_journal", subaccount: { id: 9101, user_id: OWNER }, manifest: { recipe: { key: "reader" } } },
+    }, response);
+    expect(response.body).toMatchObject({ replayed: true, postId: first.body.postId });
+    expect(rows()).toHaveLength(1);
+  });
   test("a malformed key is refused, not ignored", async () => {
     const response = await create({ ...work(), idempotencyKey: "retry-1" });
     expect(response.statusCode).toBe(400);
@@ -187,27 +279,104 @@ describe("Reader work create: keyed replay", () => {
     expect(rows()).toHaveLength(0);
   });
 
-  test("a key is scoped to its author: another account's identical key never matches", async () => {
-    mocks.memory.tables.rora_posts.push({ id: 4999, user_id: 8, verse_id: "41", visibility: "public",
-      metadata: { reader: { kind: "work", title: "Someone else" }, readerIntake: { key: KEY, requestHash: "f".repeat(64) } } });
-    const response = await create({ ...work(), idempotencyKey: KEY });
-    expect(response.statusCode).toBe(200);
-    expect(response.body.replayed).toBeUndefined();
-    expect(rows()).toHaveLength(2);
+  test("a member cannot publish, keyed or not", async () => {
+    expect((await create({ ...work(), idempotencyKey: KEY }, { userId: 8 })).statusCode).toBe(403);
+    expect(rows()).toHaveLength(0);
   });
+});
 
-  test("replaying a create that was held for review still says it is in review", async () => {
-    const first = await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
-    expect(first.statusCode).toBe(200);
-    expect(first.body.review?.status).toBe("in_review");
-    const retry = await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
-    expect(retry.body).toMatchObject({ replayed: true, review: { status: "in_review" } });
+describe("SR6-01: a keyed create never answers an ambiguous failure as definitive", () => {
+  test("a racing retry with a DIFFERENT request under the same key: one work, and the loser is a conflict", async () => {
+    const paused = pauseNextInsert();
+    const original = create({ ...work(), idempotencyKey: KEY });
+    await paused.arrived;
+    const changed = await create({ ...work({ title: "Changed before the first answered" }), idempotencyKey: KEY });
+    expect(changed.statusCode).toBe(200);
+    paused.release();
+    const resumed = await original;
+    expect(resumed.statusCode).toBe(409);
+    expect(resumed.body.code).toBe("READER_IDEMPOTENCY_MISMATCH");
     expect(rows()).toHaveLength(1);
   });
-
-  test("a member cannot publish, with or without a key", async () => {
-    const response = await create({ ...work(), idempotencyKey: KEY }, { userId: 8 });
-    expect(response.statusCode).toBe(403);
+  test("the receipt can't be read: unknown (503, retryable), and nothing is written", async () => {
+    mocks.failures["client_operation_receipts:select"] = { code: "57014", message: "statement timeout" };
+    const response = await create({ ...work(), idempotencyKey: KEY });
+    expect(response.statusCode).toBe(503);
+    expect(response.body).toMatchObject({ code: "READER_CREATE_STATE_UNKNOWN", retryable: true });
     expect(rows()).toHaveLength(0);
+  });
+  test("the insert fails without an answer: unknown (503); the same-key retry then publishes exactly once", async () => {
+    mocks.failures["rora_posts:insert"] = { code: "08006", message: "connection failure" };
+    const first = await create({ ...work(), idempotencyKey: KEY });
+    expect(first.statusCode).toBe(503);
+    expect(first.body.code).toBe("READER_CREATE_STATE_UNKNOWN");
+    delete mocks.failures["rora_posts:insert"];
+    const retry = await create({ ...work(), idempotencyKey: KEY });
+    expect(retry.statusCode).toBe(200);
+    expect(retry.body.replayed).toBeUndefined();
+    expect((await create({ ...work(), idempotencyKey: KEY })).body).toMatchObject({ replayed: true, postId: retry.body.postId });
+    expect(rows()).toHaveLength(1);
+  });
+  test("an unkeyed create keeps its existing failure answer (400)", async () => {
+    mocks.failures.rpcCreate = { code: "08006", message: "connection failure" };
+    const response = await create(work());
+    expect(response.statusCode).toBe(400);
+    expect(response.body.code).toBeUndefined();
+    expect(rows()).toHaveLength(0);
+  });
+});
+
+describe("SR6-02: a replay reports the CURRENT publication truth", () => {
+  test("still held: in review", async () => {
+    const first = await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
+    expect(first.body.review?.status).toBe("in_review");
+    mocks.subjectState = { decision_state: "pending_review", visibility_state: "soft_hidden", metadata: {} };
+    const retry = await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
+    expect(retry.body).toMatchObject({ replayed: true, review: { status: "in_review" } });
+  });
+  test("approved since: no stale review is resurrected from the stored hold", async () => {
+    await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
+    expect(rows()[0].metadata.moderationGate?.hold).toBe(true);
+    mocks.subjectState = { decision_state: "approved", visibility_state: "visible", metadata: {} };
+    const retry = await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
+    expect(retry.statusCode).toBe(200);
+    expect(retry.body.replayed).toBe(true);
+    expect(retry.body.review).toBeUndefined();
+  });
+  test("moderation state unreadable: the replay says unknown, never plain success", async () => {
+    await create({ ...work(), idempotencyKey: KEY });
+    mocks.subjectStateFails = true;
+    const retry = await create({ ...work(), idempotencyKey: KEY });
+    expect(retry.statusCode).toBe(200);
+    expect(retry.body).toMatchObject({ replayed: true, review: { status: "unknown", reason: "publication_state_unavailable" } });
+    expect(rows()).toHaveLength(1);
+  });
+  test("removed since: a typed committed-but-unavailable answer, no content, no new row", async () => {
+    const first = await create({ ...work(), idempotencyKey: KEY });
+    mocks.removedIds.add(String(first.body.postId));
+    const retry = await create({ ...work(), idempotencyKey: KEY });
+    expect(retry.statusCode).toBe(410);
+    expect(retry.body).toMatchObject({ committed: true, code: "READER_CREATE_COMMITTED_UNAVAILABLE" });
+    expect(retry.body.post).toBeUndefined();
+    expect(rows()).toHaveLength(1);
+  });
+});
+
+describe("SR6-03: recovery runs before new-create admission", () => {
+  test("a reference that became unavailable does not hide the committed create", async () => {
+    const meta = { ...work({ resourceIds: [RESOURCE] }), idempotencyKey: KEY };
+    const first = await create(meta);
+    expect(first.statusCode).toBe(200);
+    mocks.resources = [];
+    const retry = await create(meta);
+    expect(retry.statusCode).toBe(200);
+    expect(retry.body).toMatchObject({ replayed: true, postId: first.body.postId });
+    expect(rows()).toHaveLength(1);
+  });
+  test("an unkeyed create with an unavailable reference is still refused as before", async () => {
+    mocks.resources = [];
+    const response = await create(work({ resourceIds: [RESOURCE] }));
+    expect(response.statusCode).toBe(400);
+    expect(response.body.code).toBe("READER_RESOURCE_INVALID");
   });
 });

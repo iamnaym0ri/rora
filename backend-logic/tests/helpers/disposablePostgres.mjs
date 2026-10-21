@@ -18,7 +18,11 @@ function docker(args, input) {
  * Start a container and return `{ host, port, connectionString, query, stop }`.
  * `stop()` always removes the container and its network.
  */
-export async function startDisposablePostgres(label = "proof", { bootstrapUser = "postgres", dataTmpfsMb = 256, preload = [] } = {}) {
+export async function startDisposablePostgres(label = "proof", { bootstrapUser = "postgres", dataTmpfsMb = 256, preload = [], image = IMAGE } = {}) {
+  // `image` defaults to the data plane's own image. A small proof that needs
+  // no Supabase extension may name a cached stock PostgreSQL of the same
+  // major (e.g. "postgres:17") on a host without the Supabase image.
+  if (!/^[a-z0-9./_:-]+$/.test(image)) throw new Error("invalid image name");
   // `bootstrapUser` mirrors the cluster being rehearsed: the production data
   // plane's bootstrap superuser is `supabase_admin`, and a roles dump from it
   // alters `postgres` into a non-superuser — which the bootstrap role of a
@@ -34,7 +38,7 @@ export async function startDisposablePostgres(label = "proof", { bootstrapUser =
     docker([
       "run", "-d", "--name", name, "--network", name, "--label", "rora.restore=quarantine",
       "--memory=1024m", "--cpus=2", "--tmpfs", `/tmp:rw,size=${Math.max(64, Number(dataTmpfsMb) | 0)}m,mode=1777`, "--user", "postgres",
-      "--entrypoint", "/bin/sh", IMAGE, "-c",
+      "--entrypoint", "/bin/sh", image, "-c",
       `initdb -D /tmp/proof -U ${bootstrapUser} -A trust >/dev/null && echo 'host all all 0.0.0.0/0 trust' >> /tmp/proof/pg_hba.conf && exec postgres -D /tmp/proof -c listen_addresses='*'${preloadFlag}`,
     ]);
   } catch (err) {
