@@ -1,0 +1,133 @@
+C: exact-source trace; no product edits. These rules support the grid/title-sizing diagnosis. The physical capture shows the lost right inset; the precise computed subheading size was not sampled by Android.
+
+
+15ed3a31aa06bc039cf40b9653e7e8c34a19ccce:rora-frontend/src/blocks/features/commandPanelOperationalSections.jsx
+sha256 c5878456bcd3ce0021e54cf5bb4f8f1e4e0daa94ea7afe622172a82122cbce2b
+64:   return (
+65:     <div className="v-command-panel-controls" data-role="command-panel-recipe-controls" data-section={section}>
+66:       <div className="v-command-panel-insights-note">
+67:         {phonePage ? 'Manage the content and identity of your Verse.' : "Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it."}
+68:       </div>
+69:       {sectionControls.length === 0 ? (
+70:         <div className="v-command-panel-empty">This kind of Verse doesn’t add any extra controls here.</div>
+71:       ) : sectionControls.map((control) => {
+72:         const surfaceByCommandId = new Map(
+73:           (Array.isArray(control.surfaces) ? control.surfaces : []).map((surface) => [surface.commandId, surface]),
+74:         );
+75:         const buttonIds = control.commandIds.filter((commandId) => !surfaceByCommandId.has(commandId));
+76:         return (
+77:           <section key={control.key} className="v-command-panel-control-group" data-control-key={control.key}>
+78:             <div className="v-command-panel-insights-subhead">{control.label}</div>
+79:             {control.commandIds
+80:               .filter((commandId) => surfaceByCommandId.has(commandId))
+81:               .map((commandId) => (
+
+15ed3a31aa06bc039cf40b9653e7e8c34a19ccce:rora-frontend/src/verse-channel-hub.css
+sha256 1b22becc56eaa35c63a401c6a5c7d6fdf2f80e9cd57035598af4bf3e51538647
+341: .v-command-panel-control-group {
+342:   display: grid;
+343:   gap: 8px;
+344:   padding: 12px;
+345:   border: 1px solid var(--cmd-line);
+346:   border-radius: 3px;
+347:   background: rgba(0, 0, 0, 0.42);
+348: }
+349: .v-command-panel-control-commands {
+350:   display: grid;
+351:   gap: 7px;
+352: }
+353: .v-command-panel-control-command:disabled {
+354:   cursor: not-allowed;
+6853:
+6854: /* Command panel-wide spacing and typography contract.
+6855:    The 18px inset is the existing Verse Home gutter, now owned by the shared
+6856:    scroll body so every section receives it automatically. */
+6857: .v-command-panel {
+6858:   --cmd-content-inset: 18px;
+6859:   --cmd-font-title: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+6860:   --cmd-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+6861:   --cmd-font-meta: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+6862:   --cmd-body-size: 0.875rem;
+6863:   --cmd-title-size: calc(var(--cmd-body-size) + var(--cmd-body-size));
+6864:   --cmd-meta-size: 0.75rem;
+6865:   --cmd-title-color: #fff;
+6866:   --cmd-body-color: #fff;
+6867:   --cmd-meta-color: rgba(255, 255, 255, 0.58);
+6868:   font-family: var(--cmd-font-body);
+6869: }
+6898: /* Titles use a distinct display face at exactly twice the body size. */
+6899: .v-command-panel-audience-head strong,
+6900: .v-command-panel-section-headline,
+6901: .v-command-panel-group-label,
+6902: .v-command-panel-insights-subhead,
+6903: .v-command-panel-insights-state > strong,
+6904: .v-command-panel-history-empty > strong,
+6905: .v-command-panel-history-series-head > strong,
+6906: .v-command-panel-member-preview-name,
+6907: .v-command-panel-resource-form-head strong,
+6908: .v-command-panel-resource-detail-head strong,
+6909: .v-command-panel-resources-state > strong,
+6910: .v-command-panel-resource-subhead,
+6911: .v-command-panel-resource-packs-head strong,
+6912: .v-command-panel-resource-pack-preview-title strong,
+6913: .v-command-panel-health-section-head > strong,
+6914: .v-command-panel-health-series-head > strong,
+6915: .v-command-panel-health-verdict strong,
+6916: .v-command-panel-audience-title strong,
+6917: .v-command-panel-audience-subhead,
+6918: .v-command-panel-lifecycle strong,
+6919: .v-command-panel-confirm-title {
+6920:   color: var(--cmd-title-color);
+6921:   font-family: var(--cmd-font-title);
+6922:   font-size: var(--cmd-title-size);
+6923:   font-weight: 600;
+6924:   line-height: 1.15;
+6925:   letter-spacing: -0.015em;
+6926:   text-transform: none;
+6927: }
+6928:
+6929: /* Primary copy stays legible and white in the shared sans-serif body face. */
+6930: .v-command-panel-terminal-message,
+6931: .v-command-panel-item-label,
+7056: .v-command-panel-section-card,
+7057: .v-command-panel-metric-family,
+7058: .v-command-panel-analytics-block,
+7059: .v-command-panel-history-family,
+7060: .v-command-panel-insights-auditwrap,
+7061: .v-command-panel-control-group,
+7062: .v-command-panel-audience-card {
+7063:   min-width: 0;
+7064:   padding: 16px;
+7065:   border: 1px solid var(--cmd-line-strong);
+7066:   border-radius: 3px;
+7067:   background: rgba(255, 255, 255, 0.018);
+7068: }
+7179:
+7180: /* Declared operational controls now read as separate internal cards. */
+7181: .v-command-panel-controls,
+7182: .v-command-panel-control-group {
+7183:   gap: 16px;
+7184: }
+
+15ed3a31aa06bc039cf40b9653e7e8c34a19ccce:rora-frontend/src/verse-reader-phone.css
+sha256 815c7f4f075827aa48ee31a4ff7472f6c33a565ec1e6e03fe97f39a46e2d4196
+111:   .rd-command-page .v-command-panel {
+112:     --cmd-bg: var(--rd-bg); --cmd-panel: var(--rd-panel); --cmd-panel-strong: var(--rd-elev);
+113:     --cmd-line: var(--rd-line); --cmd-line-strong: var(--rd-line-s);
+114:     --cmd-text: var(--rd-tx); --cmd-muted: var(--rd-dim); --cmd-dim: var(--rd-faint);
+115:     --cmd-title-color: var(--rd-tx); --cmd-body-color: var(--rd-tx); --cmd-meta-color: var(--rd-dim);
+116:     --cmd-font-title: var(--rd-ui); --cmd-font-body: var(--rd-ui); --cmd-font-meta: var(--rd-mono);
+117:     border: 0; border-radius: 0; font-family: var(--rd-ui);
+118:   }
+130:   .rd-command-page .v-command-panel-content { min-height: 0; background: var(--rd-bg); overscroll-behavior: contain; }
+131:   /* Legacy task buttons supplied literal white. Keep every child-page role
+132:    * on the same Verse palette, including native select popups. */
+133:   .rd-command-page :is(.v-command-panel-home-action, .v-command-panel-control-command, .v-command-panel-item, .v-command-panel-setup-task) { color: var(--cmd-body-color); }
+134:   .rd-command-page :is(select, select option, select optgroup) { color-scheme: normal; color: var(--rd-tx); background: var(--rd-panel); }
+135:   .rd-command-page [data-phone-section="false"] .v-command-panel-content,
+136:   .rd-command-page [data-phone-section="true"] .v-command-panel-section-nav { display: none; }
+137:   .rd-command-page .v-command-panel-section-headline { font: 600 20px/1.3 var(--rd-ui); letter-spacing: 0; text-transform: none; color: var(--rd-tx); }
+138:   .rd-command-page :is(input, textarea, select) { font-size: 16px; scroll-margin-block: 16px; }
+139: }
+140:
+141: /* V18 utility controls: preserve their accessible names and 44px targets.

@@ -1,0 +1,177 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-21T07:19:36.067Z",
+  "scale": "2",
+  "adjust": "200%",
+  "viewportScale": 1,
+  "viewportWidth": 384,
+  "viewportHeight": 832,
+  "viewportTop": 0,
+  "rootRect": {
+    "x": 0,
+    "y": 36,
+    "width": 384,
+    "height": 748,
+    "top": 36,
+    "right": 384,
+    "bottom": 784,
+    "left": 0
+  },
+  "scrolls": [
+    {
+      "class": "rd-note-body",
+      "height": 673,
+      "total": 1197,
+      "top": 0
+    },
+    {
+      "class": "rd-cinput",
+      "height": 109,
+      "total": 151,
+      "top": 0
+    },
+    {
+      "class": "rd-cinput abstract",
+      "height": 122,
+      "total": 170,
+      "top": 0
+    }
+  ],
+  "roles": [
+    {
+      "text": "Edit archive identity",
+      "fontSize": "38px",
+      "lineHeight": "45.6px",
+      "rect": {
+        "x": 18.711111068725586,
+        "y": 52.71111297607422,
+        "width": 292.5777893066406,
+        "height": 45.60000228881836,
+        "top": 52.71111297607422,
+        "right": 311.2889003753662,
+        "bottom": 98.31111526489258,
+        "left": 18.711111068725586
+      },
+      "color": "rgb(13, 13, 12)",
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 15.074851096189906
+    },
+    {
+      "text": "This changes how the archive presents itself. The Verse is still called “Daylight Letters” everywhere else, and renaming it is a separate action in the Command Panel.",
+      "fontSize": "26px",
+      "lineHeight": "42.9px",
+      "rect": {
+        "x": 18.711111068725586,
+        "y": 129.02223205566406,
+        "width": 346.5777893066406,
+        "height": 343.20001220703125,
+        "top": 129.02223205566406,
+        "right": 365.2889003753662,
+        "bottom": 472.2222442626953,
+        "left": 18.711111068725586
+      },
+      "color": "rgb(13, 13, 12)",
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 15.074851096189906
+    },
+    {
+      "text": "Archive display name",
+      "fontSize": "25px",
+      "lineHeight": "41.25px",
+      "rect": {
+        "x": 18.711111068725586,
+        "y": 488.22222900390625,
+        "width": 346.5777893066406,
+        "height": 41.25,
+        "top": 488.22222900390625,
+        "right": 365.2889003753662,
+        "bottom": 529.4722290039062,
+        "left": 18.711111068725586
+      },
+      "color": "rgb(81, 79, 75)",
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 6.335254920229143
+    },
+    {
+      "text": "Notes up to 7 short notes",
+      "fontSize": "31px",
+      "lineHeight": "51.15px",
+      "rect": {
+        "x": 18.711111068725586,
+        "y": 626.4944458007812,
+        "width": 343.3611145019531,
+        "height": 51.150001525878906,
+        "top": 626.4944458007812,
+        "right": 362.0722255706787,
+        "bottom": 677.6444473266602,
+        "left": 18.711111068725586
+      },
+      "color": "rgb(13, 13, 12)",
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 15.074851096189906
+    },
+    {
+      "text": "Archive description",
+      "fontSize": "25px",
+      "lineHeight": "41.25px",
+      "rect": {
+        "x": 18.711111068725586,
+        "y": 988.0389404296875,
+        "width": 346.5777893066406,
+        "height": 41.25,
+        "top": 988.0389404296875,
+        "right": 365.2889003753662,
+        "bottom": 1029.2889404296875,
+        "left": 18.711111068725586
+      },
+      "color": "rgb(81, 79, 75)",
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 6.335254920229143
+    }
+  ],
+  "minContrast": 6.335254920229143,
+  "active": "INPUT",
+  "activeRect": {
+    "x": 18.711111068725586,
+    "y": 537.4722290039062,
+    "width": 346.5777893066406,
+    "height": 69.02222442626953,
+    "top": 537.4722290039062,
+    "right": 365.2889003753662,
+    "bottom": 606.4944534301758,
+    "left": 18.711111068725586
+  },
+  "visibleHeight": "832px",
+  "keyboardInset": "0px",
+  "frameRect": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "outer": 0
+}
