@@ -1,0 +1,10 @@
+{
+  "observedAt": "2026-10-21T05:51:18Z",
+  "lastInput": "root Exit Verse target freshly inspected in Rora; subsequent screenshot showed non-Rora foreground",
+  "cause": "not established; active owner use cannot be ruled out",
+  "screen": "private capture retained locally, not published",
+  "fixtureStillInstalled": true,
+  "ordinaryArtifactReady": "e54b4fd7ede92b9026bc806f2cc55aa0630b2b285f2bdb2fdaa489f28f4c6211",
+  "action": "Stopped WDA and forwards; requested fresh idle confirmation before in-place restoration. No further device interaction or installation.",
+  "rootExitResult": "unverified due foreground transition; earlier worded Menu exit passed"
+}

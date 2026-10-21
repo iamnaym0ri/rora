@@ -1,0 +1,52 @@
+{
+  "source": "31a7b2f3cc27b0d4e2c753d8d82aa286717763b8",
+  "product": "e383b293ed7b53cfbf778f4e2d86687e7c3c2b8f",
+  "sourcePath": "docs/reports/verse-batch6/android/evidence/unit-b-ready",
+  "method": "Read-only exact git source; native Android captures inspected by iMac; not remotely driven by iMac",
+  "files": [
+    {
+      "path": "artifact.json",
+      "sha256": "040a9949f21f53ff5d057051adba4e001ae361291449803c9bce75bda6c63894"
+    },
+    {
+      "path": "night-home.png",
+      "sha256": "e97fd98ef33998fdad9b9ec1d753022e492d0758dd6200dddf43ee890f1b1012"
+    },
+    {
+      "path": "night-keyboard.png",
+      "sha256": "6ddd129ea7b7355c0b6e15f15fed85b90375e33d3ab386cd280d408c3b86dbc5"
+    },
+    {
+      "path": "night-editor.png",
+      "sha256": "461041fb149dc4abe3c241f419414b68770ea0d373d1b10a01bebaefb15fdcff"
+    },
+    {
+      "path": "night-menu.png",
+      "sha256": "b97afd54bf63ec4c54dcb0956f7d202493db471f985d4ce7787bf8390cca6e7e"
+    },
+    {
+      "path": "night-exit.png",
+      "sha256": "cd9a42033a2166454eb8e4b0e6bad05fe64812193c41f72f5d0e0113b71d0e23"
+    },
+    {
+      "path": "daylight-focus.png",
+      "sha256": "bf054019404b275032bf101d5d479f2f0b5285c452bffbe2111cbf3e9470064d"
+    },
+    {
+      "path": "final-daylight-menu.png",
+      "sha256": "85023131db266d7ce3264b32945937045787e8aabc1ca131e08a24d614d3d300"
+    },
+    {
+      "path": "phone-events.jsonl",
+      "sha256": "2c1d6039ad648f7755d2e90aaae205789d20629ab86e4e9c239f5a2c9a32cfcf"
+    },
+    {
+      "path": "contrast.txt",
+      "sha256": "98e08de33bc87c6acdb45126067c565e2c686fb6f4604f94dac4005ce20237ab"
+    },
+    {
+      "path": "final-status.json",
+      "sha256": "5d67e37ada48c6ba67b0866e824a1d3523f7fe047a1584d217e344248344b556"
+    }
+  ]
+}

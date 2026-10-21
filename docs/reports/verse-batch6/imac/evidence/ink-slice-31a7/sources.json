@@ -1,0 +1,42 @@
+{
+  "review": "31a7b2f3cc27b0d4e2c753d8d82aa286717763b8",
+  "product": "e383b293ed7b53cfbf778f4e2d86687e7c3c2b8f",
+  "native": "1a00eb448dc2ff5ff0695c1a3799c8689ed527c8",
+  "composition": "a1024064b71aba1de8e2e7479b95443e6b7d5daa",
+  "trees": {
+    "31a7b2f3cc27b0d4e2c753d8d82aa286717763b8": {
+      "rora-frontend/src": "1340e95ffb6e795fdecd5b6952cf49623d2fa095",
+      "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "backend-logic": "fab244f8f102b5dd380b22158f8359585b1a2ec4",
+      "shared": "0ba00103dd3cb7017858f8f984ce878a3e8d1ca2"
+    },
+    "e383b293ed7b53cfbf778f4e2d86687e7c3c2b8f": {
+      "rora-frontend/src": "1340e95ffb6e795fdecd5b6952cf49623d2fa095",
+      "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "backend-logic": "fab244f8f102b5dd380b22158f8359585b1a2ec4",
+      "shared": "0ba00103dd3cb7017858f8f984ce878a3e8d1ca2"
+    },
+    "1a00eb448dc2ff5ff0695c1a3799c8689ed527c8": {
+      "rora-frontend/src": "1c7c4a59bbdc06d5a056ac23085006593d98d6ad",
+      "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "rora-frontend/ios": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "backend-logic": "f294d25656cb1e5129b14b049d3d63490eb20bb8",
+      "shared": "289c7cfd74ab803271f565bd5b43bfbd53395485"
+    },
+    "a1024064b71aba1de8e2e7479b95443e6b7d5daa": {
+      "rora-frontend/src": "1340e95ffb6e795fdecd5b6952cf49623d2fa095",
+      "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "rora-frontend/ios": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "backend-logic": "fab244f8f102b5dd380b22158f8359585b1a2ec4",
+      "shared": "0ba00103dd3cb7017858f8f984ce878a3e8d1ca2"
+    }
+  },
+  "publicationNonDocsDelta": "",
+  "compositionDelta": [
+    "rora-frontend/ios/App/App/RoraMainScrollPolicy.swift",
+    "rora-frontend/ios/App/App/SceneDelegate.swift",
+    "rora-frontend/ios/App/Tests/MainScrollPolicyFixtures/main.swift"
+  ]
+}

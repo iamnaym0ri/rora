@@ -1,0 +1,17 @@
+[
+  {
+    "file": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-slice-artifacts/private/48-root-main.png",
+    "sha256": "86e958e829f6c0c0ba4ee8d4e1f03528825c6089e484942f7353a1dd78b41f5b",
+    "reason": "real-account or non-Rora screen; intentionally not committed"
+  },
+  {
+    "file": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-slice-artifacts/private/before.png",
+    "sha256": "8c89a7e91ddbb3965a0ff8c968cf3677b00e81a9042125b37e61f338459d8827",
+    "reason": "real-account or non-Rora screen; intentionally not committed"
+  },
+  {
+    "file": "/Users/josh/Projects/rora-main-b4/.b6-builds/ink-slice-artifacts/private/preinstall-main.png",
+    "sha256": "e8ffc0496e3885ca0f99a2131136948afb6f75f86d9a0b8a298f533807094c62",
+    "reason": "real-account or non-Rora screen; intentionally not committed"
+  }
+]
