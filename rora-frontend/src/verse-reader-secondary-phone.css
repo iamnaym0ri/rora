@@ -11,8 +11,8 @@
   .rd-reader-phone .rd-phone-description { font: 15px/1.65 var(--rd-ui); color: var(--rd-dim); margin: 0 0 28px; }
   .rd-reader-phone .rd-phone-heading { margin-bottom: 20px; }
   .rd-reader-phone :is(.rd-room-destinations,.rd-room-topics,.rd-room-desk) { margin-block: 24px; }
-  .rd-reader-phone .rd-room-destinations > button { display: grid; grid-template-columns: 24px minmax(0,1fr) 20px; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--rd-line); background: transparent; color: var(--rd-tx); text-align: start; font: 500 17px/1.5 var(--rd-ui); }
-  .rd-reader-phone .rd-room-number { font: 12px/1.5 var(--rd-mono); color: var(--rd-dim); }
+  .rd-reader-phone .rd-room-destinations > button { display: grid; grid-template-columns: minmax(24px,max-content) minmax(0,1fr) 20px; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--rd-line); background: transparent; color: var(--rd-tx); text-align: start; font: 500 17px/1.5 var(--rd-ui); }
+  .rd-reader-phone .rd-room-number { font: 12px/1.5 var(--rd-mono); color: var(--rd-dim); white-space: nowrap; }
   .rd-reader-phone .rd-room-topics > button { display: grid; grid-template-columns: minmax(0,1fr) 20px; width: 100%; min-height: 64px; gap: 4px 12px; margin-block: 8px; padding: 16px; text-align: start; border: 1px solid var(--rd-line); border-radius: 6px; background: var(--rdz-topicrail-bed, var(--rd-panel)); color: var(--rdz-topicrail-ink, var(--rd-tx)); font: 500 20px/1.35 var(--rd-italic); }
   .rd-reader-phone .rd-room-topics small { grid-column: 1; color: var(--rdz-topicrail-dim, var(--rd-dim)); font: 13px/1.5 var(--rd-ui); }
   .rd-reader-phone .rd-room-topics svg { grid-column: 2; grid-row: 1 / 3; align-self: center; }
@@ -29,6 +29,7 @@
   .rd-reader-phone .rd-edition-also span { display: flex; align-items: center; justify-content: space-between; }
   .rd-reader-phone .rd-edition-catalogue { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--rd-line-s); }
   .rd-reader-phone .rd-topics { flex-wrap: wrap; }
+  .rd-reader-phone .rd-nav { flex-wrap: wrap; }
   .rd-reader-phone .rd-topics-scroll { min-width: 0; flex-wrap: wrap; overflow: visible; }
   .rd-reader-phone .rd-work { padding: 18px 0; gap: 8px; min-height: 0; }
   .rd-reader-phone .rd-work h3 { font-size: 22px; }

@@ -807,8 +807,8 @@ export default function CommandPanelResourcesSection({
             {formError && <div className="v-command-panel-resource-error">{formError}</div>}
             <div className="v-command-panel-resource-actions">
               <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(false)} disabled={busy} aria-label="Cancel editing"><X size={18} aria-hidden="true" /></button>
-              <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy} data-role="resource-edit-save">
-                <Save size={14} strokeWidth={2} aria-hidden="true" /> Save
+              <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy} data-role="resource-edit-save" aria-label="Save resource">
+                <Save size={18} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
           </form>
@@ -843,13 +843,10 @@ export default function CommandPanelResourcesSection({
                     data-role="resource-open-file"
                     onClick={() => openFile(selected)}
                     disabled={fileBusy}
+                    aria-label={fileBusy ? "Opening file" : "Open file"}
+                    aria-busy={fileBusy}
                   >
-                    <ExternalLink size={14} strokeWidth={2} aria-hidden="true" />
-                    {fileBusy
-                      ? "Opening…"
-                      : resourceAccessMode(selected) === "private"
-                        ? "Open with signed link"
-                        : "Open file"}
+                    <ExternalLink size={18} strokeWidth={2} aria-hidden="true" />
                   </button>
                 </div>
                 {fileNotice && (

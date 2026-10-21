@@ -198,6 +198,8 @@ test('Resources quietly refresh and retain an open draft; access loss removes re
 for (const layout of ['reading_room', 'broadsheet']) test(`${layout}: enlarged composer contains visibility controls and native root exits`, async ({ page }) => {
   await openReader(page, phone, 'owner', { layoutKey: `reader.layout.${layout}.v1`, presentationSurfaces: resolveReaderPresentationV2(READER_PRESETS_V2[1]) });
   await page.evaluate(() => { document.documentElement.style.webkitTextSizeAdjust = '200%'; });
+  const navOverflow = await page.locator('.rd-reader-phone .rd-nav button').evaluateAll(elements => elements.filter(el => el.getBoundingClientRect().right > innerWidth + 1).map(el => el.textContent));
+  expect(navOverflow).toEqual([]);
   await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
   await page.locator('[data-section="recipe"].v-command-panel-section-btn').click();
   await page.locator('[data-command-id="reader:new-work"]').click();
@@ -209,4 +211,15 @@ for (const layout of ['reading_room', 'broadsheet']) test(`${layout}: enlarged c
   await page.locator('.rd-cactions button').first().click();
   await page.evaluate(async () => { const { dismissNativeTop } = await import('/src/platform/backStack.js'); if (!dismissNativeTop()) throw new Error('Missing root Back layer'); });
   await expect(page).not.toHaveURL(/\/verse\//);
+});
+
+test('Reading Room enlarged ordinals keep one line and leave room for their labels', async ({ page }) => {
+  await openReader(page, phone, 'owner', { layoutKey: 'reader.layout.reading_room.v1' });
+  await page.evaluate(() => { document.documentElement.style.webkitTextSizeAdjust = '200%'; });
+  const rows = await page.locator('.rd-room-number').evaluateAll(elements => elements.map(el => {
+    const style = getComputedStyle(el); const number = el.getBoundingClientRect(); const label = el.nextElementSibling.getBoundingClientRect();
+    return { lines: number.height / parseFloat(style.lineHeight), right: number.right, labelLeft: label.left };
+  }));
+  expect(rows).toHaveLength(3);
+  for (const row of rows) { expect(row.lines).toBeLessThan(1.1); expect(row.right).toBeLessThan(row.labelLeft); }
 });
