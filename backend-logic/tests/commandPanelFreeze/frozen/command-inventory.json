@@ -155,7 +155,7 @@
     ],
     "caveat": "The service/authority columns below were traced by the deep recon, not re-executed here. A backend refactor can invalidate them without failing this suite. Named as a gap in the Phase 0a report §F."
   },
-  "commandCount": 200,
+  "commandCount": 201,
   "commands": [
     {
       "id": "access:invite-links",
@@ -18832,6 +18832,95 @@
       "annotated": true
     },
     {
+      "id": "reader:feature-work",
+      "dynamic": false,
+      "recipeKey": "reader",
+      "retired": false,
+      "archetypeKey": "editorial_journal",
+      "provider": "recipe:reader",
+      "source": "recipe",
+      "group": "recipe",
+      "section": "recipe",
+      "label": "Choose a featured work",
+      "description": "Open the works list and choose Feature on a work.",
+      "keywords": [
+        "feature",
+        "work"
+      ],
+      "requiredRole": "owner",
+      "requiredCapability": "verse.content.publish",
+      "danger": false,
+      "requiresConfirmation": false,
+      "intent": "READER_RUNTIME_ACTION",
+      "payloadShape": {
+        "action": "string",
+        "recipe": "string"
+      },
+      "embeddedSection": null,
+      "priority": 15,
+      "telemetryKey": null,
+      "badge": null,
+      "roleStates": {
+        "owner": "emitted-enabled",
+        "admin": "emitted-disabled",
+        "cohost": "emitted-disabled",
+        "co_host": "emitted-disabled",
+        "co-host": "emitted-disabled",
+        "host": "emitted-disabled",
+        "steward": "emitted-disabled",
+        "mod": "emitted-disabled",
+        "moderator": "emitted-disabled",
+        "member": "emitted-disabled",
+        "unknown_string": "emitted-disabled",
+        "guest": "not-emitted",
+        "visitor": "not-emitted",
+        "missing": "not-emitted"
+      },
+      "designAuthorityStates": {
+        "testing": true,
+        "sealed": true,
+        "suspended": true,
+        "absent": true
+      },
+      "ownerMembershipStates": {
+        "owner_active": "emitted-enabled",
+        "owner_drifted": "emitted-enabled"
+      },
+      "capabilityGate": "recipe",
+      "intentResolves": true,
+      "destinationShapes": [
+        "runtime-dispatch"
+      ],
+      "destinationSheets": [],
+      "verseNavLine": 3959,
+      "handlerBodyHash": "e77ceb17a960d789",
+      "destinationComponents": [],
+      "destinationHttp": [],
+      "panelControlSurface": null,
+      "panelControlSection": null,
+      "observableResultToCaller": "typed-result",
+      "outcomeVisibleAtDestination": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": false,
+        "busyState": false
+      },
+      "confirmationToday": {
+        "mechanism": "none",
+        "prompts": []
+      },
+      "panelDanger": false,
+      "panelRequiresConfirmation": false,
+      "panelConfirmAction": null,
+      "panelExecutable": true,
+      "terminalAuthority": {
+        "service": "readerRuntimeService (on the later submit, not on dispatch)",
+        "enforces": "dispatch returns {handled, reason} and toasts when the runtime is absent; the write itself derives canonical owner / active membership"
+      },
+      "knownDefects": [],
+      "annotated": true
+    },
+    {
       "id": "reader:new-work",
       "dynamic": false,
       "recipeKey": "reader",
@@ -19430,12 +19519,11 @@
       "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "READER_RUNTIME_ACTION",
+      "intent": "OPEN_COMMAND_PANEL",
       "payloadShape": {
-        "action": "string",
-        "recipe": "string"
+        "initialSection": "string"
       },
-      "embeddedSection": null,
+      "embeddedSection": "setup",
       "priority": 10,
       "telemetryKey": "command.reader.view_setup",
       "badge": null,
@@ -19468,12 +19556,19 @@
       "capabilityGate": "setup",
       "intentResolves": true,
       "destinationShapes": [
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
-      "verseNavLine": 3760,
-      "handlerBodyHash": "e77ceb17a960d789",
-      "destinationComponents": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3554,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelSetupSection",
+          "source": "blocks/features/commandPanelOperationalSections.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -19493,8 +19588,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "readerRuntimeService (on the later submit, not on dispatch)",
-        "enforces": "dispatch returns {handled, reason} and toasts when the runtime is absent; the write itself derives canonical owner / active membership"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true

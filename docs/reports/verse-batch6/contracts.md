@@ -239,6 +239,27 @@ Findings:
 - **CH-4** (source search; verify on an unbound fixture). For **unbound** Channel Hubs (Verses created before the V1 default binding), the legacy sheet offers palette, surface, density, typography, rail, channel row, member rail and navigation-skin presets. The Switchboard, Stage Rail and Community Map roots read the Studio presentation and the runtime **accent** (`channelHubPresentationTokens.js`); I found no consumer for the other `designProfile` selectors. Same shape as Reader L10: show only effective controls for unbound Channel Hubs. New Channel Hubs are Studio-bound and never see the sheet.
 - **CH-L1** (named serious limitation; see C6-LIM).
 
+### C6-CH-HIST Channel Hub history continuation (I6-CH-06; set 7)
+
+The iMac found (I6-CH-06, C only) that the Hub reads 50 messages, replaces its rows, and the Stage adapter reports `nextCursor: null`, so a long history can't be reached. This is what the server supports **today**: the B6 backend and the deployed one are identical on this route. [C; C-live read-only 2026-10-21]
+
+- **Route:** `GET /verses/chat/messages?verseId=&room_id=&channel_id=&limit=&before=` (channel threads), and `GET /verses/dm/messages?…&threadId=&limit=&before=` (DMs, same rule).
+  - `limit`: default 50, maximum 100.
+  - `before`: an ISO timestamp. The server returns the newest `limit` messages with `created_at` **strictly earlier** than it.
+  - Order: `messages` come oldest → newest.
+  - Authorization: every page passes the same read authority as the first (`resolveChannelHubChatAuthority`, action `read`: membership and the channel's `read_policy`; a mute restricts posting only). Losing access mid-scroll answers the existing typed denials (`CHAT_ACCESS_DENIED`, `CHAT_TARGET_UNAVAILABLE`), never a partial page.
+  - Index: `idx_verse_chat_messages_channel (channel_id, created_at DESC)` serves this query. No schema change is needed.
+- **Client continuation (android):**
+  1. First page: as today (`limit=50`, no `before`).
+  2. "Earlier messages": send `before` = the `created_at` string **exactly as received** on the oldest message held. Prepend the result and dedupe by `id`. Keep realtime and new-message refresh on the newest page only.
+  3. **End of history = an empty page.** A page shorter than `limit` does **not** mean the end: Verse-bound sender and moderation filters run after the database limit. Keep the control until a page comes back empty.
+  4. Stage adapter: `nextCursor` = the oldest held `created_at` while the last page was non-empty, else `null`. Never call a loaded window "complete history".
+- **Named limitation CH-HIST-1:** the cursor is a timestamp, not a keyset.
+  - Two messages committed with the **identical** `created_at` that straddle a page boundary would skip the second (strict `<`). This only happens with same-transaction inserts; ordinary sends are separate transactions. Live: 0 tie groups across all channels.
+  - A page whose `limit` rows are **all** filtered out returns empty and stops the scroll early (50+ consecutive hidden messages).
+  - Message ids are UUIDs, so they can't break ties.
+  - **Repair path (proposed, not built this turn):** a server-issued opaque `nextCursor` over `(created_at, id)`, with `hasMore` computed from the pre-filter fetch. Source-only and additive (old clients unaffected); the existing index serves it. To be built on the coordinator's word as part of B6-1.12.
+
 ### C6-CMD.SH Sections every recipe shares (set 3)
 
 | Control | Who | Endpoint | Persists | Finding |
@@ -276,7 +297,7 @@ Rules: `done` from the Verse's own state (active non-removed works, topics, feat
 
 **Set 6 (SR6-05):**
 - The work facts are existence reads over qualifying rows, never a bounded sample. Archived works are excluded in the query, removed or quarantined ones per page, and the read pages until it finds a work or runs out.
-- **For Reader, `done` is `true`, `false` or `null`.** `null` means not observed: the Verse couldn't be read to an answer within the bound (over 1000 candidate works, all removed), or that step's probe failed (the reference list or the persisted share record). Treat it like an absent key: fall back to the persisted record, and don't present the step as definitely unfinished. The panel's current merge (`done === true` only) already does this.
+- **For Reader, `done` is `true`, `false` or `null`.** `null` means not observed: the Verse couldn't be read to an answer within the bound (over 1000 candidate works, all removed), or that step's probe failed (the reference list or the persisted share record). Treat it like an absent key, and don't present the step as definitely unfinished. **Set 7:** from android `3f124096`, the panel takes Reader completion from the server only (`usesObservedSetupCompletion('reader')`; Showcase and Channel Hub keep the union with the click record). This is correct: the server derivation already folds in the persisted `share-reader` record, and Reader's `setupTasks/:key/done` writes only that key. Under the observed-only policy, there is no client fallback for a `null` row: render it neutral (neither ticked nor offered as the next step).
 - A topic counts only if its key is non-empty (a work without a topic stores `""`). A row's `commandId` is the Command Panel row to open. The panel's merge stays as it is (`setup_tasks` OR `setup_progress`). Every other recipe still gets the Channel Hub observer. [C, I: `tests/verseB6ReaderSetupWiring.test.mjs` 28/28, including the iMac's density repro, the removed-featured case and failed probes; P2: the filters on PostgreSQL, pgproof C1]
 
 ---
@@ -533,4 +554,5 @@ Set 6: this is the only migration written and proven, and it is **not applied**.
 | 3 | 2026-10-21 | backend `2609c1c9` + `db2626d1` (pin 409); docs `c0e456cd` | full C6-CMD.SC and C6-CMD.CH maps; C6-CMD.SH shared sections; SH-1 (mute ignored in Reader/Showcase discussions) fixed; R1 report-queue projection (no reporter id) and R2 report dedupe; CH-1, CH-2, CH-4, SC-3 client contracts; C6-DS (Design Studio check incl. 3 disposable-Postgres proofs); C6-OPS operation map; C6-LIM named limitations (CH-L1 with a NEW SYSTEM proposal); F2 answered (client-only) |
 | 4 | 2026-10-21 | backend `394d0d87`; this revision's docs commit | C6-FRAME-01 (android's Reader frame exit reviewed, frozen `EXIT_VERSE` reconciled); C6-ID.F2 contract: cold-entry `identity` on `/verses/resolve/:slug` |
 | 5 | 2026-10-21 | docs `48d078d8` | C6-NATIVE-01 assembly gate from the ios-review of `31456da5` (native `1a00eb44` passes; release only with every /verse input surface proven on iPhone) |
-| 6 | 2026-10-21 | this revision's commit | iMac review #593 (SR6-01..05) addressed. C6-OP.1 rewritten on the B5 receipt boundary (atomic; typed outcomes; client contract). C6-OPS: Reader create, Verse report and Showcase create classes corrected. C6-SETUP: `done: null`. C6-LIM: "none in practice" removed; R2-overlap and SC-OP named. C6-SCHEMA: the report-uniqueness migration (written, proven, not applied) |
+| 7 | 2026-10-21 | this revision's commit | Command freeze reconciled to android `3f124096` (reader:feature-work added; reader:view-setup → embedded Setup section; embedded.setup's observed-completion helper), each reviewed against L1/C6-SETUP; C6-SETUP Reader observed-only note; new C6-CH-HIST (I6-CH-06) with named limitation CH-HIST-1 |
+| 6 | 2026-10-21 | `f74dc0b6` | iMac review #593 (SR6-01..05) addressed. C6-OP.1 rewritten on the B5 receipt boundary (atomic; typed outcomes; client contract). C6-OPS: Reader create, Verse report and Showcase create classes corrected. C6-SETUP: `done: null`. C6-LIM: "none in practice" removed; R2-overlap and SC-OP named. C6-SCHEMA: the report-uniqueness migration (written, proven, not applied) |
