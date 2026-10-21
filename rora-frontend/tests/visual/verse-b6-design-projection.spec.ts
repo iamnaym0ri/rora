@@ -101,5 +101,16 @@ test.describe('legacy tool chrome and failure',()=>{
   await expect(page.locator('[data-role="sheet-error"]')).toBeVisible();await expect(page.locator('[data-role="sheet-success"]')).toHaveCount(0);
   const result=await page.locator('.rd-design-page').evaluate((el,fn)=>{const frame=el.getBoundingClientRect();return {contrast:(0,eval)('('+fn+')')(el),outer:scrollY,controls:[...el.querySelectorAll('button,input')].filter(e=>e.getBoundingClientRect().height).map(e=>({text:e.textContent,rect:e.getBoundingClientRect().toJSON(),frame:frame.toJSON()}))}},commandTextContrast.toString());
   expect(result.contrast.failures).toEqual([]);expect(result.outer).toBe(0);for(const c of result.controls){expect(c.rect.width).toBeGreaterThanOrEqual(44);expect(c.rect.height).toBeGreaterThanOrEqual(44);expect(c.rect.right).toBeLessThanOrEqual(c.frame.right+1);expect(c.rect.left).toBeGreaterThanOrEqual(c.frame.left-1);}
+  for(const height of [474,832]){
+   await page.setViewportSize({width:384,height});await page.waitForTimeout(300);
+   const bounds=await page.locator('.rd-design-page').evaluate(el=>{
+    const box=s=>el.querySelector(s).getBoundingClientRect().toJSON();const close=el.querySelector('.v-sheet-close');const range=document.createRange();range.selectNodeContents(close);
+    return {root:el.getBoundingClientRect().toJSON(),panel:box('.v-overlay-panel'),sheet:box('.v-sheet'),head:box('.v-sheet-head'),close:box('.v-sheet-close'),glyph:range.getBoundingClientRect().toJSON(),safeBottom:parseFloat(getComputedStyle(el).paddingBottom)};
+   });
+   expect(bounds.panel.bottom).toBeCloseTo(bounds.root.bottom-bounds.safeBottom,0);
+   expect(bounds.sheet.bottom).toBeCloseTo(bounds.panel.bottom,0);
+   expect(bounds.close.top).toBeGreaterThanOrEqual(bounds.head.top);expect(bounds.close.bottom).toBeLessThanOrEqual(bounds.head.bottom);
+   expect(bounds.glyph.top).toBeGreaterThanOrEqual(bounds.close.top-1);expect(bounds.glyph.bottom).toBeLessThanOrEqual(bounds.close.bottom+1);
+  }
  });
 });

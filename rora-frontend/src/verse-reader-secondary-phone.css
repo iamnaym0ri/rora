@@ -127,4 +127,14 @@
   .rora-verse-runtime .rd-design-page .v-sheet .v-sheet-btn:hover { color: var(--rd-tx); background: var(--rd-elev); }
   .rd-design-page .v-sheet .v-design-custom-accent { height: auto; min-height: 44px; max-width: 100%; white-space: normal; }
   .rd-design-page .v-design-swatch[data-selected="true"] { box-shadow: 0 0 0 2px var(--rd-bg), 0 0 0 4px var(--rd-tx); }
+  /* Outrank the generic action-sheet phone selector, including its exclusions. */
+  .rora-verse-runtime.is-phone .v-overlay-root.rd.rd-design-page.variant-modal > .v-overlay-panel:not(.v-overlay-ch-account):not(.v-overlay-panel--verse-owner):not(.v-overlay-panel--command-panel):not(.v-overlay-panel--design-studio) {
+    height: 100% !important; max-height: none !important; padding: 0 !important;
+    border-radius: 0 !important; overflow: hidden; box-shadow: none;
+  }
+  .rd-design-page .v-sheet { max-height: none; }
+  .rd-design-page .v-sheet-head { padding-block: 6px; gap: 8px; }
+  .rd-design-page .v-sheet-title { min-width: 0; overflow-wrap: anywhere; }
+  .rd-design-page .v-sheet .v-sheet-close { flex: none; width: 44px; height: auto; line-height: 1.3; padding: 0; }
+  .rd-design-page .v-sheet-foot { background: var(--rd-panel); border-color: var(--rd-line); }
 }
