@@ -47,6 +47,7 @@ import {
   READER_PRESENCE_TTL_MS,
   summarizeReaderPresence,
 } from "./readerParticipationPolicy.js";
+import { CREATE_OPERATION_SIGNAL } from "./readerCreateReplay.js";
 
 export { READER_PRESENCE_TTL_MS, summarizeReaderPresence };
 
@@ -978,6 +979,8 @@ export async function getReaderRuntimeProjection({ verseId, userId }) {
       canShare: true,
     },
     share: readerArchiveShareTarget(context.verse, context.verseId),
+    // E-CREATE-RECOVERY-01: this backend honours create keys (C6-OP.1).
+    operations: { ...CREATE_OPERATION_SIGNAL },
     // Owner-only, server-derived (L2). Each row is the compiled task plus the
     // current copy, its Command Panel `commandId` and `done`.
     setup: setupRows,

@@ -4,7 +4,10 @@ One section per role, each kept current by its owner so a fresh session can resu
 
 ## server
 
-**Current state (2026-10-21, after set 19):**
+**Current state (2026-10-21, after set 20):**
+- **Set 20** (report `server/set20-2026-10-21.md`):
+  - E-CREATE-RECOVERY-01: `runtime.operations.keyedCreateReplay: true` on the Reader and Showcase runtimes is the trusted signal that create keys are honoured. C6-OP.1 rule: fresh read, exactly `true`, else read-only recovery.
+  - **The freeze reconciliation for android `dea5618a` is pending:** the SSH agent has no identities, so the commit can't be fetched and this set can't be pushed (owner action).
 - **Set 19** (report `server/set19-2026-10-21.md`): two items.
   - Freeze reconciliation 8 against android `583d8b02` (publication `2f401275`): Showcase Setup → embedded section; `EXIT_VERSE` gains the ShowcaseFrame sender. 9561/9561.
   - **E-PUBLIC-SHARE-01:** the public Showcase wall carries `share: { wallUrl }`, the canonical `/s/verse` link, or `null` with no public origin. Tests 23/23.
@@ -62,6 +65,7 @@ One section per role, each kept current by its owner so a fresh session can resu
 5. Client contract: Reader and Showcase create resends become safe only once the B6 backend is live.
 6. **Separate SENSITIVE item (account deletion), owner Q11:** the manifest anonymises `audience_token_verse_grants.granted_by_user_id`; it ships with the API bytes, needs no SQL, and its rollback is the API rollback (`server/set12-2026-10-21.md` §3).
 7. Approved Main change "owner Q10 21 Oct" ships with the API bytes (C6-MAIN-UPLOAD). Android's copy mapping must be in the same release so Main shows "this file can't be used".
+8. Create recovery (E-CREATE-RECOVERY-01): no ordering constraint. The client resends only when the B6 runtime says `operations.keyedCreateReplay === true`; until then it recovers read-only. Note it in the proposal; schedule no API rollback without the owner.
 
 **Read, in order:**
 1. `docs/reports/verse-batch6/server/set12-2026-10-21.md` (Q10, Q11), `set11-2026-10-21.md` (SR6-08), then `docs/reports/verse-batch6/server/set10-2026-10-21.md` (#624 fixes, revised grants migration), then `set8-2026-10-21.md` (Q4–Q6, SC-4, SC-OP, CH-HIST-1), then `set7-2026-10-21.md` (freeze reconciliation, C6-CH-HIST), then `docs/reports/verse-batch6/server/sr6-address-2026-10-21.md` (set 6: finding → fix → test, the migration, android's contract changes, limits).
@@ -80,4 +84,4 @@ One section per role, each kept current by its owner so a fresh session can resu
 - Disposable-Postgres proofs: `startDisposablePostgres(label, { image: "postgres:17" })` (the Supabase image isn't cached here). Embedded proofs need `LD_LIBRARY_PATH` pointed at a temp dir of soname symlinks to `backend-logic/node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`; never edit `node_modules`.
 - Directive #86 (standing): no production read of any kind through the relay (no `.env` values, no psql). Facts that need the live catalog become owner-run checks in the release proposal; the `/health` `deployedSha` HTTP check stays allowed.
 
-**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = `d36df7d9` (#628); set 11 = `3ea20bb2` (#636; iMac pass #640); set 12 = `c9963f51` (#647; iMac #652: executable and Q11 pass, SR6-09 docs); SR6-09 = `889bf5c2` (#655); set 13 = `ad661a16` (#658; iMac pass #662); set 14 = `b1ad95e7` (#667); set 15 = `9cbeab7f` (#678); set 16 = `2b0b72a7` (#683); set 17 = `7bd70271` (#687); set 18 = `01fc78ab` (#692); set 19 = the server-source after this commit (freeze reconciliation 8, E-PUBLIC-SHARE-01). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.
+**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = `d36df7d9` (#628); set 11 = `3ea20bb2` (#636; iMac pass #640); set 12 = `c9963f51` (#647; iMac #652: executable and Q11 pass, SR6-09 docs); SR6-09 = `889bf5c2` (#655); set 13 = `ad661a16` (#658; iMac pass #662); set 14 = `b1ad95e7` (#667); set 15 = `9cbeab7f` (#678); set 16 = `2b0b72a7` (#683); set 17 = `7bd70271` (#687); set 18 = `01fc78ab` (#692); set 19 = `432aa608` (#700); set 20 = this commit, local until the SSH agent is reloaded (E-CREATE-RECOVERY-01). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.

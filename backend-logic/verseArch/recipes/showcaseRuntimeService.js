@@ -72,6 +72,7 @@ import {
   projectShowcaseMetadata,
   resolveShowcaseResourceIds,
 } from "./showcaseMetadata.js";
+import { CREATE_OPERATION_SIGNAL } from "./readerCreateReplay.js";
 
 export { SHOWCASE_WORK_IMAGE_AUTHORITY, SHOWCASE_WORK_IMAGE_RENDITION };
 
@@ -959,6 +960,8 @@ export async function getShowcaseRuntimeProjection({ verseId, userId }) {
       subaccountId: context.actorSubaccount?.id ? String(context.actorSubaccount.id) : null,
     },
     share: shareTargets(context),
+    // E-CREATE-RECOVERY-01: this backend honours create keys (SC-OP).
+    operations: { ...CREATE_OPERATION_SIGNAL },
     setup: context.isOwner
       ? deriveShowcaseSetup({
           tasks,

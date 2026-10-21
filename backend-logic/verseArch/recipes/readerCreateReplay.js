@@ -34,6 +34,14 @@ import { mediaErrorResponse, typedUploadRefusal } from "../../shared/mediaErrors
 
 export const READER_CREATE_OPERATION_KIND = "main_post";
 
+// VERSE-B6 E-CREATE-RECOVERY-01: the trusted signal that THIS backend honours
+// create idempotency keys (C6-OP.1 Reader, SC-OP Showcase), projected on both
+// runtime reads. The deployed pre-B6 API has no such field and ignores the key,
+// so a client that does not read exactly `true` here never resends a create;
+// it recovers read-only. Defined beside the replay itself so the flag cannot
+// outlive the behaviour it promises.
+export const CREATE_OPERATION_SIGNAL = Object.freeze({ keyedCreateReplay: true });
+
 /**
  * The B5 operation for a keyed Reader create. The key arrives as the standard
  * `Idempotency-Key` header or, for the set-2 contract, `meta.idempotencyKey`;

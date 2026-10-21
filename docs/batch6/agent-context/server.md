@@ -4,33 +4,34 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source`, 2026-10-21, set 19. Freeze reconciliation 8 against android `583d8b02` (publication `2f401275`): 9 entries, 9561/9561. E-PUBLIC-SHARE-01: `share: { wallUrl }` on the public Showcase wall. Published as server-source (#94); see the TURN LOG.
+- **Last turn:** `server-continue-after-source`, 2026-10-21, set 20, for android #705.
+  - DONE: E-CREATE-RECOVERY-01 (`runtime.operations.keyedCreateReplay`), committed LOCALLY.
+  - NOT DONE: freeze reconciliation B6-E-FREEZE-02 against android `dea5618a`: six comparisons (`showcase:edit-statement`, count 201, `useId` in `sheets.createChatroom`/`editChatroom`/`createChannel`/`editChannel`).
+  - Why: `~/.ssh/rora-agent.sock` has no identities, so fetch and push fail. Published `blocked` (owner: reload the agent).
+- **On resume, first:**
+  1. `git status`; check that HEAD is the set 20 commit, then `git push origin server/verse-b6`.
+  2. `git fetch origin android/verse-b6`; reconcile the six comparisons against `dea5618a`'s product parent (tree in `/tmp/b6-freeze-dea5618a`), as in sets 13–19.
+  3. Publish ONE server-source naming the commit and the `operations` signal.
 - **Uncommitted files:** none after the turn's commit. Never commit `/tmp` material or other roles' untracked files.
 - **Done:**
-  - contracts through revision 19;
+  - contracts through revision 20;
   - SR6-01..09 closed;
-  - owner Q4, Q5, Q6, Q10 and Q11 implemented (Q12 is android's);
+  - owner Q4, Q5, Q6, Q10 and Q11 implemented;
   - freeze reconciliations 1–8;
-  - S-GRANT-NAME (set 16), D-RECOVERY-01 (set 18), E-PUBLIC-SHARE-01 (set 19).
-- **Publishing rules:**
-  - Intermediate results go out as `server-progress` (run limits). Publish `server-source` only when the coordinator asks, or for the final cumulative source.
-  - Publish only meaningful increments: fold small items into a substantial turn.
-- **Next, in order:**
-  1. Reconcile android's batched freeze deltas (#75) against the exact product commit.
-  2. Answer android contract requests (Unit E: SC-3 statement editor, C6-OP.1/SC-OP recovery, held media). Remaining partner rows: 1.12, 1.14, 1.18–1.22, 1.25.
-  3. `server-complete` ONLY when android units C–E are done and no backend work remains.
-  4. Assembly on `server/verse-b6-r` and the ONE release proposal. Live-catalog facts become owner-run checks (#86).
+  - S-GRANT-NAME (16), D-RECOVERY-01 (18), E-PUBLIC-SHARE-01 (19), E-CREATE-RECOVERY-01 (20).
+- **Publishing:** consumable results as `server-source` (coordinator, replaces #87), one cumulative handoff per meaningful increment.
+- **Next after that:** answer android contract requests (Unit E rest); `server-complete` only when units C–E are done; then assembly and the ONE release proposal (live-catalog facts become owner-run checks, #86).
 - **Open owner items:**
-  - Track A siblings `created_by_user_id` and `granted_owner_user_id`;
-  - the wider deletion census (`evidence/set12-wider-census.txt`);
-  - Main post create and the legacy Feed post still answer 500 for an inspector refusal.
-- **Blockers:** none.
+  - Track A siblings;
+  - the wider deletion census;
+  - Main post create and the legacy Feed post still answer 500.
+- **Blockers:** the SSH agent reload (owner).
 
 ## 2. READ FIRST
 
 1. `docs/reports/verse-batch6/index.md`, server section (current state, release inputs, board).
 2. `docs/reports/verse-batch6/contracts.md`, revision log at the end, then C6-CH-GRANT, C6-MAIN-UPLOAD, C6-DEL-TRACKA and C6-OP.1.
-3. The latest set reports in `docs/reports/verse-batch6/server/` (`set19` back to `set10`).
+3. The latest set reports in `docs/reports/verse-batch6/server/` (`set20` back to `set10`).
 4. `backend-logic/tests/commandPanelFreeze/README.md` (reconciliations 1–5).
 5. The brief: `/home/iamnaym0ri/.local/state/rora-relay/briefs/VERSE-B6-r1.md`.
 
@@ -56,6 +57,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Relay:** `post_message` bodies must be at most 4000 characters (resend trimmed if rejected); call `update_pinboard` before `post_message`; one handoff per turn.
 - **Real recipeState handler tests:** mock `shared/db.js` with memoryTables, and partially mock `verseModel` (`fetchVerseById`, `fetchActiveMembership`) and `recipeInstanceService` (`getActiveRecipeInstanceForVerse` → null). The response is `{ recipe_state, traceId }` (see `tests/verseB6ChannelAccessMembers.test.mjs`).
 - **ShowcaseRuntimeError** carries `httpStatus` (not `status`) and `code`; match both in rejects assertions.
+- **SSH agent empty** (`ssh-add -l` → no identities): fetch and push fail. Do the server work locally, commit, then publish `blocked` with the role brief's ssh-add command. The repo is private; there is no `gh` and no HTTPS credential.
 - **Lessons:**
   - Label disposable-PostgreSQL proofs I, never P2.
   - Describe handlers exactly as they are (SR6-09): Look Into sends carry no `definite`/`operation`, and a group update saves its name before the avatar refusal.
@@ -73,4 +75,5 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-21 set 16 (`2b0b72a7`): S-GRANT-NAME, `member` on the owner's channel_grants and access_requests; 7/7 tests; freeze 9561/9561.
 - 10-21 set 17 (`7bd70271`): freeze reconciliation 6 (android `8e0cb7f4`, `authorizeRequiredRole`, 9561/9561); #86 applied (production-read recipe removed).
 - 10-21 set 18 (`01fc78ab`): freeze reconciliation 7 (android `57418695`, 9 entries); D-RECOVERY-01 by-id report read and queue 503; tests 9/9.
-- 10-21 set 19 (this turn's commit, see the board): freeze reconciliation 8 (android `583d8b02`, 9 entries); E-PUBLIC-SHARE-01 public wall `share.wallUrl`; tests 23/23.
+- 10-21 set 19 (`432aa608`): freeze reconciliation 8 (android `583d8b02`, 9 entries); E-PUBLIC-SHARE-01 public wall `share.wallUrl`; tests 23/23.
+- 10-21 set 20 (local commit, unpushed): E-CREATE-RECOVERY-01 `operations.keyedCreateReplay`; freeze for `dea5618a` pending (SSH agent empty → blocked).

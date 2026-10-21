@@ -242,6 +242,15 @@ describe("E-PUBLIC-SHARE-01: the signed-out wall shares the canonical Verse link
   });
 });
 
+describe("E-CREATE-RECOVERY-01: the Showcase runtime carries the keyed-create signal", () => {
+  test("the member runtime says keyedCreateReplay: true; the signed-out wall (no create) does not", async () => {
+    const runtime = await showcase.getShowcaseRuntimeProjection({ verseId: 41, userId: OWNER });
+    expect(runtime.operations).toEqual({ keyedCreateReplay: true });
+    const wall = await showcase.getPublicShowcaseWall({ slug: "harbour-wall" });
+    expect(wall).not.toHaveProperty("operations");
+  });
+});
+
 describe("SC-4: 'Add work details' is read from the whole wall", () => {
   const progress = async () => Object.fromEntries((await showcase.showcaseSetupProgress({ verseId: 41, userId: OWNER })).map((r) => [r.key, r.done]));
   test("a detailed work past the first page completes the step (the first page holds only bare works)", async () => {
