@@ -12,6 +12,9 @@ for (const layout of hubLayouts) for (const palette of ['foundry','porcelain']) 
   await page.getByRole('button',{name:'Choose a GIF',exact:true}).click();
   const picker=page.getByRole('dialog',{name:'GIF picker'});
   await expect(picker.getByRole('textbox',{name:'Search GIFs'})).toBeVisible();
+  await page.evaluate(()=>document.querySelector('.rora-verse-runtime').style.setProperty('--mobile-visible-height','474px'));
+  expect((await picker.locator('.main-gif-modal-card').boundingBox())!.y + (await picker.locator('.main-gif-modal-card').boundingBox())!.height).toBeLessThanOrEqual(474);
+  await page.evaluate(()=>document.querySelector('.rora-verse-runtime').style.removeProperty('--mobile-visible-height'));
   const contrast=await picker.evaluate(commandTextContrast);
   expect(contrast.failures.filter(row=>!row.disabled&&row.chain.every(c=>Number(c.opacity)>0)).map(r=>({text:r.text,ratio:r.ratio}))).toEqual([]);
   await picker.getByRole('textbox',{name:'Search GIFs'}).fill('fixture');
@@ -23,13 +26,20 @@ for (const layout of hubLayouts) for (const palette of ['foundry','porcelain']) 
   expect((await actions.evaluate(commandTextContrast)).failures.filter(row=>!row.disabled)).toEqual([]);
   await page.getByRole('menuitem',{name:'Edit message',exact:true}).click();
   await expect(page.getByRole('textbox',{name:'Edit message',exact:true})).toHaveValue('A fixture owned message');
+  await page.getByRole('textbox',{name:'Edit message',exact:true}).fill('An unsent edit');
   await page.evaluate(async()=>{const {dismissNativeTop}=await import('/src/platform/backStack.js');dismissNativeTop();});
+  await page.getByRole('button',{name:'Keep editing',exact:true}).click();
+  await expect(page.getByRole('textbox',{name:'Edit message',exact:true})).toHaveValue('An unsent edit');
+  await page.getByRole('button',{name:'Cancel edit',exact:true}).click();
+  await page.getByRole('button',{name:'Discard changes',exact:true}).click();
   await expect(page.getByRole('textbox',{name:'Edit message',exact:true})).toHaveCount(0);
   await expect(page.locator('.ch-phone')).toHaveAttribute('data-phone-view','channel');
   await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();
   await page.locator('.v-command-panel-section-btn[data-section=moderation]').click();
   await expect(page.getByPlaceholder('Search commands')).toHaveCount(0);
   await expect(page.locator('[data-role=command-panel-item]')).toHaveCount(0);
+  await page.evaluate(async()=>{const {dismissNativeTop}=await import('/src/platform/backStack.js');dismissNativeTop();});
+  await expect(page.getByPlaceholder('Search commands')).toBeVisible();
 });
 
 for(const width of [900,1440]) for(const layout of hubLayouts) test(`${layout} ${width}px retained desktop/tablet shell`,async({page})=>{

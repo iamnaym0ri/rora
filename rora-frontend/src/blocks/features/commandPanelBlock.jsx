@@ -819,7 +819,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     }
   }, [flat, activeIndex, runCommand, runTerminalInput, goBack, showDataSection, query, selectionExplicit]);
 
-  const phoneTaskPage = phonePage && (
+  const phoneTaskPage = phonePage && phoneSection && (
     (showModerationServices && allCommands.some(command => command.payload?.moderationPage))
     || (showAnalytics && Boolean(activeSectionPayload?.channelId))
   );
