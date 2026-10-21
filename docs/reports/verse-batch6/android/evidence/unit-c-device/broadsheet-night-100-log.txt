@@ -1,0 +1,11 @@
+{"name":"home","layout":"broadsheet","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"also","layout":"broadsheet","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"catalogue","layout":"broadsheet","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"work-title","layout":"broadsheet","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"discussion-keyboard","layout":"broadsheet","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"returned","layout":"broadsheet","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"menu","layout":"broadsheet","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"tasks","layout":"broadsheet","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"compose-keyboard","layout":"broadsheet","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[{"text":"Publish work","ratio":4.460655561795762}]}
+{"name":"menu-search-keyboard","layout":"broadsheet","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"reference-keyboard","layout":"broadsheet","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}

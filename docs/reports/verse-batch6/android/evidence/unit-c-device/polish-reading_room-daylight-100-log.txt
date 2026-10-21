@@ -1,0 +1,2 @@
+{"name":"home","layout":"reading_room","palette":"daylight","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"ordinals","layout":"reading_room","palette":"daylight","scale":"100","outer":0,"failures":[],"contrastFailures":[]}

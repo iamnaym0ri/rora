@@ -1,0 +1,18 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-design.config.ts --grep current Creator
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:30804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:27180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-design-projection.spec.ts:35:3 › current Creator returns Ink Archive and enters its locked projection (20.6s)
+  ok 2 tests\visual\verse-b6-design-projection.spec.ts:35:3 › current Creator returns Reading Room and enters its locked projection (9.5s)
+  ok 3 tests\visual\verse-b6-design-projection.spec.ts:35:3 › current Creator returns Broadsheet and enters its locked projection (9.8s)
+
+  3 passed (45.1s)

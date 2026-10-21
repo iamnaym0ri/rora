@@ -1,0 +1,18 @@
+{"name":"home","layout":"broadsheet","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"also","layout":"broadsheet","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"catalogue","layout":"broadsheet","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"work-title","layout":"broadsheet","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"discussion-keyboard","layout":"broadsheet","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"returned","layout":"broadsheet","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"menu","layout":"broadsheet","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"tasks","layout":"broadsheet","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"compose-keyboard","layout":"broadsheet","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[{"text":"Publish work","ratio":4.460655561795762}]}
+file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-c-device/capture.mjs:47
+  throw new Error('Target not reached: ' + expression);
+        ^
+
+Error: Target not reached: document.querySelector('.rd-cactions button[type="button"]')
+    at tap (file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-c-device/capture.mjs:47:9)
+    at async file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-c-device/capture.mjs:88:1
+
+Node.js v24.21.0

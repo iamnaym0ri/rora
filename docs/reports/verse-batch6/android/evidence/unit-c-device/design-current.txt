@@ -1,0 +1,27 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-design.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:30652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:10060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\reader-layout-design-studio-apply.spec.ts:226:3 › Design Studio Apply auto-refreshes ink once and keeps layout, URL and runtime (29.4s)
+  ok  2 tests\visual\reader-layout-design-studio-apply.spec.ts:226:3 › Design Studio Apply auto-refreshes room once and keeps layout, URL and runtime (14.9s)
+  ok  3 tests\visual\reader-layout-design-studio-apply.spec.ts:226:3 › Design Studio Apply auto-refreshes broad once and keeps layout, URL and runtime (14.9s)
+  ok  4 tests\visual\verse-b6-design-projection.spec.ts:9:50 › ink_archive unbound: persisted phone design and layout (10.5s)
+  ok  5 tests\visual\verse-b6-design-projection.spec.ts:9:50 › ink_archive V1: persisted phone design and layout (9.8s)
+  ok  6 tests\visual\verse-b6-design-projection.spec.ts:9:50 › ink_archive V2: persisted phone design and layout (12.9s)
+  ok  7 tests\visual\verse-b6-design-projection.spec.ts:9:50 › reading_room unbound: persisted phone design and layout (13.0s)
+  ok  8 tests\visual\verse-b6-design-projection.spec.ts:9:50 › reading_room V1: persisted phone design and layout (10.2s)
+  ok  9 tests\visual\verse-b6-design-projection.spec.ts:9:50 › reading_room V2: persisted phone design and layout (10.0s)
+  ok 10 tests\visual\verse-b6-design-projection.spec.ts:9:50 › broadsheet unbound: persisted phone design and layout (11.4s)
+  ok 11 tests\visual\verse-b6-design-projection.spec.ts:9:50 › broadsheet V1: persisted phone design and layout (13.3s)
+  ok 12 tests\visual\verse-b6-design-projection.spec.ts:9:50 › broadsheet V2: persisted phone design and layout (12.6s)
+
+  12 passed (2.8m)

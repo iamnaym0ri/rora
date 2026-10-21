@@ -1,0 +1,10 @@
+{"name":"home","layout":"reading_room","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"shelf","layout":"reading_room","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"work-title","layout":"reading_room","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"discussion-keyboard","layout":"reading_room","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"returned","layout":"reading_room","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"menu","layout":"reading_room","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"tasks","layout":"reading_room","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"compose-keyboard","layout":"reading_room","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[{"text":"Publish work","ratio":4.460655561795762}]}
+{"name":"menu-search-keyboard","layout":"reading_room","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"reference-keyboard","layout":"reading_room","palette":"night","scale":"100","outer":0,"failures":[],"contrastFailures":[]}

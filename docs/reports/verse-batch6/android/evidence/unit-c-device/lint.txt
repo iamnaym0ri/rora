@@ -1,0 +1,7 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/blocks/features/reader/roots/ReaderPhoneLayout.jsx src/blocks/features/commandPanelResourcesSection.jsx src/main/messages/components/GroupManageModal.jsx
+
+C:\rw\main-b4\rora-frontend\src\blocks\features\commandPanelResourcesSection.jsx
+  266:35  warning  The ref value 'readGeneration.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'readGeneration.current' to a variable inside the effect, and use that variable in the cleanup function  react-hooks/exhaustive-deps
+
+✖ 1 problem (0 errors, 1 warning)

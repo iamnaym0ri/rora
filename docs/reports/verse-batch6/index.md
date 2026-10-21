@@ -2,13 +2,17 @@
 
 ## Android
 
-**Current: first Unit C implementation, blocked before device build.** [Report](android/unit-c-reader-2026-10-21.md), [exact receipt](android/evidence/unit-c-reader/verification.json), [ledger](ledger.md). Product `106f865e7eff49d7319978dfdf5dffe606ac7715`; server `c9963f51` merged. Reading Room and Broadsheet homes, Reader task repair/copy and approved Q10 outcomes are implemented. 23 focused browser cases and 22 Node cases carry passing evidence. No Unit C physical claim.
+**Current: Unit C second progress, product `68492bf30bf8ae9794ee279d001b6ce4027d776d`.** [Report](android/unit-c-device-2026-10-21.md), [receipt](android/evidence/unit-c-device/verification.json), [ledger](ledger.md). Exact server `ad661a16398d68ed4161e6e840d2ce7a45274da5` merged at `3ed2df9e2`; B6-C-FREEZE-01 closed: mandatory isolation17, operations18/18, freeze9568/9568 and Android build pass without bypass.
 
-Mandatory build stopped: isolation17, operations18/18, freeze9559/9568. Server must reconcile the nine Reader handler entries for the in-panel Add Reference repair (B6-C-FREEZE-01), then Android resumes the A16 install/NR-1/new-layout captures. Account30/12drafts/0actions and retained journal rows unchanged; no install; launcher, lock/forwards clear. Twelve authorized historical PNGs are now committed.
+Reading Room and Broadsheet use compact phone work rows, readable configured text, contained enlarged composer controls and explicit native root Back. Resources has quiet refresh with access-loss clearing and labelled utility icons; Add Reference opens its existing form. Q10 group edit rereads the persisted metadata after an avatar refusal, never resends the write. 27 Reader/Q10 browser cases and 15 Studio/projection/current-Creator cases carry passing focused evidence. The old layout-picker suite is a documented mismatch with the current describe-first Creator; no Main picker was introduced.
 
-VERSE DIRECTION:D1/D3/D4/D5/D6/D8; MAIN UI TOUCHED:owner Q10 21 Oct, Q5 carried; NEW SYSTEM:none. Full Unit C task/creator round-trips and both-phone review remain pending. Unit B a4662cfa colour-only iPhone proof still awaits iMac; prior frame passes are carried.
+A16: 8 layout/palette/scale journeys (84 captures), 12 home/Resource supplements, 4 final filter captures; 549 receipt checks. Reading Room shelf positions restore exactly; new-root Menu/hardware exits return Main; discussion/composer/Menu-search/Add Reference fields stay within474px with outer0. Final ordinary `8716476c…` restored/pulled equal, all152 assets match, fixture absent. Account30/12drafts/0actions and retained rows/local storage unchanged; sign-in/push cookie hashes retained, secure CSRF session token renewed and explicitly recorded. Launcher; keyboard/lock/forwards clear. This is the Android component of P2; Unit C iPhone review remains open.
 
-Prior: [colour class](android/command-state-colors-2026-10-21.md), [containment](android/command-containment-2026-10-21.md), [large text](android/a16-large-text-2026-10-21.md), [long visits](android/long-visit-slice-2026-10-21.md), [Set8/Q5](android/set8-slice-fix-2026-10-21.md), [Ink ready](android/unit-b-ready-2026-10-21.md), [source map](android/source-map.md).
+**Unit B passed** at exact `a4662cfa` in iMac #660, review docs `d04facd092557ac0294d73f64e8a9ce9c87196a9`; SLICE-01..05 closed. This does not clear Unit C. Next: V1/unbound Studio editing round-trips, native Studio/Creator inputs, complete secondary/Resource task and role checks, then Unit C physical slice review. Unit C iPhone evidence/owner acceptance remain pending; no Stage 1 delivery claim.
+
+VERSE DIRECTION: D1/D2/D3/D4/D5/D6/D7/D8/D10, scoped evidence in report. MAIN UI TOUCHED: “owner Q10 21 Oct” only this turn; Q5 carried unchanged. NEW SYSTEM: none. No deployment, migration, native or signing change.
+
+Prior: [first Unit C checkpoint](android/unit-c-reader-2026-10-21.md), [colour class](android/command-state-colors-2026-10-21.md), [containment](android/command-containment-2026-10-21.md), [large text](android/a16-large-text-2026-10-21.md), [long visits](android/long-visit-slice-2026-10-21.md), [Set8/Q5](android/set8-slice-fix-2026-10-21.md), [Ink ready](android/unit-b-ready-2026-10-21.md), [source map](android/source-map.md).
 
 ## server
 

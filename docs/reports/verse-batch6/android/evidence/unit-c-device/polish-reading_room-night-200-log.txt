@@ -1,0 +1,4 @@
+{"name":"home","layout":"reading_room","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"ordinals","layout":"reading_room","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"resource-open","layout":"reading_room","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[]}
+{"name":"resource-edit","layout":"reading_room","palette":"night","scale":"200","outer":0,"failures":[],"contrastFailures":[]}

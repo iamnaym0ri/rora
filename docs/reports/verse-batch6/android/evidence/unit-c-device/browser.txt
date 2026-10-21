@@ -1,0 +1,38 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts verse-b6-reader-c.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:4124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 23 tests using 1 worker
+
+(node:34596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-reader-c.spec.ts:10:3 › reading_room palette 0: distinct home, shelf/work return and Menu (14.7s)
+  ok  2 tests\visual\verse-b6-reader-c.spec.ts:44:3 › reading_room palette 0: member, large text and new input containment (4.5s)
+  ok  3 tests\visual\verse-b6-reader-c.spec.ts:10:3 › reading_room palette 1: distinct home, shelf/work return and Menu (5.9s)
+  ok  4 tests\visual\verse-b6-reader-c.spec.ts:44:3 › reading_room palette 1: member, large text and new input containment (5.6s)
+  ok  5 tests\visual\verse-b6-reader-c.spec.ts:10:3 › broadsheet palette 0: distinct home, shelf/work return and Menu (7.3s)
+  ok  6 tests\visual\verse-b6-reader-c.spec.ts:44:3 › broadsheet palette 0: member, large text and new input containment (6.2s)
+  ok  7 tests\visual\verse-b6-reader-c.spec.ts:10:3 › broadsheet palette 1: distinct home, shelf/work return and Menu (7.3s)
+  ok  8 tests\visual\verse-b6-reader-c.spec.ts:44:3 › broadsheet palette 1: member, large text and new input containment (5.6s)
+  ok  9 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:edit-profile (5.7s)
+  ok 10 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:edit-curator (5.0s)
+  ok 11 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:open-references (5.5s)
+  ok 12 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:add-reference (7.7s)
+  ok 13 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:open-curator (6.4s)
+  ok 14 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:feature-work (5.3s)
+  ok 15 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:view-setup (5.6s)
+  ok 16 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:stats (5.3s)
+  ok 17 tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar invalid_media_bytes: definite refusal clears only local file (7.4s)
+  ok 18 tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar unsupported_media_type: definite refusal clears only local file (6.2s)
+  ok 19 tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar file_too_large: definite refusal clears only local file (4.7s)
+  ok 20 tests\visual\verse-b6-reader-c.spec.ts:112:1 › Q10 profile media: refused selection cleared, existing profile retained (5.6s)
+  ok 21 tests\visual\verse-b6-reader-c.spec.ts:135:1 › Reading Room failed works read stays a failed read on its index (5.6s)
+  ok 22 tests\visual\verse-b6-reader-c.spec.ts:140:1 › Broadsheet featured-work command opens its catalogue list (6.3s)
+  ok 23 tests\visual\verse-b6-reader-c.spec.ts:149:1 › Q10 group created with refused avatar: show refusal and hand off the created group once (5.7s)
+
+  23 passed (2.5m)
