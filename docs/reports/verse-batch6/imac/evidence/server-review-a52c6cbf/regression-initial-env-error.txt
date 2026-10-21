@@ -1,0 +1,115 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a52c6cbf/backend-logic
+
+[21:49:10.076] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[21:49:10.097] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[21:49:10.125] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ❯ tests/readerDiscussionProjectionContract.test.mjs (0 test)
+[21:49:11.016] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[21:49:11.017] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[21:49:11.021] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:49:11.023] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:49:11.028] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:49:11.033] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[21:49:11.050] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "feedService.post"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[21:49:11.052] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[21:49:11.052] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[21:49:11.053] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[21:49:11.054] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:49:11.055] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/readerDiscussionProjectionContract.test.mjs [ tests/readerDiscussionProjectionContract.test.mjs ]
+Error: supabaseUrl is required.
+ ❯ validateSupabaseUrl ../../server-review-a8c3ee5a/backend-logic/node_modules/@supabase/supabase-js/src/lib/helpers.ts:86:10
+ ❯ new SupabaseClient ../../server-review-a8c3ee5a/backend-logic/node_modules/@supabase/supabase-js/src/SupabaseClient.ts:117:20
+ ❯ createClient ../../server-review-a8c3ee5a/backend-logic/node_modules/@supabase/supabase-js/src/index.ts:60:9
+ ❯ shared/supabaseAdmin.js:7:30
+      5| // requests, so its writes carry the request id too: a media delivery …
+      6| // belongs to whichever request changed media, through either client.
+      7| export const supabaseAdmin = createClient(
+       |                              ^
+      8|   process.env.SUPABASE_URL,
+      9|   process.env.SUPABASE_SERVICE_ROLE_KEY,
+ ❯ shared/stagedMediaUpload.js:5:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  88 passed (88)
+   Start at  21:49:06
+   Duration  4.59s (transform 6.78s, setup 0ms, import 11.31s, tests 461ms, environment 1ms)

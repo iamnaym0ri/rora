@@ -1,0 +1,179 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a52c6cbf
+
+ ❯ docs/reports/main-batch5/ios/review-server-7e2350ac/preview-probes.test.mjs (0 test)
+[21:48:13.690] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+PROBE report lookup failure: existing report + failed prior read ->503; one original report retained
+PROBE report overlap: same member/target, both lookup empty -> two reports/actions
+[21:48:14.253] WARN: report duplicate check failed; nothing filed
+    service: "rora-backend"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[21:48:14.722] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[21:48:14.722] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+PROBE setup scan: one active topic-bearing work behind 200 archived rows -> publish-first-work=true, choose-topics=true
+[21:48:16.134] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.135] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.141] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.142] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.145] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.147] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.152] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.155] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.157] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.160] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.208] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at fail (operationIdentity.js:14:45)",
+        "at operationReceipt (operationIdentity.js:46:63)",
+        "at readOperationResult (operationIdentity.js:52:17)",
+        "at insertOperationRow (operationIdentity.js:66:20)",
+        "at Module.createVersePost (sharedModels.js:357:17)",
+        "at Proxy.createVersePost (verseModel.js:2126:10)",
+        "at Module.createAestheticPost (verseService.js:13935:18)",
+        "at create (reader-review.test.mjs:125:3)",
+        "at <anonymous> (reader-review.test.mjs:296:21)"
+      ]
+    }
+[21:48:16.209] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[21:48:16.210] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.211] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[21:48:16.212] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.213] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.215] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.216] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.217] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.225] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.227] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.228] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.230] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+REVIEW SR6-06: stage changed-byte conflict 409 -> Reader 503 retryable; winner still one row
+REVIEW SR6-06: unsupported file -> Reader 503 retryable, no row/receipt
+[21:48:16.517] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at registryError (stagedMediaUpload.js:31:58)",
+        "at stageUpload (stagedMediaUpload.js:83:20)"
+      ]
+    }
+[21:48:16.517] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:48:16.519] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at transient (stagedMediaUpload.js:26:10)",
+        "at registryError (stagedMediaUpload.js:33:10)",
+        "at stageUpload (stagedMediaUpload.js:83:20)"
+      ]
+    }
+REVIEW SR6-06: expired stage -> Reader 503 retryable, no row/receipt
+[21:48:16.742] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at registryError (stagedMediaUpload.js:32:53)",
+        "at stageUpload (stagedMediaUpload.js:83:20)"
+      ]
+    }
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  docs/reports/main-batch5/ios/review-server-7e2350ac/preview-probes.test.mjs [ docs/reports/main-batch5/ios/review-server-7e2350ac/preview-probes.test.mjs ]
+Error: Cannot find module '/docs/reports/main-batch5/ios/review-server-7e2350ac/helpers/memoryTables.mjs' imported from /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a52c6cbf/docs/reports/main-batch5/ios/review-server-7e2350ac/preview-probes.test.mjs
+ ❯ docs/reports/main-batch5/ios/review-server-7e2350ac/preview-probes.test.mjs:35:32
+     33| process.env.FRONTEND_ORIGIN = 'https://rorasocial.com';
+     34| process.env.RORA_PUBLIC_MEDIA_ORIGIN = 'https://api.rorasocial.com';
+     35| const { createMemoryTables } = await import('./helpers/memoryTables.mj…
+       |                                ^
+     36| const service = await import('../shareArch/shareService.js');
+     37| const { publicEntryRouter, apiRouter } = await import('../shareArch/sh…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  30 passed (30)
+   Start at  21:48:11
+   Duration  4.78s (transform 4.85s, setup 0ms, import 7.50s, tests 639ms, environment 1ms)

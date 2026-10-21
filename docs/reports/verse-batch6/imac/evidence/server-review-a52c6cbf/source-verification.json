@@ -1,0 +1,81 @@
+{
+  "reviewBase": "a8c3ee5a71935a628f619ef08967517e3d52c70c",
+  "reviewHead": "a52c6cbf147ea9d5ea0eaeb9aab1c9db41107866",
+  "clientForFreeze": "3f124096e7328945c68c3eb247a4b269b071f8b1",
+  "checkedAt": "2026-10-21T02:52:00.544894+00:00",
+  "trees": {
+    "rora-frontend/src": {
+      "base": "1c7c4a59bbdc06d5a056ac23085006593d98d6ad",
+      "head": "1c7c4a59bbdc06d5a056ac23085006593d98d6ad"
+    },
+    "rora-frontend/ios": {
+      "base": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "head": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+    },
+    "rora-frontend/android": {
+      "base": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "head": "406850ec8e4d3f0f1789c454b279e5499e0f20ea"
+    },
+    "backend-logic": {
+      "base": "87dbb203064dabd45dfc1b8d5ff3a0420cdd7a14",
+      "head": "fab244f8f102b5dd380b22158f8359585b1a2ec4"
+    },
+    "shared": {
+      "base": "ddf25ab1f7347fa19646ce1aaf3d1e6abff8b7ba",
+      "head": "e2d4f1e7f2b78ba10ffeb2114598cae65344bb2d"
+    },
+    "rora-admin-portal": {
+      "base": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+      "head": "32ac791c2dc61f4450a10686bf4bae081a98016f"
+    },
+    "infra": {
+      "base": "05c948f48cb9ef0021620d19a472168e042663d6",
+      "head": "05c948f48cb9ef0021620d19a472168e042663d6"
+    }
+  },
+  "unchangedFiles": {
+    "backend-logic/package-lock.json": true,
+    "backend-logic/package.json": true,
+    "backend-logic/roraArch/reliability/operationIdentity.js": true,
+    "backend-logic/shared/stagedMediaUpload.js": true,
+    "backend-logic/verseArch/recipes/discussionOperation.js": true,
+    "backend-logic/verseArch/moderationRoutes.js": true,
+    "backend-logic/verseArch/recipes/recipePublicationRead.js": true,
+    "backend-logic/roraArch/contracts/verseDisplayName.js": true
+  },
+  "unchangedFunctions": {
+    "backend-logic/verseArch/verseService.js:getChatMessages": true,
+    "backend-logic/verseArch/verseService.js:getDmMessages": true,
+    "backend-logic/verseArch/verseService.js:projectVersePostForResponse": true,
+    "backend-logic/verseArch/services/verseModerationService.js:projectVerseReportForQueue": true
+  },
+  "artifactHashes": {
+    "backend-logic/scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql": "d41a871bd14dca75dec8939f125010c1566ae011784d13a2e3e9b23cf44adb59",
+    "backend-logic/scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.rollback.sql": "0d275188b8752bc42ba3f1998836a3169b0018287506055f115613be04b90d8f",
+    "backend-logic/tests/fixtures/verseB6LiveOperationFunctions.sql": "e40d991a5a5a67dc58c9652a4ac114eb36d57bd23c3e9a21ef9e184666593987",
+    "backend-logic/tests/verseB6Sr6Boundaries.pgproof.mjs": "9232226f77aba2d65f947fb83dcecfd3cbd0cebbbaa0f24d4ac5b40db4d631e4",
+    "docs/reports/verse-batch6/server/evidence/sr6-pgproof.json": "fc6fdb768956d22c2f9e6f8099a70542bad3b4e4eafa3737e6b01ceb42f3b232",
+    "docs/reports/verse-batch6/contracts.md": "21962538dba073569cc45faa572b54e74190375bf047636802540f008e770e0d"
+  },
+  "exactSnapshot": {
+    "trackedFilesVerified": 4102,
+    "mismatches": [
+      "rora-frontend/android/gradlew.bat"
+    ],
+    "normalizationOnly": {
+      "rora-frontend/android/gradlew.bat": "CRLF export normalization only; normalized contents equal, unused by backend review. No authored product diff."
+    },
+    "backendAndSharedAllExact": true
+  },
+  "set7ChangedPaths": [
+    "backend-logic/tests/commandPanelFreeze/README.md",
+    "backend-logic/tests/commandPanelFreeze/frozen/command-inventory.json",
+    "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+    "docs/reports/verse-batch6/contracts.md",
+    "docs/reports/verse-batch6/index.md",
+    "docs/reports/verse-batch6/server/evidence/set7-freeze.txt",
+    "docs/reports/verse-batch6/server/set7-2026-10-21.md"
+  ],
+  "legalActivationAllowed": false,
+  "independentPostgres": "Not run: docker executable absent (ENOENT before container/network creation); server proof inspected, not re-labelled independent."
+}
