@@ -19,7 +19,7 @@ function bridge(ink, bottom) {
   };
   const field = {
     parentElement: scroller, matches: () => true,
-    closest: selector => selector === '.rd-ink, .rd-command-page' && ink ? scroller : null,
+    closest: selector => selector === '.rd-ink, .rd-reader-phone, .rd-command-page' && ink ? scroller : null,
     getBoundingClientRect: () => ({ bottom: 590 }),
   };
   const document = {

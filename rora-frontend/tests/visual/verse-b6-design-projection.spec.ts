@@ -5,6 +5,23 @@ import { mockAuthenticatedApi, waitForAppReady } from './helpers';
 import { READER_PRESETS, resolveReaderPresentation } from '../../src/designStudio/core/recipes/reader/readerPresetCatalog.mjs';
 import { READER_PRESETS_V2, resolveReaderPresentationV2 } from '../../src/designStudio/core/recipes/reader/readerPresetCatalogV2.mjs';
 
+test('owner Q12 Creator placeholders and hints retain at least 4.5 contrast', async ({ page }) => {
+  await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+  await mockAuthenticatedApi(page);
+  await page.route('**/verses/hub', route => route.fulfill({ json: { joined: [], public: [], owned: [] } }));
+  await page.route('**/rora/main/verses/hub', route => route.fulfill({ json: { joined: [], directory: [], recommended: [], settingsContext: {}, buckets: {} } }));
+  await page.setViewportSize({ width: 384, height: 832 });
+  await page.goto('/main/verses'); await waitForAppReady(page, '.main-verses-section');
+  await page.getByRole('tab', { name: 'Create', exact: true }).click();
+  const root = page.getByTestId('verse-generate');
+  await expect(root.locator('textarea')).toBeVisible();
+  const result = await root.evaluate(commandTextContrast);
+  const rows = result.rows.filter(row => row.placeholder || row.class.includes('vg-hint'));
+  expect(rows.filter(row => row.placeholder).length).toBeGreaterThanOrEqual(3);
+  expect(rows.filter(row => row.class.includes('vg-hint')).length).toBeGreaterThanOrEqual(2);
+  expect(rows.filter(row => row.ratio < 4.5)).toEqual([]);
+});
+
 // Persisted server projections, including both frozen contract generations,
 // must survive a reload into every phone composition without changing layout.
 for (const layout of ['ink_archive', 'reading_room', 'broadsheet']) {

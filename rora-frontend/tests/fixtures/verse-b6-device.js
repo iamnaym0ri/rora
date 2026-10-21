@@ -30,8 +30,16 @@ new MutationObserver(() => {
   }
 }).observe(document.documentElement, { childList: true, subtree: true });
 const fetchAsset = window.fetch.bind(window);
-window.fetch = (input, init) => new URL(typeof input === 'string' ? input : input.url, location.href).origin === location.origin
-  ? fetchAsset(input, init) : Promise.reject(new Error('Fixture blocks external fetch'));
+window.fetch = (input, init) => {
+  const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+  // Exercise the real attachment controller's authorized receipt -> bytes ->
+  // blob path. Only this isolated origin can serve the synthetic image bytes.
+  if (url.origin === location.origin && /\/channel-hub\/messages\/[^/]+\/attachments\/[^/]+\/bytes$/.test(url.pathname)) {
+    proof.requests.push({ method:'BYTES', path:url.pathname });
+    return fetchAsset('/brand/default-avatar.png', init);
+  }
+  return url.origin === location.origin ? fetchAsset(input, init) : Promise.reject(new Error('Fixture blocks external fetch'));
+};
 const open = XMLHttpRequest.prototype.open;
 XMLHttpRequest.prototype.open = function(method, url, ...args) {
   if (new URL(url, location.href).origin !== location.origin) throw new Error('Fixture blocks external XHR');
@@ -53,7 +61,10 @@ axios.defaults.adapter = async config => {
     if (v.responses[key]) response = v.responses[key];
     if(v.channelHub && path === '/verses/chat/messages') {
       const params = config.params || Object.fromEntries(new URL(config.url, 'https://fixture.invalid').searchParams);
-      if(Number(params.verseId) === v.id) response = v.responses[`${path}?verseId=${v.id}&channel_id=${params.channel_id}`];
+      if(Number(params.verseId) === v.id) {
+        if(params.cursor) await new Promise(resolve=>setTimeout(resolve,600));
+        response = v.responses[`${path}?verseId=${v.id}&channel_id=${params.channel_id}${params.cursor?'&older':''}`];
+      }
     }
   }
   response ||= data.common[path];
