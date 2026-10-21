@@ -4997,6 +4997,7 @@ export {
   approveChannelAccessRequest,
   hasActiveChannelGrant,
   listActiveChannelGrantIds,
+  listChannelAccessMembers,
   listVerseChannelGrants,
   revokeChannelGrant,
 } from "./channelHub/access/channelGrants.js";
