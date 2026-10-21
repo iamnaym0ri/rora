@@ -12,8 +12,8 @@
 // permission-aware mount. Each implementation owns its form + mutation.
 // The host emits CLOSE_OVERLAY on success or backdrop-tap. Future recipes
 // (Aesthetic, Anime, etc.) can register their own sheets the same way.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { X, RotateCcw, Pipette } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { X, Save, RotateCcw, Pipette } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import { VERSE_ROLE, resolveVerseActor } from "../../commands/verseAuthority.js";
@@ -154,6 +154,7 @@ function InviteSheet({ ctx, close }) {
 }
 
 function CreateChatroomSheet({ ctx, close, refresh }) {
+  const fieldsId = useId();
   const [name, setName] = useState("");
   const [topic, setTopic] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
@@ -195,8 +196,8 @@ function CreateChatroomSheet({ ctx, close, refresh }) {
   return (
     <div className="v-sheet-body">
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Name</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-name`}>Name</label>
+        <input id={`${fieldsId}-name`}
           autoFocus
           className="v-sheet-input"
           maxLength={40}
@@ -208,8 +209,8 @@ function CreateChatroomSheet({ ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Topic</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-topic`}>Topic</label>
+        <input id={`${fieldsId}-topic`}
           className="v-sheet-input"
           maxLength={200}
           value={topic}
@@ -230,7 +231,7 @@ function CreateChatroomSheet({ ctx, close, refresh }) {
         </label>
       </div>
       <div className="v-sheet-foot">
-        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>Cancel</button>
+        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy} aria-label="Cancel"><X size={20} aria-hidden="true" /></button>
         <button
           type="button"
           className="v-sheet-btn primary"
@@ -247,6 +248,7 @@ function CreateChatroomSheet({ ctx, close, refresh }) {
 }
 
 function EditChatroomSheet({ payload, ctx, close, refresh }) {
+  const fieldsId = useId();
   const room = payload?.room || null;
   const [name, setName] = useState(room?.name || "");
   const [topic, setTopic] = useState(room?.topic || "");
@@ -314,8 +316,8 @@ function EditChatroomSheet({ payload, ctx, close, refresh }) {
   return (
     <div className="v-sheet-body">
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Name</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-name`}>Name</label>
+        <input id={`${fieldsId}-name`}
           className="v-sheet-input"
           maxLength={40}
           value={name}
@@ -325,8 +327,8 @@ function EditChatroomSheet({ payload, ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Topic</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-topic`}>Topic</label>
+        <input id={`${fieldsId}-topic`}
           className="v-sheet-input"
           maxLength={200}
           value={topic}
@@ -345,15 +347,16 @@ function EditChatroomSheet({ payload, ctx, close, refresh }) {
           Archive
         </button>
         <span className="v-sheet-foot-spacer" />
-        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>Cancel</button>
+        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy} aria-label="Cancel"><X size={20} aria-hidden="true" /></button>
         <button
           type="button"
           className="v-sheet-btn primary"
+          aria-label={busy ? "Saving" : "Save"}
           onClick={onSave}
           disabled={busy || !name.trim()}
           data-role="sheet-submit"
         >
-          {busy ? "Saving…" : "Save"}
+          <Save size={20} aria-hidden="true" />
         </button>
       </div>
       {error && <div className="v-sheet-error" data-role="sheet-error">{error}</div>}
@@ -371,6 +374,7 @@ function slugify(input) {
 }
 
 function CreateChannelSheet({ payload, ctx, close, refresh }) {
+  const fieldsId = useId();
   const targetRoom = useMemo(() => {
     const roomSlug = String(payload?.chatroomSlug || "").toLowerCase();
     if (!roomSlug) return ctx.activeRoom;
@@ -456,8 +460,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         In room: <strong>#{targetRoom.name}</strong>
       </div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Name</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-name`}>Name</label>
+        <input id={`${fieldsId}-name`}
           autoFocus
           className="v-sheet-input"
           maxLength={40}
@@ -469,8 +473,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Slug</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-slug`}>Slug</label>
+        <input id={`${fieldsId}-slug`}
           className="v-sheet-input"
           maxLength={40}
           value={effectiveSlug}
@@ -481,8 +485,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Topic</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-topic`}>Topic</label>
+        <input id={`${fieldsId}-topic`}
           className="v-sheet-input"
           maxLength={200}
           value={topic}
@@ -491,8 +495,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Kind</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-kind`}>Kind</label>
+        <select id={`${fieldsId}-kind`}
           className="v-sheet-input"
           value={kind}
           onChange={(e) => setKind(e.target.value)}
@@ -505,8 +509,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         </select>
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Who can post</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-who-can-post`}>Who can post</label>
+        <select id={`${fieldsId}-who-can-post`}
           className="v-sheet-input"
           value={writePolicy}
           onChange={(e) => setWritePolicy(e.target.value)}
@@ -518,8 +522,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         </select>
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Who can read</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-who-can-read`}>Who can read</label>
+        <select id={`${fieldsId}-who-can-read`}
           className="v-sheet-input"
           value={readPolicy}
           onChange={(e) => setReadPolicy(e.target.value)}
@@ -531,8 +535,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         </select>
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Posting mode</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-posting-mode`}>Posting mode</label>
+        <select id={`${fieldsId}-posting-mode`}
           className="v-sheet-input"
           value={postingMode}
           onChange={(e) => setPostingMode(e.target.value)}
@@ -544,7 +548,7 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         </select>
       </div>
       <div className="v-sheet-foot">
-        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>Cancel</button>
+        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy} aria-label="Cancel"><X size={20} aria-hidden="true" /></button>
         <button
           type="button"
           className="v-sheet-btn primary"
@@ -561,6 +565,7 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
 }
 
 function EditChannelSheet({ payload, ctx, close, refresh }) {
+  const fieldsId = useId();
   const channel = payload?.channel || null;
   const [name, setName] = useState(channel?.name || "");
   const [topic, setTopic] = useState(channel?.topic || "");
@@ -637,8 +642,8 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
     <div className="v-sheet-body">
       <div className="v-sheet-row v-sheet-hint">Editing <strong>#{channel.slug}</strong></div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Name</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-name`}>Name</label>
+        <input id={`${fieldsId}-name`}
           className="v-sheet-input"
           maxLength={40}
           value={name}
@@ -648,8 +653,8 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Topic</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-topic`}>Topic</label>
+        <input id={`${fieldsId}-topic`}
           className="v-sheet-input"
           maxLength={200}
           value={topic}
@@ -658,8 +663,8 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Who can post</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-who-can-post`}>Who can post</label>
+        <select id={`${fieldsId}-who-can-post`}
           className="v-sheet-input"
           value={writePolicy}
           onChange={(e) => setWritePolicy(e.target.value)}
@@ -671,8 +676,8 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
         </select>
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Who can read</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-who-can-read`}>Who can read</label>
+        <select id={`${fieldsId}-who-can-read`}
           className="v-sheet-input"
           value={readPolicy}
           onChange={(e) => setReadPolicy(e.target.value)}
@@ -684,8 +689,8 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
         </select>
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Posting mode</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-posting-mode`}>Posting mode</label>
+        <select id={`${fieldsId}-posting-mode`}
           className="v-sheet-input"
           value={postingMode}
           onChange={(e) => setPostingMode(e.target.value)}
@@ -706,15 +711,16 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
         >
           Archive channel
         </button>
-        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>Cancel</button>
+        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy} aria-label="Cancel"><X size={20} aria-hidden="true" /></button>
         <button
           type="button"
           className="v-sheet-btn primary"
+          aria-label={busy ? "Saving" : "Save"}
           onClick={onSave}
           disabled={busy}
           data-role="sheet-submit"
         >
-          {busy ? "Saving…" : "Save"}
+          <Save size={20} aria-hidden="true" />
         </button>
       </div>
       {error && <div className="v-sheet-error" data-role="sheet-error">{error}</div>}

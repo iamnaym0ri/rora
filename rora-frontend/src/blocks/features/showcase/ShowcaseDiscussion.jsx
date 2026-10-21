@@ -16,7 +16,7 @@ import NativeWorkDiscussion from "../../../components/discussion/NativeWorkDiscu
 // shared, the visual language is Showcase's own.
 
 import { useState } from "react";
-import { CornerDownRight } from "lucide-react";
+import { CornerDownRight, Reply, Pencil, Flag, Trash2, X } from "lucide-react";
 
 function initialOf(name) {
   return String(name || "?").trim().charAt(0).toUpperCase() || "?";
@@ -40,7 +40,7 @@ function when(value) {
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginEdit, editing, onDelete, onReport, busy, isReply = false, timestamp, editedSuffix }) {
+export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginEdit, editing, onDelete, onReport, busy, isReply = false, timestamp, editedSuffix, iconButtons = false }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <li className={`sw-cmt${isReply ? " reply" : ""}`} data-role="showcase-comment">
@@ -51,13 +51,13 @@ export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginE
       </div>
       <p className="bd">{comment.text}{editedSuffix}</p>
       <div className="ac">
-        {!editing && !isReply && canReply ? <button type="button" className="sw-alink" onClick={() => onReply(comment)}>Reply</button> : null}
-        {!comment.canManage && !comment.pending && onReport ? <button type="button" className="sw-alink" onClick={() => onReport(comment)}>Report</button> : null}
-        {comment.canManage && onBeginEdit && !editing ? <button type="button" className="sw-alink" disabled={busy} onClick={() => { setConfirmDelete(false); onBeginEdit(comment); }}>Edit</button> : null}
+        {!editing && !isReply && canReply ? <button type="button" className="sw-alink" aria-label="Reply" onClick={() => onReply(comment)}>{iconButtons ? <Reply size={20} aria-hidden="true" /> : 'Reply'}</button> : null}
+        {!comment.canManage && !comment.pending && onReport ? <button type="button" className="sw-alink" aria-label="Report" onClick={() => onReport(comment)}>{iconButtons ? <Flag size={20} aria-hidden="true" /> : 'Report'}</button> : null}
+        {comment.canManage && onBeginEdit && !editing ? <button type="button" className="sw-alink" aria-label="Edit" disabled={busy} onClick={() => { setConfirmDelete(false); onBeginEdit(comment); }}>{iconButtons ? <Pencil size={20} aria-hidden="true" /> : 'Edit'}</button> : null}
         {comment.canManage && onDelete && !editing ? (
           confirmDelete
-            ? <><button type="button" className="sw-alink danger" disabled={busy} onClick={() => onDelete?.(comment.id)}>Confirm delete</button><button type="button" className="sw-alink" onClick={() => setConfirmDelete(false)}>Cancel</button></>
-            : <button type="button" className="sw-alink danger" disabled={Boolean(comment.localMutation)} onClick={() => { setConfirmDelete(true); }}>Delete</button>
+            ? <><button type="button" className="sw-alink danger" disabled={busy} onClick={() => onDelete?.(comment.id)}>Confirm delete</button><button type="button" className="sw-alink" aria-label="Cancel" onClick={() => setConfirmDelete(false)}>{iconButtons ? <X size={20} aria-hidden="true" /> : 'Cancel'}</button></>
+            : <button type="button" className="sw-alink danger" aria-label="Delete" disabled={Boolean(comment.localMutation)} onClick={() => { setConfirmDelete(true); }}>{iconButtons ? <Trash2 size={20} aria-hidden="true" /> : 'Delete'}</button>
         ) : null}
       </div>
     </li>
@@ -65,7 +65,7 @@ export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginE
 }
 
 export default function ShowcaseDiscussion({ coordinate, notice = "" }) {
-  return <NativeWorkDiscussion coordinate={coordinate} notice={notice} renderComment={(comment, props) => (
-    <ul className="sw-cmts"><ShowcaseDiscussionComment comment={comment} isReply={Boolean(comment.parentId)} canReply={Boolean(props.onReply)} {...props} /></ul>
+  return <NativeWorkDiscussion coordinate={coordinate} notice={notice} iconButtons renderComment={(comment, props) => (
+    <ul className="sw-cmts"><ShowcaseDiscussionComment comment={comment} isReply={Boolean(comment.parentId)} canReply={Boolean(props.onReply)} {...props} iconButtons /></ul>
   )} />;
 }

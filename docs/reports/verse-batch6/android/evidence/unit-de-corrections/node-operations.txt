@@ -1,0 +1,19 @@
+✔ held and unreadable review never become plain saved/live (3.3385ms)
+✔ definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original (0.6783ms)
+✔ create recovery reads, never republishes or infers a receipt from a title (2.1704ms)
+✔ edit recovery matches canonical id, every field, visibility and resource identities (1.2117ms)
+✔ feature and delete recover by resource state; denied reads do not claim deletion (0.9001ms)
+✔ local outcome ownership is opt-in and cannot suppress Main notices (2.643ms)
+✔ registered Showcase V2 launches only for its exact server descriptor; V1 stays the default (98.2127ms)
+✔ create receipt resolves only its canonical native work and marks review unknown (1.3855ms)
+✔ absent, malformed, foreign-key receipts and denied native work never authorize replay (0.6847ms)
+✔ receipt-local errors require a separate explicit caller flag; Main defaults never change (0.6018ms)
+✔ legacy Verse image outcomes require opt-in and an exact read/upload path (0.5479ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 304.5593

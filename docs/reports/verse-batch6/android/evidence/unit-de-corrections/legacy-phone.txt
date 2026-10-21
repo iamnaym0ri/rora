@@ -1,0 +1,19 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts tests/visual/verse-b6-showcase-studio.spec.ts --grep legacy phone --max-failures 1
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:31152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:34688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-showcase-studio.spec.ts:168:78 › legacy phone whiteCube 100 keeps configured chrome and upload controls contained (15.8s)
+  ok 2 tests\visual\verse-b6-showcase-studio.spec.ts:168:78 › legacy phone whiteCube 200 keeps configured chrome and upload controls contained (4.7s)
+  ok 3 tests\visual\verse-b6-showcase-studio.spec.ts:168:78 › legacy phone mossAtelier 100 keeps configured chrome and upload controls contained (4.7s)
+  ok 4 tests\visual\verse-b6-showcase-studio.spec.ts:168:78 › legacy phone mossAtelier 200 keeps configured chrome and upload controls contained (4.4s)
+
+  4 passed (34.9s)

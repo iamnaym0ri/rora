@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { mockAuthenticatedApi } from './helpers';
 import { mockShowcaseApi, mockFixtureArt, SHOWCASE_PAYLOAD, SHOWCASE_VERSE_ID, SHOWCASE_SLUG } from './showcase-polish.fixture';
 import { SHOWCASE_CANONICAL_BASE } from '../../src/designStudio/core/recipes/showcase/showcasePresetCatalog.mjs';
+import { SHOWCASE_PRESETS } from '../../src/designStudio/core/recipes/showcase/showcasePresetCatalog.mjs';
 const showcaseLayouts = ['homeRail', 'promenade', 'cabinet'];
 async function mockB6Showcase(page, layout) {
   await mockAuthenticatedApi(page); await mockFixtureArt(page);
@@ -84,7 +85,7 @@ for (const layout of showcaseLayouts) test(`${layout} unbound image Apply, reloa
   const fixture = await mockB6Showcase(page, layout);
   fixture.recipeState.presentation = null;
   const original = structuredClone(fixture.verse.manifest);
-  let imageUrl = '', writes = 0;
+  let imageUrl = '/fixture-art/original.svg', writes = 0;
   await page.route(`**/verses/${fixture.id}/design/visuals`, async route => {
     if (route.request().method() === 'POST') {
       writes++;
@@ -103,8 +104,17 @@ for (const layout of showcaseLayouts) test(`${layout} unbound image Apply, reloa
   };
   await page.goto(`/verse/${fixture.slug}/feed`); await openDesign();
   const hero = page.locator('[data-slot="hero"]');
+  const preview = page.locator('[data-visual-slot="hero"]');
+  await expect(preview).toHaveAttribute('tabindex','-1');
+  await expect(preview).not.toHaveAccessibleName(/drag/);
+  await expect(preview.locator('.v-command-panel-design-drag')).toHaveCount(0);
   await hero.locator('input[type=file]').setInputFiles({ name: 'fixture.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==', 'base64') });
-  await hero.getByRole('button', { name: 'Add image', exact: true }).click();
+  await expect(preview).toHaveAttribute('tabindex','0');
+  await expect(preview).toHaveAccessibleName(/drag to reposition/);
+  await preview.press('ArrowRight'); await expect(preview).toHaveCSS('background-position','52% 50%');
+  await preview.press('ArrowLeft');
+  await hero.getByRole('button', { name: 'Apply replacement', exact: true }).click();
+  await expect(preview).toHaveAttribute('tabindex','-1');
   await expect.poll(() => writes).toBe(1);
   await expect(hero.locator('.v-command-panel-design-state')).toHaveText('Set');
   await page.reload();
@@ -116,4 +126,60 @@ for (const layout of showcaseLayouts) test(`${layout} unbound image Apply, reloa
   await expect(page.locator('[data-visual-slot="hero"]')).toHaveCSS('background-image', /legacy-hero/);
   expect(fixture.verse.manifest).toEqual(original);
   expect(fixture.recipeState.layoutKey).toBe(`showcase.layout.${layout}.v1`);
+});
+
+for (const outcome of ['ambiguous', 'held']) test(`unbound image ${outcome} preserves truthful status and never blindly resends`, async ({ page }) => {
+  const fixture = await mockB6Showcase(page, 'homeRail');
+  fixture.recipeState.presentation = null;
+  let writes = 0, reads = 0;
+  await page.route(`**/verses/${fixture.id}/design/visuals`, route => {
+    if (route.request().method() === 'POST') {
+      writes++;
+      return route.fulfill(outcome === 'ambiguous' ? { status: 503, json: {} }
+        : { status: 202, json: { review: { status: 'in_review' } } });
+    }
+    reads++;
+    return route.fulfill({ json: { showcase: { heroImageUrl: '/fixture-art/original.svg' }, pending: outcome === 'held' && writes ? { hero: { status: 'in_review' } } : {} } });
+  });
+  await page.goto(`/verse/${fixture.slug}/feed`);
+  await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
+  await page.getByRole('button', { name: /^Design\b/ }).click();
+  const hero = page.locator('[data-slot="hero"]');
+  await hero.locator('input[type=file]').setInputFiles({ name: 'fixture.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==', 'base64') });
+  await hero.getByRole('button', { name: 'Apply replacement', exact: true }).click();
+  await expect.poll(() => writes).toBe(1);
+  const notice = page.locator('.v-command-panel-design-notice');
+  if (outcome === 'ambiguous') {
+    await expect(notice).toContainText('could not be confirmed');
+    const before = reads;
+    await hero.getByRole('button', { name: 'Check image update' }).click();
+    await expect.poll(() => reads).toBe(before + 1);
+    await expect(notice).toContainText('nothing was resent');
+    await expect(page.locator('.rora-service-dialog')).toHaveCount(0);
+    await expect(hero.locator('.v-command-panel-design-state')).toHaveText('Ready');
+  } else {
+    await expect(notice).toContainText(/review|check/i);
+    await expect(notice).not.toContainText(/saved|updated/i);
+    await expect(page.locator('[data-visual-slot="hero"]')).toHaveAttribute('tabindex', '-1');
+  }
+  expect(writes).toBe(1);
+});
+
+for(const palette of ['whiteCube','mossAtelier'])for(const size of [100,200])test(`legacy phone ${palette} ${size} keeps configured chrome and upload controls contained`,async({page},info)=>{
+ const fixture=await mockB6Showcase(page,'homeRail');
+ const surfaces={};for(const e of SHOWCASE_PRESETS.find(p=>p.presetKey.includes(`.${palette}.`)).entries)(surfaces[e.surfaceKey]||={})[e.propertyKey]=e.value;
+ fixture.recipeState.presentation={surfaces};
+ await page.route(`**/verses/${fixture.id}/design/visuals`,r=>r.fulfill({json:{showcase:{heroImageUrl:'/fixture-art/original.svg'},pending:{}}}));
+ await page.goto(`/verse/${fixture.slug}/feed`);
+ await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();await page.getByRole('button',{name:/^Design\b/}).click();
+ const root=page.locator('[data-role=command-panel-native-design]');await expect(root).toBeVisible();
+ if(size===200)await root.evaluate(el=>{const nodes=[...el.querySelectorAll('*')].filter(n=>!n.closest('svg')).map(n=>[n,parseFloat(getComputedStyle(n).fontSize)]);for(const[n,size]of nodes)n.style.setProperty('font-size',`${size*2}px`,'important');});
+ const hero=root.locator('[data-slot=hero]');await hero.locator('input[type=file]').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64')});
+ for(const button of await root.locator('button').all()){
+   const b=await button.boundingBox();if(!b)continue;expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.width).toBeLessThanOrEqual(414);expect(b.height).toBeGreaterThanOrEqual(44);
+ }
+ expect(await root.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+ const panel=page.locator('.v-command-panel');
+ expect(await panel.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgb(0, 0, 0)');
+ await page.screenshot({path:info.outputPath('legacy.png')});
 });

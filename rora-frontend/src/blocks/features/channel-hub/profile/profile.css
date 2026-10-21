@@ -20,6 +20,29 @@
 
 @import "../switchboard/switchboard.tokens.css";
 
+/* Consume the host's existing compact projection; the member canvas remains
+   separate. No new Studio coordinate or personal-profile override. */
+.chp-root.sbw {
+  --sbw-bg: var(--chdz-c-bg, #0c0c0d);
+  --sbw-wall: var(--chdz-c-wall, #0e0e0f);
+  --sbw-panel: var(--chdz-c-panel, #151516);
+  --sbw-elevated: var(--chdz-c-elevated, #1a1a1c);
+  --sbw-sunken: var(--chdz-c-sunken, #080809);
+  --sbw-text: var(--chdz-c-text, #eaedf3);
+  --sbw-text-dim: var(--chdz-c-text-dim, #a3abba);
+  --sbw-text-mute: var(--chdz-c-text-mute, #9298ab);
+  --sbw-text-faint: var(--chdz-c-text-faint, #878ea1);
+  --sbw-line: var(--chdz-c-line, #252527);
+  --sbw-line-strong: var(--chdz-c-line-strong, #333336);
+  --sbw-ember: var(--chdz-c-accent, #f07a4b);
+  --sbw-live: var(--chdz-c-live, #84d6a4);
+  --sbw-danger: var(--chdz-c-danger, #e0616e);
+  --sbw-gold: var(--chdz-c-gold, #dcab5e);
+  --sbw-font-body: var(--chdz-ui-font, "IBM Plex Sans", sans-serif);
+}
+.chp-root, .chp-root *, .chp-root *::before, .chp-root *::after { box-sizing: border-box; }
+.chp-root .chp-utility { display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0; }
+
 .chp-root {
   position: fixed;
   inset: 0;
@@ -655,15 +678,23 @@
 
 /* 767 and below — a full-height sheet with identity above the fold. */
 @media (max-width: 767px) {
-  .chp-root { place-items: end stretch; }
+  .chp-root {
+    place-items: stretch;
+    top: var(--mobile-visible-top, 0px); bottom: auto;
+    height: var(--mobile-visible-height, 100dvh);
+    padding-top: var(--verse-safe-top, env(safe-area-inset-top, 0px));
+    padding-bottom: max(0px, calc(var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)) - var(--mobile-keyboard-inset, 0px)));
+    background: var(--sbw-panel);
+  }
   .chp-panel {
     width: 100%;
     max-width: none;
-    height: 100dvh;
-    max-height: 100dvh;
+    height: 100%;
+    max-height: 100%;
     border: 0;
-    border-radius: 20px 20px 0 0;
+    border-radius: 0;
   }
+  .chp-close, .chp-close:hover { background: var(--sbw-elevated); }
   .chp-banner { height: 146px; }
   .chp-plate-body { padding: 0 18px 24px; }
   .chp-identity { grid-template-columns: auto 1fr; gap: 15px; margin-top: -38px; }

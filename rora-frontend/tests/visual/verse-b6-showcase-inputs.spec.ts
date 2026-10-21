@@ -25,7 +25,7 @@ for (const layout of ['homeRail', 'promenade', 'cabinet']) for (const palette of
         const sizes = [...el.querySelectorAll('*')].map(node => [node, parseFloat(getComputedStyle(node).fontSize)]);
         for (const [node, size] of sizes) node.style.setProperty('font-size', `${size * 2}px`, 'important');
       });
-      await page.setViewportSize({ width: 384, height: 474 });
+      await page.setViewportSize({ width: 414, height: 508 });
       for (let i = 0; i < await inputs.count(); i++) {
         const input = inputs.nth(i);
         await input.fill(i === 10 ? 'A retained process note.' : i === 9 ? '1' : `Field ${i}`);
@@ -41,7 +41,7 @@ for (const layout of ['homeRail', 'promenade', 'cabinet']) for (const palette of
       const contrast = await editor.evaluate(commandTextContrast);
       expect(contrast.failures.filter(row => !row.disabled).map(row => ({ text: row.text, ratio: row.ratio }))).toEqual([]);
       await page.screenshot({ path: info.outputPath(`editor-${scale * 100}.png`) });
-      await page.setViewportSize({ width: 384, height: 832 });
+      await page.setViewportSize({ width: 414, height: 896 });
     }
     expect(readings.every(row => row.outerScroll === 0)).toBe(true);
     await info.attach('input-containment', { body: JSON.stringify(readings, null, 2), contentType: 'application/json' });

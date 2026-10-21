@@ -56,3 +56,44 @@ test('registered Showcase V2 launches only for its exact server descriptor; V1 s
   assert.equal(authority.isExactDesignStudioDescriptor({ ...descriptor, binding: { ...binding, contractHash: 'sha256:wrong' } }, 13), false);
   assert.equal(authority.designStudioBindingForRecipe('showcase_wall'), authority.SHOWCASE_DESIGN_STUDIO_BINDING);
 });
+
+const receiptKey = '11111111-1111-4111-8111-111111111111';
+test('create receipt resolves only its canonical native work and marks review unknown', async () => {
+  const reads = [];
+  const result = await reconcileShowcaseSave({
+    readCreateReceipt: async key => { reads.push(key); return { state:'committed',committed:true,operationId:key,result:{id:'82',caption:'Main projection must not render'} }; },
+    readWork: async id => { reads.push(id); return {id,title:'Native work'}; },
+    checkWorks: () => assert.fail('unneeded list'), createWork: () => assert.fail('resend'),
+  }, {kind:'create',request:{idempotencyKey:receiptKey}});
+  assert.deepEqual(reads,[receiptKey,'82']); assert.equal(result.result.work.title,'Native work');
+  assert.equal(result.result.review.status,'unknown'); assert.equal(result.confirmed,true);
+});
+test('absent, malformed, foreign-key receipts and denied native work never authorize replay', async () => {
+  for (const receipt of [null,{}, {state:'committed',committed:true,operationId:'wrong',result:{id:'82'}}]) {
+    let lists=0;
+    const result=await reconcileShowcaseSave({readCreateReceipt:async()=>receipt,readWork:()=>assert.fail('untrusted id'),checkWorks:async()=>{lists++;},createWork:()=>assert.fail('resend')}, {kind:'create',request:{idempotencyKey:receiptKey}});
+    assert.equal(result.confirmed,false);assert.equal(lists,1);
+  }
+  for (const status of [403,404,410,503]) await assert.rejects(reconcileShowcaseSave({
+    readCreateReceipt:async()=>({state:'committed',committed:true,operationId:receiptKey,result:{id:'82'}}),
+    readWork:async()=>{throw {response:{status}};},createWork:()=>assert.fail('resend'),
+  },{kind:'create',request:{idempotencyKey:receiptKey}}));
+});
+test('receipt-local errors require a separate explicit caller flag; Main defaults never change', async () => {
+  const {ownsShowcaseOutcome}=await import('../src/platform/verseRequestOutcome.js');
+  const path=`/rora/main/actions/main_post/${receiptKey}`;
+  assert.equal(ownsShowcaseOutcome({},path),false);
+  assert.equal(ownsShowcaseOutcome({roraLocalShowcaseOutcome:true},path),false);
+  assert.equal(ownsShowcaseOutcome({roraLocalShowcaseReceipt:true},path),true);
+  assert.equal(ownsShowcaseOutcome({roraLocalShowcaseReceipt:true},'/rora/main/content/create'),false);
+});
+
+test('legacy Verse image outcomes require opt-in and an exact read/upload path', async () => {
+  const {ownsVerseDesignOutcome}=await import('../src/platform/verseRequestOutcome.js');
+  for(const method of ['get','post']) {
+    assert.equal(ownsVerseDesignOutcome({method},'/verses/13/design/visuals'),false);
+    assert.equal(ownsVerseDesignOutcome({method,roraLocalVerseDesign:true},'/verses/13/design/visuals'),true);
+  }
+  for(const path of ['/rora/main/profile','/verses/13/admin/config','/verses/13/design/visuals/other'])assert.equal(ownsVerseDesignOutcome({roraLocalVerseDesign:true},path),false);
+  assert.equal(ownsVerseDesignOutcome({method:'delete',roraLocalVerseDesign:true},'/verses/13/design/visuals'),false);
+});

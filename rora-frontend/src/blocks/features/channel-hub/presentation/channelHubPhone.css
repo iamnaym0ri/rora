@@ -91,7 +91,10 @@
 .ch-phone .sbw-composer-input { grid-column: 1 / -1; font-size: 16px; min-height: 44px; max-height: 100px; padding: 8px; border: 0; border-radius: 10px; }
 .ch-phone .sbw-composer-tools { position: static; transform: none; justify-content: flex-start; }
 .ch-phone .sbw-composer-field .sbw-composer-send { position: static; transform: none; width: 44px; height: 44px; }
-.ch-phone .sbw-composer-field :is(.sbw-composer-attach-btn, .sbw-composer-gif-btn) { width: 44px; height: 44px; }
+.ch-phone :is(.sbw-composer-send, .sbw-composer-attach-btn, .sbw-composer-gif-btn, .sbw-history-button) {
+  width: 44px; height: 44px; padding: 0; flex: 0 0 44px;
+  display: grid; place-items: center;
+}
 .ch-phone .sbw-composer-row { min-width: 0; }
 .ch-phone .sbw-composer-note { color: var(--sbw-text-dim); font-size: 12px; }
 .ch-phone .sbw-msg-media-image img { object-fit: contain; max-width: 100%; }
@@ -121,7 +124,7 @@
 .ch-phone .sbw-composer .main-gif-modal-card input { background: var(--sbw-sunken); color: var(--sbw-text); border-color: var(--sbw-line-strong); font-size: 16px; min-height: 44px; }
 .ch-phone .sbw-composer .main-gif-modal-card input::placeholder { color: var(--sbw-text-dim); }
 .ch-phone .sbw-composer .main-gif-modal-card header button { min-width: 44px; min-height: 44px; color: var(--sbw-text); background: var(--sbw-elevated); border-color: var(--sbw-line-strong); }
-.ch-phone .sbw-composer .main-gif-modal-card header button svg { color: inherit; }
+.ch-phone .sbw-composer .main-gif-modal-card header button svg { color: inherit; stroke: currentColor; }
 .ch-phone .sbw-composer .main-gif-modal-foot small,
 .ch-phone .sbw-composer .main-gif-modal-card .main-empty-state { color: var(--sbw-text-dim); }
 .ch-phone .sbw-composer .main-gif-grid { min-height: 0; }
@@ -136,3 +139,9 @@
   .verse-surface:has(.ch-phone) .layout-stack { min-height: 0; height: 100%; padding: 0; gap: 0; }
   .verse-surface:has(.ch-phone) .chsetup { display: none; }
 }
+
+/* Only Hub management forms; Main's sheets retain their existing presentation. */
+.rora-verse-runtime:has(.ch-phone) .v-sheet .v-sheet-btn[aria-label] {
+  display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0;
+}
+.rora-verse-runtime:has(.ch-phone) .v-sheet-checkbox { min-height: 44px; display: flex; align-items: center; }

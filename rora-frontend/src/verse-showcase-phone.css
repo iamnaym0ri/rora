@@ -110,3 +110,18 @@
 
 .sw .sw-management-pending { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--panel); color: var(--tx); font: 14px/1.4 var(--ui); }
 .sw .sw-management-pending span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+.sw.sw-phone .sw-cmt .sw-alink[aria-label],
+.sw.sw-phone .rora-native-compose .rt > button,
+.sw.sw-phone .rora-native-compose > button,
+.sw.sw-phone .sw-material-utility {
+  display: inline-grid; place-items: center; width: 44px; min-height: 44px; padding: 0;
+}
+.sw.sw-phone .sw-cmt .ac { flex-wrap: wrap; }
+.sw.sw-phone .sw-cmt .hd { flex-wrap: wrap; }
+.sw.sw-phone .sw-disc-compose { min-width: 0; }
+.sw.sw-phone .sw-disc-compose textarea { min-width: 0; font-size: 16px; }
+
+.sw.sw-phone .sw-cmt .who .av { background: var(--panel); color: var(--tx); border-color: var(--lineS); }
+.sw.sw-phone .sw-disc .sw-alink { color: var(--tx); }
+.sw.sw-phone .rora-native-compose > .primary { background: var(--tx); border-color: var(--tx); color: var(--wall); }

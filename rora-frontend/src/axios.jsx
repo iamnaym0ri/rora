@@ -1,4 +1,4 @@
-import { ownsShowcaseOutcome } from './platform/verseRequestOutcome.js';
+import { ownsShowcaseOutcome, ownsVerseDesignOutcome } from './platform/verseRequestOutcome.js';
 import { Capacitor } from '@capacitor/core';
 import axios from "axios";
 import toast from 'react-hot-toast';
@@ -162,7 +162,7 @@ axios.interceptors.request.use(async (config) => {
         && /^\/verses\/[1-9]\d*\/(?:recipeState|moderation\/reports(?:\/[1-9]\d*)?|channels\/restricted|channels\/[1-9]\d*\/analytics)$/.test(path);
     // Native Showcase owns its inline read/recovery outcome. Opt-in is only
     // used by that runtime/editor; Main's shared renderers never set this flag.
-    const localShowcaseOutcome = ownsShowcaseOutcome(config, path);
+    const localShowcaseOutcome = ownsShowcaseOutcome(config, path) || ownsVerseDesignOutcome(config, path);
     config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome,
         returnFocus: captureServiceReturnFocus(),
         query: JSON.stringify(config.params || {}) + new URL(config.url || '/', config.baseURL || window.location.origin).search,

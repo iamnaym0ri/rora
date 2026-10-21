@@ -5986,6 +5986,7 @@ export default function VerseNav() {
           Verse strip. It portals to the document body and renders nothing at
           all while no target is open. */}
       <ChannelHubProfileHost
+        runtimeRef={verseRuntimeRef}
         target={routeState?.channelHubProfile || null}
         onClose={() => patchState({ channelHubProfile: null })}
         onRosterInvalidate={onProfileRosterInvalidate}

@@ -302,6 +302,14 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
   }, [base]);
   const readRuntime = useCallback(async () => (await axios.get(`${base}/runtime`, LOCAL_OUTCOME)).data?.runtime, [base]);
   const checkWorks = useCallback(async () => (await axios.get(`${base}/works`, { ...LOCAL_OUTCOME, params: { limit: PAGE_SIZE } })).data, [base]);
+  const readCreateReceipt = useCallback(async key => {
+    try {
+      return (await axios.get(`/rora/main/actions/main_post/${encodeURIComponent(key)}`, { roraLocalShowcaseReceipt: true })).data;
+    } catch (error) {
+      if (error?.response?.status === 404 && error?.response?.data?.code === 'operation_not_found') return null;
+      throw error;
+    }
+  }, []);
 
   const runManagement = async (kind, work, request, send) => {
     if (managementFlight.current) throw new Error('A work change is already being checked.');
@@ -496,7 +504,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     loadMore,
     refresh,
     discussion,
-    actions: { checkManagement, readWork, readRuntime, checkWorks, stageMedia, discardMedia, createWork, editWork, deleteWork, featureWork, share },
+    actions: { checkManagement, readCreateReceipt, readWork, readRuntime, checkWorks, stageMedia, discardMedia, createWork, editWork, deleteWork, featureWork, share },
     newIdempotencyKey: uuid,
     errorCode,
     pendingManagement: operation.pending,

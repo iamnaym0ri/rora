@@ -11,6 +11,7 @@ async function open(page, options = {}) {
   if (options.anonymous) await mockUnauthenticatedApi(page);
   else await mockAuthenticatedApi(page);
   await mockFixtureArt(page);
+  await page.route('**/rora/main/actions/main_post/*', route => route.fulfill({status:404,json:{code:'operation_not_found'}}));
   await mockShowcaseApi(page, { role: 'owner', onboarding: false, works: UNFEATURED_WORKS, layoutKey: 'showcase.layout.homeRail.v1', presentationSurfaces: surfaces, ...options });
   await page.goto(options.anonymous ? `/showcase/${SHOWCASE_SLUG}` : `/verse/${SHOWCASE_SLUG}/feed`);
   await expect(page.locator('.sw-phone-home')).toBeVisible();
@@ -185,4 +186,21 @@ for (const available of [true, false]) test(`signed-out Share canonical projecti
   const id = new URL(page.url()).searchParams.get('work');
   await page.getByRole('button', { name: 'Share work', exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.__copied)).toBe(`https://rorasocial.com/s/verse-post/${id}`);
+});
+
+test('create interrupted response recovers by receipt then native work read without another POST', async ({ page }) => {
+  await open(page); await newWork(page);
+  let request, writes=0;
+  await page.route('**/showcase/works', route => {
+    if(route.request().method()!=='POST')return route.fallback();
+    request=route.request().postDataJSON();writes++;
+    return route.fulfill({status:503,json:{code:'SHOWCASE_CREATE_STATE_UNKNOWN'}});
+  });
+  await page.getByRole('button',{name:'Publish work',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Check saved work'})).toBeEnabled();
+  await page.route('**/rora/main/actions/main_post/*',route=>route.fulfill({json:{state:'committed',committed:true,operationId:request.idempotencyKey,result:{id:'8102',caption:'Main projection must never render'}}}));
+  await page.getByRole('button',{name:'Check saved work'}).click();
+  await expect(page.locator('[data-role=showcase-composer]')).toHaveCount(0);
+  await expect(page.getByText('Work saved. Its current review status could not be checked.',{exact:true})).toBeVisible();
+  expect(writes).toBe(1);await expect(page.getByText('Main projection must never render')).toHaveCount(0);
 });

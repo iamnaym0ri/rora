@@ -1,0 +1,128 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts tests/visual/verse-b6-showcase-secondary.spec.ts tests/visual/verse-b6-showcase-operations.spec.ts tests/visual/verse-b6-showcase-studio.spec.ts tests/visual/verse-b6-showcase-inputs.spec.ts tests/visual/verse-b6-showcase-creator.spec.ts --max-failures 2
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:10192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 40 tests using 1 worker
+
+(node:17072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-showcase-creator.spec.ts:5:3 › current Creator returns Home Rail and enters its locked projection (20.8s)
+  ok  2 tests\visual\verse-b6-showcase-creator.spec.ts:5:3 › current Creator returns Promenade and enters its locked projection (9.3s)
+  ok  3 tests\visual\verse-b6-showcase-creator.spec.ts:5:3 › current Creator returns Cabinet and enters its locked projection (9.3s)
+  ok  4 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail whiteCube every composer input stays contained and retains its draft (7.5s)
+  ok  5 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail mossAtelier every composer input stays contained and retains its draft (8.0s)
+  ok  6 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › promenade whiteCube every composer input stays contained and retains its draft (6.9s)
+  ok  7 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › promenade mossAtelier every composer input stays contained and retains its draft (7.0s)
+  ok  8 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › cabinet whiteCube every composer input stays contained and retains its draft (6.9s)
+  ok  9 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › cabinet mossAtelier every composer input stays contained and retains its draft (7.5s)
+  ok 10 tests\visual\verse-b6-showcase-operations.spec.ts:32:1 › SC-3 statement uses only tagline, keeps a dirty draft, retries the exact keyed request (5.3s)
+  ok 11 tests\visual\verse-b6-showcase-operations.spec.ts:58:1 › unconfirmed create locks exact payload and staged image across close and reload; Check never resends (8.9s)
+  ok 12 tests\visual\verse-b6-showcase-operations.spec.ts:78:1 › leaving during staging preserves newer draft text and never starts publication (5.9s)
+  ok 13 tests\visual\verse-b6-showcase-operations.spec.ts:97:1 › leaving an in-flight save retains its receipt without stealing the newer route (5.7s)
+  ok 14 tests\visual\verse-b6-showcase-operations.spec.ts:119:48 › create in_review is kept distinct from plain success (5.1s)
+  ok 15 tests\visual\verse-b6-showcase-operations.spec.ts:119:48 › create unknown is kept distinct from plain success (4.8s)
+  ok 16 tests\visual\verse-b6-showcase-operations.spec.ts:128:1 › edit with a lost response is confirmed by exact canonical read without another PATCH (4.9s)
+  ok 17 tests\visual\verse-b6-showcase-operations.spec.ts:147:43 › feature lost response keeps a durable decision and recovers by read (4.4s)
+  ok 18 tests\visual\verse-b6-showcase-operations.spec.ts:147:43 › delete lost response keeps a durable decision and recovers by read (4.6s)
+  ok 19 tests\visual\verse-b6-showcase-operations.spec.ts:173:40 › signed-out Share canonical projection available=true (4.0s)
+  ok 20 tests\visual\verse-b6-showcase-operations.spec.ts:173:40 › signed-out Share canonical projection available=false (4.1s)
+  ok 21 tests\visual\verse-b6-showcase-operations.spec.ts:191:1 › create interrupted response recovers by receipt then native work read without another POST (5.0s)
+  ok 22 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › homeRail whiteCube secondary discussion inputs, materials and media at 100/200 (6.6s)
+  ok 23 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › homeRail mossAtelier secondary discussion inputs, materials and media at 100/200 (6.4s)
+  ok 24 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › promenade whiteCube secondary discussion inputs, materials and media at 100/200 (6.4s)
+  ok 25 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › promenade mossAtelier secondary discussion inputs, materials and media at 100/200 (6.1s)
+  ok 26 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › cabinet whiteCube secondary discussion inputs, materials and media at 100/200 (6.4s)
+  ok 27 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › cabinet mossAtelier secondary discussion inputs, materials and media at 100/200 (6.5s)
+  ok 28 tests\visual\verse-b6-showcase-secondary.spec.ts:58:40 › member does not get owner operations (4.3s)
+  x  29 tests\visual\verse-b6-showcase-secondary.spec.ts:58:40 › visitor does not get owner operations (2.0m)
+(node:35216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 30 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › homeRail V1 Studio Apply, reload and reopen retain binding and locked layout (16.1s)
+  ok 31 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › homeRail V2 Studio Apply, reload and reopen retain binding and locked layout (16.2s)
+  ok 32 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › promenade V1 Studio Apply, reload and reopen retain binding and locked layout (15.6s)
+  ok 33 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › promenade V2 Studio Apply, reload and reopen retain binding and locked layout (15.1s)
+  ok 34 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › cabinet V1 Studio Apply, reload and reopen retain binding and locked layout (15.7s)
+  ok 35 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › cabinet V2 Studio Apply, reload and reopen retain binding and locked layout (15.5s)
+  ok 36 tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › homeRail unbound image Apply, reload and reopen preserve the layout and existing configuration (8.6s)
+  ok 37 tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › promenade unbound image Apply, reload and reopen preserve the layout and existing configuration (8.8s)
+  ok 38 tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › cabinet unbound image Apply, reload and reopen preserve the layout and existing configuration (8.2s)
+  x  39 tests\visual\verse-b6-showcase-studio.spec.ts:130:46 › unbound image ambiguous preserves truthful status and never blindly resends (9.8s)
+[31mTesting stopped early after 2 maximum allowed failures.[39m
+
+
+  1) tests\visual\verse-b6-showcase-secondary.spec.ts:58:40 › visitor does not get owner operations
+
+    [31mTest timeout of 120000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 120000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('region', { name: 'Verse menu', exact: true }).getByRole('button', { name: 'Your resources', exact: true })[22m
+
+
+      63 |  await expect(menu.getByRole('button',{name:'Exit Verse',exact:true})).toBeVisible();
+      64 |  for(const text of ['Content','Design','Add a new work','Edit wall statement','Design Studio'])await expect(menu.getByRole('button',{name:text,exact:true})).toHaveCount(0);
+    > 65 |  await menu.getByRole('button',{name:'Your resources',exact:true}).click();
+         |                                                                    ^
+      66 |  for(const text of ['Add a new work','Edit wall statement','Design Studio'])await expect(menu.getByRole('button',{name:new RegExp(`^${text}`)})).toHaveCount(0);
+      67 | });
+      68 |
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-secondary.spec.ts:65:68
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-secondar-d53b7-es-not-get-owner-operations\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-secondar-d53b7-es-not-get-owner-operations\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-secondar-d53b7-es-not-get-owner-operations\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-showcase-studio.spec.ts:130:46 › unbound image ambiguous preserves truthful status and never blindly resends
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.v-command-panel-design-notice')
+    Expected substring: [32m"could not be confirmed"[39m
+    Received string:    [31m"Rora is temporarily unavailable"[39m
+    Timeout: 5000ms
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('.v-command-panel-design-notice')[22m
+    [2m    9 × locator resolved to <div role="status" data-tone="error" class="v-command-panel-design-notice">…</div>[22m
+    [2m      - unexpected value "Rora is temporarily unavailable"[22m
+
+
+      150 |   const notice = page.locator('.v-command-panel-design-notice');
+      151 |   if (outcome === 'ambiguous') {
+    > 152 |     await expect(notice).toContainText('could not be confirmed');
+          |                          ^
+      153 |     const before = reads;
+      154 |     await hero.getByRole('button', { name: 'Check image update' }).click();
+      155 |     await expect.poll(() => reads).toBe(before + 1);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-studio.spec.ts:152:26
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-studio-u-3f2a5-s-and-never-blindly-resends\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-studio-u-3f2a5-s-and-never-blindly-resends\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-studio-u-3f2a5-s-and-never-blindly-resends\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\visual\verse-b6-showcase-secondary.spec.ts:58:40 › visitor does not get owner operations ─
+    tests\visual\verse-b6-showcase-studio.spec.ts:130:46 › unbound image ambiguous preserves truthful status and never blindly resends
+  1 did not run
+  37 passed (7.5m)
+  1 error was not a part of any test, see above for details

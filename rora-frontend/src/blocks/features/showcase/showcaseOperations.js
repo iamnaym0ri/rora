@@ -14,7 +14,7 @@ export function showcaseDefiniteFailure(error) {
 
 export function showcaseFailureNotice(error) {
   const code = error?.response?.data?.code || '';
-  if (/COMMITTED_UNAVAILABLE/.test(code)) return 'This work was saved but is no longer available. Your request is kept; it will not be published again.';
+  if (/COMMITTED_UNAVAILABLE/i.test(code)) return 'This work was saved but is no longer available. Your request is kept; it will not be published again.';
   if (/IDEMPOTENCY_MISMATCH|KEY_EXPIRED|media_upload_key_conflict/.test(code)) return 'The saved request needs reconciliation. Your draft and original request are kept; nothing was resent.';
   if (code === 'SHOWCASE_STALE_WRITE') return 'This work changed elsewhere. Your draft is kept. Reopen the work before applying your changes.';
   if (code === 'content_refused') return 'This wasn’t saved because it appears to break Rora’s rules. Change it and try again.';
@@ -39,8 +39,20 @@ export async function reconcileShowcaseSave(actions, attempt) {
     if (showcaseWorkMatches(work, attempt.request)) return { confirmed: true, result: { work, review: { status: 'unknown' } } };
     return { confirmed: false, notice: 'The current work does not confirm your saved edit. Your original request is kept; nothing was resent.' };
   }
-  // The deployed API predates the B6 receipt repair. Until that release is
-  // verified, neither a missing row nor a matching title authorizes a resend.
+  // B6 publishes through the existing main_post receipt, but its result is
+  // resolved through the native work authority, never rendered as a Main post.
+  if (actions.readCreateReceipt && attempt.request?.idempotencyKey) {
+    const receipt = await actions.readCreateReceipt(attempt.request.idempotencyKey);
+    if (receipt?.state === 'committed' && receipt.committed === true
+      && receipt.operationId === attempt.request.idempotencyKey && receipt.result?.id) {
+      const work = await actions.readWork(receipt.result.id);
+      if (work?.id && String(work.id) === String(receipt.result.id)) {
+        return { confirmed: true, result: { work, review: { status: 'unknown' } } };
+      }
+    }
+  }
+  // Absence is not a receipt or proof of the currently deployed backend.
+  // Until a verified release gate exists, never resend on operation_not_found.
   await actions.checkWorks();
   return { confirmed: false, notice: 'Publication is still unconfirmed. Your original request and image are kept; nothing was resent.' };
 }

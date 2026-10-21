@@ -17,7 +17,7 @@
 import { useMemo, useState } from "react";
 import {
   FileText, File, Link2, Newspaper, Image as ImageIcon, Plus, Lock, Users,
-  FolderOpen, ExternalLink,
+  FolderOpen, ExternalLink, ChevronRight,
 } from "lucide-react";
 
 const TYPE_ICON = { pdf: FileText, file: File, link: Link2, text: Newspaper, image: ImageIcon };
@@ -79,8 +79,8 @@ export function MaterialsRailPreview({ resources = [], label = "Materials", onOp
       <div className="sw-sec">
         <h2>{label}</h2>
         {resources.length > limit ? (
-          <button type="button" className="more" onClick={() => onViewAll && onViewAll()}>
-            View all ({resources.length})
+          <button type="button" className="more sw-material-utility" aria-label={`View all materials (${resources.length})`} onClick={() => onViewAll && onViewAll()}>
+            <ChevronRight size={20} aria-hidden="true" />
           </button>
         ) : null}
       </div>
@@ -124,8 +124,8 @@ export default function ShowcaseMaterialsShelf({
       <div className="sw-sec">
         <h2>{label}</h2>
         {canManage ? (
-          <button type="button" className="more" onClick={() => onAddMaterial && onAddMaterial()}>
-            <Plus size={13} strokeWidth={2} /> Add material
+          <button type="button" className="more sw-material-utility" aria-label="Add material" onClick={() => onAddMaterial && onAddMaterial()}>
+            <Plus size={20} strokeWidth={2} aria-hidden="true" />
           </button>
         ) : null}
       </div>
@@ -160,8 +160,8 @@ export default function ShowcaseMaterialsShelf({
               </p>
               {canManage ? (
                 <div className="acts">
-                  <button type="button" className="sw-btn primary" onClick={() => onAddMaterial && onAddMaterial()}>
-                    <Plus size={15} strokeWidth={2} /> Add material
+                  <button type="button" className="sw-btn primary sw-material-utility" aria-label="Add material" onClick={() => onAddMaterial && onAddMaterial()}>
+                    <Plus size={20} strokeWidth={2} aria-hidden="true" />
                   </button>
                 </div>
               ) : null}
