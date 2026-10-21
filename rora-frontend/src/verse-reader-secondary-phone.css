@@ -28,7 +28,7 @@
   .rd-reader-phone .rd-edition-also :is(small,span) { font: 12px/1.5 var(--rd-mono); color: var(--rd-dim); }
   .rd-reader-phone .rd-edition-also span { display: flex; align-items: center; justify-content: space-between; }
   .rd-reader-phone .rd-edition-catalogue { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--rd-line-s); }
-  .rd-reader-phone .rd-topics { flex-wrap: wrap; }
+  .rd-reader-phone .rd-topics { flex-wrap: wrap; border-radius: 12px; }
   .rd-reader-phone .rd-nav { flex-wrap: wrap; }
   .rd-reader-phone .rd-topics-scroll { min-width: 0; flex-wrap: wrap; overflow: visible; }
   .rd-reader-phone .rd-work { padding: 18px 0; gap: 8px; min-height: 0; }
