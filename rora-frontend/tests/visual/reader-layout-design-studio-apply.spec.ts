@@ -32,13 +32,15 @@ import path from "node:path";
 
 import { mockAuthenticatedApi, waitForAppReady } from "./helpers";
 import { mockReaderApi, SLUG, VERSE_ID } from "./reader-stabilization.fixture";
-import { READER_DESIGN_STUDIO_BINDING_V2 } from "../../src/main/utils/channelHubDesignAuthority.js";
+import { READER_DESIGN_STUDIO_BINDING, READER_DESIGN_STUDIO_BINDING_V2 } from "../../src/main/utils/channelHubDesignAuthority.js";
 import { makeReaderV2ContractSnapshot } from "../../src/designStudio/core/recipes/reader/readerShapeContractV2.mjs";
 import {
   READER_PRESET_KEYS_V2,
   getReaderPresetV2,
   resolveReaderPresentationV2,
 } from "../../src/designStudio/core/recipes/reader/readerPresetCatalogV2.mjs";
+import { makeReaderContractSnapshot } from "../../src/designStudio/core/recipes/reader/readerShapeContract.mjs";
+import { READER_PRESETS, resolveReaderPresentation } from "../../src/designStudio/core/recipes/reader/readerPresetCatalog.mjs";
 import { createEmptyPresentationOverrides } from "../../src/designStudio/core/logic/presentationOverridesSchema.mjs";
 
 const LAYOUT = {
@@ -97,12 +99,6 @@ function basePresentation() {
   return resolveReaderPresentationV2(getReaderPresetV2(READER_PRESET_KEYS_V2[1]));
 }
 
-/** What the server would project AFTER the Apply commits. */
-function appliedPresentation() {
-  const base = basePresentation();
-  return { ...base, top_mast: { ...base.top_mast, mastBackground: APPLIED_MAST } };
-}
-
 type ApplyHarness = {
   recipeStateRequests: () => number;
   applyRequests: () => number;
@@ -112,7 +108,12 @@ type ApplyHarness = {
   committed: () => boolean;
 };
 
-async function mountVerse(page: Page, layoutKey: string): Promise<ApplyHarness> {
+async function mountVerse(page: Page, layoutKey: string, version = "V2"): Promise<ApplyHarness> {
+  const binding = version === "V1" ? READER_DESIGN_STUDIO_BINDING : READER_DESIGN_STUDIO_BINDING_V2;
+  const descriptor = { ...STUDIO_DESCRIPTOR, binding };
+  const contract = version === "V1" ? makeReaderContractSnapshot() : makeReaderV2ContractSnapshot();
+  const initialPresentation = version === "V1" ? resolveReaderPresentation(READER_PRESETS[1]) : basePresentation();
+  const nextPresentation = { ...initialPresentation, top_mast: { ...initialPresentation.top_mast, mastBackground: APPLIED_MAST } };
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockAuthenticatedApi(page);
   await mockReaderApi(page, "owner", { layoutKey } as never);
@@ -151,23 +152,22 @@ async function mountVerse(page: Page, layoutKey: string): Promise<ApplyHarness> 
         // Design Studio never writes this coordinate, so the SAME value is
         // projected before and after the Apply.
         layoutKey,
-        presentation: { surfaces: committed ? appliedPresentation() : basePresentation() },
-        design_studio: STUDIO_DESCRIPTOR,
+        presentation: { surfaces: committed ? nextPresentation : initialPresentation },
+        design_studio: descriptor,
       },
     });
   });
 
-  const contract = makeReaderV2ContractSnapshot();
   await page.route(`**/verses/${VERSE_ID}/design-studio/bootstrap`, (route) => json(route, {
     version: "design_studio_bootstrap_v1",
     status: "available",
     verseId: VERSE_ID,
     recipeInstanceId: "reader-apply-fixture-instance",
     configRevision: committed ? 3 : 2,
-    binding: { ...READER_DESIGN_STUDIO_BINDING_V2 },
+    binding,
     contract,
     overrideDocument: createEmptyPresentationOverrides(contract),
-    command: STUDIO_DESCRIPTOR,
+    command: descriptor,
     registryCompatibility: { controlRegistryVersion: "1", previewRegistryVersion: "1" },
     targetAuthority: { version: "presentation_target_authority_v1", pageLimit: 50 },
     resourceAuthority: {
@@ -190,7 +190,7 @@ async function mountVerse(page: Page, layoutKey: string): Promise<ApplyHarness> 
     committed = true;
     return json(route, {
       status: "accepted", replayed: false, configRevision: 3,
-      overrideDocument: createEmptyPresentationOverrides(makeReaderV2ContractSnapshot()),
+      overrideDocument: createEmptyPresentationOverrides(contract),
     });
   });
 
@@ -222,9 +222,9 @@ async function measureAppearance(page: Page, target: string) {
   }, target);
 }
 
-for (const key of ["ink", "room", "broad"] as const) {
-  test(`Design Studio Apply auto-refreshes ${key} once and keeps layout, URL and runtime`, async ({ page }) => {
-    const harness = await mountVerse(page, LAYOUT[key]);
+for (const version of ["V1", "V2"]) for (const key of ["ink", "room", "broad"] as const) {
+  test(`Design Studio ${version} Apply auto-refreshes ${key} once and keeps layout, URL and runtime`, async ({ page }) => {
+    const harness = await mountVerse(page, LAYOUT[key], version);
 
     await page.goto(`/verse/${SLUG}/feed${DEEP_QUERY}`);
     await waitForAppReady(page, ".rd");
@@ -238,7 +238,7 @@ for (const key of ["ink", "room", "broad"] as const) {
     const runtimeRequestsBefore = harness.readerRuntimeRequests();
     expect(before.bound, `${key} must start bound`).toBe("true");
     expect(before.token, `${key} must start on the base preset`).not.toBe(APPLIED_MAST);
-    await shot(page, `${key}-before-apply`);
+    await shot(page, `${version}-${key}-before-apply`);
 
     /* ── the REAL Apply path ─────────────────────────────────────────── */
 
@@ -263,7 +263,7 @@ for (const key of ["ink", "room", "broad"] as const) {
         .filter((key) => !key.startsWith("__"))
         .sort());
     expect(sections, "the eight frozen surfaces, unchanged").toEqual([
-      "archive_identity", "curator_card", "discussion", "featured_work",
+      "archive_identity", "curator_card", ...(version === "V2" ? ["discussion"] : []), "featured_work",
       "reader_shell", "top_mast", "topic_rail", "works",
     ]);
     const properties = new Set<string>();
@@ -275,7 +275,7 @@ for (const key of ["ink", "room", "broad"] as const) {
       }
     }
     expect([...properties].sort(), "exactly the twelve editable coordinates").toEqual([
-      "cardBackground", "curatorNameFontFamily", "discussionBackground",
+      "cardBackground", "curatorNameFontFamily", ...(version === "V2" ? ["discussionBackground"] : []),
       "displayNameColor", "displayNameFontFamily", "displayNameScale",
       "interfaceFontFamily", "mastBackground", "railBackground",
       "readerBackground", "verseTitleColor", "workTitleFontFamily",
@@ -363,6 +363,6 @@ for (const key of ["ink", "room", "broad"] as const) {
     // Nothing about a layout was ever sent to Design Studio.
     expect(JSON.stringify(harness.applyPayloads()).includes("reader.layout.")).toBe(false);
 
-    await shot(page, `${key}-after-apply`);
+    await shot(page, `${version}-${key}-after-apply`);
   });
 }

@@ -167,9 +167,9 @@ export function buildCommands(ctx) {
   //
   // The real Shape Contract now supersedes all eight for a BOUND archive, so
   // this legacy sheet is withdrawn exactly when the Studio becomes available —
-  // the same rule Channel Hub uses. An UNBOUND archive is untouched: it keeps
-  // the legacy route, `accent` keeps working through `--rora-accent`, and no
-  // behaviour changes until an operator binds the instance. Two design surfaces
+  // the same rule Channel Hub uses. An UNBOUND archive keeps its legacy route
+  // and working `accent` through `--rora-accent`. The command limits its editor
+  // to that painted coordinate; hidden stored values survive. Two design surfaces
   // are therefore never offered at once, and none is removed before its
   // replacement exists.
   const legacyDesignRetired = isLegacyRecipeDesignRetired({
@@ -184,7 +184,7 @@ export function buildCommands(ctx) {
       group: GROUP_KEYS.DESIGN,
       keywords: ["design", "theme", "palette", "accent", "appearance", "customize"],
       intent: "OPEN_DESIGN_CUSTOMIZE_SHEET",
-      payload: { recipe: "reader" },
+      payload: { recipe: "reader", designControls: ["accent"] },
       enabled: true,
       requiredRole: "owner",
       requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,

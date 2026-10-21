@@ -63,3 +63,26 @@ for (const [layout, label] of [['ink_archive', 'Ink Archive'], ['reading_room', 
     await expect(root).toBeVisible(); await page.reload(); await expect(root).toBeVisible();
   });
 }
+
+for (const layout of ['ink_archive', 'reading_room', 'broadsheet']) test(`unbound ${layout}: real legacy edit, persistence and locked layout`, async ({page}) => {
+  await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+  let profile = {}; const writes:any[]=[];
+  await openReader(page,{width:384,height:832},'owner',{layoutKey:`reader.layout.${layout}.v1`,getLegacyDesignProfile:()=>profile});
+  await page.route(`**/verses/${VERSE_ID}/admin/config`,route=>{const body=route.request().postDataJSON();writes.push(body);profile=body.builder_config.designProfile;return route.fulfill({json:{ok:true}});});
+  await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();
+  await page.getByRole('textbox',{name:/Search/i}).fill('Customize design');
+  await page.locator('[data-command-id="reader:design"]').first().click();
+  await expect(page.locator('[data-role="design-accent"]')).toHaveCount(0);
+  await page.getByRole('button',{name:'Custom',exact:true}).click();
+  await page.locator('[data-role="design-accent"]').fill('#469bca');
+  await page.locator('[data-role="sheet-submit"]').click();
+  await expect(page.getByText('Design updated.',{exact:true})).toBeVisible();
+  expect(writes).toHaveLength(1);expect(writes[0].builder_config.designProfile.accent).toBe('#469bca');
+  expect(JSON.stringify(writes)).not.toContain('reader.layout.');
+  await page.reload();
+  const root=page.locator(layout==='ink_archive'?'.rd-ink':`.rd-phone-${layout}`);await expect(root).toBeVisible();
+  await expect.poll(()=>root.evaluate(el=>getComputedStyle(el).getPropertyValue('--rora-accent').trim())).toBe('#469bca');
+  // The overlay is a route coordinate and correctly survives reload.
+  await expect(page.locator('.rd-design-page')).toBeVisible();
+  await page.getByRole('button',{name:'Custom',exact:true}).click();await expect(page.locator('[data-role="design-accent"]')).toHaveValue('#469bca');
+});

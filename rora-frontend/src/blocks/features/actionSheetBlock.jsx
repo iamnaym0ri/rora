@@ -12,7 +12,8 @@
 // permission-aware mount. Each implementation owns its form + mutation.
 // The host emits CLOSE_OVERLAY on success or backdrop-tap. Future recipes
 // (Aesthetic, Anime, etc.) can register their own sheets the same way.
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { X, RotateCcw } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import { VERSE_ROLE, resolveVerseActor } from "../../commands/verseAuthority.js";
@@ -1092,10 +1093,15 @@ function PinnedPanelSheet({ payload, ctx, close }) {
 // verse's builder_config.designProfile through the existing verse-update
 // endpoint when present; otherwise the sheet surfaces a "preview-only"
 // message so the contract is honest.
-function DesignCustomizeSheet({ ctx, close }) {
+function DesignCustomizeSheet({ ctx, close, payload }) {
   const { verseManifest, refetchVerse } = useVerse();
   const recipe = verseManifest?.recipe || null;
-  const allow = (recipe && recipe.allowedDesignControls) || null;
+  // A recipe may narrow this generic editor to the coordinates it paints.
+  // This affects presentation only; the server still validates every write.
+  const declared = (recipe && recipe.allowedDesignControls) || null;
+  const allow = declared && Array.isArray(payload?.designControls)
+    ? Object.fromEntries(Object.entries(declared).filter(([key]) => payload.designControls.includes(key))) : declared;
+  const accentOnly = Boolean(allow?.accent) && Object.keys(allow).length === 1;
   const current = useMemo(() => (recipe && recipe.designProfile) || {}, [recipe]);
   // PHASE 11UX Phase 4 — Presets come from the manifest runtime slot
   // (compiler.cjs emits `runtime.designPresets`). Fallback list keeps
@@ -1116,6 +1122,7 @@ function DesignCustomizeSheet({ ctx, close }) {
   const [done, setDone] = useState(false);
   const [preset, setPreset] = useState("");
   const [customAccent, setCustomAccent] = useState(false);
+  useEffect(() => { setDone(false); }, [profile, preset]);
   // Variant Layer Gate J (§15) — one stable client idempotency UUID per SAVE
   // action, reused on retry (cleared on success so the next distinct edit mints a
   // fresh one). D-011: a retry of the same action never mints a second revision.
@@ -1152,8 +1159,9 @@ function DesignCustomizeSheet({ ctx, close }) {
 
   const renderSelect = (key, options, label) => (
     <div className="v-sheet-row" key={key}>
-      <label className="v-sheet-label">{label}</label>
+      <label className="v-sheet-label" htmlFor={`legacy-design-${key}`}>{label}</label>
       <select
+        id={`legacy-design-${key}`}
         className="v-sheet-input"
         value={profile[key] || ""}
         onChange={(e) => setProfile((p) => ({ ...p, [key]: e.target.value || undefined }))}
@@ -1203,7 +1211,7 @@ function DesignCustomizeSheet({ ctx, close }) {
       // Keep idempotencyRef so a manual retry of THIS save reuses the same UUID.
       const code = e?.status || e?.response?.status;
       if (code === 501 || code === 404) {
-        setError("Design preview saved locally. Server persistence for design changes lands in the next build.");
+        setError("Design changes could not be saved. Your choices are still here.");
       } else {
         setError(e?.message || e?.response?.data?.error || "Couldn't save design.");
       }
@@ -1213,6 +1221,11 @@ function DesignCustomizeSheet({ ctx, close }) {
   };
 
   const onReset = () => {
+    if (accentOnly) {
+      setProfile((previous) => ({ ...previous, accent: undefined }));
+      setPreset("");
+      return;
+    }
     setProfile({});
     setPreset("");
     ctx.emitIntent?.({ type: "RESET_DESIGN_TO_DEFAULT", from: "DesignCustomizeSheet" });
@@ -1223,7 +1236,7 @@ function DesignCustomizeSheet({ ctx, close }) {
     <div className="v-sheet-body">
       <section className="v-design-section" data-section="theme">
         <div className="v-design-section-title">Theme</div>
-        <div className="v-sheet-row">
+        {!accentOnly && <div className="v-sheet-row">
           <label className="v-sheet-label">Apply preset</label>
           <select
             className="v-sheet-input"
@@ -1237,12 +1250,12 @@ function DesignCustomizeSheet({ ctx, close }) {
               <option key={key} value={key}>{key}</option>
             ))}
           </select>
-        </div>
+        </div>}
         {Array.isArray(allow.palette)     && renderSelect("palette",     allow.palette,     "Palette")}
         {Array.isArray(allow.surface)     && renderSelect("surface",     allow.surface,     "Surface")}
         {allow.accent && allow.accent.type === "hex" && (
           <div className="v-sheet-row">
-            <label className="v-sheet-label">Accent override</label>
+            <label className="v-sheet-label" htmlFor="legacy-design-accent">Accent override</label>
             <div className="v-design-swatches" role="group" aria-label="Accent override">
               {accentSwatches.map((swatch) => (
                 <button
@@ -1271,6 +1284,7 @@ function DesignCustomizeSheet({ ctx, close }) {
             </div>
             {customAccent ? (
               <input
+                id="legacy-design-accent"
                 type="text"
                 className="v-sheet-input"
                 value={profile.accent || ""}
@@ -1285,16 +1299,16 @@ function DesignCustomizeSheet({ ctx, close }) {
         )}
       </section>
 
-      <section className="v-design-section" data-section="layout">
+      {!accentOnly && <section className="v-design-section" data-section="layout">
         <div className="v-design-section-title">Layout</div>
         {Array.isArray(allow.density)     && renderSelect("density",     allow.density,     "Density")}
         {Array.isArray(allow.railStyle)   && renderSelect("railStyle",   allow.railStyle,   "Rail style")}
         {Array.isArray(allow.channelRowStyle) && renderSelect("channelRowStyle", allow.channelRowStyle, "Channel row")}
         {Array.isArray(allow.memberRailStyle) && renderSelect("memberRailStyle", allow.memberRailStyle, "Member rail")}
         {Array.isArray(allow.navigationSkin)  && renderSelect("navigationSkin",  allow.navigationSkin,  "Navigation")}
-      </section>
+      </section>}
 
-      <section className="v-design-section" data-section="identity">
+      {!accentOnly && <section className="v-design-section" data-section="identity">
         <div className="v-design-section-title">Identity</div>
         {Array.isArray(allow.typography)  && renderSelect("typography",  allow.typography,  "Typography")}
       {/*
@@ -1310,7 +1324,7 @@ function DesignCustomizeSheet({ ctx, close }) {
             verseManifest.runtime.channelHubAccount.allowedAccountStyles,
             "Member card style",
           )}
-      </section>
+      </section>}
       {error && <div className="v-sheet-row" data-role="sheet-error">{error}</div>}
       {done && <div className="v-sheet-row" data-role="sheet-success">Design updated.</div>}
       <div className="v-sheet-foot">
@@ -1320,11 +1334,12 @@ function DesignCustomizeSheet({ ctx, close }) {
           onClick={onReset}
           disabled={busy}
           data-role="design-reset"
+          aria-label={accentOnly ? "Reset accent" : undefined}
           title="Reset to the variant's design defaults"
         >
-          Reset
+          {accentOnly ? <RotateCcw size={18} aria-hidden="true" /> : "Reset"}
         </button>
-        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>Cancel</button>
+        <button type="button" className="v-sheet-btn secondary" aria-label={accentOnly ? "Cancel" : undefined} onClick={close} disabled={busy}>{accentOnly ? <X size={18} aria-hidden="true" /> : "Cancel"}</button>
         <button
           type="button"
           className="v-sheet-btn primary"

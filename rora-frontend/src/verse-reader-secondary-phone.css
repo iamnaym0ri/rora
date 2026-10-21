@@ -41,3 +41,48 @@
   .rd-reader-phone .rd-seg button.on { color: var(--rd-bg); background: var(--rd-tx); }
   .rd-reader-phone .rd-compose .rd-seg { flex-wrap: wrap; max-width: 100%; }
 }
+
+/* Reader's design tools use the same visible viewport and its own palette.
+ * Preview specimens retain their actual draft colours; only tool chrome maps
+ * to the current Verse. Other recipes and Main do not match these selectors. */
+@media (max-width: 599.98px) {
+  .rora-verse-runtime.is-phone .v-overlay-root.rd:is(.rd-studio-page,.rd-design-page) {
+    position: fixed; inset: var(--mobile-visible-top, 0px) 0 auto;
+    height: var(--mobile-visible-height, 100%); min-height: 0; display: flex;
+    padding: var(--verse-safe-top, env(safe-area-inset-top, 0px)) 0 max(0px, calc(var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)) - var(--mobile-keyboard-inset, 0px)));
+    box-sizing: border-box; background: var(--rd-bg);
+  }
+  .rd:is(.rd-studio-page,.rd-design-page) > .v-overlay-backdrop { display: none; }
+  .rora-verse-runtime.is-phone .rd:is(.rd-studio-page,.rd-design-page) > .v-overlay-panel {
+    width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important;
+    min-height: 0; margin: 0 !important; border: 0; border-radius: 0 !important; padding: 0;
+    background: var(--rd-bg); transform: none !important;
+  }
+  .rd-studio-page .dsx {
+    --dsx-plate: var(--rd-bg); --dsx-rail: var(--rd-panel); --dsx-panel: var(--rd-panel);
+    --dsx-raised: var(--rd-elev); --dsx-bench: var(--rd-bg); --dsx-head: var(--rdz-mast-bg,var(--rd-bg));
+    --dsx-text: var(--rd-tx); --dsx-dim: var(--rd-dim); --dsx-mute: var(--rd-dim); --dsx-faint: var(--rd-dim);
+    --dsx-hair: var(--rd-line); --dsx-line-soft: var(--rd-line-xs); --dsx-line: var(--rd-line); --dsx-line-hard: var(--rd-line-s);
+    --dsx-ember: var(--rd-tx); --dsx-ember-text: var(--rd-tx); --dsx-ember-ink: var(--rd-bg);
+    --dsx-rose: var(--rd-tx); --dsx-rose-text: var(--rd-tx); --dsx-gold: var(--rd-tx); --dsx-gold-text: var(--rd-tx);
+    --dsx-green: var(--rd-tx); --dsx-green-text: var(--rd-tx); --dsx-iris: var(--rd-tx);
+    font-family: var(--rdz-ui-font,var(--rd-sans));
+  }
+  .rd-studio-page .dsx :is(.dsx-item[aria-current="true"],.dsx-opt[aria-selected="true"],.dsx-msg.bad,.dsx-btn.danger:hover,.dsx-ico.close:hover) { color: var(--rd-tx); background: var(--rd-elev); }
+  .rd-studio-page .dsx .dsx-item[aria-current="true"] .ib > span { color: var(--rd-dim); }
+  .rd-studio-page .dsx :is(.dsx-btn.primary,.dsx-btn.primary:hover) { background: var(--rd-tx); color: var(--rd-bg); border-color: var(--rd-tx); }
+  .rd-studio-page .dsx :is(.stc-hex,.stc-select,.stc-select option,.dsx-target,.dsx-menu-pop) { background: var(--rd-panel); color: var(--rd-tx); }
+  .rd-studio-page .dsx :is(button,input,select) { min-height: 44px; }
+  .rd-studio-page .dsx button { min-width: 44px; }
+  .rd-studio-page .dsx :is(.dsx-inspector,.dsx-map-list,.dsx-dialog) { overscroll-behavior: contain; scroll-padding-block: 12px; }
+  .rd-studio-page .dsx :is(.dsx-prop,.dsx-ctx,.dsx-bar,.dsx-dialog) { min-width: 0; overflow-wrap: anywhere; }
+  .rd-design-page .v-sheet { height: 100%; min-height: 0; display: flex; flex-direction: column; background: var(--rd-bg); color: var(--rd-tx); }
+  .rd-design-page .v-sheet-head { flex: none; background: var(--rdz-mast-bg,var(--rd-bg)); color: var(--rd-tx); }
+  .rd-design-page .v-sheet-body { flex: 1; min-height: 0; overflow: auto; padding: 20px; overscroll-behavior: contain; }
+  .rd-design-page :is(.v-sheet-row,.v-sheet-label,.v-design-section-title) { color: var(--rd-tx); }
+  .rd-design-page :is(.v-sheet-input,.v-sheet-btn,.v-sheet-close) { background: var(--rd-panel); color: var(--rd-tx); border-color: var(--rd-line-s); min-height: 44px; min-width: 44px; }
+  .rd-design-page .v-sheet-input::placeholder { color: var(--rd-dim); opacity: 1; }
+  .rd-design-page .v-design-swatches { flex-wrap: wrap; }
+  .rd-design-page .v-design-swatch { min-width: 44px; min-height: 44px; }
+  .rd-design-page .v-sheet-foot { flex-wrap: wrap; }
+}

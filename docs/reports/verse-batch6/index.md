@@ -2,7 +2,10 @@
 
 ## Android
 
-**Current: Unit C second progress, product `68492bf30bf8ae9794ee279d001b6ce4027d776d`.** [Report](android/unit-c-device-2026-10-21.md), [receipt](android/evidence/unit-c-device/verification.json), [ledger](ledger.md). Exact server `ad661a16398d68ed4161e6e840d2ce7a45274da5` merged at `3ed2df9e2`; B6-C-FREEZE-01 closed: mandatory isolation17, operations18/18, freeze9568/9568 and Android build pass without bypass.
+**Current: Unit C turn3 stopped by B6-C-FREEZE-02.** [Checkpoint](android/unit-c-studio-blocked-2026-10-21.md). V1 real Apply/reload passes all3 layouts; legacy editing and scoped Studio/legacy viewport/palette work are checkpointed. Mandatory isolation17, operations18 pass; freeze9566/9568 differs only in Reader design payloadShape (`designControls:[string]`) and designCustomize helper inventory (`useEffect`). Server reconciliation is required before build/install; no bypass, fresh phone or Unit C slice claim. Complete secondary/role matrix and native Studio/Creator remain after the gate.
+
+
+**Previous: Unit C second progress, product `68492bf30bf8ae9794ee279d001b6ce4027d776d`.** [Report](android/unit-c-device-2026-10-21.md), [receipt](android/evidence/unit-c-device/verification.json), [ledger](ledger.md). Exact server `ad661a16398d68ed4161e6e840d2ce7a45274da5` merged at `3ed2df9e2`; B6-C-FREEZE-01 closed: mandatory isolation17, operations18/18, freeze9568/9568 and Android build pass without bypass.
 
 Reading Room and Broadsheet use compact phone work rows, readable configured text, contained enlarged composer controls and explicit native root Back. Resources has quiet refresh with access-loss clearing and labelled utility icons; Add Reference opens its existing form. Q10 group edit rereads the persisted metadata after an avatar refusal, never resends the write. 27 Reader/Q10 browser cases and 15 Studio/projection/current-Creator cases carry passing focused evidence. The old layout-picker suite is a documented mismatch with the current describe-first Creator; no Main picker was introduced.
 

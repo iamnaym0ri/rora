@@ -1,0 +1,18 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6-design.config.ts reader-layout-design-studio-apply.spec.ts --grep V1
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:20548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\reader-layout-design-studio-apply.spec.ts:226:3 › Design Studio V1 Apply auto-refreshes ink once and keeps layout, URL and runtime (21.8s)
+  ok 2 tests\visual\reader-layout-design-studio-apply.spec.ts:226:3 › Design Studio V1 Apply auto-refreshes room once and keeps layout, URL and runtime (11.2s)
+  ok 3 tests\visual\reader-layout-design-studio-apply.spec.ts:226:3 › Design Studio V1 Apply auto-refreshes broad once and keeps layout, URL and runtime (11.5s)
+
+  3 passed (49.3s)

@@ -157,6 +157,7 @@ export const RESOURCES = [
 export type ReaderRole = "owner" | "member" | "visitor";
 
 export type ReaderMockOptions = {
+  getLegacyDesignProfile?: () => Record<string, unknown>;
   runtimeSetup?: Array<{ key: string; label: string; commandId: string; done: boolean }>;
   setupProgress?: Array<{ key: string; commandId: string; done: boolean | null }>;
   recordedSetup?: Array<{ task_key: string; completed_at: string }>;
@@ -255,16 +256,18 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
   await page.route("**/verses/resolve/**", (route: Route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ verseId: VERSE_ID }) }));
 
-  await page.route("**/verses/enter/**", (route: Route) =>
-    route.fulfill({
+  await page.route("**/verses/enter/**", (route: Route) => {
+    const entered = options.getLegacyDesignProfile
+      ? compileFixture({ designProfile: options.getLegacyDesignProfile() }) : payload;
+    return route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
         verse: {
-          ...payload, id: VERSE_ID, verse_id: VERSE_ID, slug: SLUG,
+          ...entered, id: VERSE_ID, verse_id: VERSE_ID, slug: SLUG,
           owner_user_id: 1001, member_count: 4, rooms: [], members: [],
         },
-        manifest: payload.manifest,
+        manifest: entered.manifest,
         subAcc: role === "visitor" ? null : {
           id: role === "owner" ? 9001 : 9002,
           versetype: "self_verse",
@@ -276,7 +279,8 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
           },
         },
       }),
-    }));
+    });
+  });
 
   await page.route(`**/verses/${VERSE_ID}/recipeState`, (route: Route) =>
     route.fulfill({

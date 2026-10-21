@@ -444,6 +444,9 @@ export default function Verse({ payload }) {
   // and then steal its focus back to the command launcher.
   const overlay = routeOverlay || (inkPhone && retainedOverlay?.props?.sheet === 'commandPanel' ? null : retainedOverlay);
   const commandPage = inkPhone && overlay?.type === 'actionSheet' && overlay?.props?.sheet === 'commandPanel';
+  const readerStudio = inkPhone && overlay?.type === 'designStudioRuntime';
+  const readerDesign = inkPhone && overlay?.type === 'actionSheet' && overlay?.props?.sheet === 'designCustomize';
+  const readerOverlay = commandPage || readerStudio || readerDesign;
   const dismissOverlay = () => {
     if (commandPage && commandBackRef.current) commandBackRef.current();
     else emitIntent({ type: 'CLOSE_OVERLAY', from: 'VerseLayerBack' });
@@ -452,7 +455,7 @@ export default function Verse({ payload }) {
   dismissOverlayRef.current = dismissOverlay;
   const overlayRootRef = useRef(null);
   const overlayPanelRef = useRef(null);
-  useVerseFieldReveal(overlayRootRef, commandPage);
+  useVerseFieldReveal(overlayRootRef, readerOverlay);
   const overlayTriggerRef = useRef(null);
   const overlayVariant = overlay?.shell?.variant || "modal";
   const overlayIsModal = Boolean(overlay?.type) && overlayVariant === "modal";
@@ -581,14 +584,14 @@ export default function Verse({ payload }) {
       OverlayNode = (
         <div
           ref={overlayRootRef}
-          data-field-reveal={commandPage ? "contained" : undefined}
-          className={`v-overlay-root variant-${variant}${commandPage ? ' rd rd-command-page' : ''}`}
+          data-field-reveal={readerOverlay ? "contained" : undefined}
+          className={`v-overlay-root variant-${variant}${commandPage ? ' rd rd-command-page' : readerStudio ? ' rd rd-studio-page' : readerDesign ? ' rd rd-design-page' : ''}`}
           data-phase={overlayPhase}
           data-region-policy={isChannelHubSurface ? "four_region_chat" : undefined}
           role={commandPage ? 'region' : 'dialog'}
           aria-modal={commandPage ? undefined : variant === "modal" ? "true" : "false"}
           aria-label={shell.ariaLabel || undefined}
-          style={commandPage ? { ...designStyle, ...readerPresentationStyle(recipeState?.presentation?.surfaces) } : isChannelHubSurface ? designStyle : undefined}
+          style={readerOverlay ? { ...designStyle, ...readerPresentationStyle(recipeState?.presentation?.surfaces) } : isChannelHubSurface ? designStyle : undefined}
         >
           <div
             className={`v-overlay-backdrop backdrop-${backdrop}`}
