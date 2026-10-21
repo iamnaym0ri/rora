@@ -11,8 +11,9 @@
  *       to one report.
  *   M1  every intent the Channel Hub provider emits has a router case; every
  *       Showcase panel action has a host case (no dead row in the maps).
- *   L   the one named Channel Hub limitation (access approval) still answers a
- *       typed 409 rather than a fake success.
+ *   L   CH-L1 (access approval) is truthful: approval writes the grant through
+ *       the atomic function (owner Q6); without it, a typed 409, never a fake
+ *       success.
  *   SH-1 the member mute written by the shared member moderation silences the
  *       member in Reader and Showcase native discussions too.
  *
@@ -195,10 +196,15 @@ describe("M1: every row in the C6-CMD maps reaches a handler", () => {
   });
 });
 
-describe("L: the named Channel Hub limitation stays truthful", () => {
-  test("approving an access request is a typed 409, never a status flip that grants nothing", () => {
+describe("L: CH-L1 approvals are truthful (owner Q6, C6-CH-GRANT)", () => {
+  test("approval goes through the atomic grant function, never a bare status flip; without it, the typed 409 remains", () => {
     const service = read("../verseArch/verseService.js");
-    expect(service).toMatch(/if \(status === "approved"\) \{\s*return res\.status\(409\)\.json\(\{\s*error: "Access approval is unavailable until grant semantics are defined",\s*code: "ACCESS_APPROVAL_UNSUPPORTED"/);
+    const approveBranch = service.slice(service.indexOf('if (status === "approved") {'), service.indexOf("const row = await verseModel.resolveVerseChannelAccessRequest"));
+    expect(approveBranch).toMatch(/verseModel\.approveChannelAccessRequest\(\{ verseId, requestId, ownerUserId: userId \}\)/);
+    expect(approveBranch).toMatch(/code: "ACCESS_APPROVAL_UNSUPPORTED"/);
+    expect(approveBranch).not.toMatch(/resolveVerseChannelAccessRequest/);
+    // Behaviour (both branches) is proven in tests/verseB6ChannelHistoryAndGrants.test.mjs;
+    // the database half in tests/verseB6ChannelGrants.pgproof.mjs.
   });
 });
 

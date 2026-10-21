@@ -39,6 +39,8 @@ beforeEach(() => {
     const filters = []; queries.push({ table, filters });
     return { select() { return this; }, order() { return this; }, eq(k, v) { filters.push(row => String(row[k]) === String(v)); return this; },
       in(k, values) { filters.push(row => values.map(String).includes(String(row[k]))); return this; },
+      // VERSE-B6 Q5: the comment write and sheet read the Verse mute (one row).
+      async maybeSingle() { return { data: tables[table].filter(row => filters.every(f => f(row)))[0] || null, error: null }; },
       then(resolve) { return Promise.resolve({ data: tables[table].filter(row => filters.every(f => f(row))), error: null }).then(resolve); } };
   } };
 });

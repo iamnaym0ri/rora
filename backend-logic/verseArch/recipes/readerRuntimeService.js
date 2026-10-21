@@ -416,9 +416,9 @@ export async function readerSetupProgress({ verseId, userId }) {
   if (!context.isOwner) return [];
   const rows = await readReaderSetup(context);
   // `done: null` = not observed (SR6-05: the Verse couldn't be read to an
-  // answer). It means what an absent key means in `setup_progress`: the panel
-  // falls back to the persisted record, never a definite "not done". The row
-  // stays so its `commandId` still resolves.
+  // answer), never a definite "not done". Reader completion is server-observed
+  // only (C6-SETUP, set 7), so the panel renders it neutral: neither ticked nor
+  // offered as the next step. The row stays so its `commandId` still resolves.
   return rows.map((task) => ({ key: task.key, done: task.done === null ? null : task.done === true, commandId: task.commandId }));
 }
 

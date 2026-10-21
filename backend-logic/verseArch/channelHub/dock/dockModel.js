@@ -1,4 +1,5 @@
 import { supabase } from "../../../shared/db.js";
+import { listActiveChannelGrantIds } from "../access/channelGrants.js";
 import { withDeliveryOrder } from "../../shared/messageDeliveryOrder.js";
 import { attachmentModel } from "../attachments/attachmentModel.js";
 import { openMessageRows } from "../../../roraArch/contracts/protectedConversations.js";
@@ -75,6 +76,11 @@ export function createChannelHubDockModel(
         .maybeSingle();
       if (error) throw error;
       return data || null;
+    },
+
+    // VERSE-B6 C6-CH-GRANT: channel ids this member holds an owner grant for.
+    async listActiveChannelGrants({ verseId, userId }) {
+      return listActiveChannelGrantIds({ verseId, userId }, client);
     },
 
     async listPrivateRoomMemberships({ userId, roomId }) {

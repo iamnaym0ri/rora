@@ -1,6 +1,7 @@
 import { buildSharedPostRoute } from "../contracts/sharedPostTarget.js";
 import { projectVerseComments } from './verseCommentProjection.js';
 import { reliableCommentAccess } from '../reliability/reliableCommentAccess.js';
+import { verseCommentMute, verseCommentMutedBody } from './verseCommentMute.js';
 import { sendRecipeCompatibilityFailure } from '../../verseArch/shared/recipeCompatibilityGate.js';
 import { requestOperation, readOperationResult, insertOperationRow, operationError, operationTombstoned } from '../reliability/operationIdentity.js';
 import { collectSharedPostMedia } from "../contracts/sharedPostMedia.js";
@@ -344,6 +345,13 @@ export async function createInteractionV2(req, res) {
     if (boundedDiscussion && !previous) {
       return res.status(409).json({ error: "Use this work's native discussion endpoint.", code: "native_discussion_required" });
     }
+    // VERSE-B6 owner Q5: a muted member can't add a comment or reply to this
+    // Verse's posts from Main either. After the receipt read, so a comment
+    // committed before the mute still answers its own retry.
+    if (!previous) {
+      const mute = await verseCommentMute(postMeta, userId);
+      if (mute.muted) return res.status(403).json(verseCommentMutedBody(mute.until));
+    }
     const comment = previous || await insertOperationRow('rora_comments', {
       post_id: postId, user_id: userId, verse_subaccount_id: subaccountId,
       text: String(text).trim(), parent_comment_id: parentCommentId || null,
@@ -398,6 +406,28 @@ export async function createInteractionV2(req, res) {
 // ─── Interactions Fetch (V2) ─────────────────────────────────
 
 /**
+ * VERSE-B6 owner Q5: `{ canComment, mutedUntil? }` for a Verse post, the same
+ * gates the comment write applies: a seat in the post's Verse, the post's
+ * comment setting (Reader works: discussion opted in), and the member mute.
+ * If it can't be read, nothing is claimed (the write still enforces).
+ */
+async function verseCommentAccess(post, viewerId) {
+  try {
+    const metadata = parseMaybeJson(post.metadata) || {};
+    const readerWork = metadata.reader?.kind === "work";
+    const commentsOpen = metadata.allowComments !== false && !(readerWork && metadata.reader.discussionEnabled !== true);
+    const [seat, mute] = await Promise.all([versePostParticipation(post, viewerId), verseCommentMute(post, viewerId)]);
+    return {
+      canComment: Boolean(seat.participant) && commentsOpen && !mute.muted,
+      ...(mute.muted ? { mutedUntil: mute.until } : {}),
+    };
+  } catch (err) {
+    logger.warn({ err, postId: post?.id, context: "verseCommentAccess" }, "Comment access could not be read");
+    return {};
+  }
+}
+
+/**
  * GET /rora/main/feed/posts/:postId/interactions
  *
  * Returns comments with subaccount display identity resolved.
@@ -420,12 +450,16 @@ export async function getInteractionsV2(req, res) {
     if (error) throw error;
 
     const rows = comments || [];
-    if (rows.length === 0) return res.json({ interactions: [] });
+    // VERSE-B6 owner Q5: a Verse post's comment sheet learns whether this
+    // viewer may comment, and until when a mute lasts. Main-native posts keep
+    // their response exactly as before.
+    const commentAccess = parent.verse_type != null ? await verseCommentAccess(parent, req.session.user.id) : {};
+    if (rows.length === 0) return res.json({ interactions: [], ...commentAccess });
 
     const visible = await filterComments(rows, req.session.user.id);
     if (parent.verse_type != null) {
       const interactions = await projectVerseComments({ post: parent, rows: visible, viewerId: req.session.user.id });
-      return res.json({ interactions });
+      return res.json({ interactions, ...commentAccess });
     }
     // Main-native posts retain their own account identity contract.
     const userIds = [...new Set(visible.map(row => row.user_id))];

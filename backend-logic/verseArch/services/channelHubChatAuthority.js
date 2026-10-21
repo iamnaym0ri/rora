@@ -106,9 +106,14 @@ export function selectVerseBoundSubaccountIds({ verseId, memberships = null, sub
   })));
 }
 
-export function channelPolicyAllows({ policy, role, postingMode = null, action = "read" }) {
+// VERSE-B6 C6-CH-GRANT: `granted` = the actor holds the owner's active grant
+// for this channel (owner Q6). A grant admits its holder to the channel's read
+// and write policies, announcements included; it never stands in for a role
+// (no role, no access) and lifts nothing else.
+export function channelPolicyAllows({ policy, role, postingMode = null, action = "read", granted = false }) {
   if (!role) return false;
   if (role === "owner") return true;
+  if (granted === true) return true;
   const effective = action === "write" && String(postingMode || "").trim().toLowerCase() === "announcements"
     ? "owner"
     : String(policy || "").trim().toLowerCase();
@@ -180,7 +185,7 @@ export const CHANNEL_POSTING_RESTRICTION = Object.freeze({
   ROLE_CANNOT_POST: "role_cannot_post",
 });
 
-export function resolveChannelPostingRestriction({ channel, role, isOwner = false, membership = null, verse = null, now = Date.now() } = {}) {
+export function resolveChannelPostingRestriction({ channel, role, isOwner = false, membership = null, verse = null, granted = false, now = Date.now() } = {}) {
   const restricted = (restriction, until = null) => Object.freeze({
     postingState: "read_only",
     restriction,
@@ -199,6 +204,7 @@ export function resolveChannelPostingRestriction({ channel, role, isOwner = fals
     policy: channel?.write_policy,
     postingMode: channel?.posting_mode,
     role,
+    granted,
   })) return restricted(CHANNEL_POSTING_RESTRICTION.CHANNEL_POLICY);
 
   // Owner is exempt, for the reason the write path gives: `moderateChannelHubMember`
@@ -283,6 +289,8 @@ export function evaluateChannelHubReadCandidates({
   rooms = [],
   channels = [],
   privateRoomMemberIds = [],
+  // VERSE-B6 C6-CH-GRANT: channel ids the actor holds an active grant for.
+  grantedChannelIds = [],
 } = {}) {
   const numericVerseId = normalizeChatNumericId(verseId);
   const numericUserId = normalizeChatNumericId(actorUserId);
@@ -302,6 +310,9 @@ export function evaluateChannelHubReadCandidates({
 
   const admittedPrivateRooms = new Set(
     (privateRoomMemberIds || []).map(Number).filter(Number.isSafeInteger),
+  );
+  const grantedChannels = new Set(
+    (grantedChannelIds || []).map(Number).filter(Number.isSafeInteger),
   );
   const roomById = new Map();
   for (const room of rooms || []) {
@@ -326,16 +337,18 @@ export function evaluateChannelHubReadCandidates({
       && isActiveChannelHubRow(channel);
     const privateAllowed = hierarchyValid
       && (room.is_private !== true || isOwner || admittedPrivateRooms.has(roomId));
+    const granted = channelId != null && grantedChannels.has(channelId);
     const policyAllowed = privateAllowed && channelPolicyAllows({
       action: "read",
       policy: channel?.read_policy,
       role,
+      granted,
     });
-    if (policyAllowed) readable.push({ room, channel });
+    if (policyAllowed) readable.push({ room, channel, granted });
     else omitted.push({ channelId, roomId });
   }
 
-  return { verse, membership, role, isOwner, readable, omitted };
+  return { verse, membership, role, isOwner, readable, omitted, grantedChannels };
 }
 
 /**
@@ -416,14 +429,21 @@ export function createChannelHubChatAuthority({ model }) {
       // Access requests intentionally do not require the requester to already
       // satisfy the restricted channel's read policy; every hierarchy,
       // membership, private-room, and subaccount binding still applies.
+      let granted = false;
       if (channel && normalizedAction !== "access_request") {
         const isWrite = normalizedAction === "write";
-        const allowed = channelPolicyAllows({
+        const policyInput = {
           action: isWrite ? "write" : "read",
           policy: isWrite ? channel.write_policy : channel.read_policy,
           postingMode: channel.posting_mode,
           role,
-        });
+        };
+        let allowed = channelPolicyAllows(policyInput);
+        // VERSE-B6 C6-CH-GRANT: read only when the policy alone refuses.
+        if (!allowed && role !== "owner" && typeof model.hasActiveChannelGrant === "function") {
+          granted = await model.hasActiveChannelGrant({ channelId: channel.id, userId, verseId });
+          allowed = channelPolicyAllows({ ...policyInput, granted });
+        }
         if (!allowed) accessDenied();
       }
 
@@ -507,6 +527,7 @@ export function createChannelHubChatAuthority({ model }) {
         membership,
         role,
         isOwner,
+        granted,
         senderSubaccount,
         replyTarget,
       };

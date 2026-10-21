@@ -30,6 +30,8 @@ const mocks = vi.hoisted(() => {
     policy: { active: true, autoRemove: ["b6-refused-fixture"], blocklist: ["b6-held-fixture"], media: false, text: true },
     memory: null, uploads: [], subjectState: null, subjectStateFails: false,
     removedIds: new Set(), resources: [], pause: null, failures: {},
+    // SR6-06: the staged upload layer, modelled: one byte slot per request key.
+    staged: new Map(), expiredKeys: new Set(), uploadGate: null, transientUpload: false,
   };
 });
 
@@ -90,6 +92,18 @@ vi.mock("../verseArch/health/healthSignalRecorder.js", async (importOriginal) =>
 vi.mock("../verseArch/operationalTelemetry/contentEventEmitter.js", async (importOriginal) => ({ ...(await importOriginal()), observeContentChange: () => {} }));
 vi.mock("../shared/mediaUpload.js", () => ({
   uploadToBucket: vi.fn(async ({ file, folder, requestKey }) => {
+    // The real staged upload's typed answers (shared/mediaErrors.js): invalid
+    // bytes 400, an expired stage 410, the key's slot holding other bytes 409.
+    const { mediaError } = await import("../shared/mediaErrors.js");
+    if (mocks.uploadGate) { const gate = mocks.uploadGate; mocks.uploadGate = null; gate.reached(); await gate.release; }
+    if (String(file.buffer).startsWith("INVALID")) throw mediaError("invalid_media_bytes");
+    if (requestKey && mocks.expiredKeys.has(requestKey)) throw mediaError("media_upload_expired");
+    if (mocks.transientUpload) throw mediaError("media_upload_transient");
+    if (requestKey) {
+      const bytes = String(file.buffer);
+      if (mocks.staged.has(requestKey) && mocks.staged.get(requestKey) !== bytes) throw mediaError("media_upload_key_conflict");
+      mocks.staged.set(requestKey, bytes);
+    }
     const objectKey = `${folder}/${requestKey || `${mocks.uploads.length + 1}`}-${file.originalname}`;
     mocks.uploads.push(objectKey);
     return { publicUrl: `https://storage.b6-replay.invalid/storage/v1/object/public/rora-media/${objectKey}`, objectKey, bucket: "rora-media", mediaId: "00000000-0000-4000-8000-000000000123" };
@@ -148,6 +162,7 @@ beforeEach(() => {
   mocks.removedIds = new Set();
   mocks.resources = [{ id: RESOURCE, verse_id: 41, status: "active", moderation_status: "clean", resource_type: "link" }];
   mocks.pause = null;
+  mocks.staged = new Map(); mocks.expiredKeys = new Set(); mocks.uploadGate = null; mocks.transientUpload = false;
   for (const key of Object.keys(mocks.failures)) delete mocks.failures[key];
   mocks.memory = createMemoryTables({
     rora_posts: [],
@@ -323,6 +338,73 @@ describe("SR6-01: a keyed create never answers an ambiguous failure as definitiv
     expect(response.statusCode).toBe(400);
     expect(response.body.code).toBeUndefined();
     expect(rows()).toHaveLength(0);
+  });
+});
+
+describe("SR6-06: permanent upload outcomes stay typed; a racing committed winner is reconciled", () => {
+  const pdf = (text) => ({ originalname: "essay.pdf", mimetype: "application/pdf", buffer: Buffer.from(text), size: text.length });
+  const withFile = (extra = {}) => ({ ...work(extra), idempotencyKey: KEY, mediaMeta: [{ kind: "file", name: "essay.pdf" }] });
+  function holdNextUpload() {
+    let release;
+    const gate = { reached: null, release: new Promise((r) => { release = r; }) };
+    const arrived = new Promise((r) => { gate.reached = r; });
+    mocks.uploadGate = gate;
+    return { arrived, release };
+  }
+  test("invalid bytes: 400 invalid_media_bytes, definite, not committed; never 'resend'", async () => {
+    const response = await create(withFile(), { files: [pdf("INVALID-not-a-pdf")] });
+    expect(response.statusCode).toBe(400);
+    expect(response.body).toMatchObject({ ok: false, code: "invalid_media_bytes", definite: true, retryable: false, operation: { state: "not_committed" } });
+    expect(rows()).toHaveLength(0);
+    expect(receipts()).toHaveLength(0);
+  });
+  test("an expired upload stage: 410 media_upload_expired, nothing committed under the key, not retryable", async () => {
+    mocks.expiredKeys.add(`${KEY}:0`);
+    const response = await create(withFile(), { files: [pdf("%PDF-1.4 essay")] });
+    expect(response.statusCode).toBe(410);
+    expect(response.body).toMatchObject({ code: "media_upload_expired", retryable: false, operation: { state: "not_found" } });
+    expect(response.body.definite).toBeUndefined();
+    expect(rows()).toHaveLength(0);
+  });
+  test("changed bytes race the still-running original under the same key: 409 media_upload_key_conflict; the original still commits once", async () => {
+    const paused = pauseNextInsert();
+    const original = create(withFile(), { files: [pdf("%PDF-1.4 original")] });   // staged A, waits at the insert
+    await paused.arrived;
+    const racing = await create(withFile(), { files: [pdf("%PDF-1.4 changed")] }); // same key, other bytes
+    expect(racing.statusCode).toBe(409);
+    expect(racing.body).toMatchObject({ code: "media_upload_key_conflict", retryable: false, operation: { state: "not_found" } });
+    paused.release();
+    const committed = await original;
+    expect(committed.statusCode).toBe(200);
+    expect(rows()).toHaveLength(1);
+    // Status first afterwards: the original content under the key replays it.
+    expect((await create(withFile(), { files: [pdf("%PDF-1.4 original")] })).body).toMatchObject({ replayed: true, postId: committed.body.postId });
+  });
+  test("…and when the original commits before the conflict is answered, the committed winner decides (409 mismatch), no new key", async () => {
+    const paused = pauseNextInsert();
+    const original = create(withFile(), { files: [pdf("%PDF-1.4 original")] });
+    await paused.arrived;
+    const held = holdNextUpload();
+    const racing = create(withFile(), { files: [pdf("%PDF-1.4 changed")] });       // passed its recovery read; upload held
+    await held.arrived;
+    paused.release();
+    expect((await original).statusCode).toBe(200);                                 // the winner commits
+    held.release();
+    const answer = await racing;                                                    // its upload now conflicts
+    expect(answer.statusCode).toBe(409);
+    expect(answer.body.code).toBe("READER_IDEMPOTENCY_MISMATCH");
+    expect(rows()).toHaveLength(1);
+    expect(receipts()).toHaveLength(1);
+  });
+  test("a transient upload failure stays retryable under the same key (typed 503, Retry-After), then publishes once", async () => {
+    mocks.transientUpload = true;
+    const first = await create(withFile(), { files: [pdf("%PDF-1.4 essay")] });
+    expect(first.statusCode).toBe(503);
+    expect(first.body).toMatchObject({ code: "media_upload_transient", retryable: true });
+    expect(first.headers["Retry-After"]).toBe("3");
+    mocks.transientUpload = false;
+    expect((await create(withFile(), { files: [pdf("%PDF-1.4 essay")] })).statusCode).toBe(200);
+    expect(rows()).toHaveLength(1);
   });
 });
 
