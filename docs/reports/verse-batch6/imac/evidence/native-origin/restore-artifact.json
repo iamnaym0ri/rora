@@ -1,0 +1,10 @@
+{
+  "source": "dec33f2181d378b97cae4d62e7281a672d27692d",
+  "zipSha256": "d9b568b7392846110806912e87d7d53f8b2ce434506afeaa8f6d2c86dcdf5f85",
+  "certificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+  "appPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/baseline-restore/App.app",
+  "signatureVerified": true,
+  "executableSha256": "4b43f210d8be2667348416434f23ba5bde48342e473538446265ee3888cbc6a8",
+  "dylibSha256": "c33ce4539b53b773abdb0e6c2a7b9c1dd5e3413cbcc7f9b0b79c0a222a527fe4",
+  "reason": "Native-origin fix requires the new shared keyboard frame; baseline discussion field remains below keyboard with native-only change."
+}

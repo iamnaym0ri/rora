@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "elements": [
+  {
+   "id": "D6040000-0000-0000-E56E-010000000000",
+   "label": "Open Verse menu",
+   "rect": {
+    "y": 286,
+    "x": 358,
+    "width": 45,
+    "height": 45
+   }
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "E4010000-0000-0000-E56E-010000000000",
+  "label": "Verse Hub",
+  "rect": {
+   "y": 804,
+   "x": 184,
+   "width": 46,
+   "height": 46
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

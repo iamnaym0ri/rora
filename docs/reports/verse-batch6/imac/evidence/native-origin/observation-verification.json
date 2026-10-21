@@ -1,0 +1,109 @@
+{
+  "nativeOuterOriginChecks": "pass for measured iPhone paths",
+  "keyboardJourney": "INTEGRATION REQUIRED: I6-NATIVE-02 discussion below keyboard",
+  "preservation": "31 rows identical across 6 checkpoints",
+  "journalHash": "0ff31d78669cf46835838cfa819323c50aef1098d97c9371021a10e0a23e6419",
+  "finalInstalledSource": "dec33f2181d378b97cae4d62e7281a672d27692d",
+  "results": {
+    "02-main-search": {
+      "path": "/main/feed",
+      "outerY": 0,
+      "visibleHeight": 508,
+      "innerScroll": {}
+    },
+    "09-search-before": {
+      "path": "/verse/quiet-machines-6n89b/feed",
+      "outerY": 0,
+      "visibleHeight": 896,
+      "innerScroll": {
+        ".rd-scroll": 0
+      }
+    },
+    "10-search-focus": {
+      "path": "/verse/quiet-machines-6n89b/feed",
+      "outerY": 0,
+      "visibleHeight": 508,
+      "innerScroll": {
+        ".rd-scroll": 0
+      },
+      "fieldBottom": 310.375,
+      "fieldVisible": true
+    },
+    "11-search-dismissed": {
+      "path": "/verse/quiet-machines-6n89b/feed",
+      "outerY": 0,
+      "visibleHeight": 896,
+      "innerScroll": {
+        ".rd-scroll": 0
+      }
+    },
+    "12-collection": {
+      "path": "/verse/quiet-machines-6n89b/feed",
+      "outerY": 0,
+      "visibleHeight": 896,
+      "innerScroll": {
+        ".rd-scroll": 595
+      }
+    },
+    "13-work-before": {
+      "path": "/verse/quiet-machines-6n89b/feed",
+      "outerY": 0,
+      "visibleHeight": 896,
+      "innerScroll": {
+        ".rd-scroll": 583
+      }
+    },
+    "14-discussion-focus": {
+      "path": "/verse/quiet-machines-6n89b/feed",
+      "outerY": 0,
+      "visibleHeight": 508,
+      "innerScroll": {
+        ".rd-scroll": 583
+      },
+      "fieldBottom": 687.5,
+      "fieldVisible": false
+    },
+    "15-discussion-dismissed": {
+      "path": "/verse/quiet-machines-6n89b/feed",
+      "outerY": 0,
+      "visibleHeight": 896,
+      "innerScroll": {
+        ".rd-scroll": 583
+      }
+    },
+    "16-collection-return": {
+      "path": "/verse/quiet-machines-6n89b/feed",
+      "outerY": 0,
+      "visibleHeight": 896,
+      "innerScroll": {
+        ".rd-scroll": 0
+      }
+    },
+    "17-main-return": {
+      "path": "/main/verses",
+      "outerY": 0,
+      "visibleHeight": 896,
+      "innerScroll": {
+        ".main-verses-mobile-stage": 0
+      }
+    },
+    "18-aesthetic-feed": {
+      "path": "/verse/aesthetics",
+      "outerY": 0,
+      "visibleHeight": 896,
+      "innerScroll": {}
+    },
+    "19-aesthetic-explore": {
+      "path": "/verse/aesthetics/explore",
+      "outerY": 0,
+      "visibleHeight": 896,
+      "innerScroll": {}
+    },
+    "20-native-final": {
+      "path": "/main/feed",
+      "outerY": 0,
+      "visibleHeight": 896,
+      "innerScroll": {}
+    }
+  }
+}
