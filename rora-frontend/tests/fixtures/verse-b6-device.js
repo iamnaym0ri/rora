@@ -29,7 +29,7 @@ axios.defaults.adapter = async config => {
     if (v.responses[key]) response = v.responses[key];
   }
   response ||= data.common[path];
-  if (method !== 'GET' && !/^\/verses\/enter\/\d+$/.test(path)) response = /\/presence(?:\/|$)/.test(path) || /\/activity/.test(path) || path === '/rora/main/verses/event'
+  if (method !== 'GET' && !/^\/verses\/enter\/\d+$/.test(path)) response = /\/presence(?:\/|$)/.test(path) || /\/activity/.test(path) || /\/operational-telemetry\/command-results$/.test(path) || path === '/rora/main/verses/event'
     ? { status: 200, data: { ok: true, presence: { total: 0, members: [] } } }
     : { status: 503, data: { message: 'Writes are disabled in this phone fixture.' } };
   if (!response) { proof.blocked.push(path); response = { status: 200, data: {} }; }
