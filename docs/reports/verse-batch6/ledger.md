@@ -1,0 +1,38 @@
+# VERSE-B6 Stage 1 live ledger
+
+Seeded 20 October 2026 Central / 21 October UTC, manifest revision 1. One row per requirement. No row is owner accepted.
+
+Source B = `dec33f2181d378b97cae4d62e7281a672d27692d`, executable `7e5e51fa99dde20e50f9a0d1945720ea3e38c9da`. Source H = historical investigation `f069746c1ce96589efe368cfd5a3ac548e71b99b`, based on `ce477fc694f2805db541b2a8eec67dae869cd584`. No B6 executable change exists in this checkpoint. Published documentation source is the immutable commit carrying this ledger; the relay handoff pins it.
+
+Current evidence: [Android Unit A](android/unit-a-2026-10-20.md), [source map](android/source-map.md), [integrity receipt](android/evidence/unit-a/verification.json), [import provenance](investigations/android/provenance.md). Server/iMac contributions are not yet incorporated. B6 installation is distinct from the historical base phone builds.
+
+| ID | Requirement | Lead / partner | Implementation status | Exact source | Independent review | Fixture / platform evidence | B6 installed / physically observed / owner accepted | Remaining limitation |
+|---|---|---|---|---|---|---|---|---|
+| B6-1.01 | Establish the exact post-B5 baseline and import the investigations | server / android | In progress; Android baseline/import complete | B + H | None | C: six trees and four import hashes | No / No / No | Server/iMac baseline/import contributions and server production receipt pending. |
+| B6-1.02 | Close the foundational phone gaps and apply the design kit | imac / android | In progress; Android physical evidence blocked | B (source only) | None | C: shell map; observation: adb has no devices | No / No / No | Reconnect/unlock A16, retry execution android-mvhcm0hw-m6vjk. No phone behaviour or installed source verified; iMac design/phone findings pending. |
+| B6-1.03 | Publish the current recipe and integration contracts | server / android | In progress; Android ownership map complete | B | None | C: nine layouts; client/Main/scroll map | No / No / No | Server C6 authority/operation matrix and isolated contract evidence pending. |
+| B6-1.04 | Build the phone Verse frame | android / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.05 | Preserve navigation and reading/list position | android / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.06 | Unify keyboard, sheets and focus isolation | android / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.07 | Transform the Reader work view and Focus | android / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.08 | Recompose Ink Archive | android / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.09 | Recompose Reading Room | android / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.10 | Recompose Broadsheet | android / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.11 | Complete Reader secondary journeys and operation truthfulness | android / server | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.12 | Inventory and design the Channel Hub layouts | imac / server | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.13 | Implement the Channel Hub phone experiences | android / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.14 | Inventory and design the Showcase layouts | imac / server | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.15 | Implement the Showcase phone experiences | android / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.16 | Replace the phone Command Panel overlay with pages | android / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.17 | Repair the exposed core Command Panel wiring | server / android | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.18 | Preserve the creator and the versioned Design Studio combinations | android / server | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.19 | Correct identity, fonts and media across recipe surfaces | server / android | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.20 | Integrate Overview with the Verse changes | server / android | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.21 | Integrate Look Into with the native recipe resources | android / server | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.22 | Preserve the remaining Main entry and projection paths | android / server | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.23 | Make loading, updates and failures coherent | android / server | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.24 | Meet core readability, interaction and responsiveness needs | imac / android | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.25 | Review and assemble the exact Stage 1 source | server / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+| B6-1.26 | Deliver Stage 1 on both phones | android / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
+
+The physical-observation column means completion of the row's required phone evidence. Android availability inspection alone does not meet P2. Main UI touched: none. Carried items H1, O1, incident #531, M1, iPhone reachability, four legal readiness issues and B5 natural owner rechecks remain open; activationAllowed=false.
