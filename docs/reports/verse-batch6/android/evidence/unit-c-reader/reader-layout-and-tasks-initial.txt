@@ -1,0 +1,71 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts verse-b6-reader-c.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:35476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 16 tests using 1 worker
+
+(node:7512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-reader-c.spec.ts:10:3 › reading_room palette 0: distinct home, shelf/work return and Menu (16.1s)
+  ok  2 tests\visual\verse-b6-reader-c.spec.ts:44:3 › reading_room palette 0: member, large text and new input containment (4.9s)
+  ok  3 tests\visual\verse-b6-reader-c.spec.ts:10:3 › reading_room palette 1: distinct home, shelf/work return and Menu (6.1s)
+  ok  4 tests\visual\verse-b6-reader-c.spec.ts:44:3 › reading_room palette 1: member, large text and new input containment (4.8s)
+  ok  5 tests\visual\verse-b6-reader-c.spec.ts:10:3 › broadsheet palette 0: distinct home, shelf/work return and Menu (6.5s)
+  ok  6 tests\visual\verse-b6-reader-c.spec.ts:44:3 › broadsheet palette 0: member, large text and new input containment (5.2s)
+  ok  7 tests\visual\verse-b6-reader-c.spec.ts:10:3 › broadsheet palette 1: distinct home, shelf/work return and Menu (5.8s)
+  ok  8 tests\visual\verse-b6-reader-c.spec.ts:44:3 › broadsheet palette 1: member, large text and new input containment (5.0s)
+  ok  9 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:edit-profile (4.9s)
+  ok 10 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:edit-curator (4.9s)
+  ok 11 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:open-references (5.4s)
+  x  12 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:add-reference (10.2s)
+(node:33276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 13 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:open-curator (5.4s)
+  ok 14 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:feature-work (5.2s)
+  ok 15 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:view-setup (5.3s)
+  ok 16 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:stats (4.9s)
+
+
+  1) tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:add-reference ───
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('[role="dialog"]').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('[role="dialog"]').first()[22m
+
+
+      71 |   await page.getByRole('textbox', { name: /Search/i }).fill(search);
+      72 |   await page.locator(`[data-command-id="${id}"]`).first().click();
+    > 73 |   await expect(page.locator(selector).first()).toBeVisible();
+         |                                                ^
+      74 |   if(id === 'reader:feature-work') await expect(page.locator(selector).first()).toHaveText('All works');
+      75 |   if(id === 'reader:stats') {
+      76 |     await expect(page.locator('[data-role="telemetry-read-unavailable"]').first()).toContainText('This information could not be loaded');
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-c.spec.ts:73:48
+
+    Error Context: test-results\verse-b6\verse-b6-reader-c-Reader-t-89aaa-nation-reader-add-reference\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-c-Reader-t-89aaa-nation-reader-add-reference\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-c-Reader-t-89aaa-nation-reader-add-reference\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:add-reference ────
+  15 passed (1.8m)

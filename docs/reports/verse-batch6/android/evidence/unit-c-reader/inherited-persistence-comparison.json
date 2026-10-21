@@ -1,0 +1,36 @@
+{
+  "current": {
+    "failed": [
+      "a stop reads the journal before releasing it, and keeps a Not sent message past the screen",
+      "a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone",
+      "a tap retries and forgets the kept copy; a row without its files has no tap",
+      "a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused",
+      "a stop reads the journal before releasing it, and keeps a Not sent message past the screen",
+      "a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone",
+      "a tap retries and forgets the kept copy; a row without its files has no tap",
+      "a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused"
+    ],
+    "totals": [
+      "ℹ tests 21\r",
+      "ℹ pass 17\r",
+      "ℹ fail 4\r"
+    ]
+  },
+  "baseline": {
+    "failed": [
+      "a stop reads the journal before releasing it, and keeps a Not sent message past the screen",
+      "a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone",
+      "a tap retries and forgets the kept copy; a row without its files has no tap",
+      "a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused",
+      "a stop reads the journal before releasing it, and keeps a Not sent message past the screen",
+      "a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone",
+      "a tap retries and forgets the kept copy; a row without its files has no tap",
+      "a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused"
+    ],
+    "totals": [
+      "ℹ tests 21",
+      "ℹ pass 17",
+      "ℹ fail 4"
+    ]
+  }
+}

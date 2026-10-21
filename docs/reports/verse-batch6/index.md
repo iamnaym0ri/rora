@@ -2,17 +2,13 @@
 
 ## Android
 
-**Current: first Unit C client-progress.** [Reader homes/task/Q10 report](android/unit-c-reader-2026-10-21.md). Exact server c9963f51 merged; Reading Room and Broadsheet phone compositions added on the proven frame. Final A16 receipts follow below. Prior Ink slice evidence is carried except the documented common task copy/navigation fixes.
+**Current: first Unit C implementation, blocked before device build.** [Report](android/unit-c-reader-2026-10-21.md), [exact receipt](android/evidence/unit-c-reader/verification.json), [ledger](ledger.md). Product `106f865e7eff49d7319978dfdf5dffe606ac7715`; server `c9963f51` merged. Reading Room and Broadsheet homes, Reader task repair/copy and approved Q10 outcomes are implemented. 23 focused browser cases and 22 Node cases carry passing evidence. No Unit C physical claim.
 
-**Current corrective Ink-only client-slice: I6-SLICE-05 colour class.** Read the [report](android/command-state-colors-2026-10-21.md), [receipt and hashes](android/evidence/command-state-colors/verification.json), then [ledger](ledger.md). Executable/build `f5e58bc76cb78325fad2ad48547226fac0f3d7e6`; the publication adds docs/evidence only. Product delta from reviewed33140e42 is two CSS files; no server merge or Unit C expansion.
+Mandatory build stopped: isolation17, operations18/18, freeze9559/9568. Server must reconcile the nine Reader handler entries for the in-panel Add Reference repair (B6-C-FREEZE-01), then Android resumes the A16 install/NR-1/new-layout captures. Account30/12drafts/0actions and retained journal rows unchanged; no install; launcher, lock/forwards clear. Twelve authorized historical PNGs are now committed.
 
-- B6-1.16/.24: 348 literal Command colour declarations and 14 text-opacity declarations mapped to Reader-only scheme tokens. Non-Reader fallbacks reconstruct exactly; fonts/geometry/handlers unchanged. Preview alpha and chart visibility preserved. Dark placeholder fixed as part of the class sweep.
-- I:4/4 browser configurations, 56 surfaces, 1,168 composited text-role checks. Native A16: same 56 surfaces and 1,168 roles, 76 captures. Cream/dark at100/200%, no contrast or inset failures. Cream failed body12.37:1 (was1.21); minimum all roles6.34 cream/7.59 dark.
-- Ordinary APK786497d3 installed/pulled equal; fixture absent, 152 assets scanned, scale cleared. Account30/12drafts/0actions, exact journal rows and durable values preserved. Launcher; keyboard/lock/forwards clear. Mandatory isolation17/operations18/freeze9568 pass. Receipt 394 checks.
-- iMac #643 (`b10e9159`) closed SLICE-01–04. Only current colour-delta review gates Unit B. I6-C-CMD-01 engineering copy/legacy worded controls stays Unit C. No owner acceptance. Latest iPhone peer baseline26drafts+3failed; no fresh iPhone claim here.
-- VERSE DIRECTION:D2/D5/D8; D10 preserved. MAIN UI TOUCHED:none this turn; carried owner Q5 21 Oct only. NEW SYSTEM:none.
+VERSE DIRECTION:D1/D3/D4/D5/D6/D8; MAIN UI TOUCHED:owner Q10 21 Oct, Q5 carried; NEW SYSTEM:none. Full Unit C task/creator round-trips and both-phone review remain pending. Unit B a4662cfa colour-only iPhone proof still awaits iMac; prior frame passes are carried.
 
-Previous evidence: [containment/SLICE-04](android/command-containment-2026-10-21.md), [A16 large text/SLICE-03](android/a16-large-text-2026-10-21.md), [long visits/SLICE-02](android/long-visit-slice-2026-10-21.md), [Set8/SLICE-01/Q5](android/set8-slice-fix-2026-10-21.md), [Ink ready slice](android/unit-b-ready-2026-10-21.md), [Unit A source map](android/source-map.md). Unchanged evidence carries by source equality; historical pending-review statements in those checkpoints are superseded by the current paragraph above.
+Prior: [colour class](android/command-state-colors-2026-10-21.md), [containment](android/command-containment-2026-10-21.md), [large text](android/a16-large-text-2026-10-21.md), [long visits](android/long-visit-slice-2026-10-21.md), [Set8/Q5](android/set8-slice-fix-2026-10-21.md), [Ink ready](android/unit-b-ready-2026-10-21.md), [source map](android/source-map.md).
 
 ## server
 

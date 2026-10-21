@@ -1,0 +1,30 @@
+✔ invalid_media_bytes: definite refusal, no same-file retry now or after recovery (2.6176ms)
+✔ unsupported_media_type: definite refusal, no same-file retry now or after recovery (0.3431ms)
+✔ file_too_large: definite refusal, no same-file retry now or after recovery (0.1934ms)
+✔ unknown/transient failures and whole-body size retain their separate policies (0.2751ms)
+✔ C-8.1b whole-body rejection does not blame a single attachment (2.2954ms)
+✔ C-8.1b error copy matches only the published status/code/reason tuple (1.0994ms)
+✔ a first body refusal releases only its own failed operation and preserves the snapshot (4.2619ms)
+✔ later body refusal keeps unknown journal and truthful label even when a resumed queue starts at zero (2.4884ms)
+✔ capacity and body-timeout answers keep status-first recovery and bounded Retry-After (1.4844ms)
+✔ Hub staging classifies new transient answers as ambiguous without sending a message or retrying itself (1.5688ms)
+✔ no answer is an unknown outcome, retried under the same operation until the budget runs out (2.8354ms)
+✔ a server that cannot say is unknown, not a refusal (0.4935ms)
+✔ a refusal is never retried automatically, on the first attempt or a later one (1.7977ms)
+✔ the journal and the queue agree: every status the journal releases is a refusal, and only 409/410 are refusals it keeps (0.5641ms)
+✔ a 413 says why: the server's words, or the status's when a proxy answers without them (1.2666ms)
+✔ known refusal codes are worded for people (0.3709ms)
+✔ a committed answer settles, whatever its status (0.2907ms)
+✔ 401 stops: retrying cannot help until the person signs in (0.2265ms)
+✔ 429 waits longer, a bounded number of times, then stops saying why (0.7756ms)
+✔ journal states: another account drops the job, a held slot is resolved first, an exhausted operation is not called unsent (0.4973ms)
+✔ the row never claims an unknown message was not sent (0.3788ms)
+✔ a row that cannot be sent as it stands offers no tap (0.1953ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.0417

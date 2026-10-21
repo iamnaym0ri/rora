@@ -1,0 +1,158 @@
+{
+  "product": "106f865e7eff49d7319978dfdf5dffe606ac7715",
+  "base": "a4662cfa6fda4b5117abdebb01bfd3ccd45fb9e2",
+  "mergedServer": "c9963f5161304e60a89c52dc2b8de4c6da66cfdc",
+  "merge": "cc8921f0f415b650fad5ea1c33b8b2bad5c44a2a",
+  "trees": {
+    "rora-frontend": "c7b0007d17e00ab2b6053bcf208ee283c08618f8",
+    "rora-frontend/src": "071dbe65157983c6d8d21079f8541c56056db570",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "f06ea39a69fb03e13e5b94c6327ecac9b5662f2f",
+    "shared": "8c0bcc1e2146e1aa59c253b0cce207fa72765d2e",
+    "rora-admin-portal": "32ac791c2dc61f4450a10686bf4bae081a98016f"
+  },
+  "browser": {
+    "uniqueCasesWithPassingEvidence": 23,
+    "firstRun": "15/16; Add Reference exposed",
+    "referenceCorrection": "1/1 (in reference-fix-and-q10-harness-debug.txt)",
+    "finalBoundaries": "6/6",
+    "groupCreate": "1/1",
+    "evidenceType": "I; desktop Chromium emulated phone, not P2"
+  },
+  "node": {
+    "uploadPolicy": 22,
+    "persist": {
+      "headPass": 17,
+      "headFail": 4,
+      "basePass": 17,
+      "baseFail": 4,
+      "newFailures": 0,
+      "limit": "same four source-regex failures using a466 MessagesSection; current runtime dependencies"
+    }
+  },
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 10
+  },
+  "mandatoryBuild": {
+    "attemptSource": "78682df1a74e0f4931e6d7fa94f9a9fad4a8b5af",
+    "finalHandlerSourceEqual": true,
+    "isolation": 17,
+    "operations": "18/18",
+    "freeze": "9559/9568",
+    "expectedBodyHash": "e77ceb17a960d789",
+    "actualBodyHash": "4ab9f5d8fdc5f65d",
+    "affectedIntent": "READER_RUNTIME_ACTION",
+    "affectedCommands": [
+      "reader:add-reference",
+      "reader:edit-curator",
+      "reader:edit-profile",
+      "reader:feature-work",
+      "reader:new-work",
+      "reader:open-curator",
+      "reader:open-references",
+      "reader:share-archive"
+    ],
+    "bypass": false,
+    "finalApkProduced": false,
+    "installed": false
+  },
+  "android": {
+    "newProductObserved": false,
+    "account": 30,
+    "drafts": 12,
+    "actions": 0,
+    "preserved": {
+      "accountIds": true,
+      "journalHash": true,
+      "rows": true,
+      "localStorage": true,
+      "scripts": true,
+      "cookieCount": true,
+      "cookieValuesHash": true,
+      "cookies": true
+    },
+    "cookieDatabaseByteHashEqual": false,
+    "cookieDatabaseNote": "Ordinary WebView launch changes database bytes; extracted cookie values/count/metadata match. No installation or storage operation.",
+    "safeSurface": "launcher",
+    "lockReleased": true,
+    "forwardsAbsent": true
+  },
+  "oldPngs": [
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-b-ready/daylight-keyboard.png",
+      "sha256": "8de9504911f305aadd5b806804be73a640a6f582f97be42a02a5c5702cae1efe",
+      "scope": "historical Unit B, not new Unit C evidence"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-b-ready/daylight-menu.png",
+      "sha256": "4a25214dbf57320fdb398d4521f20f1ad3999e855c33fc7ca0e72ce7acd98875",
+      "scope": "historical Unit B, not new Unit C evidence"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-b-slice/main-before.png",
+      "sha256": "1dfa91619239232df292012bd9f883023b63c07c749ba300dc35264fdc9c8917",
+      "scope": "historical Unit B, not new Unit C evidence"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-b-slice/night-discussion.png",
+      "sha256": "a025465ebecb6c2435260a024c86eaed64bab0daec8f9c9a5c88dc88e90ce8ef",
+      "scope": "historical Unit B, not new Unit C evidence"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-b-slice/night-home-final.png",
+      "sha256": "1cf41128c6fc629256ab353e61c909725613ce4dd4a88357e166768d94eda60a",
+      "scope": "historical Unit B, not new Unit C evidence"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-b-slice/night-home.png",
+      "sha256": "467b41df297a39403b0c03c28cbf26f834f0c63ecd93db0d7fd4971a5a609388",
+      "scope": "historical Unit B, not new Unit C evidence"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-b-slice/night-keyboard.png",
+      "sha256": "a025465ebecb6c2435260a024c86eaed64bab0daec8f9c9a5c88dc88e90ce8ef",
+      "scope": "historical Unit B, not new Unit C evidence"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-b-slice/night-menu-keyboard.png",
+      "sha256": "0f078e291e142e676fb18c1db35d4a89f3bcdc9aa3e836c1bf53ea91c39f3823",
+      "scope": "historical Unit B, not new Unit C evidence"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-b-slice/night-menu-recipe.png",
+      "sha256": "bc225518e70036032d8596204f80e9b0a089fcd585a31ac71a7dc18746375dfb",
+      "scope": "historical Unit B, not new Unit C evidence"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-b-slice/night-menu.png",
+      "sha256": "b6cf5c61630ff9b6cd516b8f1f83a75551bbaa811134daa0165106cdf47fc44c",
+      "scope": "historical Unit B, not new Unit C evidence"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-b-slice/night-work-final.png",
+      "sha256": "4fbe121b98e930d0d05172c410725a23302620718c9d87fca13459e9f3d147d6",
+      "scope": "historical Unit B, not new Unit C evidence"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-b-slice/night-work.png",
+      "sha256": "257e28509bbcba57c6aa91ed620e4c427a03e1841eaef737ca1fef996d1ac518",
+      "scope": "historical Unit B, not new Unit C evidence"
+    }
+  ],
+  "legal": {
+    "activationAllowed": false,
+    "sourceMismatches": 0,
+    "inheritedIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "mainUi": "owner Q10 21 Oct in this delta; owner Q5 21 Oct carried",
+  "newSystem": "none",
+  "independentReview": "pending",
+  "ownerAccepted": false
+}
