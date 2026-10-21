@@ -60,7 +60,7 @@ export default function ChannelHubPhone({ rootRef, session, model, layoutId, des
   return <section ref={rootRef} className={`sbw ch-phone ch-phone-${mode}`} style={designStyle || undefined}
     data-phone-layout={mode} data-phone-view={inChannel ? 'channel' : 'floor'} data-field-reveal="contained">
     <header className="ch-phone-chrome">
-      <button type="button" aria-label={inChannel || searchOpen ? 'Back' : 'Open exit menu'} onClick={back}><ArrowLeft size={20} aria-hidden="true" /></button>
+      <button type="button" aria-label={inChannel || searchOpen ? 'Back' : 'Exit Verse'} onClick={back}><ArrowLeft size={20} aria-hidden="true" /></button>
       <span className="ch-phone-title">{domain.name}</span>
       <button type="button" aria-label="Open Verse menu" onClick={() => onOpenCommand?.()}><Menu size={20} aria-hidden="true" /></button>
     </header>

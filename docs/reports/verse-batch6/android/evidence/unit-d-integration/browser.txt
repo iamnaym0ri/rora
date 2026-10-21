@@ -1,0 +1,71 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-channel.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:32212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 21 tests using 1 worker
+
+(node:35304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-channel-integration.spec.ts:10:3 › foundry 100% Menu reports, restricted and access pages (14.5s)
+  ok  2 tests\visual\verse-b6-channel-integration.spec.ts:10:3 › foundry 200% Menu reports, restricted and access pages (6.4s)
+  ok  3 tests\visual\verse-b6-channel-integration.spec.ts:10:3 › porcelain 100% Menu reports, restricted and access pages (5.2s)
+  ok  4 tests\visual\verse-b6-channel-integration.spec.ts:10:3 › porcelain 200% Menu reports, restricted and access pages (5.1s)
+  x   5 tests\visual\verse-b6-channel-integration.spec.ts:42:1 › long history: empty filtered page, >100, newest refresh, latest, denial (45.9s)
+(node:29516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  6 tests\visual\verse-b6-channel-integration.spec.ts:76:1 › grants approve, unavailable, withdrawal and reload are truthful (5.2s)
+  ok  7 tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard foundry 100% room, conversation, Back and containment (3.4s)
+  ok  8 tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard foundry 200% room, conversation, Back and containment (3.3s)
+  ok  9 tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard porcelain 100% room, conversation, Back and containment (3.5s)
+  ok 10 tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard porcelain 200% room, conversation, Back and containment (3.4s)
+  ok 11 tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail foundry 100% room, conversation, Back and containment (3.9s)
+  ok 12 tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail foundry 200% room, conversation, Back and containment (3.6s)
+  ok 13 tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail porcelain 100% room, conversation, Back and containment (3.6s)
+  ok 14 tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail porcelain 200% room, conversation, Back and containment (3.5s)
+  ok 15 tests\visual\verse-b6-channel.spec.ts:4:3 › community_map foundry 100% room, conversation, Back and containment (3.4s)
+  ok 16 tests\visual\verse-b6-channel.spec.ts:4:3 › community_map foundry 200% room, conversation, Back and containment (3.5s)
+  ok 17 tests\visual\verse-b6-channel.spec.ts:4:3 › community_map porcelain 100% room, conversation, Back and containment (4.0s)
+  ok 18 tests\visual\verse-b6-channel.spec.ts:4:3 › community_map porcelain 200% room, conversation, Back and containment (3.8s)
+  ok 19 tests\visual\verse-b6-channel.spec.ts:35:3 › switchboard native dismissal keeps a later channel's Floor position (4.0s)
+  ok 20 tests\visual\verse-b6-channel.spec.ts:35:3 › stage_forward_rail native dismissal keeps a later channel's Floor position (3.3s)
+  ok 21 tests\visual\verse-b6-channel.spec.ts:35:3 › community_map native dismissal keeps a later channel's Floor position (3.1s)
+
+
+  1) tests\visual\verse-b6-channel-integration.spec.ts:42:1 › long history: empty filtered page, >100, newest refresh, latest, denial
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Earlier messages', exact: true })[22m
+
+
+      58 |   await page.locator('.ch-phone-channel').first().click();
+      59 |   await expect(page.locator('.sbw-msg')).toHaveCount(50);
+    > 60 |   await page.getByRole('button', { name: 'Earlier messages', exact: true }).click();
+         |                                                                             ^
+      61 |   await expect(page.getByText('Earlier messages · up to 100 at a time')).toBeVisible();
+      62 |   await page.getByRole('button', { name: 'Earlier messages', exact: true }).click();
+      63 |   await expect(page.locator('.sbw-msg')).toHaveCount(100);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:60:77
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-integrati-fdb34-ewest-refresh-latest-denial\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-integrati-fdb34-ewest-refresh-latest-denial\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-integrati-fdb34-ewest-refresh-latest-denial\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\verse-b6-channel-integration.spec.ts:42:1 › long history: empty filtered page, >100, newest refresh, latest, denial
+  20 passed (2.4m)

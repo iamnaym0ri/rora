@@ -13,11 +13,12 @@
 // The host emits CLOSE_OVERLAY on success or backdrop-tap. Future recipes
 // (Aesthetic, Anime, etc.) can register their own sheets the same way.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { X, RotateCcw } from "lucide-react";
+import { X, RotateCcw, Pipette } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import { VERSE_ROLE, resolveVerseActor } from "../../commands/verseAuthority.js";
 import CommandPanelBlock from "./commandPanelBlock.jsx";
+import ChannelAccessPage from "../../commands/pages/ChannelAccessPage.jsx";
 // Channel Hub Profile Overlay V1 — the `channelHubAccount` sheet variant is
 // RETIRED. Channel Hub member profiles now render through the canonical
 // recipe-owned overlay (`channel-hub/profile/`), which owns its own dialog
@@ -898,143 +899,9 @@ function RequestAccessSheet({ payload, ctx, close }) {
 }
 
 // PHASE 11UX Phase 4 — Owner-side access request queue. Channel Hub
-// access requests are owner notifications (Option A from the audit):
-// approval/deny does NOT change channel read/write policy; the owner
-// still has to issue an invite or change the channel's visibility to
-// actually grant access. This sheet just exposes the queue so the
-// notification primitive is honest rather than buried in API logs.
-function AccessRequestsSheet({ ctx, close }) {
-  const { recipeState, emitIntent } = useVerse();
-  const requests = useMemo(() => {
-    const all = Array.isArray(recipeState?.access_requests) ? recipeState.access_requests : [];
-    return all.slice().sort((a, b) => {
-      const rank = (s) => (s === "pending" ? 0 : s === "approved" ? 1 : 2);
-      return rank(a?.status) - rank(b?.status);
-    });
-  }, [recipeState?.access_requests]);
-
-  // parking3 §15.5 — applicant rows now open the Channel Hub account
-  // overlay with a synthetic "pending" seed (no fetch, since the
-  // applicant hasn't joined yet and no subaccount row exists). The
-  // overlay renders the seeded card and hides edit affordances because
-  // `isSelf === false` and `subaccount_id == null`.
-  const openApplicantOverlay = useCallback(
-    (req) => {
-      emitIntent({
-        type: "OPEN_CHANNEL_HUB_ACCOUNT",
-        from: "AccessRequestsSheet",
-        payload: {
-          member: {
-            id: req.user_id || null,
-            subaccount_id: null,
-            display_name: req.username || req.display_name || `user #${req.user_id}`,
-            role: "pending",
-            badges: [],
-          },
-        },
-      });
-    },
-    [emitIntent],
-  );
-
-  if (!ctx.isOwner) {
-    return (
-      <div className="v-sheet-body">
-        <div className="v-sheet-row" data-role="sheet-locked">
-          Only the verse owner can review access requests.
-        </div>
-        <div className="v-sheet-foot">
-          <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
-        </div>
-      </div>
-    );
-  }
-
-  const dispatch = (intent, request) => {
-    emitIntent({
-      type: intent,
-      from: "AccessRequestsSheet",
-      payload: { requestId: request.id, channelId: request.channel_id },
-    });
-  };
-
-  return (
-    <div className="v-sheet-body">
-      {/* H09 REPAIR. This hint used to sit above an Approve button that could
-          not work: the backend returns 409 ACCESS_APPROVAL_UNSUPPORTED for
-          `approved` BY DESIGN, because no grant semantics exist for Channel Hub.
-          Every press produced a generic "try again" error for something that
-          would never succeed. Implementing grant is out of scope for this phase;
-          removing the promise is not. */}
-      <div className="v-sheet-row v-sheet-hint" data-role="access-requests-hint">
-        This queue records requests; it cannot grant access. To let someone in,
-        send an Invite or change the channel&rsquo;s visibility. Dismissing a
-        request only clears it from this list.
-      </div>
-      {requests.length === 0 && (
-        <div className="v-sheet-row" data-role="access-requests-empty">
-          No access requests yet.
-        </div>
-      )}
-      {requests.length > 0 && (
-        <div className="v-sheet-row" data-role="access-requests-list">
-          {requests.map((req) => (
-            <button
-              type="button"
-              key={req.id}
-              className="v-sheet-pin-item v-sheet-pin-item-button"
-              data-role="access-request-item"
-              data-status={req.status || "pending"}
-              data-request-id={req.id}
-              onClick={() => openApplicantOverlay(req)}
-              title="Open applicant card"
-              style={{
-                textAlign: "left",
-                width: "100%",
-                background: "transparent",
-                border: "1px solid rgba(255,255,255,0.08)",
-                color: "inherit",
-                cursor: "pointer",
-              }}
-            >
-              <div className="v-sheet-pin-kind">
-                {String(req.status || "pending").toUpperCase()} · channel #{req.channel_id}
-              </div>
-              {req.note && <div className="v-sheet-pin-body">{req.note}</div>}
-              <div className="v-sheet-pin-body" style={{ opacity: 0.7 }}>
-                Requested by {req.username || `user #${req.user_id}`}
-              </div>
-              {String(req.status || "pending") === "pending" && (
-                <div className="v-sheet-foot" style={{ marginTop: 8 }}>
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    className="v-sheet-btn secondary"
-                    data-role="access-request-deny"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      dispatch("DENY_ACCESS_REQUEST", req);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.stopPropagation();
-                        dispatch("DENY_ACCESS_REQUEST", req);
-                      }
-                    }}
-                  >
-                    Dismiss request
-                  </span>
-                </div>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="v-sheet-foot">
-        <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
-      </div>
-    </div>
-  );
+// Q6: owner decisions now admit a member through the server's channel grant.
+function AccessRequestsSheet({ ctx }) {
+  return <ChannelAccessPage key={ctx.verseId} ctx={ctx} />;
 }
 
 function PinnedPanelSheet({ payload, ctx, close }) {
@@ -1099,8 +966,9 @@ function DesignCustomizeSheet({ ctx, close, payload }) {
   // A recipe may narrow this generic editor to the coordinates it paints.
   // This affects presentation only; the server still validates every write.
   const declared = (recipe && recipe.allowedDesignControls) || null;
-  const allow = declared && Array.isArray(payload?.designControls)
-    ? Object.fromEntries(Object.entries(declared).filter(([key]) => payload.designControls.includes(key))) : declared;
+  const controls = payload?.designControls;
+  const allow = declared && Array.isArray(controls)
+    ? Object.fromEntries(Object.entries(declared).filter(([key]) => controls.includes(key))) : declared;
   const accentOnly = Boolean(allow?.accent) && Object.keys(allow).length === 1;
   const current = useMemo(() => (recipe && recipe.designProfile) || {}, [recipe]);
   // PHASE 11UX Phase 4 — Presets come from the manifest runtime slot
@@ -1276,10 +1144,11 @@ function DesignCustomizeSheet({ ctx, close, payload }) {
               <button
                 type="button"
                 className="v-sheet-btn secondary v-design-custom-accent"
+                aria-label={payload?.iconUtilities ? "Custom accent" : undefined}
                 onClick={() => setCustomAccent((value) => !value)}
                 disabled={busy}
               >
-                Custom
+                {payload?.iconUtilities ? <Pipette size={18} aria-hidden="true" /> : "Custom"}
               </button>
             </div>
             {customAccent ? (

@@ -1,0 +1,21 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-channel.config.ts verse-b6-channel-integration.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:6336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:11408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 100% Menu reports, restricted and access pages (15.2s)
+  ok 2 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 200% Menu reports, restricted and access pages (5.5s)
+  ok 3 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 100% Menu reports, restricted and access pages (5.7s)
+  ok 4 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 200% Menu reports, restricted and access pages (5.3s)
+  ok 5 tests\visual\verse-b6-channel-integration.spec.ts:60:1 › long history: empty filtered page, >100, newest refresh, latest, denial (5.0s)
+  ok 6 tests\visual\verse-b6-channel-integration.spec.ts:94:1 › grants approve, unavailable, withdrawal and reload are truthful (4.7s)
+
+  6 passed (46.2s)

@@ -1,3 +1,4 @@
+import { resolveChannelAccess } from "./commands/pages/channelAccessOperations.js";
 import { serviceFailureText } from "./api/servicePresentation.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: mixed (self-verse and shared)
@@ -2290,13 +2291,14 @@ export default function VerseNav() {
         }
 
         case "EXIT_VERSE": {
-          // The B6 Reader frame has an explicit exit, guarded by its draft
-          // transition. It shares the panel's origin return and history cleanup.
+          // The B6 Reader and Channel Hub frames have explicit exits, guarded
+          // by their draft transitions. They share the panel's origin return.
           // Older recipe chrome still opens the panel before leaving.
           if (
             canonicalVerseMode === "self-verse" &&
             verseManifest?.runtime?.commandPanel?.enabled !== false &&
             intent.from !== "CommandPanelBlock" && intent.from !== "ReaderFrame"
+            && intent.from !== "ChannelHubPhone"
           ) {
             patchState({
               overlayOverride: {
@@ -3771,53 +3773,20 @@ export default function VerseNav() {
           return accepted({ ownsOverlay: true, message: null });
         }
 
-        // H09 REPAIR — the shared arm is split.
-        //
-        // `APPROVE_ACCESS_REQUEST` and `DENY_ACCESS_REQUEST` used to run the
-        // same code with a different status string. Denial works. Approval is
-        // refused by the backend with 409 `ACCESS_APPROVAL_UNSUPPORTED` BY
-        // DESIGN — no grant semantics exist for Channel Hub — so the outcome
-        // that always fails and the outcome that always works were the same
-        // handler, and both surfaced the same generic "try again" error.
-        //
-        // Implementing grant is out of scope. What this phase owes the user is
-        // that the product stops promising it: the Approve affordance is gone
-        // from `AccessRequestsSheet`, and this arm refuses the intent locally
-        // rather than sending a request it knows will be rejected.
-        case "APPROVE_ACCESS_REQUEST": {
-          return unavailable(COMMAND_REASON.NOT_SUPPORTED_FOR_RECIPE,
-            "Approving a request can't grant access — this Verse has no way to grant it yet. Invite the person, or change the channel's visibility.");
-        }
-
+        case "APPROVE_ACCESS_REQUEST":
         case "DENY_ACCESS_REQUEST": {
-          // PHASE 11UX Phase 4 — Resolving an access request is owner-only
-          // and DOES NOT change channel read/write policy. It just marks
-          // the notification as handled so the owner's queue stays clean.
-          // (Backend `_requireVerseOwner` is the authority here.)
-          if (!actorIsVerseOwner) {
-            toast.error("Only the owner can resolve access requests.");
-            return failed(COMMAND_REASON.PERMISSION_DENIED, "Only the owner can resolve access requests.", { surfaced: true });
-          }
+          if (!actorIsVerseOwner) return failed(COMMAND_REASON.PERMISSION_DENIED, "Only the owner can change channel access.");
           const requestId = Number(payload?.requestId);
-          if (!Number.isFinite(requestId) || !resolvedVerseId) {
+          if (!Number.isSafeInteger(requestId) || requestId <= 0 || !resolvedVerseId) {
             return failed(COMMAND_REASON.INVALID_PAYLOAD, "That request is no longer available.");
           }
-          try {
-            await axios.patch(`/verses/${resolvedVerseId}/accessRequests/${requestId}`, { status: "denied" });
-          } catch (err) {
-            const status = err?.response?.status;
-            const message = status === 403
-              ? "Only the owner can resolve access requests."
-              : "Couldn't update the request. Try again.";
-            toast.error(message);
-            return failed(
-              status === 403 ? COMMAND_REASON.PERMISSION_DENIED : COMMAND_REASON.BACKEND_REJECTED,
-              message,
-              { surfaced: true },
-            );
-          }
+          const result = await resolveChannelAccess(axios, {
+            verseId: resolvedVerseId, requestId,
+            status: intent.type === "APPROVE_ACCESS_REQUEST" ? "approved" : "denied",
+          });
+          if (!result.ok) return failed(COMMAND_REASON.BACKEND_REJECTED, result.message);
           void refreshRecipeState();
-          return completed({ message: "Request denied." });
+          return completed({ message: result.message });
         }
 
         // H10 REPAIR — the arm that did not exist.

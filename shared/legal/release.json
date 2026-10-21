@@ -325,7 +325,7 @@
     "rora-frontend/src/pages/legal/review/entry.jsx": "8e3d2bfec5ce57c8a94a4b1f333c9199f8f248e3a3b19f0a0edb783b940a24cf",
     "rora-frontend/src/pages/legal/upcomingLegal.js": "d643fadf744e786f6f67921c40724344150895c09fce88a44eed9430c43f929e",
     "rora-frontend/src/utils/mediaFallback.js": "295acd6620a7ec1317d44e1980ca177d6cfad2ebb6a11d18eafc948697205d6b",
-    "rora-frontend/src/verseNav.jsx": "b64317495298d5e39370fbb1ed88f9c7ae1045a9cfac4acb29f921392c6ac483",
+    "rora-frontend/src/verseNav.jsx": "2a273e35b1a3ea6fef99501a95117f597bccaff980b1d63675d451878cf5554a",
     "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": "b3ae07ee90f157b25b0119b5b9b44844ecdddb78eb5ab684139e76658c19d8d3",
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": "c3b90f9d3b4b41704e2c0db1e7d1215467aa994c7167ad7b1f54831b69a89ea8",
     "rora-frontend/tests/unit/verseHubOrder.test.mjs": "1918d31e61275fbd0eb60a1e9c9d91b7280419a454cc7ddecda1e9d8f85755a1",

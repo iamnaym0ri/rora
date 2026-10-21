@@ -152,7 +152,8 @@ export function mapChatRuntimeToStage(runtime, { verseId, roomId, channelId, act
     channelId: channel,
     messages,
     controls: [],
-    nextCursor: null,
+    nextCursor: runtime.history?.cursor || null,
+    history: runtime.history || null,
     messageState: runtime?.status === "error"
       ? "error"
       : runtime?.status === "ready"

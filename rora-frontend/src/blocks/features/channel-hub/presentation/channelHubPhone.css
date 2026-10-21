@@ -70,6 +70,8 @@
 .ch-phone .sbw-stage-mast-topic { white-space: normal; color: var(--sbw-text-dim); }
 .ch-phone .sbw-stage-mast-meta { display: none; }
 .ch-phone .sbw-stage-scroll { overscroll-behavior: contain; }
+.ch-phone .sbw-history-button { display: grid; place-items: center; margin: 8px auto; border: 1px solid var(--sbw-line); border-radius: 50%; }
+.ch-phone .sbw-stage-scroll > :is(p,.sbw-history-label) { padding-inline: 16px; color: var(--sbw-text-dim); font-size: 14px; }
 .ch-phone .sbw-msg-meta { flex-wrap: wrap; gap: 4px 8px; }
 .ch-phone .sbw-msg-text { font-size: 16px; }
 .ch-phone .sbw-msg-author { font-family: var(--sbw-font-ui); font-size: 14px; }

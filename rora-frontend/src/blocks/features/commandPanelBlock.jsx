@@ -13,6 +13,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { CommandPanelAnalyticsSection, CommandPanelDiagnosticsSection } from "./commandPanelTelemetrySections.jsx";
+import ModerationReportsPage from "../../commands/pages/ModerationReportsPage.jsx";
+import ChannelActivityPage from "../../commands/pages/ChannelActivityPage.jsx";
 import { useVerse } from "../../verseContext.js";
 import { VerseCommentsSetting } from '../../main/engagement/VerseOwnerControls.jsx';
 import {
@@ -1021,12 +1023,17 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
           )}
           {showInsights && <CommandPanelInsightsSection />}
           {showVerseLogs && <CommandPanelVerseLogsSection />}
-          {showAnalytics && <CommandPanelAnalyticsSection />}
+          {showAnalytics && (activeSectionPayload?.channelId
+            ? <ChannelActivityPage key={`${verseId}:${activeSectionPayload.channelId}`} actor={actor} channelId={activeSectionPayload.channelId} />
+            : <CommandPanelAnalyticsSection />)}
           {showDiagnostics && <CommandPanelDiagnosticsSection />}
           {showNativeDesign && (
             <CommandPanelDesignSection commands={allCommands} onRunCommand={runCommand} />
           )}
           {showModerationServices && <CommandPanelServicesForSection section="moderation" />}
+          {showModerationServices && allCommands.some(command => command.payload?.moderationPage) && (
+            <ModerationReportsPage key={verseId} actor={actor} initialPage={activeSectionPayload?.moderationPage} />
+          )}
           {showResourceLibrary && (
             <CommandPanelResourcesSection
               initialAction={activeSectionPayload?.resourceAction || null}

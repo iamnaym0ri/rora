@@ -1,0 +1,12 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/Verse.jsx src/verseNav.jsx src/blocks/features/actionSheetBlock.jsx src/blocks/features/chatBlock.jsx src/blocks/features/commandPanelBlock.jsx src/blocks/features/channel-hub/presentation/ChannelHubPhone.jsx src/blocks/features/channel-hub/presentation/channelHubCommandStyle.js src/blocks/features/channel-hub/runtime/stageAdapter.js src/blocks/features/channel-hub/runtime/chatHistoryWindow.js src/blocks/features/channel-hub/switchboard/SwitchboardMessageList.jsx src/blocks/features/channel-hub/switchboard/SwitchboardStage.jsx src/commands/pages src/commands/providers/channelHubCommands.js
+
+C:\rw\main-b4\rora-frontend\src\blocks\features\actionSheetBlock.jsx
+  1481:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\rora-frontend\src\verseNav.jsx
+   352:40  warning  The ref value 'triggerRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'triggerRef.current' to a variable inside the effect, and use that variable in the cleanup function                                                                                                                                                                                                      react-hooks/exhaustive-deps
+  5600:6   warning  React Hook useCallback has missing dependencies: 'defaultSurface', 'refreshVerseRooms', 'resolveRoomPayload', 'routeState?.activeDmThreadId', 'routeState?.activeDmThreadLabel', 'routeState?.activeRoom', 'routeState?.activeRoomId', 'routeState?.activeRoomKey', 'routeState?.activeRoomLabel', 'routeState?.chatMode', 'routeState?.overlayOverride?.type', and 'verseManifest?.runtime?.commandPanel?.enabled'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  5750:6   warning  React Hook useEffect has a missing dependency: 'canonicalVerseType'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                    react-hooks/exhaustive-deps
+
+✖ 4 problems (0 errors, 4 warnings)

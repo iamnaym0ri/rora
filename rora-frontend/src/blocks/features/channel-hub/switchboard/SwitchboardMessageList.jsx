@@ -193,6 +193,7 @@ export default function SwitchboardMessageList({
           <MessageRow
             as="li"
             key={m.id}
+            rowAttrs={{ 'data-message-id': String(m.id) }}
             className={`sbw-msg ${grouped ? "sbw-msg-grouped" : ""}`.trim()}
             size="compact"
             showActions={!!messageActions}

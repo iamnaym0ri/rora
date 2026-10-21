@@ -7,6 +7,8 @@
 // composer frame whose enabled controls come only from supplied control truth.
 
 import SwitchboardMessageList from "./SwitchboardMessageList.jsx";
+import { useLayoutEffect, useRef } from 'react';
+import { ArrowUp, ArrowDown } from 'lucide-react';
 import SwitchboardComposerFrame from "./SwitchboardComposerFrame.jsx";
 import SwitchboardSendPending from "./SwitchboardSendPending.jsx";
 import SwitchboardControl from "./SwitchboardControl.jsx";
@@ -30,6 +32,24 @@ export default function SwitchboardStage({
   nowMs = null,
 }) {
   const draftPreview = useDraftPreview();
+  const historyScroll = useRef(null);
+  const anchor = useRef(null);
+  useLayoutEffect(() => {
+    if (!anchor.current || stage?.history?.loading) return;
+    const saved = anchor.current;
+    anchor.current = null;
+    const root = historyScroll.current;
+    const row = [...(root?.querySelectorAll('[data-message-id]') || [])].find(node => node.dataset.messageId === saved.id);
+    if (row) root.scrollTop += row.getBoundingClientRect().top - saved.top;
+    else if (root) root.scrollTop = 0;
+  }, [stage?.messages, stage?.history?.loading]);
+  const earlier = () => {
+    const root = historyScroll.current;
+    const edge = root?.getBoundingClientRect().top || 0;
+    const row = [...(root?.querySelectorAll('[data-message-id]') || [])].find(node => node.getBoundingClientRect().bottom > edge);
+    anchor.current = row ? { id: row.dataset.messageId, top: row.getBoundingClientRect().top } : null;
+    void messageActions?.loadEarlier?.();
+  };
   if (view === "floor" || !stage) {
     // tabIndex -1 makes the floor a programmatic focus target: when an owner
     // refresh invalidates the open channel, the shell recovers focus here
@@ -110,11 +130,17 @@ export default function SwitchboardStage({
           `scrollable-region-focusable` rule at 320, where the list first
           overflows; the defect itself is breakpoint-invariant. */}
       <div
+        ref={historyScroll}
         className="sbw-stage-scroll"
         tabIndex={0}
         role="region"
         aria-label={`Conversation in ${name}`}
       >
+        {stage.nextCursor && <button type="button" aria-label="Earlier messages" className="sbw-history-button"
+          disabled={stage.history?.loading || Boolean(composerState?.composer?.pending)} onClick={earlier}><ArrowUp size={20} aria-hidden="true" /></button>}
+        {stage.history?.loading && <p role="status">Loading messages…</p>}
+        {stage.history?.error && <p role="status">{stage.messages.length ? 'Messages could not be updated. The loaded conversation is still here.' : 'Messages are temporarily unavailable.'}</p>}
+        {stage.history?.older && <p className="sbw-history-label">Earlier messages · up to 100 at a time</p>}
         <SwitchboardMessageList
           messages={stage.messages}
           nowMs={nowMs}
@@ -137,7 +163,8 @@ export default function SwitchboardStage({
       <SwitchboardSendPending pending={composerState?.composer?.pending} />
 
       <div className="sbw-stage-foot">
-        {composerState ? (
+        {stage.history?.older ? <button type="button" className="sbw-history-button" aria-label="Return to latest messages and composer"
+          disabled={stage.history.loading} onClick={() => messageActions?.showLatest?.()}><ArrowDown size={20} aria-hidden="true" /></button> : composerState ? (
           <SwitchboardComposerFrame
             key={stage.channelId}
             {...composerState}

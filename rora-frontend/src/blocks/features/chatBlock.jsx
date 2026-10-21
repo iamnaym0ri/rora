@@ -1,4 +1,5 @@
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
+import { mergeChatWindow, chatPageCursor } from './channel-hub/runtime/chatHistoryWindow.js';
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, EllipsisVertical, LogOut, Trash2, UserMinus, UserPlus } from "lucide-react";
@@ -170,6 +171,8 @@ export default function ChatBlock({
   const [groupError, setGroupError] = useState("");
   const [messageStatus, setMessageStatus] = useState("initial");
   const [messageSourceKey, setMessageSourceKey] = useState(null);
+  const [history, setHistory] = useState({ cursor: null, older: false, loading: false, error: false });
+  const historyRef = useRef(history);
   const [editingMessageId, setEditingMessageId] = useState(null);
   const [editDraft, setEditDraft] = useState("");
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
@@ -488,10 +491,18 @@ export default function ChatBlock({
     setReplyTo(message);
   }, []);
 
-  const loadMessages = useCallback(async () => {
+  const loadMessages = useCallback(async ({ earlier = false, latest = false } = {}) => {
     if (!autoFetch) return;
     if (kind === "dm" && (!threadId || !verseType)) return;
     if (kind === "room" && ((!channelKey && !Number.isFinite(roomId)) || !verseType)) return;
+    const paged = verseManifest?.recipe?.key === 'channel_hub' && kind === 'room' && Boolean(channelId);
+    if (paged && historyRef.current.loading) return;
+    const cursor = paged && earlier ? historyRef.current.cursor : null;
+    if (earlier && !cursor) return;
+    if (paged && (earlier || latest)) {
+      historyRef.current = { ...historyRef.current, loading: true, error: false };
+      setHistory(historyRef.current);
+    }
 
     const generation = ++loadGenerationRef.current;
     activeLoadAbortRef.current?.abort();
@@ -513,6 +524,7 @@ export default function ChatBlock({
               room_id: Number.isFinite(roomId) ? roomId : undefined,
               channel_id: channelId || undefined,
               limit: 50,
+              ...(cursor ? { cursor } : {}),
             },
             signal: abortController.signal,
           });
@@ -524,7 +536,15 @@ export default function ChatBlock({
         || generation !== loadGenerationRef.current
         || abortController.signal.aborted
       ) return;
-      setMessages(withReplies);
+      if (paged) {
+        const prior = historyRef.current;
+        if (res.data?.hasMore === true && !chatPageCursor(res.data)) throw new Error('Missing history cursor');
+        setMessages(current => latest || (!prior.older && !earlier) || messageSourceKeyRef.current !== currentMessageSourceKey
+          ? withReplies : enrichReplies(mergeChatWindow(current, withReplies, { earlier, older: prior.older })));
+        historyRef.current = { cursor: earlier || latest || !prior.older ? chatPageCursor(res.data) : prior.cursor,
+          older: latest ? false : earlier || prior.older, loading: false, error: false };
+        setHistory(historyRef.current);
+      } else setMessages(withReplies);
       messageSourceKeyRef.current = currentMessageSourceKey;
       setMessageSourceKey(currentMessageSourceKey);
       setMessageStatus("ready");
@@ -534,6 +554,14 @@ export default function ChatBlock({
         || error?.code === "ERR_CANCELED"
         || error?.name === "CanceledError";
       if (cancelled || generation !== loadGenerationRef.current || !mountedRef.current) return;
+      if (paged) {
+        const denied = [401, 403, 404, 410].includes(error?.response?.status);
+        if (denied) setMessages([]);
+        const invalidCursor = earlier && error?.response?.status === 400;
+        historyRef.current = { ...historyRef.current, cursor: denied || invalidCursor ? null : historyRef.current.cursor, loading: false, error: true };
+        setHistory(historyRef.current);
+        if (earlier && !denied) return;
+      }
       if (messageSourceKeyRef.current !== currentMessageSourceKey) setMessages([]);
       messageSourceKeyRef.current = currentMessageSourceKey;
       setMessageSourceKey(currentMessageSourceKey);
@@ -541,12 +569,14 @@ export default function ChatBlock({
     } finally {
       if (activeLoadAbortRef.current === abortController) activeLoadAbortRef.current = null;
     }
-  }, [autoFetch, channelKey, channelId, currentMessageSourceKey, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType]);
+  }, [autoFetch, channelKey, channelId, currentMessageSourceKey, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType, verseManifest?.recipe?.key]);
 
   useEffect(() => {
     loadGenerationRef.current += 1;
     activeLoadAbortRef.current?.abort();
     activeLoadAbortRef.current = null;
+    historyRef.current = { cursor: null, older: false, loading: false, error: false };
+    setHistory(historyRef.current);
     setFiles((prev) => {
       prev.forEach(revokeDraftPreview);
       return [];
@@ -570,7 +600,7 @@ export default function ChatBlock({
     messageSourceKeyRef.current = null;
     setMessageSourceKey(null);
     setMessageStatus(autoFetch ? "loading" : "ready");
-  }, [autoFetch, channelKey, channelId, data?.thread, kind, roomId, threadId, verseType]);
+  }, [autoFetch, channelKey, channelId, data?.thread, kind, roomId, threadId, verseType, verseId]);
 
   useEffect(() => {
     void loadMessages();
@@ -920,7 +950,9 @@ export default function ChatBlock({
     }
   }, [editingMessageId, kind, loadMessages, messageMutationId, mutationTarget]);
 
-  const messageActions = useMemo(() => ({ editMessage, deleteMessage }), [deleteMessage, editMessage]);
+  const messageActions = useMemo(() => ({ editMessage, deleteMessage,
+    loadEarlier: () => loadMessages({ earlier: true }), showLatest: () => loadMessages({ latest: true }),
+  }), [deleteMessage, editMessage, loadMessages]);
 
   const currentMembers = useMemo(
     () => (Array.isArray(threadMeta?.members) ? threadMeta.members : []),
@@ -1219,9 +1251,10 @@ export default function ChatBlock({
       roomId: Number.isFinite(roomId) ? roomId : null,
       channelId,
       messages: sourceMatches ? messages : [],
+      history: sourceMatches ? history : null,
       actions: messageActions,
     });
-  }, [channelId, currentMessageSourceKey, messageActions, messageSourceKey, messageStatus, messages, roomId, runtimeObserver, verseId]);
+  }, [channelId, currentMessageSourceKey, history, messageActions, messageSourceKey, messageStatus, messages, roomId, runtimeObserver, verseId]);
 
   if (headless) return null;
 
