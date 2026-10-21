@@ -1,0 +1,23 @@
+{
+  "source": "b5718418c9f232f2265647a4dfb1d47dc0ecf3d8",
+  "apkSha256": "a0a233ca14948c43ef894bb2b7b10d4017f2772cd293deea1ac544c39f4bd5fd",
+  "fixtureApkSha256": "88754699ccc474e5f9456a802f64f5913672ed4b6d46c03718feeea515a9e948",
+  "origin": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "cleartext": false
+  },
+  "scannedTextAssets": 70,
+  "fixtureHits": [],
+  "assetTreeSha256": "92f7c224b70f867bed3cfcd4e863e8f434d2a9ac14f72c55b59344870b5d361a",
+  "ordinaryInstalled": false,
+  "fixtureInstalled": true,
+  "afterOwnerPreservation": "unverified; restoration denied by owner pause",
+  "checkGoInstall": {
+    "at": "2026-10-21T03:08:22Z",
+    "go": false,
+    "reason": "owner pause is in effect; checkpoint and end your turn"
+  },
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
+}
