@@ -2,13 +2,16 @@
 
 ## Android
 
-**Current Ink-only client-slice: docs/evidence supplement for I6-SLICE-03.** Read [A16 large-text report](android/a16-large-text-2026-10-21.md), [receipt and hashes](android/evidence/a16-large-text/verification.json), then [ledger](ledger.md). Product remains exactly `de6ddf4ac4fc68603678289a747a4f399f29a4e8`, executable `9e024f68bca1e37ec993038e94343d72c63cd94e`; all six code trees unchanged. No server d36 merge or Unit C work.
+**Current corrective Ink-only client-slice: I6-SLICE-04 containment and self-check sweep.** Read [Command containment report](android/command-containment-2026-10-21.md), [receipt and hashes](android/evidence/command-containment/verification.json), then [ledger](ledger.md). Executable/build `a9e801abfb28cd62939abc6d25e8a25840777ab5`; only twelve phone Reader CSS lines change the product from reviewed `15ed3a31aa06bc039cf40b9653e7e8c34a19ccce`. No server merge or Unit C work.
 
-- B6-1.16/.24: physical A16 normal/200% Content-and-identity child, archive identity editor, notice and keyboard in cream and dark palettes. Isolated CSS text scaling measured 16/32 px; page zoom 1; no system setting changed. 16 screenshots, 69 evidence checks, 46 supporting file hashes. No product defect reproduced.
-- Contrast minima: cream child/editor 6.83/6.34; dark 7.61/8.09. At 200%, focused fields end at 466.05/466.17 px inside the 474 px usable frame; outer scroll 0. Native inner scrolling reaches the identity destination and full notice.
-- Ordinary APK `bb10c37a…` restored and freshly pulled equal; fixture absent, scale reset. Account 30, 12 drafts, zero actions, exact journal/rows/durable storage preserved. Phone launcher, no keyboard, lock or forwards.
-- iMac #629 review `66fa593f9f8c7335181ec927c642ec937bfc265d` cleared SLICE-01/02 and the set-8 client delta scoped; its iPhone 200% evidence carries by source equality. Only acceptance of this I6-SLICE-03 supplement gates Unit B. No full Stage 1 or owner acceptance claim.
-- VERSE DIRECTION: D2/D5/D8, D10 preserved. MAIN UI TOUCHED: none this turn; carried product includes **owner Q5 21 Oct** only. NEW SYSTEM: none.
+- B6-1.16/.24: Publishing/History group headings, moderation select and History range label stay within all ancestor insets. The sweep also fixes Resources card contrast in cream using the Verse's existing palette. Fonts and text scaling retained.
+- I: four browser configurations pass, 52 surfaces. Before-fix failures retained. Assertions cover heading text, card/control/label boxes and every ancestor's content bounds, plus Resources contrast.
+- P2 Android component: 52 native A16 captures, 676 measured boxes, 151 receipt checks and 145 supporting hashes, index + all 11 child pages + identity editor, cream/dark at 100/200%. Isolated CSS scaling 16/32px, zoom 1; no system settings changed. Earlier keyboard/return proofs carry. Exact iPhone CSS-delta review remains open.
+- Final ordinary APK `a79e9786…` restored/pulled equal; fixture absent, scale cleared. Account30/12drafts/0actions, exact rows/journal/durable values preserved. Phone launcher; keyboard, lock and forwards clear. Mandatory build isolation17/operations18/freeze9568 pass.
+- iMac #637 / review `fd342d4a90eee30e8b8c5fe08f36662e18f9d721` closes SLICE-01/02/03. I6-SLICE-04 independent closure still gates Unit B; no Stage 1 or owner acceptance claim. Some child pages use empty/unavailable fixture states, so this is not full operation coverage.
+- VERSE DIRECTION: D2/D5/D8 advanced; D10 preserved. MAIN UI TOUCHED: none this turn; carried **owner Q5 21 Oct** only. NEW SYSTEM: none.
+
+Previous docs-only [A16 large-text supplement](android/a16-large-text-2026-10-21.md), publication15ed3a31/product9e024f68: I6-SLICE-03 is now closed by #637; its unaffected evidence carries. The current containment repair above addresses the resulting I6-SLICE-04.
 
 **Previous corrective Ink-only client-slice:** [long-visit report](android/long-visit-slice-2026-10-21.md), [receipt](android/evidence/long-visit/verification.json). Build9e024f68bca1e37ec993038e94343d72c63cd94e; sourceaa828120. I6-SLICE-02 fixed; SLICE01+SR6-06+approved Q5 carried fromfb9d6aac. Node13/13, clock-advanced browser2/2, mandatory9568/9568. A16 native root/Menu/Back returns after isolated28min clock advance, both palettes. Ordinarybb10c37a installed/pulled equal; account30/12drafts/0actions/exact journal preserved. The exact iMac re-review is now #629; the current evidence supplement above answers its remaining gap.
 
