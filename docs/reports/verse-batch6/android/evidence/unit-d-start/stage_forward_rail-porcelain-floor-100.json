@@ -1,0 +1,3619 @@
+{
+  "route": "https://b6-reader-fixture.local/verse/porcelain-stage-forward-rail/feed",
+  "outer": 0,
+  "viewport": {
+    "width": 384,
+    "height": 832,
+    "visible": 832,
+    "scale": 1
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "focused": "BODY",
+  "field": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "floor": 0,
+  "rows": [
+    {
+      "label": "Open exit menu",
+      "rect": {
+        "x": 12,
+        "y": 40,
+        "width": 44,
+        "height": 44,
+        "top": 40,
+        "right": 56,
+        "bottom": 84,
+        "left": 12
+      },
+      "nav": false
+    },
+    {
+      "label": "Open Verse menu",
+      "rect": {
+        "x": 328,
+        "y": 40,
+        "width": 44,
+        "height": 44,
+        "top": 40,
+        "right": 372,
+        "bottom": 84,
+        "left": 328
+      },
+      "nav": false
+    },
+    {
+      "label": "Conversations",
+      "rect": {
+        "x": 20,
+        "y": 103.20000457763672,
+        "width": 196.17222595214844,
+        "height": 33.60000228881836,
+        "top": 103.20000457763672,
+        "right": 216.17222595214844,
+        "bottom": 136.80000686645508,
+        "left": 20
+      },
+      "nav": false
+    },
+    {
+      "label": "Search channels",
+      "rect": {
+        "x": 320,
+        "y": 98,
+        "width": 44,
+        "height": 44,
+        "top": 98,
+        "right": 364,
+        "bottom": 142,
+        "left": 320
+      },
+      "nav": false
+    },
+    {
+      "label": "Welcome",
+      "rect": {
+        "x": 61.261112213134766,
+        "y": 230.5,
+        "width": 91.29444885253906,
+        "height": 30,
+        "top": 230.5,
+        "right": 152.55556106567383,
+        "bottom": 260.5,
+        "left": 61.261112213134766
+      },
+      "nav": false
+    },
+    {
+      "label": "Open conversation",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 268.5,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 268.5,
+        "right": 354.04444122314453,
+        "bottom": 315.7111129760742,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 2",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 315.71112060546875,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 315.71112060546875,
+        "right": 354.04444122314453,
+        "bottom": 362.92223358154297,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 3",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 362.9222412109375,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 362.9222412109375,
+        "right": 354.04444122314453,
+        "bottom": 410.1333541870117,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 4",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 410.1333312988281,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 410.1333312988281,
+        "right": 354.04444122314453,
+        "bottom": 457.34444427490234,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 5",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 457.3444519042969,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 457.3444519042969,
+        "right": 354.04444122314453,
+        "bottom": 504.5555648803711,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 6",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 504.5555725097656,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 504.5555725097656,
+        "right": 354.04444122314453,
+        "bottom": 551.7666854858398,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 7",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 551.7666625976562,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 551.7666625976562,
+        "right": 354.04444122314453,
+        "bottom": 598.9777755737305,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 8",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 598.977783203125,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 598.977783203125,
+        "right": 354.04444122314453,
+        "bottom": 646.1888961791992,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Community",
+      "rect": {
+        "x": 63.905555725097656,
+        "y": 670.1889038085938,
+        "width": 113.70000457763672,
+        "height": 30,
+        "top": 670.1889038085938,
+        "right": 177.60556030273438,
+        "bottom": 700.1889038085938,
+        "left": 63.905555725097656
+      },
+      "nav": false
+    },
+    {
+      "label": "Open conversation",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 708.1889038085938,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 708.1889038085938,
+        "right": 354.04444122314453,
+        "bottom": 755.400016784668,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 2",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 755.4000244140625,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 755.4000244140625,
+        "right": 354.04444122314453,
+        "bottom": 802.6111373901367,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 3",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 802.6111450195312,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 802.6111450195312,
+        "right": 354.04444122314453,
+        "bottom": 849.8222579956055,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 4",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 849.822265625,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 849.822265625,
+        "right": 354.04444122314453,
+        "bottom": 897.0333786010742,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 5",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 897.0333251953125,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 897.0333251953125,
+        "right": 354.04444122314453,
+        "bottom": 944.2444381713867,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 6",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 944.2444458007812,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 944.2444458007812,
+        "right": 354.04444122314453,
+        "bottom": 991.4555587768555,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 7",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 991.45556640625,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 991.45556640625,
+        "right": 354.04444122314453,
+        "bottom": 1038.6666793823242,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 8",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 1038.666748046875,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 1038.666748046875,
+        "right": 354.04444122314453,
+        "bottom": 1085.8778610229492,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Media",
+      "rect": {
+        "x": 64.00555419921875,
+        "y": 1109.8778076171875,
+        "width": 60.18888854980469,
+        "height": 30,
+        "top": 1109.8778076171875,
+        "right": 124.19444274902344,
+        "bottom": 1139.8778076171875,
+        "left": 64.00555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "Open conversation",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 1147.8778076171875,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 1147.8778076171875,
+        "right": 354.04444122314453,
+        "bottom": 1195.0889205932617,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 2",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 1195.0888671875,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 1195.0888671875,
+        "right": 354.04444122314453,
+        "bottom": 1242.2999801635742,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 3",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 1242.300048828125,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 1242.300048828125,
+        "right": 354.04444122314453,
+        "bottom": 1289.5111618041992,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 4",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 1289.5111083984375,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 1289.5111083984375,
+        "right": 354.04444122314453,
+        "bottom": 1336.7222213745117,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 5",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 1336.7222900390625,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 1336.7222900390625,
+        "right": 354.04444122314453,
+        "bottom": 1383.9334030151367,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 6",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 1383.933349609375,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 1383.933349609375,
+        "right": 354.04444122314453,
+        "bottom": 1431.1444625854492,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 7",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 1431.14453125,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 1431.14453125,
+        "right": 354.04444122314453,
+        "bottom": 1478.3556442260742,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 8",
+      "rect": {
+        "x": 35.77777862548828,
+        "y": 1478.3555908203125,
+        "width": 318.26666259765625,
+        "height": 47.21111297607422,
+        "top": 1478.3555908203125,
+        "right": 354.04444122314453,
+        "bottom": 1525.5667037963867,
+        "left": 35.77777862548828
+      },
+      "nav": false
+    }
+  ],
+  "failures": [],
+  "contrast": {
+    "rows": [
+      {
+        "text": "Open Bench",
+        "tag": "SPAN",
+        "class": "ch-phone-title",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "20px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 16.148270434986056,
+        "chain": [
+          {
+            "class": "ch-phone-title",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-chrome",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Conversations",
+        "tag": "H1",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "28px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 16.148270434986056,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor-head",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "A community of makers, conversations and shared discoveries.",
+        "tag": "P",
+        "class": "ch-phone-description",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "15px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.16384669580439,
+        "chain": [
+          {
+            "class": "ch-phone-description",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "01",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "13px",
+        "foreground": "rgb(85, 90, 99)",
+        "compositedForeground": [
+          85,
+          90,
+          99,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.072172172142359,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Welcome",
+        "tag": "H2",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "20px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Open conversation",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 2",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 3",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 4",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 5",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 6",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 7",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 8",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "02",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "13px",
+        "foreground": "rgb(85, 90, 99)",
+        "compositedForeground": [
+          85,
+          90,
+          99,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.072172172142359,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Community",
+        "tag": "H2",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "20px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Open conversation",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 2",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 3",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 4",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 5",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 6",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 7",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 8",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "03",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "13px",
+        "foreground": "rgb(85, 90, 99)",
+        "compositedForeground": [
+          85,
+          90,
+          99,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.072172172142359,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Media",
+        "tag": "H2",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "20px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Open conversation",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 2",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 3",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 4",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 5",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 6",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 7",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 8",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "18px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(240, 240, 237)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "failures": []
+  }
+}

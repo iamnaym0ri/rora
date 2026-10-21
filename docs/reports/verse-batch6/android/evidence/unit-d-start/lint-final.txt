@@ -1,0 +1,2 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/blocks/features/channel-hub/presentation/ChannelHubPhone.jsx src/blocks/features/channel-hub/presentation/ChannelHubPresentationHost.jsx src/blocks/features/channel-hub/runtime/SwitchboardRuntime.jsx src/blocks/features/channel-hub/switchboard/SwitchboardContextStates.jsx

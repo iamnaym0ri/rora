@@ -1,0 +1,2299 @@
+{
+  "route": "https://b6-reader-fixture.local/verse/foundry-switchboard/feed",
+  "outer": 0,
+  "viewport": {
+    "width": 384,
+    "height": 832,
+    "visible": 832,
+    "scale": 1
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "focused": "BUTTON",
+  "field": {
+    "x": 20,
+    "y": 283.21112060546875,
+    "width": 334.0444641113281,
+    "height": 87.21111297607422,
+    "top": 283.21112060546875,
+    "right": 354.0444641113281,
+    "bottom": 370.42223358154297,
+    "left": 20
+  },
+  "floor": 0,
+  "rows": [
+    {
+      "label": "Open exit menu",
+      "rect": {
+        "x": 12,
+        "y": 40,
+        "width": 44,
+        "height": 44,
+        "top": 40,
+        "right": 56,
+        "bottom": 84,
+        "left": 12
+      },
+      "nav": false
+    },
+    {
+      "label": "Open Verse menu",
+      "rect": {
+        "x": 328,
+        "y": 40,
+        "width": 44,
+        "height": 44,
+        "top": 40,
+        "right": 372,
+        "bottom": 84,
+        "left": 328
+      },
+      "nav": false
+    },
+    {
+      "label": "The Floor",
+      "rect": {
+        "x": 20,
+        "y": 103.20000457763672,
+        "width": 122.727783203125,
+        "height": 33.60000228881836,
+        "top": 103.20000457763672,
+        "right": 142.727783203125,
+        "bottom": 136.80000686645508,
+        "left": 20
+      },
+      "nav": false
+    },
+    {
+      "label": "Search channels",
+      "rect": {
+        "x": 320,
+        "y": 98,
+        "width": 44,
+        "height": 44,
+        "top": 98,
+        "right": 364,
+        "bottom": 142,
+        "left": 320
+      },
+      "nav": false
+    },
+    {
+      "label": "Welcome",
+      "rect": {
+        "x": 12,
+        "y": 150,
+        "width": 86.25555419921875,
+        "height": 44,
+        "top": 150,
+        "right": 98.25555419921875,
+        "bottom": 194,
+        "left": 12
+      },
+      "nav": true
+    },
+    {
+      "label": "Community",
+      "rect": {
+        "x": 102.25556182861328,
+        "y": 150,
+        "width": 101.03889465332031,
+        "height": 44,
+        "top": 150,
+        "right": 203.2944564819336,
+        "bottom": 194,
+        "left": 102.25556182861328
+      },
+      "nav": true
+    },
+    {
+      "label": "Media",
+      "rect": {
+        "x": 207.29444885253906,
+        "y": 150,
+        "width": 65.11666870117188,
+        "height": 44,
+        "top": 150,
+        "right": 272.41111755371094,
+        "bottom": 194,
+        "left": 207.29444885253906
+      },
+      "nav": true
+    },
+    {
+      "label": "Open conversation\nWhat are you working on today?",
+      "rect": {
+        "x": 20,
+        "y": 283.21112060546875,
+        "width": 334.0444641113281,
+        "height": 87.21111297607422,
+        "top": 283.21112060546875,
+        "right": 354.0444641113281,
+        "bottom": 370.42223358154297,
+        "left": 20
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 2\nWhat are you working on today?",
+      "rect": {
+        "x": 20,
+        "y": 370.4222412109375,
+        "width": 334.0444641113281,
+        "height": 87.21111297607422,
+        "top": 370.4222412109375,
+        "right": 354.0444641113281,
+        "bottom": 457.6333541870117,
+        "left": 20
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 3\nWhat are you working on today?",
+      "rect": {
+        "x": 20,
+        "y": 457.6333312988281,
+        "width": 334.0444641113281,
+        "height": 87.21111297607422,
+        "top": 457.6333312988281,
+        "right": 354.0444641113281,
+        "bottom": 544.8444442749023,
+        "left": 20
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 4\nWhat are you working on today?",
+      "rect": {
+        "x": 20,
+        "y": 544.844482421875,
+        "width": 334.0444641113281,
+        "height": 87.21111297607422,
+        "top": 544.844482421875,
+        "right": 354.0444641113281,
+        "bottom": 632.0555953979492,
+        "left": 20
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 5\nWhat are you working on today?",
+      "rect": {
+        "x": 20,
+        "y": 632.0555419921875,
+        "width": 334.0444641113281,
+        "height": 87.21111297607422,
+        "top": 632.0555419921875,
+        "right": 354.0444641113281,
+        "bottom": 719.2666549682617,
+        "left": 20
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 6\nWhat are you working on today?",
+      "rect": {
+        "x": 20,
+        "y": 719.2666625976562,
+        "width": 334.0444641113281,
+        "height": 87.21111297607422,
+        "top": 719.2666625976562,
+        "right": 354.0444641113281,
+        "bottom": 806.4777755737305,
+        "left": 20
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 7\nWhat are you working on today?",
+      "rect": {
+        "x": 20,
+        "y": 806.477783203125,
+        "width": 334.0444641113281,
+        "height": 87.21111297607422,
+        "top": 806.477783203125,
+        "right": 354.0444641113281,
+        "bottom": 893.6888961791992,
+        "left": 20
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 8\nWhat are you working on today?",
+      "rect": {
+        "x": 20,
+        "y": 893.6889038085938,
+        "width": 334.0444641113281,
+        "height": 87.21111297607422,
+        "top": 893.6889038085938,
+        "right": 354.0444641113281,
+        "bottom": 980.900016784668,
+        "left": 20
+      },
+      "nav": false
+    }
+  ],
+  "failures": [],
+  "contrast": {
+    "rows": [
+      {
+        "text": "Kiln Assembly",
+        "tag": "SPAN",
+        "class": "ch-phone-title",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Archivo, system-ui, sans-serif",
+        "size": "20px",
+        "foreground": "rgb(247, 242, 234)",
+        "compositedForeground": [
+          247,
+          242,
+          234,
+          1
+        ],
+        "compositedBackground": [
+          20,
+          18,
+          15,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 16.777399353919016,
+        "chain": [
+          {
+            "class": "ch-phone-title",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-chrome",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "The Floor",
+        "tag": "H1",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Archivo, system-ui, sans-serif",
+        "size": "28px",
+        "foreground": "rgb(234, 237, 243)",
+        "compositedForeground": [
+          234,
+          237,
+          243,
+          1
+        ],
+        "compositedBackground": [
+          20,
+          18,
+          15,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.942781401178589,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor-head",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Welcome",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "14px",
+        "foreground": "rgb(234, 237, 243)",
+        "compositedForeground": [
+          234,
+          237,
+          243,
+          1
+        ],
+        "compositedBackground": [
+          20,
+          18,
+          15,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.942781401178589,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room-tabs",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Community",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "14px",
+        "foreground": "rgb(234, 237, 243)",
+        "compositedForeground": [
+          234,
+          237,
+          243,
+          1
+        ],
+        "compositedBackground": [
+          20,
+          18,
+          15,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.942781401178589,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room-tabs",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Media",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "14px",
+        "foreground": "rgb(234, 237, 243)",
+        "compositedForeground": [
+          234,
+          237,
+          243,
+          1
+        ],
+        "compositedBackground": [
+          20,
+          18,
+          15,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.942781401178589,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room-tabs",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "A community of makers, conversations and shared discoveries.",
+        "tag": "P",
+        "class": "ch-phone-description",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Archivo, system-ui, sans-serif",
+        "size": "15px",
+        "foreground": "rgb(163, 171, 186)",
+        "compositedForeground": [
+          163,
+          171,
+          186,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.959147125007562,
+        "chain": [
+          {
+            "class": "ch-phone-description",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Open conversation",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Archivo, system-ui, sans-serif",
+        "size": "18px",
+        "foreground": "rgb(234, 237, 243)",
+        "compositedForeground": [
+          234,
+          237,
+          243,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.676113930498744,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "What are you working on today?",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "14px",
+        "foreground": "rgb(163, 171, 186)",
+        "compositedForeground": [
+          163,
+          171,
+          186,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.959147125007562,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 2",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Archivo, system-ui, sans-serif",
+        "size": "18px",
+        "foreground": "rgb(234, 237, 243)",
+        "compositedForeground": [
+          234,
+          237,
+          243,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.676113930498744,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "What are you working on today?",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "14px",
+        "foreground": "rgb(163, 171, 186)",
+        "compositedForeground": [
+          163,
+          171,
+          186,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.959147125007562,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 3",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Archivo, system-ui, sans-serif",
+        "size": "18px",
+        "foreground": "rgb(234, 237, 243)",
+        "compositedForeground": [
+          234,
+          237,
+          243,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.676113930498744,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "What are you working on today?",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "14px",
+        "foreground": "rgb(163, 171, 186)",
+        "compositedForeground": [
+          163,
+          171,
+          186,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.959147125007562,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 4",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Archivo, system-ui, sans-serif",
+        "size": "18px",
+        "foreground": "rgb(234, 237, 243)",
+        "compositedForeground": [
+          234,
+          237,
+          243,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.676113930498744,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "What are you working on today?",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "14px",
+        "foreground": "rgb(163, 171, 186)",
+        "compositedForeground": [
+          163,
+          171,
+          186,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.959147125007562,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 5",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Archivo, system-ui, sans-serif",
+        "size": "18px",
+        "foreground": "rgb(234, 237, 243)",
+        "compositedForeground": [
+          234,
+          237,
+          243,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.676113930498744,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "What are you working on today?",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "14px",
+        "foreground": "rgb(163, 171, 186)",
+        "compositedForeground": [
+          163,
+          171,
+          186,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.959147125007562,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 6",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Archivo, system-ui, sans-serif",
+        "size": "18px",
+        "foreground": "rgb(234, 237, 243)",
+        "compositedForeground": [
+          234,
+          237,
+          243,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.676113930498744,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "What are you working on today?",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "14px",
+        "foreground": "rgb(163, 171, 186)",
+        "compositedForeground": [
+          163,
+          171,
+          186,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.959147125007562,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 7",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Archivo, system-ui, sans-serif",
+        "size": "18px",
+        "foreground": "rgb(234, 237, 243)",
+        "compositedForeground": [
+          234,
+          237,
+          243,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.676113930498744,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "What are you working on today?",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "14px",
+        "foreground": "rgb(163, 171, 186)",
+        "compositedForeground": [
+          163,
+          171,
+          186,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.959147125007562,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 8",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Archivo, system-ui, sans-serif",
+        "size": "18px",
+        "foreground": "rgb(234, 237, 243)",
+        "compositedForeground": [
+          234,
+          237,
+          243,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.676113930498744,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "What are you working on today?",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "14px",
+        "foreground": "rgb(163, 171, 186)",
+        "compositedForeground": [
+          163,
+          171,
+          186,
+          1
+        ],
+        "compositedBackground": [
+          22,
+          20,
+          17,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.959147125007562,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel-copy",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-channel",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-room",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-floor",
+            "background": "rgb(22, 20, 17)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-switchboard",
+            "background": "rgb(20, 18, 15)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "failures": []
+  }
+}

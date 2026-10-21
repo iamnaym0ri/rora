@@ -1,0 +1,13 @@
+{
+  "evidence": "observation",
+  "at": "2026-10-21T14:13:21.706Z",
+  "ok": true,
+  "released": {
+    "holder": "android-mvhiae1v-ntv6a",
+    "purpose": "Unit D isolated phone layout evidence",
+    "host": "JOSH-LAPTOP",
+    "pid": 21964,
+    "acquired_at": "2026-10-21T13:44:28.828Z",
+    "expires_at": "2026-10-21T16:44:28.829Z"
+  }
+}

@@ -1,0 +1,27 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-channel.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:24032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:16444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard foundry 100% room, conversation, Back and containment (13.9s)
+  ok  2 tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard foundry 200% room, conversation, Back and containment (3.9s)
+  ok  3 tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard porcelain 100% room, conversation, Back and containment (3.5s)
+  ok  4 tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard porcelain 200% room, conversation, Back and containment (3.5s)
+  ok  5 tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail foundry 100% room, conversation, Back and containment (3.3s)
+  ok  6 tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail foundry 200% room, conversation, Back and containment (3.3s)
+  ok  7 tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail porcelain 100% room, conversation, Back and containment (3.5s)
+  ok  8 tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail porcelain 200% room, conversation, Back and containment (3.4s)
+  ok  9 tests\visual\verse-b6-channel.spec.ts:4:3 › community_map foundry 100% room, conversation, Back and containment (3.3s)
+  ok 10 tests\visual\verse-b6-channel.spec.ts:4:3 › community_map foundry 200% room, conversation, Back and containment (3.4s)
+  ok 11 tests\visual\verse-b6-channel.spec.ts:4:3 › community_map porcelain 100% room, conversation, Back and containment (3.3s)
+  ok 12 tests\visual\verse-b6-channel.spec.ts:4:3 › community_map porcelain 200% room, conversation, Back and containment (3.6s)
+
+  12 passed (56.5s)

@@ -1,0 +1,177 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-channel.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:4908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:30536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard foundry 100% room, conversation, Back and containment (14.6s)
+  x   2 tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard foundry 200% room, conversation, Back and containment (7.9s)
+(node:34236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  3 tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard porcelain 100% room, conversation, Back and containment (4.6s)
+  x   4 tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard porcelain 200% room, conversation, Back and containment (9.0s)
+(node:2332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  5 tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail foundry 100% room, conversation, Back and containment (4.0s)
+  ok  6 tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail foundry 200% room, conversation, Back and containment (4.5s)
+  ok  7 tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail porcelain 100% room, conversation, Back and containment (5.7s)
+  ok  8 tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail porcelain 200% room, conversation, Back and containment (8.3s)
+  ok  9 tests\visual\verse-b6-channel.spec.ts:4:3 › community_map foundry 100% room, conversation, Back and containment (6.4s)
+  x  10 tests\visual\verse-b6-channel.spec.ts:4:3 › community_map foundry 200% room, conversation, Back and containment (9.8s)
+(node:32520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 11 tests\visual\verse-b6-channel.spec.ts:4:3 › community_map porcelain 100% room, conversation, Back and containment (5.6s)
+  x  12 tests\visual\verse-b6-channel.spec.ts:4:3 › community_map porcelain 200% room, conversation, Back and containment (9.9s)
+
+
+  1) tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard foundry 200% room, conversation, Back and containment 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeCloseTo[2m([22m[32mexpected[39m[2m, [22mprecision[2m)[22m
+
+    Expected: [32m140[39m
+    Received: [31m144[39m
+
+    Expected precision:    0
+    Expected difference: < [32m0.5[39m
+    Received difference:   [31m4[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      21 |     await root.locator('.ch-phone-chrome button').first().click();
+      22 |     await expect(root).toHaveAttribute('data-phone-view','floor');
+    > 23 |     await expect.poll(()=>floor.evaluate(el=>el.scrollTop)).toBeCloseTo(before,0);
+         |     ^
+      24 |     await root.getByRole('button',{name:'Search channels',exact:true}).click();
+      25 |     await root.getByRole('textbox',{name:'Search loaded channels'}).fill('no matching channel');
+      26 |     await expect(root.getByText('No matching channels in the loaded rooms.')).toBeVisible();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel.spec.ts:23:5
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-switchboa-db61d-sation-Back-and-containment\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-switchboa-db61d-sation-Back-and-containment\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-switchboa-db61d-sation-Back-and-containment\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard porcelain 200% room, conversation, Back and containment 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeCloseTo[2m([22m[32mexpected[39m[2m, [22mprecision[2m)[22m
+
+    Expected: [32m140[39m
+    Received: [31m144[39m
+
+    Expected precision:    0
+    Expected difference: < [32m0.5[39m
+    Received difference:   [31m4[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      21 |     await root.locator('.ch-phone-chrome button').first().click();
+      22 |     await expect(root).toHaveAttribute('data-phone-view','floor');
+    > 23 |     await expect.poll(()=>floor.evaluate(el=>el.scrollTop)).toBeCloseTo(before,0);
+         |     ^
+      24 |     await root.getByRole('button',{name:'Search channels',exact:true}).click();
+      25 |     await root.getByRole('textbox',{name:'Search loaded channels'}).fill('no matching channel');
+      26 |     await expect(root.getByText('No matching channels in the loaded rooms.')).toBeVisible();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel.spec.ts:23:5
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-switchboa-45da5-sation-Back-and-containment\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-switchboa-45da5-sation-Back-and-containment\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-switchboa-45da5-sation-Back-and-containment\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\verse-b6-channel.spec.ts:4:3 › community_map foundry 200% room, conversation, Back and containment 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeCloseTo[2m([22m[32mexpected[39m[2m, [22mprecision[2m)[22m
+
+    Expected: [32m140[39m
+    Received: [31m434[39m
+
+    Expected precision:    0
+    Expected difference: < [32m0.5[39m
+    Received difference:   [31m294[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      21 |     await root.locator('.ch-phone-chrome button').first().click();
+      22 |     await expect(root).toHaveAttribute('data-phone-view','floor');
+    > 23 |     await expect.poll(()=>floor.evaluate(el=>el.scrollTop)).toBeCloseTo(before,0);
+         |     ^
+      24 |     await root.getByRole('button',{name:'Search channels',exact:true}).click();
+      25 |     await root.getByRole('textbox',{name:'Search loaded channels'}).fill('no matching channel');
+      26 |     await expect(root.getByText('No matching channels in the loaded rooms.')).toBeVisible();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel.spec.ts:23:5
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-community-f0892-sation-Back-and-containment\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-community-f0892-sation-Back-and-containment\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-community-f0892-sation-Back-and-containment\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests\visual\verse-b6-channel.spec.ts:4:3 › community_map porcelain 200% room, conversation, Back and containment 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeCloseTo[2m([22m[32mexpected[39m[2m, [22mprecision[2m)[22m
+
+    Expected: [32m140[39m
+    Received: [31m434[39m
+
+    Expected precision:    0
+    Expected difference: < [32m0.5[39m
+    Received difference:   [31m294[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      21 |     await root.locator('.ch-phone-chrome button').first().click();
+      22 |     await expect(root).toHaveAttribute('data-phone-view','floor');
+    > 23 |     await expect.poll(()=>floor.evaluate(el=>el.scrollTop)).toBeCloseTo(before,0);
+         |     ^
+      24 |     await root.getByRole('button',{name:'Search channels',exact:true}).click();
+      25 |     await root.getByRole('textbox',{name:'Search loaded channels'}).fill('no matching channel');
+      26 |     await expect(root.getByText('No matching channels in the loaded rooms.')).toBeVisible();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel.spec.ts:23:5
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-community-1783d-sation-Back-and-containment\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-community-1783d-sation-Back-and-containment\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-community-1783d-sation-Back-and-containment\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard foundry 200% room, conversation, Back and containment 
+    tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard porcelain 200% room, conversation, Back and containment 
+    tests\visual\verse-b6-channel.spec.ts:4:3 › community_map foundry 200% room, conversation, Back and containment 
+    tests\visual\verse-b6-channel.spec.ts:4:3 › community_map porcelain 200% room, conversation, Back and containment 
+  8 passed (1.7m)
