@@ -2,12 +2,14 @@
 
 ## Android
 
-**Current: ordinary restored; V18 slice delta under verification.** Read [ready report](android/unit-b-ready-2026-10-21.md), then [previous physical slice](android/unit-b-slice-2026-10-21.md) and [ledger](ledger.md).
+**Current: Ink-only client-slice ready for independent paired physical review.** Read [ready report](android/unit-b-ready-2026-10-21.md), [artifact/preservation receipt](android/evidence/unit-b-ready/artifact.json), then [ledger](ledger.md). Historical [slice](android/unit-b-slice-2026-10-21.md) supplies earlier unchanged evidence.
 
-- Worktree C:/rw/main-b4, branch android/verse-b6. Exact server a52c6cbf already merged. Ink-only unitB; do not expand before paired slice-review.
-- Owner account30/12drafts/0actions restored and exact journal preserved. B6-PAUSE-01 closed. V18 utility icons, last-index Exit Verse and ancillary telemetry notice fix implemented; fresh build/device delta in progress.
-- Main UI touched:none. No backend/iOS authored edits. iMac native1a00/C6-NATIVE-01 paired evidence remains. Full Stage1/Studio/other layouts/Q5/history and SR6-06 server repair remain.
-- Historical [slice](android/unit-b-slice-2026-10-21.md), [operations](android/unit-b-operations-2026-10-21.md), [frame](android/unit-b-frame-2026-10-20.md), [baseline](android/unit-a-phone-2026-10-20.md).
+- Product/build e383b293ed7b53cfbf778f4e2d86687e7c3c2b8f; core26908a7f. Server a52c6cbf merged. Mandatory freeze9568/9568, operations18/18, isolation17; final fixture/ordinary builds pass. Browser21 cases with passing evidence (20/21 initial, corrected-label delta3/3, final contrast2/2).
+- Q1/Q3 Ink composition, V18 utilities, last-index Exit Verse, continuous/Focus, keyboard/Back/list/Main return and two-config D5 observed on A16 fixture. No paired P2 or independent review yet. Do not expand before slice-review.
+- Final ordinary APK893e90ad installed, pulled equal; fixture absent. Owner30/12drafts/0actions/exact journal unchanged. Phone launcher, lock/forward clear. B6-PAUSE-01 closed.
+- B6-OBS-01 ancillary log failure repaired with before/after isolated test; foreground failure still visible. B6-OPS-01 create replay paused until backend live. SR6-06 server upload classification remains open. iMac native1a00/C6-NATIVE-01 still required; no native merge here.
+- MAIN UI TOUCHED:none. VERSE DIRECTION:D1/D2/D3/D5/D6/D8/D9/D10 scoped; D4/D7/full Studio/other layouts/Q5/history later. NEW SYSTEM:none. Full Menu task/copy/V18 audit remains unitC; this is its initial Ink foundation. activationAllowed=false.
+- Preserve unrelated untracked files. Generated fixture module/JSON stay uncommitted. README documents reproduction; no product entrypoint imports fixture.
 
 ## server
 
