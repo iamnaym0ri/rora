@@ -4,7 +4,7 @@
 
 ## Source and inputs
 
-Implementation source: **SOURCE_PENDING** (receipt will pin the executable source and trees). Parent `6e5a0d72c0545706600f7ccc3fa2bee2c1d61bf4`; branch `android/verse-b6`, base `dec33f2181d378b97cae4d62e7281a672d27692d`. Existing `output/` and `.playwright-cli/` scratch preserved and excluded.
+Implementation source: **3f124096e7328945c68c3eb247a4b269b071f8b1** (receipt will pin the executable source and trees). Parent `6e5a0d72c0545706600f7ccc3fa2bee2c1d61bf4`; branch `android/verse-b6`, base `dec33f2181d378b97cae4d62e7281a672d27692d`. Existing `output/` and `.playwright-cli/` scratch preserved and excluded.
 
 Exact inputs and integration:
 

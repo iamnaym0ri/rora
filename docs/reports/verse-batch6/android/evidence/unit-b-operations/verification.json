@@ -1,5 +1,5 @@
 {
-  "source": "SOURCE_PENDING",
+  "source": "3f124096e7328945c68c3eb247a4b269b071f8b1",
   "parent": "6e5a0d72c0545706600f7ccc3fa2bee2c1d61bf4",
   "inputs": {
     "ios": "7ada720554bd217165782d52288ec754eae5fd40",
@@ -59,5 +59,19 @@
   "independently_reviewed": false,
   "resumed_execution": "android-mvhf0kfx-d9bin",
   "recovered_source": "2698fa6a8eeec5e4518d7308dc83c1dfc5961e42",
-  "native_gate": "I6-NATIVE-02/C6-NATIVE-01 open pending physical proof; native1a00 not merged"
+  "native_gate": "I6-NATIVE-02/C6-NATIVE-01 open pending physical proof; native1a00 not merged",
+  "trees": {
+    "rora-frontend": "33d267e42e90b37dd66fe9022956f3844930d711",
+    "rora-frontend/src": "831864c5676087d14523a8a3f752993df16b9ec3",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "87dbb203064dabd45dfc1b8d5ff3a0420cdd7a14",
+    "shared": "038f73488a724376c26348db900e0acf5ae22438"
+  },
+  "source_equality": {
+    "backend": "equals server a8c3ee5a exactly",
+    "ios_android": "equals base7e5e51fa; native1a00 not merged",
+    "main_ui_files": "no diff from6e5a0d72",
+    "dependencies_deploy_guards": "no diff from6e5a0d72"
+  }
 }

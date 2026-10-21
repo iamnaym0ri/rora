@@ -2,7 +2,7 @@
 
 ## Android
 
-Managed worktree `C:\rw\main-b4`, branch `android/verse-b6`. Resume at [Unit B operations/native integration](android/unit-b-operations-2026-10-21.md) and [ledger](ledger.md). Source **SOURCE_PENDING**; recovered operations2698fa6a and exact server set4 a8c3ee5a merged at f1e73cd79. Client progress only; Ink home still held for the owner.
+Managed worktree `C:\rw\main-b4`, branch `android/verse-b6`. Resume at [Unit B operations/native integration](android/unit-b-operations-2026-10-21.md) and [ledger](ledger.md). Source **3f124096e7328945c68c3eb247a4b269b071f8b1**; recovered operations2698fa6a and exact server set4 a8c3ee5a merged at f1e73cd79. Client progress only; Ink home still held for the owner.
 
 - Existing runtime repairs: create UUID/exact payload retained without automatic resend or expiry; long prose stored once; setup progress/real command destinations; canonical share URL; identity/notes and curator/favourites partial outcomes; dirty guards; native muted controls; access-denial clearing. `emitVerseEnter` retained.
 - Consumed iMac31456da5 native frame contract: Ink, Focus, sheets and Command Panel use visible height/top once, contained focus reveal and no double bottom inset. Cold entry uses navigation seed → authorized resolve identity → neutral title; native font stays on the name. C/I only; I6-NATIVE-02 and C6-NATIVE-01 physical gate remain.

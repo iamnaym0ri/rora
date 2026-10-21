@@ -33,7 +33,7 @@ Running 16 tests using 1 worker
   ok 16 tests\visual\verse-b6-frame.spec.ts:329:1 › cold entry consumes authorized resolve name and font only on the name (8.5s)
 
 
-  1) tests\visual\verse-b6-frame.spec.ts:293:1 › native frame contract: discussion and command forms reveal inside visible scrollports 
+  1) tests\visual\verse-b6-frame.spec.ts:293:1 › native frame contract: discussion and command forms reveal inside visible scrollports
 
     Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
 
@@ -63,5 +63,5 @@ Running 16 tests using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    tests\visual\verse-b6-frame.spec.ts:293:1 › native frame contract: discussion and command forms reveal inside visible scrollports 
+    tests\visual\verse-b6-frame.spec.ts:293:1 › native frame contract: discussion and command forms reveal inside visible scrollports
   15 passed (2.1m)
