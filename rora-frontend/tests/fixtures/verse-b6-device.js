@@ -7,6 +7,17 @@ if (location.hostname !== 'b6-reader-fixture.local') throw new Error('Fixture re
 window.__B6_DEVICE_FIXTURE__ = { requests: [], blocked: [] };
 installStateSampleControl();
 const proof = window.__B6_DEVICE_FIXTURE__;
+const publicFixture = location.pathname.startsWith('/showcase/');
+if (data.variants.some(v => v.showcase)) {
+  const publicControl = document.createElement('button');
+  publicControl.textContent = 'Open signed-out gallery fixture';
+  publicControl.style.cssText = 'position:fixed;bottom:64px;left:12px;z-index:2147483647;min-height:44px;background:#eee;color:#111';
+  publicControl.onclick = () => { location.href = `/showcase/${data.variants.find(v => v.role === 'visitor').slug}`; };
+  new MutationObserver(() => {
+    if (location.pathname.startsWith('/main/') && !publicControl.isConnected) document.body.append(publicControl);
+    else if (!location.pathname.startsWith('/main/')) publicControl.remove();
+  }).observe(document.documentElement, { childList:true, subtree:true });
+}
 // Native touch can advance the isolated clock without inspector mutations.
 // Removed immediately after use; never imported by an ordinary build.
 const realNow = Date.now.bind(Date);
@@ -72,6 +83,7 @@ axios.defaults.adapter = async config => {
     }
   }
   response ||= data.common[path];
+  if (publicFixture && path === '/rora/main/me') response = { status:401, data:{authenticated:false} };
   if (method !== 'GET' && !/^\/verses\/enter\/\d+$/.test(path)) response = /\/presence(?:\/|$)/.test(path) || /^\/verses\/\d+\/channels\/\d+\/read$/.test(path) || /\/activity/.test(path) || /\/operational-telemetry\/command-results$/.test(path) || path === '/rora/main/verses/event'
     ? { status: 200, data: { ok: true, presence: { total: 0, members: [] } } }
     : { status: 503, data: { message: 'Writes are disabled in this phone fixture.' } };
@@ -80,5 +92,5 @@ axios.defaults.adapter = async config => {
   if (response.status >= 400) throw Object.assign(new Error(response.data.message || 'Fixture request unavailable'), { response: result, config });
   return result;
 };
-history.replaceState(null, '', '/main/verses');
+if (!publicFixture) history.replaceState(null, '', '/main/verses');
 void import('../../src/main.jsx');

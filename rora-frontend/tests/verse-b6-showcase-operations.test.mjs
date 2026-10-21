@@ -97,3 +97,34 @@ test('legacy Verse image outcomes require opt-in and an exact read/upload path',
   for(const path of ['/rora/main/profile','/verses/13/admin/config','/verses/13/design/visuals/other'])assert.equal(ownsVerseDesignOutcome({roraLocalVerseDesign:true},path),false);
   assert.equal(ownsVerseDesignOutcome({method:'delete',roraLocalVerseDesign:true},'/verses/13/design/visuals'),false);
 });
+
+
+test('create replay needs a typed absent receipt, fresh exact capability and live durable owner', async () => {
+  const request = { idempotencyKey: receiptKey, visibility: 'public', showcase: { title: 'Immutable', coverResourceId: 'image-42' } };
+  for (const signal of [undefined, false, 'true', true, 'failed']) {
+    const calls = [];
+    const result = await reconcileShowcaseSave({
+      readCreateReceipt: async () => { calls.push('status'); return null; },
+      readRuntime: async options => { assert.deepEqual(options, { fresh: true }); calls.push('fresh'); if (signal === 'failed') throw Error('offline'); return { operations: { keyedCreateReplay: signal } }; },
+      mayReplay: async () => { calls.push('owner'); return true; },
+      createWork: async value => { assert.strictEqual(value, request); calls.push('same request'); return {work:{id:'82'},review:{status:'in_review'}}; },
+      checkWorks: async () => calls.push('read only'),
+    }, { kind: 'create', request });
+    assert.equal(result.confirmed, signal === true);
+    assert.deepEqual(calls, signal === true ? ['status','fresh','owner','same request'] : ['status','fresh','read only']);
+  }
+  for (const receipt of [{}, undefined, { state:'committed',committed:true,operationId:'foreign',result:{id:'82'} }]) {
+    await reconcileShowcaseSave({readCreateReceipt:async()=>receipt,readRuntime:()=>assert.fail('no valid absence'),checkWorks:async()=>{},mayReplay:async()=>true,createWork:()=>assert.fail('send')},{kind:'create',request});
+  }
+  await reconcileShowcaseSave({readCreateReceipt:async()=>null,readRuntime:async()=>({operations:{keyedCreateReplay:true}}),mayReplay:async()=>false,checkWorks:async()=>{},createWork:()=>assert.fail('changed owner or closed editor')},{kind:'create',request});
+});
+
+test('each ambiguous create replay rechecks the backend; rollback or failed read cannot resend', async () => {
+  let reads=0,sends=0;
+  const actions={readCreateReceipt:async()=>null,readRuntime:async()=>({operations:{keyedCreateReplay:++reads===1}}),mayReplay:async()=>true,
+    createWork:async()=>{sends++;throw Error('response lost');},checkWorks:async()=>{}};
+  const attempt={kind:'create',request:{idempotencyKey:receiptKey,showcase:{title:'Unchanged'}}};
+  await assert.rejects(reconcileShowcaseSave(actions,attempt));
+  assert.equal((await reconcileShowcaseSave(actions,attempt)).confirmed,false);
+  assert.equal(reads,2);assert.equal(sends,1);
+});

@@ -139,7 +139,9 @@ export default function ShowcaseComposer({
         setBusy(true); setError('');
         const durable = recoveryStore.get(nativeSessionBoundary.account(), `draft:showcase:1:${verseId}:${seedWork?.id || 'new'}`)?.attempt;
         const attempt = durable?.request?.idempotencyKey === saved.attempt.request.idempotencyKey ? durable : saved.attempt;
-        const checked = await reconcileShowcaseSave(actions, attempt);
+        const checked = await reconcileShowcaseSave({ ...actions,
+          mayReplay: async () => owned() && mounted.current && await recoveryStore.flush() && owned() && mounted.current,
+        }, attempt);
         if (!owned()) return;
         if (!checked.confirmed) { setError(checked.notice); return; }
         if (!mounted.current) return;

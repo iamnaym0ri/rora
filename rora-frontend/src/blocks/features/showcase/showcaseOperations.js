@@ -41,8 +41,10 @@ export async function reconcileShowcaseSave(actions, attempt) {
   }
   // B6 publishes through the existing main_post receipt, but its result is
   // resolved through the native work authority, never rendered as a Main post.
+  let absent = false;
   if (actions.readCreateReceipt && attempt.request?.idempotencyKey) {
     const receipt = await actions.readCreateReceipt(attempt.request.idempotencyKey);
+    absent = receipt === null; // Only the typed operation_not_found read maps here.
     if (receipt?.state === 'committed' && receipt.committed === true
       && receipt.operationId === attempt.request.idempotencyKey && receipt.result?.id) {
       const work = await actions.readWork(receipt.result.id);
@@ -51,8 +53,16 @@ export async function reconcileShowcaseSave(actions, attempt) {
       }
     }
   }
-  // Absence is not a receipt or proof of the currently deployed backend.
-  // Until a verified release gate exists, never resend on operation_not_found.
+  // A missing receipt alone says nothing about the deployed create handler.
+  // C6-OP.1 requires a new, uncached capability read before EACH same-key send.
+  if (absent && actions.readRuntime && actions.mayReplay) {
+    let runtime;
+    try { runtime = await actions.readRuntime({ fresh: true }); } catch { /* Read-only recovery below. */ }
+    if (runtime?.operations?.keyedCreateReplay === true && await actions.mayReplay()) {
+      const result = await actions.createWork(attempt.request);
+      if (result?.work?.id) return { confirmed: true, result };
+    }
+  }
   await actions.checkWorks();
   return { confirmed: false, notice: 'Publication is still unconfirmed. Your original request and image are kept; nothing was resent.' };
 }

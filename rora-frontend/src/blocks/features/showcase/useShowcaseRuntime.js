@@ -300,7 +300,10 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     const res = await axios.get(`${base}/works/${encodeURIComponent(String(id))}`, LOCAL_OUTCOME);
     return normalizeRuntimeWork(res.data?.work);
   }, [base]);
-  const readRuntime = useCallback(async () => (await axios.get(`${base}/runtime`, LOCAL_OUTCOME)).data?.runtime, [base]);
+  const readRuntime = useCallback(async ({ fresh = false } = {}) => (await axios.get(`${base}/runtime`, {
+    ...LOCAL_OUTCOME,
+    ...(fresh ? { params: { recoveryRead: Date.now() }, headers: { 'Cache-Control': 'no-cache' } } : {}),
+  })).data?.runtime, [base]);
   const checkWorks = useCallback(async () => (await axios.get(`${base}/works`, { ...LOCAL_OUTCOME, params: { limit: PAGE_SIZE } })).data, [base]);
   const readCreateReceipt = useCallback(async key => {
     try {
