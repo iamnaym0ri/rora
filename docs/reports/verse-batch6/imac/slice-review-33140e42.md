@@ -95,4 +95,3 @@ Current preservation baseline is **account 28, 26 drafts + 3 failed actions**, j
 Requirements moved: B6-1.16, B6-1.24 and B6-1.25 remain in progress. SLICE-04 is independently verified; SLICE-05 blocks this exact Unit B slice. Unit C copy/utility-label follow-up is named but does not block this verdict. No claim of owner acceptance or Stage 1 completion.
 
 Fresh-session context: [iMac index](../index.md). Phone automation used the [rora-iphone skill](/Users/josh/.codex/skills/rora-iphone/SKILL.md) and exclusive device holds.
-
