@@ -18,6 +18,10 @@ for (const layout of hubLayouts) for (const preset of ['foundry','porcelain']) f
     await expect(root).toHaveAttribute('data-phone-view','channel');
     await expect(root.locator('.sbw-msg-text').first()).toBeVisible();
     await page.screenshot({path:info.outputPath('conversation.png')});
+    await root.evaluate(el=>(el as HTMLElement).style.setProperty('--mobile-visible-height','474px'));
+    const send=await root.locator('.sbw-composer-send').boundingBox();
+    expect(send!.y+send!.height).toBeLessThanOrEqual(474);
+    await root.evaluate(el=>(el as HTMLElement).style.removeProperty('--mobile-visible-height'));
     await root.locator('.ch-phone-chrome button').first().click();
     await expect(root).toHaveAttribute('data-phone-view','floor');
     await expect.poll(()=>floor.evaluate(el=>el.scrollTop)).toBeCloseTo(before,0);

@@ -39,9 +39,8 @@ export function ContextNotice({ httpStatus = null, onRetry = null, retryLabel = 
         <span className="sbw-ctx-notice-body">{notice.body}</span>
       </span>
       {typeof onRetry === "function" && (
-        <button type="button" className="sbw-ctx-retry" onClick={onRetry}>
+        <button type="button" className="sbw-ctx-retry" onClick={onRetry} aria-label={retryLabel}>
           <RefreshCw size={13} strokeWidth={2} aria-hidden="true" />
-          <span>{retryLabel}</span>
         </button>
       )}
     </div>

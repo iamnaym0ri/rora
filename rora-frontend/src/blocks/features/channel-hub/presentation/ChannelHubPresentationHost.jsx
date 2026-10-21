@@ -30,6 +30,7 @@ import {
 } from "./channelHubLayoutRegistry.js";
 
 const DEFAULT_NETWORK = Object.freeze({ state: NETWORK_STATE.READY });
+const PHONE_FOCUS_RECOVERY = Object.freeze({ stageSelector: '.sbw-stage', targets: ['.ch-phone-channel', '.ch-phone-floor'] });
 
 export default function ChannelHubPresentationHost({
   /* The resolved semantic layout id. Production passes the canonical value;
@@ -83,7 +84,7 @@ export default function ChannelHubPresentationHost({
     verseId: domain?.verseId,
     onIntent,
     rootRef,
-    focusRecovery: entry?.focusRecovery || null,
+    focusRecovery: isPhone ? PHONE_FOCUS_RECOVERY : entry?.focusRecovery || null,
   });
 
   const model = useMemo(

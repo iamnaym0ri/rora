@@ -23,6 +23,7 @@
   padding-top: var(--verse-safe-top, env(safe-area-inset-top, 0px));
   padding-bottom: max(0px, calc(var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)) - var(--mobile-keyboard-inset, 0px)));
   display: flex; flex-direction: column; overflow: hidden;
+  container: ch-phone / size;
   color: var(--sbw-text); background: var(--sbw-bg); font-family: var(--sbw-font-ui);
 }
 .ch-phone *, .ch-phone *::before, .ch-phone *::after { box-sizing: border-box; }
@@ -88,6 +89,11 @@
 .ch-phone .sbw-context-close { min-width: 44px; min-height: 44px; }
 .ch-phone .sbw-context-title { font: 600 20px/1.3 var(--sbw-font-ui); letter-spacing: normal; text-transform: none; }
 .ch-phone .sbw-composer .main-gif-modal-card { background: var(--sbw-panel); }
+.ch-phone .sbw-ctx-retry { min-width: 44px; min-height: 44px; padding: 6px; }
+@container ch-phone (max-height: 560px) {
+  .ch-phone-context-nav, .sbw-stage-mast-topic { display: none; }
+  .ch-phone .sbw-stage-mast { max-height: 35%; overflow: auto; padding-block: 4px; }
+}
 @media (max-width: 599.98px) {
   .verse-surface:has(.ch-phone) { overflow: hidden; }
   .verse-surface:has(.ch-phone) > .rora-cmd-launcher { display: none; }
