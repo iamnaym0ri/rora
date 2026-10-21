@@ -71,7 +71,7 @@ const DEEP_QUERY = "?section=archive&topic=papers&work=9001";
 
 const EVIDENCE_DIR = path.resolve(
   process.cwd(),
-  "../docs/reports/self-verse-variant-layer/layouts/reader-alternative-layouts-implementation-evidence/reader-layout-design-studio-apply",
+  process.env.RORA_EVIDENCE_DIR ? `${process.env.RORA_EVIDENCE_DIR}/design-apply` : "../docs/reports/self-verse-variant-layer/layouts/reader-alternative-layouts-implementation-evidence/reader-layout-design-studio-apply",
 );
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 const EVIDENCE_FILE = path.join(EVIDENCE_DIR, "measurements.ndjson");

@@ -9,7 +9,10 @@ import {
   Link2,
   Package,
   Paperclip,
-  RefreshCw,
+  RotateCcw,
+  X,
+  Info,
+  Pencil,
   Save,
   Search,
   Trash2,
@@ -227,23 +230,32 @@ export default function CommandPanelResourcesSection({
     [scopesWithFocusedPlacement, routeState, initialPlacement],
   );
 
-  const loadResources = useCallback(async () => {
+  const readGeneration = useRef(0);
+  const cancelReads = useCallback(() => { readGeneration.current++; }, []);
+  const loadResources = useCallback(async ({ quiet = false } = {}) => {
+    const generation = ++readGeneration.current;
     if (verseId == null) {
       setStatus("unavailable");
       setNotice("No Verse is selected for resource management.");
       return;
     }
-    setStatus((prev) => (prev === "ready" ? "refreshing" : "loading"));
-    setNotice("");
+    if (!quiet) {
+      setStatus((prev) => (prev === "ready" ? "refreshing" : "loading"));
+      setNotice("");
+    }
     try {
       const data = await verseResourcesClient.listResources(verseId, {
         includeArchived: statusFilter !== "active",
       });
+      if (generation !== readGeneration.current) return;
       setResources(Array.isArray(data.resources) ? data.resources : []);
       setViewer(data.viewer || null);
       setStatus("ready");
     } catch (error) {
+      if (generation !== readGeneration.current) return;
       const info = resourceErrorInfo(error);
+      if (quiet && !info.permission) return;
+      if (info.permission) { setResources([]); setDetail(null); setSelectedId(null); setMode(null); setEditOpen(false); }
       setNotice(info.message);
       setStatus(info.unavailable ? "unavailable" : "error");
       if (info.permission) setViewer({ canManage: false, canCreate: false, role });
@@ -252,7 +264,18 @@ export default function CommandPanelResourcesSection({
 
   useEffect(() => {
     void loadResources();
-  }, [loadResources]);
+    return cancelReads;
+  }, [loadResources, cancelReads]);
+
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible" && !mode && !editOpen && !busy) void loadResources({ quiet: true });
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    const timer = window.setInterval(refresh, 60000);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
+  }, [loadResources, mode, editOpen, busy]);
 
   useEffect(() => {
     const nextMode = initialMode(initialAction);
@@ -574,7 +597,7 @@ export default function CommandPanelResourcesSection({
           <strong>
             {mode === "link" ? "Add link" : mode === "text" ? "Add text note" : "Upload file"}
           </strong>
-          <button type="button" className="v-command-panel-resource-iconbtn" onClick={() => setMode(null)} aria-label="Close create form">Close</button>
+          <button type="button" className="v-command-panel-resource-iconbtn" onClick={() => setMode(null)} aria-label="Close create form"><X size={18} aria-hidden="true" /></button>
         </div>
         {isUpload && (
           <div
@@ -696,7 +719,7 @@ export default function CommandPanelResourcesSection({
         </div>
         {formError && <div className="v-command-panel-resource-error" data-role="resource-form-error">{formError}</div>}
         <div className="v-command-panel-resource-actions">
-          <button type="button" className="v-command-panel-resource-btn" onClick={() => setMode(null)} disabled={busy}>Cancel</button>
+          <button type="button" className="v-command-panel-resource-btn" onClick={() => setMode(null)} disabled={busy} aria-label="Cancel"><X size={18} aria-hidden="true" /></button>
           <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy} data-role="resource-form-submit">
             {busy ? "Saving..." : isUpload ? "Upload resource" : "Create resource"}
           </button>
@@ -783,7 +806,7 @@ export default function CommandPanelResourcesSection({
             </label>
             {formError && <div className="v-command-panel-resource-error">{formError}</div>}
             <div className="v-command-panel-resource-actions">
-              <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(false)} disabled={busy}>Cancel</button>
+              <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(false)} disabled={busy} aria-label="Cancel editing"><X size={18} aria-hidden="true" /></button>
               <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy} data-role="resource-edit-save">
                 <Save size={14} strokeWidth={2} aria-hidden="true" /> Save
               </button>
@@ -883,8 +906,8 @@ export default function CommandPanelResourcesSection({
                 {scope.label}
               </button>
             ))}
-            <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(true)} disabled={busy} data-role="resource-edit-open">
-              Edit
+            <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(true)} disabled={busy} data-role="resource-edit-open" aria-label="Edit resource">
+              <Pencil size={18} aria-hidden="true" />
             </button>
             {selected.status !== "archived" && (
               <button type="button" className="v-command-panel-resource-btn danger" onClick={onArchive} disabled={busy} data-role="resource-archive">
@@ -909,9 +932,9 @@ export default function CommandPanelResourcesSection({
               onClick={reportSelected}
               disabled={busy}
               data-role="resource-report"
-              title="Report this resource to the verse moderators"
+              aria-label="Report resource" title="Report this resource to the verse moderators"
             >
-              <Flag size={14} strokeWidth={2} aria-hidden="true" /> Report resource
+              <Flag size={18} strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -956,9 +979,7 @@ export default function CommandPanelResourcesSection({
           <option value="active">Active</option>
           <option value="archived">Archived</option>
         </select>
-        <button type="button" className="v-command-panel-resource-iconbtn" onClick={loadResources} disabled={status === "loading"} data-role="resource-refresh">
-          <RefreshCw size={15} strokeWidth={2} aria-hidden="true" /> Refresh
-        </button>
+
       </div>
 
       <div className="v-command-panel-resource-provenance" data-role="resource-data-provenance">
@@ -996,8 +1017,8 @@ export default function CommandPanelResourcesSection({
             {mineOnly ? "Resources added from your account in this Verse." : "Shared resources available in this Verse."}
           </span>
         )}
-        <button type="button" className="ghost" onClick={() => setShowStorageNote((v) => !v)} data-role="resource-storage-note-toggle">
-          Storage note
+        <button type="button" className="ghost" onClick={() => setShowStorageNote((v) => !v)} data-role="resource-storage-note-toggle" aria-label="About resource storage" aria-expanded={showStorageNote}>
+          <Info size={18} aria-hidden="true" />
         </button>
       </div>
 
@@ -1025,14 +1046,14 @@ export default function CommandPanelResourcesSection({
         <div className="v-command-panel-resources-state" data-role="resource-library-unavailable">
           <strong>Your shared things could not be loaded.</strong>
           <span>{notice || "Your shared things could not be reached just now."}</span>
-          <button type="button" onClick={loadResources}>Retry</button>
+          <button type="button" onClick={() => loadResources()} aria-label="Try again"><RotateCcw size={18} aria-hidden="true" /></button>
         </div>
       )}
       {status === "error" && (
         <div className="v-command-panel-resources-state" data-role="resource-library-error">
           <strong>These could not be loaded just now.</strong>
           <span>{notice || "Try again in a moment."}</span>
-          <button type="button" onClick={loadResources}>Retry</button>
+          <button type="button" onClick={() => loadResources()} aria-label="Try again"><RotateCcw size={18} aria-hidden="true" /></button>
         </div>
       )}
 

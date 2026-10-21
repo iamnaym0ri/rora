@@ -80,13 +80,13 @@ for (const [id, search, selector] of [
 
 for (const code of ['invalid_media_bytes', 'unsupported_media_type', 'file_too_large']) test(`Q10 group avatar ${code}: definite refusal clears only local file`, async ({ page }) => {
   await openReader(page, phone, 'owner');
-  const writes: string[] = [];
+  const writes: string[] = []; let reads=0;
   await page.route('**/rora/main/messages/threads/fixture-group/group', async route => {
     if (route.request().method() === 'PATCH') {
       writes.push(route.request().postData() || '');
       return route.fulfill({status:400,json:{code,reason:'content_inspection'}});
     }
-    return route.fulfill({json:{thread:{title:'Fixture group',description:'Preserved description',viewerRole:'owner',members:[]}}});
+    reads++; return route.fulfill({json:{thread:{title:writes.length?'Saved name':'Fixture group',description:'Preserved description',viewerRole:'owner',members:[]}}});
   });
   await page.evaluate(async () => {
     const {default: React} = await import('/node_modules/.vite/deps/react.js');
@@ -99,9 +99,10 @@ for (const code of ['invalid_media_bytes', 'unsupported_media_type', 'file_too_l
   });
   await page.getByRole('button',{name:'Edit group details'}).click();
   await page.locator('.main-group-modal input[type="file"]').setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('invalid fixture bytes')});
+  await page.getByLabel('Group name').fill('Saved name');
   await page.getByRole('button',{name:'Save changes',exact:true}).click();
   await expect(page.getByText("this file can't be used",{exact:true})).toBeVisible();
-  await expect(page.getByLabel('Group name')).toHaveValue('Fixture group');
+  await expect(page.getByLabel('Group name')).toHaveValue('Saved name'); expect(reads).toBe(2);
   await page.getByRole('button',{name:'Save changes',exact:true}).click();
   expect(writes).toHaveLength(2);
   expect(writes[0]).toContain('filename="bad.png"');
@@ -163,4 +164,33 @@ test('Q10 group created with refused avatar: show refusal and hand off the creat
   await page.getByRole('button',{name:'Create group',exact:true}).click();
   await expect(page.getByText("this file can't be used",{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>(window as any).__created)).toEqual([77]);expect(writes).toBe(1);
+});
+
+test('Resources quietly refresh and retain an open draft; access loss removes retained rows', async ({ page }) => {
+  await openReader(page, phone, 'owner', { layoutKey: 'reader.layout.reading_room.v1' });
+  let reads = 0; let denied = false;
+  await page.route('**/verses/**/resources**', route => {
+    reads++;
+    return denied ? route.fulfill({ status: 403, json: { code: 'FORBIDDEN', message: 'Access changed' } })
+      : route.fulfill({ json: { resources: [{ id: 'fixture-ref', title: 'Retained reference', resourceType: 'link', status: 'active', visibility: 'members', url: 'https://example.test' }], viewer: { canCreate: true, canManage: true } } });
+  });
+  await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
+  await page.locator('[data-section="resources"].v-command-panel-section-btn').click();
+  await expect(page.locator('[data-role="resource-row"]')).toContainText('Retained reference');
+  await expect(page.locator('[data-role="resource-refresh"]')).toHaveCount(0);
+  const loaded = reads;
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect.poll(() => reads).toBeGreaterThan(loaded);
+  await page.locator('[data-role="resource-create-link"]').click();
+  await page.locator('[data-role="resource-title-input"]').fill('Unsent reference');
+  const editing = reads;
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page.locator('[data-role="resource-title-input"]')).toHaveValue('Unsent reference');
+  expect(reads).toBe(editing);
+  await page.getByRole('button', { name: 'Close create form' }).click();
+  denied = true;
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page.locator('[data-role="resource-row"]')).toHaveCount(0);
+  await expect(page.locator('[data-role="resource-create-link"]')).toHaveCount(0);
+  await expect(page.locator('[data-role="resource-library-error"], [data-role="resource-library-unavailable"]')).toBeVisible();
 });

@@ -7804,3 +7804,6 @@ select.v-sheet-input {
     opacity: 1;
   }
 }
+
+/* Verse task utilities remain touchable without repeating their labels. */
+.rd-command-page :is(.v-command-panel-resource-iconbtn,.v-command-panel-resource-btn,.v-command-panel-resource-createbar button,.v-command-panel-resources-state button) { min-width: 44px; min-height: 44px; }

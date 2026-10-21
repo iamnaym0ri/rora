@@ -60,3 +60,7 @@ Source U = `3f124096e7328945c68c3eb247a4b269b071f8b1`; recovered operations `269
 | B6-1.26 | Deliver Stage 1 on both phones | android / imac | Not implemented | B; no B6 delta | None | None newly claimed | No / No / No | Await relevant unit and exact-source review; source map is discovery only. |
 
 The physical-observation column distinguishes partial baseline observation from completion of the row's required phone evidence. Android baseline observation alone does not meet P2. Main UI touched: Q5 mute only (owner Q5 21 Oct). Carried items H1, O1, incident #531, M1, iPhone reachability, four legal readiness issues and B5 natural owner rechecks remain open; activationAllowed=false.
+
+### Unit C turn 2 — source checkpoint (2026-10-21)
+
+Server ad661a16398d68ed4161e6e840d2ce7a45274da5 merged; mandatory operations18/freeze9568 pass on unchanged106f865e client. New Reader roots use compact work rows and scheme-readable meta text. Resource utility icons/quiet refresh preserve open editing and fail closed after access loss. Q10 avatar refusal re-reads partially saved group metadata. Physical matrix and design evidence are in progress; no new paired review or owner acceptance. Final exact receipts follow under android/evidence/unit-c-device. IDs .03/.06/.09/.10/.16/.17/.18/.19/.22/.23/.24 remain their existing implementation/review states.

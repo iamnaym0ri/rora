@@ -25,6 +25,7 @@ export default function ReaderPhoneLayout({
   useVerseFieldReveal(frameRef, true);
   useVerseSystemBars(frameRef, true, resolvedDesignStyle);
   const room = layout === 'reading_room';
+  const phoneWorkRowCtx = { ...workRowCtx, compact: true };
   const [allWorksOpen, setAllWorksOpen] = useState(false);
   const { nav, activeWork, compose, draft, draftError, pending, discussion, notice, toast } = presentation;
   useEffect(() => { if (presentation.workListRequest) setAllWorksOpen(true); }, [presentation.workListRequest]);
@@ -53,7 +54,7 @@ export default function ReaderPhoneLayout({
   const destinations = [['saved', 'Saved'], ['references', 'References'], ['curator', 'Curator']];
   const list = (rows, state, { archived = false, cursor = server.nextCursor, paging = server.paging, more = actions.loadMore } = {}) => (
     <div className="rd-worklist" data-role="worklist"><ReaderWorksIndex works={rows} state={state}
-      errorMessage={worksError} ctx={workRowCtx} topic={nav.topic} archived={archived}
+      errorMessage={worksError} ctx={phoneWorkRowCtx} topic={nav.topic} archived={archived}
       emptyKind={archived ? 'archived' : null} onClearTopic={() => openShelf('all')}
       onCompose={() => actions.beginCompose(null)} nextCursor={cursor} paging={paging} onLoadMore={more} /></div>
   );
@@ -73,7 +74,7 @@ export default function ReaderPhoneLayout({
         <span>{topic.topic}</span><small>{topic.count} {topic.count === 1 ? 'work' : 'works'}</small><ChevronRight aria-hidden="true" size={18} />
       </button>) : <p>{worksState === 'loading' ? 'Loading the shelves…' : 'Topics will appear here as works are published.'}</p>}
     </section>
-    {lead && <section className="rd-room-desk"><h2>On the desk</h2><ReaderWorkRow work={lead} ctx={workRowCtx} /></section>}
+    {lead && <section className="rd-room-desk"><h2>On the desk</h2><ReaderWorkRow work={lead} ctx={phoneWorkRowCtx} /></section>}
   </>;
   const editionHome = <>
     {lead && worksState !== 'failed' ? <section className="rd-edition-lead" aria-labelledby="rd-edition-title">
@@ -110,7 +111,7 @@ export default function ReaderPhoneLayout({
         retrying={pending.retryResources === true} canManage={capabilities.canManageReferences} onOpenResource={actions.openResource} onAddReference={actions.openAddReference} />
       {server.resourceCursor && <button type="button" className="rd-ghostbtn" aria-label="Load more references" disabled={server.resourcesPaging} onClick={actions.loadMoreResources}><ChevronRight aria-hidden="true" size={20} /></button>}</>;
     if (nav.section === 'saved') return <>{title('Your shelf', 'Saved works')}{savedWorks.length
-      ? savedWorks.map(work => <ReaderWorkRow key={work.id} work={work} ctx={workRowCtx} />)
+      ? savedWorks.map(work => <ReaderWorkRow key={work.id} work={work} ctx={phoneWorkRowCtx} />)
       : <p>Save a work to keep it on this shelf.</p>}</>;
     if (nav.section === 'archived') return <>{title('Owner archive', 'Archived works')}{list(archivedWorks, archivedState,
       { archived: true, cursor: server.archivedCursor, paging: server.archivedPaging, more: actions.loadMoreArchived })}</>;
