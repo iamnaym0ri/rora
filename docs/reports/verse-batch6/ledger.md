@@ -1,5 +1,7 @@
 # VERSE-B6 Stage 1 live ledger
 
+Current corrective work: [I6-SLICE-05 state colours](android/command-state-colors-2026-10-21.md), B6-1.16/.24 in progress. All Command literal colour roles mapped to Reader-only scheme tokens with unchanged defaults elsewhere; browser/state and A16 evidence being completed. SLICE-01–04 closed by iMac #643; independent current delta review and owner acceptance remain open.
+
 Seeded 20 October 2026 Central / 21 October UTC, manifest revision 1. One row per requirement. No row is owner accepted.
 
 Source B = `dec33f2181d378b97cae4d62e7281a672d27692d`, executable `7e5e51fa99dde20e50f9a0d1945720ea3e38c9da`. Source H = historical investigation `f069746c1ce96589efe368cfd5a3ac548e71b99b`, based on `ce477fc694f2805db541b2a8eec67dae869cd584`. Source C = f08d42f75c8e4ba4ed58f2f20406c5d7324df7b5 (Unit B frame implementation). Source S = `6837a695be874524d345d96aeac3835deb352760` contract set 1. Source I = `8fe881ad504f0adf9a221eb324db3111d3c0641f` iMac direction. The publication receipt pins executable trees separately from documentation.

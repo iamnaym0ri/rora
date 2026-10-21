@@ -3,6 +3,7 @@ import { openReader, work, VERSE_ID } from './reader-stabilization.fixture';
 import { READER_PRESETS_V2, resolveReaderPresentationV2 } from '../../src/designStudio/core/recipes/reader/readerPresetCatalogV2.mjs';
 import { resolveReaderPresentation, READER_PRESETS } from '../../src/designStudio/core/recipes/reader/readerPresetCatalog.mjs';
 import { commandContainment } from '../fixtures/verse-b6-containment.mjs';
+import { commandTextContrast } from '../fixtures/verse-b6-contrast.mjs';
 import { writeFileSync } from 'node:fs';
 
 const phone = { width: 384, height: 832 };
@@ -22,7 +23,10 @@ test.describe('Command containment sweep', () => {
         const results = [];
         const sample = async (name, selector) => {
           const result = await page.locator(selector).evaluate(commandContainment);
-          results.push({ name, ...result });
+          const contrast = await page.locator(selector).evaluate(commandTextContrast);
+          results.push({ name, ...result, contrast });
+          expect.soft(contrast.unsupported, `${name} composited backgrounds`).toEqual([]);
+          expect.soft(contrast.failures.map(r => ({ text: r.text, class: r.class, ratio: r.ratio })), `${name} every text role >= 4.5`).toEqual([]);
           await page.screenshot({ path: info.outputPath(`${name}.png`) });
           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
           if (name === 'resources') {
@@ -39,6 +43,10 @@ test.describe('Command containment sweep', () => {
           await sample(section, '.rd-command-page .v-command-panel');
           await page.getByRole('button', { name: 'Back to Verse menu', exact: true }).click();
         }
+        await page.evaluate(async () => { const { mountCommandStates } = await import('/tests/fixtures/verse-b6-state-samples.jsx'); mountCommandStates(); });
+        await expect(page.locator('[data-b6-state-samples]')).toContainText('No timestamp');
+        await sample('state-samples', '[data-b6-state-samples]');
+        await page.getByRole('button', { name: 'Close state samples' }).click();
         await page.locator('.v-command-panel-section-btn[data-section="recipe"]').click();
         await page.getByRole('button', { name: /Edit archive identity/ }).click();
         await expect(page.getByLabel('Archive display name', { exact: true })).toBeVisible();

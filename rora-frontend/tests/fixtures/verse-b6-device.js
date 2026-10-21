@@ -2,8 +2,10 @@
 // localStorage/IndexedDB; all API traffic is served in memory, deny by default.
 import axios from 'axios';
 import data from './verse-b6-device-data.json';
+import { installStateSampleControl } from './verse-b6-state-samples.jsx';
 if (location.hostname !== 'b6-reader-fixture.local') throw new Error('Fixture requires its isolated origin');
 window.__B6_DEVICE_FIXTURE__ = { requests: [], blocked: [] };
+installStateSampleControl();
 const proof = window.__B6_DEVICE_FIXTURE__;
 // Native touch can advance the isolated clock without inspector mutations.
 // Removed immediately after use; never imported by an ordinary build.

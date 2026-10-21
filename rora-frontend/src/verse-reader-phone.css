@@ -109,10 +109,33 @@
   .rora-verse-runtime.is-phone .v-overlay-root.rd.rd-command-page.variant-modal > .v-overlay-panel.v-overlay-panel--command-panel { width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important; margin: 0 !important; border: 0; border-radius: 0 !important; padding: 0; transform: none !important; opacity: 1 !important; background: var(--rd-bg); box-shadow: none; }
   .rd-command-page .v-sheet { height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: var(--rd-bg); }
   .rd-command-page .v-command-panel {
+    /* Legacy Command states opt into the Verse scheme here only. Defaults in
+     * the shared stylesheet remain unchanged for every other consumer. Status
+     * hues are restrained by the Verse foreground; text never relies on a
+     * pale fixed colour or on whole-card opacity to signal availability. */
+    --cmd-scheme-text: var(--rd-tx);
+    --cmd-scheme-meta: color-mix(in srgb, var(--rd-tx) 82%, var(--rd-panel));
+    --cmd-scheme-panel: var(--rd-panel);
+    --cmd-scheme-elevated: var(--rd-elev);
+    --cmd-scheme-line: var(--rd-line-s);
+    --cmd-scheme-shadow: color-mix(in srgb, var(--rd-bg) 70%, transparent);
+    --cmd-scheme-danger-text: color-mix(in srgb, var(--rd-tx) 88%, var(--rora-danger, #c24141));
+    --cmd-scheme-success-text: color-mix(in srgb, var(--rd-tx) 88%, var(--rora-success, #278354));
+    --cmd-scheme-warning-text: color-mix(in srgb, var(--rd-tx) 88%, var(--rd-brass));
+    --cmd-scheme-info-text: color-mix(in srgb, var(--rd-tx) 88%, var(--rd-brass));
+    --cmd-scheme-danger-surface: color-mix(in srgb, var(--rd-panel) 94%, var(--cmd-scheme-danger-text));
+    --cmd-scheme-success-surface: color-mix(in srgb, var(--rd-panel) 94%, var(--cmd-scheme-success-text));
+    --cmd-scheme-warning-surface: color-mix(in srgb, var(--rd-panel) 94%, var(--cmd-scheme-warning-text));
+    --cmd-scheme-info-surface: color-mix(in srgb, var(--rd-panel) 94%, var(--cmd-scheme-info-text));
+    --cmd-scheme-danger-line: color-mix(in srgb, var(--rd-panel) 65%, var(--cmd-scheme-danger-text));
+    --cmd-scheme-success-line: color-mix(in srgb, var(--rd-panel) 65%, var(--cmd-scheme-success-text));
+    --cmd-scheme-warning-line: color-mix(in srgb, var(--rd-panel) 65%, var(--cmd-scheme-warning-text));
+    --cmd-scheme-info-line: color-mix(in srgb, var(--rd-panel) 65%, var(--cmd-scheme-info-text));
+    --cmd-scheme-text-opacity: 1;
     --cmd-bg: var(--rd-bg); --cmd-panel: var(--rd-panel); --cmd-panel-strong: var(--rd-elev);
     --cmd-line: var(--rd-line); --cmd-line-strong: var(--rd-line-s);
-    --cmd-text: var(--rd-tx); --cmd-muted: var(--rd-dim); --cmd-dim: var(--rd-faint);
-    --cmd-title-color: var(--rd-tx); --cmd-body-color: var(--rd-tx); --cmd-meta-color: var(--rd-dim);
+    --cmd-text: var(--rd-tx); --cmd-muted: var(--cmd-scheme-meta); --cmd-dim: var(--cmd-scheme-meta);
+    --cmd-title-color: var(--rd-tx); --cmd-body-color: var(--rd-tx); --cmd-meta-color: var(--cmd-scheme-meta);
     --cmd-font-title: var(--rd-ui); --cmd-font-body: var(--rd-ui); --cmd-font-meta: var(--rd-mono);
     border: 0; border-radius: 0; font-family: var(--rd-ui);
   }
@@ -148,6 +171,7 @@
   .rd-command-page [data-phone-section="true"] .v-command-panel-section-nav { display: none; }
   .rd-command-page .v-command-panel-section-headline { font: 600 20px/1.3 var(--rd-ui); letter-spacing: 0; text-transform: none; color: var(--rd-tx); }
   .rd-command-page :is(input, textarea, select) { font-size: 16px; scroll-margin-block: 16px; }
+  .rd-command-page :is(input, textarea)::placeholder { color: var(--cmd-scheme-meta, var(--rd-dim)); opacity: 1; }
 }
 
 /* V18 utility controls: preserve their accessible names and 44px targets.

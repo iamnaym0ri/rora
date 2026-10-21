@@ -2,6 +2,8 @@
 
 ## Android
 
+Current I6-SLICE-05 colour-class repair: [report](android/command-state-colors-2026-10-21.md). B6-1.16/.24 implementation and state contrast sweep; exact physical/install receipt follows in this turn. iMac #643 closed SLICE-04. Earlier checkpoints below are historical.
+
 **Current corrective Ink-only client-slice: I6-SLICE-04 containment and self-check sweep.** Read [Command containment report](android/command-containment-2026-10-21.md), [receipt and hashes](android/evidence/command-containment/verification.json), then [ledger](ledger.md). Executable/build `a9e801abfb28cd62939abc6d25e8a25840777ab5`; only twelve phone Reader CSS lines change the product from reviewed `15ed3a31aa06bc039cf40b9653e7e8c34a19ccce`. No server merge or Unit C work.
 
 - B6-1.16/.24: Publishing/History group headings, moderation select and History range label stay within all ancestor insets. The sweep also fixes Resources card contrast in cream using the Verse's existing palette. Fonts and text scaling retained.

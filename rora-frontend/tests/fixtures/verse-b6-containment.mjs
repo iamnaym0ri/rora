@@ -34,7 +34,11 @@ export function commandContainment(root) {
       }
     }
   }
-  const rgb = value => (value.match(/[\d.]+/g) || []).map(Number);
+  // Canvas resolves CSS Color 4 (including color-mix's color(srgb ...)) to
+  // byte channels; treating its 0..1 channels as 0..255 gives false failures.
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  const rgb = value => { context.clearRect(0, 0, 1, 1); context.fillStyle = value; context.fillRect(0, 0, 1, 1); const c = [...context.getImageData(0, 0, 1, 1).data]; return [c[0], c[1], c[2], c[3] / 255]; };
   const luminance = color => color.slice(0, 3).map(c => { c /= 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }).reduce((sum, c, i) => sum + c * [.2126, .7152, .0722][i], 0);
   const resourceContrast = [...root.querySelectorAll('.v-command-panel-resource-row-main > strong, .v-command-panel-resource-row-main > span, .v-command-panel-resource-tags > span, .v-command-panel-resource-type-icon')].map(element => {
     let background = [255, 255, 255];
@@ -46,7 +50,8 @@ export function commandContainment(root) {
       background = background.map((c, i) => c * (1 - alpha) + color[i] * alpha);
     }
     const foreground = rgb(getComputedStyle(element).color);
-    const a = luminance(foreground), b = luminance(background);
+    const composite = foreground.slice(0, 3).map((c, i) => c * foreground[3] + background[i] * (1 - foreground[3]));
+    const a = luminance(composite), b = luminance(background);
     return { text: element.textContent, foreground, background, contrast: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
   });
   return { rows, failures, resourceContrast, outer: window.scrollX, scale: document.documentElement.dataset.roraTextScale || '1' };
