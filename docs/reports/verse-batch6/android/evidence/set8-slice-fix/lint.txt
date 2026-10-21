@@ -1,0 +1,2 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/components/discussion/commentCapabilities.js src/components/discussion/readCommentWindow.js src/components/discussion/useCommentController.js src/main/feed/MainCommentsSheet.jsx src/blocks/features/reader/readerCreateFailure.js src/blocks/features/reader/useReaderRuntime.js src/blocks/features/reader/ReaderView.jsx src/blocks/features/showcase/ShowcaseDiscussion.jsx

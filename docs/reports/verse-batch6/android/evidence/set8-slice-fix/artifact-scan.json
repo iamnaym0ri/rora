@@ -1,0 +1,11 @@
+{
+  "apkSha256": "4ac93ad266a6cd7ef3ad09e5cda827382653b9dee6d03d3a8cf32f32e3a8b69b",
+  "filesScanned": 67,
+  "fixtureMarkerHits": [],
+  "capacitorConfig": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "cleartext": false
+  }
+}

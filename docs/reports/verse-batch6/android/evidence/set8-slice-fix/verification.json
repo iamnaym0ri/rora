@@ -1,0 +1,55 @@
+{
+  "execution": "android-mvhnlstd-u49mk",
+  "code": "a1c2bd668e2c8e8df2753efee22bd5f55be21f95",
+  "server": "57f162fc41105530a1fdb9e5e8ec4c86cdab6ab7",
+  "trees": {
+    "rora-frontend": "e2664259d17752f217344979ea4544c8d7d2971c",
+    "rora-frontend/src": "abe45006c61bff9b224a49c6370e10b716695b7e",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "531a72a7569ee33a07e92eb770fb3a400d9c6396",
+    "shared": "848265ee8f1a6194c7738fb231df2361f0bb8a80"
+  },
+  "ordinaryApkSha256": "4ac93ad266a6cd7ef3ad09e5cda827382653b9dee6d03d3a8cf32f32e3a8b69b",
+  "fixtureApkSha256": "f983f99c2b180a42a4d2093fb2904a9aad20c51b078795388782e4d3e7ce5cfa",
+  "installedApkSha256": "4ac93ad266a6cd7ef3ad09e5cda827382653b9dee6d03d3a8cf32f32e3a8b69b",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "package": "com.rorasocial.app",
+  "version": "1.0.0 / 2",
+  "device": "R5GL54K932P SM-A166U Android16",
+  "preservation": {
+    "accountsBefore": [
+      "30"
+    ],
+    "accountsAfter": [
+      "30"
+    ],
+    "draftsBefore": 12,
+    "draftsAfter": 12,
+    "actionsBefore": 0,
+    "actionsAfter": 0,
+    "journalBefore": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304",
+    "journalAfter": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304",
+    "sameJournal": true,
+    "cookieValuesChanged": true
+  },
+  "checks": {
+    "reader": "25/25, core ad6689388; final CSS delta 2/2",
+    "q5": "9/9, native contract 62d649e4a",
+    "node": "4/4",
+    "eslint": "0 errors, 0 warnings in touched JS",
+    "ordinaryMandatory": "isolation 17 files; operations 18/18; freeze 9568/9568",
+    "fixtureMandatory": "operations 18/18; freeze 9568/9568",
+    "fixtureMarkersInOrdinary": [],
+    "legal": "four inherited issues only; activationAllowed=false"
+  },
+  "physical": {
+    "daylight-content-final": 6.827410457437896,
+    "daylight-identity-final": 6.335254920229143,
+    "night-content-final": 7.611909649549964,
+    "night-identity-final": 8.090112042931558
+  },
+  "pairedPhysical": false,
+  "independentReview": "pending exact delta review",
+  "ownerAccepted": false
+}
