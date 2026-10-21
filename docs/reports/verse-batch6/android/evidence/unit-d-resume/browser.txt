@@ -1,0 +1,28 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-channel.config.ts verse-b6-channel-integration.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:28492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 13 tests using 1 worker
+
+(node:29016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 100% Menu reports, restricted and access pages (23.8s)
+  ok  2 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 200% Menu reports, restricted and access pages (6.4s)
+  ok  3 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 100% Menu reports, restricted and access pages (6.1s)
+  ok  4 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 200% Menu reports, restricted and access pages (6.8s)
+  ok  5 tests\visual\verse-b6-channel-integration.spec.ts:60:1 › long history: empty filtered page, >100, newest refresh, latest, denial (6.5s)
+  ok  6 tests\visual\verse-b6-channel-integration.spec.ts:94:1 › grants approve, unavailable, withdrawal and reload are truthful (5.1s)
+  ok  7 tests\visual\verse-b6-channel-integration.spec.ts:121:37 › Channel Hub root exit retains the active Main origin after 28 minutes (4.1s)
+  ok  8 tests\visual\verse-b6-channel-integration.spec.ts:121:37 › Channel Hub menu exit retains the active Main origin after 28 minutes (4.3s)
+  ok  9 tests\visual\verse-b6-channel-integration.spec.ts:139:53 › member Reports and owner-only destinations match authority (4.1s)
+  ok 10 tests\visual\verse-b6-channel-integration.spec.ts:139:53 › reviewer Reports and owner-only destinations match authority (5.5s)
+  ok 11 tests\visual\verse-b6-channel-integration.spec.ts:139:53 › owner Reports and owner-only destinations match authority (6.1s)
+  ok 12 tests\visual\verse-b6-channel-integration.spec.ts:179:1 › channel activity requests the selected channel and preserves unavailable metrics (6.7s)
+  ok 13 tests\visual\verse-b6-channel-integration.spec.ts:192:1 › unbound Channel Hub edits only accent and retains the full stored profile (6.0s)
+
+  13 passed (1.6m)

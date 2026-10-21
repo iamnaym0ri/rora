@@ -81,6 +81,7 @@ import {
   PANEL_TIER,
   VERSE_CAPABILITY,
   can,
+  authorizeRequiredRole,
   resolvePanelTier,
   resolveVerseActor,
 } from "../../commands/verseAuthority.js";
@@ -283,8 +284,10 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       viewerUserId: verseRuntime?.userId ?? null,
       ownerUserId,
       membership: userSubAccount?.membership ?? null,
-    }),
-    [verseManifest, rawPayload, routeState, recipeState, liveRecipeState, verseRooms, verseId, currentUserRole, verseRuntime?.userId, ownerUserId, userSubAccount?.membership],
+    }).filter(command => command.requiredCapability
+      ? can(actor, command.requiredCapability)
+      : !command.requiredRole || authorizeRequiredRole(actor, command.requiredRole).allowed),
+    [verseManifest, rawPayload, routeState, recipeState, liveRecipeState, verseRooms, verseId, currentUserRole, verseRuntime?.userId, ownerUserId, userSubAccount?.membership, actor],
   );
 
   const parsedTerminalQuery = useMemo(() => readTerminalQuery(query), [query]);

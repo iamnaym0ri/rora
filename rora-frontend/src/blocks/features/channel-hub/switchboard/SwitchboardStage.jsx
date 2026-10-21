@@ -8,7 +8,7 @@
 
 import SwitchboardMessageList from "./SwitchboardMessageList.jsx";
 import { useLayoutEffect, useRef } from 'react';
-import { ArrowUp, ArrowDown } from 'lucide-react';
+import { History, ChevronsDown } from 'lucide-react';
 import SwitchboardComposerFrame from "./SwitchboardComposerFrame.jsx";
 import SwitchboardSendPending from "./SwitchboardSendPending.jsx";
 import SwitchboardControl from "./SwitchboardControl.jsx";
@@ -137,7 +137,7 @@ export default function SwitchboardStage({
         aria-label={`Conversation in ${name}`}
       >
         {stage.nextCursor && <button type="button" aria-label="Earlier messages" className="sbw-history-button"
-          disabled={stage.history?.loading || Boolean(composerState?.composer?.pending)} onClick={earlier}><ArrowUp size={20} aria-hidden="true" /></button>}
+          disabled={stage.history?.loading || Boolean(composerState?.composer?.pending)} onClick={earlier}><History size={20} aria-hidden="true" /></button>}
         {stage.history?.loading && <p role="status">Loading messages…</p>}
         {stage.history?.error && <p role="status">{stage.messages.length ? 'Messages could not be updated. The loaded conversation is still here.' : 'Messages are temporarily unavailable.'}</p>}
         {stage.history?.older && <p className="sbw-history-label">Earlier messages · up to 100 at a time</p>}
@@ -164,7 +164,7 @@ export default function SwitchboardStage({
 
       <div className="sbw-stage-foot">
         {stage.history?.older ? <button type="button" className="sbw-history-button" aria-label="Return to latest messages and composer"
-          disabled={stage.history.loading} onClick={() => messageActions?.showLatest?.()}><ArrowDown size={20} aria-hidden="true" /></button> : composerState ? (
+          disabled={stage.history.loading} onClick={() => messageActions?.showLatest?.()}><ChevronsDown size={20} aria-hidden="true" /></button> : composerState ? (
           <SwitchboardComposerFrame
             key={stage.channelId}
             {...composerState}

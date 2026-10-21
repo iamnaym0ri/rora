@@ -156,11 +156,16 @@ for (const role of ['member', 'reviewer', 'owner']) test(`${role} Reports and ow
     return route.fulfill({ json: { available: true, reports: [report], nextCursor: null } });
   });
   await page.goto(`/verse/${fixture.slug}/messages`); await menu(page);
+  if (role === 'member') {
+    await expect(page.getByRole('navigation', { name: 'Verse menu sections' })).toContainText('Your resources');
+    await expect(page.getByPlaceholder('Search commands')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Open access requests|Open moderation queue/ })).toHaveCount(0);
+    return;
+  }
   await page.getByPlaceholder('Search commands').fill('Open access requests');
   expect(await page.locator('[data-role="command-panel-item"]').filter({ hasText: 'Open access requests' }).count()).toBe(role === 'owner' ? 1 : 0);
   await page.getByPlaceholder('Search commands').fill('Open moderation queue');
   const queue = page.locator('[data-role="command-panel-item"]').filter({ hasText: 'Open moderation queue' });
-  if (role === 'member') { await expect(queue).toHaveCount(0); return; }
   await queue.click();
   await expect(page.getByText('Review this fixture.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Restricted channels', exact: true })).toHaveCount(role === 'owner' ? 1 : 0);
@@ -200,7 +205,7 @@ test('unbound Channel Hub edits only accent and retains the full stored profile'
   await expect(page.locator('[data-role="design-density"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Custom accent', exact: true }).click();
   await page.locator('[data-role="design-accent"]').fill('#225577');
-  await page.locator('[data-role="design-submit"]').click();
+  await page.locator('[data-role="sheet-submit"]').click();
   await expect(page.getByText('Design updated.', { exact: true })).toBeVisible();
   expect(writes).toEqual([{ builder_config: { designProfile: { ...stored, accent: '#225577' } } }]);
 });

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, X, Eye, ArrowUp, ChevronDown, RotateCcw } from 'lucide-react';
+import { Check, X, Eye, Flag, ChevronDown, RotateCcw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import axios from '../../axios.jsx';
 import { useVerse } from '../../verseContext.js';
@@ -12,7 +12,7 @@ const transitions = {
   escalated: ['resolved', 'dismissed'],
 };
 const labels = { reviewing: 'Review report', resolved: 'Resolve report', dismissed: 'Dismiss report', escalated: 'Escalate report' };
-const glyphs = { reviewing: Eye, resolved: Check, dismissed: X, escalated: ArrowUp };
+const glyphs = { reviewing: Eye, resolved: Check, dismissed: X, escalated: Flag };
 
 export default function ModerationReportsPage({ actor, initialPage = 'reports' }) {
   const { verseId } = useVerse();
