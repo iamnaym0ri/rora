@@ -85,8 +85,9 @@ export function toTypedMediaError(error) {
 // attachmentInspection.js`, run by `uploadBytes` before an image is decoded)
 // throws `AttachmentInspectionError` (httpStatus 400) with its own codes. Every
 // one is a permanent refusal of THESE bytes, so each maps onto the shared
-// permanent vocabulary. Kept separate from `toTypedMediaError`, whose existing
-// callers (Main messages, profile media) keep their current answers.
+// permanent vocabulary. Applied at the shared stage (`stagedMediaUpload.js`,
+// approved Main change "owner Q10 21 Oct") and at the Reader create boundary;
+// `toTypedMediaError` itself is unchanged.
 const INSPECTION_REFUSALS = Object.freeze({
   CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH: "invalid_media_bytes",
   CHANNEL_HUB_ATTACHMENT_EMPTY: "invalid_media_bytes",

@@ -4,7 +4,12 @@ One section per role, each kept current by its owner so a fresh session can resu
 
 ## server
 
-**Current state (2026-10-21, after set 11):**
+**Current state (2026-10-21, after set 12):**
+- **Set 12** (report `server/set12-2026-10-21.md`): the owner's Q10 and Q11 (directive #80).
+  - Q10 (approved Main change "owner Q10 21 Oct"): `shared/stagedMediaUpload.js` types the byte inspector's refusal. A mislabeled image on any staged upload (Main DM and Look Into attachments, profile media, inline sends, group avatar, Verse uploads) answers `400 invalid_media_bytes` (`reason: content_inspection`) instead of 503/500. Client contract C6-MAIN-UPLOAD: android maps it to "this file can't be used".
+  - Q11 (SENSITIVE, account deletion; a separate release item): `audience_token_verse_grants.granted_by_user_id` is anonymised by the deletion manifest. No SQL; proof 6/6 (C6-DEL-TRACKA).
+  - Findings, not changed: two sibling Track A columns (`created_by_user_id`, `granted_owner_user_id`) and a wider list of about 60 unclassified actor-style columns (`evidence/set12-wider-census.txt`).
+  - The iMac passed `3ea20bb2` (#640): SR6-01..08 all closed.
 - **Set 11** (report `server/set11-2026-10-21.md`): SR6-08 calendar validation only (iMac #632). SR6-06 and SR6-07 were closed by the iMac on `d36df7d9`; the grants migration stays at `6f383961…`/`370c1675…` (unchanged this turn).
 
 **Set 10:**
@@ -42,9 +47,11 @@ One section per role, each kept current by its owner so a fresh session can resu
 3. The report-uniqueness migration, applied **after** the API: `server/sr6-address-2026-10-21.md` §3. Sensitivity low.
 4. Gate C6-NATIVE-01: native `1a00eb44` only with every /verse input surface proven on iPhone.
 5. Client contract: Reader and Showcase create resends become safe only once the B6 backend is live.
+6. **Separate SENSITIVE item (account deletion), owner Q11:** the manifest anonymises `audience_token_verse_grants.granted_by_user_id`; it ships with the API bytes, needs no SQL, and its rollback is the API rollback (`server/set12-2026-10-21.md` §3).
+7. Approved Main change "owner Q10 21 Oct" ships with the API bytes (C6-MAIN-UPLOAD). Android's copy mapping must be in the same release so Main shows "this file can't be used".
 
 **Read, in order:**
-1. `docs/reports/verse-batch6/server/set10-2026-10-21.md` (#624 fixes, revised grants migration), then `set8-2026-10-21.md` (Q4–Q6, SC-4, SC-OP, CH-HIST-1), then `set7-2026-10-21.md` (freeze reconciliation, C6-CH-HIST), then `docs/reports/verse-batch6/server/sr6-address-2026-10-21.md` (set 6: finding → fix → test, the migration, android's contract changes, limits).
+1. `docs/reports/verse-batch6/server/set12-2026-10-21.md` (Q10, Q11), `set11-2026-10-21.md` (SR6-08), then `docs/reports/verse-batch6/server/set10-2026-10-21.md` (#624 fixes, revised grants migration), then `set8-2026-10-21.md` (Q4–Q6, SC-4, SC-OP, CH-HIST-1), then `set7-2026-10-21.md` (freeze reconciliation, C6-CH-HIST), then `docs/reports/verse-batch6/server/sr6-address-2026-10-21.md` (set 6: finding → fix → test, the migration, android's contract changes, limits).
 2. `docs/reports/verse-batch6/contracts.md`: C6-OP.1, C6-OPS, C6-SETUP, C6-LIM, C6-SCHEMA (revision 6), then C6-CMD.R/SC/CH/SH, C6-DS, C6-MAIN, C6-AUTH, C6-ID, C6-FRAME-01, C6-NATIVE-01.
 3. `docs/reports/verse-batch6/server/set4-2026-10-21.md`, `set3-2026-10-21.md`, `set2-2026-10-21.md`, `unit-a-2026-10-20.md`, `ios-review-31456da5.md`.
 4. Evidence in `docs/reports/verse-batch6/server/evidence/`: `sr6-tests.txt`, `sr6-pgproof.json`, `set4-tests.txt`, `set3-tests.txt`, `set2-tests.txt`, `unit-a-focused-contract-tests.txt`.
@@ -60,4 +67,4 @@ One section per role, each kept current by its owner so a fresh session can resu
 - Disposable-Postgres proofs: `startDisposablePostgres(label, { image: "postgres:17" })` (the Supabase image isn't cached here). Embedded proofs need `LD_LIBRARY_PATH` pointed at a temp dir of soname symlinks to `backend-logic/node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`; never edit `node_modules`.
 - For read-only production probes, extract only the `DATABASE_URL` line from the backend `.env` (never source the whole file).
 
-**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = `d36df7d9` (#628); set 11 = the server-source after this commit (#632 addressed). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.
+**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = `d36df7d9` (#628); set 11 = `3ea20bb2` (#636; iMac pass #640); set 12 = the server-source after this commit (Q10, Q11). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.

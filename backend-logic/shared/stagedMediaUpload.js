@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { supabaseAdmin } from './supabaseAdmin.js';
 import { admissionClassFor, extensionForMime, mediaEntry, normalizeMime } from './mediaClasses.js';
-import { mediaError, storageDiagnostics, storageRefusal, toTypedMediaError } from './mediaErrors.js';
+import { mediaError, storageDiagnostics, storageRefusal, typedUploadRefusal } from './mediaErrors.js';
 
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 // PostgREST builders are thenables without `.catch`; a thrown transport error
@@ -16,7 +16,9 @@ async function settle(request) {
 // Every failure leaves this function TYPED (shared/mediaErrors.js, contract §4.1):
 //   400 unsupported_media_type / file_too_large (source:"storage") — storage
 //       refused the type or size; permanent for these bytes;
-//   400 invalid_media_bytes — the bytes are not what they claim;
+//   400 invalid_media_bytes — the bytes are not what they claim (a byte
+//       inspector refusal also carries reason "content_inspection"; VERSE-B6,
+//       approved Main change "owner Q10 21 Oct");
 //   409 media_upload_key_conflict — this request key already names other bytes;
 //   410 media_upload_expired — the reserved stage expired or was cleaned;
 //   503 media_upload_transient — registry, bucket or network failure; retrying
@@ -53,7 +55,7 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
   try {
     await prepare(file);
   } catch (error) {
-    throw toTypedMediaError(error) || error;
+    throw typedUploadRefusal(error) || error;
   }
   const mime = normalizeMime(file.mimetype);
   const digest = sha256(file.buffer);
