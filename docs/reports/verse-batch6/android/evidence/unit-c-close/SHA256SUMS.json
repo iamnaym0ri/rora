@@ -1,4 +1,5 @@
 {
+  "source": "ac59d5dc9749d25a0f6bdb27c0630ce565bb4f72",
   "files": [
     {
       "path": "design-apply/measurements.ndjson",
@@ -51,6 +52,10 @@
     {
       "path": "v1.txt",
       "sha256": "2fa3438717669276ded8064cd62091023d13a5566e0ce93ef05496bf21f92314"
+    },
+    {
+      "path": "verification.json",
+      "sha256": "acbf14913de768e4f0f2d5f39ba5cf9c36517f0b229d28a795e5099898c6e851"
     }
   ]
 }

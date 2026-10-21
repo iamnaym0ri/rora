@@ -2,7 +2,7 @@
 
 ## Android
 
-**Current: Unit C turn3 stopped by B6-C-FREEZE-02.** [Checkpoint](android/unit-c-studio-blocked-2026-10-21.md). V1 real Apply/reload passes all3 layouts; legacy editing and scoped Studio/legacy viewport/palette work are checkpointed. Mandatory isolation17, operations18 pass; freeze9566/9568 differs only in Reader design payloadShape (`designControls:[string]`) and designCustomize helper inventory (`useEffect`). Server reconciliation is required before build/install; no bypass, fresh phone or Unit C slice claim. Complete secondary/role matrix and native Studio/Creator remain after the gate.
+**Current: Unit C turn3 stopped by B6-C-FREEZE-02.** Product `ac59d5dc9749d25a0f6bdb27c0630ce565bb4f72`. [Checkpoint](android/unit-c-studio-blocked-2026-10-21.md). V1 real Apply/reload passes all3 layouts; legacy editing and scoped Studio/legacy viewport/palette work are checkpointed. Mandatory isolation17, operations18 pass; freeze9566/9568 differs only in Reader design payloadShape (`designControls:[string]`) and designCustomize helper inventory (`useEffect`). Server reconciliation is required before build/install; no bypass, fresh phone or Unit C slice claim. Complete secondary/role matrix and native Studio/Creator remain after the gate.
 
 
 **Previous: Unit C second progress, product `68492bf30bf8ae9794ee279d001b6ce4027d776d`.** [Report](android/unit-c-device-2026-10-21.md), [receipt](android/evidence/unit-c-device/verification.json), [ledger](ledger.md). Exact server `ad661a16398d68ed4161e6e840d2ce7a45274da5` merged at `3ed2df9e2`; B6-C-FREEZE-01 closed: mandatory isolation17, operations18/18, freeze9568/9568 and Android build pass without bypass.

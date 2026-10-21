@@ -1,0 +1,51 @@
+{
+  "source": "ac59d5dc9749d25a0f6bdb27c0630ce565bb4f72",
+  "base": "85e2c2fe3d4b6e97b93ab43e68d00930e3f9855d",
+  "trees": {
+    "rora-frontend/src": "d5fcfde3b0c2ff096946e3351832d790fbcf821c",
+    "rora-frontend/src/main": "ba5542b07310dfea05e1734d64a3a533dfd058f8",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "65cf8cf8bd024d6fad08f93096b51435020d947f",
+    "shared": "8c0bcc1e2146e1aa59c253b0cce207fa72765d2e",
+    "rora-admin-portal": "32ac791c2dc61f4450a10686bf4bae081a98016f"
+  },
+  "tests": {
+    "v1Editing": {
+      "passed": 3,
+      "total": 3,
+      "platform": "desktop browser"
+    },
+    "legacyEditing": {
+      "passed": 3,
+      "total": 3,
+      "platform": "384x832 isolated browser"
+    },
+    "isolation": {
+      "passed": 17,
+      "total": 17
+    },
+    "operations": {
+      "passed": 18,
+      "total": 18
+    },
+    "freeze": {
+      "passed": 9566,
+      "total": 9568,
+      "blocked": true,
+      "deltas": [
+        "reader:design.payloadShape adds designControls:[string]",
+        "sheets.designCustomize.http.viaImportedHelper adds useEffect"
+      ]
+    }
+  },
+  "physicalThisTurn": false,
+  "buildThisTurn": false,
+  "installedThisTurn": false,
+  "remaining": [
+    "Studio palette, containment, V18 and NR-1 phone sweep",
+    "Creator native input proof",
+    "complete owner/member/custom-role secondary operation matrix",
+    "complete Unit C independent both-phone review"
+  ]
+}

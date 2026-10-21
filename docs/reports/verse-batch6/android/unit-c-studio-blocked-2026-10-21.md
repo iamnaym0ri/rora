@@ -1,6 +1,6 @@
 # Unit C third checkpoint — B6-C-FREEZE-02
 
-**Blocked before build/install, not a client-slice.** The coordinator explicitly directs a stop and server reconciliation if a command change hits the mandatory freeze. Isolation17 and operations18/18 pass; freeze9566/9568 stops on the two intended changes below. No regeneration, bypass, APK build or installation followed. No production or migration action occurred.
+**Blocked before build/install, not a client-slice.** Exact product checkpoint `ac59d5dc9749d25a0f6bdb27c0630ce565bb4f72`, from `85e2c2fe3d4b6e97b93ab43e68d00930e3f9855d`; backend remains exact ad661a16.  The coordinator explicitly directs a stop and server reconciliation if a command change hits the mandatory freeze. Isolation17 and operations18/18 pass; freeze9566/9568 stops on the two intended changes below. No regeneration, bypass, APK build or installation followed. No production or migration action occurred.
 
 ## Exact gate request [C/I]
 
