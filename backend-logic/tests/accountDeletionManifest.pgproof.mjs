@@ -39,6 +39,9 @@ const USER_COLUMNS = [
   "referrer_user_id", "joined_user_id",
   // The recipient of a friend-activity row: that person's own feed (2026-09-14).
   "friend_user_id",
+  // The actor who granted or withdrew a grant (VERSE-B6 SR6-07, 2026-10-21):
+  // verse_support_grants and verse_chat_channel_grants anonymise them.
+  "granted_by_user_id", "revoked_by_user_id",
 ];
 
 // `RORA_PROOF_DATABASE_URL` points the census at an isolated schema database;

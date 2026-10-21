@@ -348,3 +348,20 @@ test('the existing durable operation hash binds exact staged descriptors, thread
   }
   expect(h.state.writes).toEqual([]);
 });
+
+// VERSE-B6, approved Main change "owner Q10 21 Oct": the byte inspector's
+// refusal of a mislabeled image leaves the shared stage TYPED, so this route
+// answers the definite permanent refusal instead of a retryable 503. Real
+// transport, handler, stage, uploadBytes and inspector; nothing is reserved.
+test('owner Q10: a mislabeled image is a typed 400 invalid_media_bytes (content_inspection), never a retry', async () => {
+  const buffer = Buffer.from('isolated');
+  const refused = await upload({ descriptor: source(buffer, { name: 'bad.png', type: 'image/png' }), buffer, mime: 'image/png' });
+  expect(refused.status).toBe(400);
+  expect(refused.body).toEqual({ code: 'invalid_media_bytes', message: expect.any(String), reason: 'content_inspection' });
+  expect(refused.headers['retry-after']).toBeUndefined();
+  expect(h.state.writes).toEqual([]); expect(h.state.stages.size).toBe(0);
+  // Control: a genuine PNG of the same route stages normally.
+  const png = await sharp({ create: { width: 2, height: 2, channels: 3, background: '#335577' } }).png().toBuffer();
+  const staged = await upload({ descriptor: source(png, { name: 'fine.png', type: 'image/png' }), buffer: png, mime: 'image/png' });
+  expect(staged.status).toBe(201); expect(staged.body.state).toBe('stored');
+});

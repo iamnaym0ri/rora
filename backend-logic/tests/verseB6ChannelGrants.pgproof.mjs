@@ -19,8 +19,13 @@
 //   G6 channel attachment bytes: the patched clause, taken verbatim from the
 //      patched authorize_owned_media_v4, admits a granted member and nobody
 //      the grant should not admit
-//   G7 rollback restores both production md5s exactly, keeps the grants, and
-//      restores the old request key only when history fits; re-apply works
+//   G7 account deletion (iMac #624 SR6-07): the LIVE purge's manifest loop,
+//      run verbatim with the real manifest, deletes a deleted grantee's grants
+//      and detaches a deleted former owner (after a transfer) from other
+//      members' grants; every account column of the table is classified
+//   G8 rollback restores both production md5s exactly, DROPS the grants table
+//      (no account identifier outlives it), restores the old request key only
+//      when history fits; re-apply works
 //
 //   node tests/verseB6ChannelGrants.pgproof.mjs [--image=postgres:17] [--out=/abs/receipt.json]
 import assert from "node:assert/strict";
@@ -28,6 +33,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import pg from "pg";
 import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
+import { assertManifestCoversSchema, flattenManifest } from "../roraArch/contracts/accountDeletion.js";
 
 const opts = Object.fromEntries(process.argv.slice(2).map((a) => { const i = a.indexOf("="); return i < 0 ? [a.slice(2), "1"] : [a.slice(2, i), a.slice(i + 1)]; }));
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -35,6 +41,7 @@ const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 const live = JSON.parse(read("./fixtures/verseB6LiveChannelAuthority.json")).functions;
 const ATTACH = "assert_channel_hub_attachment_write_authority(bigint,bigint,bigint,bigint,bigint)";
 const MEDIA = "authorize_owned_media_v4(uuid,bigint)";
+const PURGE = "purge_account_database_v2(bigint,uuid,jsonb,text)";
 const MIGRATION = "VERSE_B6_2026-10-21_channel_access_grants.sql";
 const ROLLBACK = "VERSE_B6_2026-10-21_channel_access_grants.rollback.sql";
 const migration = read(`../scripts/sql/${MIGRATION}`);
@@ -133,7 +140,7 @@ try {
     assert.deepEqual(exec, ["service_role"]);
     const runtime = await asService("SELECT count(*)::int n FROM public.verse_chat_channel_grants");
     assert.equal(runtime.rows[0].n, 0);
-    assert.equal((await errorOf(asService("INSERT INTO public.verse_chat_channel_grants (verse_id, channel_id, user_id, granted_by) VALUES (1, 1, 20, 10)")))?.code, "42501");
+    assert.equal((await errorOf(asService("INSERT INTO public.verse_chat_channel_grants (verse_id, channel_id, user_id, granted_by_user_id) VALUES (1, 1, 20, 10)")))?.code, "42501");
     const anon = await connect();
     try {
       await anon.query("SET ROLE anon");
@@ -151,7 +158,7 @@ try {
     assert.equal(first.outcome, "approved");
     assert.equal((await one("SELECT status FROM public.verse_channel_access_requests WHERE id = $1", [r1])).status, "approved");
     const grant = await one("SELECT * FROM public.verse_chat_channel_grants WHERE id = $1", [first.grant_id]);
-    assert.deepEqual([grant.verse_id, Number(grant.channel_id), Number(grant.user_id), Number(grant.granted_by), Number(grant.access_request_id), grant.status],
+    assert.deepEqual([grant.verse_id, Number(grant.channel_id), Number(grant.user_id), Number(grant.granted_by_user_id), Number(grant.access_request_id), grant.status],
       [1, CH.announcements, 20, 10, r1, "active"]);
     const retry = (await approve(r1)).rows[0];
     assert.deepEqual([retry.outcome, String(retry.grant_id)], ["already_approved", String(first.grant_id)]);
@@ -175,7 +182,7 @@ try {
 
   await check("G4 revoke → re-request → re-approve re-activates the same grant; repeated denials don't collide; one pending per member and channel", async () => {
     const before = await one("SELECT id FROM public.verse_chat_channel_grants WHERE channel_id = $1 AND user_id = 20", [CH.announcements]);
-    await asService("UPDATE public.verse_chat_channel_grants SET status = 'revoked', revoked_at = now(), revoked_by = 10 WHERE channel_id = $1 AND user_id = 20", [CH.announcements]);
+    await asService("UPDATE public.verse_chat_channel_grants SET status = 'revoked', revoked_at = now(), revoked_by_user_id = 10 WHERE channel_id = $1 AND user_id = 20", [CH.announcements]);
     assert.equal((await errorOf(db.query("UPDATE public.verse_chat_channel_grants SET revoked_at = NULL WHERE id = $1", [before.id])))?.code, "23514");
     const again = await request(CH.announcements, 20);
     assert.equal((await errorOf(request(CH.announcements, 20)))?.code, "23505");   // one pending
@@ -193,13 +200,13 @@ try {
     await attach(20, CH.announcements);                    // granted (re-activated in G4)
     await denied(21, CH.announcements);                    // no grant
     await attach(21, CH.ownerRead);                        // granted in G3 (owner-write channel)
-    await asService("UPDATE public.verse_chat_channel_grants SET status = 'revoked', revoked_at = now(), revoked_by = 10 WHERE channel_id = $1 AND user_id = 21", [CH.ownerRead]);
+    await asService("UPDATE public.verse_chat_channel_grants SET status = 'revoked', revoked_at = now(), revoked_by_user_id = 10 WHERE channel_id = $1 AND user_id = 21", [CH.ownerRead]);
     await denied(21, CH.ownerRead);                        // revoked
     await denied(20, CH.modOnly);                          // grant is per channel
     await attach(22, CH.modOnly);                          // a mod needs no grant
-    await db.query("INSERT INTO public.verse_chat_channel_grants (verse_id, channel_id, user_id, granted_by) VALUES (1, $1, 30, 10)", [CH.announcements]);
+    await db.query("INSERT INTO public.verse_chat_channel_grants (verse_id, channel_id, user_id, granted_by_user_id) VALUES (1, $1, 30, 10)", [CH.announcements]);
     await denied(30, CH.announcements);                    // former member: membership still required
-    await db.query("INSERT INTO public.verse_chat_channel_grants (verse_id, channel_id, user_id, granted_by) VALUES (1, $1, 20, 10)", [CH.privateAnnouncements]);
+    await db.query("INSERT INTO public.verse_chat_channel_grants (verse_id, channel_id, user_id, granted_by_user_id) VALUES (1, $1, 20, 10)", [CH.privateAnnouncements]);
     await denied(20, CH.privateAnnouncements, 2);          // private room without admission
     await db.query("INSERT INTO public.verse_chat_room_members (room_id, user_id) VALUES (2, 20)");
     await attach(20, CH.privateAnnouncements, 2);          // admitted to the room + granted
@@ -219,7 +226,7 @@ try {
         $5::integer verse_id, $6::bigint owner_user_id) r`, [c.channel_id, c.room_id, c.read_policy, c.is_private, c.verse_id, c.owner_user_id, viewer])).ok;
     };
     assert.equal(await allowed(21, CH.modOnly), false);    // member, mod-read channel
-    await db.query("INSERT INTO public.verse_chat_channel_grants (verse_id, channel_id, user_id, granted_by) VALUES (1, $1, 21, 10)", [CH.modOnly]);
+    await db.query("INSERT INTO public.verse_chat_channel_grants (verse_id, channel_id, user_id, granted_by_user_id) VALUES (1, $1, 21, 10)", [CH.modOnly]);
     assert.equal(await allowed(21, CH.modOnly), true);     // granted
     assert.equal(await allowed(21, CH.ownerRead), false);  // revoked in G5
     assert.equal(await allowed(20, CH.ownerRead), false);  // never granted
@@ -231,8 +238,55 @@ try {
     assert.equal(await allowed(22, CH.modOnly), true);     // a mod, unchanged
   });
 
-  await check("G7 rollback restores both production md5s exactly, keeps the grants, keeps the one-pending index while history needs it; re-apply works", async () => {
-    const grantsBefore = Number((await one("SELECT count(*) n FROM public.verse_chat_channel_grants")).n);
+  await check("G7 account deletion: the live purge loop with the real manifest deletes a grantee's grants and detaches a former owner from others' grants; every account column is classified", async () => {
+    const definition = live[PURGE].definition;
+    const from = definition.indexOf(" FOR e IN SELECT value FROM jsonb_array_elements(p_manifest)");
+    const to = definition.indexOf(" END LOOP;", from) + " END LOOP;".length;
+    assert.ok(from > 0 && to > from, "the manifest loop is in the live purge definition");
+    const loop = definition.slice(from, to);
+    // The real manifest's entries for this table (only it exists here).
+    const manifest = flattenManifest().filter((entry) => entry.table === "verse_chat_channel_grants");
+    assert.deepEqual(manifest.map((e) => `${e.column}:${e.disposition}`).sort(),
+      ["granted_by_user_id:anonymise", "revoked_by_user_id:anonymise", "user_id:purge"]);
+    const accountColumns = (await db.query(`SELECT column_name FROM information_schema.columns WHERE table_name = 'verse_chat_channel_grants'
+      AND column_name IN ('user_id', 'granted_by_user_id', 'revoked_by_user_id', 'granted_by', 'revoked_by') ORDER BY 1`)).rows.map((r) => r.column_name);
+    assert.deepEqual(accountColumns, ["granted_by_user_id", "revoked_by_user_id", "user_id"]);
+    assert.equal(assertManifestCoversSchema([{ table: "verse_chat_channel_grants", columns: accountColumns }]).ok, true);
+    // No account FK: the purge's FK census needs no entry (and none exists).
+    const fks = (await db.query(`SELECT confrelid::regclass::text t FROM pg_constraint WHERE conrelid = 'public.verse_chat_channel_grants'::regclass AND contype = 'f' ORDER BY 1`)).rows.map((r) => r.t);
+    assert.deepEqual(fks, ["verse_channel_access_requests", "verse_chat_channels", "verses"]);
+    const purge = (uid) => db.query(`DO $purge$ DECLARE e jsonb; n int; report jsonb := '[]'::jsonb; uid bigint := ${Number(uid)};
+      p_manifest jsonb := '${JSON.stringify(manifest)}'::jsonb; BEGIN ${loop} END $purge$;`);
+    const rowsWith = async (uid) => Number((await one(`SELECT count(*) n FROM public.verse_chat_channel_grants
+      WHERE user_id = $1 OR granted_by_user_id = $1 OR revoked_by_user_id = $1`, [uid])).n);
+    // Recipient: member 21 deletes their account; their grants go, others stay.
+    const before = Number((await one("SELECT count(*) n FROM public.verse_chat_channel_grants")).n);
+    const own21 = Number((await one("SELECT count(*) n FROM public.verse_chat_channel_grants WHERE user_id = 21")).n);
+    assert.ok(own21 > 0);
+    await purge(21);
+    assert.equal(await rowsWith(21), 0);
+    assert.equal(Number((await one("SELECT count(*) n FROM public.verse_chat_channel_grants")).n), before - own21);
+    // Former owner: the Verse moves to owner 99; owner 10, who granted and
+    // withdrew grants, then deletes their account. The members' grants stay,
+    // without owner 10's id; a revoked grant stays revoked.
+    // Owner 10 withdraws former member 30's grant (so both actor columns hold 10).
+    await asService("UPDATE public.verse_chat_channel_grants SET status = 'revoked', revoked_at = now(), revoked_by_user_id = 10 WHERE user_id = 30 AND channel_id = $1", [CH.announcements]);
+    await db.query("UPDATE public.verses SET owner_user_id = 99 WHERE verse_id = 1");
+    const remaining = Number((await one("SELECT count(*) n FROM public.verse_chat_channel_grants")).n);
+    assert.ok(Number((await one("SELECT count(*) n FROM public.verse_chat_channel_grants WHERE granted_by_user_id = 10")).n) > 0);
+    assert.ok(Number((await one("SELECT count(*) n FROM public.verse_chat_channel_grants WHERE revoked_by_user_id = 10")).n) > 0);
+    await purge(10);
+    assert.equal(await rowsWith(10), 0);
+    assert.equal(Number((await one("SELECT count(*) n FROM public.verse_chat_channel_grants")).n), remaining);
+    const shape = await one(`SELECT count(*) FILTER (WHERE status = 'revoked' AND revoked_at IS NOT NULL) revoked,
+      count(*) FILTER (WHERE status = 'active') active FROM public.verse_chat_channel_grants`);
+    assert.ok(Number(shape.revoked) > 0 && Number(shape.active) > 0);
+    // A detached grant still admits its holder (member 20's announcements grant).
+    await attach(20, CH.announcements);
+    await db.query("UPDATE public.verses SET owner_user_id = 10 WHERE verse_id = 1");
+  });
+
+  await check("G8 rollback restores both production md5s exactly, drops the grants table (no account id outlives it), keeps the one-pending index while history needs it; re-apply works", async () => {
     const notices = [];
     const c = await connect();
     try {
@@ -242,7 +296,7 @@ try {
     assert.equal(await md5Of(ATTACH), live[ATTACH].md5);
     assert.equal(await md5Of(MEDIA), live[MEDIA].md5);
     assert.equal((await one("SELECT to_regprocedure('public.approve_channel_access_request_v1(integer,bigint,bigint)') AS f")).f, null);
-    assert.equal(Number((await one("SELECT count(*) n FROM public.verse_chat_channel_grants")).n), grantsBefore);
+    assert.equal((await one("SELECT to_regclass('public.verse_chat_channel_grants') AS t")).t, null);
     // History has two denials and two approvals for one member and channel.
     assert.ok(notices.some((n) => /one-pending index is kept/.test(n)), notices.join(" | "));
     assert.equal(Number((await one("SELECT count(*) n FROM pg_indexes WHERE indexname = 'verse_channel_access_requests_one_pending'")).n), 1);
@@ -259,7 +313,7 @@ try {
     proof: "tests/verseB6ChannelGrants.pgproof.mjs", ranAt: new Date().toISOString(),
     server: (await one("SHOW server_version")).server_version, image: opts.image || "postgres:17",
     migration: { file: MIGRATION, sha256: sha256(migration) }, rollback: { file: ROLLBACK, sha256: sha256(rollback) },
-    liveFunctionMd5: { [ATTACH]: live[ATTACH].md5, [MEDIA]: live[MEDIA].md5 }, cells,
+    liveFunctionMd5: { [ATTACH]: live[ATTACH].md5, [MEDIA]: live[MEDIA].md5, [PURGE]: live[PURGE].md5 }, cells,
   };
   if (opts.out) writeFileSync(opts.out, `${JSON.stringify(receipt, null, 2)}\n`);
   process.stdout.write(`ALL ${cells.length} CELLS PASS on PostgreSQL ${receipt.server}; migration sha256 ${receipt.migration.sha256}\n`);

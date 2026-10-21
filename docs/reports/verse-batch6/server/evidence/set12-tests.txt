@@ -1,0 +1,56 @@
+VERSE-B6 server set 12 (owner Q10, Q11), rora-Server, 2026-10-21T09:46:47Z
+worktree server/verse-b6 on 3ea20bb2 + this set's changes
+
+== Q10 focused (head) ==
+ Test Files  5 passed (5)
+      Tests  128 passed (128)
+
+== Q10 negative control: the same tests with the stage line at 3ea20bb2 ==
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/mainBatch4LookIntoMessageAttachments.test.mjs > owner Q10: a mislabeled image is a typed 400 invalid_media_bytes (content_inspection), never a retry
+AssertionError: expected 503 to be 400 // Object.is equality
+ FAIL  tests/mainBatch4MainMessageAttachments.test.mjs > owner Q10: a mislabeled image is a typed 400 invalid_media_bytes (content_inspection), never a retry
+AssertionError: expected 503 to be 400 // Object.is equality
+ FAIL  tests/verseB6Q10ProfileMediaRefusal.test.mjs > owner Q10: a mislabeled profile picture is a typed 400 invalid_media_bytes (content_inspection); nothing is staged or written
+      Tests  3 failed | 105 passed (108)
+
+== node:test stage suites (head) ==
+tests/msgMediaSafetyUnits.test.mjs: # pass 23 # fail 0 
+tests/stagedMediaUpload.test.mjs: # pass 4 # fail 0 
+
+== Q11 proof: node tests/verseB6TrackADeletion.pgproof.mjs --image=postgres:17 ==
+PASS T1 the Track A migration run verbatim gives the live shape: granted_by_user_id bigint NULL, no trigger, FKs only to tokens and Verses
+PASS T2 the real manifest classifies granted_by_user_id anonymise; the census covers it; the target is nullable
+PASS T3 negative control: the manifest before Q11 (no entry for this table) leaves a deleted operator's id on the grants
+PASS T4 the live purge loop with the real manifest: a deleted operator's id leaves every grant; rows, owner binding, times and the effective grants are unchanged
+PASS T5 a Verse owner's deletion still removes only that Verse's grants (FK cascade, unchanged)
+PASS T6 the runtime identity (service_role) still reads every column the API selects on anonymised rows
+ALL 6 PASS on PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+receipt: docs/reports/verse-batch6/server/evidence/set12-track-a-deletion-pgproof.json
+
+== Q11 live catalog (read-only, REPEATABLE READ READ ONLY ... ROLLBACK, 2026-10-21) ==
+CON|audience_token_verse_grants|audience_token_verse_grants_pkey|PRIMARY KEY (token_id, verse_id)
+CON|audience_token_verse_grants|audience_token_verse_grants_token_id_fkey|FOREIGN KEY (token_id) REFERENCES audience_service_tokens(id) ON DELETE CASCADE
+CON|audience_token_verse_grants|audience_token_verse_grants_verse_id_fkey|FOREIGN KEY (verse_id) REFERENCES verses(verse_id) ON DELETE CASCADE
+CNT|6|6|6
+CNT2|2|2
+ACL|audience_token_verse_grants|{postgres=arwdDxtm/postgres,service_role=arw/postgres}|t
+PURGE_MD5|9772ff20bb95261259ab035613c2f616
+triggers on audience_token_verse_grants / audience_service_tokens: 0
+census (USER_COLUMNS names) over the live column list with the new manifest: 96 columns, unclassified []
+
+== freeze: this backend + android 33140e42 (client-slice #641) ==
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9568/9568 passed
+exit=0
+(CNT = grants with granted_by_user_id set | unrevoked | total; CNT2 = tokens with created_by_user_id set | total. Counts only; no row content read.)
+
+== whole backend vitest vs dec33f21 (placeholder env SUPABASE_URL=http://127.0.0.1:9) ==
+head: files 236, failed files 58, tests 2467, passed 2461, failed 6
+base: files 226, failed files 59, tests 2287, passed 2281, failed 6
+failing at head but not at base: []
+failing at base but not at head: ['tests/legalRelease.test.mjs']
+tests failing at head but not at base: 0
+
+== legal ==
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}

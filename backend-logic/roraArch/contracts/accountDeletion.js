@@ -50,6 +50,10 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "verse_join_requests", columns: ["decided_by_user_id"], disposition: DISPOSITION.ANONYMISE },
   { table: "verse_support_grants", columns: ["granted_by_user_id", "revoked_by_user_id"], disposition: DISPOSITION.ANONYMISE },
   { table: "verse_support_requests", columns: ["resolved_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+  // Track A audience tokens (VERSE-B6, owner Q11 21 Oct): the operator who
+  // granted a token a Verse. Audit only (the API never reads it), so the grant
+  // stays and the identity goes; authority rests on granted_owner_user_id.
+  { table: "audience_token_verse_grants", columns: ["granted_by_user_id"], disposition: DISPOSITION.ANONYMISE },
   { table: "account_deletion_requests", columns: ["cleanup_user_id"], disposition: DISPOSITION.CASCADE },
   { table: "account_lifecycle_notices", columns: ["recipient_id"], disposition: DISPOSITION.PURGE },
   { table: "account_erasure_ledger", columns: ["user_id"], disposition: DISPOSITION.CASCADE },
@@ -176,6 +180,9 @@ export const DELETION_MANIFEST = Object.freeze([
   // The table must exist before an API carrying this entry runs a purge
   // (VERSE_B6_2026-10-21_channel_access_grants.sql is applied first).
   { table: "verse_chat_channel_grants",       columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  // The owner who granted or withdrew it (SR6-07): detached, so another
+  // member's grant survives a former owner's deletion without their id.
+  { table: "verse_chat_channel_grants", columns: ["granted_by_user_id", "revoked_by_user_id"], disposition: DISPOSITION.ANONYMISE },
   { table: "call_participants",               columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "main_message_participants",       columns: ["user_id"],        disposition: DISPOSITION.PURGE },
 

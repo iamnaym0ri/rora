@@ -81,6 +81,35 @@ export function toTypedMediaError(error) {
   }
 }
 
+// VERSE-B6 SR6-06: the byte inspector (`verseArch/channelHub/attachments/
+// attachmentInspection.js`, run by `uploadBytes` before an image is decoded)
+// throws `AttachmentInspectionError` (httpStatus 400) with its own codes. Every
+// one is a permanent refusal of THESE bytes, so each maps onto the shared
+// permanent vocabulary. Applied at the shared stage (`stagedMediaUpload.js`,
+// approved Main change "owner Q10 21 Oct") and at the Reader create boundary;
+// `toTypedMediaError` itself is unchanged.
+const INSPECTION_REFUSALS = Object.freeze({
+  CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH: "invalid_media_bytes",
+  CHANNEL_HUB_ATTACHMENT_EMPTY: "invalid_media_bytes",
+  CHANNEL_HUB_ATTACHMENT_NAME_INVALID: "invalid_media_bytes",
+  CHANNEL_HUB_ATTACHMENT_TYPE_UNSUPPORTED: "unsupported_media_type",
+  CHANNEL_HUB_ATTACHMENT_TOO_LARGE: "file_too_large",
+});
+
+/**
+ * An upload failure in the shared typed vocabulary, including the byte
+ * inspector's refusals. Anything else (a dependency or transport error) stays
+ * untyped: it is never turned into a definite refusal.
+ */
+export function typedUploadRefusal(error) {
+  const typed = toTypedMediaError(error);
+  if (typed) return typed;
+  if (error?.name === "AttachmentInspectionError" && Number(error.httpStatus) === 400 && INSPECTION_REFUSALS[error.code]) {
+    return mediaError(INSPECTION_REFUSALS[error.code], { cause: error, reason: "content_inspection" });
+  }
+  return null;
+}
+
 /**
  * The HTTP answer for a typed error. `definite` applies only when the caller
  * says the error was raised after the receipt check and before any insert.

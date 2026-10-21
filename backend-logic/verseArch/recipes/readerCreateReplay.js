@@ -30,7 +30,7 @@
 
 import { requestOperation, readOperationResult } from "../../roraArch/reliability/operationIdentity.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
-import { mediaErrorResponse, toTypedMediaError } from "../../shared/mediaErrors.js";
+import { mediaErrorResponse, typedUploadRefusal } from "../../shared/mediaErrors.js";
 
 export const READER_CREATE_OPERATION_KIND = "main_post";
 
@@ -113,7 +113,9 @@ export async function readerCreateFailureOutcome(err, operation, { verseId, user
   if (["idempotency_conflict", "operation_expired", "operation_committed_unavailable"].includes(err?.code)) {
     return readerCreateErrorOutcome(err);
   }
-  const typed = toTypedMediaError(err);
+  // The upload layer's typed answers, and the byte inspector's refusals
+  // (SR6-06: a mislabeled image reaches here as AttachmentInspectionError).
+  const typed = typedUploadRefusal(err);
   if (!typed) return STATE_UNKNOWN;
   const mapped = mediaErrorResponse(typed, { afterReceiptBeforeInsert: true });
   if (typed.status >= 500) {
