@@ -12,8 +12,6 @@ let cases: [(String, Bool)] = [
     ("capacitor://app.rorasocial.com/profile/iamnaym0ri", true),
     ("capacitor://app.rorasocial.com/profile/other-user?share=1", true),
     ("capacitor://app.rorasocial.com/profile/other-user/", true),
-    ("capacitor://app.rorasocial.com/verse/reader/profile/28", false),
-    ("capacitor://app.rorasocial.com/verse/reader", false),
     ("capacitor://app.rorasocial.com/settings", false),
     ("capacitor://app.rorasocial.com/login", false),
     ("capacitor://app.rorasocial.com/app", false),
@@ -25,7 +23,30 @@ let cases: [(String, Bool)] = [
     ("capacitor://app.rorasocial.com:99/profile/user", false),
 ]
 for (text, expected) in cases {
-    precondition(RoraMainScrollPolicy.holdsOuterOrigin(url: URL(string: text), localURL: local) == expected, text)
+    for isPhone in [true, false] {
+        precondition(RoraMainScrollPolicy.holdsOuterOrigin(url: URL(string: text), localURL: local, isPhone: isPhone) == expected, text)
+    }
 }
-precondition(!RoraMainScrollPolicy.holdsOuterOrigin(url: nil, localURL: local))
-print("MainScrollPolicyFixtures: \(cases.count + 1) passed")
+let verseCases: [(String, Bool)] = [
+    ("capacitor://app.rorasocial.com/verse/quiet-machines-6n89b", true),
+    ("capacitor://app.rorasocial.com/verse/reader/profile/28", true),
+    ("capacitor://app.rorasocial.com/verse/aesthetics/explore", true),
+    ("capacitor://app.rorasocial.com/verse/channels?channel=2", true),
+    ("capacitor://app.rorasocial.com/verse/showcase/#work", true),
+    ("capacitor://app.rorasocial.com/verse", false),
+    ("capacitor://app.rorasocial.com/verse/", false),
+    ("capacitor://app.rorasocial.com/verses/reader", false),
+    ("capacitor://app.rorasocial.com/verse-settings", false),
+    ("capacitor://app.rorasocial.com/showcase/public-wall", false),
+    ("https://app.rorasocial.com/verse/reader", false),
+    ("capacitor://elsewhere.example/verse/reader", false),
+    ("capacitor://app.rorasocial.com:99/verse/reader", false),
+]
+for (text, expectedOnPhone) in verseCases {
+    precondition(RoraMainScrollPolicy.holdsOuterOrigin(url: URL(string: text), localURL: local, isPhone: true) == expectedOnPhone, text)
+    precondition(!RoraMainScrollPolicy.holdsOuterOrigin(url: URL(string: text), localURL: local, isPhone: false), "iPad unchanged: \(text)")
+}
+for isPhone in [true, false] {
+    precondition(!RoraMainScrollPolicy.holdsOuterOrigin(url: nil, localURL: local, isPhone: isPhone))
+}
+print("MainScrollPolicyFixtures: \((cases.count + verseCases.count + 1) * 2) passed")
