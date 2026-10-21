@@ -777,7 +777,7 @@ function compileVersePayload(templateKey, builderConfig, options) {
             // name, which is exactly what every existing archive renders today.
             archiveDisplayName:
               (builderConfig.reader && builderConfig.reader.displayName) || builderConfig.name,
-            subtitle:     builderConfig.tagline || builderConfig.description || '',
+            subtitle:     readerArchiveDescription(builderConfig),
             recipeLabel:  recipe.userFacingName || recipe.label || 'Reader',
             surfaceLabel: recipe.defaultSurfaceLabel || 'Archive',
           }, shell, 'feed'),
@@ -2220,6 +2220,19 @@ function buildResolvedSuggestedChannels(recipeStarter, variant) {
 // `setupComplete` flag is the OR-reduction of their `done` field after
 // the user has interacted. Default tasks for the Topic Network starter
 // per gap report §8.1.
+// The Reader archive's own description (VERSE-B6 L8). Once the owner has saved
+// one through "Edit archive identity" it lives at `reader.description`, and an
+// explicitly EMPTY value stays empty: clearing it must not bring back an older
+// text. Until then the archive reads the Verse tagline/description exactly as
+// it always has, so no existing archive changes on recompile.
+function readerArchiveDescription(builderConfig) {
+  const reader = builderConfig && builderConfig.reader;
+  if (reader && typeof reader === 'object' && !Array.isArray(reader) && typeof reader.description === 'string') {
+    return reader.description.trim().slice(0, 1200);
+  }
+  return builderConfig.tagline || builderConfig.description || '';
+}
+
 function buildFirstRunTasks(recipe, recipeStarter) {
   if (recipeStarter && Array.isArray(recipeStarter.firstRunTasks)) {
     return recipeStarter.firstRunTasks.map((t) => {
