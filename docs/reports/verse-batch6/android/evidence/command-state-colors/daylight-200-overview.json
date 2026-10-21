@@ -1,0 +1,2302 @@
+{
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "rd-btn",
+      "text": "Back to Verse menu",
+      "left": 12,
+      "right": 77.42222595214844,
+      "allowedLeft": 12,
+      "allowedRight": 372,
+      "parent": "v-command-panel-head",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "LABEL",
+      "class": "v-command-panel-search",
+      "text": "Search or run commands",
+      "left": 12,
+      "right": 372,
+      "allowedLeft": 12,
+      "allowedRight": 372,
+      "parent": "v-command-panel-head",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "32px"
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-command-panel-input",
+      "text": "",
+      "left": 44.96666717529297,
+      "right": 361.28890228271484,
+      "allowedLeft": 22.711111000000002,
+      "allowedRight": 361.288889,
+      "parent": "v-command-panel-search",
+      "font": "Arial",
+      "size": "32px"
+    },
+    {
+      "tag": "DIV",
+      "class": "v-command-panel-section-headline",
+      "text": "Verse Home",
+      "left": 18,
+      "right": 366,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-content",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "40px"
+    },
+    {
+      "tag": "STRONG",
+      "class": "",
+      "text": "Couldn't load this",
+      "left": 32.71111297607422,
+      "right": 351.28890228271484,
+      "allowedLeft": 32.711111,
+      "allowedRight": 351.288889,
+      "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "56px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-insights-retry",
+      "text": "Try again",
+      "left": 109.08333587646484,
+      "right": 274.91112518310547,
+      "allowedLeft": 32.711111,
+      "allowedRight": 351.288889,
+      "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+      "font": "ui-monospace, \"JetBrains Mono\", monospace",
+      "size": "24px"
+    },
+    {
+      "tag": "SECTION",
+      "class": "v-command-panel-home-actions v-command-panel-section-card",
+      "text": "Quick AccessOpen resource libraryManage shared Verse materials: links, text notes, and fil",
+      "left": 18,
+      "right": 366,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-insights",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "DIV",
+      "class": "v-command-panel-insights-subhead",
+      "text": "Quick Access",
+      "left": 34.71111297607422,
+      "right": 349.28890228271484,
+      "allowedLeft": 34.711111,
+      "allowedRight": 349.288889,
+      "parent": "v-command-panel-home-actions v-command-panel-section-card",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-home-action",
+      "text": "Open resource libraryManage shared Verse materials: links, text notes, and files (private ",
+      "left": 34.71111297607422,
+      "right": 349.28890228271484,
+      "allowedLeft": 34.711111,
+      "allowedRight": 349.288889,
+      "parent": "v-command-panel-home-actions v-command-panel-section-card",
+      "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-home-action",
+      "text": "Publish a new workOpen the work composer to publish an essay, paper, note, or archive reco",
+      "left": 34.71111297607422,
+      "right": 349.28890228271484,
+      "allowedLeft": 34.711111,
+      "allowedRight": 349.288889,
+      "parent": "v-command-panel-home-actions v-command-panel-section-card",
+      "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-home-action",
+      "text": "Report this archivemoderation",
+      "left": 34.71111297607422,
+      "right": 349.28890228271484,
+      "allowedLeft": 34.711111,
+      "allowedRight": 349.288889,
+      "parent": "v-command-panel-home-actions v-command-panel-section-card",
+      "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-home-action",
+      "text": "Customize designdesign",
+      "left": 34.71111297607422,
+      "right": 349.28890228271484,
+      "allowedLeft": 34.711111,
+      "allowedRight": 349.288889,
+      "parent": "v-command-panel-home-actions v-command-panel-section-card",
+      "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-home-action",
+      "text": "Open setup checklistWalk the first-run steps for your Reader archive.",
+      "left": 34.71111297607422,
+      "right": 349.28890228271484,
+      "allowedLeft": 34.711111,
+      "allowedRight": 349.288889,
+      "parent": "v-command-panel-home-actions v-command-panel-section-card",
+      "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "LABEL",
+      "class": "",
+      "text": "Comments: members only",
+      "left": 32.71111297607422,
+      "right": 351.28890228271484,
+      "allowedLeft": 32.711111,
+      "allowedRight": 351.288889,
+      "parent": "main-verse-settings-control",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "INPUT",
+      "class": "",
+      "text": "",
+      "left": 332.8277893066406,
+      "right": 348.2889003753662,
+      "allowedLeft": 32.71111297607422,
+      "allowedRight": 351.28890228271484,
+      "parent": "",
+      "font": "Arial",
+      "size": "32px"
+    }
+  ],
+  "failures": [],
+  "resourceContrast": [],
+  "outer": 0,
+  "scale": "2",
+  "contrast": {
+    "rows": [
+      {
+        "text": "Daylight Letters",
+        "tag": "DIV",
+        "class": "rd-command-name",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"Source Serif Pro\", Georgia, serif",
+        "size": "40px",
+        "foreground": "rgb(34, 31, 24)",
+        "compositedForeground": [
+          34,
+          31,
+          24,
+          1
+        ],
+        "compositedBackground": [
+          230,
+          221,
+          203,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 12.190364638907342,
+        "chain": [
+          {
+            "class": "rd-command-name",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-head",
+            "background": "rgb(230, 221, 203)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Search commands",
+        "tag": "INPUT",
+        "class": "v-command-panel-input",
+        "placeholder": true,
+        "disabled": false,
+        "font": "Arial",
+        "size": "32px",
+        "foreground": "color(srgb 0.205569 0.201333 0.189647)",
+        "compositedForeground": [
+          52,
+          51,
+          48,
+          1
+        ],
+        "compositedBackground": [
+          230,
+          221,
+          203,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 9.366693894710023,
+        "chain": [
+          {
+            "class": "v-command-panel-input",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-search",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-head",
+            "background": "rgb(230, 221, 203)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Verse Home",
+        "tag": "DIV",
+        "class": "v-command-panel-section-headline",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "40px",
+        "foreground": "rgb(13, 13, 12)",
+        "compositedForeground": [
+          13,
+          13,
+          12,
+          1
+        ],
+        "compositedBackground": [
+          239,
+          233,
+          220,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 16.073432841185582,
+        "chain": [
+          {
+            "class": "v-command-panel-section-headline",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Couldn't load this",
+        "tag": "STRONG",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "56px",
+        "foreground": "rgb(13, 13, 12)",
+        "compositedForeground": [
+          13,
+          13,
+          12,
+          1
+        ],
+        "compositedBackground": [
+          220,
+          214,
+          202,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 13.4395585001354,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights-state is-unavailable is-tone-failed",
+            "background": "color(srgb 0.863385 0.837625 0.793183)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Telemetry returned an invalid response.",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "28px",
+        "foreground": "color(srgb 0.136157 0.075451 0.072)",
+        "compositedForeground": [
+          35,
+          19,
+          18,
+          1
+        ],
+        "compositedBackground": [
+          220,
+          214,
+          202,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 12.370246552124275,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights-state is-unavailable is-tone-failed",
+            "background": "color(srgb 0.863385 0.837625 0.793183)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Try again",
+        "tag": "BUTTON",
+        "class": "v-command-panel-insights-retry",
+        "placeholder": false,
+        "disabled": false,
+        "font": "ui-monospace, \"JetBrains Mono\", monospace",
+        "size": "24px",
+        "foreground": "rgb(13, 13, 12)",
+        "compositedForeground": [
+          13,
+          13,
+          12,
+          1
+        ],
+        "compositedBackground": [
+          227,
+          221,
+          209,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.379232392616274,
+        "chain": [
+          {
+            "class": "v-command-panel-insights-retry",
+            "background": "rgb(227, 221, 209)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights-state is-unavailable is-tone-failed",
+            "background": "color(srgb 0.863385 0.837625 0.793183)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Quick Access",
+        "tag": "DIV",
+        "class": "v-command-panel-insights-subhead",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "28px",
+        "foreground": "rgb(13, 13, 12)",
+        "compositedForeground": [
+          13,
+          13,
+          12,
+          1
+        ],
+        "compositedBackground": [
+          227,
+          221,
+          209,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.379232392616274,
+        "chain": [
+          {
+            "class": "v-command-panel-insights-subhead",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-actions v-command-panel-section-card",
+            "background": "rgb(227, 221, 209)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Open resource library",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "28px",
+        "foreground": "rgb(13, 13, 12)",
+        "compositedForeground": [
+          13,
+          13,
+          12,
+          1
+        ],
+        "compositedBackground": [
+          232,
+          226,
+          214,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.074851096189906,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-action",
+            "background": "rgb(232, 226, 214)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-actions v-command-panel-section-card",
+            "background": "rgb(227, 221, 209)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Manage shared Verse materials: links, text notes, and files (private signed-access or public).",
+        "tag": "SMALL",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.205569 0.201333 0.189647)",
+        "compositedForeground": [
+          52,
+          51,
+          48,
+          1
+        ],
+        "compositedBackground": [
+          232,
+          226,
+          214,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 9.794538068914092,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-action",
+            "background": "rgb(232, 226, 214)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-actions v-command-panel-section-card",
+            "background": "rgb(227, 221, 209)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Publish a new work",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "28px",
+        "foreground": "rgb(13, 13, 12)",
+        "compositedForeground": [
+          13,
+          13,
+          12,
+          1
+        ],
+        "compositedBackground": [
+          232,
+          226,
+          214,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.074851096189906,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-action",
+            "background": "rgb(232, 226, 214)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-actions v-command-panel-section-card",
+            "background": "rgb(227, 221, 209)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Open the work composer to publish an essay, paper, note, or archive record.",
+        "tag": "SMALL",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.205569 0.201333 0.189647)",
+        "compositedForeground": [
+          52,
+          51,
+          48,
+          1
+        ],
+        "compositedBackground": [
+          232,
+          226,
+          214,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 9.794538068914092,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-action",
+            "background": "rgb(232, 226, 214)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-actions v-command-panel-section-card",
+            "background": "rgb(227, 221, 209)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Report this archive",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "28px",
+        "foreground": "rgb(13, 13, 12)",
+        "compositedForeground": [
+          13,
+          13,
+          12,
+          1
+        ],
+        "compositedBackground": [
+          232,
+          226,
+          214,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.074851096189906,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-action",
+            "background": "rgb(232, 226, 214)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-actions v-command-panel-section-card",
+            "background": "rgb(227, 221, 209)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "moderation",
+        "tag": "SMALL",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.205569 0.201333 0.189647)",
+        "compositedForeground": [
+          52,
+          51,
+          48,
+          1
+        ],
+        "compositedBackground": [
+          232,
+          226,
+          214,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 9.794538068914092,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-action",
+            "background": "rgb(232, 226, 214)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-actions v-command-panel-section-card",
+            "background": "rgb(227, 221, 209)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Customize design",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "28px",
+        "foreground": "rgb(13, 13, 12)",
+        "compositedForeground": [
+          13,
+          13,
+          12,
+          1
+        ],
+        "compositedBackground": [
+          232,
+          226,
+          214,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.074851096189906,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-action",
+            "background": "rgb(232, 226, 214)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-actions v-command-panel-section-card",
+            "background": "rgb(227, 221, 209)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "design",
+        "tag": "SMALL",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.205569 0.201333 0.189647)",
+        "compositedForeground": [
+          52,
+          51,
+          48,
+          1
+        ],
+        "compositedBackground": [
+          232,
+          226,
+          214,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 9.794538068914092,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-action",
+            "background": "rgb(232, 226, 214)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-actions v-command-panel-section-card",
+            "background": "rgb(227, 221, 209)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Open setup checklist",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "28px",
+        "foreground": "rgb(13, 13, 12)",
+        "compositedForeground": [
+          13,
+          13,
+          12,
+          1
+        ],
+        "compositedBackground": [
+          232,
+          226,
+          214,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.074851096189906,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-action",
+            "background": "rgb(232, 226, 214)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-actions v-command-panel-section-card",
+            "background": "rgb(227, 221, 209)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Walk the first-run steps for your Reader archive.",
+        "tag": "SMALL",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.205569 0.201333 0.189647)",
+        "compositedForeground": [
+          52,
+          51,
+          48,
+          1
+        ],
+        "compositedBackground": [
+          232,
+          226,
+          214,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 9.794538068914092,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-action",
+            "background": "rgb(232, 226, 214)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-home-actions v-command-panel-section-card",
+            "background": "rgb(227, 221, 209)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-insights",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Comments: members only",
+        "tag": "SPAN",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "28px",
+        "foreground": "rgb(255, 255, 255)",
+        "compositedForeground": [
+          255,
+          255,
+          255,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 21,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "main-verse-settings-control",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "on",
+        "tag": "INPUT",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Arial",
+        "size": "32px",
+        "foreground": "rgb(255, 255, 255)",
+        "compositedForeground": [
+          255,
+          255,
+          255,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 21,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "main-verse-settings-control",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-content",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-command-panel v-command-panel--admin",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-sheet",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--command-panel",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-command-page",
+            "background": "rgb(239, 233, 220)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "failures": []
+  }
+}

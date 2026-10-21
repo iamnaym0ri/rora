@@ -2,32 +2,15 @@
 
 ## Android
 
-Current I6-SLICE-05 colour-class repair: [report](android/command-state-colors-2026-10-21.md). B6-1.16/.24 implementation and state contrast sweep; exact physical/install receipt follows in this turn. iMac #643 closed SLICE-04. Earlier checkpoints below are historical.
+**Current corrective Ink-only client-slice: I6-SLICE-05 colour class.** Read the [report](android/command-state-colors-2026-10-21.md), [receipt and hashes](android/evidence/command-state-colors/verification.json), then [ledger](ledger.md). Executable/build `f5e58bc76cb78325fad2ad48547226fac0f3d7e6`; the publication adds docs/evidence only. Product delta from reviewed33140e42 is two CSS files; no server merge or Unit C expansion.
 
-**Current corrective Ink-only client-slice: I6-SLICE-04 containment and self-check sweep.** Read [Command containment report](android/command-containment-2026-10-21.md), [receipt and hashes](android/evidence/command-containment/verification.json), then [ledger](ledger.md). Executable/build `a9e801abfb28cd62939abc6d25e8a25840777ab5`; only twelve phone Reader CSS lines change the product from reviewed `15ed3a31aa06bc039cf40b9653e7e8c34a19ccce`. No server merge or Unit C work.
+- B6-1.16/.24: 348 literal Command colour declarations and 14 text-opacity declarations mapped to Reader-only scheme tokens. Non-Reader fallbacks reconstruct exactly; fonts/geometry/handlers unchanged. Preview alpha and chart visibility preserved. Dark placeholder fixed as part of the class sweep.
+- I:4/4 browser configurations, 56 surfaces, 1,168 composited text-role checks. Native A16: same 56 surfaces and 1,168 roles, 76 captures. Cream/dark at100/200%, no contrast or inset failures. Cream failed body12.37:1 (was1.21); minimum all roles6.34 cream/7.59 dark.
+- Ordinary APK786497d3 installed/pulled equal; fixture absent, 152 assets scanned, scale cleared. Account30/12drafts/0actions, exact journal rows and durable values preserved. Launcher; keyboard/lock/forwards clear. Mandatory isolation17/operations18/freeze9568 pass. Receipt 394 checks.
+- iMac #643 (`b10e9159`) closed SLICE-01–04. Only current colour-delta review gates Unit B. I6-C-CMD-01 engineering copy/legacy worded controls stays Unit C. No owner acceptance. Latest iPhone peer baseline26drafts+3failed; no fresh iPhone claim here.
+- VERSE DIRECTION:D2/D5/D8; D10 preserved. MAIN UI TOUCHED:none this turn; carried owner Q5 21 Oct only. NEW SYSTEM:none.
 
-- B6-1.16/.24: Publishing/History group headings, moderation select and History range label stay within all ancestor insets. The sweep also fixes Resources card contrast in cream using the Verse's existing palette. Fonts and text scaling retained.
-- I: four browser configurations pass, 52 surfaces. Before-fix failures retained. Assertions cover heading text, card/control/label boxes and every ancestor's content bounds, plus Resources contrast.
-- P2 Android component: 52 native A16 captures, 676 measured boxes, 151 receipt checks and 145 supporting hashes, index + all 11 child pages + identity editor, cream/dark at 100/200%. Isolated CSS scaling 16/32px, zoom 1; no system settings changed. Earlier keyboard/return proofs carry. Exact iPhone CSS-delta review remains open.
-- Final ordinary APK `a79e9786…` restored/pulled equal; fixture absent, scale cleared. Account30/12drafts/0actions, exact rows/journal/durable values preserved. Phone launcher; keyboard, lock and forwards clear. Mandatory build isolation17/operations18/freeze9568 pass.
-- iMac #637 / review `fd342d4a90eee30e8b8c5fe08f36662e18f9d721` closes SLICE-01/02/03. I6-SLICE-04 independent closure still gates Unit B; no Stage 1 or owner acceptance claim. Some child pages use empty/unavailable fixture states, so this is not full operation coverage.
-- VERSE DIRECTION: D2/D5/D8 advanced; D10 preserved. MAIN UI TOUCHED: none this turn; carried **owner Q5 21 Oct** only. NEW SYSTEM: none.
-
-Previous docs-only [A16 large-text supplement](android/a16-large-text-2026-10-21.md), publication15ed3a31/product9e024f68: I6-SLICE-03 is now closed by #637; its unaffected evidence carries. The current containment repair above addresses the resulting I6-SLICE-04.
-
-**Previous corrective Ink-only client-slice:** [long-visit report](android/long-visit-slice-2026-10-21.md), [receipt](android/evidence/long-visit/verification.json). Build9e024f68bca1e37ec993038e94343d72c63cd94e; sourceaa828120. I6-SLICE-02 fixed; SLICE01+SR6-06+approved Q5 carried fromfb9d6aac. Node13/13, clock-advanced browser2/2, mandatory9568/9568. A16 native root/Menu/Back returns after isolated28min clock advance, both palettes. Ordinarybb10c37a installed/pulled equal; account30/12drafts/0actions/exact journal preserved. The exact iMac re-review is now #629; the current evidence supplement above answers its remaining gap.
-
-
-Previous progress: [Set 8 / Ink slice follow-up](android/set8-slice-fix-2026-10-21.md). Exact server57f162fc merged; executable a1c2bd668e2c8e8df2753efee22bd5f55be21f95. I6-SLICE-01 child/editor palette repaired, SR6-06 and approved Q5 adopted. Reader25/25, mute9/9, final contrast2/2, Node4/4; build9568/9568. A16 dark/cream child+keyboard captures; ordinary4ac93ad2 installed/pulled equal; account30/12drafts/0actions exact journal preserved. **client-progress only**: iMac restoration/verdict and exact delta review remain.
-
-**Previous Ink-only client-slice (31a7 review now received).** Read [ready report](android/unit-b-ready-2026-10-21.md), [artifact/preservation receipt](android/evidence/unit-b-ready/artifact.json), then [ledger](ledger.md). Historical [slice](android/unit-b-slice-2026-10-21.md) supplies earlier unchanged evidence.
-
-- Product/build e383b293ed7b53cfbf778f4e2d86687e7c3c2b8f; core26908a7f. Server a52c6cbf merged. Mandatory freeze9568/9568, operations18/18, isolation17; final fixture/ordinary builds pass. Browser21 cases with passing evidence (20/21 initial, corrected-label delta3/3, final contrast2/2).
-- Q1/Q3 Ink composition, V18 utilities, last-index Exit Verse, continuous/Focus, keyboard/Back/list/Main return and two-config D5 observed on A16 fixture. No paired P2 or independent review yet. Do not expand before slice-review.
-- Final ordinary APK893e90ad installed, pulled equal; fixture absent. Owner30/12drafts/0actions/exact journal unchanged. Phone launcher, lock/forward clear. B6-PAUSE-01 closed.
-- B6-OBS-01 ancillary log failure repaired with before/after isolated test; foreground failure still visible. B6-OPS-01 create replay paused until backend live. SR6-06 server upload classification remains open. iMac native1a00/C6-NATIVE-01 still required; no native merge here.
-- MAIN UI TOUCHED:none. VERSE DIRECTION:D1/D2/D3/D5/D6/D8/D9/D10 scoped; D4/D7/full Studio/other layouts/Q5/history later. NEW SYSTEM:none. Full Menu task/copy/V18 audit remains unitC; this is its initial Ink foundation. activationAllowed=false.
-- Preserve unrelated untracked files. Generated fixture module/JSON stay uncommitted. README documents reproduction; no product entrypoint imports fixture.
+Previous evidence: [containment/SLICE-04](android/command-containment-2026-10-21.md), [A16 large text/SLICE-03](android/a16-large-text-2026-10-21.md), [long visits/SLICE-02](android/long-visit-slice-2026-10-21.md), [Set8/SLICE-01/Q5](android/set8-slice-fix-2026-10-21.md), [Ink ready slice](android/unit-b-ready-2026-10-21.md), [Unit A source map](android/source-map.md). Unchanged evidence carries by source equality; historical pending-review statements in those checkpoints are superseded by the current paragraph above.
 
 ## server
 
