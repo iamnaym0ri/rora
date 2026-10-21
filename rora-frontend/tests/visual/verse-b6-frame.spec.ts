@@ -172,6 +172,15 @@ for (const [index, preset] of [READER_PRESETS_V2[1], READER_PRESETS_V2[0]].entri
     const menuCanvas = await page.locator('.rd-command-page').evaluate(e => getComputedStyle(e).backgroundColor);
     expect(menuCanvas).toBe(canvas);
     expect(await page.locator('.rd-command-page .v-command-panel').evaluate(e => getComputedStyle(e).backgroundColor)).toBe(canvas);
+    const contrast = await page.locator('.rd-command-page .v-command-panel-section-btn.is-active').evaluate(e => {
+      const luminance = (rgb: string) => rgb.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(v => {
+        v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const icon = luminance(getComputedStyle(e.querySelector('svg')!).color);
+      const background = luminance(getComputedStyle(e.closest('.rd-command-page')!).backgroundColor);
+      return (Math.max(icon, background) + 0.05) / (Math.min(icon, background) + 0.05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(3);
     await page.screenshot({ path: info.outputPath(`configuration-${index}-menu.png`) });
     await page.getByRole('button', { name: 'Back to Verse', exact: true }).click();
     await page.locator('[data-role="worklist"] .rd-work-open').first().click();

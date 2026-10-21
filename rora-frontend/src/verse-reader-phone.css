@@ -122,6 +122,7 @@
   .rd-command-page .v-command-panel-section-nav { display: flex; flex-direction: column; flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px; background: var(--rd-bg); border: 0; gap: 4px; }
   .rd-command-page .v-command-panel-section-btn { flex: none; width: 100%; min-height: 56px; font: 500 16px/1.4 var(--rd-ui); letter-spacing: 0; text-transform: none; color: var(--rd-tx); border: 0; border-radius: 10px; background: var(--rd-panel); padding: 12px; }
   .rd-command-page .v-command-panel-section-btn .v-command-panel-section-icon { color: var(--rd-brass); }
+  .rd-command-page .v-command-panel-section-btn.is-active .v-command-panel-section-icon { color: var(--rd-tx); }
   .rd-command-page .v-command-panel-content { min-height: 0; background: var(--rd-bg); overscroll-behavior: contain; }
   .rd-command-page [data-phone-section="false"] .v-command-panel-content,
   .rd-command-page [data-phone-section="true"] .v-command-panel-section-nav { display: none; }

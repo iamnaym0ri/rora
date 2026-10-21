@@ -8,7 +8,7 @@ Current evidence: [Android Unit A](android/unit-a-2026-10-20.md), [source map](a
 
 ## Ink slice resumed — V18 delta
 
-[Ready report](android/unit-b-ready-2026-10-21.md) supersedes the paused status. Ordinary restoration and owner30/12drafts/0actions/exact journal verified; B6-PAUSE-01 closed. This implementation commit adds V18 controls/last-index Exit and fixes ancillary telemetry connection notices. Source K=b5718418c9f232f2265647a4dfb1d47dc0ecf3d8 physical journey carries; fresh delta evidence pending. No paired P2/review/owner acceptance yet.
+[Ready report](android/unit-b-ready-2026-10-21.md) supersedes the paused status. Ordinary restoration and owner30/12drafts/0actions/exact journal verified; B6-PAUSE-01 closed. This implementation commit adds V18 controls/last-index Exit and fixes ancillary telemetry connection notices. Source K=b5718418c9f232f2265647a4dfb1d47dc0ecf3d8 physical journey carries; V18 native delta observed on26908a7f; final selected-Menu icon contrast correction under verification. No paired P2/review/owner acceptance yet.
 
 ## Operations checkpoint â€” 21 October UTC
 

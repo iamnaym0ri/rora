@@ -11,11 +11,15 @@ Task android-continue / android-mvhgk76w-dj24p; 21 October 2026 UTC. Scope: unit
 
 ## Verification checkpoint
 
-Full21 browser run:20 pass; one old Delete label assertion failed after accessible name became Delete comment. Updated both Edit/Delete assertions to their precise accessible names, retaining authorization assertions. Focused rerun and device/build receipts follow below. Changed-file ESLint0 errors,4 inherited ReaderParts export warnings. Legal checker only four inherited readiness issues; only axios source binding refreshed, activationAllowed=false.
+Full21 browser run:20 pass; one old Delete label assertion failed after accessible name became Delete comment. Updated both Edit/Delete assertions to their precise accessible names, retaining authorization assertions. Focused rerun3/3 passes, including muted authority and legacy/V1. Physical V18 delta completed on26908a7f; final light-Menu selected icon contrast correction below. Changed-file ESLint0 errors,4 inherited ReaderParts export warnings. Legal checker only four inherited readiness issues; only axios source binding refreshed, activationAllowed=false.
 
 ## Device restoration [Android physical, P2 pending]
 
 Fresh check_go allowed ordinary restoration. At05:01:07Z account30,12drafts,0actions and exact journal3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304 verified. Installed ordinary sourceb5718418c9f232f2265647a4dfb1d47dc0ecf3d8, APK a0a233ca14948c43ef894bb2b7b10d4017f2772cd293deea1ac544c39f4bd5fd pulled equal. B6-PAUSE-01 is closed. No data clearing, logout, account switch or network changes. Receipt evidence/unit-b-ready/restored-owner.json. New V18 physical delta and final ordinary artifact pending this implementation checkpoint.
+
+## Physical correction checkpoint
+
+The light Menu selected icon inherited white. The final CSS delta uses the Verse text token for that icon; D5 tests now check minimum3:1 icon/canvas contrast on both palettes. Earlier26908a7f fixture APK3ad99d99 supplies the full native delta journey; final build repeats this narrowly changed Menu.
 
 ## Review boundary
 
