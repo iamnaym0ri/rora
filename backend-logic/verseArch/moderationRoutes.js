@@ -122,7 +122,14 @@ router.post(
           traceId: tid,
         });
       }
-      return res.status(201).json({ report: result.report, available: true, traceId: tid });
+      // A duplicate is the member's own still-open report of the same target:
+      // 200 with that report, never a second filing (VERSE-B6 1.23).
+      return res.status(result.duplicate ? 200 : 201).json({
+        report: moderationService.projectVerseReportForQueue(result.report, userId),
+        ...(result.duplicate ? { duplicate: true } : {}),
+        available: true,
+        traceId: tid,
+      });
     } catch (err) {
       logger.error({ err, where: "createReport" }, "moderation create report failed");
       return sendError(res, tid, 500, "Failed to create report");
@@ -155,7 +162,7 @@ router.get(
         beforeId: req.query.cursor || null,
       });
       return res.json({
-        reports: result.reports,
+        reports: (result.reports || []).map((row) => moderationService.projectVerseReportForQueue(row, userId)).filter(Boolean),
         nextCursor: result.nextCursor,
         available: result.available,
         traceId: tid,
@@ -210,7 +217,7 @@ router.patch(
       // was gone. That is the difference between `completed` and
       // `partially_applied`, and the boundary is where it was being erased.
       return res.json({
-        report: result.report,
+        report: moderationService.projectVerseReportForQueue(result.report, userId),
         resourceModeration: result.resourceModeration ?? null,
         available: true,
         traceId: tid,

@@ -1,5 +1,5 @@
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
-import { createNativeDiscussionRow } from "./discussionOperation.js";
+import { assertNativeDiscussionNotMuted, createNativeDiscussionRow, readNativeDiscussionMute } from "./discussionOperation.js";
 import { discussionReplyPreview, readDiscussionReplies } from "./nativeDiscussionReplies.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Reader canonical runtime boundary.
@@ -1366,9 +1366,10 @@ export async function listReaderDiscussion({ verseId, userId, workId, limit = 10
   const threads = projected.filter((row) => !row.parentId).map((root) => ({ ...root,
     replies: repliesByRoot.get(root.id) || [], ...preview.pages.get(root.id) }));
   const last = roots[roots.length - 1];
-  const canComment = work.metadata?.allowComments !== false;
+  const mute = await readNativeDiscussionMute(context);
+  const canComment = work.metadata?.allowComments !== false && !mute.muted;
   return { threads, nextCursor: (rootRows || []).length > pageSize && last ? encodeDiscussionCursor(last) : null,
-    capabilities: { canComment, canReply: canComment } };
+    capabilities: { canComment, canReply: canComment, ...(mute.muted ? { mutedUntil: mute.until } : {}) } };
 }
 
 export async function listReaderDiscussionReplies({ verseId, userId, workId, parentId, limit, cursor }) {
@@ -1409,6 +1410,8 @@ export async function mutateReaderDiscussionComment({ verseId, userId, workId, c
   if (operation === "edit" && (!value || value.length > 2000)) {
     throw new ReaderRuntimeError("READER_COMMENT_INVALID", "Write a shorter comment.", 400);
   }
+  // A muted member cannot rewrite what they said; removing it stays allowed.
+  if (operation === "edit") await assertNativeDiscussionNotMuted(context);
   const mutation = await mutateOwnedComment({
     commentId: id,
     postId: work.id,

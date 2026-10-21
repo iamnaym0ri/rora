@@ -712,6 +712,30 @@ export async function createReport({
     severity,
   };
 
+  // VERSE-B6 1.23 — a member's report is filed once. A retry after a lost
+  // response, or a second tap, finds the same member's still-open report of the
+  // same target and answers with it instead of filing a duplicate into the
+  // owner's queue. Scoped to the reporter: two members reporting one message are
+  // two reports. A resolved or dismissed report does not block a new one.
+  if (isUserReport) {
+    let prior = db
+      .from("verse_moderation_reports")
+      .select("*")
+      .eq("verse_id", Number(verseId))
+      .eq("reporter_user_id", Number(reporterUserId))
+      .eq("target_type", targetType)
+      .in("status", ["open", "reviewing", "escalated"]);
+    for (const column of ["channel_id", "room_id", "message_id", "reported_user_id"]) {
+      prior = row[column] == null ? prior.is(column, null) : prior.eq(column, row[column]);
+    }
+    const { data: priorRows, error: priorError } = await prior.order("id", { ascending: false }).limit(1);
+    if (priorError && !isMissingTable(priorError)) {
+      logger.warn({ err: priorError, verseId }, "report duplicate check failed; filing normally");
+    } else if (Array.isArray(priorRows) && priorRows[0]) {
+      return { ok: true, report: priorRows[0], duplicate: true };
+    }
+  }
+
   const { data, error } = await db
     .from("verse_moderation_reports")
     .insert(row)
@@ -843,6 +867,47 @@ async function escalateReportToPlatformQueue({ report, targetType, severity }) {
     confidence_scores: { user_report: 1, severity: String(severity || "normal") },
     updated_at: new Date().toISOString(),
   }, { onConflict: "subject_type,subject_id" });
+}
+
+/**
+ * What a Verse owner or moderator may see of a report in their queue
+ * (VERSE-B6 1.17/1.23, U10). An allowlist, not a redaction: the reporter's Main
+ * user id, the service reference's internal routing and the raw `metadata`
+ * structurally cannot travel through it. The queue needs to know WHAT was
+ * reported, WHY, its state and whether the viewer filed it; it never needs WHO
+ * filed it, and sending that to the reported community's owner would invite
+ * retaliation. The reported member's id stays: moderators act on members, and
+ * the members directory already shows them the same ids.
+ */
+export function projectVerseReportForQueue(row, viewerUserId = null) {
+  if (!row || typeof row !== "object") return null;
+  const reporterType = String(row.reporter_type || "user").toLowerCase();
+  const reporterId = row.reporter_user_id == null ? null : Number(row.reporter_user_id);
+  const viewer = viewerUserId == null ? null : Number(viewerUserId);
+  return {
+    id: row.id,
+    verse_id: row.verse_id,
+    target_type: row.target_type,
+    channel_id: row.channel_id ?? null,
+    room_id: row.room_id ?? null,
+    message_id: row.message_id ?? null,
+    reported_user_id: row.reported_user_id ?? null,
+    reason: row.reason ?? null,
+    details: row.details ?? null,
+    status: row.status,
+    severity: row.severity ?? null,
+    created_at: row.created_at ?? null,
+    updated_at: row.updated_at ?? null,
+    resolved_at: row.resolved_at ?? null,
+    resolved_by: row.resolved_by ?? null,
+    resolution_note: row.resolution_note ?? null,
+    // Always an attribution, never a blank: a member (identity withheld, except
+    // to the member who filed it) or the attached service that filed it.
+    reporter: reporterType === "user"
+      ? { kind: "member", isYou: viewer != null && reporterId === viewer }
+      : { kind: "service", service: row.reporter_ref ? String(row.reporter_ref).slice(0, 160) : null, isYou: false },
+    ...(row.resource_snapshot ? { resource_snapshot: row.resource_snapshot } : {}),
+  };
 }
 
 export async function listReports({

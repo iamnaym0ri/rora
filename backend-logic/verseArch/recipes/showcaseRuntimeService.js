@@ -1,7 +1,7 @@
 import { projectMediaUrl } from "../../mediaArch/mediaProjection.js";
 import { toRosterMediaDescriptor, PROFILE_MEDIA_RENDITIONS } from "../channelHub/profile/profileMedia.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
-import { createNativeDiscussionRow } from "./discussionOperation.js";
+import { assertNativeDiscussionNotMuted, createNativeDiscussionRow, readNativeDiscussionMute } from "./discussionOperation.js";
 import { discussionReplyPreview, readDiscussionReplies } from "./nativeDiscussionReplies.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Showcase Wall canonical runtime boundary (gallery_showcase.showcase_wall).
@@ -1632,13 +1632,16 @@ export async function listShowcaseDiscussion({ verseId, userId, workId, limit = 
   if (countError) throw countError;
 
   const last = roots[roots.length - 1];
+  // VERSE-B6 SH-1: a muted member reads, but the composer is closed with a reason.
+  const mute = await readNativeDiscussionMute(context);
+  const canComment = work.metadata?.allowComments !== false && !mute.muted;
   return {
     workId: String(work.id),
     threads,
     total: Number(count) || 0,
     nextCursor: (rootRows || []).length > pageSize && last ? encodeDiscussionCursor(last) : null,
     // Server-issued, never inferred by the surface from a role label.
-    capabilities: { canComment: work.metadata?.allowComments !== false, canReply: work.metadata?.allowComments !== false },
+    capabilities: { canComment, canReply: canComment, ...(mute.muted ? { mutedUntil: mute.until } : {}) },
   };
 }
 
@@ -1692,6 +1695,8 @@ export async function mutateShowcaseDiscussionComment({ verseId, userId, workId,
   if (operation === "edit" && (!value || value.length > DISCUSSION_TEXT_MAX)) {
     throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_INVALID", "Write a shorter comment.", 400);
   }
+  // A muted member cannot rewrite what they said; removing it stays allowed.
+  if (operation === "edit") await assertNativeDiscussionNotMuted(context);
   const mutation = await mutateOwnedComment({
     commentId: id,
     postId: work.id,

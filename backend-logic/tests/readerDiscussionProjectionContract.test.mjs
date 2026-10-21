@@ -168,7 +168,9 @@ describe("Reader discussion projection closure", () => {
     await expect(listReaderDiscussion({ verseId: 41, userId: 8, workId: 100 }))
       .resolves.toEqual({ threads: [], nextCursor: null, capabilities: { canComment: true, canReply: true } });
     expect(harness.authorizationReads).toEqual([{ verseId: 41, postId: 100 }]);
-    expect(harness.tableReads).toEqual(["verse_sub_accounts", "rora_posts", "rora_comments"]);
+    // VERSE-B6 SH-1: the discussion read also reads the viewer's own membership
+    // metadata once, for the member mute that closes the composer.
+    expect(harness.tableReads).toEqual(["verse_sub_accounts", "rora_posts", "rora_comments", "verse_memberships"]);
   });
 
   it("keeps existing discussion readable while issuing disabled write capabilities", async () => {

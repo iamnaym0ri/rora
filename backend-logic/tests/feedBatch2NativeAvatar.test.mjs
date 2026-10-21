@@ -34,7 +34,9 @@ vi.mock('../verseArch/shared/recipeCompatibilityGate.js', () => ({ assertRecipeC
 vi.mock('../verseArch/shared/verseContentSubstrate.js', () => ({ fetchAuthorizedSelfVersePost: async () => ({ id: 100 }) }));
 vi.mock('../verseArch/shared/selfVerseVisibilityPolicy.js', () => ({ evaluateSelfVersePostVisibility: () => ({ canView: true }) }));
 vi.mock('../verseArch/recipes/recipePublicationRead.js', () => ({ filterRecipePublicationRows: async rows => rows, getRecipePublicationReview: async () => null }));
-vi.mock('../verseArch/recipes/discussionOperation.js', () => ({ createNativeDiscussionRow: async () => { h.writes++; return h.rows.rora_comments[0]; } }));
+vi.mock('../verseArch/recipes/discussionOperation.js', () => ({ createNativeDiscussionRow: async () => { h.writes++; return h.rows.rora_comments[0]; },
+  // VERSE-B6 SH-1: the native mute read; these avatar fixtures are never muted.
+  readNativeDiscussionMute: async () => ({ muted: false, until: null }), assertNativeDiscussionNotMuted: async () => {} }));
 vi.mock('../shared/commentMutationModel.js', () => ({ mutateOwnedComment: async ({ text }) => ({
   outcome: 'updated', result: { ...h.rows.rora_comments[0], text, edited_at: '2026-10-14T00:01:00Z' },
 }) }));
