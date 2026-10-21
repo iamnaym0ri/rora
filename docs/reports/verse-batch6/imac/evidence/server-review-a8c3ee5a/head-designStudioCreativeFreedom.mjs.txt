@@ -1,0 +1,48 @@
+Design Studio — creative freedom, legibility and guidance
+  ✓ normal text: just under 4.5:1 is refused, just over is allowed
+  ✓ large text: just under 3:1 is refused, just over is allowed
+  ✓ the owner's pictured #6B7280 title: refused by v1, allowed by v2
+  ✓ large-text classification uses the SMALLEST rendered size, not the desktop one
+  ✓ a gradient that passes at both stops still fails through its middle
+  ✓ the failing gradient SEGMENT is identified, not just the gradient
+  ✓ anything not provably opaque fails closed rather than being assumed safe
+  ✓ a property is never judged against a surface it does not overlap
+  ✓ a wide-only coordinate creates no phantom compact failure
+  ✓ decorative and zero-property surfaces receive no fabricated threshold
+  ✓ a highlight that disappears into its bed is repaired; same-hue is not banned
+  ✓ a same-hue mark that IS distinct enough is left completely alone
+  ✓ the unread mark moves only when a bed actually makes it fail
+  ✓ the unread mark keeps non-colour cues, so state is never colour alone
+  ✓ the selection edge and focus ring stay identifiable on every approved bed
+  ✓ every opaque sRGB colour parses, including ten arbitrary non-swatch values
+  ✓ case is canonicalized deterministically and is not a second value
+  ✓ no executable string, function, reference, selector or URL can pass as a colour
+  ✓ gradient stops accept any sanctioned colour inside the existing bounds
+  ✓ a colour is refused only for what it does, never for what it looks like
+  ✓ every declared font key maps to a real loaded face, in both contracts
+  ✓ an unknown font key fails closed at the schema and at the projection
+  ✓ the v2 vocabulary is wider, role-split, and drops nothing
+  ✓ the faces are meaningfully distinct, not near-neighbours of one another
+  ✓ one root conflict seen from two surfaces is ONE issue with two named beds
+  ✓ two genuinely independent conflicts stay two
+  ✓ the worst bed and the strictest floor are the ones reported
+  ✓ issue navigation cycles deterministically and never sticks
+  ✓ an unverifiable value is honestly unknown, not a failure
+  ✓ diagnostic detail is public-safe: semantics only, never internals
+  ✓ an unrecognized detail field cannot travel
+  ✓ every suggested repair actually passes the rule that refused the value
+  ✓ repairs are deterministic and land on the NEAREST passing shade
+  ✓ a repair is refused rather than invented when no shade in that direction works
+  ✓ repairs stay inside sRGB and never duplicate a suggestion
+  ✓ a repair against a gradient is judged by the same whole-field bound
+  ✓ v1 is byte-identical and its hash is unchanged
+  ✓ v2 re-derives its recorded hash and is a different identity
+  ✓ v2 changes exactly two things and nothing else
+  ✓ v2 relaxes ONE threshold, and every body-text floor stays 4.5
+  ✓ every preset and the canonical base stay valid under BOTH contracts
+  ✓ every preset still passes its own contrast matrix under BOTH contracts
+  ✓ a v1 override document remains expressible against v2 unchanged
+  ✓ the browser mirror of every core module is byte-identical
+  ✓ registering the successor activates nothing
+
+45 passed, 0 failed

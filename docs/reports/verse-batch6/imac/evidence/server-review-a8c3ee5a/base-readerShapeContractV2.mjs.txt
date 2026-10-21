@@ -1,0 +1,12 @@
+Variant Layer — Reader successor Shape Contract
+  ✓ the frozen predecessor still seals to its recorded hash
+  ✓ backend and browser successor artifacts are byte-identical
+  ✓ the successor seals deterministically to a distinct recorded hash
+  ✓ the successor parses as the same recipe identity
+  ✓ v2 adds exactly one surface and one coordinate
+  ✓ the new coordinate is a Verse-only solid colour
+  ✓ discussion semantics remain protected, not configurable
+  ✓ all six presets account for all twelve coordinates exactly once
+  ✓ preset and base projections emit the twelfth token
+  ✓ both predecessor and successor resolve exactly
+10/10 passed

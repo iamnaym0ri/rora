@@ -1,0 +1,109 @@
+{
+  "reviewed_commit": "a8c3ee5a71935a628f619ef08967517e3d52c70c",
+  "base": "dec33f2181d378b97cae4d62e7281a672d27692d",
+  "product_commits": [
+    "3f048715f09d7a456270e9ed00cba55684654494",
+    "2609c1c9f55ecc87efaa04105d89999332339d73",
+    "db2626d10b74559584ebeabf23b8d2f6eb93f8f3",
+    "394d0d87d7270f326949c83bd64dcafaf8270398"
+  ],
+  "artifacts": [
+    {
+      "path": "docs/reports/verse-batch6/contracts.md",
+      "sha256": "661bee572369fd786ff2b80bb15d4140625e5ff8c5de00ad6ffaaeaae64a03fd",
+      "expected_match": true
+    },
+    {
+      "path": "docs/reports/verse-batch6/server/set4-2026-10-21.md",
+      "sha256": "cc37321dfe41571623cb4ee795825edf46c7f1a380cb13adfa58a295164876f0",
+      "expected_match": true
+    },
+    {
+      "path": "docs/reports/verse-batch6/server/evidence/set4-tests.txt",
+      "sha256": "d983fd26608493d6d563741a723f07b714169909cf98e0ad1ffbf9c9b751556c",
+      "expected_match": true
+    },
+    {
+      "path": "docs/reports/verse-batch6/index.md",
+      "sha256": "949bd1dabba8311af31163b55d2df9ae34f72c474cae85e3e7b88f0cdb9b598c",
+      "expected_match": true
+    }
+  ],
+  "identities": {
+    "backend-logic": {
+      "base": "f294d25656cb1e5129b14b049d3d63490eb20bb8",
+      "head": "87dbb203064dabd45dfc1b8d5ff3a0420cdd7a14"
+    },
+    "shared": {
+      "base": "289c7cfd74ab803271f565bd5b43bfbd53395485",
+      "head": "ddf25ab1f7347fa19646ce1aaf3d1e6abff8b7ba"
+    },
+    "rora-frontend": {
+      "base": "51f5c585b4bfb7fa25544c07c5a3815a7c08c0a6",
+      "head": "51f5c585b4bfb7fa25544c07c5a3815a7c08c0a6"
+    },
+    "rora-frontend/src": {
+      "base": "1c7c4a59bbdc06d5a056ac23085006593d98d6ad",
+      "head": "1c7c4a59bbdc06d5a056ac23085006593d98d6ad"
+    },
+    "rora-frontend/ios": {
+      "base": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "head": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+    },
+    "rora-frontend/android": {
+      "base": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "head": "406850ec8e4d3f0f1789c454b279e5499e0f20ea"
+    },
+    "backend-logic/verseArch/designStudio": {
+      "base": "2af27314c8fc8d39270755d79171b66dd1dcf1ae",
+      "head": "2af27314c8fc8d39270755d79171b66dd1dcf1ae"
+    },
+    "backend-logic/verseArch/reader/layoutSelection.js": {
+      "base": "382b107e4a05b2544f350beeec0490973d2780b1",
+      "head": "382b107e4a05b2544f350beeec0490973d2780b1"
+    },
+    "backend-logic/verseArch/channelHub/layoutSelection.js": {
+      "base": "a5fb4c754fec4113700399195718db7c95322498",
+      "head": "a5fb4c754fec4113700399195718db7c95322498"
+    },
+    "backend-logic/verseArch/showcase/layoutSelection.js": {
+      "base": "4d07948dcbe39c2563c3a61c0d3d0b43ff6b1657",
+      "head": "4d07948dcbe39c2563c3a61c0d3d0b43ff6b1657"
+    }
+  },
+  "non_doc_delta": [
+    "backend-logic/roraArch/contracts/verseDisplayName.js",
+    "backend-logic/roraArch/services/verseMembershipPayloadService.js",
+    "backend-logic/tests/commandPanelFreeze/README.md",
+    "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "backend-logic/tests/designStudioCreativeFreedom.mjs",
+    "backend-logic/tests/designStudioProductionIsolation.mjs",
+    "backend-logic/tests/feedBatch2NativeAvatar.test.mjs",
+    "backend-logic/tests/moderationPlaneHardeningContract.mjs",
+    "backend-logic/tests/readerDiscussionProjectionContract.test.mjs",
+    "backend-logic/tests/showcaseCanonicalRuntimeContract.mjs",
+    "backend-logic/tests/showcaseLayoutSelectionContract.mjs",
+    "backend-logic/tests/verseB6ColdEntryIdentity.test.mjs",
+    "backend-logic/tests/verseB6CommandPanelOps.test.mjs",
+    "backend-logic/tests/verseB6ReaderCreateReplay.test.mjs",
+    "backend-logic/tests/verseB6ReaderSetupWiring.test.mjs",
+    "backend-logic/verseArch/moderationRoutes.js",
+    "backend-logic/verseArch/recipes/discussionOperation.js",
+    "backend-logic/verseArch/recipes/readerCreateReplay.js",
+    "backend-logic/verseArch/recipes/readerRuntimeService.js",
+    "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+    "backend-logic/verseArch/services/verseModerationService.js",
+    "backend-logic/verseArch/templateCompiler/compiler.cjs",
+    "backend-logic/verseArch/templateCompiler/diversityCatalog.cjs",
+    "backend-logic/verseArch/verseService.js",
+    "shared/legal/release.json"
+  ],
+  "activationAllowed": false,
+  "no_migration_paths": true,
+  "frontend_equal": true,
+  "review_environment": {
+    "node": "v22.23.3",
+    "env": "inert .invalid URLs; nonexistent DOTENV_CONFIG_PATH; no production credentials",
+    "dependency_lock_equal": true
+  }
+}

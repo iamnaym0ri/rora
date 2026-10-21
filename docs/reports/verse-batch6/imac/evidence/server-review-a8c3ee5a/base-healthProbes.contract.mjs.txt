@@ -1,0 +1,51 @@
+PASS every declared health signal of every catalog recipe has a binding entry
+PASS NO write signal is probed, in any recipe — §3.1's asymmetry, in the declaration
+PASS every bound target key resolves to a declared target that has a runner
+PASS no probe module imports the telemetry plane — a probe CANNOT emit activity.request
+PASS the runners issue no mutating verb and make no request to this application
+PASS no probe row can be Verse-scoped — the store has no verse coordinate
+PASS a fresh observation is fresh, names its age, and produces a substrate verdict
+PASS §8 — an observation past its declared maximum age is STALE BY NAME
+PASS §8 — a probe that NEVER RAN is distinguishable from a probe that FAILED
+PASS 7.1 §H1's trap, in a new place: null never becomes a 1970 observation
+PASS a signal is only as fresh as its OLDEST bound substrate
+PASS the worst outcome across bound substrates wins, not the newest
+PASS a failed probe READ is read_failed, and is neither never_ran nor a substrate verdict
+PASS §3.1 — a write signal is not_probed BY DESIGN, and an unbound one says something else
+PASS provenReachableSince is conservative: EVERY bound substrate must have answered since
+PASS the row builder mirrors every shape the table refuses
+[20:41:02.940] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+PASS a probe target reports slow as DEGRADED and a hang as a named TIMEOUT
+PASS one substrate's write failure does not discard the observations that succeeded
+PASS the runner never throws, and a cycle already in flight is not queued behind another
+PASS the reader degrades a failing model into read_failed rather than throwing
+PASS §10 clause 1 — a recovered dependency is reported as recovered, without waiting for a user
+PASS a STALE probe does not supersede — the rule must be BETTER-informed, not merely present
+PASS a probe OLDER than the traffic observation does not supersede it
+PASS §0.2 — a fresh FAILING probe speaks on a Verse with zero retained health rows
+PASS with no probe evidence a Verse with no rows is still `no_observations` — 7.1, unchanged
+PASS §8 — the fourth rule's wording follows the freshness fact rather than leading it
+PASS prose still comes from the declaration, never composed at runtime
+PASS the fold keeps an EXACT nearest-rank percentile, and a summable total beside it
+PASS an hour with no measured duration reports ZERO SAMPLES and NO percentile
+PASS §4 — the measurement is the WORST hourly p95 in the window, and it names its bucket
+PASS §4 — an unavailable bucket poisons the tail exactly as it poisons a count
+PASS §4 — rows with no samples are NOT a fault, and are not a zero either
+PASS §4 — no window-wide percentile exists anywhere in the payload
+PASS the envelope carries the probe record, and every measurement its own freshness
+PASS an absent probe read never reads as a substrate that answered
+PASS still no score, and the probe plane did not become one
+PASS §5.1 L5 — `upsertMembership` is gone from the repository, not merely unexported
+PASS §5.2 L7 — an unrecognised policy value is REFUSED, by name and by field
+PASS §5.2 L7 — and the failure still stays CLOSED for anything that slips past the allowlist
+PASS §5.3 L8 — the composer names WHICH restriction, from the member's side
+PASS §5.3 L8 — the bare token is a PROJECTION of the reason, so the two cannot disagree
+PASS §5.3 L8 — both wire contracts widened ADDITIVELY, and both services carry it
+PASS §5.3 L8 — and the CLIENT parser accepts every field the wall schema can send
+PASS §5.4 L4 — `runtime.commandPanel.enabled` has a writer, and it cannot produce the trap
+
+Command Panel Phase 7.2 probes + latency contract — 44/44 checks passed

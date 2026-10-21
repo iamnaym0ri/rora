@@ -1,0 +1,28 @@
+  ✓ server and client declare the exact same three ids, in the same order
+  ✓ server and client agree on the canonical default and its user-facing copy
+  ✓ both sides agree on which ids are registered
+  ✓ the fail-closed sentinel is deliberately NOT a registered layout on either side
+  ✓ absent is the only projection that resolves to canonical on the client
+  ✓ an omitted selection resolves to the canonical Switchboard
+  ✓ each registered id is accepted exactly as supplied
+  ✓ a layout cannot be applied to another recipe, archetype or recipe version
+  ✓ a path, module specifier, CSS class, URL or oversized blob is refused
+  ✓ a well-formed but unregistered id is refused
+  ✓ a non-string selection is refused rather than coerced
+  ✓ runtime flags carry the layout under one namespaced coordinate
+  ✓ every lane outside the rule contributes an EMPTY object, never a namespace
+  ✓ an instance with no stored layout resolves to the canonical Switchboard
+  ✓ a registered stored layout resolves to itself
+  ✓ a tampered durable value fails closed and never crosses the boundary verbatim
+  ✓ a corrupted value is NOT silently repaired to canonical
+  ✓ inactive, other-recipe and absent instances stay outside the rule
+  ✓ the create boundary validates BEFORE any write and rejects with no partial Verse
+  ✓ the selection reaches the durable row through the EXISTING atomic writer only
+  ✓ the canonical Verse bootstrap projects the stored layout beside the presentation key
+  ✓ the authority module is pure: no I/O, no env, no request, no role
+  ✓ layout selection is not a Design Studio property and rotates no contract
+  ✓ the Creator reads the shared catalogue and never hardcodes a layout id
+  ✓ the Channel Hub-only key can never leak into another recipe's payload
+  ✓ the Creator persists nothing locally and invents no layout authority
+
+Channel Hub layout selection contract — 26 passed, 0 failed

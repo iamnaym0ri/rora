@@ -1,0 +1,23 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a
+
+[20:42:18.405] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+PROBE report lookup failure: existing report + failed prior read -> second report/action, ok true
+PROBE report overlap: same member/target, both lookup empty -> two reports/actions
+[20:42:18.984] WARN: report duplicate check failed; filing normally
+    service: "rora-backend"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  20:42:17
+   Duration  1.01s (transform 494ms, setup 0ms, import 786ms, tests 9ms, environment 0ms)

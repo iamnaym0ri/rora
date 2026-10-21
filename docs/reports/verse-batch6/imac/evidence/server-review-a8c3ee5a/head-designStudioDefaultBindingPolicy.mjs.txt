@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: the production default is the exact healthy Verse 151 contract identity
+ok 1 - the production default is the exact healthy Verse 151 contract identity
+  ---
+  duration_ms: 1.946179
+  type: 'test'
+  ...
+# Subtest: the Reader production default is the exact certified successor contract
+ok 2 - the Reader production default is the exact certified successor contract
+  ---
+  duration_ms: 0.329128
+  type: 'test'
+  ...
+# Subtest: the Showcase production default is the exact frozen contract in testing
+ok 3 - the Showcase production default is the exact frozen contract in testing
+  ---
+  duration_ms: 0.216089
+  type: 'test'
+  ...
+# Subtest: unsupported, predefined, synthetic, and inactive identities remain unbound
+ok 4 - unsupported, predefined, synthetic, and inactive identities remain unbound
+  ---
+  duration_ms: 0.652939
+  type: 'test'
+  ...
+# Subtest: missing, duplicate, or unrecognized default policy entries fail at construction
+ok 5 - missing, duplicate, or unrecognized default policy entries fail at construction
+  ---
+  duration_ms: 1.127944
+  type: 'test'
+  ...
+# Subtest: changing the future default cannot rewrite an existing binding descriptor
+ok 6 - changing the future default cannot rewrite an existing binding descriptor
+  ---
+  duration_ms: 0.479519
+  type: 'test'
+  ...
+# Subtest: the policy is code-only and both canonical instance-birth paths consume it
+ok 7 - the policy is code-only and both canonical instance-birth paths consume it
+  ---
+  duration_ms: 5.583564
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22.500839

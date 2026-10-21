@@ -1,0 +1,6 @@
+✗ [intents] EXIT_VERSE — `bodyHash` changed from 916f17fd37f68b53 to 00e6b195c6899b75
+
+The frozen baseline and the live panel disagree. If this change was
+intended, say so in the phase report and regenerate deliberately:
+  node tests/commandPanelFreeze/regenerate.mjs
+Command Panel freeze (Phase 0a) — 9525/9526 passed

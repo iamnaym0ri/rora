@@ -1,0 +1,31 @@
+Design Studio DS-R5 — runtime projection and contrast matrix
+  ✓ a bound instance projects ALL fourteen coordinates, at base as well
+  ✓ a bound-clean projection is never the empty map that means unbound
+  ✓ a resolved map missing a coordinate fails closed instead of half-painting
+  ✓ derived chrome stays delta-only: at base the accepted neutral tiers stand
+  ✓ the fixed compact and masthead beds are derived, never dark literals
+  ✓ wide and compact values are emitted under separate names
+  ✓ a wide gradient is never sampled or averaged into a compact colour
+  ✓ the projection emits only known semantic token names and is key-sorted
+  ✓ the projection is deterministic
+  ✓ every emitted font is a reviewed installed stack, never an arbitrary string
+  ✓ the card-title measure is emitted inside its declared bounds
+  ✓ the derived selected card reproduces the accepted treatment within tolerance
+  ✓ selection stays visible on a light card, not a dark literal
+  ✓ every contract-declared contrast pair clears 4.5:1 for the base and all ten presets
+  ✓ every derived text tier clears 4.5:1 on every bed it renders on
+  ✓ the derived accent is only overridden when accessibility requires it
+  ✓ contrast fails closed for a non-opaque or indeterminate background
+  ✓ a gradient is judged across its interior, not only at its declared stops
+  ✓ every preset keeps one polarity across its approved beds
+  ✓ the ten presets span real luminance diversity
+  ✓ the applicability stylesheet owns one boundary and never restyles its own container
+  ✓ every approved coordinate has a tokenized consumer with an accepted fallback
+  ✓ A-04 projects ONE value to BOTH islands
+  ✓ the compact class declares no wide-desktop property
+  ✓ the wide class reads no compact coordinate
+  ✓ the immutable message-body face is pinned, not inherited
+  ✓ the recipe stylesheet is loaded by the shell and paints no non-descendant
+  ✓ a paint value is serialized to CSS in exactly one place
+
+28 passed, 0 failed

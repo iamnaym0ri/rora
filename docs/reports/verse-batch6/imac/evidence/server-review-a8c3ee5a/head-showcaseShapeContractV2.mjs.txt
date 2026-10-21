@@ -1,0 +1,12 @@
+  ✓ v2 seals to its recorded hash and is not v1
+  ✓ v1 is byte-identical under the successor
+  ✓ the delta is EXACTLY one relationship and nothing else
+  ✓ the corrected relationship is large text at 3:1 on the same bed
+  ✓ every other text relationship keeps the 4.5 body-text floor
+  ✓ large-text classification uses the SMALLEST rendered size, in every layout
+  ✓ the wall title's weight is the one the large-text floor was chosen for
+  ✓ the heading coordinates that KEEP 4.5 really do render below the large-text floor
+  ✓ both Showcase contracts are registered and distinguishable
+  ✓ the successor is REGISTERED AND UNBOUND — new Verses still get v1
+
+showcaseShapeContractV2: 10 passed, 0 failed

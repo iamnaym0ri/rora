@@ -1,0 +1,12 @@
+Design Studio DS-R2 — catalog and backend authorities
+  ✓ one catalog is versioned, deterministically ordered, declarative, and frozen
+  ✓ projections have canonical parity with the one authority
+  ✓ duplicate control and preview keys fail catalog validation
+  ✓ invalid key, registry version, and executable metadata fail closed
+  ✓ control authority honors exact DS-R1 value kind and units
+  ✓ preview authority binds exact synthetic recipe and surface
+  ✓ renderer and safe profile payload adapters remain synthetic and exact
+  ✓ DS-R1 Shape Contract seals with DS-R2 authorities and no ad hoc key lists
+  ✓ production eligibility excludes all synthetic previews and renderers
+
+9 passed, 0 failed

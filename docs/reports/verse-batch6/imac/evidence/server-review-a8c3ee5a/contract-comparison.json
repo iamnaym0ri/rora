@@ -1,0 +1,488 @@
+[
+  {
+    "tree": "base",
+    "test": "commandPanelOperationsIsolation.mjs",
+    "exit": 0,
+    "summary": []
+  },
+  {
+    "tree": "base",
+    "test": "commandPanelOperationsContract.mjs",
+    "exit": 0,
+    "summary": [
+      "PASS schema rejects an unsafe declared attachment endpoint",
+      "PASS declared attachment transports preserve both live routes",
+      "Command Panel operations contract \u2014 18/18 checks passed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "commandPanelFreeze.contract.mjs",
+    "exit": 0,
+    "summary": [
+      "Command Panel freeze (Phase 0a) \u2014 9526/9526 passed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "commandPanelPhase6.contract.mjs",
+    "exit": 0,
+    "summary": [
+      "Command Panel Phase 6 contract \u2014 39/39 passed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "healthProbes.contract.mjs",
+    "exit": 0,
+    "summary": [
+      "PASS \u00a75.3 L8 \u2014 and the CLIENT parser accepts every field the wall schema can send",
+      "PASS \u00a75.4 L4 \u2014 `runtime.commandPanel.enabled` has a writer, and it cannot produce the trap",
+      "Command Panel Phase 7.2 probes + latency contract \u2014 44/44 checks passed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "commandPanelExecution.contract.mjs",
+    "exit": 1,
+    "summary": [
+      "Command Panel execution contract (Phase 0) \u2014 148/149 passed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "readerLayoutSelectionContract.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 the fail-closed sentinel is deliberately NOT a registered layout on either side",
+      "  \u2713 a tampered durable value fails closed and never crosses the boundary verbatim",
+      "Reader layout selection contract \u2014 35 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "channelHubLayoutSelectionContract.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 the fail-closed sentinel is deliberately NOT a registered layout on either side",
+      "  \u2713 a tampered durable value fails closed and never crosses the boundary verbatim",
+      "Channel Hub layout selection contract \u2014 26 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "showcaseLayoutSelectionContract.mjs",
+    "exit": 1,
+    "summary": [
+      "  \u2713 all registered ids validate and all other semantic ids fail closed",
+      "Showcase layout selection contract \u2014 8/9 passed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "showcaseCanonicalRuntimeContract.mjs",
+    "exit": 1,
+    "summary": [
+      "  \u2713 visibility fails closed for every non-public tier",
+      "  \u2713 a HISTORICAL public URL on a Members/Private work FAILS CLOSED (SW-R06)",
+      "Showcase canonical runtime contract \u2014 35 passed, 1 failed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "moderationPlaneHardeningContract.mjs",
+    "exit": 1,
+    "summary": [
+      "Failures:",
+      "  - [scheduler] a content emission schedules exactly ONE pass per Verse, and a burst collapses",
+      "[20:41:05.366] WARN: Failed to read system setting \u2014 using default"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "readerShapeContract.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 a black-to-white ramp fails even though both stops pass",
+      "  \u2713 an unknown preset key and an unvalidated target both fail closed",
+      "60 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "readerShapeContractV2.mjs",
+    "exit": 0,
+    "summary": [
+      "10/10 passed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "showcaseShapeContractV2.mjs",
+    "exit": 0,
+    "summary": [
+      "showcaseShapeContractV2: 10 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "designStudioDefaultBindingPolicy.mjs",
+    "exit": 0,
+    "summary": [
+      "ok 5 - missing, duplicate, or unrecognized default policy entries fail at construction",
+      "# pass 7",
+      "# fail 0"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "designStudioRegistryAuthorities.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 duplicate control and preview keys fail catalog validation",
+      "  \u2713 invalid key, registry version, and executable metadata fail closed",
+      "9 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "designStudioBindingLifecycle.mjs",
+    "exit": 0,
+    "summary": [
+      "ok 10 - audit failure creates no partial lifecycle mutation",
+      "# pass 13",
+      "# fail 0"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "designStudioApplyConvergence.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 dry-run, rejection, conflict and network-shaped failures never refresh",
+      "7/7 passed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "designStudioR4HttpContract.mjs",
+    "exit": 0,
+    "summary": [
+      "5 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "designStudioR5Closure.mjs",
+    "exit": 0,
+    "summary": [
+      "26 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "designStudioR5RuntimeProjection.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 a resolved map missing a coordinate fails closed instead of half-painting",
+      "  \u2713 contrast fails closed for a non-opaque or indeterminate background",
+      "28 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "designStudioPresentationResolver.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 invalid, cross-kind, removed, and unvalidated targets fail closed",
+      "  \u2713 contrast failure is a typed property and aggregate diagnostic",
+      "22 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "designStudioCreativeFreedom.mjs",
+    "exit": 1,
+    "summary": [
+      "  \u2713 every preset still passes its own contrast matrix under BOTH contracts",
+      "44 passed, 1 failed",
+      "Failures:"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "designStudioR4AuthorityApply.mjs",
+    "exit": 1,
+    "summary": [
+      "  \u2713 client role spoof, inactive membership, and predefined Verse fail closed",
+      "11 passed, 1 failed",
+      "Failures: registration alone activates no Verse and issues no Studio command"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "designStudioRegistryIsolation.mjs",
+    "exit": 1,
+    "summary": [
+      "10 passed, 2 failed",
+      "Failures: current frontend production entrypoints do not import dormant Studio registries, Config Core, Creator, Command, Channel Hub, and current recipe renderers stay isolated"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "designStudioProductionIsolation.mjs",
+    "exit": 1,
+    "summary": [
+      "9 passed, 3 failed",
+      "Failures: one sanctioned production host imports the lazy Studio and nothing imports its harness, only the sanctioned Command/runtime host exposes the Studio; Creator remains isolated, backend Studio endpoints are confined to the sanctioned DS-R4 boundary"
+    ]
+  },
+  {
+    "tree": "base",
+    "test": "checkLegalRelease",
+    "exit": 1
+  },
+  {
+    "tree": "head",
+    "test": "commandPanelOperationsIsolation.mjs",
+    "exit": 0,
+    "summary": []
+  },
+  {
+    "tree": "head",
+    "test": "commandPanelOperationsContract.mjs",
+    "exit": 0,
+    "summary": [
+      "PASS schema rejects an unsafe declared attachment endpoint",
+      "PASS declared attachment transports preserve both live routes",
+      "Command Panel operations contract \u2014 18/18 checks passed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "commandPanelFreeze.contract.mjs",
+    "exit": 1,
+    "summary": [
+      "Command Panel freeze (Phase 0a) \u2014 9525/9526 passed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "commandPanelPhase6.contract.mjs",
+    "exit": 0,
+    "summary": [
+      "Command Panel Phase 6 contract \u2014 39/39 passed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "healthProbes.contract.mjs",
+    "exit": 0,
+    "summary": [
+      "PASS \u00a75.3 L8 \u2014 and the CLIENT parser accepts every field the wall schema can send",
+      "PASS \u00a75.4 L4 \u2014 `runtime.commandPanel.enabled` has a writer, and it cannot produce the trap",
+      "Command Panel Phase 7.2 probes + latency contract \u2014 44/44 checks passed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "commandPanelExecution.contract.mjs",
+    "exit": 1,
+    "summary": [
+      "Command Panel execution contract (Phase 0) \u2014 148/149 passed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "readerLayoutSelectionContract.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 the fail-closed sentinel is deliberately NOT a registered layout on either side",
+      "  \u2713 a tampered durable value fails closed and never crosses the boundary verbatim",
+      "Reader layout selection contract \u2014 35 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "channelHubLayoutSelectionContract.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 the fail-closed sentinel is deliberately NOT a registered layout on either side",
+      "  \u2713 a tampered durable value fails closed and never crosses the boundary verbatim",
+      "Channel Hub layout selection contract \u2014 26 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "showcaseLayoutSelectionContract.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 all registered ids validate and all other semantic ids fail closed",
+      "Showcase layout selection contract \u2014 9/9 passed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "showcaseCanonicalRuntimeContract.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 visibility fails closed for every non-public tier",
+      "  \u2713 a HISTORICAL public URL on a Members/Private work FAILS CLOSED (SW-R06)",
+      "Showcase canonical runtime contract \u2014 36/36 passed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "moderationPlaneHardeningContract.mjs",
+    "exit": 1,
+    "summary": [
+      "Failures:",
+      "  - [scheduler] a content emission schedules exactly ONE pass per Verse, and a burst collapses",
+      "[20:41:19.067] WARN: Failed to read system setting \u2014 using default"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "readerShapeContract.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 a black-to-white ramp fails even though both stops pass",
+      "  \u2713 an unknown preset key and an unvalidated target both fail closed",
+      "60 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "readerShapeContractV2.mjs",
+    "exit": 0,
+    "summary": [
+      "10/10 passed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "showcaseShapeContractV2.mjs",
+    "exit": 0,
+    "summary": [
+      "showcaseShapeContractV2: 10 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "designStudioDefaultBindingPolicy.mjs",
+    "exit": 0,
+    "summary": [
+      "ok 5 - missing, duplicate, or unrecognized default policy entries fail at construction",
+      "# pass 7",
+      "# fail 0"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "designStudioRegistryAuthorities.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 duplicate control and preview keys fail catalog validation",
+      "  \u2713 invalid key, registry version, and executable metadata fail closed",
+      "9 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "designStudioBindingLifecycle.mjs",
+    "exit": 0,
+    "summary": [
+      "ok 10 - audit failure creates no partial lifecycle mutation",
+      "# pass 13",
+      "# fail 0"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "designStudioApplyConvergence.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 dry-run, rejection, conflict and network-shaped failures never refresh",
+      "7/7 passed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "designStudioR4HttpContract.mjs",
+    "exit": 0,
+    "summary": [
+      "5 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "designStudioR5Closure.mjs",
+    "exit": 0,
+    "summary": [
+      "26 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "designStudioR5RuntimeProjection.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 a resolved map missing a coordinate fails closed instead of half-painting",
+      "  \u2713 contrast fails closed for a non-opaque or indeterminate background",
+      "28 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "designStudioPresentationResolver.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 invalid, cross-kind, removed, and unvalidated targets fail closed",
+      "  \u2713 contrast failure is a typed property and aggregate diagnostic",
+      "22 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "designStudioCreativeFreedom.mjs",
+    "exit": 0,
+    "summary": [
+      "  \u2713 repairs are deterministic and land on the NEAREST passing shade",
+      "  \u2713 every preset still passes its own contrast matrix under BOTH contracts",
+      "45 passed, 0 failed"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "designStudioR4AuthorityApply.mjs",
+    "exit": 1,
+    "summary": [
+      "  \u2713 client role spoof, inactive membership, and predefined Verse fail closed",
+      "11 passed, 1 failed",
+      "Failures: registration alone activates no Verse and issues no Studio command"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "designStudioRegistryIsolation.mjs",
+    "exit": 1,
+    "summary": [
+      "10 passed, 2 failed",
+      "Failures: current frontend production entrypoints do not import dormant Studio registries, Config Core, Creator, Command, Channel Hub, and current recipe renderers stay isolated"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "designStudioProductionIsolation.mjs",
+    "exit": 1,
+    "summary": [
+      "10 passed, 2 failed",
+      "Failures: one sanctioned production host imports the lazy Studio and nothing imports its harness, only the sanctioned Command/runtime host exposes the Studio; Creator remains isolated"
+    ]
+  },
+  {
+    "tree": "head",
+    "test": "checkLegalRelease",
+    "exit": 1
+  }
+]

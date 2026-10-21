@@ -1,0 +1,25 @@
+Design Studio DS-R1 — presentation override and resolver matrix
+  ✓ base-only resolution reports recipe source and optional omission
+  ✓ Verse, surface, group, and entity precedence is exact
+  ✓ each durable layer wins when it is the highest applicable layer
+  ✓ local draft wins preview only and never mutates durable overrides
+  ✓ new entity inherits one surface/group delta without copied entity rows
+  ✓ entity reset deletes the exact delta and reveals group
+  ✓ surface reset deletes the delta and reveals Verse or recipe
+  ✓ draft delete previews reset without storing a lower-layer copy
+  ✓ override binding mismatch and cross-recipe documents fail closed
+  ✓ wrong recipe target never falls back to another recipe
+  ✓ minimal non-channel contract rejects channel targets
+  ✓ invalid, cross-kind, removed, and unvalidated targets fail closed
+  ✓ injected target authority is required to return validated context
+  ✓ unknown properties, hostile media values, and arbitrary fields reject
+  ✓ Resource overrides retain stable descriptors and no URL authority
+  ✓ scope, target, count, depth, cycle, and byte bounds reject
+  ✓ invalid values and unsupported scopes reject with typed errors
+  ✓ contrast failure is a typed property and aggregate diagnostic
+  ✓ alpha contrast returns indeterminate instead of claiming safety
+  ✓ input ordering produces byte-equivalent normalized documents and results
+  ✓ draft parser is strict, normalized, and rejects duplicate scope/property operations
+  ✓ dependency diagnostics hook is typed, deterministic, and cannot invent codes
+
+22 passed, 0 failed
