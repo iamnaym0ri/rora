@@ -11,7 +11,7 @@ import DesignStudioBootFrame from "./designStudioBootFrame.jsx";
 const LazyDesignStudioRuntime = lazy(() =>
   import("../../designStudio/runtime/DesignStudioRuntime.jsx"));
 
-export default function DesignStudioRuntimeHost({ verseId, descriptor }) {
+export default function DesignStudioRuntimeHost({ verseId, descriptor, verseName }) {
   const { emitIntent } = useVerse();
   const closeAndRestoreCommandFocus = useCallback(() => {
     emitIntent({
@@ -39,6 +39,7 @@ export default function DesignStudioRuntimeHost({ verseId, descriptor }) {
     <Suspense fallback={<DesignStudioBootFrame />}>
       <LazyDesignStudioRuntime
         verseId={verseId}
+        verseName={verseName}
         descriptor={descriptor}
         descriptorAuthorized={isExactDesignStudioDescriptor(descriptor, verseId)}
         onClose={closeAndRestoreCommandFocus}

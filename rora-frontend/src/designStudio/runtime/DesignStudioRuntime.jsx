@@ -1,3 +1,4 @@
+import { RefreshCw, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -42,8 +43,8 @@ function RuntimeNotice({ message, onClose, onRetry }) {
         <h2>Design Studio is unavailable</h2>
         <p>{message}</p>
         <div className="row">
-          {onRetry && <button type="button" className="st-barbtn" onClick={onRetry}>Retry</button>}
-          <button type="button" className="st-barbtn" onClick={onClose}>Close</button>
+          {onRetry && <button type="button" className="st-barbtn" onClick={onRetry} aria-label="Retry"><RefreshCw size={20} aria-hidden="true" /></button>}
+          <button type="button" className="st-barbtn" onClick={onClose} aria-label="Close"><X size={20} aria-hidden="true" /></button>
         </div>
       </div>
     </div>
@@ -52,6 +53,7 @@ function RuntimeNotice({ message, onClose, onRetry }) {
 
 export default function DesignStudioRuntime({
   verseId,
+  verseName,
   descriptor,
   descriptorAuthorized = false,
   onClose,
@@ -275,7 +277,7 @@ export default function DesignStudioRuntime({
       copy={copy}
       previewContent={null}
       compositionPreviewKey={compositionPreviewKey}
-      verseName={`Verse ${verseId}`}
+      verseName={verseName || `Verse ${verseId}`}
       eligibility="production"
       initialOverrideDocument={bootstrap.overrideDocument}
       persistence={persistence}

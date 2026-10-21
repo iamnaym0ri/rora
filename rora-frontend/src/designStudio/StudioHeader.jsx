@@ -128,7 +128,7 @@ export function StudioHeader({
         </svg>
       </span>
       {flow ? (
-        <h1 id={headingId} className="dsx-sr">Design Studio</h1>
+        <><h1 id={headingId} className="dsx-sr">Design Studio</h1><span className="dsx-verse-name">{verseName}</span></>
       ) : (
         // Identity reads as identity: the title carries the weight, the Verse
         // name is prose rather than a machine string, and the recipe is a chip

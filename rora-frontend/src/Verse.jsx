@@ -574,6 +574,7 @@ export default function Verse({ payload }) {
       const overlayBlockProps = overlay.type === "designStudioRuntime"
         ? {
           ...props,
+          ...(readerStudio ? { verseName: features.find(feature => feature.type === "readerArchive")?.props?.ui?.title || payload.name || "Reader" } : {}),
           verseId: resolveDesignStudioRuntimeVerseId({
             currentVerseId: canonicalVerseId,
             launchVerseId: props.canonicalVerseId,
