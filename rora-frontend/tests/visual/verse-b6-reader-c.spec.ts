@@ -92,7 +92,10 @@ for (const code of ['invalid_media_bytes', 'unsupported_media_type', 'file_too_l
     const {default: React} = await import('/node_modules/.vite/deps/react.js');
     const {default: {createRoot}} = await import('/node_modules/.vite/deps/react-dom_client.js');
     const {default: Group} = await import('/src/main/messages/components/GroupManageModal.jsx');
-    createRoot(document.body.appendChild(document.createElement('div'))).render(React.createElement(Group,{open:true,threadId:'fixture-group',viewerId:1001,onClose:()=>{}}));
+    const nativeModule = await (await fetch('/src/platform/NativeFileInput.jsx')).text();
+    const routerUrl = nativeModule.match(/from "([^"]*\/react-router\.js[^"]*)"/)[1];
+    const {MemoryRouter} = await import(routerUrl);
+    createRoot(document.body.appendChild(document.createElement('div'))).render(React.createElement(MemoryRouter,null,React.createElement(Group,{open:true,threadId:'fixture-group',viewerId:1001,onClose:()=>{}})));
   });
   await page.getByRole('button',{name:'Edit group details'}).click();
   await page.locator('.main-group-modal input[type="file"]').setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('invalid fixture bytes')});
@@ -123,6 +126,41 @@ test('Q10 profile media: refused selection cleared, existing profile retained', 
   await expect(page.getByText("this file can't be used",{exact:true})).toBeVisible();
   await expect(dialog.getByRole('button',{name:'Save changes',exact:true})).toBeDisabled();
   expect(writes).toBe(1);
-  await expect(page.getByText('Retained biography',{exact:true})).toBeAttached();
+  await expect(dialog.getByText('Retained biography',{exact:true})).toBeAttached();
 });
 
+
+
+test('Reading Room failed works read stays a failed read on its index', async ({page}) => {
+  await openReader(page, phone, 'owner', {layoutKey:'reader.layout.reading_room.v1',worksFail:true});
+  await expect(page.getByText('The works index could not be loaded',{exact:true})).toBeVisible();
+  await expect(page.getByText('Topics will appear here as works are published.')).toHaveCount(0);
+});
+test('Broadsheet featured-work command opens its catalogue list', async ({page}) => {
+  await openReader(page, phone, 'owner', {layoutKey:'reader.layout.broadsheet.v1'});
+  await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();
+  await page.getByRole('textbox',{name:/Search/i}).fill('Choose a featured work');
+  await page.locator('[data-command-id="reader:feature-work"]').first().click();
+  await expect(page.locator('.rd-phone-heading h1')).toHaveText('All works');
+  await expect(page.locator('.rd-work-open').first()).toBeVisible();
+});
+
+test('Q10 group created with refused avatar: show refusal and hand off the created group once', async ({page}) => {
+  await openReader(page,phone,'owner');let writes=0;
+  await page.route('**/rora/main/messages/group',route=>{writes++;return route.fulfill({status:201,json:{threadId:77,avatar:{admission:{state:'refused',reasonCode:'invalid_media_bytes'}}}});});
+  await page.evaluate(async()=>{
+    const {default:React}=await import('/node_modules/.vite/deps/react.js');
+    const {default:{createRoot}}=await import('/node_modules/.vite/deps/react-dom_client.js');
+    const nativeModule=await(await fetch('/src/platform/NativeFileInput.jsx')).text();
+    const {MemoryRouter}=await import(nativeModule.match(/from "([^"]*\/react-router\.js[^"]*)"/)[1]);
+    const {default:Group}=await import('/src/main/messages/components/GroupCreateModal.jsx');
+    (window as any).__created=[];
+    createRoot(document.body.appendChild(document.createElement('div'))).render(React.createElement(MemoryRouter,null,React.createElement(Group,{open:true,contacts:[{id:2001,name:'Fixture friend'}],onClose:()=>{},onCreated:(id:number)=>(window as any).__created.push(id)})));
+  });
+  await page.getByLabel('Group name').fill('Fixture group');
+  await page.locator('.main-group-picker-row').click();
+  await page.locator('.main-group-modal input[type="file"]').setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('invalid fixture bytes')});
+  await page.getByRole('button',{name:'Create group',exact:true}).click();
+  await expect(page.getByText("this file can't be used",{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>(window as any).__created)).toEqual([77]);expect(writes).toBe(1);
+});

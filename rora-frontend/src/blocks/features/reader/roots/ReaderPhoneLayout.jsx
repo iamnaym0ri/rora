@@ -114,8 +114,9 @@ export default function ReaderPhoneLayout({
       : <p>Save a work to keep it on this shelf.</p>}</>;
     if (nav.section === 'archived') return <>{title('Owner archive', 'Archived works')}{list(archivedWorks, archivedState,
       { archived: true, cursor: server.archivedCursor, paging: server.archivedPaging, more: actions.loadMoreArchived })}</>;
-    if (room && home) return roomsHome;
-    if (!room && nav.topic === 'all') return editionHome;
+    if (room && home) return worksState === 'failed'
+      ? <>{title('Reading room', archiveTitle)}{list([], worksState, { cursor: null })}</> : roomsHome;
+    if (!room && home) return editionHome;
     return <>{title(room ? 'Shelf' : 'Catalogue', topicName)}{list(filteredWorks, worksState)}</>;
   }
   return <section ref={frameRef} className={`rd rd-reader-phone rd-phone-${layout}`} style={resolvedDesignStyle || undefined}
