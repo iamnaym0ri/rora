@@ -282,7 +282,7 @@ CH-L1 is closed: approving an access request admits that member. **NEW SYSTEM:**
 | Approve | `PATCH /verses/:id/accessRequests/:requestId` `{status:"approved"}` | owner | `200 { request: {status:"approved"}, grant: { id, channelId, userId, status:"active" } }`, written in ONE transaction (`approve_channel_access_request_v1`). Re-approving after a lost response answers the same grant with `replayed: true`. 404 `ACCESS_REQUEST_UNAVAILABLE` if the request isn't pending, or the member left, or the channel is archived. **Before the migration is applied: 409 `ACCESS_APPROVAL_UNSUPPORTED`, as today** |
 | Deny / cancel | same, `{status:"denied"|"cancelled"}` | owner | unchanged; a second denial no longer collides (one *pending* per member and channel) |
 | Withdraw | `DELETE /verses/:id/channels/:channelId/grants/:userId` | owner | `200 { revoked: true, grant: { status:"revoked" } }`; 404 `CHANNEL_GRANT_NOT_FOUND` |
-| List | `GET recipeState` → `channel_grants: [{ id, channelId, userId, accessRequestId, grantedAt }]` | owner only | active grants |
+| List | `GET recipeState` → `channel_grants: [{ id, channelId, userId, accessRequestId, grantedAt, member }]` | owner only | active grants. **`member` (set 16, S-GRANT-NAME):** `{ subaccountId: number, displayName: string }` or `null`. The same field is on each `access_requests` row in the **owner's** view (a member's view of their own requests is unchanged) |
 
 **Effect on reads:** the wall, dock, context, Look Into and the chat read include a granted channel, and its composer state is `enabled` (unless the member is muted, or their role can't post). Nothing else changes for anyone without a grant.
 
@@ -293,7 +293,11 @@ CH-L1 is closed: approving an access request admits that member. **NEW SYSTEM:**
 - `granted_by_user_id` and `revoked_by_user_id` (renamed, nullable) are anonymised: a deleted former owner's id is detached, and the other members' grants stay. This is the `verse_support_grants` pattern.
 - All three are in the deletion manifest, and both actor names are in the deletion census.
 
-**Client (android), implemented at `c820d5ac` and reviewed in set 15** (freeze reconciliation 5: `ChannelAccessPage`, `channelAccessOperations.js`, one owner-checked approve/deny arm; success only on the receipts above). Open: `channel_grants` carries no member name, so the page shows "Member <id>". Server follow-up **S-GRANT-NAME**: add the member's Verse identity (persona name), never the Main profile, to each grant.
+**Client (android), implemented at `c820d5ac` and reviewed in set 15** (freeze reconciliation 5: `ChannelAccessPage`, `channelAccessOperations.js`, one owner-checked approve/deny arm; success only on the receipts above). **S-GRANT-NAME, closed (set 16):** both owner lists now carry `member`.
+- **Source:** the member's persona in this Verse: their ACTIVE seat (`verse_memberships.subaccount_id`) and that seat's own `verse_sub_accounts.profiledata` (`displayName`, then `display_name`, then `username`; at most 96 characters). This is the same chain the Channel Hub dock uses.
+- **Never** the Main profile, and never another Verse's persona.
+- **`member: null`** when the person has no active seat here (left), their persona is purged or unnamed, or the lookup failed. Both lists are still returned.
+- **Android:** show `member.displayName` (Verse font); fall back to neutral copy (for example "Former member"), never a raw id.
 - The access-requests sheet gets an Approve action (approved = admitted; say so).
 - A "who has access" list from `channel_grants`, with Withdraw.
 - Treat 409 `ACCESS_ALREADY_GRANTED` as "you already have access" (re-read the channel).
@@ -652,7 +656,8 @@ These are the two migrations written and proven; **neither is applied**. Both go
 | 3 | 2026-10-21 | backend `2609c1c9` + `db2626d1` (pin 409); docs `c0e456cd` | full C6-CMD.SC and C6-CMD.CH maps; C6-CMD.SH shared sections; SH-1 (mute ignored in Reader/Showcase discussions) fixed; R1 report-queue projection (no reporter id) and R2 report dedupe; CH-1, CH-2, CH-4, SC-3 client contracts; C6-DS (Design Studio check incl. 3 disposable-Postgres proofs); C6-OPS operation map; C6-LIM named limitations (CH-L1 with a NEW SYSTEM proposal); F2 answered (client-only) |
 | 4 | 2026-10-21 | backend `394d0d87`; this revision's docs commit | C6-FRAME-01 (android's Reader frame exit reviewed, frozen `EXIT_VERSE` reconciled); C6-ID.F2 contract: cold-entry `identity` on `/verses/resolve/:slug` |
 | 5 | 2026-10-21 | docs `48d078d8` | C6-NATIVE-01 assembly gate from the ios-review of `31456da5` (native `1a00eb44` passes; release only with every /verse input surface proven on iPhone) |
-| 16 | 2026-10-21 | this revision's commit | Android B6-D-FREEZE-01: C6-CH-GRANT client implementation reviewed (S-GRANT-NAME opened); CH-4 accent-only Channel Hub legacy design; command freeze reconciliation 5 (11 comparisons) |
+| 17 | 2026-10-21 | this revision's commit | S-GRANT-NAME: owner-only `member: {subaccountId, displayName} \| null` on `recipeState.channel_grants` and the owner's `access_requests` (Verse persona only) |
+| 16 | 2026-10-21 | `9cbeab7f` | Android B6-D-FREEZE-01: C6-CH-GRANT client implementation reviewed (S-GRANT-NAME opened); CH-4 accent-only Channel Hub legacy design; command freeze reconciliation 5 (11 comparisons) |
 | 15 | 2026-10-21 | `b1ad95e7` | Android B6-C-FREEZE-02: L10 implemented by android `ac59d5dc` (accent-only legacy Reader design editor) and reviewed; command freeze reconciliation 4 (`reader:design` payload shape; `designCustomize` imports `useEffect`) |
 | 14 | 2026-10-21 | `ad661a16` | Android B6-C-FREEZE-01: C6-CMD.R add-reference note (in-panel Resources/create, android `106f865e`); command freeze reconciliation 3 (nine Reader entries) |
 | 13 | 2026-10-21 | `889bf5c2` | iMac #652 SR6-09 (docs only): C6-MAIN-UPLOAD limits the refusal to the refused file; Main DM and Look Into inline sends split (receipt fields only on Main DM); group update saves its name/description before the avatar refusal; profile multi-slot pending admissions; group create's 201 kept |

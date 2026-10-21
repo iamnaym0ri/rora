@@ -81,6 +81,54 @@ export async function listVerseChannelGrants({ verseId }, db = supabase) {
   return Array.isArray(data) ? data : [];
 }
 
+// VERSE-B6 S-GRANT-NAME: the owner's access lists name each member by their
+// persona in THIS Verse, never the Main profile. Same chain as the Channel Hub
+// dock: the member's ACTIVE seat (verse_memberships.subaccount_id) and that
+// seat's own profile (verse_sub_accounts.profiledata). Anyone without an active
+// seat, or whose persona is purged or unnamed, answers no name.
+export const CHANNEL_ACCESS_MEMBER_NAME_MAX = 96;
+const MEMBER_LOOKUP_CHUNK = 200;
+
+function personaDisplayName(profiledata) {
+  const profile = profiledata && typeof profiledata === "object" && !Array.isArray(profiledata) ? profiledata : {};
+  const text = String(profile.displayName || profile.display_name || profile.username || "").trim();
+  return text ? text.slice(0, CHANNEL_ACCESS_MEMBER_NAME_MAX) : "";
+}
+
+/** Map of userId → `{ subaccountId, displayName }` for active members of one Verse. */
+export async function listChannelAccessMembers({ verseId, userIds }, db = supabase) {
+  const verse = Number(verseId);
+  const ids = [...new Set((userIds || []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))];
+  const members = new Map();
+  for (let start = 0; start < ids.length; start += MEMBER_LOOKUP_CHUNK) {
+    const chunk = ids.slice(start, start + MEMBER_LOOKUP_CHUNK);
+    const { data: seats, error: seatError } = await db.from("verse_memberships")
+      .select("user_id, subaccount_id")
+      .eq("verse_id", verse)
+      .eq("status", "active")
+      .in("user_id", chunk);
+    if (seatError) throw seatError;
+    const seatByUser = new Map();
+    for (const seat of seats || []) {
+      const subaccountId = Number(seat.subaccount_id);
+      if (Number.isSafeInteger(subaccountId) && subaccountId > 0) seatByUser.set(Number(seat.user_id), subaccountId);
+    }
+    if (!seatByUser.size) continue;
+    const { data: personas, error: personaError } = await db.from("verse_sub_accounts")
+      .select("id, user_id, verse_id, profiledata, purged_at")
+      .eq("verse_id", verse)
+      .in("id", [...seatByUser.values()]);
+    if (personaError) throw personaError;
+    for (const persona of personas || []) {
+      const userId = Number(persona.user_id);
+      if (seatByUser.get(userId) !== Number(persona.id) || Number(persona.verse_id) !== verse || persona.purged_at) continue;
+      const displayName = personaDisplayName(persona.profiledata);
+      if (displayName) members.set(userId, { subaccountId: Number(persona.id), displayName });
+    }
+  }
+  return members;
+}
+
 /**
  * Approve a pending request: ONE transaction marks it approved and writes (or
  * re-activates) the grant, so an approval can never report success without

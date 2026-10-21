@@ -21338,6 +21338,29 @@ export async function getVerseRecipeStateHandler(req, res) {
         }));
       } catch (e) { logger.warn({ err: e, verseId, where: "recipeState.channelGrants" }); }
     }
+    // VERSE-B6 S-GRANT-NAME: the owner's access lists name each member by their
+    // persona in THIS Verse (never the Main profile). Additive and owner-only:
+    // every row gains `member: { subaccountId, displayName }`, or `null` when the
+    // person has no active named seat here or the lookup failed.
+    if (access.isOwner && (out.access_requests?.length || out.channel_grants?.length)) {
+      let members = new Map();
+      try {
+        if (typeof verseModel.listChannelAccessMembers === "function") {
+          members = await verseModel.listChannelAccessMembers({
+            verseId,
+            userIds: [
+              ...(out.access_requests || []).map((request) => request.user_id),
+              ...(out.channel_grants || []).map((grant) => grant.userId),
+            ],
+          });
+        }
+      } catch (e) { logger.warn({ err: e, verseId, where: "recipeState.channelAccessMembers" }); }
+      const memberOf = (id) => members.get(Number(id)) || null;
+      out.access_requests = (out.access_requests || []).map((request) => ({ ...request, member: memberOf(request.user_id) }));
+      if (Array.isArray(out.channel_grants)) {
+        out.channel_grants = out.channel_grants.map((grant) => ({ ...grant, member: memberOf(grant.userId) }));
+      }
+    }
     // parking2 §9 — moderation summary badge. Owner/mod only; the
     // moderation queue itself is fetched on sheet open. Quiet on
     // missing-table so an un-migrated env doesn't lie about counts.
