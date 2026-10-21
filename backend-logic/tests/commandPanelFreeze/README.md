@@ -65,3 +65,27 @@ Two axes changed and one was added; the reasons are in
   an active membership that canonical ownership alone does not satisfy.
   `buildContext` takes an `ownership` argument for it, and the owner sweep runs
   separately from the role sweep so the two diffs never blur.
+
+## VERSE-B6 reconciliation (B6-FRAME-01, 2026-10-21)
+
+One deliberate change, reconciled by hand rather than by `regenerate.mjs` (a
+full regeneration would also rewrite every positional `line`, which the suite
+deliberately does not compare and which was already stale at the B6 base, and
+would bury this diff):
+
+* **`EXIT_VERSE` `bodyHash` `00e6b195c6899b75` → `916f17fd37f68b53`** (`bodyChars`
+  778 → 811). Android's B6 Reader phone frame (executable `f08d42f7`) adds one
+  sender, `intent.from === "ReaderFrame"`, to the panel's own exemption, so the
+  frame's explicit exit runs the same exit tail as the Command Panel's: stored
+  Main origin (`returnToDeepLinkOrigin`), else the Verses hub, with the same
+  history cleanup. The sender is the frame's `exitToMain`, which goes through
+  the Reader's draft guard ("Discard this draft and exit the Verse?") first.
+  Every other recipe still opens the panel before leaving. Destination shapes,
+  sheets, owner gate, axios use and typed-result flags are unchanged. Reviewed
+  against the owner's rule (an explicit, obvious exit to the Main origin; root
+  Back to the stored origin): correct. Server review in
+  `docs/reports/verse-batch6/contracts.md` (C6-FRAME-01).
+
+  The expectation now describes the B6 client. A tree that combines this
+  backend-logic with a client older than `f08d42f7` fails here by exactly this
+  one entry, which is the point of the freeze.

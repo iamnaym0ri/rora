@@ -76,6 +76,7 @@ import {
 } from "./recipes/readerCreateReplay.js";
 import { getRecipePublicationReview } from "./recipes/recipePublicationRead.js";
 import { verseDisplayName } from "../roraArch/contracts/verseDisplayName.js";
+import { nativeFontFamilyOf } from "../roraArch/contracts/verseNativeFont.js";
 import {
   projectShowcaseMetadata,
   isShowcaseManifest,
@@ -8525,7 +8526,15 @@ export async function resolveVerse(req, res) {
       if (await refuseIfContained(res, verseId, {
         blockAt: blockStatesFor(ACCESS_CLASS.DIRECT_ENTRY),
       })) return undefined;
-      return res.json({ verseId, traceId });
+      // VERSE-B6 C6-ID.F2 (U11): the earliest authorized source of a created
+      // Verse's official name and native font at cold entry, so the loading
+      // screen never shows the slug. Same gate as the preview, whose payload
+      // already carries both. Predefined Verses keep the client's fixed names
+      // ("Aesthetic Verse"), so they carry none here.
+      const identity = verse && verse.is_predefined !== true
+        ? { name: verseDisplayName(verse), nativeFontFamily: nativeFontFamilyOf(verse) }
+        : null;
+      return res.json({ verseId, ...(identity ? { identity } : {}), traceId });
     } catch (err) {
       logError({
         traceId,
