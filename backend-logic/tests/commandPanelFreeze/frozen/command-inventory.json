@@ -1055,7 +1055,13 @@
       "danger": false,
       "requiresConfirmation": false,
       "intent": "OPEN_DESIGN_CUSTOMIZE_SHEET",
-      "payloadShape": {},
+      "payloadShape": {
+        "designControls": [
+          "string"
+        ],
+        "iconUtilities": "boolean",
+        "recipe": "string"
+      },
       "embeddedSection": null,
       "priority": 10,
       "telemetryKey": "command.channel_hub.design_customize",
@@ -1846,7 +1852,8 @@
       "requiresConfirmation": false,
       "intent": "OPEN_COMMAND_PANEL",
       "payloadShape": {
-        "initialSection": "string"
+        "initialSection": "string",
+        "moderationPage": "string"
       },
       "embeddedSection": "moderation",
       "priority": 10,
@@ -2135,7 +2142,7 @@
       "group": "moderation",
       "section": "moderation",
       "label": "Review restricted channels",
-      "description": "Lists channels with non-public read/write policy.",
+      "description": "Channels whose reading or posting is limited to owners or moderators.",
       "keywords": [
         "restricted",
         "private",
@@ -2148,7 +2155,8 @@
       "requiresConfirmation": false,
       "intent": "OPEN_COMMAND_PANEL",
       "payloadShape": {
-        "initialSection": "string"
+        "initialSection": "string",
+        "moderationPage": "string"
       },
       "embeddedSection": "moderation",
       "priority": 20,
@@ -4609,7 +4617,7 @@
       "group": "stats",
       "section": "analytics",
       "label": "View channel activity",
-      "description": "Live analytics summary with window selector.",
+      "description": "Activity in the selected channel, with a window selector.",
       "keywords": [
         "stats",
         "activity",
@@ -4622,6 +4630,7 @@
       "requiresConfirmation": false,
       "intent": "OPEN_COMMAND_PANEL",
       "payloadShape": {
+        "channelId": "number",
         "initialSection": "string"
       },
       "embeddedSection": "analytics",
