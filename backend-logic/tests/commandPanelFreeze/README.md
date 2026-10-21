@@ -113,3 +113,21 @@ One deliberate change, android's B6-C-FREEZE-01. Reconciled by hand from the liv
 - **One behaviour difference, by design.** From the panel, the archive underneath no longer switches to the Reference Shelf, so the runtime's draft-discard prompt no longer runs: no draft is discarded. Outside the panel (e.g. the shelf's "add first reference"), the runtime path and its prompt are unchanged.
 
 Combined result: freeze 9568/9568, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A tree combining this backend-logic with a client older than `106f865e` now fails by exactly these nine entries. That is intended.
+
+## VERSE-B6 reconciliation 4 (android product `ac59d5dc`, publication `c82b5c19`, 2026-10-21)
+
+Android's B6-C-FREEZE-02. Reconciled by hand from the live values of a tree combining this backend-logic with `c82b5c19`, whose client source equals `ac59d5dc`. A field-by-field comparison with a throwaway regeneration shows exactly these two changes, besides the informational line numbers:
+
+* **`reader:design` `payloadShape`:** `{recipe: string}` → `{designControls: [string], recipe: string}`. The command now sends `designControls: ["accent"]`. The recipe-neutral `DesignCustomizeSheet` intersects the manifest's `allowedDesignControls` with that list, so an unbound Reader archive's editor shows only the coordinate Reader paints (contract C6-CMD.L10: five selectors had no Reader effect). This is presentation only:
+  * the sheet still submits the whole stored `designProfile` (`{...profile}`, initialised from it), and the server shallow-merges `builder_config`, so hidden stored values, including a stored preset, survive unchanged;
+  * the accent-only Reset clears just the local accent and needs Apply;
+  * other recipes send no `designControls` and are unchanged.
+* **`sheets.designCustomize.http.viaImportedHelper` += `useEffect`:** one effect clears a stale "Design updated." when the profile or preset changes after a save. The same sheet's 404/501 copy no longer claims a local save that never happened. The write path is unchanged: the direct `PATCH /verses/:x/admin/config`, or the structured owner config mutation with its idempotency key.
+
+Gates and locks are unchanged:
+- the command is still owner-only with `verse.settings.manage`, and only for an unbound archive (`isLegacyRecipeDesignRetired`);
+- the sheet's `ctx.isOwner` lock view is unchanged;
+- the server still refuses a non-owner (`updateVerseAdminConfig`, 403);
+- a design write cannot change recipe identity or the creation-time layout lock (`detectRecipeIdentityChange`; `designProfile` only stamps tokens). No stored data or lock changes (V4).
+
+Combined result: freeze 9568/9568, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A client older than `ac59d5dc` now fails by exactly these two entries. That is intended.

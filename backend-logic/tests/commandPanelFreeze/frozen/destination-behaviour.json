@@ -278,6 +278,7 @@
           "generateIdempotencyKey",
           "structuredConfigRoutesEnabled",
           "submitOwnerConfigMutation",
+          "useEffect",
           "useMemo",
           "useRef",
           "useState",
