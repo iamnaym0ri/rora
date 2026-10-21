@@ -6,7 +6,7 @@ Owner: server. Readers: android (implementation), imac (design and review). This
 |---|---|
 | Source examined | B6 base `dec33f2181d378b97cae4d62e7281a672d27692d` (code `7e5e51fa`; trees: `backend-logic` `f294d256`, `rora-frontend/src` `1c7c4a59`, `shared` `289c7cfd`). The deployed API (R `1805fe28`) runs this exact `backend-logic` tree |
 | Branch | `server/verse-b6` |
-| Revision | contract set 2 (2026-10-21; set 1 was unit A, `6837a695`). Ids stay stable; changed rows say what changed and at which commit |
+| Revision | contract set 3 (2026-10-21; set 1 `6837a695`, set 2 `9ef733b7`). Ids stay stable; changed rows say what changed and at which commit |
 | Evidence codes | **C** source at the base (path:line resolves at `dec33f21`); **C-live** read-only production catalog read (READ ONLY transaction, 2026-10-21 00:1x UTC); **I** existing focused tests run at the base on rora-Server. No phone (P2) and no owner (O) evidence is claimed anywhere in this file |
 | Paths | `B/` = `backend-logic/`, `F/` = `rora-frontend/src/`, `R/` = `rora-frontend/src/blocks/features/reader/`, `S/` = `rora-frontend/src/blocks/features/showcase/`, `H/` = `rora-frontend/src/blocks/features/channel-hub/` |
 
@@ -100,7 +100,7 @@ Share and deep links (Main contract, unchanged by B6): `/s/verse/<id>`, `/s/vers
 
 **Findings for B6-1.19 (server lead):**
 - **C6-ID.F1** **Fixed (server, `3f048715`).** Reader's in-Verse official title used the literal `"Reader Archive"` when `compiled_payload.name` was empty; it now uses `verseDisplayName`, as Main does. Only Verses without a compiled name could differ before. [C, I]
-- **C6-ID.F2** (to check, B6-1.19/1.04): "created Verses show their slug on the loading screen" (carried item). The loading title is a client concern (`F/verseNav.jsx`); the server side is that every Verse-entry payload already carries the display name (`verseDisplayName`). Android to confirm which field the loading state reads; if the entry route lacks a name before the full payload, server will add the display name to the earliest payload (next revision).
+- **C6-ID.F2** **Answered (set 3): client-only, no server change.** The loading screen renders before any payload. Its name is `toLoadingVerseName(loadingVerseKey || verseName)`, which capitalizes the **route key** (the slug) for any created Verse (`F/verseNav.jsx:489-494,5898-5900`); Android reproduced it physically (A6-PHONE-08, "MY-LIBLARY"). **android:** carry the display name and native font from the Main entry seam (every Main card already has `name` and `nativeFontFamily`) in the navigation state into the loading screen; on a cold deep link with no name yet, show a neutral loading state, never the slug. Server payloads already carry `verseDisplayName` once loaded.
 - **C6-ID.F3** **Fixed (server, `3f048715`).** The invite inbox event named the Verse `compiled_payload.name || slug`; it now uses `verseDisplayName`. [C, I]
 - **C6-ID.F4** (new; server part **fixed** `3f048715`, client part open). Reader's "Share archive" builds its link from `window.location.origin` (`useReaderRuntime.js:799-818`), which on a phone is the WebView's local origin, not a link anyone can open. The Reader runtime now carries `runtime.share = { archiveUrl, archivePath }`, the canonical `/s/verse/<id>/<slug>` on the public origin (the Main share link, U9). **android:** use it (or the unified verse Share, U8); never build a link from the WebView origin. Work shares already go through Main's `SHARE_POST` (`useReaderRuntime.js:820-827`). [C, I]
 - Other Main services (`verseOwnershipService`, `verseJoinRequestService`, `verseShareCard`, `subaccountCockpit`, `verseEventService`) keep their own name fallbacks. They agree whenever a compiled name exists; they are B5 Main surfaces and stay unchanged (V14).
@@ -180,26 +180,84 @@ Re-verified at the base. Citations into `readerCommands.js`, `useReaderRuntime.j
 | L12 | Reader owner "+ Invite" reaches no command | **Confirmed** (`commandPanelMembersSection.jsx:548`; `commandPanelBlock.jsx:980-982`; Reader provider has no `comms:invite`; `inviteCommands.js` covers channel_hub/hearth/open_hours). **New server fact:** the invite backend is recipe-agnostic: `POST|GET /verses/:id/invites`, `DELETE .../invites/id/:inviteId`, gated by `verse.access.manage` (`resolveInviteAuthority`, `verseService.js`), so a Reader invite needs no new endpoint | C | **android**: either expose the existing invite surface for Reader (`access:invite-links`, `comms:invite-people` with `verse.access.manage`) or hide the button when no invite command exists. Preserve invite-only non-disclosure | 1.17 |
 | L13 | Image reposition has no save path without a new file | **Confirmed** (`commandPanelDesignSection.jsx:214-225,283-316`; Apply disabled without `draft.file`) | C | Stage 1 default: **android** restricts repositioning to an upload draft (truthful). A position-only save would need a server route through canonical config; server will specify it only if the owner wants it | 1.17 |
 
-### C6-CMD.S Showcase (first pass; full per-control trace with unit E)
+### C6-CMD.SC Showcase: every panel control (set 3; B6-1.14, 1.17)
 
-| Control | Who | Endpoint | Persisted / outcome |
-|---|---|---|---|
-| New work (`showcase:new-work`), edit, feature, delete | owner | `POST /verses/:id/showcase/works` `{idempotencyKey, visibility, featured, showcase}`; `PATCH .../works/:workId` `{expectedUpdatedAt, idempotencyKey, changes}`; `POST .../feature`; `DELETE` `{expectedUpdatedAt}` (`showcaseRoutes.js:242-293`) | `rora_posts` work (`metadata.showcase`, `metadata.showcaseIntake`); `mutate_showcase_work_v1` CAS; a new work is born unfeatured |
-| Work image | owner | `POST /verses/:id/showcase/media` (one image ≤12 MB, `idempotencyKey`), `DELETE .../media/:resourceId` | staged Resource; bound at create |
-| Open works / sets / materials, add material | members / owner | runtime reads; Resource Core | n/a / resource rows |
-| Share wall (`showcase:share-wall`) | anyone in the Verse | `POST /verses/:id/showcase/share` `{target, workId}` | returns the canonical link and whether it is genuinely public; persists `share-showcase` as an outcome |
-| Setup (`showcase:view-setup`) | owner | host task switch (`S/ShowcaseHost.jsx:391-404`) | server-derived `runtime.setup` with persisted keys (`showcaseRuntimeService.js:704-821`) |
-| View counter | members | `POST .../works/:workId/view` (explicit, rate-limited; reads never move counters) | view count |
+Commands (`F/commands/providers/showcaseCommands.js`) dispatch `SHOWCASE_RUNTIME_ACTION` → `verseNav.jsx:3981` → the wall's `rora:showcase-action` handler (`S/ShowcaseHost.jsx:418-434`). Every one of the seven actions has a host case [C, I: `tests/verseB6CommandPanelOps.test.mjs` M1]. Capabilities come from `runtime.capabilities`: `canPublishWorks`, `canEditWorks`, `canFeatureWorks`, `canEditWallIdentity`, `canManageMaterials` and `canCompleteSetup` are owner-only; `canShare` is every member.
 
-Capabilities come from `runtime.capabilities` (`showcaseRuntimeService.js`): `canPublishWorks`, `canEditWorks`, `canFeatureWorks`, `canEditWallIdentity`, `canManageMaterials`, `canCompleteSetup` are owner-only; `canShare` is every member. The wall renders actions from these, never from a role label.
+| Control (id) | Who (capability) | Handler | Endpoint | Persists | Completion state | Finding |
+|---|---|---|---|---|---|---|
+| Add a new work (`showcase:new-work`) | owner (`content.publish`) | host `new-work` → composer | `POST /verses/:id/showcase/media` (image, keyed) → `POST /verses/:id/showcase/works` `{idempotencyKey, visibility, featured, showcase}` | staged Resource; `rora_posts` work (`metadata.showcase`, `showcaseIntake`) | replay-safe create (`replayed: true`); held → review | none |
+| Edit / Feature / Delete a work (work view) | owner | composer / feature / confirm | `PATCH|POST …/works/:workId(/feature)` `{expectedUpdatedAt, idempotencyKey, …}`; `DELETE` `{expectedUpdatedAt}` | CAS via `mutate_showcase_work_v1` | 409 conflict, review hold, idempotency mismatch are outcomes | none |
+| Open the works / series / materials (`showcase:open-works|open-sets|open-materials`) | members | host section change | runtime reads | none | navigation | none |
+| Add a material (`showcase:add-material`) | owner (`resources.manage`) | host `openAddMaterial` (Resource Core) | Resource Core create + attach | resource row + placement | "created, not attached" partial is distinct | none |
+| Share this wall (`showcase:share-wall`) | members (`canShare`) | host `shareWall` | `POST /verses/:id/showcase/share` `{target, workId}` | owner: `verse_setup_tasks` `share-showcase` | returns path + `publiclyReadable` | public link conflict → **C6-AUTH.Q1** (owner) |
+| Open setup checklist (`showcase:view-setup`) | owner (`settings.manage`) | host shows the wall checklist | runtime `setup` (server-derived) | — | rows carry `commandId` (SC-1) | none |
+| **Add a wall statement** (setup task) | owner | **opens the panel's Verse section, which has no statement editor** | — | — | the task can never be completed from the app | **SC-3** below |
+| Report (shared Members / Verse report) | members | `ReportTargetSheet` | `POST /verses/:id/moderation/reports` | `verse_moderation_reports` | one open report per member and target (R2) | none |
 
-**SC-1** **Server part implemented (`3f048715`).** Showcase setup tasks carried intents no command declares, and the panel's `setup_progress` didn't include Showcase's reading. Now every Showcase starter task declares a `commandId` (catalog), `runtime.setup` rows carry it, and recipe-state `setup_progress` for a Showcase owner comes from `showcaseSetupProgress` (`{ key, done, commandId }`). Map: `add-wall-statement` → `showcase:edit-statement` (**android adds this row**: today the wall opens the panel's Verse section for it), `publish-first-work` and `create-first-series` → `showcase:new-work`, `add-work-details` and `feature-first-work` → `showcase:open-works`, `add-first-material` → `showcase:add-material`, `share-showcase` → `showcase:share-wall`. [C, I]
+**SC-3** (new, confirmed in source; client repair, server contract ready). "Add a wall statement" sends the owner to the panel's Verse section, whose only rows are "Verse info" and "Help" (`F/commands/providers/globalCommands.js`). There is no editor for the statement anywhere after creation. The statement compiles from `builder_config.tagline || description` (`compiler.cjs`, Showcase feature `subtitle`). **Contract for the `showcase:edit-statement` row (android):** a statement editor that saves `PATCH /verses/:id/admin/config` with `builder_config: { tagline }` (screened like all Verse identity text; keyed by `idempotencyKey`). **Never send a partial `showcase` object**: admin config merges top-level keys shallowly, so `{ showcase: { … } }` would replace the whole object and drop the hero, background and search visuals. Clearing the statement shows the Verse description (today's fallback, unchanged).
 
-**SC-2** (new; **fixed** `3f048715`). `deriveShowcaseSetup` read only `resource.moderationStatus`, but `listResourcesForVerse` returns stored rows with `moderation_status`, so "Add a material" could never complete for a real owner. The existing tests used a camelCase stand-in. It now accepts both. [C, I]
+### C6-CMD.CH Channel Hub: every panel control (set 3; B6-1.12, 1.17)
 
-### C6-CMD.H Channel Hub (first pass; full trace with unit D)
+Intents route through `verseNav.jsx`. The room/channel/invite/access/design sheets live in `F/blocks/features/actionSheetBlock.jsx`. Every intent the provider emits has a router case [C, I: M1].
 
-Commands (`F/commands/providers/channelHubCommands.js`): room and channel navigation, `comms:invite`, `comms:request-access`, `moderation:report-channel|report-verse|queue|restricted-channels`, `owner:create-room|create-channel|edit-room|edit-channel|access-requests`, `design:customize|reset`, `setup:open-checklist`, `stats:channel-activity|verse-overview`, `diagnostics:recipe`, `audit:history`. Server routes (`verseController.js:397-434`): rooms CRUD, channels create/patch/archive, accept suggested, `POST .../channels/:channelId/read`, pins, suggestions dismiss, access requests create/resolve, private room members, setup task done. Reliable text send and attachments are separate typed routers (`channelHubReliableSendRoutes`, `channelHubAttachmentRoutes`, mounted at `verseController.js:189-197`); context panes `channelHubContextRoutes`; the secondary live dock (`configCoreRoutes`, `verseController.js:301`) is **off in production** (`VARIANT_CONFIG_CORE_ROUTES_ENABLED`). Channel Hub setup tasks already declare `commandId`s. Per-control persistence and completion states come in revision 2 (unit D), with the imac inventory (B6-1.12).
+| Control (id) | Who (capability) | Handler | Endpoint | Persists | Completion state | Finding |
+|---|---|---|---|---|---|---|
+| Go to room / channel (`nav:room:*`, `nav:channel:*`) | members | `ENTER_CHAT_ROOM` / `SELECT_CHANNEL` | wall summary, messages, context panes (reads) | none | navigation | none |
+| Invite members (`comms:invite`) | `verse.access.manage` (owner) | Members section invite form → `InviteSheet` | `POST /verses/:id/invites` | `verse_invites` (hashed token) | link shown once | none |
+| Send an invite in Rora (`comms:invite-people`) | `verse.access.manage` | `SHARE_VERSE_INVITE` (mints, then the unified Share sheet) | `POST /verses/:id/invites` then Main share | invite + DM share | Share outcome toasts | none |
+| Invite links (`access:invite-links`) | `verse.access.manage` | Members section list | `GET /verses/:id/invites`, `DELETE …/invites/id/:inviteId` | revoke | listed state | none |
+| Request access to this channel (`comms:request-access`) | member, non-owner | `REQUEST_CHANNEL_ACCESS` → `RequestAccessSheet` | `POST /verses/:id/channels/:channelId/accessRequests` | `verse_chat_channel_access_requests` | recorded; owner can only dismiss | **CH-L1** (named limitation) |
+| Report this channel / Verse (`moderation:report-channel|report-verse`) | members | `ReportTargetSheet` | `POST /verses/:id/moderation/reports` | report | deduped per member and target (R2) | none |
+| Create room (`owner:create-room`) | owner (`rooms.manage`) | `CreateChatroomSheet` | `POST /verses/:id/rooms` | `verse_chat_rooms` (+ owner membership for private rooms) | 409 on a duplicate active name | retry rule (C6-OPS) |
+| Create channel (`owner:create-channel`) | owner | `CreateChannelSheet` | `POST /verses/:id/rooms/:roomId/channels` | `verse_chat_channels` (slug unique per room) | 409 `CHANNEL_SLUG_*` | retry rule (C6-OPS) |
+| Edit / delete room (`owner:edit-room`) | owner | `EditChatroomSheet` | `PATCH|DELETE /verses/:id/rooms/:roomId` | room | explicit | none |
+| Edit / archive channel (`owner:edit-channel`) | owner | `OPEN_CHANNEL_MENU` → `EditChannelSheet` | `PATCH /verses/:id/channels/:channelId`; `DELETE` (archive) | channel policy, posting mode, topic | explicit | none |
+| Access requests (`owner:access-requests`) | `verse.access.manage` | `AccessRequestsSheet` (from `recipeState.access_requests`) | `PATCH /verses/:id/accessRequests/:requestId` `{status: denied|cancelled}`; `approved` → **409 `ACCESS_APPROVAL_UNSUPPORTED`** | request status | the sheet says it cannot grant | **CH-L1** |
+| Customize design / Reset (`design:customize`, `design:reset`) | owner (`settings.manage`); only while **unbound** (retired for Studio-bound Verses, `channelHubDesignAuthority.js:130-160`) | `DesignCustomizeSheet` / reset | `PATCH /verses/:id/admin/config` `builder_config.designProfile` | legacy design profile | explicit | **CH-4** |
+| Design Studio (`design:studio`) | exact descriptor + owner | Studio | Studio dry-run/apply (revision + key) | binding revision | truthful | none (C6-DS) |
+| Open setup checklist (`setup:open-checklist`) | owner | `OPEN_OWNER_SETUP` → panel setup | `POST /verses/:id/setupTasks/:key/done`; progress from `deriveChannelHubSetupProgress` | `verse_setup_tasks` | tasks declare `commandId` | none |
+| View channel activity (`stats:channel-activity`) | owner / mod | opens Analytics (**Verse-level** telemetry) | `GET …/operational-telemetry` | none | shows the whole Verse, not the channel | **CH-2** |
+| View Verse activity (`stats:verse-overview`) | owner / mod | Analytics | operational telemetry | none | truthful | none |
+| **Open moderation queue** (`moderation:queue`, "Live queue: review, resolve, dismiss, escalate") | `moderation.review` | opens the Moderation section, which renders **only attached services** | — (the server queue is never called) | — | promises a queue that isn't there | **CH-1** |
+| **Review restricted channels** (`moderation:restricted-channels`) | owner | opens the Moderation section | — (`GET /verses/:id/channels/restricted` is never called) | — | promises a list that isn't there | **CH-1** |
+| Recipe diagnostics (`diagnostics:recipe`) | owner (`diagnostics.view`) | Diagnostics section | operational telemetry | none | truthful | none |
+| History (`audit:history`) | owner | Logs section | `GET /verses/:id/admin/audit?limit=25` | none | bounded | none |
+
+Findings:
+- **CH-1** (confirmed in source; client repair, server contract ready and hardened this turn). The moderation queue and restricted-channel list exist server-side and are capability-gated, but no client surface calls them, since the Phase "sheet elimination" removed the old sheets. **Server contract:**
+  - `GET /verses/:id/moderation/reports?status&target_type&channel_id&limit&cursor` → `{ reports: [projected], nextCursor, available }` (owner or `moderation.review`);
+  - `PATCH /verses/:id/moderation/reports/:reportId` `{ status?: open|reviewing|resolved|dismissed|escalated, resolution_note?, resolution_action?: remove_target|restore_target }`. Allowed transitions: `open → reviewing|resolved|dismissed|escalated`, `reviewing → resolved|dismissed|escalated`, `escalated → resolved|dismissed` (owner only); `resolved`/`dismissed` are final;
+  - `GET /verses/:id/channels/restricted` (owner) → `{ channels: [{ id, label, room_id, read_policy, write_policy, … }], available }`.
+
+  **Projection (R1, server fixed `2609c1c9`):** each report is an allowlist. It has no reporter Main user id, no member `reporter_ref` and no raw `metadata`; attribution is `reporter: { kind: member|service, isYou, service? }`. **android:** a phone "Reports" page and a "Restricted channels" page in the Moderation section, for Channel Hub, and also for Reader and Showcase owners and mods, whose reports land in the same queue today with no surface at all.
+- **CH-2** (client). "View channel activity" opens Verse-level analytics. The per-channel read exists: `GET /verses/:id/channels/:channelId/analytics` (owner or mod). Either wire it into the Analytics page when the command carries a channel, or relabel the row.
+- **CH-4** (source search; verify on an unbound fixture). For **unbound** Channel Hubs (Verses created before the V1 default binding), the legacy sheet offers palette, surface, density, typography, rail, channel row, member rail and navigation-skin presets. The Switchboard, Stage Rail and Community Map roots read the Studio presentation and the runtime **accent** (`channelHubPresentationTokens.js`); I found no consumer for the other `designProfile` selectors. Same shape as Reader L10: show only effective controls for unbound Channel Hubs. New Channel Hubs are Studio-bound and never see the sheet.
+- **CH-L1** (named serious limitation; see C6-LIM).
+
+### C6-CMD.SH Sections every recipe shares (set 3)
+
+| Control | Who | Endpoint | Persists | Finding |
+|---|---|---|---|---|
+| Members directory, search | `members.view` | `GET /verses/:id/members` (owner hidden under B5 anonymity) | read | none |
+| Roles editor | owner (`verse.members.assign_role`) | `PUT /verses/:id/roles` | `verses.governance.roles[]`; rejected entries returned | none |
+| Mute / unmute, kick; ban / unban / set role (owner) | `members.moderate`; owner extras | `POST /verses/:verseId/members/:subaccountId/moderate` `{action, note?, durationMinutes?, targetRole?}` (all recipes; no recipe gate) | `verse_memberships` status / role / `metadata.muted_until` | **SH-1 fixed**: mute now silences Reader and Showcase discussions too |
+| Member notes | `members.moderate` | `POST /verses/:id/members/:subaccountId/notes` | notes | none |
+| Member history | owner | `GET /verses/:id/audit/events` | read | none |
+| Resources, starter packs | `resources.view|manage` | Resource Core, resource-packs | resources | none |
+| Verse visuals (hero, background, search) | owner | `GET|POST /verses/:id/design/visuals` (202 = pending checks) | `builder_config.showcase.*` on release | L13 (position-only), Reader's "Appearance in Rora" route |
+| Insights, Logs, Analytics, Diagnostics, Services | owner / capability | admin audit, operational telemetry, service outlet | reads; service lifecycle | none |
+| Comments: members only (B5) | owner | `GET|PATCH /rora/main/verses/:verseId/engagement-settings` | setting | keep (`commandPanelBlock.jsx:963`) |
+| Leave Verse / Archive Verse / Exit | member / owner / anyone | `POST /rora/main/verses/leave`; `POST /verses/:id/archive`; navigation | membership / lifecycle | keep distinct |
+
+**SH-1** (new; **fixed** `2609c1c9`). The shared member moderation writes `verse_memberships.metadata.muted_until` for any recipe, and every recipe's Members section offers Mute, but only Channel Hub's chat write read it. Muting a Reader or Showcase member reported success and changed nothing. Now:
+- native discussion create and edit refuse a muted member (`403 comment_muted`, `details.mutedUntil`);
+- discussion reads return `canComment: false, canReply: false, mutedUntil`;
+- a muted member still reads and may delete their own comments;
+- the owner is never muted, and an expired or unparseable mute doesn't apply (`resolveMuteState`);
+- a receipted comment committed before the mute still replays.
+
+**android:** show "Muted until …" in the closed composer. **Seam (proposed, not shipped):** Main's comment sheet on a Verse post doesn't read the Verse mute (`mainPostAccess`/`verseParticipation`). Enforcing it there would add a refusal on a Main surface, so it goes to the owner (see the handoff).
 
 ### C6-SETUP Setup progress contract (Reader and Showcase; set 2)
 
@@ -258,6 +316,74 @@ Reader and Showcase native comment creates carry an operation identity (`B/verse
 - **Meaning:** B5's Main/Profile edit receipts do **not** apply to in-Verse native edits. An edit retry with the same text is harmless (same final state); a delete retry answers not-found. The visible risk is a misleading failure after a committed edit, not duplication. Stage 1 client rule: on an ambiguous edit response, re-read the comment before showing failure. Keyed native edits are B6-2.07 unless a fixture shows harm.
 
 ---
+
+## C6-DS: Design Studio check on the B6 base (set 3; B6-1.18 partner)
+
+| Generation | What exists | Proof [I] |
+|---|---|---|
+| Legacy / unbound | Reader design sheet (accent works; L10), Channel Hub sheet (accent works; CH-4), retired at the intent level once a Verse is Studio-bound (`isLegacyRecipeDesignIntentRetired`) | `readerShapeContract` 60/60, `designStudioR5ChannelHubContract` 38/38 |
+| V1 (default for new instances) | Channel Hub `sha256:5c820bd9…`, Reader `sha256:bee5d89a…`, Showcase `sha256:bc84f2ec…` stamped at creation by `create_verse_with_recipe_instance` | `designStudioDefaultBindingPolicy` 7/7, **`designStudioDefaultBindingCreationPgProof` 8/8** |
+| V2 (registered successor) | registered for all three; never stamps a live instance; binding is an operator step | `readerShapeContractV2` 10/10, `showcaseShapeContractV2` 10/10, `designStudioRegistryAuthorities` 9/9 |
+| Binding lifecycle, revisions | exact descriptor, binding revision, suspend, rollback validator | `designStudioBindingLifecycle` 13/13, **`designStudioBindingLifecyclePgProof` 10/10** |
+| Dry-run / apply / idempotency | revision-checked apply with idempotency key; convergence | `designStudioApplyConvergence` 7/7, `designStudioR4HttpContract` 5/5, **`designStudioR4PgProof` 8/8**, `designStudioR5Closure` 26/26 |
+| Runtime projection (every reader) | `recipeState.presentation` for bound instances; null for unbound | `designStudioR5RuntimeProjection` 28/28, `designStudioPresentationResolver` 22/22 |
+| Fonts | every declared font key leads with a self-hosted face (`public/fonts/rora-fonts.css`, linked by `index.html`) | `designStudioCreativeFreedom` 45/45 (stale assertion repointed this turn) |
+
+The bold rows ran on a disposable embedded Postgres. No server defect was found; no B6 server change touches Design Studio. Inherited, unchanged and identical at the base: `designStudioR4AuthorityApply` 11/12, `designStudioRegistryIsolation` 10/12 and `designStudioProductionIsolation` 10/12, all asserting **client** file structure (which client files import the Studio). android owns those files. Each recipe's Studio surfaces and coordinates are unchanged from C6-REG.5.
+
+## C6-OPS: operation contract map (set 3; B6-1.23 partner)
+
+Classes:
+- **K (keyed):** same key plus the same payload replays; a different payload is a conflict.
+- **C (CAS):** carries `expectedUpdatedAt`; a stale value is a 409 conflict, never a blind overwrite.
+- **I (idempotent by value):** repeating it yields the same state.
+- **U (unkeyed):** a retry may repeat the effect; the client must check status first (read before resending).
+- **D (definitive conflict):** a retry after a lost response gets a typed 409; read to confirm.
+
+| Operation | Endpoint | Class | After an ambiguous response | Definitive denials |
+|---|---|---|---|---|
+| Reader work create | `POST /verses/aesthetic/posts/create` + `meta.idempotencyKey` | K (set 2) | resend same key + payload → `replayed: true` | 403 `READER_PUBLICATION_FORBIDDEN`, 404 `READER_NOT_FOUND`, 409 `READER_IDEMPOTENCY_MISMATCH`, 422 `content_refused` |
+| Reader work edit / feature / archive / restore | `PATCH|POST /verses/:id/reader/works/:workId…` | K + C | resend same key | 409 conflict (reload), review hold |
+| Reader / Showcase work delete | `DELETE …/works/:workId` `{expectedUpdatedAt}` | C | read the work; 404 means it's gone | 404, 409 |
+| Showcase work create | `POST /verses/:id/showcase/works` | K | same key → replay | 409 `SHOWCASE_IDEMPOTENCY_MISMATCH` |
+| Showcase / Reader profile media | `POST …/showcase/media`, `…/reader/profile/media` | K | same key | 413/415 typed media errors |
+| Save / unsave a work | `PUT /verses/:id/reader/works/:workId/save {saved}` | I | resend | 404 |
+| Reading presence | `POST …/reader/works/:workId/presence` | I (heartbeat) | ignore | 404 |
+| Showcase work view | `POST …/showcase/works/:workId/view` | **U** (counter, rate-limited) | **do not retry** | — |
+| Native comment create | Reader/Showcase `POST …/discussion` with `Idempotency-Key` + `operationId` | K (receipt) | resend same operation | 403 `comments_disabled`, **403 `comment_muted`** (set 3), 410 `operation_committed_unavailable` |
+| Native comment edit / delete | `PATCH|DELETE …/discussion/:commentId` | I (edit: same text); delete → 404 on repeat | re-read the comment | 403 `comment_muted` (edit), 404 |
+| Main comment on a Verse post | `/rora/main/feed/posts/:postId/interactions…` | K (B5 receipts) | B5 contract | B5 contract |
+| Archive identity / notes / curator / favourites | `PATCH /admin/config` (keyed) · `PUT /reader/notes` · `PATCH /reader/curator/me` · `PUT /reader/curator/favourites` | K · I · I · I | resend each part; reconcile per part (L4/L5) | 400 screening refusal |
+| Admin config (identity, statement, design) | `PATCH /verses/:id/admin/config` + `idempotencyKey` | K | same key | 400 screening, 409 slug taken |
+| Design visuals | `POST /verses/:id/design/visuals` | **U** (a retry re-uploads; the newer admission supersedes) | read `GET …/design/visuals` (pending slot) first | 202 = pending, not failure |
+| Design Studio apply | Studio apply (binding revision + idempotency key) | K + C | same key | revision conflict → reload |
+| Setup task done | `POST /verses/:id/setupTasks/:key/done` | I (upsert) | resend | 400 `SETUP_TASK_UNKNOWN`, 403 |
+| Room create | `POST /verses/:id/rooms` | D (unique active name) | on 409, read rooms; the same name means it was created | 409 name taken |
+| Channel create | `POST /verses/:id/rooms/:roomId/channels` | D (slug unique per room) | on 409, read channels | 409 `CHANNEL_SLUG_*` |
+| Room / channel edit, archive | `PATCH|DELETE …` | I | resend | 403, 404 |
+| Pin a message | `POST /verses/:id/channels/:channelId/pins` | D (unique channel + message; the 23505 used to surface as a 500, fixed `db2626d1` → 409 `PIN_EXISTS`) | read pins | 409 `PIN_EXISTS` |
+| Channel Hub message send | reliable send route (`channelHub/send`) with idempotency key + intent hash | K (receipt) | same key | 403 `CHAT_ACCESS_DENIED`, 403 `CHAT_MUTED`, 403 `CHAT_ROLE_CANNOT_POST`, 429 |
+| Channel access request | `POST …/channels/:channelId/accessRequests` | D (one pending per member and channel) | on 409 the request already exists | 409 `REQUEST_PENDING` |
+| Verse report | `POST /verses/:id/moderation/reports` | I (set 3: one open report per member and target → `200 duplicate`) | resend | 403, 10/hour rate limit |
+| Report resolve | `PATCH …/moderation/reports/:reportId` | transition-checked (`ALLOWED_TRANSITIONS`) | read the report; repeating a final transition is 409 `Cannot transition …` | 403 (escalated needs the owner), 404, 409 |
+| Invite create | `POST /verses/:id/invites` | **U** (each call mints a new token) | list invites before minting again | 403, 429 |
+| Member moderation | `POST /verses/:verseId/members/:subaccountId/moderate` | I for mute/unmute/set role (rewrites the same state); a repeated kick or ban answers 404 (the membership is no longer active) | read the members list | 400 self, 403, 404 |
+| Roles | `PUT /verses/:id/roles` | I (replace) | resend | 400 rejected roles |
+
+Rules for the client:
+- A **K** retry always reuses the original key and payload.
+- A **U** operation is never auto-retried.
+- A **D** 409 after an ambiguous attempt triggers a read, not an error toast.
+- A **404 from a runtime read** after content was shown is a definitive access loss (C6-ID.3). A **503** identity error and a **429** are transient.
+
+## C6-LIM: named serious limitations (Command Panel; V16)
+
+| ID | What | Reason | Consequence | Owner path |
+|---|---|---|---|---|
+| **CH-L1** | Channel Hub access requests cannot be approved | Channel access is role-policy based (`read_policy`/`write_policy`: members, mod, owner). There is no per-member grant row, and an approve that changed only a status would grant nothing | members can ask; the owner sees the queue and can only dismiss. To admit someone, the owner changes the channel's policy or the member's role. The sheet already says so | **NEW SYSTEM (proposal, not shipped):** per-channel member grants (a `verse_chat_channel_grants` table, approve = grant, read by `channelPolicyAllows`). It deepens Channel Hub's own purpose (channels and conversations), but it is a migration plus an authority change: an owner decision |
+| **C6-OP.1 concurrency** | two **simultaneous** Reader create submissions with one key both insert | the replay lookup isn't atomic without a database receipt | none in practice: the client single-flights a publish | option (b) `create_verse_post_v2` (sensitive; separate) |
+
+Not limitations (fixed or with a ready contract): L1–L3, L8, L11, SC-1, SC-2, SH-1, R1, R2 (server, fixed); CH-1, CH-2, CH-4, SC-3, L4, L5, L9, L10, L12, L13 (client, contracts above).
 
 ## C6-MAIN: Main integration, traced both ways (set 2; B6-1.20–1.22)
 
@@ -340,4 +466,5 @@ No migration is written or proposed in this revision (set 2).
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
 | 1 | 2026-10-20 | `6837a695` | registry and creation (all three recipes), identity projection, Reader Command Panel map, L1–L13 re-trace, Showcase/Channel Hub first pass, split saves, create/edit recovery with the live catalog read, Main consumer pointers, authorization, schema position |
-| 2 | 2026-10-21 | backend `3f048715`; this revision's docs commit | server repairs L1/L2/L3/L8/L11, SC-1, SC-2 (new), F1/F3/F4 (F4 new), C6-OP.1 (a) implemented with its client contract; new C6-SETUP; C6-MAIN traced both ways; C6-AUTH.Q1 resolved to an owner question; keyed native create RPC recorded |
+| 2 | 2026-10-21 | backend `3f048715`, docs `9ef733b7` | server repairs L1/L2/L3/L8/L11, SC-1, SC-2 (new), F1/F3/F4 (F4 new), C6-OP.1 (a) implemented with its client contract; new C6-SETUP; C6-MAIN traced both ways; C6-AUTH.Q1 resolved to an owner question; keyed native create RPC recorded |
+| 3 | 2026-10-21 | backend `2609c1c9` + `db2626d1` (pin 409); this revision's docs commit | full C6-CMD.SC and C6-CMD.CH maps; C6-CMD.SH shared sections; SH-1 (mute ignored in Reader/Showcase discussions) fixed; R1 report-queue projection (no reporter id) and R2 report dedupe; CH-1, CH-2, CH-4, SC-3 client contracts; C6-DS (Design Studio check incl. 3 disposable-Postgres proofs); C6-OPS operation map; C6-LIM named limitations (CH-L1 with a NEW SYSTEM proposal); F2 answered (client-only) |
