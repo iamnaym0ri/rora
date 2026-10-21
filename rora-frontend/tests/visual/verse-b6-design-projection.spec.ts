@@ -66,7 +66,7 @@ for (const [layout, label] of [['ink_archive', 'Ink Archive'], ['reading_room', 
 
 for (const layout of ['ink_archive', 'reading_room', 'broadsheet']) test(`unbound ${layout}: real legacy edit, persistence and locked layout`, async ({page}) => {
   await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
-  let profile = {}; const writes:any[]=[];
+  let profile = {density:"comfortable",typography:"serif"}; const writes:any[]=[];
   await openReader(page,{width:384,height:832},'owner',{layoutKey:`reader.layout.${layout}.v1`,getLegacyDesignProfile:()=>profile});
   await page.route(`**/verses/${VERSE_ID}/admin/config`,route=>{const body=route.request().postDataJSON();writes.push(body);profile=body.builder_config.designProfile;return route.fulfill({json:{ok:true}});});
   await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();
@@ -77,7 +77,7 @@ for (const layout of ['ink_archive', 'reading_room', 'broadsheet']) test(`unboun
   await page.locator('[data-role="design-accent"]').fill('#469bca');
   await page.locator('[data-role="sheet-submit"]').click();
   await expect(page.getByText('Design updated.',{exact:true})).toBeVisible();
-  expect(writes).toHaveLength(1);expect(writes[0].builder_config.designProfile.accent).toBe('#469bca');
+  expect(writes).toHaveLength(1);expect(writes[0].builder_config.designProfile).toEqual({density:'comfortable',typography:'serif',accent:'#469bca'});
   expect(JSON.stringify(writes)).not.toContain('reader.layout.');
   await page.reload();
   const root=page.locator(layout==='ink_archive'?'.rd-ink':`.rd-phone-${layout}`);await expect(root).toBeVisible();

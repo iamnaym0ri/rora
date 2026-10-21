@@ -407,3 +407,22 @@ test.describe('Reader Studio phone sweep', () => {
     await shot(page,`phone-${presetIndex}-${scale}`);
   });
 });
+
+
+test.describe('Reader Studio pending and denied states',()=>{
+ test.use({isMobile:true,hasTouch:true});
+ for(const preset of [0,1])for(const scale of [100,200])test(`notice ${preset} ${scale}`,async({page})=>{
+  await mountVerse(page,LAYOUT.ink,'V2',384,preset);
+  let release;const ready=new Promise(r=>release=r);let attempts=0;
+  await page.route(`**/verses/${VERSE_ID}/design-studio/bootstrap`,async route=>{attempts++;await ready;return route.fulfill({status:403,json:{code:'FORBIDDEN',message:'You cannot edit this Verse.'}});});
+  await page.goto(`/verse/${SLUG}/feed`);await waitForAppReady(page,'.rd');
+  await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();await page.locator('[data-role="command-panel-input"]').fill('Design Studio');await page.locator('[data-command-id="design:studio"]').click();
+  await page.evaluate(s=>document.documentElement.style.setProperty('-webkit-text-size-adjust',s+'%'),scale);
+  const root=page.locator('.rd-studio-page');await expect(root.getByRole('heading')).toHaveText('Opening Design Studio');await expect(root.getByRole('button',{name:'Retry',exact:true})).toHaveCount(0);
+  release();await expect(root.getByRole('heading')).toHaveText('Design Studio is unavailable');await expect(root).toContainText('You cannot edit this Verse.');expect(attempts).toBe(1);
+  const measure=await root.evaluate((el,fn)=>{const contrast=(0,eval)('('+fn+')')(el),frame=el.getBoundingClientRect();return {contrast,outer:scrollY,overflow:[...el.querySelectorAll('h2,p,button')].filter(e=>e.getBoundingClientRect().right>frame.right+1||e.getBoundingClientRect().left<frame.left-1).map(e=>e.textContent)}} ,commandTextContrast.toString());
+  expect(measure.contrast.failures).toEqual([]);expect(measure.overflow).toEqual([]);expect(measure.outer).toBe(0);
+  fs.writeFileSync(path.join(EVIDENCE_DIR,`notice-${preset}-${scale}.json`),JSON.stringify(measure,null,2));await shot(page,`notice-${preset}-${scale}`);
+  await root.getByRole('button',{name:'Close',exact:true}).click();await expect(root).toHaveCount(0);
+ });
+});

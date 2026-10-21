@@ -35,12 +35,12 @@ function classify(error) {
 
 // A notice still fills the plate, so it inherits the Studio's own chrome rather
 // than rendering unstyled inside a Command-shaped panel.
-function RuntimeNotice({ message, onClose, onRetry }) {
+function RuntimeNotice({ message, onClose, onRetry, title = "Design Studio is unavailable" }) {
   return (
     <div className="dsx" data-studio-runtime-notice>
       <div className="st-canvasmsg full" role="status">
         <div className="g" aria-hidden="true">◫</div>
-        <h2>Design Studio is unavailable</h2>
+        <h2>{title}</h2>
         <p>{message}</p>
         <div className="row">
           {onRetry && <button type="button" className="st-barbtn" onClick={onRetry} aria-label="Retry"><RefreshCw size={20} aria-hidden="true" /></button>}
@@ -216,7 +216,7 @@ export default function DesignStudioRuntime({
     );
   }
   if (!bootstrap) {
-    return <RuntimeNotice message="Loading the authorized design contract…" onClose={onClose} />;
+    return <RuntimeNotice title="Opening Design Studio" message="Loading your design settings…" onClose={onClose} />;
   }
   if (!contract || !materialized) {
     return (

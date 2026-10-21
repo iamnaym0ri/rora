@@ -13,3 +13,5 @@ C:\rw\main-b4\docs\reports\verse-batch6\android\unit-c-finish-2026-10-21.md
 Native self-review correction: use canonical rawPayload Verse name, override inherited short-viewport header height, remove the dark vignette over Reader cream preview, and retain the map/Close controls while the keyboard is open. Reader profile utility buttons now use accessible icons. Final build/evidence pending.
 
 Resource matrix follow-up: removal copy now consumes actual storedBytes/placementLinks dispositions, including pending cleanup and retained current references. Resource creation partial/failed edit/retry/removal fixtures cover the three Reader layouts; native Studio 200% self-review also removes repeated help copy from the fixed phone chrome to leave the edit area usable. Freeze remains9568/9568.
+
+Studio cold load now says Opening Design Studio while loading settings, separate from an unavailable/denied result. Four cream/dark100/200 failure fixtures prove contrast, containment and no automatic retry.
