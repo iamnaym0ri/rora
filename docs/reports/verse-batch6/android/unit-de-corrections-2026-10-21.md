@@ -1,6 +1,6 @@
 # Unit D review corrections and Unit E secondary journeys
 
-Task `android-address-slice`, execution `android-mviphuc9-tpjh6`. Branch `android/verse-b6`; started at `2d7a55ff5238d9b882c7525a84615b5dcfc258fa`. Product source: SOURCE_PENDING (pinned by the documentation child). No server merge this turn. The existing integrated server remains `432aa60801ad3d789c9350e91a1079c8f82616e2`.
+Task `android-address-slice`, execution `android-mviphuc9-tpjh6`. Branch `android/verse-b6`; started at `2d7a55ff5238d9b882c7525a84615b5dcfc258fa`. Product source: dbd2bca882b0076da484282d434424b0ea32f600 (pinned by the documentation child). No server merge this turn. The existing integrated server remains `432aa60801ad3d789c9350e91a1079c8f82616e2`.
 
 This is **client-progress**, as requested by the coordinator, not a replacement slice verdict. No build, install, phone input, production mutation or deployment occurred. The next build depends on one cumulative server freeze reconciliation. Independent review, installation, physical observation and owner acceptance remain separate.
 

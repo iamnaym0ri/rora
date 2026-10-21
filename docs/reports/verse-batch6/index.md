@@ -2,7 +2,7 @@
 
 ## Android
 
-Resume first: [agent context](../../batch6/agent-context/android.md). Current [D/E corrections report](android/unit-de-corrections-2026-10-21.md), [verification](android/evidence/unit-de-corrections/verification.json), product SOURCE_PENDING. Exact iMac#702 review4fe165ef fetched and four artifacts verified. Unit C STUDIO-01/Q12 closed at445447c0. Four D corrections implemented together: Send, GIF glyph, management utilities and profile host/insets/palette. E adds truthful legacy upload interactions, canonical create receipt readback, native secondary controls/contrast and isolated configuration coverage. C/I only, no build/install/new P2/O.
+Resume first: [agent context](../../batch6/agent-context/android.md). Current [D/E corrections report](android/unit-de-corrections-2026-10-21.md), [verification](android/evidence/unit-de-corrections/verification.json), product dbd2bca882b0076da484282d434424b0ea32f600. Exact iMac#702 review4fe165ef fetched and four artifacts verified. Unit C STUDIO-01/Q12 closed at445447c0. Four D corrections implemented together: Send, GIF glyph, management utilities and profile host/insets/palette. E adds truthful legacy upload interactions, canonical create receipt readback, native secondary controls/contrast and isolated configuration coverage. C/I only, no build/install/new P2/O.
 
 Server/coordinator: one cumulative reconciliation for six freeze comparisons (SC-3 command/count + useId in four management forms) and E-CREATE-RECOVERY-01 trusted B6-only replay boundary. Next Android turn: approved reconciliation then full A16 D+E matrix and final client-slice for the iMac's last review. Main UI touched none; prior Q5/Q10/Q12 unchanged. NEW SYSTEM none.
 

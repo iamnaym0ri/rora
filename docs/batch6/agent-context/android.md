@@ -2,7 +2,7 @@
 
 ## 1 RESUME HERE
 
-Unit D #702 corrections + E secondary/legacy/recovery checkpoint. Task android-address-slice; execution android-mviphuc9-tpjh6. Worktree C:/rw/main-b4; branch android/verse-b6. Product SOURCE_PENDING; publication is its docs/evidence child. Started2d7a55ff. No server merge; approved432aa608 remains integrated. Fetched exact iMac4fe165ef3d522e25edd59715eed0dfef80700355; all4 supplied artifact hashes verified.
+Unit D #702 corrections + E secondary/legacy/recovery checkpoint. Task android-address-slice; execution android-mviphuc9-tpjh6. Worktree C:/rw/main-b4; branch android/verse-b6. Product dbd2bca882b0076da484282d434424b0ea32f600; publication is its docs/evidence child. Started2d7a55ff. No server merge; approved432aa608 remains integrated. Fetched exact iMac4fe165ef3d522e25edd59715eed0dfef80700355; all4 supplied artifact hashes verified.
 
 DONE C/I: four D findings repaired together (Send44, GIFstroke, utilityicons, profile runtime/viewport/palette/inert/Back). Label ids4management forms. E legacy drag only on new draft; ambiguous upload checks read state, never repeats upload; native create receipt resolves only canonical native work. Showcase native discussion/material icons, readable avatar/glyphs. Existing Creator/Studio locks preserved. I: Hub14+4management supplement; Showcase44unique passing scoped cases (37broad+6delta minus3overlap+4legacyphone); node11. Lint0errors4warnings. Legacy34px controls repaired44; exact design endpoint owns its error, no covering global dialog. Full counts/failed-run history in verification. Unit C STUDIO-01 and ownerQ12 CLOSED by imac#702 on445447c0; carry unchanged Reader proof.
 
@@ -18,7 +18,7 @@ WORKTREE: turn-owned files committed. Preserve original5untracked: docs/reports/
 
 ## 2 READ FIRST
 
-- docs/reports/verse-batch6/android/unit-de-corrections-2026-10-21.md + evidence/unit-de-corrections/verification.json @ SOURCE_PENDING; index Android section; ledger.
+- docs/reports/verse-batch6/android/unit-de-corrections-2026-10-21.md + evidence/unit-de-corrections/verification.json @ dbd2bca882b0076da484282d434424b0ea32f600; index Android section; ledger.
 - Exact review4fe165ef: docs/reports/verse-batch6/imac/slice-review-445447c0.md. Four inputsha receipts in new evidence/review-inputs.json. UnitCclear; D4 corrections still need P2.
 - Previous unit-e-operations-2026-10-21.md @839f98c289315523d05a02e939ca07d6f56b8549; server/set19-2026-10-21.md @432aa60801ad3d789c9350e91a1079c8f82616e2. contracts.md C6-CMD.SC/SC-3,C6-OP.1,SC-OP,C6-DS,L13; backend freeze README.
 - unit-d-complete-2026-10-21.md + evidence/unit-d-complete/verification.json exact445447c0; productbd9b9c9e. AcceptedQ9 direction imac/showcase-direction.md @b4accbf8; E foundation583d8b02. Prior Reader unit-c-finish and preview/recovery reports linked in index.
@@ -59,4 +59,4 @@ WORKTREE: turn-owned files committed. Preserve original5untracked: docs/reports/
 - 2026-10-21 prior: B pass#660; C56504e6f; D roles/recovery8e0cb7f/57418695; freeze01–03 resolved; Preview/popover2c223348/b879/9b0276e8.
 - 2026-10-21 D: bd9b9c9e/445447c0, A16 completed,12drafts0actions preserved. iMac#702 closesCPreview/Q12, raises4D defects.
 - 2026-10-21 E: foundation583d8b02; operations839f98c2 integrated432aa608, SC-3/durablework/V2/Creator; twofreeze deltas; noP2.
-- 2026-10-21 D/E: SOURCE_PENDING fourD fixes + nativeEsecondary/receipt/legacy and isolated414matrix; sixfreeze deltas needONEserver reconciliation; no build/P2. One client-progress; finalslice next afterA16.
+- 2026-10-21 D/E: dbd2bca882b0076da484282d434424b0ea32f600 fourD fixes + nativeEsecondary/receipt/legacy and isolated414matrix; sixfreeze deltas needONEserver reconciliation; no build/P2. One client-progress; finalslice next afterA16.

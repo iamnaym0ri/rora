@@ -1,0 +1,12 @@
+{
+  "productCommit": "dbd2bca882b0076da484282d434424b0ea32f600",
+  "trees": {
+    "rora-frontend": "3a0b5864b745892f424847ffe75cd497c98ce668",
+    "rora-frontend/src": "828c5b425e88e244479d2d0825dbbb963ff853b4",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "0b95196b82a82201300f83488b9b77ef72b14285",
+    "shared": "cf8e0a9da01140f2c26e782c68b00e7504bd1941"
+  },
+  "noBuildOrInstall": true
+}
