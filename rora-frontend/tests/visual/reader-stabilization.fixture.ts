@@ -158,7 +158,7 @@ export type ReaderRole = "owner" | "member" | "visitor";
 
 export type ReaderMockOptions = {
   runtimeSetup?: Array<{ key: string; label: string; commandId: string; done: boolean }>;
-  setupProgress?: Array<{ key: string; commandId: string; done: boolean }>;
+  setupProgress?: Array<{ key: string; commandId: string; done: boolean | null }>;
   recordedSetup?: Array<{ task_key: string; completed_at: string }>;
   archiveUrl?: string;
   longIdentity?: boolean;

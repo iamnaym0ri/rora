@@ -107,7 +107,7 @@ test('phone menu is an isolated index, nested Back and simulated IME fit', async
   await expect(page.locator('.verse-surface')).not.toHaveAttribute('inert', '');
 });
 
-for (const [index, preset] of [READER_PRESETS_V2[0], READER_PRESETS_V2.find(p => p.polarity === 'light') || READER_PRESETS_V2[3]].entries()) {
+for (const [index, preset] of [READER_PRESETS_V2[1], READER_PRESETS_V2[0]].entries()) {
   test(`D5 configuration ${index + 1}: home, work and menu retain projected tokens`, async ({ page }, info) => {
     const surfaces = resolveReaderPresentationV2(preset);
     await openReader(page, phone, 'owner', { worksOverride: works, verseTitle: index ? 'Daylight Letters' : 'Night Margins', presentationSurfaces: surfaces });
@@ -257,6 +257,39 @@ test('setup on an old compiled manifest resolves server command IDs to real work
   await feature.getByRole('button').click();
   await expect(page.locator('.rd-command-page')).toHaveCount(0);
   await expect(page.locator('[data-role="worklist"]')).toBeVisible();
+});
+
+test('unknown setup completion is neutral and cannot be offered as the next task', async ({ page }) => {
+  await openReader(page, phone, 'owner', {
+    setupProgress: [{ key: 'feature-work', done: null, commandId: 'reader:feature-work' }],
+    recordedSetup: [{ task_key: 'feature-work', completed_at: '2026-10-18T00:00:00Z' }],
+  });
+  await command(page, 'reader:view-setup', 'Open setup checklist');
+  const feature = page.locator('.v-command-panel-setup-tasks li').filter({ hasText: 'Feature' });
+  await expect(feature).toHaveAttribute('data-task-state', 'unknown');
+  await expect(feature).toContainText('Not checked');
+  await expect(feature.getByRole('button')).toHaveCount(0);
+});
+
+test('phone arrival puts a work ahead of statistics and owner tools', async ({ page }) => {
+  await openReader(page, phone, 'owner');
+  await insets(page);
+  await expect(page.locator('.rd-compact-curator')).toContainText('E. Marchetti');
+  await expect(page.locator('[data-role="archive-stats"]')).toHaveCount(0);
+  await expect(page.locator('[data-role="reader-setup"]')).toHaveCount(0);
+  await expect(page.locator('[data-role="worklist"] button').filter({ hasText: /^Edit/ })).toHaveCount(0);
+  expect((await page.locator('.rd-featc').first().boundingBox())!.y).toBeLessThan(500);
+  expect(await page.locator('.rd-nav button').allTextContents()).toEqual(['Archive', 'Saved', 'References', 'Curator']);
+});
+
+test('confirmed create with unknown review state does not claim visible publication', async ({ page }) => {
+  await openReader(page, phone, 'owner');
+  await page.route('**/verses/aesthetic/posts/create', route => route.fulfill({ json: { postId: 9001, review: { status: 'unknown' } } }));
+  await command(page, 'reader:new-work', 'Publish a new work');
+  await page.getByLabel('Title', { exact: true }).fill('A confirmed work');
+  await page.getByLabel('Body optional with a file', { exact: true }).fill('Kept by the server.');
+  await page.getByRole('button', { name: 'Publish work', exact: true }).click();
+  await expect(page.getByText('Work published. Its current review status could not be checked.', { exact: true })).toBeVisible();
 });
 
 test('curator split failure retains choices and dirty close keeps the editor', async ({ page }) => {

@@ -212,12 +212,13 @@ export function CommandPanelSetupSection({
         ) : (
           <ul className="v-command-panel-setup-tasks">
             {tasks.map((task) => {
-              const isDone = task?.done === true || done.has(task?.key);
+              const isUnknown = task?.done === null;
+              const isDone = !isUnknown && (task?.done === true || done.has(task?.key));
               const taskCommand = commandForSetupTask(task, commandByIntent, commandById);
               return (
-                <li key={task.key} data-task-state={isDone ? "done" : "not_done"}>
-                  <span className={`v-command-panel-setup-state is-${isDone ? "done" : "pending"}`}>
-                    {isDone ? "Done" : "To do"}
+                <li key={task.key} data-task-state={isUnknown ? "unknown" : isDone ? "done" : "not_done"}>
+                  <span className={`v-command-panel-setup-state is-${isUnknown ? "unknown" : isDone ? "done" : "pending"}`}>
+                    {isUnknown ? "Not checked" : isDone ? "Done" : "To do"}
                   </span>
                   <span className="v-command-panel-setup-task-copy">
                     <strong>{task.label || task.title || task.key}</strong>
@@ -228,7 +229,7 @@ export function CommandPanelSetupSection({
                       cannot run (`Pick a channel first`) spends a click to
                       learn something the row already knows — the reason moves
                       into the title so the operator reads it before clicking. */}
-                  {!isDone && taskCommand && (
+                  {!isDone && !isUnknown && taskCommand && (
                     <button
                       type="button"
                       data-role="command-panel-setup-open"

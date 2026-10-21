@@ -119,6 +119,7 @@ export default function ReaderView({
   paperMode = false,
   onTogglePaper,
   onEdit,
+  onFeature,
   onArchive,
   onRestore,
   onDelete,
@@ -621,6 +622,7 @@ export default function ReaderView({
         </div>}
         <div className="rd-reading-options">
           {onEdit && !work.archivedAt && <button className="rd-btn" type="button" onClick={() => { setMoreOpen(false); onEdit(work); }}>Edit work</button>}
+          {onFeature && !work.archivedAt && <button className="rd-btn" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onFeature(work); }}>{work.featured ? "Unfeature work" : "Feature work"}</button>}
           {onArchive && !work.archivedAt && <button className="rd-btn" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onArchive(work); }}>Archive work</button>}
           {onRestore && work.archivedAt && <button className="rd-btn" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onRestore(work); }}>Restore work</button>}
           {onDelete && <button className="rd-btn danger" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onDelete(work); }}>Delete work</button>}

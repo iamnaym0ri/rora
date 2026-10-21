@@ -269,7 +269,7 @@ export function ReaderTopicIndex({
 // capabilities, the pending map, the curator fallback name and the actions — a
 // root supplies placement (`columns`, `preview`) and nothing else.
 export function ReaderWorkRow({ work, ctx, archived = false, columns = false, preview = true }) {
-  const { capabilities, pending, actions, curatorName } = ctx;
+  const { capabilities, pending, actions, curatorName, compact = false } = ctx;
   const featurePending = Boolean(pending[`${work.id}:feature`]);
   const archivePending = Boolean(pending[`${work.id}:archive`]);
   const restorePending = Boolean(pending[`${work.id}:restore`]);
@@ -304,13 +304,13 @@ export function ReaderWorkRow({ work, ctx, archived = false, columns = false, pr
           </button>
         ) : <span>{work.author?.name || curatorName}</span>}
         <span aria-hidden="true">·</span><span>{readingMinutes(work)} min</span>
-        {presenceCopy ? <><span aria-hidden="true">·</span><span className="rd-presence">
+        {!compact && presenceCopy ? <><span aria-hidden="true">·</span><span className="rd-presence">
           <Users size={11} aria-hidden="true" /> {presenceCopy}
         </span></> : null}
         {work.discussionEnabled ? <><span aria-hidden="true">·</span><span>
           <MessageCircle size={11} aria-hidden="true" /> {work.discussion?.total || 0}
         </span></> : null}
-        {capabilities.canManageWorks && !archived ? <>
+        {capabilities.canManageWorks && !archived && !compact ? <>
           <button type="button" className="rd-alink" disabled={actionPending}
             onClick={() => actions.beginCompose(work)}>
             <PenLine size={12} aria-hidden="true" /> Edit<span className="rd-sr"> “{work.title}”</span>
@@ -354,7 +354,7 @@ export function ReaderWorkRow({ work, ctx, archived = false, columns = false, pr
           <button type="button" className="rd-alink" onClick={() => actions.openWork(work)}>
             <BookOpen size={12} aria-hidden="true" /> Open<span className="rd-sr"> “{work.title}”</span>
           </button>
-        ) : (
+        ) : !compact ? (
           <>
             <button type="button" className="rd-alink" onClick={() => actions.toggleSave(work)} disabled={savePending}>
               {savePending ? <Loader2 size={12} className="rd-skel-spin" aria-hidden="true" />
@@ -365,9 +365,9 @@ export function ReaderWorkRow({ work, ctx, archived = false, columns = false, pr
               <Share2 size={12} aria-hidden="true" /> Share<span className="rd-sr"> “{work.title}”</span>
             </button>
           </>
-        )}
+        ) : null}
       </div>
-      {preview && work.discussionEnabled && work.discussion?.preview?.length ? (
+      {!compact && preview && work.discussionEnabled && work.discussion?.preview?.length ? (
         <div className="rd-discussion-preview" data-role="reader-discussion-preview">
           {work.discussion.preview.slice(0, 2).map((comment) => (
             <p key={comment.id}><b>{comment.author?.displayName || "Former member"}</b> {comment.text}</p>
@@ -721,7 +721,7 @@ export function ReaderNoteBoard({ notes, canEditNotes, onEdit, bounded = null })
 // delay the archive itself.
 export function ReaderSetupPanel({ setupTasks, open, onToggleOpen, onDismiss, onActivate, collapsible = false }) {
   const complete = setupTasks.filter((task) => task.done).length;
-  const nextTask = setupTasks.find((task) => !task.done) || null;
+  const nextTask = setupTasks.find((task) => task.done === false) || null;
   return (
     <section className={`rd-setup${open ? " is-open" : ""}${collapsible ? " is-collapsible" : ""}`}
       data-role="reader-setup" aria-labelledby="rd-setup-title">
@@ -751,12 +751,12 @@ export function ReaderSetupPanel({ setupTasks, open, onToggleOpen, onDismiss, on
         {setupTasks.map((task, index) => (
           <li key={task.key}>
             <button type="button" className={`rd-task${task.done ? " done" : ""}`}
-              disabled={task.done} onClick={() => onActivate(task)} title={task.hint || ""}>
+              disabled={task.done !== false} onClick={() => onActivate(task)} title={task.done === null ? "Completion could not be checked" : task.hint || ""}>
               <span className="ord" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               {/* The tick is drawn in CSS, not typed — see `.rd-task .cb`. */}
               <span className="cb" aria-hidden="true" />
               <span className="lab">{task.label}</span>
-              <span className="rd-sr">{task.done ? " — done" : " — not done yet"}</span>
+              <span className="rd-sr">{task.done === null ? " — not checked" : task.done ? " — done" : " — not done yet"}</span>
             </button>
           </li>
         ))}

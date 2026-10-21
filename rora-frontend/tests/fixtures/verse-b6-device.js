@@ -1,0 +1,37 @@
+// Opt-in installed fixture only. A distinct WebView origin protects the owner's
+// localStorage/IndexedDB; all API traffic is served in memory, deny by default.
+import axios from 'axios';
+import data from './verse-b6-device-data.json';
+if (location.hostname !== 'b6-reader-fixture.local') throw new Error('Fixture requires its isolated origin');
+window.__B6_DEVICE_FIXTURE__ = { requests: [], blocked: [] };
+const proof = window.__B6_DEVICE_FIXTURE__;
+const fetchAsset = window.fetch.bind(window);
+window.fetch = (input, init) => new URL(typeof input === 'string' ? input : input.url, location.href).origin === location.origin
+  ? fetchAsset(input, init) : Promise.reject(new Error('Fixture blocks external fetch'));
+const open = XMLHttpRequest.prototype.open;
+XMLHttpRequest.prototype.open = function(method, url, ...args) {
+  if (new URL(url, location.href).origin !== location.origin) throw new Error('Fixture blocks external XHR');
+  return open.call(this, method, url, ...args);
+};
+window.EventSource = class { close() {} addEventListener() {} removeEventListener() {} };
+window.WebSocket = class { close() {} addEventListener() {} removeEventListener() {} };
+const joined = data.variants.map(v => ({ verseId: v.id, verse_id: v.id, slug: v.slug, verseType: v.slug, verseKey: v.slug, title: v.name, name: v.name, display_name: v.name, recipe_key: 'reader', isMember: true, isOwner: true, member_count: 4, identity: { displayName: v.name, nativeFontFamily: v.preset ? 'Space Grotesk' : 'Spectral' } }));
+axios.defaults.adapter = async config => {
+  const path = new URL(config.url, 'https://fixture.invalid').pathname;
+  const method = String(config.method || 'get').toUpperCase();
+  proof.requests.push({ method, path });
+  let response;
+  if (/\/verses\/(hub|joined|joined-list)$/.test(path)) response = { status: 200, data: { joined, subaccounts: joined, directory: [], recommended: [], settingsContext: {} } };
+  if (path === '/rora/main/verses/metadata') response = { status: 200, data: { metadata: {} } };
+  for (const v of data.variants) if (v.responses[path]) response = v.responses[path];
+  response ||= data.common[path];
+  if (method !== 'GET') response = /\/presence$/.test(path) || /\/activity/.test(path)
+    ? { status: 200, data: { ok: true, presence: { total: 0, members: [] } } }
+    : { status: 503, data: { message: 'Writes are disabled in this phone fixture.' } };
+  if (!response) { proof.blocked.push(path); response = { status: 200, data: {} }; }
+  const result = { ...response, statusText: '', headers: {}, config };
+  if (response.status >= 400) throw Object.assign(new Error(response.data.message || 'Fixture request unavailable'), { response: result, config });
+  return result;
+};
+history.replaceState(null, '', '/main/verses');
+void import('../../src/main.jsx');

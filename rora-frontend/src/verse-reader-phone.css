@@ -23,11 +23,34 @@
   }
   .rd-phone-exit { grid-column: 1; grid-row: 1; }
   .rd-phone-menu { grid-column: 3; grid-row: 1; }
-  .rd-ink .rd-chrome .rd-nav { grid-row: 2; grid-column: 1 / -1; width: 100%; overflow-x: auto; padding: 4px 0; }
-  .rd-ink .rd-chrome .rd-nav button { min-height: 44px; flex: none; }
+  .rd-ink .rd-chrome .rd-nav { grid-row: 2; grid-column: 1 / -1; width: 100%; max-width: none; overflow-x: auto; padding: 4px 0; gap: 2px; }
+  .rd-ink .rd-chrome .rd-nav button { min-height: 44px; flex: 1 0 auto; padding-inline: 10px; }
   .rd.rd-ink .rd-chrome .rd-mast-acts { display: none; }
   .verse-surface:has(.rd-ink) > .rora-cmd-launcher { display: none; }
   .rd-ink .rd-scroll { min-height: 0; overscroll-behavior: contain; scroll-padding-block: 16px; }
+  .rd-ink .rd-page { width: 100%; max-width: 100%; padding: 20px 20px 32px; }
+  .rd-ink .rd-mast { margin-bottom: 24px; padding-bottom: 16px; }
+  .rd-ink .rd-mast h1 { margin-bottom: 8px; }
+  .rd-ink .rd-mast .desc { font-size: 16px; margin-bottom: 8px; }
+  .rd-compact-curator { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--rd-dim); font: 13px/1.5 var(--rd-ui); text-align: start; }
+  .rd-compact-curator strong { color: var(--rd-tx); font-weight: 500; }
+  .rd-ink .rd-block { margin-bottom: 28px; }
+  .rd-ink .rd-sec.major h2 { font-size: 24px; }
+  .rd-ink .rd-feat-heading { margin-bottom: 12px; }
+  .rd-ink .rd-feat-heading .mk { display: none; }
+  .rd-ink .rd-feat { grid-template-columns: 1fr; gap: 12px; }
+  .rd-ink .rd-featc { min-height: 0; padding: 18px; }
+  .rd-ink .rd-featc .star { display: none; }
+  .rd-ink .rd-featc .ti { font-size: 24px; }
+  .rd-ink .rd-featc .pv { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .rd-ink .rd-works-heading { margin-bottom: 4px; gap: 8px; }
+  .rd-ink .rd-work { min-height: 0; padding: 18px 0; gap: 8px; }
+  .rd-ink .rd-work h3 { font-size: 22px; }
+  .rd-ink .rd-work-open { min-height: 44px; }
+  .rd-ink .rd-work .excerpt { font-size: 15px; line-height: 1.55; margin: 0; }
+  .rd-ink .rd-work .foot { gap: 7px; }
+  .rd-ink .rd-work .rd-profile-link { min-height: 44px; }
+  .rd-ink .rd-topics button { min-height: 44px; }
 
   .rd-ink .rd-note-scrim, .rd-command-page .rd-note-scrim {
     top: var(--mobile-visible-top, 0px); bottom: auto;

@@ -610,7 +610,9 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
             headers: { "Content-Type": "multipart/form-data" },
           });
           // A new work held for review is not "published" (8B server checkpoint S).
-          accepted = createResponseOutcome(response.data);
+          accepted = response.data?.review?.status === "unknown"
+            ? { outcome: "review_unknown", notice: "Work published. Its current review status could not be checked." }
+            : createResponseOutcome(response.data);
           const id = response.data?.postId || response.data?.id || response.data?.post?.id;
           if (!id) throw new Error("Publication could not be confirmed.");
           effectiveDraft = { ...effectiveDraft, publishAttempt: { meta, postId: id, outcome: accepted } };
@@ -626,7 +628,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         setActiveWork(saved);
         applyUrl({ section: "archive", topic: nav.topic, workId: saved.id }, { replace: true });
       }
-      if (accepted?.outcome === EDIT_OUTCOME.HELD) raiseNotice(accepted.notice, "review");
+      if (accepted?.outcome === EDIT_OUTCOME.HELD || accepted?.outcome === "review_unknown") raiseNotice(accepted.notice, "review");
       else raiseNotice(compose.mode === "edit" ? "Changes saved." : accepted?.outcome === "recovered" ? "Publication confirmed." : "Work published.", "success");
     } catch (err) {
       // A typed pre-commit rejection permits editing. Ambiguity keeps the

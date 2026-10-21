@@ -1,8 +1,8 @@
 // READER LAYOUT — "Ink Archive" (reader.layout.ink_archive.v1).
 //
 // Canonical arrangement and compatibility default. B6 repairs the phone frame,
-// route position and reading mode here; the archive home composition remains
-// pending its design checkpoint. Desktop/tablet keep the existing arrangement.
+// route position, reading mode and the approved collection-first phone home.
+// Desktop/tablet keep the existing arrangement.
 //
 // This root owns no transport, cache, timer, draft, permission or normalization.
 // It receives the already-authorized grouped model from `ReaderArchiveHost`.
@@ -96,13 +96,13 @@ export default function ReaderInkArchiveRoot({
       <nav className="rd-nav" aria-label="Reader sections">
         {[
           ...READER_SECTIONS,
-          ...(capabilities.canManageWorks ? [{ key: "archived", label: "Archived" }] : []),
+          ...(!isPhone && capabilities.canManageWorks ? [{ key: "archived", label: "Archived" }] : []),
         ].map((section) => (
           <button key={section.key} type="button" className={nav.section === section.key ? "on" : ""}
             aria-current={nav.section === section.key ? "page" : undefined}
             onClick={() => actions.setSection(section.key)}>{section.label}</button>
         ))}
-        {!preview ? (
+        {!isPhone && !preview ? (
           <button type="button" className={!capabilities.canEditOwnProfile ? "is-muted" : ""}
             disabled={!capabilities.canEditOwnProfile}
             title={!capabilities.canEditOwnProfile ? "Your Reader profile is the curator profile." : undefined}
@@ -203,7 +203,7 @@ export default function ReaderInkArchiveRoot({
       works={filteredWorks}
       state={worksState}
       errorMessage={worksError}
-      ctx={workRowCtx}
+      ctx={isPhone ? { ...workRowCtx, compact: true } : workRowCtx}
       topic={nav.topic}
       onClearTopic={() => actions.setTopic("all")}
       onCompose={() => actions.beginCompose(null)}
@@ -216,9 +216,13 @@ export default function ReaderInkArchiveRoot({
   const renderHome = () => (
     <>
       <header className="rd-mast" data-role="masthead">
-        <div className="lbl"><Library size={12} aria-hidden="true" /> {ui.recipeLabel || "Reader"} · {ui.surfaceLabel || "Archive"}</div>
+        {!isPhone && <div className="lbl"><Library size={12} aria-hidden="true" /> {ui.recipeLabel || "Reader"} · {ui.surfaceLabel || "Archive"}</div>}
         <h1>{archiveTitle}</h1><p className="desc">{archiveDescription}</p>
-        {preview ? (
+        {isPhone ? (
+          <button type="button" className="rd-compact-curator" onClick={() => actions.setSection("curator")}>
+            <span>Curated by</span> <strong>{curator.displayName}</strong>
+          </button>
+        ) : preview ? (
           // The archive's facets, named and uncounted.
           <p className="line">
             <b>Curator</b><span className="sep" aria-hidden="true" /><span>Works</span>
@@ -264,12 +268,12 @@ export default function ReaderInkArchiveRoot({
             ) : null}
           </div>
         </section>
-      ) : renderSetup()}
+      ) : !isPhone && renderSetup()}
       {isFirstRun ? null : (<>
       {/* Curator card, then References, then the full-width Works index. The
           profile/reference region sits ABOVE Works so the works list can span
           the whole content width beneath it. */}
-      <div className="rd-block rd-curator-notes-grid">
+      {!isPhone && <div className="rd-block rd-curator-notes-grid">
         <ReaderCuratorCard
           identity={identity}
           capabilities={capabilities}
@@ -279,7 +283,7 @@ export default function ReaderInkArchiveRoot({
           referenceCountKnown={referenceCountKnown}
         />
         <ReaderNoteBoard notes={notes} canEditNotes={capabilities.canEditNotes} onEdit={actions.openIdentityEditor} />
-      </div>
+      </div>}
       {/* Owner-intended reading order: Curator + Notes, then the Featured
           spotlight, then the Works heading/rail and the full index. Feature-first
           SERVER ordering inside the works projection is untouched. */}
@@ -391,6 +395,7 @@ export default function ReaderInkArchiveRoot({
           onShare={activeWork.archivedAt ? null : actions.shareWork} onOpenResource={actions.openResource}
           paperMode={paperMode} onTogglePaper={setPaperMode}
           onEdit={capabilities.canManageWorks ? actions.beginCompose : null}
+          onFeature={capabilities.canManageWorks ? actions.featureWork : null}
           onArchive={capabilities.canManageWorks ? actions.requestArchive : null}
           onRestore={capabilities.canManageWorks ? actions.requestRestore : null}
           onDelete={capabilities.canManageWorks ? actions.requestDelete : null}
