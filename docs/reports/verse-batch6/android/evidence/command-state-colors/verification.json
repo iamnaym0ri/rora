@@ -1727,11 +1727,11 @@
     },
     {
       "name": "legal-readiness.txt",
-      "sha256": "b0cbe32c3eb7fa3adf9bb3a75915880cbc7a112282e9579faa560c60db0b1349"
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b"
     },
     {
       "name": "lint.txt",
-      "sha256": "6c1f0e8dac95a0f042f246cbf4549af6b913af7c8daa569a28fda4334087566e"
+      "sha256": "f5f15846c04d78d0c4d62b97f9c8c36abbf9d8f395e341a3b0f794f039b38bcd"
     },
     {
       "name": "literals-before.json",
@@ -2067,7 +2067,7 @@
     },
     {
       "name": "verify.mjs",
-      "sha256": "b986adce28343f52a3c02f5e87bec8bfdd4cd1004c69712bb8ca94985dbad074"
+      "sha256": "9ce423e2f56409e1496653be9b2edcf5c9cc167b0629952c3ef986014f752057"
     },
     {
       "name": "webview.txt",
