@@ -1,0 +1,89 @@
+{
+  "method": "20 published native screenshots directly viewed by iMac reviewer; all eight actual failed states plus representative color specimens; vertical scroll crops are not horizontal clipping; specimens certify color roles only",
+  "captures": [
+    {
+      "file": "iphone-daylight-100-insights.png",
+      "sha256": "d3ab165263c7f93559b9bdd24861de276287384f81da8355e7f6c73f6c1cd054"
+    },
+    {
+      "file": "iphone-daylight-100-moderation-clean.png",
+      "sha256": "f35fd10eccfb3eec485c6edd656a3947ddd695c15203a34eabcadac2d588afd5"
+    },
+    {
+      "file": "iphone-daylight-100-states-disabled.png",
+      "sha256": "521259d7bbf48c1e50212ae52cc55aeb0010768444f7cc4bd17b6c3936719f3d"
+    },
+    {
+      "file": "iphone-daylight-100-states-scroll-0.png",
+      "sha256": "c602c89571e6e6d97b0ff069232d69b3db405ab4ae3e6a10866b08b165ef373e"
+    },
+    {
+      "file": "iphone-daylight-100-states.png",
+      "sha256": "e0aa4d642e5f130043ea3f8a75fc06bfa575d8239876f1933dce4e78c78b8c55"
+    },
+    {
+      "file": "iphone-daylight-200-insights.png",
+      "sha256": "ac251c690e362be81ac0e540e1538478293dccfc08f3ef4d1add15f1c5ff581c"
+    },
+    {
+      "file": "iphone-daylight-200-moderation.png",
+      "sha256": "06a92675bef927f07a3e8743cf35d507e04c685d683eb2c6124bd316e057d1a8"
+    },
+    {
+      "file": "iphone-daylight-200-states-meta.png",
+      "sha256": "5b4bcc22954f9e543a2f06514730fa9349cb0760ec6752474f96b7696a59fc08"
+    },
+    {
+      "file": "iphone-daylight-200-states-scroll-2.png",
+      "sha256": "5437d7b315e2548a6068c84d4634c520a75d9f3c59e2dafd3b1baef7bf92328c"
+    },
+    {
+      "file": "iphone-daylight-200-states.png",
+      "sha256": "c88daef87eb7be2f8831ed061704f2b067f932feaee11da64b8d8070f7bcc7b6"
+    },
+    {
+      "file": "iphone-night-100-insights.png",
+      "sha256": "4c8fe611a8926141210e71b94ecad82dfcd0a042cd29ee51f03e911576ed8893"
+    },
+    {
+      "file": "iphone-night-100-moderation.png",
+      "sha256": "a67f673578e62eb8b40927e30334b8e11b75e1a9e517c3779cabd78b544beeb7"
+    },
+    {
+      "file": "iphone-night-100-states-scroll-0.png",
+      "sha256": "0559b916ac455759a62eaeb391f6c7ec85988714e995e29efccdf4341d12db07"
+    },
+    {
+      "file": "iphone-night-100-states-scroll-2.png",
+      "sha256": "e00ca9e9a786808c15c2b253ca8b8df25814c456bb1983e3967742c661e928e7"
+    },
+    {
+      "file": "iphone-night-100-states.png",
+      "sha256": "40fc7c65a65bc34f040169a320666f37068e9dfeef174ede9f2d778433817771"
+    },
+    {
+      "file": "iphone-night-200-insights.png",
+      "sha256": "28318313c80ee384e9a77638751e88dddb355d0a481a5d5816b5b1be9345d4cf"
+    },
+    {
+      "file": "iphone-night-200-moderation.png",
+      "sha256": "9eb89d58df5f458e31331ec509a30f1dd4b905b42c53bf050ebe35523a07e5ff"
+    },
+    {
+      "file": "iphone-night-200-states-scroll-2.png",
+      "sha256": "0e1db3bb75eb97f96e3618c1668a2c2a73dd60977e0303d53312fa4be0f25f40"
+    },
+    {
+      "file": "iphone-night-200-states-scroll-4.png",
+      "sha256": "481681129eb39e2911c313fecb10b42ba2d57ee66f1d531a158c63209d6c8b3b"
+    },
+    {
+      "file": "iphone-night-200-states.png",
+      "sha256": "ff6e00acac296362a6f46ea44ed484157fc3d25706d8c586d5a0f03cf6724935"
+    }
+  ],
+  "findings": [],
+  "notes": [
+    "Cream200 Insights uses the earlier clean capture: failure text and heading visible, dev clock overlay below body. Later capture has unrelated notification and stays private. No extra install to recapture."
+  ]
+}

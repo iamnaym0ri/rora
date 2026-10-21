@@ -1,0 +1,34 @@
+{
+  "iosBuild": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n \"go\": true,\n \"reason\": \"not paused, batch active, action allowed for this task\"\n}"
+      }
+    ],
+    "structuredContent": {
+      "go": true,
+      "reason": "not paused, batch active, action allowed for this task"
+    },
+    "isError": false
+  },
+  "fixtureInstall": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n \"go\": true,\n \"reason\": \"not paused, batch active, action allowed for this task\"\n}"
+      }
+    ],
+    "structuredContent": {
+      "go": true,
+      "reason": "not paused, batch active, action allowed for this task"
+    },
+    "isError": false
+  },
+  "ordinaryBuildReuse": {
+    "action": "ios-build",
+    "go": true,
+    "reason": "not paused, batch active, action allowed for this task",
+    "actualBuildPerformed": false
+  }
+}

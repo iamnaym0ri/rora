@@ -1,0 +1,10 @@
+if(!window.__B6_DEVICE_FIXTURE__)throw Error('fixture required');
+const root=document.querySelector('.rd-command-page .v-command-panel');if(!root)throw Error('panel required');
+const nodes=[],indices=new Map(),node=e=>{if(indices.has(e))return indices.get(e);const i=nodes.length;indices.set(e,i);const s=getComputedStyle(e);nodes.push({class:String(e.className),background:s.backgroundColor,image:s.backgroundImage,opacity:s.opacity});return i;};
+const rows=[];
+for(const e of [root,...root.querySelectorAll('*')]){const s=getComputedStyle(e),r=e.getBoundingClientRect();if(e.closest('svg,script,style')||!r.width||!r.height||s.visibility!=='visible')continue;
+const t=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();const control=e.matches('select')?e.selectedOptions[0]?.textContent:e.matches('input,textarea')?e.value||e.placeholder:'';if(!t&&!control)continue;
+const placeholder=!t&&!e.value&&!!e.placeholder,ink=placeholder?getComputedStyle(e,'::placeholder'):s;
+const chain=[];for(let p=e;p;p=p.parentElement)chain.push(node(p));
+rows.push({text:t||control,tag:e.tagName,class:String(e.className),font:s.fontFamily,size:s.fontSize,foreground:ink.webkitTextFillColor&&ink.webkitTextFillColor!=='currentcolor'?ink.webkitTextFillColor:ink.color,inkOpacity:placeholder?ink.opacity:'1',disabled:e.matches(':disabled')||!!e.closest('.is-disabled'),chain,rect:r.toJSON()});}
+const sample=document.querySelector('[data-b6-state-samples]');return {at:new Date().toISOString(),path:location.pathname,viewport:{width:innerWidth,height:innerHeight,vvHeight:visualViewport.height,zoom:visualViewport.scale},adjust:document.documentElement.style.webkitTextSizeAdjust,outerY:scrollY,nodes,rows,sample:sample?{scrollTop:sample.scrollTop,clientHeight:sample.clientHeight,scrollHeight:sample.scrollHeight}:null};

@@ -1,0 +1,6218 @@
+{
+  "at": "2026-10-21T10:46:22.637Z",
+  "path": "/verse/night-margins/feed",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vvHeight": 896,
+    "zoom": 1
+  },
+  "adjust": "200%",
+  "outerY": 0,
+  "nodes": [
+    {
+      "class": "v-command-panel-resource-btn",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel v-command-panel--admin",
+      "background": "rgb(13, 16, 20)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-sheet",
+      "background": "rgb(13, 16, 20)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-overlay-panel v-overlay-panel--command-panel",
+      "background": "rgb(13, 16, 20)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-overlay-root variant-modal rd rd-command-page",
+      "background": "rgb(13, 16, 20)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "rora-verse-runtime is-phone",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "rd-command-name",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-head",
+      "background": "rgb(19, 24, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-input",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-search",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-state",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-state is-unavailable is-tone-failed",
+      "background": "color(srgb 0.129311 0.136728 0.151473)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-retry",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-state is-unavailable is-tone-failed",
+      "background": "color(srgb 0.129311 0.136728 0.151473)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-retry",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-number",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-value is-unavailable is-tone-failed",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-reason",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-note is-unavailable is-tone-failed",
+      "background": "color(srgb 0.129311 0.136728 0.151473)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-state is-unavailable is-tone-failed",
+      "background": "color(srgb 0.129311 0.136728 0.151473)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-retry",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-number",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-value is-unavailable is-tone-failed",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-reason",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-note is-unavailable is-tone-failed",
+      "background": "color(srgb 0.129311 0.136728 0.151473)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-state is-unavailable is-tone-pending",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-number",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-value is-unavailable is-tone-pending",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-reason",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-note is-unavailable is-tone-pending",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-state is-unavailable is-tone-not_here",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-number",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-value is-unavailable is-tone-not_here",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-reason",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-note is-unavailable is-tone-not_here",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-number",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-value is-not_applicable is-tone-not_here",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-telemetry-reason",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-history-empty",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-design-notice",
+      "background": "color(srgb 0.129311 0.136728 0.151473)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-design-notice",
+      "background": "color(srgb 0.124935 0.138591 0.152009)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-members-feedback is-success",
+      "background": "color(srgb 0.124935 0.138591 0.152009)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-members-feedback is-error",
+      "background": "color(srgb 0.129311 0.136728 0.151473)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-resource-warning",
+      "background": "color(srgb 0.124935 0.138591 0.152009)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-item-tag tag-status tag-degraded",
+      "background": "color(srgb 0.129311 0.139495 0.152292)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-item-tag tag-status tag-deferred",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-item-tag tag-status tag-disabled",
+      "background": "color(srgb 0.129311 0.136728 0.151473)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-resource-warning",
+      "background": "color(srgb 0.129311 0.139495 0.152292)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-resource-warning",
+      "background": "color(srgb 0.129311 0.139495 0.152292)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-resource-error",
+      "background": "color(srgb 0.129311 0.136728 0.151473)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-resource-empty",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-metric-value",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-metric is-unavailable is-tone-failed",
+      "background": "rgb(20, 23, 27)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-item-title",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-item is-disabled",
+      "background": "rgb(20, 23, 27)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-item-desc",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-control-command",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-control-row-action",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-control-submit",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-resource-btn",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-setup-tasks",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(20, 23, 27)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-design-tools-list",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-member-inline-tools",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-audience-actions",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-lifecycle",
+      "background": "color(srgb 0.129311 0.136728 0.151473)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-resource-tags",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-resource-pack-row",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-health-probe",
+      "background": "rgb(20, 23, 27)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-history-timestamp is-not_applicable",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    }
+  ],
+  "rows": [
+    {
+      "text": "Close state samples",
+      "tag": "BUTTON",
+      "class": "v-command-panel-resource-btn",
+      "font": "ui-monospace, JetBrains Mono, monospace",
+      "size": "21.120001px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "width": 306.171875,
+        "height": 36,
+        "top": 48,
+        "right": 306.171875,
+        "bottom": 84,
+        "left": 0
+      }
+    },
+    {
+      "text": "Night Margins",
+      "tag": "DIV",
+      "class": "rd-command-name",
+      "font": "Source Serif Pro, Georgia, serif",
+      "size": "40px",
+      "foreground": "rgb(231, 237, 245)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        10,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 86,
+        "y": 92,
+        "width": 316,
+        "height": 62,
+        "top": 92,
+        "right": 402,
+        "bottom": 154,
+        "left": 86
+      }
+    },
+    {
+      "text": "Search commands",
+      "tag": "INPUT",
+      "class": "v-command-panel-input",
+      "font": "system-ui",
+      "size": "32px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        12,
+        13,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 47.65625,
+        "y": 163,
+        "width": 343.34375,
+        "height": 42,
+        "top": 163,
+        "right": 391,
+        "bottom": 205,
+        "left": 47.65625
+      }
+    },
+    {
+      "text": "Loading activity\u2026",
+      "tag": "DIV",
+      "class": "v-command-panel-insights-state",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        14,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 233,
+        "width": 378,
+        "height": 101.390625,
+        "top": 233,
+        "right": 396,
+        "bottom": 334.390625,
+        "left": 18
+      }
+    },
+    {
+      "text": "Couldn't load this",
+      "tag": "STRONG",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "56px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        16,
+        17,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 33,
+        "y": 379.390625,
+        "width": 348,
+        "height": 128.78125,
+        "top": 379.390625,
+        "right": 381,
+        "bottom": 508.171875,
+        "left": 33
+      }
+    },
+    {
+      "text": "This read failed. Your changes are still here.",
+      "tag": "SPAN",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        18,
+        17,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 33,
+        "y": 518.171875,
+        "width": 348,
+        "height": 130.171875,
+        "top": 518.171875,
+        "right": 381,
+        "bottom": 648.34375,
+        "left": 33
+      }
+    },
+    {
+      "text": "Try again",
+      "tag": "BUTTON",
+      "class": "v-command-panel-insights-retry",
+      "font": "ui-monospace, JetBrains Mono, monospace",
+      "size": "24px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        19,
+        17,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 116.4375,
+        "y": 658.34375,
+        "width": 181.125,
+        "height": 45,
+        "top": 658.34375,
+        "right": 297.5625,
+        "bottom": 703.34375,
+        "left": 116.4375
+      }
+    },
+    {
+      "text": "Couldn't load this",
+      "tag": "STRONG",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "56px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        20,
+        21,
+        22,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 33,
+        "y": 777.34375,
+        "width": 348,
+        "height": 128.78125,
+        "top": 777.34375,
+        "right": 381,
+        "bottom": 906.125,
+        "left": 33
+      }
+    },
+    {
+      "text": "This could not be read just now. Refresh may resolve it.",
+      "tag": "SPAN",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        23,
+        21,
+        22,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 33,
+        "y": 916.125,
+        "width": 348,
+        "height": 173.5625,
+        "top": 916.125,
+        "right": 381,
+        "bottom": 1089.6875,
+        "left": 33
+      }
+    },
+    {
+      "text": "Try again",
+      "tag": "BUTTON",
+      "class": "v-command-panel-insights-retry",
+      "font": "ui-monospace, JetBrains Mono, monospace",
+      "size": "24px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        24,
+        21,
+        22,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 116.4375,
+        "y": 1099.6875,
+        "width": 181.125,
+        "height": 45,
+        "top": 1099.6875,
+        "right": 297.5625,
+        "bottom": 1144.6875,
+        "left": 116.4375
+      }
+    },
+    {
+      "text": "Couldn't read",
+      "tag": "SPAN",
+      "class": "v-command-panel-telemetry-number",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "27.52px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        25,
+        26,
+        22,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 1186.234375,
+        "width": 214.65625,
+        "height": 27.515625,
+        "top": 1186.234375,
+        "right": 232.65625,
+        "bottom": 1213.75,
+        "left": 18
+      }
+    },
+    {
+      "text": "This could not be read just now. Refresh may resolve it.",
+      "tag": "SPAN",
+      "class": "v-command-panel-telemetry-reason",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        27,
+        26,
+        22,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 1217.75,
+        "width": 378,
+        "height": 100.78125,
+        "top": 1217.75,
+        "right": 396,
+        "bottom": 1318.53125,
+        "left": 18
+      }
+    },
+    {
+      "text": "State note",
+      "tag": "STRONG",
+      "class": "",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        28,
+        29,
+        22,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 20,
+        "y": 1326.828125,
+        "width": 143.997802734375,
+        "height": 33,
+        "top": 1326.828125,
+        "right": 163.997802734375,
+        "bottom": 1359.828125,
+        "left": 20
+      }
+    },
+    {
+      "text": "Explanation and next step",
+      "tag": "SPAN",
+      "class": "",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        30,
+        29,
+        22,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 20,
+        "y": 1326.828125,
+        "width": 359.9945068359375,
+        "height": 66.59375,
+        "top": 1326.828125,
+        "right": 379.9945068359375,
+        "bottom": 1393.421875,
+        "left": 20
+      }
+    },
+    {
+      "text": "Couldn't load this",
+      "tag": "STRONG",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "56px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        31,
+        32,
+        33,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 33,
+        "y": 1446.71875,
+        "width": 348,
+        "height": 128.78125,
+        "top": 1446.71875,
+        "right": 381,
+        "bottom": 1575.5,
+        "left": 33
+      }
+    },
+    {
+      "text": "Something this depends on isn't answering at the moment.",
+      "tag": "SPAN",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        34,
+        32,
+        33,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 33,
+        "y": 1585.5,
+        "width": 348,
+        "height": 173.5625,
+        "top": 1585.5,
+        "right": 381,
+        "bottom": 1759.0625,
+        "left": 33
+      }
+    },
+    {
+      "text": "Try again",
+      "tag": "BUTTON",
+      "class": "v-command-panel-insights-retry",
+      "font": "ui-monospace, JetBrains Mono, monospace",
+      "size": "24px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        35,
+        32,
+        33,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 116.4375,
+        "y": 1769.0625,
+        "width": 181.125,
+        "height": 45,
+        "top": 1769.0625,
+        "right": 297.5625,
+        "bottom": 1814.0625,
+        "left": 116.4375
+      }
+    },
+    {
+      "text": "Couldn't read",
+      "tag": "SPAN",
+      "class": "v-command-panel-telemetry-number",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "27.52px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        36,
+        37,
+        33,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 1855.609375,
+        "width": 214.65625,
+        "height": 27.515625,
+        "top": 1855.609375,
+        "right": 232.65625,
+        "bottom": 1883.125,
+        "left": 18
+      }
+    },
+    {
+      "text": "Something this depends on isn't answering at the moment.",
+      "tag": "SPAN",
+      "class": "v-command-panel-telemetry-reason",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        38,
+        37,
+        33,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 1887.125,
+        "width": 378,
+        "height": 100.78125,
+        "top": 1887.125,
+        "right": 396,
+        "bottom": 1987.90625,
+        "left": 18
+      }
+    },
+    {
+      "text": "State note",
+      "tag": "STRONG",
+      "class": "",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        39,
+        40,
+        33,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 20,
+        "y": 1996.203125,
+        "width": 143.997802734375,
+        "height": 33,
+        "top": 1996.203125,
+        "right": 163.997802734375,
+        "bottom": 2029.203125,
+        "left": 20
+      }
+    },
+    {
+      "text": "Explanation and next step",
+      "tag": "SPAN",
+      "class": "",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        41,
+        40,
+        33,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 20,
+        "y": 1996.203125,
+        "width": 359.9945068359375,
+        "height": 66.59375,
+        "top": 1996.203125,
+        "right": 379.9945068359375,
+        "bottom": 2062.796875,
+        "left": 20
+      }
+    },
+    {
+      "text": "Nothing to show yet",
+      "tag": "STRONG",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "56px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        42,
+        43,
+        44,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 33,
+        "y": 2116.09375,
+        "width": 348,
+        "height": 128.78125,
+        "top": 2116.09375,
+        "right": 381,
+        "bottom": 2244.875,
+        "left": 33
+      }
+    },
+    {
+      "text": "Nothing recorded yet. This fills in once your Verse has some activity.",
+      "tag": "SPAN",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        45,
+        43,
+        44,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 33,
+        "y": 2254.875,
+        "width": 348,
+        "height": 173.5625,
+        "top": 2254.875,
+        "right": 381,
+        "bottom": 2428.4375,
+        "left": 33
+      }
+    },
+    {
+      "text": "Nothing yet",
+      "tag": "SPAN",
+      "class": "v-command-panel-telemetry-number",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "27.52px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        46,
+        47,
+        44,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 2469.984375,
+        "width": 181.640625,
+        "height": 27.515625,
+        "top": 2469.984375,
+        "right": 199.640625,
+        "bottom": 2497.5,
+        "left": 18
+      }
+    },
+    {
+      "text": "Nothing recorded yet. This fills in once your Verse has some activity.",
+      "tag": "SPAN",
+      "class": "v-command-panel-telemetry-reason",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        48,
+        47,
+        44,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 2501.5,
+        "width": 378,
+        "height": 100.78125,
+        "top": 2501.5,
+        "right": 396,
+        "bottom": 2602.28125,
+        "left": 18
+      }
+    },
+    {
+      "text": "State note",
+      "tag": "STRONG",
+      "class": "",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        49,
+        50,
+        44,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 20,
+        "y": 2610.578125,
+        "width": 143.997802734375,
+        "height": 33,
+        "top": 2610.578125,
+        "right": 163.997802734375,
+        "bottom": 2643.578125,
+        "left": 20
+      }
+    },
+    {
+      "text": "Explanation and next step",
+      "tag": "SPAN",
+      "class": "",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        51,
+        50,
+        44,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 20,
+        "y": 2610.578125,
+        "width": 359.9945068359375,
+        "height": 66.59375,
+        "top": 2610.578125,
+        "right": 379.9945068359375,
+        "bottom": 2677.171875,
+        "left": 20
+      }
+    },
+    {
+      "text": "Not switched on here",
+      "tag": "STRONG",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "56px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        52,
+        53,
+        54,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 33,
+        "y": 2730.46875,
+        "width": 348,
+        "height": 193.171875,
+        "top": 2730.46875,
+        "right": 381,
+        "bottom": 2923.640625,
+        "left": 33
+      }
+    },
+    {
+      "text": "This isn't switched on for this Verse.",
+      "tag": "SPAN",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        55,
+        53,
+        54,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 33,
+        "y": 2933.640625,
+        "width": 348,
+        "height": 86.78125,
+        "top": 2933.640625,
+        "right": 381,
+        "bottom": 3020.421875,
+        "left": 33
+      }
+    },
+    {
+      "text": "Not here",
+      "tag": "SPAN",
+      "class": "v-command-panel-telemetry-number",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "27.52px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        56,
+        57,
+        54,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 3061.96875,
+        "width": 132.109375,
+        "height": 27.515625,
+        "top": 3061.96875,
+        "right": 150.109375,
+        "bottom": 3089.484375,
+        "left": 18
+      }
+    },
+    {
+      "text": "This isn't switched on for this Verse.",
+      "tag": "SPAN",
+      "class": "v-command-panel-telemetry-reason",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        58,
+        57,
+        54,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 3093.484375,
+        "width": 378,
+        "height": 67.1875,
+        "top": 3093.484375,
+        "right": 396,
+        "bottom": 3160.671875,
+        "left": 18
+      }
+    },
+    {
+      "text": "State note",
+      "tag": "STRONG",
+      "class": "",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        59,
+        60,
+        54,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 20,
+        "y": 3168.96875,
+        "width": 143.997802734375,
+        "height": 33,
+        "top": 3168.96875,
+        "right": 163.997802734375,
+        "bottom": 3201.96875,
+        "left": 20
+      }
+    },
+    {
+      "text": "Explanation and next step",
+      "tag": "SPAN",
+      "class": "",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        61,
+        60,
+        54,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 20,
+        "y": 3168.96875,
+        "width": 359.9945068359375,
+        "height": 66.59375,
+        "top": 3168.96875,
+        "right": 379.9945068359375,
+        "bottom": 3235.5625,
+        "left": 20
+      }
+    },
+    {
+      "text": "Not here",
+      "tag": "SPAN",
+      "class": "v-command-panel-telemetry-number",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "27.52px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        62,
+        63,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 3259.859375,
+        "width": 132.109375,
+        "height": 27.515625,
+        "top": 3259.859375,
+        "right": 150.109375,
+        "bottom": 3287.375,
+        "left": 18
+      }
+    },
+    {
+      "text": "This could not be read just now.",
+      "tag": "SPAN",
+      "class": "v-command-panel-telemetry-reason",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        64,
+        63,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 3291.375,
+        "width": 378,
+        "height": 67.1875,
+        "top": 3291.375,
+        "right": 396,
+        "bottom": 3358.5625,
+        "left": 18
+      }
+    },
+    {
+      "text": "No records",
+      "tag": "STRONG",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "56px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        65,
+        66,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 43.1875,
+        "y": 3399.5625,
+        "width": 327.609375,
+        "height": 64.390625,
+        "top": 3399.5625,
+        "right": 370.796875,
+        "bottom": 3463.953125,
+        "left": 43.1875
+      }
+    },
+    {
+      "text": "Activity appears here.",
+      "tag": "SPAN",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        67,
+        66,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 48.59375,
+        "y": 3470.953125,
+        "width": 316.8125,
+        "height": 37.1875,
+        "top": 3470.953125,
+        "right": 365.40625,
+        "bottom": 3508.140625,
+        "left": 48.59375
+      }
+    },
+    {
+      "text": "Appearance notice",
+      "tag": "DIV",
+      "class": "v-command-panel-design-notice",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "23.68px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        68,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 3549.140625,
+        "width": 378,
+        "height": 53.140625,
+        "top": 3549.140625,
+        "right": 396,
+        "bottom": 3602.28125,
+        "left": 18
+      }
+    },
+    {
+      "text": "Appearance saved",
+      "tag": "DIV",
+      "class": "v-command-panel-design-notice",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "23.68px",
+      "foreground": "color(srgb 0.85349 0.896784 0.874667)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        69,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 3618.28125,
+        "width": 378,
+        "height": 53.140625,
+        "top": 3618.28125,
+        "right": 396,
+        "bottom": 3671.421875,
+        "left": 18
+      }
+    },
+    {
+      "text": "Member change confirmed",
+      "tag": "DIV",
+      "class": "v-command-panel-members-feedback is-success",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.85349 0.896784 0.874667)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        70,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 3687.421875,
+        "width": 378,
+        "height": 57.1875,
+        "top": 3687.421875,
+        "right": 396,
+        "bottom": 3744.609375,
+        "left": 18
+      }
+    },
+    {
+      "text": "Member change failed",
+      "tag": "DIV",
+      "class": "v-command-panel-members-feedback is-error",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        71,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 3760.609375,
+        "width": 378,
+        "height": 57.1875,
+        "top": 3760.609375,
+        "right": 396,
+        "bottom": 3817.796875,
+        "left": 18
+      }
+    },
+    {
+      "text": "Resource ready",
+      "tag": "STRONG",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "26.24px",
+      "foreground": "color(srgb 0.85349 0.896784 0.874667)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        72,
+        73,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 31,
+        "y": 3845.796875,
+        "width": 220.421875,
+        "height": 38.03125,
+        "top": 3845.796875,
+        "right": 251.421875,
+        "bottom": 3883.828125,
+        "left": 31
+      }
+    },
+    {
+      "text": "Confirmed resource detail",
+      "tag": "SMALL",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "21.866665px",
+      "foreground": "color(srgb 0.85349 0.896784 0.874667)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        74,
+        73,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 31,
+        "y": 3887.828125,
+        "width": 352,
+        "height": 31.6875,
+        "top": 3887.828125,
+        "right": 383,
+        "bottom": 3919.515625,
+        "left": 31
+      }
+    },
+    {
+      "text": "degraded",
+      "tag": "SPAN",
+      "class": "v-command-panel-item-tag tag-status tag-degraded",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.926431 0.911843 0.879373)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        75,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 3947.515625,
+        "width": 378,
+        "height": 41.59375,
+        "top": 3947.515625,
+        "right": 396,
+        "bottom": 3989.109375,
+        "left": 18
+      }
+    },
+    {
+      "text": "deferred",
+      "tag": "SPAN",
+      "class": "v-command-panel-item-tag tag-status tag-deferred",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        76,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 4005.109375,
+        "width": 378,
+        "height": 41.59375,
+        "top": 4005.109375,
+        "right": 396,
+        "bottom": 4046.703125,
+        "left": 18
+      }
+    },
+    {
+      "text": "disabled",
+      "tag": "SPAN",
+      "class": "v-command-panel-item-tag tag-status tag-disabled",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        77,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 4062.703125,
+        "width": 378,
+        "height": 41.59375,
+        "top": 4062.703125,
+        "right": 396,
+        "bottom": 4104.296875,
+        "left": 18
+      }
+    },
+    {
+      "text": "Resource warning",
+      "tag": "STRONG",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "26.24px",
+      "foreground": "color(srgb 0.926431 0.911843 0.879373)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        78,
+        79,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 31,
+        "y": 4132.296875,
+        "width": 251.90625,
+        "height": 38.03125,
+        "top": 4132.296875,
+        "right": 282.90625,
+        "bottom": 4170.328125,
+        "left": 31
+      }
+    },
+    {
+      "text": "Secondary warning detail",
+      "tag": "SMALL",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "21.866665px",
+      "foreground": "color(srgb 0.926431 0.911843 0.879373)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        80,
+        79,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 31,
+        "y": 4174.328125,
+        "width": 352,
+        "height": 31.6875,
+        "top": 4174.328125,
+        "right": 383,
+        "bottom": 4206.015625,
+        "left": 31
+      }
+    },
+    {
+      "text": "Resource notice",
+      "tag": "STRONG",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "26.24px",
+      "foreground": "color(srgb 0.926431 0.911843 0.879373)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        81,
+        82,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 31,
+        "y": 4246.015625,
+        "width": 236.171875,
+        "height": 38.03125,
+        "top": 4246.015625,
+        "right": 267.171875,
+        "bottom": 4284.046875,
+        "left": 31
+      }
+    },
+    {
+      "text": "Secondary information",
+      "tag": "SMALL",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "21.866665px",
+      "foreground": "color(srgb 0.926431 0.911843 0.879373)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        83,
+        82,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 31,
+        "y": 4288.046875,
+        "width": 352,
+        "height": 31.6875,
+        "top": 4288.046875,
+        "right": 383,
+        "bottom": 4319.734375,
+        "left": 31
+      }
+    },
+    {
+      "text": "Resource failed",
+      "tag": "DIV",
+      "class": "v-command-panel-resource-error",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "26.24px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        84,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 4347.734375,
+        "width": 378,
+        "height": 60.65625,
+        "top": 4347.734375,
+        "right": 396,
+        "bottom": 4408.390625,
+        "left": 18
+      }
+    },
+    {
+      "text": "No resources",
+      "tag": "DIV",
+      "class": "v-command-panel-resource-empty",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "32px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        85,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 4424.390625,
+        "width": 378,
+        "height": 49.59375,
+        "top": 4424.390625,
+        "right": 396,
+        "bottom": 4473.984375,
+        "left": 18
+      }
+    },
+    {
+      "text": "Unavailable metric",
+      "tag": "SPAN",
+      "class": "v-command-panel-insights-metric-value",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        86,
+        87,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 31,
+        "y": 4502.984375,
+        "width": 352,
+        "height": 28,
+        "top": 4502.984375,
+        "right": 383,
+        "bottom": 4530.984375,
+        "left": 31
+      }
+    },
+    {
+      "text": "Metric explanation",
+      "tag": "SMALL",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "26.666666px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        88,
+        87,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 31,
+        "y": 4534.984375,
+        "width": 352,
+        "height": 41.3125,
+        "top": 4534.984375,
+        "right": 383,
+        "bottom": 4576.296875,
+        "left": 31
+      }
+    },
+    {
+      "text": "Unavailable command",
+      "tag": "SPAN",
+      "class": "v-command-panel-item-title",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "29.120001px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": true,
+      "chain": [
+        89,
+        90,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 29,
+        "y": 4580.984375,
+        "width": 356,
+        "height": 39,
+        "top": 4580.984375,
+        "right": 385,
+        "bottom": 4619.984375,
+        "left": 29
+      }
+    },
+    {
+      "text": "Permission needed",
+      "tag": "SPAN",
+      "class": "v-command-panel-item-desc",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "29.120001px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": true,
+      "chain": [
+        91,
+        90,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 29,
+        "y": 4619.984375,
+        "width": 356,
+        "height": 39,
+        "top": 4619.984375,
+        "right": 385,
+        "bottom": 4658.984375,
+        "left": 29
+      }
+    },
+    {
+      "text": "Disabled action",
+      "tag": "BUTTON",
+      "class": "v-command-panel-control-command",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": true,
+      "chain": [
+        92,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 4647.984375,
+        "width": 378,
+        "height": 36,
+        "top": 4647.984375,
+        "right": 396,
+        "bottom": 4683.984375,
+        "left": 18
+      }
+    },
+    {
+      "text": "Disabled action",
+      "tag": "BUTTON",
+      "class": "v-command-panel-control-row-action",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": true,
+      "chain": [
+        93,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 4699.984375,
+        "width": 278.015625,
+        "height": 36,
+        "top": 4699.984375,
+        "right": 296.015625,
+        "bottom": 4735.984375,
+        "left": 18
+      }
+    },
+    {
+      "text": "Disabled action",
+      "tag": "BUTTON",
+      "class": "v-command-panel-control-submit",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": true,
+      "chain": [
+        94,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 4751.984375,
+        "width": 278.015625,
+        "height": 36,
+        "top": 4751.984375,
+        "right": 296.015625,
+        "bottom": 4787.984375,
+        "left": 18
+      }
+    },
+    {
+      "text": "Disabled action",
+      "tag": "BUTTON",
+      "class": "v-command-panel-resource-btn",
+      "font": "ui-monospace, JetBrains Mono, monospace",
+      "size": "21.120001px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": true,
+      "chain": [
+        95,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 4803.984375,
+        "width": 247.1875,
+        "height": 36,
+        "top": 4803.984375,
+        "right": 265.1875,
+        "bottom": 4839.984375,
+        "left": 18
+      }
+    },
+    {
+      "text": "Setup unavailable",
+      "tag": "BUTTON",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": true,
+      "chain": [
+        96,
+        97,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 4855.984375,
+        "width": 311.609375,
+        "height": 55,
+        "top": 4855.984375,
+        "right": 329.609375,
+        "bottom": 4910.984375,
+        "left": 18
+      }
+    },
+    {
+      "text": "Design tool unavailable",
+      "tag": "BUTTON",
+      "class": "",
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "size": "32px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": true,
+      "chain": [
+        98,
+        99,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 4926.984375,
+        "width": 378,
+        "height": 106,
+        "top": 4926.984375,
+        "right": 396,
+        "bottom": 5032.984375,
+        "left": 18
+      }
+    },
+    {
+      "text": "Member tool unavailable",
+      "tag": "BUTTON",
+      "class": "",
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "size": "32px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": true,
+      "chain": [
+        100,
+        101,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 5059.984375,
+        "width": 378,
+        "height": 86,
+        "top": 5059.984375,
+        "right": 396,
+        "bottom": 5145.984375,
+        "left": 18
+      }
+    },
+    {
+      "text": "Member action unavailable",
+      "tag": "BUTTON",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "26px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": true,
+      "chain": [
+        102,
+        103,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 5161.984375,
+        "width": 378,
+        "height": 64.375,
+        "top": 5161.984375,
+        "right": 396,
+        "bottom": 5226.359375,
+        "left": 18
+      }
+    },
+    {
+      "text": "Lifecycle unavailable",
+      "tag": "BUTTON",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "26px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": true,
+      "chain": [
+        104,
+        105,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 33,
+        "y": 5269.359375,
+        "width": 348,
+        "height": 64.375,
+        "top": 5269.359375,
+        "right": 381,
+        "bottom": 5333.734375,
+        "left": 33
+      }
+    },
+    {
+      "text": "Incompatible",
+      "tag": "SPAN",
+      "class": "",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px",
+      "foreground": "color(srgb 0.926431 0.911843 0.879373)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        106,
+        107,
+        108,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 68,
+        "y": 5379.734375,
+        "width": 211.84375,
+        "height": 35.59375,
+        "top": 5379.734375,
+        "right": 279.84375,
+        "bottom": 5415.328125,
+        "left": 68
+      }
+    },
+    {
+      "text": "Not checked",
+      "tag": "DIV",
+      "class": "v-command-panel-health-probe",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "32px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        109,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 5442.328125,
+        "width": 378,
+        "height": 75.59375,
+        "top": 5442.328125,
+        "right": 396,
+        "bottom": 5517.921875,
+        "left": 18
+      }
+    },
+    {
+      "text": "No timestamp",
+      "tag": "SPAN",
+      "class": "v-command-panel-history-timestamp is-not_applicable",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "32px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        110,
+        15,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rect": {
+        "x": 18,
+        "y": 5533.921875,
+        "width": 378,
+        "height": 111.1875,
+        "top": 5533.921875,
+        "right": 396,
+        "bottom": 5645.109375,
+        "left": 18
+      }
+    }
+  ],
+  "sample": {
+    "scrollTop": 0,
+    "clientHeight": 647,
+    "scrollHeight": 5448
+  },
+  "contrast": {
+    "rows": [
+      {
+        "text": "Close state samples",
+        "tag": "BUTTON",
+        "class": "v-command-panel-resource-btn",
+        "font": "ui-monospace, JetBrains Mono, monospace",
+        "size": "21.120001px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 306.171875,
+          "height": 36,
+          "top": 48,
+          "right": 306.171875,
+          "bottom": 84,
+          "left": 0
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Night Margins",
+        "tag": "DIV",
+        "class": "rd-command-name",
+        "font": "Source Serif Pro, Georgia, serif",
+        "size": "40px",
+        "foreground": "rgb(231, 237, 245)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          10,
+          11,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 86,
+          "y": 92,
+          "width": 316,
+          "height": 62,
+          "top": 92,
+          "right": 402,
+          "bottom": 154,
+          "left": 86
+        },
+        "ratio": 15.120399909335605,
+        "compositedForeground": [
+          231.0,
+          237.0,
+          245.0,
+          1.0
+        ],
+        "compositedBackground": [
+          19.0,
+          24.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Search commands",
+        "tag": "INPUT",
+        "class": "v-command-panel-input",
+        "font": "system-ui",
+        "size": "32px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          12,
+          13,
+          11,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 47.65625,
+          "y": 163,
+          "width": 343.34375,
+          "height": 42,
+          "top": 163,
+          "right": 391,
+          "bottom": 205,
+          "left": 47.65625
+        },
+        "ratio": 10.922996040503687,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          19.0,
+          24.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Loading activity\u2026",
+        "tag": "DIV",
+        "class": "v-command-panel-insights-state",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          14,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 233,
+          "width": 378,
+          "height": 101.390625,
+          "top": 233,
+          "right": 396,
+          "bottom": 334.390625,
+          "left": 18
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Couldn't load this",
+        "tag": "STRONG",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "56px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          16,
+          17,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 33,
+          "y": 379.390625,
+          "width": 348,
+          "height": 128.78125,
+          "top": 379.390625,
+          "right": 381,
+          "bottom": 508.171875,
+          "left": 33
+        },
+        "ratio": 14.080615286831872,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "This read failed. Your changes are still here.",
+        "tag": "SPAN",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          18,
+          17,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 33,
+          "y": 518.171875,
+          "width": 348,
+          "height": 130.171875,
+          "top": 518.171875,
+          "right": 381,
+          "bottom": 648.34375,
+          "left": 33
+        },
+        "ratio": 11.960190985547,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Try again",
+        "tag": "BUTTON",
+        "class": "v-command-panel-insights-retry",
+        "font": "ui-monospace, JetBrains Mono, monospace",
+        "size": "24px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          19,
+          17,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 116.4375,
+          "y": 658.34375,
+          "width": 181.125,
+          "height": 45,
+          "top": 658.34375,
+          "right": 297.5625,
+          "bottom": 703.34375,
+          "left": 116.4375
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Couldn't load this",
+        "tag": "STRONG",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "56px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          20,
+          21,
+          22,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 33,
+          "y": 777.34375,
+          "width": 348,
+          "height": 128.78125,
+          "top": 777.34375,
+          "right": 381,
+          "bottom": 906.125,
+          "left": 33
+        },
+        "ratio": 14.080615286831872,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "This could not be read just now. Refresh may resolve it.",
+        "tag": "SPAN",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          23,
+          21,
+          22,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 33,
+          "y": 916.125,
+          "width": 348,
+          "height": 173.5625,
+          "top": 916.125,
+          "right": 381,
+          "bottom": 1089.6875,
+          "left": 33
+        },
+        "ratio": 11.960190985547,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Try again",
+        "tag": "BUTTON",
+        "class": "v-command-panel-insights-retry",
+        "font": "ui-monospace, JetBrains Mono, monospace",
+        "size": "24px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          24,
+          21,
+          22,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 116.4375,
+          "y": 1099.6875,
+          "width": 181.125,
+          "height": 45,
+          "top": 1099.6875,
+          "right": 297.5625,
+          "bottom": 1144.6875,
+          "left": 116.4375
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Couldn't read",
+        "tag": "SPAN",
+        "class": "v-command-panel-telemetry-number",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "27.52px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          25,
+          26,
+          22,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 1186.234375,
+          "width": 214.65625,
+          "height": 27.515625,
+          "top": 1186.234375,
+          "right": 232.65625,
+          "bottom": 1213.75,
+          "left": 18
+        },
+        "ratio": 14.467580249053563,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "This could not be read just now. Refresh may resolve it.",
+        "tag": "SPAN",
+        "class": "v-command-panel-telemetry-reason",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          27,
+          26,
+          22,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 1217.75,
+          "width": 378,
+          "height": 100.78125,
+          "top": 1217.75,
+          "right": 396,
+          "bottom": 1318.53125,
+          "left": 18
+        },
+        "ratio": 14.467580249053563,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "State note",
+        "tag": "STRONG",
+        "class": "",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          28,
+          29,
+          22,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 20,
+          "y": 1326.828125,
+          "width": 143.997802734375,
+          "height": 33,
+          "top": 1326.828125,
+          "right": 163.997802734375,
+          "bottom": 1359.828125,
+          "left": 20
+        },
+        "ratio": 11.960190985547,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Explanation and next step",
+        "tag": "SPAN",
+        "class": "",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          30,
+          29,
+          22,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 20,
+          "y": 1326.828125,
+          "width": 359.9945068359375,
+          "height": 66.59375,
+          "top": 1326.828125,
+          "right": 379.9945068359375,
+          "bottom": 1393.421875,
+          "left": 20
+        },
+        "ratio": 11.960190985547,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Couldn't load this",
+        "tag": "STRONG",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "56px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          31,
+          32,
+          33,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 33,
+          "y": 1446.71875,
+          "width": 348,
+          "height": 128.78125,
+          "top": 1446.71875,
+          "right": 381,
+          "bottom": 1575.5,
+          "left": 33
+        },
+        "ratio": 14.080615286831872,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Something this depends on isn't answering at the moment.",
+        "tag": "SPAN",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          34,
+          32,
+          33,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 33,
+          "y": 1585.5,
+          "width": 348,
+          "height": 173.5625,
+          "top": 1585.5,
+          "right": 381,
+          "bottom": 1759.0625,
+          "left": 33
+        },
+        "ratio": 11.960190985547,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Try again",
+        "tag": "BUTTON",
+        "class": "v-command-panel-insights-retry",
+        "font": "ui-monospace, JetBrains Mono, monospace",
+        "size": "24px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          35,
+          32,
+          33,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 116.4375,
+          "y": 1769.0625,
+          "width": 181.125,
+          "height": 45,
+          "top": 1769.0625,
+          "right": 297.5625,
+          "bottom": 1814.0625,
+          "left": 116.4375
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Couldn't read",
+        "tag": "SPAN",
+        "class": "v-command-panel-telemetry-number",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "27.52px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          36,
+          37,
+          33,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 1855.609375,
+          "width": 214.65625,
+          "height": 27.515625,
+          "top": 1855.609375,
+          "right": 232.65625,
+          "bottom": 1883.125,
+          "left": 18
+        },
+        "ratio": 14.467580249053563,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Something this depends on isn't answering at the moment.",
+        "tag": "SPAN",
+        "class": "v-command-panel-telemetry-reason",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          38,
+          37,
+          33,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 1887.125,
+          "width": 378,
+          "height": 100.78125,
+          "top": 1887.125,
+          "right": 396,
+          "bottom": 1987.90625,
+          "left": 18
+        },
+        "ratio": 14.467580249053563,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "State note",
+        "tag": "STRONG",
+        "class": "",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          39,
+          40,
+          33,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 20,
+          "y": 1996.203125,
+          "width": 143.997802734375,
+          "height": 33,
+          "top": 1996.203125,
+          "right": 163.997802734375,
+          "bottom": 2029.203125,
+          "left": 20
+        },
+        "ratio": 11.960190985547,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Explanation and next step",
+        "tag": "SPAN",
+        "class": "",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          41,
+          40,
+          33,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 20,
+          "y": 1996.203125,
+          "width": 359.9945068359375,
+          "height": 66.59375,
+          "top": 1996.203125,
+          "right": 379.9945068359375,
+          "bottom": 2062.796875,
+          "left": 20
+        },
+        "ratio": 11.960190985547,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Nothing to show yet",
+        "tag": "STRONG",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "56px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          42,
+          43,
+          44,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 33,
+          "y": 2116.09375,
+          "width": 348,
+          "height": 128.78125,
+          "top": 2116.09375,
+          "right": 381,
+          "bottom": 2244.875,
+          "left": 33
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Nothing recorded yet. This fills in once your Verse has some activity.",
+        "tag": "SPAN",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          45,
+          43,
+          44,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 33,
+          "y": 2254.875,
+          "width": 348,
+          "height": 173.5625,
+          "top": 2254.875,
+          "right": 381,
+          "bottom": 2428.4375,
+          "left": 33
+        },
+        "ratio": 10.486418909525254,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Nothing yet",
+        "tag": "SPAN",
+        "class": "v-command-panel-telemetry-number",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "27.52px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          46,
+          47,
+          44,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 2469.984375,
+          "width": 181.640625,
+          "height": 27.515625,
+          "top": 2469.984375,
+          "right": 199.640625,
+          "bottom": 2497.5,
+          "left": 18
+        },
+        "ratio": 11.695300641227345,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Nothing recorded yet. This fills in once your Verse has some activity.",
+        "tag": "SPAN",
+        "class": "v-command-panel-telemetry-reason",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          48,
+          47,
+          44,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 2501.5,
+          "width": 378,
+          "height": 100.78125,
+          "top": 2501.5,
+          "right": 396,
+          "bottom": 2602.28125,
+          "left": 18
+        },
+        "ratio": 11.695300641227345,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "State note",
+        "tag": "STRONG",
+        "class": "",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          49,
+          50,
+          44,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 20,
+          "y": 2610.578125,
+          "width": 143.997802734375,
+          "height": 33,
+          "top": 2610.578125,
+          "right": 163.997802734375,
+          "bottom": 2643.578125,
+          "left": 20
+        },
+        "ratio": 11.695300641227345,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Explanation and next step",
+        "tag": "SPAN",
+        "class": "",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          51,
+          50,
+          44,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 20,
+          "y": 2610.578125,
+          "width": 359.9945068359375,
+          "height": 66.59375,
+          "top": 2610.578125,
+          "right": 379.9945068359375,
+          "bottom": 2677.171875,
+          "left": 20
+        },
+        "ratio": 11.695300641227345,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Not switched on here",
+        "tag": "STRONG",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "56px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          52,
+          53,
+          54,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 33,
+          "y": 2730.46875,
+          "width": 348,
+          "height": 193.171875,
+          "top": 2730.46875,
+          "right": 381,
+          "bottom": 2923.640625,
+          "left": 33
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "This isn't switched on for this Verse.",
+        "tag": "SPAN",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          55,
+          53,
+          54,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 33,
+          "y": 2933.640625,
+          "width": 348,
+          "height": 86.78125,
+          "top": 2933.640625,
+          "right": 381,
+          "bottom": 3020.421875,
+          "left": 33
+        },
+        "ratio": 10.486418909525254,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Not here",
+        "tag": "SPAN",
+        "class": "v-command-panel-telemetry-number",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "27.52px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          56,
+          57,
+          54,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 3061.96875,
+          "width": 132.109375,
+          "height": 27.515625,
+          "top": 3061.96875,
+          "right": 150.109375,
+          "bottom": 3089.484375,
+          "left": 18
+        },
+        "ratio": 11.695300641227345,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "This isn't switched on for this Verse.",
+        "tag": "SPAN",
+        "class": "v-command-panel-telemetry-reason",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          58,
+          57,
+          54,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 3093.484375,
+          "width": 378,
+          "height": 67.1875,
+          "top": 3093.484375,
+          "right": 396,
+          "bottom": 3160.671875,
+          "left": 18
+        },
+        "ratio": 11.695300641227345,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "State note",
+        "tag": "STRONG",
+        "class": "",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          59,
+          60,
+          54,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 20,
+          "y": 3168.96875,
+          "width": 143.997802734375,
+          "height": 33,
+          "top": 3168.96875,
+          "right": 163.997802734375,
+          "bottom": 3201.96875,
+          "left": 20
+        },
+        "ratio": 11.695300641227345,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Explanation and next step",
+        "tag": "SPAN",
+        "class": "",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          61,
+          60,
+          54,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 20,
+          "y": 3168.96875,
+          "width": 359.9945068359375,
+          "height": 66.59375,
+          "top": 3168.96875,
+          "right": 379.9945068359375,
+          "bottom": 3235.5625,
+          "left": 20
+        },
+        "ratio": 11.695300641227345,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Not here",
+        "tag": "SPAN",
+        "class": "v-command-panel-telemetry-number",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "27.52px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          62,
+          63,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 3259.859375,
+          "width": 132.109375,
+          "height": 27.515625,
+          "top": 3259.859375,
+          "right": 150.109375,
+          "bottom": 3287.375,
+          "left": 18
+        },
+        "ratio": 11.695300641227345,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "This could not be read just now.",
+        "tag": "SPAN",
+        "class": "v-command-panel-telemetry-reason",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          64,
+          63,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 3291.375,
+          "width": 378,
+          "height": 67.1875,
+          "top": 3291.375,
+          "right": 396,
+          "bottom": 3358.5625,
+          "left": 18
+        },
+        "ratio": 11.695300641227345,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "No records",
+        "tag": "STRONG",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "56px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          65,
+          66,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 43.1875,
+          "y": 3399.5625,
+          "width": 327.609375,
+          "height": 64.390625,
+          "top": 3399.5625,
+          "right": 370.796875,
+          "bottom": 3463.953125,
+          "left": 43.1875
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Activity appears here.",
+        "tag": "SPAN",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          67,
+          66,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 48.59375,
+          "y": 3470.953125,
+          "width": 316.8125,
+          "height": 37.1875,
+          "top": 3470.953125,
+          "right": 365.40625,
+          "bottom": 3508.140625,
+          "left": 48.59375
+        },
+        "ratio": 10.486418909525254,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Appearance notice",
+        "tag": "DIV",
+        "class": "v-command-panel-design-notice",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "23.68px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          68,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 3549.140625,
+          "width": 378,
+          "height": 53.140625,
+          "top": 3549.140625,
+          "right": 396,
+          "bottom": 3602.28125,
+          "left": 18
+        },
+        "ratio": 9.668377634305491,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Appearance saved",
+        "tag": "DIV",
+        "class": "v-command-panel-design-notice",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "23.68px",
+        "foreground": "color(srgb 0.85349 0.896784 0.874667)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          69,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 3618.28125,
+          "width": 378,
+          "height": 53.140625,
+          "top": 3618.28125,
+          "right": 396,
+          "bottom": 3671.421875,
+          "left": 18
+        },
+        "ratio": 12.14662297968586,
+        "compositedForeground": [
+          217.63995,
+          228.67992,
+          223.040085,
+          1.0
+        ],
+        "compositedBackground": [
+          31.858425,
+          35.340705,
+          38.762295,
+          1.0
+        ]
+      },
+      {
+        "text": "Member change confirmed",
+        "tag": "DIV",
+        "class": "v-command-panel-members-feedback is-success",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.85349 0.896784 0.874667)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          70,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 3687.421875,
+          "width": 378,
+          "height": 57.1875,
+          "top": 3687.421875,
+          "right": 396,
+          "bottom": 3744.609375,
+          "left": 18
+        },
+        "ratio": 12.14662297968586,
+        "compositedForeground": [
+          217.63995,
+          228.67992,
+          223.040085,
+          1.0
+        ],
+        "compositedBackground": [
+          31.858425,
+          35.340705,
+          38.762295,
+          1.0
+        ]
+      },
+      {
+        "text": "Member change failed",
+        "tag": "DIV",
+        "class": "v-command-panel-members-feedback is-error",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          71,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 3760.609375,
+          "width": 378,
+          "height": 57.1875,
+          "top": 3760.609375,
+          "right": 396,
+          "bottom": 3817.796875,
+          "left": 18
+        },
+        "ratio": 11.960190985547,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Resource ready",
+        "tag": "STRONG",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26.24px",
+        "foreground": "color(srgb 0.85349 0.896784 0.874667)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          72,
+          73,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 31,
+          "y": 3845.796875,
+          "width": 220.421875,
+          "height": 38.03125,
+          "top": 3845.796875,
+          "right": 251.421875,
+          "bottom": 3883.828125,
+          "left": 31
+        },
+        "ratio": 12.14662297968586,
+        "compositedForeground": [
+          217.63995,
+          228.67992,
+          223.040085,
+          1.0
+        ],
+        "compositedBackground": [
+          31.858425,
+          35.340705,
+          38.762295,
+          1.0
+        ]
+      },
+      {
+        "text": "Confirmed resource detail",
+        "tag": "SMALL",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "21.866665px",
+        "foreground": "color(srgb 0.85349 0.896784 0.874667)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          74,
+          73,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 31,
+          "y": 3887.828125,
+          "width": 352,
+          "height": 31.6875,
+          "top": 3887.828125,
+          "right": 383,
+          "bottom": 3919.515625,
+          "left": 31
+        },
+        "ratio": 12.14662297968586,
+        "compositedForeground": [
+          217.63995,
+          228.67992,
+          223.040085,
+          1.0
+        ],
+        "compositedBackground": [
+          31.858425,
+          35.340705,
+          38.762295,
+          1.0
+        ]
+      },
+      {
+        "text": "degraded",
+        "tag": "SPAN",
+        "class": "v-command-panel-item-tag tag-status tag-degraded",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.926431 0.911843 0.879373)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          75,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 3947.515625,
+          "width": 378,
+          "height": 41.59375,
+          "top": 3947.515625,
+          "right": 396,
+          "bottom": 3989.109375,
+          "left": 18
+        },
+        "ratio": 12.8687346892251,
+        "compositedForeground": [
+          236.239905,
+          232.51996499999998,
+          224.240115,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          35.571225000000005,
+          38.83446,
+          1.0
+        ]
+      },
+      {
+        "text": "deferred",
+        "tag": "SPAN",
+        "class": "v-command-panel-item-tag tag-status tag-deferred",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          76,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 4005.109375,
+          "width": 378,
+          "height": 41.59375,
+          "top": 4005.109375,
+          "right": 396,
+          "bottom": 4046.703125,
+          "left": 18
+        },
+        "ratio": 10.486418909525254,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "disabled",
+        "tag": "SPAN",
+        "class": "v-command-panel-item-tag tag-status tag-disabled",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          77,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 4062.703125,
+          "width": 378,
+          "height": 41.59375,
+          "top": 4062.703125,
+          "right": 396,
+          "bottom": 4104.296875,
+          "left": 18
+        },
+        "ratio": 11.960190985547,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Resource warning",
+        "tag": "STRONG",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26.24px",
+        "foreground": "color(srgb 0.926431 0.911843 0.879373)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          78,
+          79,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 31,
+          "y": 4132.296875,
+          "width": 251.90625,
+          "height": 38.03125,
+          "top": 4132.296875,
+          "right": 282.90625,
+          "bottom": 4170.328125,
+          "left": 31
+        },
+        "ratio": 12.8687346892251,
+        "compositedForeground": [
+          236.239905,
+          232.51996499999998,
+          224.240115,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          35.571225000000005,
+          38.83446,
+          1.0
+        ]
+      },
+      {
+        "text": "Secondary warning detail",
+        "tag": "SMALL",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "21.866665px",
+        "foreground": "color(srgb 0.926431 0.911843 0.879373)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          80,
+          79,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 31,
+          "y": 4174.328125,
+          "width": 352,
+          "height": 31.6875,
+          "top": 4174.328125,
+          "right": 383,
+          "bottom": 4206.015625,
+          "left": 31
+        },
+        "ratio": 12.8687346892251,
+        "compositedForeground": [
+          236.239905,
+          232.51996499999998,
+          224.240115,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          35.571225000000005,
+          38.83446,
+          1.0
+        ]
+      },
+      {
+        "text": "Resource notice",
+        "tag": "STRONG",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26.24px",
+        "foreground": "color(srgb 0.926431 0.911843 0.879373)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          81,
+          82,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 31,
+          "y": 4246.015625,
+          "width": 236.171875,
+          "height": 38.03125,
+          "top": 4246.015625,
+          "right": 267.171875,
+          "bottom": 4284.046875,
+          "left": 31
+        },
+        "ratio": 12.8687346892251,
+        "compositedForeground": [
+          236.239905,
+          232.51996499999998,
+          224.240115,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          35.571225000000005,
+          38.83446,
+          1.0
+        ]
+      },
+      {
+        "text": "Secondary information",
+        "tag": "SMALL",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "21.866665px",
+        "foreground": "color(srgb 0.926431 0.911843 0.879373)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          83,
+          82,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 31,
+          "y": 4288.046875,
+          "width": 352,
+          "height": 31.6875,
+          "top": 4288.046875,
+          "right": 383,
+          "bottom": 4319.734375,
+          "left": 31
+        },
+        "ratio": 12.8687346892251,
+        "compositedForeground": [
+          236.239905,
+          232.51996499999998,
+          224.240115,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          35.571225000000005,
+          38.83446,
+          1.0
+        ]
+      },
+      {
+        "text": "Resource failed",
+        "tag": "DIV",
+        "class": "v-command-panel-resource-error",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26.24px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          84,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 4347.734375,
+          "width": 378,
+          "height": 60.65625,
+          "top": 4347.734375,
+          "right": 396,
+          "bottom": 4408.390625,
+          "left": 18
+        },
+        "ratio": 11.960190985547,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "No resources",
+        "tag": "DIV",
+        "class": "v-command-panel-resource-empty",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "32px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          85,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 4424.390625,
+          "width": 378,
+          "height": 49.59375,
+          "top": 4424.390625,
+          "right": 396,
+          "bottom": 4473.984375,
+          "left": 18
+        },
+        "ratio": 17.032540020845968,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Unavailable metric",
+        "tag": "SPAN",
+        "class": "v-command-panel-insights-metric-value",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          86,
+          87,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 31,
+          "y": 4502.984375,
+          "width": 352,
+          "height": 28,
+          "top": 4502.984375,
+          "right": 383,
+          "bottom": 4530.984375,
+          "left": 31
+        },
+        "ratio": 16.058549251969843,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          20.0,
+          23.0,
+          27.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Metric explanation",
+        "tag": "SMALL",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26.666666px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          88,
+          87,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 31,
+          "y": 4534.984375,
+          "width": 352,
+          "height": 41.3125,
+          "top": 4534.984375,
+          "right": 383,
+          "bottom": 4576.296875,
+          "left": 31
+        },
+        "ratio": 16.058549251969843,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          20.0,
+          23.0,
+          27.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Unavailable command",
+        "tag": "SPAN",
+        "class": "v-command-panel-item-title",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "29.120001px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": true,
+        "chain": [
+          89,
+          90,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 29,
+          "y": 4580.984375,
+          "width": 356,
+          "height": 39,
+          "top": 4580.984375,
+          "right": 385,
+          "bottom": 4619.984375,
+          "left": 29
+        },
+        "ratio": 16.058549251969843,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          20.0,
+          23.0,
+          27.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Permission needed",
+        "tag": "SPAN",
+        "class": "v-command-panel-item-desc",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "29.120001px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": true,
+        "chain": [
+          91,
+          90,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 29,
+          "y": 4619.984375,
+          "width": 356,
+          "height": 39,
+          "top": 4619.984375,
+          "right": 385,
+          "bottom": 4658.984375,
+          "left": 29
+        },
+        "ratio": 16.058549251969843,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          20.0,
+          23.0,
+          27.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Disabled action",
+        "tag": "BUTTON",
+        "class": "v-command-panel-control-command",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": true,
+        "chain": [
+          92,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 4647.984375,
+          "width": 378,
+          "height": 36,
+          "top": 4647.984375,
+          "right": 396,
+          "bottom": 4683.984375,
+          "left": 18
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Disabled action",
+        "tag": "BUTTON",
+        "class": "v-command-panel-control-row-action",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": true,
+        "chain": [
+          93,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 4699.984375,
+          "width": 278.015625,
+          "height": 36,
+          "top": 4699.984375,
+          "right": 296.015625,
+          "bottom": 4735.984375,
+          "left": 18
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Disabled action",
+        "tag": "BUTTON",
+        "class": "v-command-panel-control-submit",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": true,
+        "chain": [
+          94,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 4751.984375,
+          "width": 278.015625,
+          "height": 36,
+          "top": 4751.984375,
+          "right": 296.015625,
+          "bottom": 4787.984375,
+          "left": 18
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Disabled action",
+        "tag": "BUTTON",
+        "class": "v-command-panel-resource-btn",
+        "font": "ui-monospace, JetBrains Mono, monospace",
+        "size": "21.120001px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": true,
+        "chain": [
+          95,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 4803.984375,
+          "width": 247.1875,
+          "height": 36,
+          "top": 4803.984375,
+          "right": 265.1875,
+          "bottom": 4839.984375,
+          "left": 18
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Setup unavailable",
+        "tag": "BUTTON",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": true,
+        "chain": [
+          96,
+          97,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 4855.984375,
+          "width": 311.609375,
+          "height": 55,
+          "top": 4855.984375,
+          "right": 329.609375,
+          "bottom": 4910.984375,
+          "left": 18
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Design tool unavailable",
+        "tag": "BUTTON",
+        "class": "",
+        "font": "Sora, Space Grotesk, system-ui, sans-serif",
+        "size": "32px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": true,
+        "chain": [
+          98,
+          99,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 4926.984375,
+          "width": 378,
+          "height": 106,
+          "top": 4926.984375,
+          "right": 396,
+          "bottom": 5032.984375,
+          "left": 18
+        },
+        "ratio": 16.058549251969843,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          20.0,
+          23.0,
+          27.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Member tool unavailable",
+        "tag": "BUTTON",
+        "class": "",
+        "font": "Sora, Space Grotesk, system-ui, sans-serif",
+        "size": "32px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": true,
+        "chain": [
+          100,
+          101,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 5059.984375,
+          "width": 378,
+          "height": 86,
+          "top": 5059.984375,
+          "right": 396,
+          "bottom": 5145.984375,
+          "left": 18
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Member action unavailable",
+        "tag": "BUTTON",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": true,
+        "chain": [
+          102,
+          103,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 5161.984375,
+          "width": 378,
+          "height": 64.375,
+          "top": 5161.984375,
+          "right": 396,
+          "bottom": 5226.359375,
+          "left": 18
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Lifecycle unavailable",
+        "tag": "BUTTON",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": true,
+        "chain": [
+          104,
+          105,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 33,
+          "y": 5269.359375,
+          "width": 348,
+          "height": 64.375,
+          "top": 5269.359375,
+          "right": 381,
+          "bottom": 5333.734375,
+          "left": 33
+        },
+        "ratio": 12.972142551337448,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Incompatible",
+        "tag": "SPAN",
+        "class": "",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "24px",
+        "foreground": "color(srgb 0.926431 0.911843 0.879373)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          106,
+          107,
+          108,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 68,
+          "y": 5379.734375,
+          "width": 211.84375,
+          "height": 35.59375,
+          "top": 5379.734375,
+          "right": 279.84375,
+          "bottom": 5415.328125,
+          "left": 68
+        },
+        "ratio": 14.047985466518037,
+        "compositedForeground": [
+          236.239905,
+          232.51996499999998,
+          224.240115,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Not checked",
+        "tag": "DIV",
+        "class": "v-command-panel-health-probe",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "32px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          109,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 5442.328125,
+          "width": 378,
+          "height": 75.59375,
+          "top": 5442.328125,
+          "right": 396,
+          "bottom": 5517.921875,
+          "left": 18
+        },
+        "ratio": 16.058549251969843,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          20.0,
+          23.0,
+          27.0,
+          1.0
+        ]
+      },
+      {
+        "text": "No timestamp",
+        "tag": "SPAN",
+        "class": "v-command-panel-history-timestamp is-not_applicable",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "32px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          110,
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rect": {
+          "x": 18,
+          "y": 5533.921875,
+          "width": 378,
+          "height": 111.1875,
+          "top": 5533.921875,
+          "right": 396,
+          "bottom": 5645.109375,
+          "left": 18
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      }
+    ],
+    "unsupported": [],
+    "failures": []
+  },
+  "geometryScope": "Color-only delta. Previous containment pass carried; native screenshot inspection, no new all-element containment assertion."
+}

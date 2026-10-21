@@ -1,0 +1,935 @@
+{
+  "at": "2026-10-21T10:41:55.469Z",
+  "path": "/verse/night-margins/feed",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vvHeight": 896,
+    "zoom": 1
+  },
+  "adjust": "",
+  "outerY": 0,
+  "nodes": [
+    {
+      "class": "rd-command-name",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-head",
+      "background": "rgb(19, 24, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel v-command-panel--admin",
+      "background": "rgb(13, 16, 20)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-sheet",
+      "background": "rgb(13, 16, 20)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-overlay-panel v-overlay-panel--command-panel",
+      "background": "rgb(13, 16, 20)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-overlay-root variant-modal rd rd-command-page",
+      "background": "rgb(13, 16, 20)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "rora-verse-runtime is-phone",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-input",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-search",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-section-headline",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-content",
+      "background": "rgb(13, 16, 20)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-body",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-window-select",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-section-actions",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgb(20, 23, 27)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-refresh",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-state is-unavailable is-tone-failed",
+      "background": "color(srgb 0.129311 0.136728 0.151473)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "",
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "opacity": "1"
+    },
+    {
+      "class": "v-command-panel-insights-retry",
+      "background": "rgb(25, 28, 32)",
+      "image": "none",
+      "opacity": "1"
+    }
+  ],
+  "rows": [
+    {
+      "text": "Night Margins",
+      "tag": "DIV",
+      "class": "rd-command-name",
+      "font": "Source Serif Pro, Georgia, serif",
+      "size": "20px",
+      "foreground": "rgb(231, 237, 245)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "rect": {
+        "x": 86,
+        "y": 62.5,
+        "width": 316,
+        "height": 31,
+        "top": 62.5,
+        "right": 402,
+        "bottom": 93.5,
+        "left": 86
+      }
+    },
+    {
+      "text": "Search commands",
+      "tag": "INPUT",
+      "class": "v-command-panel-input",
+      "font": "system-ui",
+      "size": "16px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        11,
+        12,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "rect": {
+        "x": 50,
+        "y": 109,
+        "width": 341,
+        "height": 42,
+        "top": 109,
+        "right": 391,
+        "bottom": 151,
+        "left": 50
+      }
+    },
+    {
+      "text": "Insights",
+      "tag": "DIV",
+      "class": "v-command-panel-section-headline",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "20px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        13,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "rect": {
+        "x": 18,
+        "y": 179,
+        "width": 378,
+        "height": 46,
+        "top": 179,
+        "right": 396,
+        "bottom": 225,
+        "left": 18
+      }
+    },
+    {
+      "text": "History window",
+      "tag": "SPAN",
+      "class": "",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "12px",
+      "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        16,
+        17,
+        18,
+        19,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "rect": {
+        "x": 18,
+        "y": 248.59375,
+        "width": 117.609375,
+        "height": 16.796875,
+        "top": 248.59375,
+        "right": 135.609375,
+        "bottom": 265.390625,
+        "left": 18
+      }
+    },
+    {
+      "text": "Last 7 days",
+      "tag": "SELECT",
+      "class": "",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "16px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        20,
+        17,
+        18,
+        19,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "rect": {
+        "x": 143.609375,
+        "y": 241,
+        "width": 204,
+        "height": 32,
+        "top": 241,
+        "right": 347.609375,
+        "bottom": 273,
+        "left": 143.609375
+      }
+    },
+    {
+      "text": "Refresh",
+      "tag": "BUTTON",
+      "class": "v-command-panel-insights-refresh",
+      "font": "ui-monospace, JetBrains Mono, monospace",
+      "size": "12px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        21,
+        18,
+        19,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "rect": {
+        "x": 18,
+        "y": 283,
+        "width": 86.328125,
+        "height": 31,
+        "top": 283,
+        "right": 104.328125,
+        "bottom": 314,
+        "left": 18
+      }
+    },
+    {
+      "text": "Couldn't load this",
+      "tag": "STRONG",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        22,
+        23,
+        19,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "rect": {
+        "x": 59.578125,
+        "y": 359,
+        "width": 294.84375,
+        "height": 32.1875,
+        "top": 359,
+        "right": 354.421875,
+        "bottom": 391.1875,
+        "left": 59.578125
+      }
+    },
+    {
+      "text": "Telemetry returned an invalid response.",
+      "tag": "SPAN",
+      "class": "",
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "14px",
+      "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        24,
+        23,
+        19,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "rect": {
+        "x": 43.1875,
+        "y": 401.1875,
+        "width": 327.609375,
+        "height": 21,
+        "top": 401.1875,
+        "right": 370.796875,
+        "bottom": 422.1875,
+        "left": 43.1875
+      }
+    },
+    {
+      "text": "Try again",
+      "tag": "BUTTON",
+      "class": "v-command-panel-insights-retry",
+      "font": "ui-monospace, JetBrains Mono, monospace",
+      "size": "12px",
+      "foreground": "rgb(242, 242, 242)",
+      "inkOpacity": "1",
+      "disabled": false,
+      "chain": [
+        25,
+        23,
+        19,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "rect": {
+        "x": 155.21875,
+        "y": 432.1875,
+        "width": 103.5625,
+        "height": 31,
+        "top": 432.1875,
+        "right": 258.78125,
+        "bottom": 463.1875,
+        "left": 155.21875
+      }
+    }
+  ],
+  "sample": null,
+  "contrast": {
+    "rows": [
+      {
+        "text": "Night Margins",
+        "tag": "DIV",
+        "class": "rd-command-name",
+        "font": "Source Serif Pro, Georgia, serif",
+        "size": "20px",
+        "foreground": "rgb(231, 237, 245)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "rect": {
+          "x": 86,
+          "y": 62.5,
+          "width": 316,
+          "height": 31,
+          "top": 62.5,
+          "right": 402,
+          "bottom": 93.5,
+          "left": 86
+        },
+        "ratio": 15.120399909335605,
+        "compositedForeground": [
+          231.0,
+          237.0,
+          245.0,
+          1.0
+        ],
+        "compositedBackground": [
+          19.0,
+          24.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Search commands",
+        "tag": "INPUT",
+        "class": "v-command-panel-input",
+        "font": "system-ui",
+        "size": "16px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          11,
+          12,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "rect": {
+          "x": 50,
+          "y": 109,
+          "width": 341,
+          "height": 42,
+          "top": 109,
+          "right": 391,
+          "bottom": 151,
+          "left": 50
+        },
+        "ratio": 10.922996040503687,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          19.0,
+          24.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Insights",
+        "tag": "DIV",
+        "class": "v-command-panel-section-headline",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "20px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          13,
+          14,
+          15,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "rect": {
+          "x": 18,
+          "y": 179,
+          "width": 378,
+          "height": 46,
+          "top": 179,
+          "right": 396,
+          "bottom": 225,
+          "left": 18
+        },
+        "ratio": 17.032540020845968,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "History window",
+        "tag": "SPAN",
+        "class": "",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "12px",
+        "foreground": "color(srgb 0.792314 0.794431 0.797255)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          16,
+          17,
+          18,
+          19,
+          14,
+          15,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "rect": {
+          "x": 18,
+          "y": 248.59375,
+          "width": 117.609375,
+          "height": 16.796875,
+          "top": 248.59375,
+          "right": 135.609375,
+          "bottom": 265.390625,
+          "left": 18
+        },
+        "ratio": 11.695300641227345,
+        "compositedForeground": [
+          202.04007,
+          202.579905,
+          203.300025,
+          1.0
+        ],
+        "compositedBackground": [
+          13.0,
+          16.0,
+          20.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Last 7 days",
+        "tag": "SELECT",
+        "class": "",
+        "font": "JetBrains Mono, ui-monospace, monospace",
+        "size": "16px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          20,
+          17,
+          18,
+          19,
+          14,
+          15,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "rect": {
+          "x": 143.609375,
+          "y": 241,
+          "width": 204,
+          "height": 32,
+          "top": 241,
+          "right": 347.609375,
+          "bottom": 273,
+          "left": 143.609375
+        },
+        "ratio": 16.058549251969843,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          20.0,
+          23.0,
+          27.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Refresh",
+        "tag": "BUTTON",
+        "class": "v-command-panel-insights-refresh",
+        "font": "ui-monospace, JetBrains Mono, monospace",
+        "size": "12px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          21,
+          18,
+          19,
+          14,
+          15,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "rect": {
+          "x": 18,
+          "y": 283,
+          "width": 86.328125,
+          "height": 31,
+          "top": 283,
+          "right": 104.328125,
+          "bottom": 314,
+          "left": 18
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      },
+      {
+        "text": "Couldn't load this",
+        "tag": "STRONG",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          22,
+          23,
+          19,
+          14,
+          15,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "rect": {
+          "x": 59.578125,
+          "y": 359,
+          "width": 294.84375,
+          "height": 32.1875,
+          "top": 359,
+          "right": 354.421875,
+          "bottom": 391.1875,
+          "left": 59.578125
+        },
+        "ratio": 14.080615286831872,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Telemetry returned an invalid response.",
+        "tag": "SPAN",
+        "class": "",
+        "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "14px",
+        "foreground": "color(srgb 0.926431 0.865726 0.865726)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          24,
+          23,
+          19,
+          14,
+          15,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "rect": {
+          "x": 43.1875,
+          "y": 401.1875,
+          "width": 327.609375,
+          "height": 21,
+          "top": 401.1875,
+          "right": 370.796875,
+          "bottom": 422.1875,
+          "left": 43.1875
+        },
+        "ratio": 11.960190985547,
+        "compositedForeground": [
+          236.239905,
+          220.76013,
+          220.76013,
+          1.0
+        ],
+        "compositedBackground": [
+          32.974305,
+          34.86564,
+          38.625614999999996,
+          1.0
+        ]
+      },
+      {
+        "text": "Try again",
+        "tag": "BUTTON",
+        "class": "v-command-panel-insights-retry",
+        "font": "ui-monospace, JetBrains Mono, monospace",
+        "size": "12px",
+        "foreground": "rgb(242, 242, 242)",
+        "inkOpacity": "1",
+        "disabled": false,
+        "chain": [
+          25,
+          23,
+          19,
+          14,
+          15,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "rect": {
+          "x": 155.21875,
+          "y": 432.1875,
+          "width": 103.5625,
+          "height": 31,
+          "top": 432.1875,
+          "right": 258.78125,
+          "bottom": 463.1875,
+          "left": 155.21875
+        },
+        "ratio": 15.271975918448973,
+        "compositedForeground": [
+          242.0,
+          242.0,
+          242.0,
+          1.0
+        ],
+        "compositedBackground": [
+          25.0,
+          28.0,
+          32.0,
+          1.0
+        ]
+      }
+    ],
+    "unsupported": [],
+    "failures": []
+  },
+  "geometryScope": "Color-only delta. Previous containment pass carried; native screenshot inspection, no new all-element containment assertion."
+}

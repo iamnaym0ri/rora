@@ -1,0 +1,342 @@
+[
+  {
+    "file": "iphone-daylight-100-moderation.png",
+    "sha256": "233ab15ac1bad56195678bc1f84da6f379535aad146356f7ab98b4ffa1c790f9",
+    "reason": "unrelated notification in normal moderation; fixture-clock overlay in 200 Insights; replaced by clean native capture"
+  },
+  {
+    "file": "iphone-daylight-100-moderation.json",
+    "sha256": "c1139eb918e4a041cf615020d76aa4dfad5bb8aa158e1890ea5d8f820db82587",
+    "reason": "unrelated notification in normal moderation; fixture-clock overlay in 200 Insights; replaced by clean native capture"
+  },
+  {
+    "file": "iphone-daylight-200-insights-enter-before.png",
+    "sha256": "f3a09514ea04dc2648507adb0fe1115aa3d6df2d6fbecc26e3ee5abdfa3e03f7",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "daylight-final-close-before.png",
+    "sha256": "5b4bcc22954f9e543a2f06514730fa9349cb0760ec6752474f96b7696a59fc08",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "night-enter-before.png",
+    "sha256": "a4f1397bda644444d5aa9a1e87037208f4bff113acd04f582b07a843fd505860",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-100-states-scroll-2-before.png",
+    "sha256": "0d6f3f293107f2a942604df89ab5028d0095405fb42460d31af389d9e1a0a381",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-200-states-scroll-3-before.png",
+    "sha256": "5437d7b315e2548a6068c84d4634c520a75d9f3c59e2dafd3b1baef7bf92328c",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "daylight-close-state-recovered-before.png",
+    "sha256": "521259d7bbf48c1e50212ae52cc55aeb0010768444f7cc4bd17b6c3936719f3d",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-states-scroll-2-before.png",
+    "sha256": "cc6dc8360ded07fb2861d47dfc6db6c76c066037f7277f95457326f25a9b07a9",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-states-scroll-3.png",
+    "sha256": "3743019eeee2a6f4382e77550527959d7ac030b68e87c66dd55244c1a99556ed",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-100-moderation-enter-before.png",
+    "sha256": "d04eadd20df5bd26f96b411d900bc0324de06c50f321b0b0e95d72d0bb710693",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "daylight-200-meta-reveal-before.png",
+    "sha256": "2398cf852e8c9d9f4bbac68cdd4cd8553e0beeb9751141d6be3dd2359c922f7b",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "cream-large-swipe-stop.png",
+    "sha256": "a878faabcb6c2bf6e2f766e76c84ad81593639d54633aa63c8bc74752f9aa9d0",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-states-scroll-0.png",
+    "sha256": "8215c7932f613723eef8b0c68258f4d2eaa077822d8f5a00d4529854d56c1c03",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-100-states-open-before.png",
+    "sha256": "d9c69f18ada1755c11f678f627b24e1923df319b061200339a3749d21fbed0c2",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "cream-exit-current.png",
+    "sha256": "96697e974642f95e8b6ffba286b39ad54590c073b6a803e4e19683dfbef2d8b7",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "clear-clock-native-once-before.png",
+    "sha256": "d5283dfc0c9f537afc80bfdac67cf3e00aea31d891d3193ba7309575cb6907cf",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "daylight-moderation-clean-back-before.png",
+    "sha256": "f35fd10eccfb3eec485c6edd656a3947ddd695c15203a34eabcadac2d588afd5",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-states-scroll-1.png",
+    "sha256": "426e62afa41557ef2392e9966cad45d2b89ee6477caf548c0e63674f61a6aaa5",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "daylight-final-exit-before.png",
+    "sha256": "96697e974642f95e8b6ffba286b39ad54590c073b6a803e4e19683dfbef2d8b7",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-100-insights-back-before.png",
+    "sha256": "4c8fe611a8926141210e71b94ecad82dfcd0a042cd29ee51f03e911576ed8893",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-100-insights-enter-before.png",
+    "sha256": "0979b969adeab011d9bddcc53ab321dada296941a208f3f236e916330edfaec7",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-states-close-before.png",
+    "sha256": "1d3f14e8f99b6d80a5e0ad359eac80c61429684794712c13b5dbbc21c80fa8ab",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "fixture-ready.png",
+    "sha256": "1da7f729b35355dd59f2562268c8c544fca063d8892abe9f9fe870973e11ccf0",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-100-moderation-back-before.png",
+    "sha256": "a67f673578e62eb8b40927e30334b8e11b75e1a9e517c3779cabd78b544beeb7",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "night-clear-fixture-clock-before.png",
+    "sha256": "ae3f4c295f6df8fba3b33a8235405209e3b6d6926a028bf7d422f160c794bb5c",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-moderation-enter-before.png",
+    "sha256": "10daaf7dace0ccf13614be98972ca23ba9967a1458c0b893a5145707a0273928",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "daylight-menu-before.png",
+    "sha256": "e97423d895e113bd49d7de5485c271e9a5b4e14de16d17c9e3639960d410d3ca",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-100-states-scroll-0-before.png",
+    "sha256": "40fc7c65a65bc34f040169a320666f37068e9dfeef174ede9f2d778433817771",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-200-states-scroll-1-before.png",
+    "sha256": "c38c4a5c3706f4afe73acd93b6fdd1e586b8b5f772d7d960f1a127daa00ab0d2",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-200-states-scroll-1.png",
+    "sha256": "f3ba8e2ad5a3bf78603a6df03cc378e1ea52e670f8f36a81e2f254d241bd4a7c",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-200-states-disabled.png",
+    "sha256": "2398cf852e8c9d9f4bbac68cdd4cd8553e0beeb9751141d6be3dd2359c922f7b",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-states-open-before.png",
+    "sha256": "b1e8dde25442eab576e75568ef849286bf28f6c69ee0dc997ba197b417f65c94",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-100-states-scroll-1-before.png",
+    "sha256": "c602c89571e6e6d97b0ff069232d69b3db405ab4ae3e6a10866b08b165ef373e",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-states-scroll-0-before.png",
+    "sha256": "ff6e00acac296362a6f46ea44ed484157fc3d25706d8c586d5a0f03cf6724935",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-200-states-scroll-0.png",
+    "sha256": "c38c4a5c3706f4afe73acd93b6fdd1e586b8b5f772d7d960f1a127daa00ab0d2",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "measurement-timeout.png",
+    "sha256": "aadf4749b5f0ea0581e8dac07a3b5bcbf1b75c3e4ba133337e3a36faf5a448b9",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-moderation-back-before.png",
+    "sha256": "9eb89d58df5f458e31331ec509a30f1dd4b905b42c53bf050ebe35523a07e5ff",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-200-states-open-before.png",
+    "sha256": "0a4e9de56ff71950ba6b2c46b863d5842ca3e05892e0f8fd870c2aad5a766dca",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-100-states-scroll-1.png",
+    "sha256": "0d6f3f293107f2a942604df89ab5028d0095405fb42460d31af389d9e1a0a381",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-states-scroll-3-before.png",
+    "sha256": "0e3d656c73495257ccf7e15b8f5a5faed0e2addd2fe0fe1c614457b08f17f575",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-insights-back-before.png",
+    "sha256": "28318313c80ee384e9a77638751e88dddb355d0a481a5d5816b5b1be9345d4cf",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "cream-menu-exit-visible-before.png",
+    "sha256": "36d82921dda2ff699fb81ad4dce5e272fe6bda7d559201b964da7a45b7d79fb4",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-insights-enter-before.png",
+    "sha256": "bcef73dd9633bd0b51344279e866a66abd28134ddf096504f7f3a204880ea52d",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-200-states-scroll-2-before.png",
+    "sha256": "f3ba8e2ad5a3bf78603a6df03cc378e1ea52e670f8f36a81e2f254d241bd4a7c",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "daylight-moderation-clean-enter-before.png",
+    "sha256": "b188cfa66c733b659e06db55711f7c7d920cd4fcd01825a06afa2d3809200cd7",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-100-moderation-enter-before.png",
+    "sha256": "f86be399876c4aca487f399b1e558a8863008ed07670d1ecfd37567a5c28a18a",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-200-moderation-enter-before.png",
+    "sha256": "62aeb53e90eb68c4513ee84abada7166ed95c6a26b9fd63ec10fadd3fce74bcb",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "night-exit-before.png",
+    "sha256": "b53dde99b8a9098589a1c319ad942708b87979a1ba00d143254965dfd18b00da",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "night-menu-before.png",
+    "sha256": "69e41d8fbd65ab3bed445bd562122371c4f619c3711d4b0f8beec076c8b3f101",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "after-swipe-stop.png",
+    "sha256": "509ecbc61fd28ab05cb97c915fc14840651ea5d7442cd22e4996185edd9dd6cb",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-200-insights-back-before.png",
+    "sha256": "63f794786843cb581310fc1c78471fb8b2c75faeadcd0698437ffea0dab2dce3",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-100-states-scroll-0-before.png",
+    "sha256": "e0aa4d642e5f130043ea3f8a75fc06bfa575d8239876f1933dce4e78c78b8c55",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-states-scroll-1-before.png",
+    "sha256": "8215c7932f613723eef8b0c68258f4d2eaa077822d8f5a00d4529854d56c1c03",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-100-states-open-before.png",
+    "sha256": "bbe67555fea83e98f851d3cb3a7fcf688163e44fd25a4f1edb3cb3cca01a994f",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-100-moderation-back-before.png",
+    "sha256": "273e56185e40f7442cec70acf4b478f20f9f28c535424b0843aedf00c786812c",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "clock-obstruction-current.png",
+    "sha256": "d5283dfc0c9f537afc80bfdac67cf3e00aea31d891d3193ba7309575cb6907cf",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "daylight-enter-before.png",
+    "sha256": "1da7f729b35355dd59f2562268c8c544fca063d8892abe9f9fe870973e11ccf0",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "resume-back-menu-before.png",
+    "sha256": "d3ab165263c7f93559b9bdd24861de276287384f81da8355e7f6c73f6c1cd054",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-200-moderation-back-before.png",
+    "sha256": "06a92675bef927f07a3e8743cf35d507e04c685d683eb2c6124bd316e057d1a8",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-100-states-scroll-1-before.png",
+    "sha256": "0559b916ac455759a62eaeb391f6c7ec85988714e995e29efccdf4341d12db07",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-100-states-close-before.png",
+    "sha256": "2f085c4ff3a795c9262994c3a37dd0711f498b4039d372c47d5b0acf2f80705b",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-100-insights-enter-before.png",
+    "sha256": "cbcc19aec5bf2a2f19fdaf3a397cda069f94266f5b783600d1a2692289637275",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-200-states-scroll-0-before.png",
+    "sha256": "c88daef87eb7be2f8831ed061704f2b067f932feaee11da64b8d8070f7bcc7b6",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-night-200-states-scroll-4-before.png",
+    "sha256": "3743019eeee2a6f4382e77550527959d7ac030b68e87c66dd55244c1a99556ed",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "fixture-entry.png",
+    "sha256": "a661a04bfe76ccaf2c866e93bd3f14cce3c3526269f1baa4c06b633ecc38822c",
+    "reason": "intermediate or unselected capture kept private; native steps remain logged"
+  },
+  {
+    "file": "iphone-daylight-200-insights-notification.png",
+    "sha256": "8d518fcf917ee3633efda32a71b04321232f9b71be28d7d72279f01abb06253c",
+    "reason": "unrelated notification in later capture; original earlier clean capture retains visible failure body and dev clock overlay below it"
+  },
+  {
+    "file": "iphone-daylight-200-insights-notification.json",
+    "sha256": "b21af4cfea77e34f9aa704c9a666a98dad4d84b972283a05211fe7aee8a34c85",
+    "reason": "unrelated notification in later capture; original earlier clean capture retains visible failure body and dev clock overlay below it"
+  }
+]
