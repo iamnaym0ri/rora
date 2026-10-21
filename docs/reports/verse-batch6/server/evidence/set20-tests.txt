@@ -1,0 +1,21 @@
+VERSE-B6 server set 20, rora-Server, 2026-10-21T23:49:08Z
+
+== git fetch origin android/verse-b6 ==
+Permission denied (publickey): ~/.ssh/rora-agent.sock 'The agent has no identities.'; dea5618a not fetchable; no reconciliation attempted
+
+== focused (head) ==
+ Test Files  2 passed (2)
+      Tests  54 passed (54)
+
+== negative control (readerRuntimeService/showcaseRuntimeService/readerCreateReplay at 432aa608) ==
+2 failed (the two signal cases) | 52 passed
+
+== freeze: this backend-logic + android 2f401275 (last fetched) ==
+operations 18/18; freeze 9561/9561; exit 0
+
+== whole backend vitest vs dec33f21 (placeholder env) ==
+head 238 files, 58 failed (inherited), 2490 tests/2484 passed; failing at head but not base: []; new failing tests: 0
+
+== legal ==
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+showcaseRuntimeService.js re-bound; activationAllowed=false

@@ -350,3 +350,26 @@ describe("F1/F3/F4: one display name; a canonical archive link", () => {
     expect(membership).not.toMatch(/function verseDisplayName\(/);
   });
 });
+
+// VERSE-B6 E-CREATE-RECOVERY-01: the runtime read tells the client this backend
+// honours create keys (C6-OP.1). The deployed pre-B6 API has no `operations`
+// field, so a client resends a create only after reading exactly `true` here.
+describe("E-CREATE-RECOVERY-01: the Reader runtime carries the keyed-create signal", () => {
+  test("owner and member runtimes both say keyedCreateReplay: true, from the replay module itself", async () => {
+    const { CREATE_OPERATION_SIGNAL } = await import("../verseArch/recipes/readerCreateReplay.js");
+    expect(CREATE_OPERATION_SIGNAL).toEqual({ keyedCreateReplay: true });
+    expect(Object.isFrozen(CREATE_OPERATION_SIGNAL)).toBe(true);
+    const owner = await reader.getReaderRuntimeProjection({ verseId: 41, userId: 7 });
+    const member = await reader.getReaderRuntimeProjection({ verseId: 41, userId: 8 });
+    expect(owner.operations).toEqual({ keyedCreateReplay: true });
+    expect(member.operations).toEqual({ keyedCreateReplay: true });
+    // A projection copy: a caller cannot mutate the shared constant.
+    owner.operations.keyedCreateReplay = false;
+    expect(CREATE_OPERATION_SIGNAL.keyedCreateReplay).toBe(true);
+  });
+  test("the keyed create path the flag promises is the one the create handler runs", () => {
+    const service = read("../verseArch/verseService.js");
+    expect(service).toMatch(/readerCreateOperation\(/);
+    expect(service).toMatch(/recoverReaderCreate\(/);
+  });
+});
