@@ -1,0 +1,247 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d36df7d9/backend-logic
+
+[02:17:37.354] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+[02:17:39.316] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:17:39.316] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:17:39.316] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:17:41.288] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "AttachmentInspectionError",
+      "code": "CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH",
+      "frames": [
+        "at inspectAttachmentBytes (attachmentInspection.js:97:11)",
+        "at prepareBytes (uploadBytes.js:53:3)",
+        "at prepareUploadBytes (uploadBytes.js:30:9)",
+        "at stageUpload (stagedMediaUpload.js:54:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:37:10)",
+        "at uploadToBucket (mediaUpload.js:24:24)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6018:22)",
+        "at Module.createAestheticPost (verseService.js:13819:19)",
+        "at create (verseB6ReaderUploadRefusals.test.mjs:134:3)"
+      ]
+    }
+[02:17:41.238] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.240] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.247] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.249] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.253] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.256] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.263] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.267] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.269] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.275] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.355] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at fail (operationIdentity.js:14:45)",
+        "at operationReceipt (operationIdentity.js:46:63)",
+        "at readOperationResult (operationIdentity.js:52:17)",
+        "at insertOperationRow (operationIdentity.js:66:20)",
+        "at Module.createVersePost (sharedModels.js:357:17)",
+        "at Proxy.createVersePost (verseModel.js:2132:10)",
+        "at Module.createAestheticPost (verseService.js:13986:18)",
+        "at create (verseB6ReaderCreateReplay.test.mjs:139:3)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:311:21)"
+      ]
+    }
+[02:17:41.358] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[02:17:41.359] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.360] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[02:17:41.362] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:99:58)"
+      ]
+    }
+[02:17:41.363] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:100:64)"
+      ]
+    }
+[02:17:41.365] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:104:89)"
+      ]
+    }
+[02:17:41.366] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.369] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.375] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:104:89)"
+      ]
+    }
+[02:17:41.376] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:101:38)"
+      ]
+    }
+[02:17:41.377] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.378] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.380] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.381] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.383] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.384] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.578] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at invalid (uploadBytes.js:6:33)",
+        "at ChildProcess.<anonymous> (uploadBytes.js:21:91)"
+      ]
+    }
+[02:17:41.824] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "AttachmentInspectionError",
+      "code": "CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH",
+      "frames": [
+        "at inspectAttachmentBytes (attachmentInspection.js:97:11)",
+        "at prepareBytes (uploadBytes.js:53:3)",
+        "at prepareUploadBytes (uploadBytes.js:30:9)",
+        "at stageUpload (stagedMediaUpload.js:54:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:37:10)",
+        "at uploadToBucket (mediaUpload.js:24:24)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6018:22)",
+        "at Module.createAestheticPost (verseService.js:13819:19)",
+        "at create (verseB6ReaderUploadRefusals.test.mjs:134:3)",
+        "at <anonymous> (verseB6ReaderUploadRefusals.test.mjs:238:22)"
+      ]
+    }
+[02:17:41.825] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "AttachmentInspectionError",
+      "code": "CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH",
+      "frames": [
+        "at inspectAttachmentBytes (attachmentInspection.js:97:11)",
+        "at prepareBytes (uploadBytes.js:53:3)",
+        "at prepareUploadBytes (uploadBytes.js:30:9)",
+        "at stageUpload (stagedMediaUpload.js:54:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:37:10)",
+        "at uploadToBucket (mediaUpload.js:24:24)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6018:22)",
+        "at Module.createAestheticPost (verseService.js:13819:19)",
+        "at create (verseB6ReaderUploadRefusals.test.mjs:134:3)",
+        "at <anonymous> (verseB6ReaderUploadRefusals.test.mjs:245:22)"
+      ]
+    }
+[02:17:41.827] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "AttachmentInspectionError",
+      "code": "CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH",
+      "frames": [
+        "at inspectAttachmentBytes (attachmentInspection.js:97:11)",
+        "at prepareBytes (uploadBytes.js:53:3)",
+        "at prepareUploadBytes (uploadBytes.js:30:9)",
+        "at stageUpload (stagedMediaUpload.js:54:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:37:10)",
+        "at uploadToBucket (mediaUpload.js:24:24)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6018:22)",
+        "at Module.createAestheticPost (verseService.js:13819:19)",
+        "at create (verseB6ReaderUploadRefusals.test.mjs:134:3)",
+        "at <anonymous> (verseB6ReaderUploadRefusals.test.mjs:251:22)"
+      ]
+    }
+
+ Test Files  3 passed (3)
+      Tests  61 passed (61)
+   Start at  02:17:35
+   Duration  6.78s (transform 9.79s, setup 0ms, import 16.81s, tests 815ms, environment 0ms)

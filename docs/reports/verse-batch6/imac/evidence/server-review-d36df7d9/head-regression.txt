@@ -1,0 +1,74 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d36df7d9/backend-logic
+
+TAP version 13
+# Subtest: only an account with no usable password takes the email path
+ok 1 - only an account with no usable password takes the email path
+  ---
+  duration_ms: 1.682746
+  type: 'test'
+  ...
+# Subtest: the purpose is its own namespace, never shared with another code flow
+ok 2 - the purpose is its own namespace, never shared with another code flow
+  ---
+  duration_ms: 14.022595
+  type: 'test'
+  ...
+# Subtest: a challenge binds to the account that requested it
+ok 3 - a challenge binds to the account that requested it
+  ---
+  duration_ms: 5.942468
+  type: 'test'
+  ...
+# Subtest: a challenge expires, and an expired one is named as such
+ok 4 - a challenge expires, and an expired one is named as such
+  ---
+  duration_ms: 0.220097
+  type: 'test'
+  ...
+# Subtest: a missing or malformed challenge is refused, never treated as absent proof
+ok 5 - a missing or malformed challenge is refused, never treated as absent proof
+  ---
+  duration_ms: 0.358229
+  type: 'test'
+  ...
+# Subtest: an unparseable expiry is expired, not eternal
+ok 6 - an unparseable expiry is expired, not eternal
+  ---
+  duration_ms: 0.559714
+  type: 'test'
+  ...
+# Subtest: the account check precedes the expiry check, so a stale cross-account challenge is named correctly
+ok 7 - the account check precedes the expiry check, so a stale cross-account challenge is named correctly
+  ---
+  duration_ms: 0.285357
+  type: 'test'
+  ...
+ ❯ tests/accountDeletionReauth.test.mjs (0 test)
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42.463606
+TAP version 13
+ ❯ tests/stagedMediaUpload.test.mjs (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/accountDeletionReauth.test.mjs [ tests/accountDeletionReauth.test.mjs ]
+Error: No test suite found in file /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d36df7d9/backend-logic/tests/accountDeletionReauth.test.mjs
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/stagedMediaUpload.test.mjs [ tests/stagedMediaUpload.test.mjs ]
+Error: No test suite found in file /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d36df7d9/backend-logic/tests/stagedMediaUpload.test.mjs
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  5 passed (5)
+   Start at  02:20:33
+   Duration  2.06s (transform 135ms, setup 0ms, import 786ms, tests 1.42s, environment 0ms)

@@ -1,0 +1,26 @@
+{
+  "source": "d36df7d993a6b64a7e58c3225c0015088228b33f",
+  "base": "57f162fc41105530a1fdb9e5e8ec4c86cdab6ab7",
+  "matchedBackendSharedBlobs": 2112,
+  "lockedDependenciesEqualPrior": true,
+  "noProductEdits": true,
+  "legalBindingsMatched": 349,
+  "activationAllowed": false,
+  "migration": {
+    "file": "VERSE_B6_2026-10-21_channel_access_grants.sql",
+    "sha256": "6f383961acd21599ab87c3acd24cfa3180947683f19d925aed9cb0682f2b2d92"
+  },
+  "rollback": {
+    "file": "VERSE_B6_2026-10-21_channel_access_grants.rollback.sql",
+    "sha256": "370c1675ef471b7de270f680290762cf31265e92764651dcea6e3682f53856c1"
+  },
+  "authorityDefinitionMd5s": {
+    "assert_channel_hub_attachment_write_authority(bigint,bigint,bigint,bigint,bigint)": "7775f70432aaef01beeffcce35a0f663",
+    "authorize_owned_media_v4(uuid,bigint)": "89e83a5ba6aea0cbef51894c2e01d556",
+    "purge_account_database_v2(bigint,uuid,jsonb,text)": "9772ff20bb95261259ab035613c2f616"
+  },
+  "unchangedTrees": {
+    "rora-frontend/src": "1c7c4a59bbdc06d5a056ac23085006593d98d6ad",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+  }
+}

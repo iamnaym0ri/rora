@@ -1,0 +1,103 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d36-control-57f
+
+ ❯ review-probes/grant-erasure-review.test.mjs (1 test | 1 failed) 11ms
+   × SR6-07 original former-owner purge and recipient purge using the actual revised manifest 10ms
+[02:19:55.544] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+[02:19:57.011] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:19:57.011] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ❯ review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs (30 tests | 1 failed | 29 skipped) 15ms
+   × SR6-08 original non-UUID cursor reproduction now rejects before query 13ms
+ ❯ review-probes/reader-review.test.mjs (34 tests | 1 failed | 33 skipped) 33ms
+   × SR6-06 original actual uploadToBucket reproduction: signature mismatch is definite 400 31ms
+[02:19:58.677] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "AttachmentInspectionError",
+      "code": "CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH",
+      "frames": [
+        "at inspectAttachmentBytes (attachmentInspection.js:97:11)",
+        "at prepareBytes (uploadBytes.js:53:3)",
+        "at prepareUploadBytes (uploadBytes.js:30:9)",
+        "at stageUpload (stagedMediaUpload.js:54:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:37:10)",
+        "at uploadToBucket (mediaUpload.js:31:66)"
+      ]
+    }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs > SR6-08 original non-UUID cursor reproduction now rejects before query
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs:365:28
+    363|  mocks.model.getRoomMessagesByRoomId.mockClear();
+    364|  const result=await read(11,{cursor});
+    365|  expect(result.statusCode).toBe(400); expect(result.body.code).toBe("C…
+       |                            ^
+    366|  expect(mocks.model.getRoomMessagesByRoomId).not.toHaveBeenCalled();
+    367|  process.stdout.write("SR6-08 observed: decoder refuses cursor id abc …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  review-probes/grant-erasure-review.test.mjs > SR6-07 original former-owner purge and recipient purge using the actual revised manifest
+AssertionError: expected [ 'user_id:purge' ] to deeply equal [ Array(3) ]
+
+- Expected
++ Received
+
+  [
+-   "granted_by_user_id:anonymise",
+-   "revoked_by_user_id:anonymise",
+    "user_id:purge",
+  ]
+
+ ❯ review-probes/grant-erasure-review.test.mjs:7:63
+      5| test("SR6-07 original former-owner purge and recipient purge using the…
+      6|  const fields=flattenManifest().filter(x=>x.table==="verse_chat_channe…
+      7|  expect(fields.map(x=>`${x.column}:${x.disposition}`).sort()).toEqual(…
+       |                                                               ^
+      8|  expect(assertManifestCoversSchema([{table:"verse_chat_channel_grants"…
+      9|  const apply=(rows,uid)=>fields.reduce((a,e)=>e.disposition==="purge"?…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  review-probes/reader-review.test.mjs > SR6-06 original actual uploadToBucket reproduction: signature mismatch is definite 400
+AssertionError: expected 503 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 503
+
+ ❯ review-probes/reader-review.test.mjs:571:29
+    569|   mocked.uploadToBucket.mockImplementationOnce(actual.uploadToBucket);
+    570|   const result=await create({...work(),idempotencyKey:KEY},{files:[{or…
+    571|   expect(result.statusCode).toBe(400);expect(result.body).toMatchObjec…
+       |                             ^
+    572|   expect(rows()).toHaveLength(0);expect(receipts()).toHaveLength(0);
+    573|   expect(rpc).toHaveBeenCalledTimes(1);expect(rpc).toHaveBeenCalledWit…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 62 skipped (65)
+   Start at  02:19:54
+   Duration  4.48s (transform 5.96s, setup 0ms, import 8.59s, tests 59ms, environment 0ms)

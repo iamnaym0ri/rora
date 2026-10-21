@@ -1,0 +1,233 @@
+VERSE-B6 set 10 (iMac #624: SR6-06, SR6-07, SR6-08), 2026-10-21. Placeholder env; nothing real read or written by tests.
+
+== 1. Touched/new suites at head (vitest verbose) ==
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R1: the queue projection > a member's report never carries the reporter's id or raw metadata
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R1: the queue projection > the member who filed it is told it is theirs
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R1: the queue projection > a service report is attributed to the service, never to a blank
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R1: the queue projection > the list, resolve and create routes all answer through the projection
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > a retry with the same target answers with the open report and files nothing new
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > another member reporting the same target is a second report
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > a different target is a different report
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > a resolved or dismissed report does not block a new one
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04: if the prior-report check can't be read, nothing is filed and the answer says so
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04: two overlapping filings with the index in place file once; both answers name that report
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04 limit until the index is applied: the same overlap files twice (why the client must not auto-resend)
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04: a conflict whose winner can't be read is an unknown, never a second filing or a fake success
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04: the index key and predicate are exactly the service's duplicate read
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > the create route answers a duplicate with 200 and the flag
+ ✓ tests/verseB6CommandPanelOps.test.mjs > M1: every row in the C6-CMD maps reaches a handler > every intent the Channel Hub provider emits has a router case or a registry handler
+ ✓ tests/verseB6CommandPanelOps.test.mjs > M1: every row in the C6-CMD maps reaches a handler > every Showcase panel action has a case in the wall host
+ ✓ tests/verseB6CommandPanelOps.test.mjs > L: CH-L1 approvals are truthful (owner Q6, C6-CH-GRANT) > approval goes through the atomic grant function, never a bare status flip; without it, the typed 409 remains
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > a muted member cannot comment; the refusal names when it lifts
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > an expired mute no longer applies
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > an unmuted member comments as before
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > the owner is never muted
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > Reader and Showcase discussion reads close the composer and say until when; edits are refused while muted
+ ✓ tests/verseB6CommandPanelOps.test.mjs > 1.23: a repeated pin is a definitive answer, not a server error > the unique (channel_id, message_id) violation answers 409 PIN_EXISTS
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > Q4: Share hands out Rora's canonical links > the wall: /s/verse/<id>/<slug>, absolute on the public origin, and the setup step is recorded
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > Q4: Share hands out Rora's canonical links > a work: /s/verse-post/<workId>/<slug>; a members-only work is not promised to visitors
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > Q4: Share hands out Rora's canonical links > an invite-only Verse's link is honest: not publicly readable
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > Q4: the signed-out wall follows B5's anonymous-author rule > an owner shown on Main: the wall names the Verse persona, as before (avatar withheld from visitors)
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > Q4: the signed-out wall follows B5's anonymous-author rule > an anonymous Verse: the anonymous author's name, no persona id, avatar, bio or links, on the wall and on every work
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > Q4: the signed-out wall follows B5's anonymous-author rule > if the B5 reading fails, the wall fails closed to the default anonymous author
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > Q4: the signed-out wall follows B5's anonymous-author rule > members (signed in) still see the persona: the rule is for signed-out visitors
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > SC-4: 'Add work details' is read from the whole wall > a detailed work past the first page completes the step (the first page holds only bare works)
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > SC-4: 'Add work details' is read from the whole wall > a removed detailed work doesn't count; without any, the step is not done
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > SC-4: 'Add work details' is read from the whole wall > a work with details but no title doesn't count
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > SC-4: 'Add work details' is read from the whole wall > if the wall can't be read for it, the step is not observed (null), never false
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > first create writes the work and its receipt; a sequential retry replays without a second row
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > PAUSE / RETRY / RESUME: a retry that overtakes a still-running original yields one work; both name it
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > the same key with different content is a conflict (409), never a replay
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > a work the deployed (pre-B6) API created under this key still replays
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > removed since: a typed committed-but-unavailable answer, no new work
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > its review state unreadable: the replay says unknown, never plain success
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > the receipt can't be read: unknown (503, retryable), and nothing is written
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > the insert fails without an answer: unknown (503); the same-key retry then publishes exactly once
+ ✓ tests/verseB6MainSeamMuteEdit.test.mjs > a muted member cannot edit from Main: 403 comment_muted, no write
+ ✓ tests/verseB6MainSeamMuteEdit.test.mjs > a muted member can still delete their own comment (silenced, not ejected)
+ ✓ tests/verseB6MainSeamMuteEdit.test.mjs > after the mute lapses the edit goes through
+ ✓ tests/verseB6MainSeamMuteEdit.test.mjs > an edit committed before the mute still answers its own retry, with no new write
+ ✓ tests/verseB6MainSeamMute.test.mjs > a muted member can't comment on this Verse's post from Main: 403 comment_muted with the lift time, nothing written
+ ✓ tests/verseB6MainSeamMute.test.mjs > a reply is refused the same way
+ ✓ tests/verseB6MainSeamMute.test.mjs > an expired mute no longer applies; an unmuted member comments as before
+ ✓ tests/verseB6MainSeamMute.test.mjs > the owner is never muted (a drifted mute row on the owner is ignored)
+ ✓ tests/verseB6MainSeamMute.test.mjs > a comment committed before the mute still answers its own retry
+ ✓ tests/verseB6MainSeamMute.test.mjs > a predefined (name-keyed) Verse post has no memberships to mute
+ ✓ tests/verseB6MainSeamMute.test.mjs > the comment sheet says whether this viewer may comment, and until when a mute lasts
+ ✓ tests/verseB6MainSeamMute.test.mjs > canComment also reflects the existing gates (no seat; comments off; Reader discussion not opted in)
+ ✓ tests/verseB6MainSeamMute.test.mjs > Main-native posts keep their response exactly (no new fields)
+ ✓ tests/verseB6MainSeamMute.test.mjs > if the mute can't be read, the sheet claims nothing; the write still refuses to guess
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L1/L11/SC-1: setup steps name their Command Panel rows > every Reader starter task in the catalog carries the server's commandId
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L1/L11/SC-1: setup steps name their Command Panel rows > every Showcase starter task in the catalog carries the server's commandId
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L1/L11/SC-1: setup steps name their Command Panel rows > the compiler carries commandId into a new Reader's firstRunTasks
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L1/L11/SC-1: setup steps name their Command Panel rows > an already-compiled Verse gets current copy and commandIds at read time, without a data rewrite
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > derivation: works, topics, featuring and clean references complete steps; the stored row shape counts
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > readerSetupProgress reads the owner's own Verse (works, featured, references, persisted share)
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > a removed work does not finish a step
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05 (the iMac's repro): 200 recently updated archived works don't hide an older active work with a topic
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05: a qualifying work deep in the archive is found past the first page
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05: an empty topic key is not a topic
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05 (old five-row featured probe): removed featured works don't hide a valid older one
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05: if the answer can't be reached, the step is unknown (null), not a definite false
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05: a failed reference or setup-record read is unknown, not "not done"
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > SR6-05: the derivation keeps an unknown fact unknown
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > a member gets no setup progress
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > the runtime projection carries the same setup for the owner and none for a member
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L2/L3: Reader setup is the server's reading of the Verse > recipe-state routes Reader and Showcase owners to their own observer; other recipes keep Channel Hub's
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > SC-2: Showcase materials complete from real Resource rows > a stored (snake_case) clean active Resource completes 'Add a material'
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > SC-2: Showcase materials complete from real Resource rows > a held or archived stored Resource does not
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L8: the archive's own description > an archive that never set one keeps today's fallback (no existing Verse changes)
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L8: the archive's own description > an explicitly cleared archive description stays empty
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L8: the archive's own description > a saved archive description wins over the Verse tagline
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > L8: the archive's own description > the archive display name and description are screened like other public Verse text
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > F1/F3/F4: one display name; a canonical archive link > the display-name rule: compiled name, builder name, readable slug, then 'Verse'
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > F1/F3/F4: one display name; a canonical archive link > the Reader's official title follows it (no 'Reader Archive' stand-in)
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > F1/F3/F4: one display name; a canonical archive link > the archive share link is the canonical public /s/verse link
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > F1/F3/F4: one display name; a canonical archive link > the invite notification names the Verse by the same rule
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs > F1/F3/F4: one display name; a canonical archive link > Main's membership payload uses the same, single rule
+ ✓ tests/verseB6ColdEntryIdentity.test.mjs > a public created Verse resolves with its official name and native font, never the slug
+ ✓ tests/verseB6ColdEntryIdentity.test.mjs > without a compiled name it falls back to the builder name, then a readable slug, as Main does
+ ✓ tests/verseB6ColdEntryIdentity.test.mjs > an invite-only Verse resolves for its member, and stays a bare 404 for anyone else
+ ✓ tests/verseB6ColdEntryIdentity.test.mjs > a predefined Verse carries no identity here: its loading name stays the client's fixed one
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > paging a long history reaches every visible message once, in order, then stops
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > rows sharing one created_at across a page boundary are not skipped
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a page whose rows are all filtered out is not the end of history
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a malformed or foreign cursor is refused; the legacy `before` still works
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a non-UUID id is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a hex string that isn't a UUID is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a space-separated timestamp is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a timestamp carrying filter syntax is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with more than microsecond precision is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with an impossible date is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with no timestamp is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a well-formed cursor keeps PostgreSQL's microseconds exactly (no Date round-trip)
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > every page re-authorizes: a member removed mid-scroll gets the typed denial, no rows
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > policy: a grant passes read and write policies (announcements included) but never stands in for a role
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > posting state: granted members get an enabled composer; a mute still restricts them
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > aggregate reads: a granted channel becomes readable; a private room still needs admission
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > the shared resolver reads a grant only when the policy refuses, and returns it
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > an unreadable grant fails closed (503), never open
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > history of a granted channel is readable through the handler; revoking closes it
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > approving writes the grant (one call, audited once); a committed retry answers replayed without a second audit
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > denying an approved request is still refused (only an approval retries)
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > an approval the database refuses is a 404, never a success
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > before the migration (no approve function) approval stays the typed 409
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > a member already granted can't file a request; only the owner can revoke
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > canonical chat handlers use the shared authority boundary > legacy numeric-prefixed keys cannot collide with canonical Verse keys
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > canonical chat handlers use the shared authority boundary > same-instance channel read succeeds and preserves channel scope
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > canonical chat handlers use the shared authority boundary > caller Verse ids reach strict parsing before any target lookup
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > canonical chat handlers use the shared authority boundary > room-only read cannot include child-channel messages
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > canonical chat handlers use the shared authority boundary > cross-instance channel read is content-minimizing and performs no message read
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > canonical chat handlers use the shared authority boundary > same-instance write binds the membership subaccount and canonical hierarchy
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > canonical chat handlers use the shared authority boundary > cross-instance and reply-swapped writes never reach persistence
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > canonical chat handlers use the shared authority boundary > room presence is Verse-bound and a foreign room performs no heartbeat write
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > canonical chat handlers use the shared authority boundary > canonical summary binds message and unread queries to the resolved hierarchy
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > canonical chat handlers use the shared authority boundary > canonical summary suppresses an unbound historical sender projection
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > canonical chat handlers use the shared authority boundary > canonical active presence omits foreign subaccounts from collided historical rows
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > D-005 read-marker and pin closure > read marker is authorized before an idempotent upsert
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > D-005 read-marker and pin closure > foreign, nonmember, private outsider, and owner-policy member create no read marker
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > D-005 read-marker and pin closure > pin creation binds a message to the request Verse, room, and channel before insert
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > D-005 read-marker and pin closure > pin delete is owner-only, Verse-scoped, idempotent, and audits exactly once
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > access-request scope and honest semantics > active member may request an owner-policy channel without bypassing hierarchy
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > access-request scope and honest semantics > foreign channel and private-room outsider create no request
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > access-request scope and honest semantics > approval is explicitly unsupported and performs no fake grant/status write
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > access-request scope and honest semantics > denial is Verse-scoped, pending-only, revalidates requester, and audits after mutation
+ ✓ tests/channelHubAuthorityHandlers.test.mjs > Phase 4 legacy writer installed-client compatibility > Channel Hub self-Verse rejects an unsupported client after access; supported and predefined sends persist
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > without a key, behaviour is unchanged: two submissions publish two works
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > a keyed create writes its receipt with the row (B5 boundary, kind main_post)
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > a sequential retry after a lost response returns the first work and writes nothing
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > PAUSE / RETRY / RESUME: a retry that overtakes a still-running original yields one work, both answers name it
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > the standard Idempotency-Key header works, and a header/alias disagreement is refused
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > a racing retry with files stages under the SAME request keys (no orphan) and no second row
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > the same key with a different request is a conflict, never a replay
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > the fingerprint is the request's content: a re-serialized meta with another key order still replays
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > a malformed key is refused, not ignored
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: one durable operation per key > a member cannot publish, keyed or not
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: a keyed create never answers an ambiguous failure as definitive > a racing retry with a DIFFERENT request under the same key: one work, and the loser is a conflict
+ ✓ tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06 through the real upload path > the iMac's probe: bad.png with bytes 'isolated' → 400 invalid_media_bytes, definite, nothing written, no storage reached
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: a keyed create never answers an ambiguous failure as definitive > the receipt can't be read: unknown (503, retryable), and nothing is written
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: a keyed create never answers an ambiguous failure as definitive > the insert fails without an answer: unknown (503); the same-key retry then publishes exactly once
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-01: a keyed create never answers an ambiguous failure as definitive > an unkeyed create keeps its existing failure answer (400)
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-06: permanent upload outcomes stay typed; a racing committed winner is reconciled > invalid bytes: 400 invalid_media_bytes, definite, not committed; never 'resend'
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-06: permanent upload outcomes stay typed; a racing committed winner is reconciled > an expired upload stage: 410 media_upload_expired, nothing committed under the key, not retryable
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-06: permanent upload outcomes stay typed; a racing committed winner is reconciled > changed bytes race the still-running original under the same key: 409 media_upload_key_conflict; the original still commits once
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-06: permanent upload outcomes stay typed; a racing committed winner is reconciled > …and when the original commits before the conflict is answered, the committed winner decides (409 mismatch), no new key
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-06: permanent upload outcomes stay typed; a racing committed winner is reconciled > a transient upload failure stays retryable under the same key (typed 503, Retry-After), then publishes once
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-02: a replay reports the CURRENT publication truth > still held: in review
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-02: a replay reports the CURRENT publication truth > approved since: no stale review is resurrected from the stored hold
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-02: a replay reports the CURRENT publication truth > moderation state unreadable: the replay says unknown, never plain success
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-02: a replay reports the CURRENT publication truth > removed since: a typed committed-but-unavailable answer, no content, no new row
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-03: recovery runs before new-create admission > a reference that became unavailable does not hide the committed create
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs > SR6-03: recovery runs before new-create admission > an unkeyed create with an unavailable reference is still refused as before
+ ✓ tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06 through the real upload path > a PNG signature with an undecodable body fails in the real decoder → 400 invalid_media_bytes
+ ✓ tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06 through the real upload path > positive control: the same real path accepts a real PNG at byte preparation (the decoder works here)
+ ✓ tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06 through the real upload path > status first: a racing original that committed under the key decides, even when this request's bytes are refused
+ ✓ tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06 through the real upload path > if the receipt can't be re-read after the refusal, the answer is unknown (503), never a guess
+ ✓ tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06 through the real upload path > an unkeyed create keeps its existing answer for the same bytes
+ ✓ tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06: every byte-inspector refusal maps onto the permanent vocabulary; nothing else does > CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH → invalid_media_bytes
+ ✓ tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06: every byte-inspector refusal maps onto the permanent vocabulary; nothing else does > CHANNEL_HUB_ATTACHMENT_EMPTY → invalid_media_bytes
+ ✓ tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06: every byte-inspector refusal maps onto the permanent vocabulary; nothing else does > CHANNEL_HUB_ATTACHMENT_NAME_INVALID → invalid_media_bytes
+ ✓ tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06: every byte-inspector refusal maps onto the permanent vocabulary; nothing else does > CHANNEL_HUB_ATTACHMENT_TYPE_UNSUPPORTED → unsupported_media_type
+ ✓ tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06: every byte-inspector refusal maps onto the permanent vocabulary; nothing else does > CHANNEL_HUB_ATTACHMENT_TOO_LARGE → file_too_large
+ ✓ tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06: every byte-inspector refusal maps onto the permanent vocabulary; nothing else does > an unknown inspector code, a look-alike error or a dependency failure stays untyped (never a definite 400)
+ Test Files  10 passed (10)
+      Tests  169 passed (169)
+
+== 2. Negative controls over 57f162fc (git archive HEAD before this commit + the new/changed test file) ==
+-- tests/verseB6ReaderUploadRefusals.test.mjs (SR6-06, real upload path):
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06 through the real upload path > the iMac's probe: bad.png with bytes 'isolated' → 400 invalid_media_bytes, definite, nothing written, no storage reached
+AssertionError: expected 503 to be 400 // Object.is equality
+ FAIL  tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06 through the real upload path > status first: a racing original that committed under the key decides, even when this request's bytes are refused
+AssertionError: expected 503 to be 409 // Object.is equality
+ FAIL  tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06: every byte-inspector refusal maps onto the permanent vocabulary; nothing else does > CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH → invalid_media_bytes
+ FAIL  tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06: every byte-inspector refusal maps onto the permanent vocabulary; nothing else does > CHANNEL_HUB_ATTACHMENT_EMPTY → invalid_media_bytes
+ FAIL  tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06: every byte-inspector refusal maps onto the permanent vocabulary; nothing else does > CHANNEL_HUB_ATTACHMENT_NAME_INVALID → invalid_media_bytes
+ FAIL  tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06: every byte-inspector refusal maps onto the permanent vocabulary; nothing else does > CHANNEL_HUB_ATTACHMENT_TYPE_UNSUPPORTED → unsupported_media_type
+ FAIL  tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06: every byte-inspector refusal maps onto the permanent vocabulary; nothing else does > CHANNEL_HUB_ATTACHMENT_TOO_LARGE → file_too_large
+TypeError: typedUploadRefusal is not a function
+ FAIL  tests/verseB6ReaderUploadRefusals.test.mjs > SR6-06: every byte-inspector refusal maps onto the permanent vocabulary; nothing else does > an unknown inspector code, a look-alike error or a dependency failure stays untyped (never a definite 400)
+TypeError: typedUploadRefusal is not a function
+      Tests  8 failed | 4 passed (12)
+-- tests/verseB6ChannelHistoryAndGrants.test.mjs (SR6-08):
+     × a forged cursor with a non-UUID id is 400 CHAT_CURSOR_INVALID, and no messages are read
+     × a forged cursor with a hex string that isn't a UUID is 400 CHAT_CURSOR_INVALID, and no messages are read
+     × a forged cursor with a space-separated timestamp is 400 CHAT_CURSOR_INVALID, and no messages are read
+     × a forged cursor with more than microsecond precision is 400 CHAT_CURSOR_INVALID, and no messages are read
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed | 20 passed (24)
+
+== 3. Grants migration proof: node tests/verseB6ChannelGrants.pgproof.mjs --image=postgres:17 (receipt evidence/set10-grants-pgproof.json) ==
+server 17.11 (Debian 17.11-1.pgdg13+2)
+migration {'file': 'VERSE_B6_2026-10-21_channel_access_grants.sql', 'sha256': '6f383961acd21599ab87c3acd24cfa3180947683f19d925aed9cb0682f2b2d92'}
+rollback {'file': 'VERSE_B6_2026-10-21_channel_access_grants.rollback.sql', 'sha256': '370c1675ef471b7de270f680290762cf31265e92764651dcea6e3682f53856c1'}
+live md5 {'assert_channel_hub_attachment_write_authority(bigint,bigint,bigint,bigint,bigint)': '7775f70432aaef01beeffcce35a0f663', 'authorize_owned_media_v4(uuid,bigint)': '89e83a5ba6aea0cbef51894c2e01d556', 'purge_account_database_v2(bigint,uuid,jsonb,text)': '9772ff20bb95261259ab035613c2f616'}
+PASS G0 the disposable authorities are md5-identical to production (the attachment one with its CRLF bytes)
+PASS G1 the migration applies, then applies again without change (idempotent)
+PASS G2 catalog, RLS and grants; D-066 runtime read as service_role; anon/authenticated see nothing; only the function inserts
+PASS G3 approve is atomic; a committed retry answers already_approved; the refusals hold; two concurrent approvals of one request grant once
+PASS G4 revoke → re-request → re-approve re-activates the same grant; repeated denials don't collide; one pending per member and channel
+PASS G5 attachment write authority: an active grant admits (announcements, owner-write); revoked, other-channel, non-member and private-room cases refuse
+PASS G6 channel attachment bytes: the patched clause (verbatim from authorize_owned_media_v4) admits exactly the granted member
+PASS G7 account deletion: the live purge loop with the real manifest deletes a grantee's grants and detaches a former owner from others' grants; every account column is classified
+PASS G8 rollback restores both production md5s exactly, drops the grants table (no account id outlives it), keeps the one-pending index while history needs it; re-apply works
+ALL 9 CELLS PASS
+
+== 4. Freeze: this backend + android de6ddf4a (client-slice #626) ==
+npm run -s test:command-panel-phase2: exit 0
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9568/9568 passed
+
+== 5. Whole backend vitest suite, head vs base dec33f21 ==
+head: files 560, failed files 60, tests 2448, passed 2442, failed 6
+base: files 526, failed files 61, tests 2287, passed 2281, failed 6
+failing files: head 58, base 59; failing at head but not at base: []; failing at base but not at head: ['tests/legalRelease.test.mjs']
+tests failing at head but not at base: 0
+
+== 6. Production (read-only) ==
+purge_account_database_v2(bigint,uuid,jsonb,text) md5 9772ff20bb95261259ab035613c2f616 (definition captured into tests/fixtures/verseB6LiveChannelAuthority.json)
+columns named like grant actors: audience_token_verse_grants.granted_by_user_id (unclassified, pre-existing, Track A), privileged_accounts.revoked_by, verse_support_grants.granted_by_user_id / revoked_by_user_id (classified anonymise)
+
+== 7. Legal ==
+re-bound: accountDeletion.js, verseService.js; activationAllowed=false
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}

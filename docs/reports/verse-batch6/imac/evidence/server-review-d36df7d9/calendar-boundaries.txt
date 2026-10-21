@@ -1,0 +1,42 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d36df7d9
+
+[02:20:34.648] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+[02:20:36.045] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+{"probe":"calendar","input":"2026-02-30T00:00:00.123456+00:00","parsed":"2026-03-02T00:00:00.123Z","status":200,"keyset":{"createdAt":"2026-02-30T00:00:00.123456+00:00","id":"00000000-0000-4000-8000-000000000001"}}
+{"probe":"calendar","input":"2026-04-31T00:00:00.123456Z","parsed":"2026-05-01T00:00:00.123Z","status":200,"keyset":{"createdAt":"2026-04-31T00:00:00.123456Z","id":"00000000-0000-4000-8000-000000000001"}}
+{"probe":"calendar","input":"0000-01-01T00:00:00.123456Z","parsed":"0000-01-01T00:00:00.123Z","status":200,"keyset":{"createdAt":"0000-01-01T00:00:00.123456Z","id":"00000000-0000-4000-8000-000000000001"}}
+ ❯ review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs (33 tests | 3 failed | 27 skipped) 25ms
+   × reviewer cursor malformed calendar 2026-02-30T00:00:00.123456+00:00 rejects before read 16ms
+   × reviewer cursor malformed calendar 2026-04-31T00:00:00.123456Z rejects before read 1ms
+   × reviewer cursor malformed calendar 0000-01-01T00:00:00.123456Z rejects before read 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs > reviewer cursor malformed calendar 2026-02-30T00:00:00.123456+00:00 rejects before read
+ FAIL  review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs > reviewer cursor malformed calendar 2026-04-31T00:00:00.123456Z rejects before read
+ FAIL  review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs > reviewer cursor malformed calendar 0000-01-01T00:00:00.123456Z rejects before read
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs:375:28
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed | 27 skipped (33)
+   Start at  02:20:33
+   Duration  4.16s (transform 2.85s, setup 0ms, import 3.81s, tests 25ms, environment 0ms)
