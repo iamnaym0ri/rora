@@ -8,7 +8,7 @@ Current evidence: [Android Unit A](android/unit-a-2026-10-20.md), [source map](a
 
 ## Current: Command Panel containment repair
 
-[Command containment report](android/command-containment-2026-10-21.md): I6-SLICE-04 is implemented for B6-1.16/.24, with a 52-surface isolated sweep (index, 11 child pages and identity editor; cream/dark at 100/200%). Night 200% reproduces three related inset failures before the fix; all four combinations pass after. Physical evidence and independent delta review remain pending at this implementation checkpoint. SLICE-01/02/03 are closed by iMac #637, review fd342d4a; unchanged evidence carries. No server merge or Unit C expansion.
+[Command containment report](android/command-containment-2026-10-21.md): I6-SLICE-04 is implemented for B6-1.16/.24, with a 52-surface isolated sweep (index, 11 child pages and identity editor; cream/dark at 100/200%). Night 200% reproduces three related inset failures before the fix; the first A16 sweep also exposed an overflowing History range label. The expanded full-ancestor check catches it; wrapping repairs it. All four browser combinations pass. Final physical evidence and independent delta review remain pending at this implementation checkpoint. SLICE-01/02/03 are closed by iMac #637, review fd342d4a; unchanged evidence carries. No server merge or Unit C expansion.
 
 ## Previous: A16 large-text supplement, product unchanged
 

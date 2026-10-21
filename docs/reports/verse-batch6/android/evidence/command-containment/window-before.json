@@ -1,0 +1,79 @@
+{
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "rd-btn",
+      "text": "Back to Verse menu",
+      "left": 12,
+      "right": 77.42222595214844,
+      "allowedLeft": 12,
+      "allowedRight": 372,
+      "parent": "v-command-panel-head",
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px"
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-command-panel-input",
+      "text": "",
+      "left": 44.96666717529297,
+      "right": 361.28890228271484,
+      "allowedLeft": 22.711111000000002,
+      "allowedRight": 361.288889,
+      "parent": "v-command-panel-search",
+      "font": "Arial",
+      "size": "32px"
+    },
+    {
+      "tag": "DIV",
+      "class": "v-command-panel-section-headline",
+      "text": "Insights",
+      "left": 18,
+      "right": 366,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-content",
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "40px"
+    },
+    {
+      "tag": "SELECT",
+      "class": "",
+      "text": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
+      "left": 199.90000915527344,
+      "right": 492.13890075683594,
+      "allowedLeft": 18,
+      "allowedRight": 492.1388854980469,
+      "parent": "v-command-panel-window-select",
+      "font": "\"JetBrains Mono\", ui-monospace, monospace",
+      "size": "32px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-insights-refresh",
+      "text": "Refresh",
+      "left": 18,
+      "right": 152.62777709960938,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-section-actions",
+      "font": "ui-monospace, \"JetBrains Mono\", monospace",
+      "size": "24px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-insights-retry",
+      "text": "Try again",
+      "left": 109.08333587646484,
+      "right": 274.91112518310547,
+      "allowedLeft": 32.711111,
+      "allowedRight": 351.288889,
+      "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+      "font": "ui-monospace, \"JetBrains Mono\", monospace",
+      "size": "24px"
+    }
+  ],
+  "failures": [],
+  "outer": 0,
+  "scale": "2"
+}

@@ -136,6 +136,7 @@
    * body size and title font. Native text scaling still applies in full. */
   .rd-command-page .v-command-panel-insights-subhead { font-size: var(--cmd-body-size); line-height: 1.4; overflow-wrap: anywhere; }
   .rd-command-page :is(input, textarea, select) { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .rd-command-page .v-command-panel-window-select { min-width: 0; max-width: 100%; flex-wrap: wrap; }
   /* Legacy task buttons supplied literal white. Keep every child-page role
    * on the same Verse palette, including native select popups. */
   .rd-command-page :is(.v-command-panel-home-action, .v-command-panel-control-command, .v-command-panel-item, .v-command-panel-setup-task) { color: var(--cmd-body-color); }

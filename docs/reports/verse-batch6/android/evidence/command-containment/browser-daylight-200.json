@@ -31,6 +31,18 @@
           "size": "28px"
         },
         {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
           "tag": "INPUT",
           "class": "v-command-panel-input",
           "text": "",
@@ -207,6 +219,18 @@
           "size": "28px"
         },
         {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
           "tag": "INPUT",
           "class": "v-command-panel-input",
           "text": "",
@@ -229,6 +253,18 @@
           "parent": "v-command-panel-content",
           "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
           "size": "40px"
+        },
+        {
+          "tag": "STRONG",
+          "class": "",
+          "text": "Couldn't load this",
+          "left": 33,
+          "right": 351,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "56px"
         },
         {
           "tag": "BUTTON",
@@ -327,6 +363,18 @@
           "size": "28px"
         },
         {
+          "tag": "LABEL",
+          "class": "",
+          "text": "Comments: members only",
+          "left": 33,
+          "right": 351,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "main-verse-settings-control",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
           "tag": "INPUT",
           "class": "",
           "text": "",
@@ -359,6 +407,18 @@
           "size": "28px"
         },
         {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
           "tag": "INPUT",
           "class": "v-command-panel-input",
           "text": "",
@@ -383,13 +443,37 @@
           "size": "40px"
         },
         {
+          "tag": "DIV",
+          "class": "v-command-panel-section-actions",
+          "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefresh",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-insights",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-window-select",
+          "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-section-actions",
+          "font": "\"JetBrains Mono\", ui-monospace, monospace",
+          "size": "24px"
+        },
+        {
           "tag": "SELECT",
           "class": "",
           "text": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
-          "left": 199.9375,
-          "right": 493.203125,
+          "left": 18,
+          "right": 366,
           "allowedLeft": 18,
-          "allowedRight": 493.203125,
+          "allowedRight": 366,
           "parent": "v-command-panel-window-select",
           "font": "\"JetBrains Mono\", ui-monospace, monospace",
           "size": "32px"
@@ -405,6 +489,18 @@
           "parent": "v-command-panel-section-actions",
           "font": "ui-monospace, \"JetBrains Mono\", monospace",
           "size": "24px"
+        },
+        {
+          "tag": "STRONG",
+          "class": "",
+          "text": "Couldn't load this",
+          "left": 33,
+          "right": 351,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "56px"
         },
         {
           "tag": "BUTTON",
@@ -437,6 +533,18 @@
           "parent": "v-command-panel-head",
           "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
           "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
         },
         {
           "tag": "INPUT",
@@ -495,6 +603,18 @@
           "size": "28px"
         },
         {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
           "tag": "INPUT",
           "class": "v-command-panel-input",
           "text": "",
@@ -517,6 +637,18 @@
           "parent": "v-command-panel-content",
           "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
           "size": "40px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-resource-search",
+          "text": "",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-resources-toolbar",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
         },
         {
           "tag": "INPUT",
@@ -731,6 +863,18 @@
           "size": "28px"
         },
         {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
           "tag": "INPUT",
           "class": "v-command-panel-input",
           "text": "",
@@ -883,6 +1027,18 @@
           "size": "28px"
         },
         {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
           "tag": "INPUT",
           "class": "v-command-panel-input",
           "text": "",
@@ -907,13 +1063,37 @@
           "size": "40px"
         },
         {
+          "tag": "DIV",
+          "class": "v-command-panel-section-actions",
+          "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefresh",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-insights",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-window-select",
+          "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-section-actions",
+          "font": "\"JetBrains Mono\", ui-monospace, monospace",
+          "size": "24px"
+        },
+        {
           "tag": "SELECT",
           "class": "",
           "text": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
-          "left": 199.9375,
-          "right": 493.203125,
+          "left": 18,
+          "right": 366,
           "allowedLeft": 18,
-          "allowedRight": 493.203125,
+          "allowedRight": 366,
           "parent": "v-command-panel-window-select",
           "font": "\"JetBrains Mono\", ui-monospace, monospace",
           "size": "32px"
@@ -929,6 +1109,18 @@
           "parent": "v-command-panel-section-actions",
           "font": "ui-monospace, \"JetBrains Mono\", monospace",
           "size": "24px"
+        },
+        {
+          "tag": "STRONG",
+          "class": "",
+          "text": "Couldn't load this",
+          "left": 33,
+          "right": 351,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "56px"
         },
         {
           "tag": "BUTTON",
@@ -967,6 +1159,18 @@
           "size": "28px"
         },
         {
+          "tag": "STRONG",
+          "class": "",
+          "text": "Couldn't load this",
+          "left": 50,
+          "right": 334,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "56px"
+        },
+        {
           "tag": "BUTTON",
           "class": "v-command-panel-insights-retry",
           "text": "Try again",
@@ -997,6 +1201,18 @@
           "parent": "v-command-panel-head",
           "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
           "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
         },
         {
           "tag": "INPUT",
@@ -1079,6 +1295,18 @@
           "size": "28px"
         },
         {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
           "tag": "INPUT",
           "class": "v-command-panel-input",
           "text": "",
@@ -1125,6 +1353,18 @@
           "parent": "v-command-panel-control-group",
           "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
           "size": "28px"
+        },
+        {
+          "tag": "STRONG",
+          "class": "",
+          "text": "Couldn't load this",
+          "left": 50,
+          "right": 334,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "56px"
         },
         {
           "tag": "BUTTON",
@@ -1187,6 +1427,18 @@
           "size": "28px"
         },
         {
+          "tag": "LABEL",
+          "class": "v-command-panel-resource-field",
+          "text": "ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOther",
+          "left": 50,
+          "right": 334,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-control-surface",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
           "tag": "SELECT",
           "class": "",
           "text": "SpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOther",
@@ -1197,6 +1449,18 @@
           "parent": "v-command-panel-resource-field",
           "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
           "size": "32px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-resource-field",
+          "text": "Details (optional)",
+          "left": 50,
+          "right": 334,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-control-surface",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
         },
         {
           "tag": "TEXTAREA",
@@ -1255,6 +1519,18 @@
           "size": "28px"
         },
         {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
           "tag": "INPUT",
           "class": "v-command-panel-input",
           "text": "",
@@ -1279,9 +1555,9 @@
           "size": "40px"
         },
         {
-          "tag": "BUTTON",
-          "class": "v-command-panel-design-save",
-          "text": "Add image",
+          "tag": "LABEL",
+          "class": "v-command-panel-design-file",
+          "text": "Choose image",
           "left": 41,
           "right": 343,
           "allowedLeft": 41,
@@ -1294,6 +1570,42 @@
           "tag": "BUTTON",
           "class": "v-command-panel-design-save",
           "text": "Add image",
+          "left": 41,
+          "right": 343,
+          "allowedLeft": 41,
+          "allowedRight": 343,
+          "parent": "v-command-panel-design-form-actions",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "21.12px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-design-file",
+          "text": "Choose image",
+          "left": 41,
+          "right": 343,
+          "allowedLeft": 41,
+          "allowedRight": 343,
+          "parent": "v-command-panel-design-form-actions",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "21.12px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-design-save",
+          "text": "Add image",
+          "left": 41,
+          "right": 343,
+          "allowedLeft": 41,
+          "allowedRight": 343,
+          "parent": "v-command-panel-design-form-actions",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "21.12px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-design-file",
+          "text": "Choose image",
           "left": 41,
           "right": 343,
           "allowedLeft": 41,
@@ -1345,6 +1657,18 @@
           "parent": "v-command-panel-head",
           "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
           "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
         },
         {
           "tag": "INPUT",
@@ -1547,6 +1871,18 @@
           "size": "28px"
         },
         {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
           "tag": "INPUT",
           "class": "v-command-panel-input",
           "text": "",
@@ -1571,13 +1907,37 @@
           "size": "40px"
         },
         {
+          "tag": "DIV",
+          "class": "v-command-panel-section-actions",
+          "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefresh",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-insights",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-window-select",
+          "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-section-actions",
+          "font": "\"JetBrains Mono\", ui-monospace, monospace",
+          "size": "24px"
+        },
+        {
           "tag": "SELECT",
           "class": "",
           "text": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
-          "left": 199.9375,
-          "right": 493.203125,
+          "left": 18,
+          "right": 366,
           "allowedLeft": 18,
-          "allowedRight": 493.203125,
+          "allowedRight": 366,
           "parent": "v-command-panel-window-select",
           "font": "\"JetBrains Mono\", ui-monospace, monospace",
           "size": "32px"
@@ -1593,6 +1953,18 @@
           "parent": "v-command-panel-section-actions",
           "font": "ui-monospace, \"JetBrains Mono\", monospace",
           "size": "24px"
+        },
+        {
+          "tag": "STRONG",
+          "class": "",
+          "text": "Couldn't load this",
+          "left": 33,
+          "right": 351,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "56px"
         },
         {
           "tag": "BUTTON",
@@ -1649,6 +2021,18 @@
           "parent": "rd-note-body",
           "font": "Spectral, Georgia, \"Times New Roman\", serif",
           "size": "26px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "cl",
+          "text": "Archive display name",
+          "left": 19,
+          "right": 365,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-cfield",
+          "font": "Spectral, Georgia, \"Times New Roman\", serif",
+          "size": "25px"
         },
         {
           "tag": "INPUT",
@@ -1720,6 +2104,18 @@
           "allowedRight": 365,
           "parent": "rd-cattach",
           "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "25px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "cl",
+          "text": "Archive description",
+          "left": 19,
+          "right": 365,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-cfield",
+          "font": "Spectral, Georgia, \"Times New Roman\", serif",
           "size": "25px"
         },
         {
