@@ -1,0 +1,128 @@
+{
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "rd-btn",
+      "text": "Back to Verse menu",
+      "left": 12,
+      "right": 77.42222595214844,
+      "allowedLeft": 12,
+      "allowedRight": 372,
+      "parent": "v-command-panel-head",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "14px"
+    },
+    {
+      "tag": "LABEL",
+      "class": "v-command-panel-search",
+      "text": "Search or run commands",
+      "left": 12,
+      "right": 372,
+      "allowedLeft": 12,
+      "allowedRight": 372,
+      "parent": "v-command-panel-head",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "16px"
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-command-panel-input",
+      "text": "",
+      "left": 49.71111297607422,
+      "right": 361.28890228271484,
+      "allowedLeft": 22.711111000000002,
+      "allowedRight": 361.288889,
+      "parent": "v-command-panel-search",
+      "font": "Arial",
+      "size": "16px"
+    },
+    {
+      "tag": "DIV",
+      "class": "v-command-panel-section-headline",
+      "text": "Diagnostics",
+      "left": 18,
+      "right": 366,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-content",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "20px"
+    },
+    {
+      "tag": "DIV",
+      "class": "v-command-panel-section-actions",
+      "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefresh",
+      "left": 18,
+      "right": 366,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-insights",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "14px"
+    },
+    {
+      "tag": "LABEL",
+      "class": "v-command-panel-window-select",
+      "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",
+      "left": 18,
+      "right": 346.93890380859375,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-section-actions",
+      "font": "\"JetBrains Mono\", ui-monospace, monospace",
+      "size": "12px"
+    },
+    {
+      "tag": "SELECT",
+      "class": "",
+      "text": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
+      "left": 143.60556030273438,
+      "right": 346.93890380859375,
+      "allowedLeft": 18,
+      "allowedRight": 346.93890380859375,
+      "parent": "v-command-panel-window-select",
+      "font": "\"JetBrains Mono\", ui-monospace, monospace",
+      "size": "16px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-insights-refresh",
+      "text": "Refresh",
+      "left": 18,
+      "right": 102.227783203125,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-section-actions",
+      "font": "ui-monospace, \"JetBrains Mono\", monospace",
+      "size": "12px"
+    },
+    {
+      "tag": "STRONG",
+      "class": "",
+      "text": "Couldn't load this",
+      "left": 82.12777709960938,
+      "right": 301.8722229003906,
+      "allowedLeft": 32.711111,
+      "allowedRight": 351.288889,
+      "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-insights-retry",
+      "text": "Try again",
+      "left": 141.48333740234375,
+      "right": 242.51111602783203,
+      "allowedLeft": 32.711111,
+      "allowedRight": 351.288889,
+      "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+      "font": "ui-monospace, \"JetBrains Mono\", monospace",
+      "size": "12px"
+    }
+  ],
+  "failures": [],
+  "resourceContrast": [],
+  "outer": 0,
+  "scale": "1"
+}

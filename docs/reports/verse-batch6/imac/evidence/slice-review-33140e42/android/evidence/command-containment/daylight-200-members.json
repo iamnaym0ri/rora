@@ -1,0 +1,92 @@
+{
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "rd-btn",
+      "text": "Back to Verse menu",
+      "left": 12,
+      "right": 77.42222595214844,
+      "allowedLeft": 12,
+      "allowedRight": 372,
+      "parent": "v-command-panel-head",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "LABEL",
+      "class": "v-command-panel-search",
+      "text": "Search or run commands",
+      "left": 12,
+      "right": 372,
+      "allowedLeft": 12,
+      "allowedRight": 372,
+      "parent": "v-command-panel-head",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "32px"
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-command-panel-input",
+      "text": "",
+      "left": 44.96666717529297,
+      "right": 361.28890228271484,
+      "allowedLeft": 22.711111000000002,
+      "allowedRight": 361.288889,
+      "parent": "v-command-panel-search",
+      "font": "Arial",
+      "size": "32px"
+    },
+    {
+      "tag": "DIV",
+      "class": "v-command-panel-section-headline",
+      "text": "Members",
+      "left": 18,
+      "right": 366,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-content",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "40px"
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-command-panel-members-search",
+      "text": "Search people in this Verse",
+      "left": 18,
+      "right": 366,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-members-head",
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": "32px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-members-refresh",
+      "text": "Refresh",
+      "left": 18,
+      "right": 148.94444274902344,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-members-head",
+      "font": "ui-monospace, \"JetBrains Mono\", monospace",
+      "size": "24px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-members-refresh",
+      "text": "Roles",
+      "left": 158.94444274902344,
+      "right": 259.17222595214844,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-members-head",
+      "font": "ui-monospace, \"JetBrains Mono\", monospace",
+      "size": "24px"
+    }
+  ],
+  "failures": [],
+  "resourceContrast": [],
+  "outer": 0,
+  "scale": "2"
+}

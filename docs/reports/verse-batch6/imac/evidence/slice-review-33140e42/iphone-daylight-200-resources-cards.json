@@ -1,0 +1,736 @@
+{
+  "at": "2026-10-21T08:48:58.806Z",
+  "path": "/verse/daylight-letters/feed",
+  "fixture": true,
+  "outerY": 0,
+  "viewport": {
+    "height": 896,
+    "visible": 896,
+    "top": 0,
+    "scale": 1
+  },
+  "errors": [],
+  "adjust": "200%",
+  "active": "DIV",
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "rd-btn",
+      "text": "Back to Verse menu",
+      "left": 12,
+      "right": 78,
+      "allowedLeft": 12,
+      "allowedRight": 402,
+      "parent": "v-command-panel-head",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "LABEL",
+      "class": "v-command-panel-search",
+      "text": "Search or run commands",
+      "left": 12,
+      "right": 402,
+      "allowedLeft": 12,
+      "allowedRight": 402,
+      "parent": "v-command-panel-head",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "32px"
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-command-panel-input",
+      "text": "",
+      "left": 47.65625,
+      "right": 391,
+      "allowedLeft": 23,
+      "allowedRight": 391,
+      "parent": "v-command-panel-search",
+      "font": "system-ui",
+      "size": "32px"
+    },
+    {
+      "tag": "DIV",
+      "class": "v-command-panel-section-headline",
+      "text": "Resources",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-content",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "40px"
+    },
+    {
+      "tag": "LABEL",
+      "class": "v-command-panel-resource-search",
+      "text": "",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-resources-toolbar",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "INPUT",
+      "class": "",
+      "text": "",
+      "left": 53.03125,
+      "right": 384,
+      "allowedLeft": 30,
+      "allowedRight": 384,
+      "parent": "v-command-panel-resource-search",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "32px"
+    },
+    {
+      "tag": "SELECT",
+      "class": "",
+      "text": "All typesLinkText noteFileImagePDF",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-resources-toolbar",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "32px"
+    },
+    {
+      "tag": "SELECT",
+      "class": "",
+      "text": "All visibilityOwner onlyMembersPublic",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-resources-toolbar",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "32px"
+    },
+    {
+      "tag": "SELECT",
+      "class": "",
+      "text": "ActiveArchived",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-resources-toolbar",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "32px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-resource-iconbtn",
+      "text": "Refresh",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-resources-toolbar",
+      "font": "ui-monospace, JetBrains Mono, monospace",
+      "size": "24px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "ghost",
+      "text": "Storage note",
+      "left": 18,
+      "right": 245.078125,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-resource-createbar",
+      "font": "ui-monospace, JetBrains Mono, monospace",
+      "size": "24px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-resource-row ",
+      "text": "Primary Source Paper (1974 reprint, annotated by the Marginalia Working Group, second corr",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-resource-list",
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "SPAN",
+      "class": "v-command-panel-resource-row-main",
+      "text": "Primary Source Paper (1974 reprint, annotated by the Marginalia Working Group, second corr",
+      "left": 72,
+      "right": 385,
+      "allowedLeft": 29,
+      "allowedRight": 385,
+      "parent": "v-command-panel-resource-row ",
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-resource-row ",
+      "text": "Source Linkexample.comLinkPublicactive",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-resource-list",
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "SPAN",
+      "class": "v-command-panel-resource-row-main",
+      "text": "Source Linkexample.com",
+      "left": 72,
+      "right": 385,
+      "allowedLeft": 29,
+      "allowedRight": 385,
+      "parent": "v-command-panel-resource-row ",
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-resource-row ",
+      "text": "Member NoteA members-only note used for the text-note overlay.Text noteMembersactive",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-resource-list",
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "SPAN",
+      "class": "v-command-panel-resource-row-main",
+      "text": "Member NoteA members-only note used for the text-note overlay.",
+      "left": 72,
+      "right": 385,
+      "allowedLeft": 29,
+      "allowedRight": 385,
+      "parent": "v-command-panel-resource-row ",
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-resource-row ",
+      "text": "Field Recording IndexA supporting file.FilePublicactivepublic file",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-resource-list",
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "SPAN",
+      "class": "v-command-panel-resource-row-main",
+      "text": "Field Recording IndexA supporting file.",
+      "left": 72,
+      "right": 385,
+      "allowedLeft": 29,
+      "allowedRight": 385,
+      "parent": "v-command-panel-resource-row ",
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-resource-row ",
+      "text": "Plate IVA scanned plate.ImagePublicactivepublic file",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-resource-list",
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "SPAN",
+      "class": "v-command-panel-resource-row-main",
+      "text": "Plate IVA scanned plate.",
+      "left": 72,
+      "right": 385,
+      "allowedLeft": 29,
+      "allowedRight": 385,
+      "parent": "v-command-panel-resource-row ",
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "size": "28px"
+    }
+  ],
+  "failures": [],
+  "resourceContrast": [
+    {
+      "text": "",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        227.98000000000002,
+        222.19,
+        210.61
+      ],
+      "contrast": 6.110674752528451
+    },
+    {
+      "text": "Primary Source Paper (1974 reprint, annotated by the Marginalia Working Group, second corrected impression)",
+      "foreground": [
+        13,
+        13,
+        12
+      ],
+      "background": [
+        227,
+        221,
+        209
+      ],
+      "contrast": 14.379232392616274
+    },
+    {
+      "text": "The complete scanned paper with the working group's annotations, including the corrected appendix tables.",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        227,
+        221,
+        209
+      ],
+      "contrast": 6.042918910652762
+    },
+    {
+      "text": "PDF",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        227.672,
+        221.816,
+        210.104
+      ],
+      "contrast": 6.08932827574209
+    },
+    {
+      "text": "Public",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        227.672,
+        221.816,
+        210.104
+      ],
+      "contrast": 6.08932827574209
+    },
+    {
+      "text": "active",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        227.672,
+        221.816,
+        210.104
+      ],
+      "contrast": 6.08932827574209
+    },
+    {
+      "text": "public file",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        227.672,
+        221.816,
+        210.104
+      ],
+      "contrast": 6.08932827574209
+    },
+    {
+      "text": "",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.805,
+        227.01500000000001,
+        215.435
+      ],
+      "contrast": 6.394584735021972
+    },
+    {
+      "text": "Source Link",
+      "foreground": [
+        13,
+        13,
+        12
+      ],
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 15.074851096189906
+    },
+    {
+      "text": "example.com",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 6.335254920229143
+    },
+    {
+      "text": "Link",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "Public",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "active",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.805,
+        227.01500000000001,
+        215.435
+      ],
+      "contrast": 6.394584735021972
+    },
+    {
+      "text": "Member Note",
+      "foreground": [
+        13,
+        13,
+        12
+      ],
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 15.074851096189906
+    },
+    {
+      "text": "A members-only note used for the text-note overlay.",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 6.335254920229143
+    },
+    {
+      "text": "Text note",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "Members",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "active",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.805,
+        227.01500000000001,
+        215.435
+      ],
+      "contrast": 6.394584735021972
+    },
+    {
+      "text": "Field Recording Index",
+      "foreground": [
+        13,
+        13,
+        12
+      ],
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 15.074851096189906
+    },
+    {
+      "text": "A supporting file.",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 6.335254920229143
+    },
+    {
+      "text": "File",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "Public",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "active",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "public file",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.805,
+        227.01500000000001,
+        215.435
+      ],
+      "contrast": 6.394584735021972
+    },
+    {
+      "text": "Plate IV",
+      "foreground": [
+        13,
+        13,
+        12
+      ],
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 15.074851096189906
+    },
+    {
+      "text": "A scanned plate.",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232,
+        226,
+        214
+      ],
+      "contrast": 6.335254920229143
+    },
+    {
+      "text": "Image",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "Public",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "active",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    },
+    {
+      "text": "public file",
+      "foreground": [
+        81,
+        79,
+        75
+      ],
+      "background": [
+        232.552,
+        226.696,
+        214.984
+      ],
+      "contrast": 6.375900184295994
+    }
+  ],
+  "outer": 0,
+  "scale": "2"
+}

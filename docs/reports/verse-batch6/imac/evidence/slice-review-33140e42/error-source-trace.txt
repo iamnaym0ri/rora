@@ -1,0 +1,35 @@
+rora-frontend/src/verse-channel-hub.css:150
+.v-command-panel-insights-state.is-unavailable.is-tone-failed,
+.v-command-panel-insights-note.is-unavailable.is-tone-failed {
+  border-color: rgba(255, 107, 107, 0.3);
+  background: rgba(255, 107, 107, 0.06);
+  color: rgba(255, 190, 190, 0.9);
+}
+.v-command-panel-insights-state.is-tone-pending strong,
+.v-command-panel-insights-state.is-tone-not_here strong { color: var(--cmd-text); }
+.v-command-panel-insights-state.is-tone-pending,
+.v-command-panel-insights-state.is-tone-not_here { color: var(--cmd-muted); }
+
+rora-frontend/src/blocks/features/commandPanelTelemetry.jsx:202
+  // should look like one.
+  return (
+    <div
+      className="v-command-panel-insights-state is-unavailable is-tone-failed"
+      data-role="telemetry-read-unavailable"
+      data-value-state="unavailable"
+      data-value-tone={TELEMETRY_TONE.FAILED}
+    >
+      <strong>Couldn&apos;t load this</strong>
+      <span>{error?.message || "A system error interrupted this read. Try again in a moment."}</span>
+
+rora-frontend/src/blocks/features/commandPanelDiagnostics.jsx:709
+export function HealthDiagnostics({ telemetry }) {
+  const health = telemetry?.health;
+  if (!health || !Array.isArray(health.current) || !Array.isArray(health.history)) {
+    return (
+      <div className="v-command-panel-insights-state is-unavailable is-tone-failed" data-role="health-projection-unavailable" data-value-tone="failed">
+        <strong>Health information unavailable</strong>
+        <span>The health information didn’t come back. Try again in a moment.</span>
+      </div>
+    );
+  }

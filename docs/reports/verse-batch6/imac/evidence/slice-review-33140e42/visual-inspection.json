@@ -1,0 +1,27 @@
+{
+  "androidDirectlyViewed": [
+    "night-200-recipe",
+    "daylight-200-recipe",
+    "night-200-resources",
+    "daylight-200-resources",
+    "night-200-insights",
+    "daylight-200-moderation",
+    "night-200-identity-editor",
+    "daylight-100-resources",
+    "daylight-200-identity-editor",
+    "night-100-recipe",
+    "daylight-100-insights",
+    "night-200-logs",
+    "daylight-200-overview",
+    "daylight-200-analytics",
+    "night-200-design",
+    "daylight-200-setup"
+  ],
+  "androidAll52MetricsChecked": true,
+  "findings": [
+    "SLICE-04 Publishing inset fixed in both schemes at200%.",
+    "Resources palette repair visible.",
+    "Cream operational unavailable/error body text remains pale pink, requiring independent contrast check."
+  ],
+  "limits": "Vertical viewport crops are not horizontal clipping. These are synthetic fixture states. No live operation success or full Studio round-trip inferred."
+}

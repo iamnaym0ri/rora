@@ -1,0 +1,170 @@
+{
+  "at": "2026-10-21T08:47:51.637Z",
+  "path": "/verse/daylight-letters/feed",
+  "fixture": true,
+  "outerY": 0,
+  "viewport": {
+    "height": 896,
+    "visible": 896,
+    "top": 0,
+    "scale": 1
+  },
+  "errors": [
+    {
+      "text": "Telemetry returned an invalid response.",
+      "color": "rgba(255, 190, 190, 0.9)",
+      "backgroundImages": [],
+      "bg": [
+        239.96,
+        225.43999999999997,
+        213.21999999999997
+      ],
+      "paint": [
+        253.49599999999998,
+        193.54399999999998,
+        192.322
+      ],
+      "contrast": 1.2089472349280814,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "28px",
+      "rect": {
+        "x": 33,
+        "y": 593.171875,
+        "width": 348,
+        "height": 84,
+        "top": 593.171875,
+        "right": 381,
+        "bottom": 677.171875,
+        "left": 33
+      }
+    }
+  ],
+  "adjust": "200%",
+  "active": "DIV",
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "rd-btn",
+      "text": "Back to Verse menu",
+      "left": 12,
+      "right": 78,
+      "allowedLeft": 12,
+      "allowedRight": 402,
+      "parent": "v-command-panel-head",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "LABEL",
+      "class": "v-command-panel-search",
+      "text": "Search or run commands",
+      "left": 12,
+      "right": 402,
+      "allowedLeft": 12,
+      "allowedRight": 402,
+      "parent": "v-command-panel-head",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "32px"
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-command-panel-input",
+      "text": "",
+      "left": 47.65625,
+      "right": 391,
+      "allowedLeft": 23,
+      "allowedRight": 391,
+      "parent": "v-command-panel-search",
+      "font": "system-ui",
+      "size": "32px"
+    },
+    {
+      "tag": "DIV",
+      "class": "v-command-panel-section-headline",
+      "text": "Insights",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-content",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "40px"
+    },
+    {
+      "tag": "DIV",
+      "class": "v-command-panel-section-actions",
+      "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefresh",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-insights",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "28px"
+    },
+    {
+      "tag": "LABEL",
+      "class": "v-command-panel-window-select",
+      "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",
+      "left": 18,
+      "right": 396,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-section-actions",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "24px"
+    },
+    {
+      "tag": "SELECT",
+      "class": "",
+      "text": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
+      "left": 18,
+      "right": 386,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-window-select",
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "32px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-insights-refresh",
+      "text": "Refresh",
+      "left": 18,
+      "right": 164.65625,
+      "allowedLeft": 18,
+      "allowedRight": 396,
+      "parent": "v-command-panel-section-actions",
+      "font": "ui-monospace, JetBrains Mono, monospace",
+      "size": "24px"
+    },
+    {
+      "tag": "STRONG",
+      "class": "",
+      "text": "Couldn't load this",
+      "left": 33,
+      "right": 381,
+      "allowedLeft": 33,
+      "allowedRight": 381,
+      "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "size": "56px"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-insights-retry",
+      "text": "Try again",
+      "left": 116.4375,
+      "right": 297.5625,
+      "allowedLeft": 33,
+      "allowedRight": 381,
+      "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+      "font": "ui-monospace, JetBrains Mono, monospace",
+      "size": "24px"
+    }
+  ],
+  "failures": [],
+  "resourceContrast": [],
+  "outer": 0,
+  "scale": "2"
+}
