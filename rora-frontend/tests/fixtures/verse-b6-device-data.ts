@@ -7,7 +7,7 @@ import { READER_PRESETS_V2, resolveReaderPresentationV2 } from '../../src/design
 
 const prose = Array.from({ length: 30 }, (_, i) => `Paragraph ${i + 1}. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.`).join('\n\n');
 const works = Array.from({ length: 18 }, (_, i) => work(9001 + i, i ? `A place for thought ${i + 1}` : 'The shape of a quiet morning', 'Essays', { body: prose, featured: i === 0, discussionEnabled: true }));
-const variants = [{ slug: 'night-margins', name: 'Night Margins', archive: 'The working archive', preset: 1 }, { slug: 'daylight-letters', name: 'Daylight Letters', archive: 'Letters from the coast', preset: 0 }];
+const variants = [{ slug: 'night-margins', name: 'Night Margins', archive: 'The working archive', preset: 1 }, { slug: 'daylight-letters', name: 'Daylight Letters', archive: 'Letters from the coast', preset: 0 }, { slug: 'field-notebook', name: 'Field Notebook', archive: 'Collected observations', preset: 3 }];
 const out: any = { variants: [], common: {} };
 for (const [index, variant] of variants.entries()) {
   const routes: any[] = [];
