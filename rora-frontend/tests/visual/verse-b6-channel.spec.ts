@@ -31,3 +31,22 @@ for (const layout of hubLayouts) for (const preset of ['foundry','porcelain']) f
     await expect(page.locator('.rora-cmd-launcher:visible')).toHaveCount(0);
   });
 }
+for (const layout of hubLayouts) {
+  test(`${layout} native dismissal keeps a later channel's Floor position`, async ({page}) => {
+    const fixture=await mockB6Channel(page,layout,'foundry');
+    await page.goto(`/verse/${fixture.slug}/messages`);
+    const root=page.locator('.ch-phone');
+    const target=root.locator('.ch-phone-channel').nth(layout==='switchboard'?5:9);
+    await target.scrollIntoViewIfNeeded();
+    const before=await root.locator('.ch-phone-floor').evaluate(el=>el.scrollTop);
+    expect(before).toBeGreaterThan(100);
+    await target.click();
+    await root.locator('.sbw-composer-input').focus();
+    // Invoke the same dismiss owner as Android Back without clicking a header
+    // (a header click retains focus and hid the recovery-scroll regression).
+    await page.evaluate(async()=>{const path='/src/platform/backStack.js';const {dismissNativeTop}=await import(path);dismissNativeTop();});
+    await expect(root).toHaveAttribute('data-phone-view','floor');
+    await expect.poll(()=>root.locator('.ch-phone-floor').evaluate(el=>el.scrollTop)).toBeCloseTo(before,0);
+    await expect(root.locator('.ch-phone-floor')).toBeFocused();
+  });
+}

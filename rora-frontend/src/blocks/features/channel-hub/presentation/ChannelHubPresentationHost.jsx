@@ -30,7 +30,9 @@ import {
 } from "./channelHubLayoutRegistry.js";
 
 const DEFAULT_NETWORK = Object.freeze({ state: NETWORK_STATE.READY });
-const PHONE_FOCUS_RECOVERY = Object.freeze({ stageSelector: '.sbw-stage', targets: ['.ch-phone-channel', '.ch-phone-floor'] });
+// Focus the restored scroll owner, not its first channel: focusing a child
+// would scroll a later room back to the start after native Back.
+const PHONE_FOCUS_RECOVERY = Object.freeze({ stageSelector: '.sbw-stage', targets: ['.ch-phone-floor'] });
 
 export default function ChannelHubPresentationHost({
   /* The resolved semantic layout id. Production passes the canonical value;
