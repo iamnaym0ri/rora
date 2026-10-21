@@ -2,7 +2,7 @@
 
 ## 1 RESUME HERE
 
-Unit D continuation; task android-incorporate-server, execution android-mvieyuq8-kkkxn. Branch android/verse-b6, C:/rw/main-b4. Product __D3_PRODUCT__; publication docs-only child. Exact server9cbeab7fae63ca7c6d2a88d512ae5433b873a8b4 merged at1046c7cc659f23bc44c79dadcd292c9ff13513f9; three input hashes verified. Initial mandatory17/18/9561 passed: B6-D-FREEZE-01 CLOSED.
+Unit D continuation; task android-incorporate-server, execution android-mvieyuq8-kkkxn. Branch android/verse-b6, C:/rw/main-b4. Product 8e0cb7f436830e9f1a195a4f06f3045e21d38355; publication docs-only child. Exact server9cbeab7fae63ca7c6d2a88d512ae5433b873a8b4 merged at1046c7cc659f23bc44c79dadcd292c9ff13513f9; three input hashes verified. Initial mandatory17/18/9561 passed: B6-D-FREEZE-01 CLOSED.
 
 UNRESOLVED agent dependency **B6-D-FREEZE-02**: role filtering adds authorizeRequiredRole to sheets.commandPanel.http.viaImportedHelper. Isolation17/operations18 pass; freeze9560/9561 fails ONLY that helper. Coordinator says stop on new freeze; no build/install/phone access this turn. Server must reconcile this exact product; no owner action. New owner rule: only OWNER prerequisites use type blocked; this is client-progress.
 
@@ -21,7 +21,7 @@ Next, in order:
 
 ## 2 READ FIRST
 
-- CURRENT: docs/reports/verse-batch6/android/unit-d-role-progress-2026-10-21.md @ __D3_PRODUCT__; evidence/unit-d-resume/{gate-before,gate-role,browser,reader-roles,lint,legal}.txt. Exact server set15 report/contracts revision16.
+- CURRENT: docs/reports/verse-batch6/android/unit-d-role-progress-2026-10-21.md @ 8e0cb7f436830e9f1a195a4f06f3045e21d38355; evidence/unit-d-resume/{gate-before,gate-role,browser,reader-roles,lint,legal}.txt. Exact server set15 report/contracts revision16.
 
 - docs/reports/verse-batch6/android/unit-d-integration-blocked-2026-10-21.md @ c820d5ac0a8577bdbb9f9f6886226e6ae2840709 (final publication updates full pin); detailed freeze fields, failures, phone limits.
 - docs/reports/verse-batch6/android/evidence/unit-d-integration/{mandatory-gate,operations-retry,lint-retry,legal-retry,browser-boundaries}.txt and retry-state.json. Recovered browser logs explicitly pre-retry, no new physical UI proof.

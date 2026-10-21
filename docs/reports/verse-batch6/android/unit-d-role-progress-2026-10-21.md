@@ -1,6 +1,6 @@
 # Unit D role and icon progress
 
-**Client-progress; agent dependency B6-D-FREEZE-02, not an owner blocker.** Product `__D3_PRODUCT__`. Exact server `9cbeab7fae63ca7c6d2a88d512ae5433b873a8b4` merged at `1046c7cc659f23bc44c79dadcd292c9ff13513f9`; its three supplied artifact hashes verified. The initial mandatory check passed isolation17, operations18/18 and freeze9561/9561. **B6-D-FREEZE-01 is closed.** Backend product outside the imported freeze expectations is unchanged. Unit C exact56504e6f still has no new verdict in the received board through#679.
+**Client-progress; agent dependency B6-D-FREEZE-02, not an owner blocker.** Product `8e0cb7f436830e9f1a195a4f06f3045e21d38355`. Exact server `9cbeab7fae63ca7c6d2a88d512ae5433b873a8b4` merged at `1046c7cc659f23bc44c79dadcd292c9ff13513f9`; its three supplied artifact hashes verified. The initial mandatory check passed isolation17, operations18/18 and freeze9561/9561. **B6-D-FREEZE-01 is closed.** Backend product outside the imported freeze expectations is unchanged. Unit C exact56504e6f still has no new verdict in the received board through#679.
 
 ## Changes and verification [C/I]
 
@@ -35,7 +35,7 @@ No phone was accessed this turn. The last measured ordinary install and journal 
 **MAIN UI TOUCHED:** none; prior owner Q5/Q10 carried unchanged.
 **NEW SYSTEM:** none. Q6 grant source carried unchanged.
 V18: no new word exceptions; existing consequential decisions and owner-required Exit Verse remain.
-CONTEXT FILE: C:/rw/main-b4/docs/batch6/agent-context/android.md @ product __D3_PRODUCT__ (publication pins it in a docs-only child).
+CONTEXT FILE: C:/rw/main-b4/docs/batch6/agent-context/android.md @ product 8e0cb7f436830e9f1a195a4f06f3045e21d38355 (publication pins it in a docs-only child).
 
 C:/rw/main-b4/docs/reports/verse-batch6/android/unit-d-role-progress-2026-10-21.md
 C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-resume/

@@ -1,0 +1,69 @@
+{
+  "product": "8e0cb7f436830e9f1a195a4f06f3045e21d38355",
+  "server": "9cbeab7fae63ca7c6d2a88d512ae5433b873a8b4",
+  "initialGate": {
+    "isolation": 17,
+    "operations": 18,
+    "freeze": "9561/9561"
+  },
+  "currentGate": {
+    "isolation": 17,
+    "operations": 18,
+    "freeze": "9560/9561",
+    "unresolved": "B6-D-FREEZE-02: authorizeRequiredRole helper inventory"
+  },
+  "browser": {
+    "channelHub": 13,
+    "readerRoles": 9,
+    "failed": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "phoneAccess": false,
+  "build": false,
+  "install": false,
+  "artifacts": [
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-resume/browser.txt",
+      "sha256": "37ed910c099e27a9067353f7e2c6ee27b5f7e2ad49a743368db03fcb17a4ab32"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-resume/gate-before.txt",
+      "sha256": "35e7ff4999adf5b21e8494f1b297981237411ad1ba26d0746b60a4d16a915e4e"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-resume/gate-role.txt",
+      "sha256": "ce57ed4c86ffed684859c771d503f9e205b72e6a6efcf9cfe80b2ce9f54a3b52"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-resume/legal.txt",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-resume/lint.txt",
+      "sha256": "d45e7c4d2450838416ee5579d82af2d59bf686b15137edaeaea28e0feefce7ff"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-resume/reader-roles.txt",
+      "sha256": "02bcffa9446e4f5bebae89504732b3f0de3011672bc999a76b62e84f44500fe3"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-resume/verse-b6-channel-integrati-235e4-restricted-and-access-pages-measurements.json",
+      "sha256": "d73f912c45449667374e6fbc00e0ffe73fa0dda74cea78d275624eca997933d5"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-resume/verse-b6-channel-integrati-69126-restricted-and-access-pages-measurements.json",
+      "sha256": "9791063f358fcaffefcd1ab47a39922853bcf1eb9e1ce098e7e5a8571386ba58"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-resume/verse-b6-channel-integrati-b761f-restricted-and-access-pages-measurements.json",
+      "sha256": "e93ed83d275110ef919877fa18a7227d1d6cdfd70f65784b2d779f0a2aeaf657"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-resume/verse-b6-channel-integrati-e5ca2-restricted-and-access-pages-measurements.json",
+      "sha256": "b5fdb2902adc2ae3213472949c2b4861154f9ba302faefcce306a191d6da244a"
+    }
+  ]
+}
