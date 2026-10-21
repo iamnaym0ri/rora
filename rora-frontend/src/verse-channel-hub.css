@@ -251,11 +251,11 @@
   width: min(22px, 72%);
   min-height: 3px;
   border-radius: 2px 2px 0 0;
-  background: var(--cmd-scheme-info-surface, rgba(198, 224, 255, 0.66));
+  background: var(--cmd-scheme-info-text, rgba(198, 224, 255, 0.66));
 }
 .v-command-panel-history-point.is-unavailable .v-command-panel-history-bar {
   opacity: 0.4;
-  background: repeating-linear-gradient(135deg, var(--cmd-scheme-danger-surface, rgba(255, 145, 145, 0.65)) 0 3px, transparent 3px 6px);
+  background: repeating-linear-gradient(135deg, var(--cmd-scheme-danger-text, rgba(255, 145, 145, 0.65)) 0 3px, transparent 3px 6px);
 }
 .v-command-panel-history-point.is-not_applicable .v-command-panel-history-bar {
   opacity: 0.22;
@@ -4609,7 +4609,7 @@ select.v-sheet-input {
 }
 .v-command-panel-design-form[data-slot="search"] {
   border-color: var(--cmd-scheme-line, rgba(255, 255, 255, 0.16));
-  background: linear-gradient(145deg, var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.035)), var(--cmd-scheme-panel, rgba(0, 0, 0, 0.62)));
+  background: linear-gradient(145deg, var(--cmd-scheme-wash-0_035, rgba(255, 255, 255, 0.035)), var(--cmd-scheme-shade-0_62, rgba(0, 0, 0, 0.62)));
 }
 .v-command-panel-design-form-head {
   display: grid;
@@ -4709,7 +4709,7 @@ select.v-sheet-input {
   padding: 12px;
   border: 1px solid var(--cmd-line-strong);
   border-radius: 3px;
-  background: radial-gradient(circle at 82% 8%, var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.055)), transparent 34%), var(--cmd-scheme-panel, #050505);
+  background: radial-gradient(circle at 82% 8%, var(--cmd-scheme-wash-0_055, rgba(255, 255, 255, 0.055)), transparent 34%), var(--cmd-scheme-panel, #050505);
 }
 .v-command-panel-design-preview-label,
 .v-command-panel-design-search-wrap > div:first-child {
@@ -4753,7 +4753,7 @@ select.v-sheet-input {
 .v-command-panel-design-stage-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--cmd-scheme-panel, rgba(0, 0, 0, 0.08)), var(--cmd-scheme-panel, rgba(0, 0, 0, 0.68)));
+  background: linear-gradient(180deg, var(--cmd-scheme-shade-0_08, rgba(0, 0, 0, 0.08)), var(--cmd-scheme-shade-0_68, rgba(0, 0, 0, 0.68)));
   pointer-events: none;
 }
 .v-command-panel-design-hero {
@@ -4769,13 +4769,13 @@ select.v-sheet-input {
   border: 1px solid var(--cmd-scheme-line, rgba(255, 255, 255, 0.24));
   border-radius: 3px;
   box-shadow: 0 18px 34px var(--cmd-scheme-shadow, rgba(0, 0, 0, 0.42));
-  background-image: linear-gradient(145deg, var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.075)), var(--cmd-scheme-panel, rgba(0, 0, 0, 0.88)));
+  background-image: linear-gradient(145deg, var(--cmd-scheme-wash-0_075, rgba(255, 255, 255, 0.075)), var(--cmd-scheme-shade-0_88, rgba(0, 0, 0, 0.88)));
 }
 .v-command-panel-design-hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 44%, var(--cmd-scheme-panel, rgba(0, 0, 0, 0.84)));
+  background: linear-gradient(180deg, transparent 44%, var(--cmd-scheme-shade-0_84, rgba(0, 0, 0, 0.84)));
   pointer-events: none;
 }
 .v-command-panel-design-hero strong {
@@ -4839,7 +4839,7 @@ select.v-sheet-input {
 .v-command-panel-design-search-preview > span {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--cmd-scheme-panel, rgba(0, 0, 0, 0.74)), var(--cmd-scheme-panel, rgba(0, 0, 0, 0.08)) 70%), linear-gradient(180deg, transparent 38%, var(--cmd-scheme-panel, rgba(0, 0, 0, 0.72)));
+  background: linear-gradient(90deg, var(--cmd-scheme-shade-0_74, rgba(0, 0, 0, 0.74)), var(--cmd-scheme-shade-0_08, rgba(0, 0, 0, 0.08)) 70%), linear-gradient(180deg, transparent 38%, var(--cmd-scheme-shade-0_72, rgba(0, 0, 0, 0.72)));
 }
 .v-command-panel-design-search-preview strong,
 .v-command-panel-design-search-preview em {

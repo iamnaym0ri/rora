@@ -12,11 +12,12 @@ export function commandTextContrast(root) {
     const css=getComputedStyle(element), rect=element.getBoundingClientRect();
     if(!rect.width||!rect.height||css.visibility!=='visible')continue;
     const text=[...element.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
-    const control=element.matches('input:not([type=hidden]),textarea') ? element.value||element.placeholder : '';
+    const control=element.matches('select') ? element.selectedOptions[0]?.textContent : element.matches('input:not([type=hidden]),textarea') ? element.value||element.placeholder : '';
     if(!text&&!control)continue;
     const placeholder=!text&&!element.value&&!!element.placeholder;
     const ink=placeholder?getComputedStyle(element,'::placeholder'):css;
-    let fg=rgba(ink.color); if(placeholder)fg[3]*=Number(ink.opacity);
+    const paintedInk=ink.webkitTextFillColor && ink.webkitTextFillColor!=='currentcolor' ? ink.webkitTextFillColor : ink.color;
+    let fg=rgba(paintedInk); if(placeholder)fg[3]*=Number(ink.opacity);
     let candidates=[{fg,bg:[0,0,0,0]}]; const chain=[];
     for(let e=element;e;e=e.parentElement){
       const style=getComputedStyle(e);
@@ -41,7 +42,7 @@ export function commandTextContrast(root) {
       const a=lum(fg),b=lum(bg);return {fg,bg,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
     }).sort((a,b)=>a.ratio-b.ratio);
     const {fg:foreground,bg:background,ratio}=samples[0];
-    rows.push({text:text||control,tag:element.tagName,class:element.className,placeholder,disabled:element.matches(':disabled')||!!element.closest('.is-disabled'),font:css.fontFamily,size:css.fontSize,foreground:ink.color,compositedForeground:foreground,compositedBackground:background,backgroundSamples:samples.length,ratio,chain});
+    rows.push({text:text||control,tag:element.tagName,class:element.className,placeholder,disabled:element.matches(':disabled')||!!element.closest('.is-disabled'),font:css.fontFamily,size:css.fontSize,foreground:paintedInk,compositedForeground:foreground,compositedBackground:background,backgroundSamples:samples.length,ratio,chain});
   }
   return {rows,unsupported,failures:rows.filter(r=>!Number.isFinite(r.ratio)||r.ratio<4.5)};
 }

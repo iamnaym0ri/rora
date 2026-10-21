@@ -131,6 +131,16 @@
     --cmd-scheme-success-line: color-mix(in srgb, var(--rd-panel) 65%, var(--cmd-scheme-success-text));
     --cmd-scheme-warning-line: color-mix(in srgb, var(--rd-panel) 65%, var(--cmd-scheme-warning-text));
     --cmd-scheme-info-line: color-mix(in srgb, var(--rd-panel) 65%, var(--cmd-scheme-info-text));
+    --cmd-scheme-wash-0_035: color-mix(in srgb, var(--rd-tx) 3.5000000000000004%, transparent);
+    --cmd-scheme-shade-0_62: color-mix(in srgb, var(--rd-bg) 62%, transparent);
+    --cmd-scheme-wash-0_055: color-mix(in srgb, var(--rd-tx) 5.5%, transparent);
+    --cmd-scheme-shade-0_08: color-mix(in srgb, var(--rd-bg) 8%, transparent);
+    --cmd-scheme-shade-0_68: color-mix(in srgb, var(--rd-bg) 68%, transparent);
+    --cmd-scheme-wash-0_075: color-mix(in srgb, var(--rd-tx) 7.5%, transparent);
+    --cmd-scheme-shade-0_88: color-mix(in srgb, var(--rd-bg) 88%, transparent);
+    --cmd-scheme-shade-0_84: color-mix(in srgb, var(--rd-bg) 84%, transparent);
+    --cmd-scheme-shade-0_74: color-mix(in srgb, var(--rd-bg) 74%, transparent);
+    --cmd-scheme-shade-0_72: color-mix(in srgb, var(--rd-bg) 72%, transparent);
     --cmd-scheme-text-opacity: 1;
     --cmd-bg: var(--rd-bg); --cmd-panel: var(--rd-panel); --cmd-panel-strong: var(--rd-elev);
     --cmd-line: var(--rd-line); --cmd-line-strong: var(--rd-line-s);
