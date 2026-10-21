@@ -1,0 +1,19 @@
+{
+  "source": "56504e6f18b1e0e69a543ab235a31d847904b66e",
+  "product": "31d2dd6e5bf67067afd2cccc5ab553f78a8f3de6",
+  "productTrees": {
+    "rora-frontend/src": "e577a030c5184aa173655e6da372964e9ddd57d8",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "backend-logic": "158e38702f7417eb636c2dd4baa90e531ad3e17d",
+    "shared": "8c0bcc1e2146e1aa59c253b0cce207fa72765d2e",
+    "rora-admin-portal": "32ac791c2dc61f4450a10686bf4bae081a98016f"
+  },
+  "artifacts": {
+    "docs/reports/verse-batch6/android/unit-c-finish-2026-10-21.md": "9570ada238f529b3e2e6657706db6f7e34c70e0050da74b4094db8929b449b79",
+    "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/verification.json": "10d5b5263e37e2679baa5dfcde26e8734709e199def97117f392f9b6a28f38ab",
+    "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/evidence-manifest.json": "7d6caf1cbbe5530b6339eaa4ea98a3c3999d901c7495d1625f85d3c91a3b9e80"
+  },
+  "manifestFilesVerified": 484,
+  "receivedEvidenceRoot": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-c-56504e6f-evidence"
+}

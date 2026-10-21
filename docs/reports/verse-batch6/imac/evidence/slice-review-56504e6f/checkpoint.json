@@ -1,0 +1,14 @@
+{
+  "source": "56504e6f18b1e0e69a543ab235a31d847904b66e",
+  "execution": "imac-mvi5aanv-c5pig",
+  "verdict": "blocked",
+  "reason": "Timed out while enabling automation mode",
+  "new_rora_builds": 0,
+  "rora_installs": 0,
+  "native_inputs": 0,
+  "fresh_app_preservation": false,
+  "source_artifacts_verified": 3,
+  "android_evidence_hashes_verified": 484,
+  "executable_trees_equal": 6,
+  "cleanup_verified": true
+}
