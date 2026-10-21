@@ -2,6 +2,8 @@
 
 20 October 2026 Central / 21 October UTC. Requirements B6-1.02, 1.04–1.10, 1.16, 1.24. Design checkpoint, not an implementation or physical acceptance report. Read [Unit A status](unit-a-report.md) first.
 
+Retry update: [fresh preservation and device status](unit-a-retry-report.md). **Owner V15:** Stage 1 must match or exceed Main's UI/UX quality across home, work, discussion, Command Panel, creator, sheets and errors. Visible clipping, jumps, flashes, cramped layouts, engineering copy or desktop forms are review failures now. Stage 2 deepens the experience; it does not excuse these defects. Equal craft does not mean equal styling: V13 and V14 remain in force.
+
 Open the [comparison board](boards/reader-direction.html). It includes all three homes, reading and Command Panel comparisons. Portable home boards: [Ink](boards/reader-ink-comparison.png), [Room](boards/reader-room-comparison.png), [Broadsheet](boards/reader-broad-comparison.png). Images are historical isolated runtime/prototype evidence (I), not screenshots of the current phones. Every prototype uses synthetic content, a 390×844 frame and simulated 47/34 safe areas; settings and outcomes are partly placeholders.
 
 ## Direction and the owner's one review

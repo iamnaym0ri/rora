@@ -1,0 +1,20 @@
+{
+  "currentAt": "2026-10-21T00:23:01.876Z",
+  "previousAt": "2026-10-20T20:59:12.330Z",
+  "currentAccount": 28,
+  "counts": {
+    "drafts": 30,
+    "actions": 3,
+    "mutations": 0
+  },
+  "allActionsFailed": true,
+  "journalEqualPreviousReceipt": true,
+  "rowsEqualPreviousReceipt": true,
+  "durableEqualPreviousReceipt": true,
+  "pushEqualPreviousReceipt": true,
+  "path": "/profile/iamnaym0ri",
+  "entry": [
+    "capacitor://app.rorasocial.com/assets/index-CoUpniGg.js"
+  ],
+  "method": "Read-only Web Inspector hashes; no touch evidence"
+}
