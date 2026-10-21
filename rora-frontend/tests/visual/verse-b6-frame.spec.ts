@@ -2,10 +2,49 @@ import { expect, test } from '@playwright/test';
 import { openReader, work, VERSE_ID } from './reader-stabilization.fixture';
 import { READER_PRESETS_V2, resolveReaderPresentationV2 } from '../../src/designStudio/core/recipes/reader/readerPresetCatalogV2.mjs';
 import { resolveReaderPresentation, READER_PRESETS } from '../../src/designStudio/core/recipes/reader/readerPresetCatalog.mjs';
+import { commandContainment } from '../fixtures/verse-b6-containment.mjs';
+import { writeFileSync } from 'node:fs';
 
 const phone = { width: 384, height: 832 };
 const prose = Array.from({ length: 55 }, (_, i) => `Paragraph ${i + 1}. A library holds the questions of the people who read it. The margins give each thought room to grow, and each return offers a different way to see what came before.`).join('\n\n');
 const works = Array.from({ length: 16 }, (_, i) => work(9001 + i, `A place for thought ${i + 1}`, 'Essays', { body: prose }));
+
+test.describe('Command containment sweep', () => {
+  test.use({ isMobile: true, hasTouch: true });
+  for (const [palette, preset] of [['night', READER_PRESETS_V2[1]], ['daylight', READER_PRESETS_V2[0]]] as const) {
+    for (const scale of [100, 200]) {
+      test(`${palette} ${scale}% index, every child and identity editor`, async ({ page }, info) => {
+        await openReader(page, phone, 'owner', { presentationSurfaces: resolveReaderPresentationV2(preset) });
+        await insets(page);
+        await page.evaluate(value => { document.documentElement.style.webkitTextSizeAdjust = `${value}%`; }, scale);
+        await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
+        await page.evaluate(() => document.fonts.ready);
+        const results = [];
+        const sample = async (name, selector) => {
+          const result = await page.locator(selector).evaluate(commandContainment);
+          results.push({ name, ...result });
+          await page.screenshot({ path: info.outputPath(`${name}.png`) });
+          expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+        };
+        await sample('index', '.rd-command-page .v-command-panel');
+        const sections = await page.locator('.v-command-panel-section-btn[data-section]').evaluateAll(elements => elements.map(e => e.getAttribute('data-section')));
+        for (const section of sections) {
+          await page.locator(`.v-command-panel-section-btn[data-section="${section}"]`).click();
+          await expect(page.locator('.v-command-panel-content')).toHaveAttribute('data-section', section!);
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          await sample(section, '.rd-command-page .v-command-panel');
+          await page.getByRole('button', { name: 'Back to Verse menu', exact: true }).click();
+        }
+        await page.locator('.v-command-panel-section-btn[data-section="recipe"]').click();
+        await page.getByRole('button', { name: /Edit archive identity/ }).click();
+        await expect(page.getByLabel('Archive display name', { exact: true })).toBeVisible();
+        await sample('identity-editor', '.rd-note');
+        writeFileSync(info.outputPath('containment.json'), JSON.stringify({ palette, scale, sections, results }, null, 2));
+        await info.attach('containment.json', { body: JSON.stringify({ palette, scale, sections, results }, null, 2), contentType: 'application/json' });
+      });
+    }
+  }
+});
 
 test('ancillary command telemetry cannot raise a connection dialog over a successful editor handoff', async ({ page }) => {
   await openReader(page, phone, 'owner');

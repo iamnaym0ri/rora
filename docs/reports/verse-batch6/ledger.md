@@ -6,7 +6,11 @@ Source B = `dec33f2181d378b97cae4d62e7281a672d27692d`, executable `7e5e51fa99dde
 
 Current evidence: [Android Unit A](android/unit-a-2026-10-20.md), [source map](android/source-map.md), [integrity receipt](android/evidence/unit-a/verification.json), [import provenance](investigations/android/provenance.md). Server contract set 1 and iMac direction consumed; their product trees are not merged. Latest Android evidence: [physical baseline supplement](android/unit-a-phone-2026-10-20.md), installed executable 7e5e51fa; P2 remains incomplete. B6 installation is distinct from the historical base phone builds. Latest [Unit B frame progress](android/unit-b-frame-2026-10-20.md) has C/I evidence only; full npm build has one server-owned EXIT_VERSE freeze mismatch. No new install or P2.
 
-## Current: A16 large-text supplement, product unchanged
+## Current: Command Panel containment repair
+
+[Command containment report](android/command-containment-2026-10-21.md): I6-SLICE-04 is implemented for B6-1.16/.24, with a 52-surface isolated sweep (index, 11 child pages and identity editor; cream/dark at 100/200%). Night 200% reproduces three related inset failures before the fix; all four combinations pass after. Physical evidence and independent delta review remain pending at this implementation checkpoint. SLICE-01/02/03 are closed by iMac #637, review fd342d4a; unchanged evidence carries. No server merge or Unit C expansion.
+
+## Previous: A16 large-text supplement, product unchanged
 
 [A16 large-text report](android/a16-large-text-2026-10-21.md) and [receipt](android/evidence/a16-large-text/verification.json): docs/evidence-only response to I6-SLICE-03. Exact product `de6ddf4ac4fc68603678289a747a4f399f29a4e8`, executable `9e024f68bca1e37ec993038e94343d72c63cd94e`, all six product trees unchanged. B6-1.16/.24 gain physical A16 normal/200% child/editor/notice/keyboard evidence in cream and dark presets, 16 screenshots and 69 evidence checks. Isolated CSS text scale, not system font-setting coverage. Ordinary `bb10c37a…` restored/pulled equal; account 30, 12 drafts, zero actions and exact journal/durable storage preserved.
 
