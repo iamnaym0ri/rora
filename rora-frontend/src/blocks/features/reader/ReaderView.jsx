@@ -143,6 +143,7 @@ export default function ReaderView({
   const paged = !phoneReading || focusMode;
   const readingAnchor = useRef(null);
   const articleRef = useRef(null);
+  const discussionRef = useRef(null);
   const bodyRef = useRef(null);
   const focusCloseRef = useRef(null);
   const focusTriggerRef = useRef(null);
@@ -475,7 +476,7 @@ export default function ReaderView({
             }}>
             <BookOpen size={14} aria-hidden="true" /> {focusMode ? "Close focus" : "Focus"}
           </button>
-          {onToggleSave && !work.archivedAt ? (
+          {onToggleSave && !work.archivedAt && !phoneReading ? (
             <button type="button" className="rd-ghostbtn" onClick={() => onToggleSave(work)}
               disabled={savePending} aria-busy={savePending || undefined}>
               {savePending ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" />
@@ -483,11 +484,17 @@ export default function ReaderView({
               {work.saved ? "Saved" : "Save"}
             </button>
           ) : null}
-          {onShare ? (
+          {onShare && !phoneReading ? (
             <button type="button" className="rd-ghostbtn" onClick={() => onShare(work)}>
               <Share2 size={14} strokeWidth={1.8} aria-hidden="true" /> Share
             </button>
           ) : null}
+          {phoneReading && !focusMode && work.discussionEnabled && !work.archivedAt && discussion && <button type="button" className="rd-ghostbtn" onClick={() => {
+            const target = discussionRef.current;
+            const scroller = articleRef.current?.closest('.rd-scroll');
+            if (target && scroller) scroller.scrollTop += target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 16;
+            target?.focus({ preventScroll: true });
+          }}>Discuss</button>}
           {phoneReading && !focusMode && <button type="button" className="rd-ghostbtn" onClick={() => setMoreOpen(true)}>More</button>}
           {!phoneReading && onEdit && !work.archivedAt ? (
             <button type="button" className="rd-ghostbtn" onClick={() => onEdit(work)} disabled={mutationPending}>
@@ -611,9 +618,9 @@ export default function ReaderView({
       ) : null}
 
       {work.discussionEnabled && !work.archivedAt && discussion ? (
-        <NativeWorkDiscussion coordinate={discussion} renderComment={(entry, props) => (
+        <div ref={discussionRef} tabIndex={-1} className="rd-discussion-destination"><NativeWorkDiscussion coordinate={discussion} renderComment={(entry, props) => (
           <ReaderDiscussionEntry entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} />
-        )} />
+        )} /></div>
       ) : null}
       {moreOpen && <ReaderDialog title="Reading options" onClose={() => setMoreOpen(false)}>
         {onTogglePaper && <div className="rd-seg" role="group" aria-label="Reading mode">
@@ -621,6 +628,8 @@ export default function ReaderView({
           <button type="button" aria-pressed={paperMode} onClick={() => onTogglePaper(true)}>Paper</button>
         </div>}
         <div className="rd-reading-options">
+          {onToggleSave && !work.archivedAt && <button type="button" className="rd-btn" disabled={savePending} onClick={() => onToggleSave(work)}><Bookmark size={16} aria-hidden="true" />{savePending ? "Saving…" : work.saved ? "Remove from Saved" : "Save work"}</button>}
+          {onShare && <button type="button" className="rd-btn" onClick={() => { setMoreOpen(false); onShare(work); }}><Share2 size={16} aria-hidden="true" />Share work</button>}
           {onEdit && !work.archivedAt && <button className="rd-btn" type="button" onClick={() => { setMoreOpen(false); onEdit(work); }}>Edit work</button>}
           {onFeature && !work.archivedAt && <button className="rd-btn" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onFeature(work); }}>{work.featured ? "Unfeature work" : "Feature work"}</button>}
           {onArchive && !work.archivedAt && <button className="rd-btn" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onArchive(work); }}>Archive work</button>}
