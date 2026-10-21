@@ -154,7 +154,7 @@ export const RESOURCES = [
   },
 ];
 
-export type ReaderRole = "owner" | "member" | "visitor";
+export type ReaderRole = "owner" | "member" | "custom" | "visitor";
 
 export type ReaderMockOptions = {
   getLegacyDesignProfile?: () => Record<string, unknown>;
@@ -237,7 +237,7 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
   const CATALOG = (options.worksOverride || WORKS) as typeof WORKS;
   const visible = role === "owner"
     ? CATALOG
-    : role === "member"
+    : (role === "member" || role === "custom")
       ? CATALOG.filter((w) => w.visibility !== "private")
       : CATALOG.filter((w) => w.visibility === "public");
   const works = options.emptyWorks ? [] : visible;
@@ -354,7 +354,7 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
             canEditFavourites: role === "owner",
             // Owners edit this same document through the curator editor. The
             // member-only mast Profile control must not duplicate that path.
-            canEditOwnProfile: role === "member",
+            canEditOwnProfile: (role === "member" || role === "custom"),
             canShare: true,
           },
         },

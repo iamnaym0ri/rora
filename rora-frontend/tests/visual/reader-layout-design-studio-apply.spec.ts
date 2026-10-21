@@ -28,6 +28,7 @@
 
 import { expect, test, type Page, type Route } from "@playwright/test";
 import fs from "node:fs";
+import { commandTextContrast } from "../fixtures/verse-b6-contrast.mjs";
 import path from "node:path";
 
 import { mockAuthenticatedApi, waitForAppReady } from "./helpers";
@@ -108,15 +109,15 @@ type ApplyHarness = {
   committed: () => boolean;
 };
 
-async function mountVerse(page: Page, layoutKey: string, version = "V2"): Promise<ApplyHarness> {
+async function mountVerse(page: Page, layoutKey: string, version = "V2", width = 1440, presetIndex = 1): Promise<ApplyHarness> {
   const binding = version === "V1" ? READER_DESIGN_STUDIO_BINDING : READER_DESIGN_STUDIO_BINDING_V2;
   const descriptor = { ...STUDIO_DESCRIPTOR, binding };
   const contract = version === "V1" ? makeReaderContractSnapshot() : makeReaderV2ContractSnapshot();
-  const initialPresentation = version === "V1" ? resolveReaderPresentation(READER_PRESETS[1]) : basePresentation();
+  const initialPresentation = version === "V1" ? resolveReaderPresentation(READER_PRESETS[presetIndex]) : resolveReaderPresentationV2(getReaderPresetV2(READER_PRESET_KEYS_V2[presetIndex]));
   const nextPresentation = { ...initialPresentation, top_mast: { ...initialPresentation.top_mast, mastBackground: APPLIED_MAST } };
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width, height: width < 600 ? 832 : 900 });
   await mockAuthenticatedApi(page);
-  await mockReaderApi(page, "owner", { layoutKey } as never);
+  await mockReaderApi(page, "owner", { layoutKey, ...(width < 600 ? {verseTitle:"Official Studio name"} : {}) } as never);
 
   let committed = false;
   let recipeStateRequests = 0;
@@ -366,3 +367,43 @@ for (const version of ["V1", "V2"]) for (const key of ["ink", "room", "broad"] a
     await shot(page, `${version}-${key}-after-apply`);
   });
 }
+
+// Tool chrome is checked separately from recipe-owned draft specimens.
+test.describe('Reader Studio phone sweep', () => {
+  test.use({isMobile:true,hasTouch:true});
+  for (const presetIndex of [0,1]) for(const scale of [100,200]) test(`chrome ${presetIndex} ${scale}`, async({page})=>{
+    await mountVerse(page,LAYOUT.ink,'V2',384,presetIndex);
+    await page.goto(`/verse/${SLUG}/feed`);await waitForAppReady(page,'.rd');
+    await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();
+    await page.locator('[data-role="command-panel-input"]').fill('Design Studio');
+    await page.locator('[data-command-id="design:studio"]').click();
+    const root=page.locator('.rd-studio-page');await expect(root).toBeVisible();await expect(root.locator('.dsx-verse-name')).toHaveText('Official Studio name');
+    await page.evaluate(s=>document.documentElement.style.setProperty('-webkit-text-size-adjust',s+'%'),scale);
+    const headerBounds = async()=>root.locator('.dsx-head').evaluate(el=>{
+      const frame=el.getBoundingClientRect();return [...el.querySelectorAll('button,.dsx-verse-name')].filter(e=>e.getBoundingClientRect().height).map(e=>({label:e.textContent||e.getAttribute('aria-label'),rect:e.getBoundingClientRect().toJSON(),frame:frame.toJSON()}));
+    });
+    for(const height of [474,832]){
+      await page.setViewportSize({width:384,height});await page.waitForTimeout(300);
+      for(const box of await headerBounds()) {expect(box.rect.top).toBeGreaterThanOrEqual(box.frame.top);expect(box.rect.bottom).toBeLessThanOrEqual(box.frame.bottom+1);}
+    }
+    await page.getByRole('tab',{name:'Presets',exact:true}).click();
+    const measures=[];
+    for(const section of ['reader_shell','top_mast','archive_identity','works','featured_work','topic_rail','curator_card','discussion']){
+      await page.getByRole('button',{name:'Open design map'}).click();
+      await page.locator(`button[data-section="${section}"]`).click();
+      await page.getByRole('tab',{name:'Edit',exact:true}).click();
+      const result=await root.evaluate((el,fn)=>{
+        const contrast=(0,eval)('('+fn+')')(el);
+        contrast.failures=contrast.failures.filter(r=>!r.disabled&&!r.chain.some(a=>/dsx-preview|dsx-sr|dsx-specbox/.test(a.class)));
+        const frame=el.getBoundingClientRect();
+        const boxes=[...el.querySelectorAll('button,input,select,h1,h2,h3')].filter(e=>e.getBoundingClientRect().width>1&&!e.closest('.dsx-preview,.dsx-specbox')).map(e=>({label:e.getAttribute('aria-label')||e.textContent,rect:e.getBoundingClientRect().toJSON()}));
+        return {contrast,boxes,outside:boxes.filter(b=>b.rect.left<frame.left-1||b.rect.right>frame.right+1),outer:scrollY};
+      },commandTextContrast.toString());
+      measures.push({section,...result});
+      expect.soft(result.contrast.failures,JSON.stringify(result.contrast.failures.map(x=>({text:x.text,ratio:x.ratio})))).toEqual([]);
+      expect.soft(result.outside).toEqual([]);expect(result.outer).toBe(0);
+    }
+    fs.writeFileSync(path.join(EVIDENCE_DIR,`phone-${presetIndex}-${scale}.json`),JSON.stringify(measures,null,2));
+    await shot(page,`phone-${presetIndex}-${scale}`);
+  });
+});

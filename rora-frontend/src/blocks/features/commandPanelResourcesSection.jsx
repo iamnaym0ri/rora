@@ -512,9 +512,15 @@ export default function CommandPanelResourcesSection({
       notifyResourceChanged();
       setOperationNotice({
         tone: "warning",
-        message: result?.removal?.state === "removed_from_library"
-          ? "Removed from library. Stored bytes and existing placement links were retained; this panel has no restore control."
-          : "Removed from the library view.",
+        message: result?.removal?.state !== "removed_from_library"
+          ? "Removed from the library view."
+          : result.removal.storedBytes === "cleanup_retry_required" || result.removal.placementLinks === "cleanup_retry_required"
+            ? "Removed from the library. File and placement cleanup is still pending. This panel has no restore control."
+            : result.removal.storedBytes === "retained_current_reference"
+              ? "Removed from the library and its placements. A file still used elsewhere was kept. This panel has no restore control."
+              : result.removal.storedBytes === "deleted" && result.removal.placementLinks === "deleted"
+                ? "Removed from the library and its placements. Its stored file was deleted. This panel has no restore control."
+                : "Removed from the library. File cleanup could not be confirmed. This panel has no restore control.",
         reason: null,
       });
     } catch (error) {
