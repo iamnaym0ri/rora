@@ -220,11 +220,7 @@
       "http": {
         "direct": [],
         "viaClient": [],
-        "viaImportedHelper": [
-          "useCallback",
-          "useMemo",
-          "useVerse"
-        ]
+        "viaImportedHelper": []
       },
       "confirmation": {
         "mechanism": "none",

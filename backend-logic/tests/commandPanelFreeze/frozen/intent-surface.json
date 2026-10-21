@@ -3,7 +3,7 @@
   "verseNavPath": "rora-frontend/src/verseNav.jsx",
   "actionSheetPath": "rora-frontend/src/blocks/features/actionSheetBlock.jsx",
   "caseCount": 139,
-  "armCount": 128,
+  "armCount": 127,
   "defaultHandling": "typed-failure",
   "arms": [
     {
@@ -353,8 +353,8 @@
       "sheets": [
         "commandPanel"
       ],
-      "bodyHash": "916f17fd37f68b53",
-      "bodyChars": 811,
+      "bodyHash": "f946edd0dfa0b99b",
+      "bodyChars": 848,
       "destinationShapes": [
         "embedded",
         "navigate"
@@ -1295,35 +1295,20 @@
     },
     {
       "intents": [
-        "APPROVE_ACCESS_REQUEST"
+        "APPROVE_ACCESS_REQUEST",
+        "DENY_ACCESS_REQUEST"
       ],
       "line": 3588,
       "sheets": [],
-      "bodyHash": "f6acd9f07e4bb18c",
-      "bodyChars": 202,
+      "bodyHash": "0c20dc467b7cf851",
+      "bodyChars": 654,
       "destinationShapes": [
-        "unclassified"
+        "helper-call"
       ],
       "surfacesOutcome": false,
       "returnsTypedResult": true,
       "hasOwnerGate": false,
       "callsAxios": false
-    },
-    {
-      "intents": [
-        "DENY_ACCESS_REQUEST"
-      ],
-      "line": 3593,
-      "sheets": [],
-      "bodyHash": "ef0c51e154abf802",
-      "bodyChars": 913,
-      "destinationShapes": [
-        "direct-api"
-      ],
-      "surfacesOutcome": true,
-      "returnsTypedResult": true,
-      "hasOwnerGate": false,
-      "callsAxios": true
     },
     {
       "intents": [
