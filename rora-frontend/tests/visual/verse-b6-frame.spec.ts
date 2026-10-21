@@ -329,6 +329,10 @@ test('native frame contract: discussion and command forms reveal inside visible 
   await insets(page);
   await page.locator('[data-role="worklist"] .rd-work-open').first().click();
   const field = page.locator('.rora-native-compose textarea');
+  await page.getByRole('button', { name: 'Discuss', exact: true }).click();
+  await expect(page.locator('.rd-discussion-destination')).toBeFocused();
+  expect(await page.locator('.rd-scroll').evaluate(e => e.scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await field.focus();
   await visibleHeight(page, 508);
   await expect.poll(async () => (await page.locator('.rd-scroll').boundingBox())!.y + (await page.locator('.rd-scroll').boundingBox())!.height).toBeLessThanOrEqual(508);

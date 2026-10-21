@@ -33,7 +33,10 @@ for (const [index, variant] of variants.entries()) {
   for (const [, path] of helper.matchAll(/path\.endsWith\("([^"?]+)"\)/g)) out.common[path] = await read(path);
   const paths = [`/verses/resolve/reader-stabilization`, '/verses/enter/reader-stabilization', `/verses/${VERSE_ID}/recipeState`, `/verses/${VERSE_ID}/reader/runtime`, `/verses/${VERSE_ID}/reader/works`, `/verses/${VERSE_ID}/reader/saved`, `/verses/${VERSE_ID}/resources`, `/verses/${VERSE_ID}/reader/curator/me`, `/verses/${VERSE_ID}/reader/profiles/9001`, ...works.flatMap(w => [`/verses/${VERSE_ID}/reader/works/${w.id}`, `/verses/${VERSE_ID}/reader/works/${w.id}/discussion`])];
   const responses = {};
-  for (const path of paths) responses[path] = await read(path);
+  for (const path of paths) {
+    responses[path] = await read(path);
+    if (path.endsWith('/discussion')) responses[path].data.capabilities = { canComment: true, canReply: true };
+  }
   responses[`/verses/${VERSE_ID}/reader/runtime`].data.runtime.capabilities.canComment = true;
   out.variants.push({ ...variant, id: VERSE_ID + index, responses: JSON.parse(JSON.stringify(responses).replaceAll(String(VERSE_ID), String(VERSE_ID + index)).replaceAll('reader-stabilization', variant.slug)) });
 }

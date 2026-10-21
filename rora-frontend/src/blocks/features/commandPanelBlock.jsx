@@ -960,7 +960,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                   <span className="v-command-panel-section-icon" aria-hidden="true">
                     <SectionIcon size={16} strokeWidth={2} />
                   </span>
-                  <span className="v-command-panel-section-label">{section.label}</span>
+                  <span className="v-command-panel-section-label">{phonePage && section.key === 'recipe' ? 'Content and identity' : section.label}</span>
                 </span>
                 {/* Embedded operational surfaces carry no command-row count. */}
                 {!isDataSection && <span className="v-command-panel-section-count">{count}</span>}
@@ -976,8 +976,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
         >
           <div className="v-command-panel-section-headline" data-role="command-panel-section-heading">
             {query
-                ? `Terminal suggestions for "${query}"`
-              : (visibleSections.find((section) => section.key === effectiveActiveSection)?.label || "Verse Home")}
+                ? (phonePage ? `Results for "${query}"` : `Terminal suggestions for "${query}"`)
+              : (phonePage && effectiveActiveSection === 'recipe' ? 'Content and identity' : (visibleSections.find((section) => section.key === effectiveActiveSection)?.label || "Verse Home"))}
           </div>
           <CommandTerminalResult
             result={terminalResult}
@@ -1034,6 +1034,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                 <CommandPanelVerseLifecycleControl actor={actor} onSurfaceResult={setTerminalResult} />
               )}
               <CommandPanelRecipeControlsSection
+                phonePage={phonePage}
                 controls={declaredControls}
                 commands={allCommands}
                 onRunCommand={runCommand}

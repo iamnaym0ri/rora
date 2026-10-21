@@ -48,6 +48,7 @@ export function CommandPanelRecipeControlsSection({
   optionSources = [],
   onSurfaceResult = null,
   onRefresh = null,
+  phonePage = false,
 }) {
   const commandById = useMemo(
     () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.id, command])),
@@ -63,7 +64,7 @@ export function CommandPanelRecipeControlsSection({
   return (
     <div className="v-command-panel-controls" data-role="command-panel-recipe-controls" data-section={section}>
       <div className="v-command-panel-insights-note">
-        Controls are declared by this Verse&apos;s recipe. Content authoring stays in the recipe surface; these rows open or focus it.
+        {phonePage ? 'Manage the content and identity of your Verse.' : "Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it."}
       </div>
       {sectionControls.length === 0 ? (
         <div className="v-command-panel-empty">This kind of Verse doesn’t add any extra controls here.</div>
