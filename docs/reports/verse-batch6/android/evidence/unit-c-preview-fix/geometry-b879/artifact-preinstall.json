@@ -1,0 +1,1073 @@
+{
+  "apk": "0554e638e84dc22e023f09a19780d3abc05489b1f6c217ae1837926e5b161031",
+  "assetCount": 152,
+  "allMatch": true,
+  "fixtureAbsent": true,
+  "hostname": "localhost",
+  "assets": [
+    {
+      "path": "assets/public/assets/1-C5gXzlRd.png",
+      "sha256": "50e00a1fbfb81bf032f85692d1788bd3e55e633cbc08c1f0710c9b6186937e1f",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/DesignStudioRuntime-s-_s0vOR.css",
+      "sha256": "e90d8a949c9defa6ff5c0683b6ed457c8b573a93d1557df7f2d2411479774c5d",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/RoraSM-BKTRAio9.png",
+      "sha256": "73101a2fcbf60cbe869a7b47ba3f14ad266358e13bb5e095bae8d518b72be952",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/feed-msBbOH2-.png",
+      "sha256": "273c9601e81c3855c198fc0032fa88c3e20b250d2e4daff21a2aebcf08cc5cc9",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/inherit.reset.v1-DsxXADiu.js",
+      "sha256": "5ab7f8b6b648d446946b333c5e53dc25a0e563d8eaaee97a6b2eaa65c20197f1",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/messages-pOMm6UA2.png",
+      "sha256": "575b2a074942c4d6d83d20c042e34b0c7dddd2144568edb944eba001ed61de9b",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/overview-BaVPC4ei.png",
+      "sha256": "d02fdfebbd5363030522b071838ac5e18deb5cb388203fbca09f97df693d15b3",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/profile-D4f79lfP.png",
+      "sha256": "098ab5054f6655b47e07e0626ffb54242fc0c919fe652fa99584eee2c06a55ec",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/star-Dh0mySMb.png",
+      "sha256": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/verses-6fkRDvQJ.png",
+      "sha256": "fac3b54ec86d74c68553011acf0107ec91c581f77127292b3c8a30f63b836da8",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/brand/default-avatar.png",
+      "sha256": "6bddad6ba68da94502dd0cfdcc14fa111d2a31357d10801ab8fb6804bf0967d1",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/cordova.js",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native": true,
+      "vite": null,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/cordova_plugins.js",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native": true,
+      "vite": null,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/favi1.png",
+      "sha256": "f55aebd4985d6996aa0669ef70ea3100c399f53d3b203e470fa3b3617ce52ed8",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/archivo-latin-ext-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLyTOxK-vA.woff2",
+      "sha256": "ff4f17d21930e36d6d93baba663e624cb767afc3feebf7adaebd82242638de05",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/archivo-latin-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+      "sha256": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2",
+      "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2",
+      "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-ext-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtGmSq17w.woff2",
+      "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-ext-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKgS4.woff2",
+      "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/courgette-latin-ext-wEO_EBrAnc9BLjLQAUk1WPoK7Es.woff2",
+      "sha256": "a84585ac0d44e4360d098762f3de16e9aa2faa370741ac3a61d366f8e3742b05",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/courgette-latin-wEO_EBrAnc9BLjLQAUk1VvoK.woff2",
+      "sha256": "405773c896e1955562d347744121c4bdfb078188d311b13fcb6471444d191400",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/delius-swash-caps-latin-oY1E8fPLr7v4JWCExZpWebxVKORpXUeaIGY.woff2",
+      "sha256": "781420e7df26291f584fa1d2f2f51caf69f96f2af87cb3b4616022d621c34722",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/edu-au-vic-wa-nt-pre-latin-ext-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwK3zFPJA.woff2",
+      "sha256": "07b6bdeac36b7a56ead0670f931dc137766255f4e31eb2c31ecfb01941830ad1",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/edu-au-vic-wa-nt-pre-latin-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwE3zE.woff2",
+      "sha256": "1d6611dd2098babd1555667016171f22eaa72601eceb448f9e59293c05627a98",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin--F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+      "sha256": "08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+      "sha256": "01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2",
+      "sha256": "0d1f0b8d0722224e32e9f28261bdc86c79115be73444ae5eceb73976a1bcdf83",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin-ext--F63fjptAgt5VM-kVkqdyU8n1iEq129k.woff2",
+      "sha256": "6bc0f226a5b7884a8170e3f62c63d7675609d4631bdc5931b5cdab81821f00eb",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2",
+      "sha256": "6bb06407c97584b0867a959e05e8874693bfeb8c317de190811c51598f2d99ea",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2",
+      "sha256": "32057cf50dd14bdb21a2c93766c4a2c43e4abe688ea3922df3203cac7751a98b",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-sans-latin-ext-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2",
+      "sha256": "d160e20920ae4d6556518d352d3af27a74e9b0de3d8fe17b1c1044fc75aa2f81",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-sans-latin-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+      "sha256": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/inter-latin-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/inter-latin-ext-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+      "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/jetbrains-mono-latin-ext-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx7cwhsk.woff2",
+      "sha256": "db5ff4db83e580426280e9337a58dc57d3a83784a1b03ad80914651594441d52",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/jetbrains-mono-latin-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2",
+      "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/archivo.OFL.txt",
+      "sha256": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/cormorant-garamond.OFL.txt",
+      "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/courgette.OFL.txt",
+      "sha256": "0836fd874230b17f840efcf7d3bb529f5a7b5befbfeef94478519cfe2d8551c2",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/delius-swash-caps.OFL.txt",
+      "sha256": "d8eb8611f8c98d20cbf18a28425652d6022dc2a5cca15026b920f1f2bc92a612",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/edu-au-vic-wa-nt-pre.OFL.txt",
+      "sha256": "11a98fa66908aa244c7608443d945dd50e2821d879bb25b5897ffc8f94712688",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/ibm-plex-mono.OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/ibm-plex-sans.OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/inter.OFL.txt",
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/jetbrains-mono.OFL.txt",
+      "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/montserrat.OFL.txt",
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/newsreader.OFL.txt",
+      "sha256": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/pacifico.OFL.txt",
+      "sha256": "a47e5daeda73568969395c656823102678f2eefb0d7d7ecb47aac4cc17e42204",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/playwrite-is.OFL.txt",
+      "sha256": "0370f5946020846b0ca65e44950d11411ea3bd3c4c0d755916470f9f96cd8cb8",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/sora.OFL.txt",
+      "sha256": "ba0b9729c9428ba79a0459ab8ec575791b51509dbec213e383d0316d37fec299",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/space-grotesk.OFL.txt",
+      "sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/space-mono.OFL.txt",
+      "sha256": "8e4ee42b2553e1e01504e61cb0d46d148cd8c9e5eacaa3622a7df2d4f2955b9f",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/licenses/spectral.OFL.txt",
+      "sha256": "501d6ceca8e552630fe3aa9442b9a818565680a1a2f79f3fb8c13d6f309a9e98",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-JTUQjIg1_i6t8kCHKm459WxRyS7m.woff2",
+      "sha256": "0eb22e3d769a66a92dbd82e3aefa5740e5bc21afa4485f62f92b22656d49182a",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2",
+      "sha256": "06b16db7a969135d48d38c49183be7fb88d4452e2a3011957c7851941f4e4879",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-ext-JTUQjIg1_i6t8kCHKm459WxRxy7mw9c.woff2",
+      "sha256": "9f7c3dc0c1fdbc8b09d53d1beb4aca048a5aff376ac5423878e03e83e89a7fe8",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-ext-JTUSjIg1_i6t8kCHKm459Wdhyzbi.woff2",
+      "sha256": "54d9a78b7ff60b689ad9f3017ffac8547b5d871afec733f6c1c3ae36577ee504",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbNJYQ.woff2",
+      "sha256": "62981321d9a3cc7a61a73792729043703fd6112da86e8ec848bb57f088578757",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYYzbA.woff2",
+      "sha256": "48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-ext-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbDJYQraA.woff2",
+      "sha256": "ac6fa9ed533278f4c8fd3ae44a1fc78c7df736040237ab86fc1160d020af0af2",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-ext-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYgzbBZD.woff2",
+      "sha256": "d8c263970d52e0b94b3d5d4250d5962fe39f8f3b6fa9ad13b406d73ff3f4b036",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/pacifico-latin-FwZY7-Qmy14u9lezJ-6H6Mk.woff2",
+      "sha256": "99ec044ad9040a708e38f90ebd5984ca03fc46afeee26d5c77c4769c66ed89e2",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/pacifico-latin-ext-FwZY7-Qmy14u9lezJ-6J6MmTpA.woff2",
+      "sha256": "0e2fe23a0a87bf572e6463b29ea7782e1898d87d6399698ad9fb40b676e13758",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/playwrite-is-fallback-JTUQjI4o_SGg9lecLGptrD1hyw.woff2",
+      "sha256": "6ca245c3989f1f3dd08e2937727c0a4722e74b1d32869151a3241a32e11f0f05",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/rora-fonts.css",
+      "sha256": "86c2d9846914a122102eaabcaf03216e4a0ba8d9f121f43390e491e673ea7a2b",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/sora-latin-ext-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwWa-xsaQ.woff2",
+      "sha256": "08e1ba85bcb55277782f56766af09467dfe18cbeea49704203100c5797ac4cc5",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/sora-latin-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-x.woff2",
+      "sha256": "811e11966d29f3a01fcb19b087b61ac067d380665a55aebb7fcdf2cda95e4a93",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/space-grotesk-latin-V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2",
+      "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/space-grotesk-latin-ext-V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2",
+      "sha256": "952dddb45d2f96f71cbf3b7f510b24379afc3c89ea02fcf89d377b45d62c0166",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-ext-i7dMIFZifjKcF5UAWdDRaPpZUFuaHjyV.woff2",
+      "sha256": "52edd9a8959ec3e68d618e2a4757182c0e61bfeea61679850cad8744a68cadf3",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-ext-i7dPIFZifjKcF5UAWdDRYE98RWq7.woff2",
+      "sha256": "44ad50c760fa8f5b62da3d489edb40adebabaf97988b9b0adbbc3f0be859050a",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-i7dMIFZifjKcF5UAWdDRaPpZUFWaHg.woff2",
+      "sha256": "2d46bd159b53f55c41167a4f1540a074649464194fd1e416f5b4694a6c0f282c",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-i7dPIFZifjKcF5UAWdDRYEF8RQ.woff2",
+      "sha256": "fb4a81a2d0a893e5c38c394a7e716a1cef0b24610a0af49c96f6d529bd66bf2b",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCr-xNNww_2s0amA9M3knj-SA.woff2",
+      "sha256": "fc4b2566ccd9714a72c2137f822311cb0131296c83c8ee93848ae6f887969e85",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9uSsG3PafadWQ.woff2",
+      "sha256": "1760bea6409f3d1a95f6c68fc3cacabc61f327753870556c826371011d998b15",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9vKsW3PafadWQ.woff2",
+      "sha256": "747fb031bc07d1d88891efbab9d64ec5106407499fe8eb227c9bc47b3e5f77cd",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCt-xNNww_2s0amA9M8onTmTMuk.woff2",
+      "sha256": "f554218b51a0eadc0709d6027e684ad9b5b21ddc4f3dfd4ba171ba2b41b0c99f",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCu-xNNww_2s0amA9M8qtHEWfqFXUIJ.woff2",
+      "sha256": "594e939d7fa93c67ef7be055df03a141e917f2ff816a0c91a48d68dd78edfa15",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCr-xNNww_2s0amA9M5kng.woff2",
+      "sha256": "cf8daee3b83c1e662196c6e34e444bc41344d54bfeb4fb5351e197de6ce94539",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCs-xNNww_2s0amA9uSsG3BafY.woff2",
+      "sha256": "3ff652c63672dac64699f04465d7e679045d8cdddfb2a2a1a8762d28866e2891",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCs-xNNww_2s0amA9vKsW3BafY.woff2",
+      "sha256": "2b70215ed40f2c73bbc7bb53cff9c8975a244c8462569e60989c77b8c5a87a00",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCt-xNNww_2s0amA9M8onrmTA.woff2",
+      "sha256": "db397149a9f73fd6a41dd2fdf3314cf8a9daf0485134465cc268cac578766b71",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCu-xNNww_2s0amA9M8qtHEWfSFXQ.woff2",
+      "sha256": "b1dc3c4e4bebc0768c8bc9b4662ea2ad7f9fb2b19f98b3b023cf2fbb6e8e362e",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/licenses/react-bits.txt",
+      "sha256": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/media-unavailable.svg",
+      "sha256": "fd68af28ed6c056db0ccc52b2467c210a05d57f00eb1bee7f8da3b350409903a",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/rora-i.png",
+      "sha256": "0af815eeb89a05c1fb019cd2e710a64bec5fa3172314c1261f6da442635e9703",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/rora-iconn.png",
+      "sha256": "7ca3447321ea2e75ffdfd5ff5f69aa078b28fc4d2242a1c8fd234f4b01a88f1e",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/vite.svg",
+      "sha256": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/tiktok-CcPZyqEj.png",
+      "sha256": "e8013e14350422f54f4b61735d91e232bf02972f6156d979cd82905559f5ee2e",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/DesignStudioRuntime-Bje0DuZp.js",
+      "sha256": "47ebd141ab84993d3115214b28fb58a79e7672da9705c9f6ae1acf72f517fa4a",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/DraftPreviewRoute-C78NfExz.js",
+      "sha256": "997703c2bf5f09a639352aa4b2ab8c9e202ffda7192651608de9358cb86bccf4",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/artistPreview-BmeoeTpU.js",
+      "sha256": "63fd26955841c8302f6d15ca7d246c22df2efc014f9e6b267721734dd11e1090",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/boolean.toggle.v1-dlaveB-l.js",
+      "sha256": "b18ae1000a8620647e0ffc92efaf99f5779ca06151a74bdced15b97743c5d3b0",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/channelHubPreviewPrimitives-C-edb41L.js",
+      "sha256": "6a1a2eecc0c13a35cf51c1348a38f0757e5fbaef9e307e7e0c0eb97026ee59fc",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/channelNodePreview-C7AVpMo5.js",
+      "sha256": "d0a96925af579811c5bbaedecbedcd419f1e7f9265954c5938d75a2d75eb820d",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/color.palette.v1-B2cPzCBY.js",
+      "sha256": "ccd056efd8d6f857951066d9f05da4af5371f9c5c06629d3a2171b783fb25d25",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/color.solid.v1-iacGRqZm.js",
+      "sha256": "4daa8c6acff382b6e52ba723917766fb3d0b68885f96795a430fb32537bc77df",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/colorControls-BxfLUZZg.js",
+      "sha256": "846ae11066deb564a150b270da4a2e819a344baba3b8b222848563086b6d6f26",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/composerPreview-BE7EYNwG.js",
+      "sha256": "b2861347ab3002f2351baff61443b29a91ba08764511c3b579a3161d4fe7102b",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/composerPreview-DrZllIEt.js",
+      "sha256": "dbe5e2610bba3505fb91401b36ed978f00b708cd0c6ca7183c56cc97bd9b7bba",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/compositionPreview-CAeuM84G.js",
+      "sha256": "b3e18420c4de2cf33468b5a5b13a8ff02b2208bc0eb45a3b0c38650012d91950",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/compositionPreview-CjzzAiSD.js",
+      "sha256": "7dc612ab8a54f1cd15d7cc5bbb3d2eca2c591070403f23ecba631aab183a717f",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/compositionSurfacePreview-YPw6_ckM.js",
+      "sha256": "dd1750f5b0045c43f1a1b91f75f78de5450321d8ce7ffe1e222ef28117c201f1",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/contextPanePreview-CoL3rodC.js",
+      "sha256": "633c086691f37e05ba19cd5c8c993f312c8a282c2bafa780131b04367ebfeda5",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/controlPrimitives-jD9VRIRr.js",
+      "sha256": "1c6a963683d576d86c7f29566a67fc72a0bf13dfe3a40ffd830ebf1536df3365",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/domainMastPreview-TFvbGxYj.js",
+      "sha256": "61b74a726649ef571f2139210ebd798231387628830f812176c4695085bac758",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/enum.segmented.v1-DKNnshK2.js",
+      "sha256": "5b1b8eb8c67e651ab117d2523392c5156e4da048b7f7366e5204a47cf7f69841",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/enum.select.v1-Vwj_YKCu.js",
+      "sha256": "46caa1cb94d0dd99d19fef0f9b7e3d01edc597b51d74bc437d943f8e53b30e03",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/enumControls-DRK_ASm1.js",
+      "sha256": "1b773a29bee1e680528126aff804c28c8f9fc85f9cb5977d70731bb9fd8494c9",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/featuringHeadingPreview-DFTH5Wr9.js",
+      "sha256": "9fbd3ba1a023976935211b19657cc6af88ceddec5d2b4ddd7fe4f357599df211",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/floorPreview-DmHRMPaM.js",
+      "sha256": "865fcc5cdf6dbe14fbbecf183932c445348169f89edd4476c19ded99ff8977c7",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/homeRailPreview-B4t9OgBv.js",
+      "sha256": "763ea8c815ca464aafb392796ed99b5c0de89912baebc8e7ddf773b9e5a329a1",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/index-BywwaKJp.js",
+      "sha256": "ca7a3dfb220c8d2a1bd3aeda817f5164b12827ea19daf6097367052b9b272d33",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/index-CO0yIN3E.css",
+      "sha256": "885149368a6afc38d308dec5bc4d515c975b51cf012b2ee8569dc284a162f85c",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/length.range.v1-GLxFvv60.js",
+      "sha256": "e728179f5a144d50e0f449545352b66f6ffcf3b8f18bd14a6f3a627dec004e55",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/number.range.v1-Cej512td.js",
+      "sha256": "22865fe883a66d15afd895f9cd6243dbbf37df0e9f28ded043c417b5cc438c4b",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/paint.surface.v1-C2ImPJXI.js",
+      "sha256": "c1f14c433e4045ef2c35a41c96149c69420d7cea1eb20c37bc3fed291825b0b0",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/profileOverlayPreview-BE18CCCB.js",
+      "sha256": "9dcb67ea0eb016e607fda56bd4af6317fa5004115746a4e3b648c3cb874176f0",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/radius.range.v1-duq-FV9S.js",
+      "sha256": "975549f81479be7e0d5f1378188709261121b2f679afb7d524e384991b4feb75",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/railSectionsPreview-Cm89D9au.js",
+      "sha256": "6dd417dd26237b18db891d3c500647d9236d54119acdb654c8246ebf0851f838",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/rangeControls-DiHY5-ae.js",
+      "sha256": "85c9edc4af203e4c4500fe6ed8b75efe8fcc9a1acf175633718ffde8c91627a3",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/readerCompositionPreview-CIoWAcaw.js",
+      "sha256": "c191f026dcb7eab4dad0a059d2eda37304aeda0519db41f46bc449da8acad46c",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/readerCuratorPreview-D8KNXEvf.js",
+      "sha256": "efd1e93b26460326354367987b588e74d327ea53f83c604f7b41cf0d8981bd89",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/readerDiscussionPreview-BexubQeh.js",
+      "sha256": "71befbd7f74ef48c638459fa3075e6878c5eb1b6c812ff3ae1820165156296a5",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/readerFeaturedPreview-Dm1WAew0.js",
+      "sha256": "dc9df9a33cfacc82e8d985c8e0ac0e7200c788029d87339fe4b09c15d6975ad7",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/readerIdentityPreview-CWr51lHI.js",
+      "sha256": "660c001bb98e394bf5e5cdfd6e48379b6de7f80ab815f01b30b8d3c295a0ebc5",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/readerMastPreview-C6Tski6w.js",
+      "sha256": "f1789d1d7002db90a74458b404e566bf83fe6d223b02fbc1e1c2e7324b6d9f69",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/readerPreviewPrimitives-Bs-y-gnB.js",
+      "sha256": "0e14de4dd089123aec03708eb53ec53144223993667de418451921066297dc77",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/readerShellPreview-DNnrGvKS.js",
+      "sha256": "b548a33949ff4c6ca28c896ff2ca50fe5e9bdea590e90c8e3f89e4a912c7a211",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/readerTopicRailPreview-ritXojPm.js",
+      "sha256": "e28a8e8c6e34ba386532a3718169986e9942a2bc5c674108a8c9a4a80ff69a43",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/readerWorksPreview-BvQ_YkP9.js",
+      "sha256": "606a12f05237552364e981faaed7da2259b54b51265d3f99453d2d10d07082fe",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/resource.image.v1-DX48YMdW.js",
+      "sha256": "ec08a3d4fb3f02c6dcf44c6d5aaf1b44edbfcef194c57c5271ad6cbda2b4e0ef",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/seriesPreview-BLtI8WB9.js",
+      "sha256": "610c715ce4cc2ead9e79d6acf7abc232a8f117c2b19e00165d55f7b4d26e47b5",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/shadow.preset.v1-CFGCk5b5.js",
+      "sha256": "0d12ed0ecc2a5411f1a6c69797485febf7c13aa0ab40a42452d3d47bce0a0ae1",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/showcasePreviewPrimitives-Bg2VPhRe.js",
+      "sha256": "4449b8d092dd4a845fad068104f9a27fa19fc957dbb4edf16896a4924ecd6da8",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/showcaseShellPreview-B0vzq38F.js",
+      "sha256": "a39123b0f88febb75b0b89fa80a2322c1b9223c30e209ebaa7172882a89e9d6a",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/spacing.range.v1-DTK4RT94.js",
+      "sha256": "80f49814fb362bdfa80e81b9c68d8ca46b1e8a7479cf403b0e2179898e8fb5f3",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/stagePreview-DKiJq9ht.js",
+      "sha256": "4c32a295205dd700ad7669b861ee485623784aab1d2d7e5b0172dd1cf5dcb36c",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/studioMaterialsPreview-EoA1_GP6.js",
+      "sha256": "90befb0c8fd66d697f8e0f7cace9d066a50e9cdca9629a8299966fcfaddb6119",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/typography.family.v1--yS-uLDL.js",
+      "sha256": "646004b87264bd0dab170b95d126ba3333d04f66601c210823c53ed891dfd9f6",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/typography.weight.v1-iNHbYaGy.js",
+      "sha256": "b0f12bea2d226171a90f977bd8144dc5a2353f1ea2ce920ffaa828017f83f63a",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/typographyControls-5-hFJHhu.js",
+      "sha256": "53a41a9bb7c535f5f15bec00492086580b2b35a81976d6e5529a4bc32340c136",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/vendor-OGahbpDW.js",
+      "sha256": "b71b26341ad148dde1044df46e3cf8834b23971e07dcc8c87353ef85169f5034",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/verseIdentityPreview-CHPPb-YB.js",
+      "sha256": "3862b16581093504c17f0d8d1bd020d27f5b4835d14f0602de4e25b13a794ed7",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/verseShellPreview-Cpxu9THw.js",
+      "sha256": "3c9438348db8acbc2b1dc75d5497cb98bb554704989ee070af47f1e86430d6ef",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/wallCanvasPreview-DrdcR5Lj.js",
+      "sha256": "a3cf02a6c35de8963e696cd9bd4849ad226573bc0dcb86b7e465bb018aaac6ed",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/workDetailStoryPreview-BR2P1he_.js",
+      "sha256": "67ac562143ebda62d31f803965d2f878ac495113c0ff80206bbbbd84b35a418e",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/workDiscussionPreview-CpAltFQ6.js",
+      "sha256": "d7174a9990957b0231680acfe2e4a0ba23e1694edd68c6fb43126761f28777a8",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/workPlatePreview-C3MqPKQe.js",
+      "sha256": "a30e4c5dde04b4700723fdc96739a2b126a6fecc492474266bd51c3e2eebe83d",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/assets/worksHeadingPreview-CdrcGZVG.js",
+      "sha256": "8e358886e1184815fc5d11414223e4263331ca618508becfea1b9ff50bce403d",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    },
+    {
+      "path": "assets/public/index.html",
+      "sha256": "6135aece78269e59b4fc88af489c3be3c062b30b06c068586b12d0be66f08678",
+      "native": true,
+      "vite": true,
+      "fixture": false
+    }
+  ]
+}

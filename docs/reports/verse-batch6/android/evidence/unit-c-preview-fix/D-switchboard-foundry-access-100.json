@@ -1,0 +1,201 @@
+{
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "rows": [
+    {
+      "label": "Back to Verse menu",
+      "box": {
+        "x": 12,
+        "y": 44,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 44,
+        "right": 77.42222595214844,
+        "bottom": 88,
+        "left": 12
+      }
+    },
+    {
+      "label": "Channel access",
+      "box": {
+        "x": 34,
+        "y": 194.71112060546875,
+        "width": 316,
+        "height": 25.200000762939453,
+        "top": 194.71112060546875,
+        "right": 350,
+        "bottom": 219.9111213684082,
+        "left": 34
+      }
+    },
+    {
+      "label": "Approve a request to admit that member to its channel. Their membership, role and mute still apply.",
+      "box": {
+        "x": 34,
+        "y": 237.91111755371094,
+        "width": 316,
+        "height": 69.75,
+        "top": 237.91111755371094,
+        "right": 350,
+        "bottom": 307.66111755371094,
+        "left": 34
+      }
+    },
+    {
+      "label": "Requests",
+      "box": {
+        "x": 34,
+        "y": 325.6611328125,
+        "width": 316,
+        "height": 25.200000762939453,
+        "top": 325.6611328125,
+        "right": 350,
+        "bottom": 350.86113357543945,
+        "left": 34
+      }
+    },
+    {
+      "label": "start-here",
+      "box": {
+        "x": 50.71111297607422,
+        "y": 409.5111083984375,
+        "width": 282.5777893066406,
+        "height": 25.200000762939453,
+        "top": 409.5111083984375,
+        "right": 333.28890228271484,
+        "bottom": 434.71110916137695,
+        "left": 50.71111297607422
+      }
+    },
+    {
+      "label": "Lena in this Verse",
+      "box": {
+        "x": 50.71111297607422,
+        "y": 458.6500244140625,
+        "width": 282.5777893066406,
+        "height": 23.25,
+        "top": 458.6500244140625,
+        "right": 333.28890228271484,
+        "bottom": 481.9000244140625,
+        "left": 50.71111297607422
+      }
+    },
+    {
+      "label": "pending",
+      "box": {
+        "x": 50.71111297607422,
+        "y": 481.9000244140625,
+        "width": 282.5777893066406,
+        "height": 23.25,
+        "top": 481.9000244140625,
+        "right": 333.28890228271484,
+        "bottom": 505.1500244140625,
+        "left": 50.71111297607422
+      }
+    },
+    {
+      "label": "Approve request 7",
+      "box": {
+        "x": 50.71111297607422,
+        "y": 505.1500244140625,
+        "width": 44,
+        "height": 44,
+        "top": 505.1500244140625,
+        "right": 94.71111297607422,
+        "bottom": 549.1500244140625,
+        "left": 50.71111297607422
+      }
+    },
+    {
+      "label": "Deny request 7",
+      "box": {
+        "x": 102.71111297607422,
+        "y": 505.1500244140625,
+        "width": 44,
+        "height": 44,
+        "top": 505.1500244140625,
+        "right": 146.71111297607422,
+        "bottom": 549.1500244140625,
+        "left": 102.71111297607422
+      }
+    },
+    {
+      "label": "Who has access",
+      "box": {
+        "x": 34,
+        "y": 583.8611450195312,
+        "width": 316,
+        "height": 25.200000762939453,
+        "top": 583.8611450195312,
+        "right": 350,
+        "bottom": 609.0611457824707,
+        "left": 34
+      }
+    },
+    {
+      "label": "start-here",
+      "box": {
+        "x": 50.71111297607422,
+        "y": 667.7111206054688,
+        "width": 282.5777893066406,
+        "height": 25.200000762939453,
+        "top": 667.7111206054688,
+        "right": 333.28890228271484,
+        "bottom": 692.9111213684082,
+        "left": 50.71111297607422
+      }
+    },
+    {
+      "label": "Ari in this Verse",
+      "box": {
+        "x": 50.71111297607422,
+        "y": 716.8500366210938,
+        "width": 282.5777893066406,
+        "height": 23.25,
+        "top": 716.8500366210938,
+        "right": 333.28890228271484,
+        "bottom": 740.1000366210938,
+        "left": 50.71111297607422
+      }
+    },
+    {
+      "label": "Withdraw channel access for Ari in this Verse",
+      "box": {
+        "x": 50.71111297607422,
+        "y": 740.1000366210938,
+        "width": 44,
+        "height": 44,
+        "top": 740.1000366210938,
+        "right": 94.71111297607422,
+        "bottom": 784.1000366210938,
+        "left": 50.71111297607422
+      }
+    }
+  ],
+  "overflow": [],
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "focused": "BODY",
+  "field": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "inert": false,
+  "text": "Kiln Assembly\nModeration\nChannel access\n\nApprove a request to admit that member to its channel. Their membership, role and mute still apply.\n\nRequests\nstart-here\n\nLena in this Verse\n\npending\n\nWho has access\nstart-here\n\nAri in this Verse"
+}

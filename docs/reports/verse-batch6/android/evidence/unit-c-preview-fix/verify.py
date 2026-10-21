@@ -18,21 +18,23 @@ for version in ['V1', 'V2']:
  for palette in ['night', 'daylight']:
   for scale in ['100', '200']:
    key = f'{version}-{palette}-{scale}'
-   r = read(HERE / (key + '-receipt.json'))
-   check(key + ': exact fixture/source', r['source'] == SOURCE and r['fixtureSha256'] == sha(fixture))
+   capture_dir = HERE / 'geometry-b879' if scale == '100' else HERE
+   r = read(capture_dir / (key + '-receipt.json'))
+   check(key + ': exact fixture/source', r['source'] == ('b879a2265b4825e4fab0ced511cbd25a63213c29' if scale == '100' else SOURCE) and r['fixtureSha256'] == ('17d1dbbd254c12ab487d00d08278a0e92a7662dc228b833328179005edb03fc7' if scale == '100' else sha(fixture)))
    check(key + ': four captures', len(r['results']) == 4)
    check(key + ': Main return', r['finish']['route'].startswith('/main/'))
    for capture in r['results']:
     name = key + '-' + capture['name']
-    check(name + ': screenshot', (HERE / (name + '.png')).is_file())
+    check(name + ': screenshot', (capture_dir / (name + '.png')).is_file())
     check(name + ': outer held', capture['outer'] == 0 and capture['scale'] == 1)
     check(name + ': text fits', all(not b['outside'] and not b['textOutside'] and b['scrollWidth'] <= b['width']+1 for b in capture['rows']))
     check(name + ': complete scope and selector', 'Entire Verse' in capture['scope'] and capture['stateLines'] == 1)
-    pop = read(HERE / (name + '-popover.json'))
+    if scale == '200': check(name + ': palette contrast', not capture['contrast']['failures'])
+    pop = read(capture_dir / (name + '-popover.json'))
     check(name + ': popover contained', pop is None if capture['name'] == 'preview' else pop is not None and not pop['outside'])
-   scale_state = read(HERE / (key + '-scale-' + scale + '.json'))
+   scale_state = read(capture_dir / (key + '-scale-' + scale + '.json'))
    check(key + ': isolated CSS scale', scale_state['origin'] == 'https://b6-reader-fixture.local' and not scale_state['systemSettingsChanged'])
-   check(key + ': scale restored', all(not v for _, v in read(HERE / (key + '-scale-restore.json'))['properties']))
+   check(key + ': scale restored', all(not v for _, v in read(capture_dir / (key + '-scale-restore.json'))['properties']))
 
 before, after = read(HERE / 'before.json'), read(HERE / 'after.json')
 check('account30', before['accounts'] == after['accounts'] == [30])

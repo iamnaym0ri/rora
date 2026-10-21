@@ -1,0 +1,4872 @@
+{
+  "origin": "https://b6-reader-fixture.local",
+  "route": "/verse/night-margins/feed",
+  "outer": 0,
+  "scale": 1,
+  "textAdjust": "200%",
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "rows": [
+    {
+      "label": "",
+      "box": {
+        "x": 8,
+        "y": 62.983333587646484,
+        "width": 44,
+        "height": 44,
+        "top": 62.983333587646484,
+        "right": 52,
+        "bottom": 106.98333358764648,
+        "left": 8
+      },
+      "text": {
+        "x": 22.5,
+        "y": 77.48333740234375,
+        "width": 15,
+        "height": 15,
+        "top": 77.48333740234375,
+        "right": 37.5,
+        "bottom": 92.48333740234375,
+        "left": 22.5
+      },
+      "width": 43,
+      "scrollWidth": 43,
+      "outside": false,
+      "textOutside": false
+    },
+    {
+      "label": "",
+      "box": {
+        "x": 332,
+        "y": 62.983333587646484,
+        "width": 44,
+        "height": 44,
+        "top": 62.983333587646484,
+        "right": 376,
+        "bottom": 106.98333358764648,
+        "left": 332
+      },
+      "text": {
+        "x": 346.5,
+        "y": 77.48333740234375,
+        "width": 15,
+        "height": 15,
+        "top": 77.48333740234375,
+        "right": 361.5,
+        "bottom": 92.48333740234375,
+        "left": 346.5
+      },
+      "width": 43,
+      "scrollWidth": 43,
+      "outside": false,
+      "textOutside": false
+    },
+    {
+      "label": "FrameDesktop 1440▾",
+      "box": {
+        "x": 12,
+        "y": 258.1055603027344,
+        "width": 205.0166778564453,
+        "height": 44,
+        "top": 258.1055603027344,
+        "right": 217.0166778564453,
+        "bottom": 302.1055603027344,
+        "left": 12
+      },
+      "text": {
+        "x": 20.711111068725586,
+        "y": 264.46112060546875,
+        "width": 187.59445190429688,
+        "height": 31.28887939453125,
+        "top": 264.46112060546875,
+        "right": 208.30556297302246,
+        "bottom": 295.75,
+        "left": 20.711111068725586
+      },
+      "width": 204,
+      "scrollWidth": 204,
+      "outside": false,
+      "textOutside": false
+    },
+    {
+      "label": "StateDefault▾",
+      "box": {
+        "x": 223.0166778564453,
+        "y": 258.1055603027344,
+        "width": 133.01666259765625,
+        "height": 44,
+        "top": 258.1055603027344,
+        "right": 356.03334045410156,
+        "bottom": 302.1055603027344,
+        "left": 223.0166778564453
+      },
+      "text": {
+        "x": 231.727783203125,
+        "y": 264.46112060546875,
+        "width": 115.59445190429688,
+        "height": 31.28887939453125,
+        "top": 264.46112060546875,
+        "right": 347.3222351074219,
+        "bottom": 295.75,
+        "left": 231.727783203125
+      },
+      "width": 132,
+      "scrollWidth": 132,
+      "outside": false,
+      "textOutside": false
+    },
+    {
+      "label": "ViewFit 28%▾",
+      "box": {
+        "x": 12,
+        "y": 308.1055603027344,
+        "width": 133.01666259765625,
+        "height": 44,
+        "top": 308.1055603027344,
+        "right": 145.01666259765625,
+        "bottom": 352.1055603027344,
+        "left": 12
+      },
+      "text": {
+        "x": 20.711111068725586,
+        "y": 314.46112060546875,
+        "width": 115.59444427490234,
+        "height": 31.28887939453125,
+        "top": 314.46112060546875,
+        "right": 136.30555534362793,
+        "bottom": 345.75,
+        "left": 20.711111068725586
+      },
+      "width": 132,
+      "scrollWidth": 132,
+      "outside": false,
+      "textOutside": false
+    },
+    {
+      "label": "Preview · not applied",
+      "box": {
+        "x": 10,
+        "y": 639,
+        "width": 364,
+        "height": 30.80000114440918,
+        "top": 639,
+        "right": 374,
+        "bottom": 669.8000011444092,
+        "left": 10
+      },
+      "text": {
+        "x": 10,
+        "y": 640.0667114257812,
+        "width": 290.1333312988281,
+        "height": 28.44439697265625,
+        "top": 640.0667114257812,
+        "right": 300.1333312988281,
+        "bottom": 668.5111083984375,
+        "left": 10
+      },
+      "width": 364,
+      "scrollWidth": 364,
+      "outside": false,
+      "textOutside": false
+    },
+    {
+      "label": "Previewing: Entire Verse",
+      "box": {
+        "x": 10,
+        "y": 673.7999877929688,
+        "width": 364,
+        "height": 32.20000076293945,
+        "top": 673.7999877929688,
+        "right": 374,
+        "bottom": 705.9999885559082,
+        "left": 10
+      },
+      "text": {
+        "x": 10,
+        "y": 674.86669921875,
+        "width": 331.1222229003906,
+        "height": 29.86663818359375,
+        "top": 674.86669921875,
+        "right": 341.1222229003906,
+        "bottom": 704.7333374023438,
+        "left": 10
+      },
+      "width": 364,
+      "scrollWidth": 364,
+      "outside": false,
+      "textOutside": false
+    }
+  ],
+  "scope": "Previewing: Entire Verse",
+  "stateLines": 1,
+  "options": [
+    "●Default",
+    "Selected",
+    "Private",
+    "Empty",
+    "Loading",
+    "Stale",
+    "Offline",
+    "Error",
+    "Denied",
+    "Curator",
+    "Curator Empty",
+    "Curator Links",
+    "Discussion Empty",
+    "Discussion Populated",
+    "Featured",
+    "Long Title",
+    "Long Topics",
+    "Member",
+    "Members",
+    "Owner",
+    "Paper",
+    "Populated"
+  ],
+  "contrast": {
+    "rows": [
+      {
+        "text": "Desktop 1440",
+        "tag": "SPAN",
+        "class": "cv",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "cv",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tool",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "▾",
+        "tag": "SPAN",
+        "class": "ch",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "22px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "ch",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tool",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Default",
+        "tag": "SPAN",
+        "class": "cv",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.271975918448973,
+        "chain": [
+          {
+            "class": "cv",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tool",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "▾",
+        "tag": "SPAN",
+        "class": "ch",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "22px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.6938454625376025,
+        "chain": [
+          {
+            "class": "ch",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tool",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Declared by this preview · 22",
+        "tag": "DIV",
+        "class": "dsx-popnote",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "23px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "dsx-popnote",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Reading",
+        "tag": "DIV",
+        "class": "dsx-popgrp",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, monospace",
+        "size": "22px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "dsx-popgrp",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "●",
+        "tag": "SPAN",
+        "class": "tick",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "22px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.271975918448973,
+        "chain": [
+          {
+            "class": "tick",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Default",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.271975918448973,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Selected",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Density & policy",
+        "tag": "DIV",
+        "class": "dsx-popgrp",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, monospace",
+        "size": "22px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "dsx-popgrp",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Private",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Data",
+        "tag": "DIV",
+        "class": "dsx-popgrp",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, monospace",
+        "size": "22px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "dsx-popgrp",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Empty",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Loading",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Stale",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "System",
+        "tag": "DIV",
+        "class": "dsx-popgrp",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, monospace",
+        "size": "22px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "dsx-popgrp",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Offline",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Error",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Denied",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Other",
+        "tag": "DIV",
+        "class": "dsx-popgrp",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, monospace",
+        "size": "22px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "dsx-popgrp",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Curator",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Curator Empty",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Curator Links",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Discussion Empty",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Discussion Populated",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Featured",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Long Title",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Long Topics",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Member",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Members",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Owner",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Paper",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Populated",
+        "tag": "SPAN",
+        "class": "lb",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "lb",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "A state the preview cannot render honestly renders an explicit “not supported” specimen rather than faking one.",
+        "tag": "DIV",
+        "class": "dsx-popnote",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "23px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          16,
+          18,
+          22,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.436712175289792,
+        "chain": [
+          {
+            "class": "dsx-popnote",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-pop",
+            "background": "rgb(16, 18, 22)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Fit 28%",
+        "tag": "SPAN",
+        "class": "cv",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "cv",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tool",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "▾",
+        "tag": "SPAN",
+        "class": "ch",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "22px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "ch",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tool",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-popwrap",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tools",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Preview · not applied",
+        "tag": "SPAN",
+        "class": "dsx-truth",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "22px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 17.032540020845968,
+        "chain": [
+          {
+            "class": "dsx-truth",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tag",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Previewing:",
+        "tag": "SPAN",
+        "class": "dsx-scope",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "23px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "dsx-scope",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tag",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Entire Verse",
+        "tag": "B",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "23px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-scope",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-tag",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-stage",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-work",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "dsx",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-panel v-overlay-panel--design-studio",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "v-overlay-root variant-modal rd rd-studio-page",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      }
+    ],
+    "failures": [],
+    "unsupported": []
+  }
+}

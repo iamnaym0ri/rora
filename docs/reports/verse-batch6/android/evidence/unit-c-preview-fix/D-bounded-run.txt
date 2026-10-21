@@ -1,0 +1,17 @@
+{"name":"menu-100","layout":"switchboard","palette":"foundry","overflow":[],"outer":0,"cover":0,"fieldBottom":784,"visible":832}
+{"name":"search-100-keyboard","layout":"switchboard","palette":"foundry","overflow":[],"outer":0,"cover":358,"fieldBottom":139.28889083862305,"visible":474}
+{"name":"search-200-keyboard","layout":"switchboard","palette":"foundry","overflow":[],"outer":0,"cover":358,"fieldBottom":157.28889083862305,"visible":474}
+{"name":"access-100","layout":"switchboard","palette":"foundry","overflow":[],"outer":0,"cover":0,"fieldBottom":832,"visible":832}
+{"name":"access-200","layout":"switchboard","palette":"foundry","overflow":[],"outer":0,"cover":0,"fieldBottom":832,"visible":832}
+{"name":"reports-100","layout":"switchboard","palette":"foundry","overflow":[],"outer":0,"cover":0,"fieldBottom":832,"visible":832}
+{"name":"note-100-keyboard","layout":"switchboard","palette":"foundry","overflow":[],"outer":0,"cover":358,"fieldBottom":465.77223205566406,"visible":474}
+{"name":"note-200-keyboard","layout":"switchboard","palette":"foundry","overflow":[],"outer":0,"cover":358,"fieldBottom":465.85557556152344,"visible":474}
+file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-c-preview-fix/capture-channel-tasks.mjs:32
+    if (!geometry || !geometry.rect.height) throw new Error('Target missing: ' + expression);
+                                                  ^
+
+Error: Target missing: document.querySelector('.ch-phone-chrome button[aria-label="Exit Verse"]')
+    at tap (file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-c-preview-fix/capture-channel-tasks.mjs:32:51)
+    at file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-c-preview-fix/capture-channel-tasks.mjs:88:64
+
+Node.js v24.21.0

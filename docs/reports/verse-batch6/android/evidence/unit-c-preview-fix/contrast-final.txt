@@ -1,0 +1,23 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-design.config.ts -g Reader Studio Preview readability
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:34324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:35264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 0 100 (15.7s)
+  ok 2 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 0 200 (6.8s)
+  ok 3 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 1 100 (6.4s)
+  ok 4 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 1 200 (6.5s)
+  ok 5 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 0 100 (6.3s)
+  ok 6 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 0 200 (6.9s)
+  ok 7 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 1 100 (6.5s)
+  ok 8 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 1 200 (6.5s)
+
+  8 passed (1.1m)

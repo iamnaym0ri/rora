@@ -8,7 +8,7 @@ UnitC#689 changes-required exact56504e6f: only I6-C-STUDIO-01 Preview status/sco
 
 Preserved unrelated inputs (never add/reset/clean): docs/reports/self-verse-variant-layer/, output/, rora-frontend/.playwright-cli/, tests/fixtures/.b6-device-generator.mjs and verse-b6-device-data.json. New intended product/tests/report/context are staged explicitly when committed.
 
-Next: finish by-id cases, lint/legal, commit; check_go build exact product; freshly preserve account30/all drafts/actions/signing and safe launcher, install isolated fixture, focused V1/V2 cream/dark100/200 Preview evidence. Restore ordinary exact product and verify fixture absence/preservation. Extend D task/NR-1 checks as coherent. Publish one client-progress, not UnitD slice until coherent physical proof; iMac rechecks UnitC Preview delta. Do not wait/poll board. D long-history, wider inputs, projected Studio and both-phone review remain open. No production action.
+Next (checkpoint): all by-id cases, lint/legal and14 Preview/Apply checks complete; product b879a2265b4825e4fab0ced511cbd25a63213c29 includes popover repair; check_go build exact product; freshly preserve account30/all drafts/actions/signing and safe launcher, install isolated fixture, focused V1/V2 cream/dark100/200 Preview evidence. Restore ordinary exact product and verify fixture absence/preservation. Extend D task/NR-1 checks as coherent. Publish one client-progress, not UnitD slice until coherent physical proof; iMac rechecks UnitC Preview delta. Do not wait/poll board. D long-history, wider inputs, projected Studio and both-phone review remain open. No production action.
 
 ## 2 READ FIRST
 
@@ -36,10 +36,13 @@ Next: finish by-id cases, lint/legal, commit; check_go build exact product; fres
 - Studio phone: Open design map → surface → Edit tab; Review → Confirm and apply. Exact V2 hash a6862aa5cf1f0f684f1bd6b70e288190a4421bbe9c487b2e4445d44e44a56ac1; default binding order remainsV1. Existing runtime restores selected channel asynchronously on re-entry; assert restored composer, do not race a floor-row click.
 - Draft/operation helpers reuse browserRecovery. Write metadata flush first; unknown outcomes need exact authoritative read. Report status AND note must match. Keep raw fixture failures labeled; do not confuse pre-correction counts with final verification.
 
+- Fixture Channel generator must be bundled to tests/visual/.b6-preview-channel-generator.mjs: its imported mock resolves channel-hub.fixture.json relative to import.meta.url. Putting bundle in fixtures fails. Validate17 variants/6Hub before building; Reader generator replaces the generated data. Save/restore pre-existing generated JSON.
+- Studio selector popovers must anchor to toolbar, not each button (right-edge phone overflow). Tests now assert all4 edges and last options. Phone harness waits900ms for IME settle before Back; immediate Back during opening raced panel search. Temporary script output logs remain failures, not passes.
+
 ## 4 TURN LOG
 
 - 2026-10-21 prior: UnitB pass#660; UnitC56504e6f pending exact review; UnitD recipe progress#673/c6dd691c installed ordinary0dbc5d11.
 - 2026-10-21 integration/roles: recovered D, generic isolation/freeze01; merged9cbeab7f, D6/U7 tests13+Reader9 passed; freeze02 one helper, no install.
 - 2026-10-21 current: merged2b0b72a7/7bd70271; member names, nested access page/read/recovery, V2 binding and D-MATRIX regressions; freeze03 nine route entries; no build/install. See current report for final verification.
 
-- 2026-10-21 current: UnitC Preview repaired with14 I; server01fc78ab merged; freeze03 closed; exact report recovery/client and D context/media tests added. A16 found popover right-edge clipping on2c223348; toolbar-anchored popovers now pass14 isolated cases; rebuilt physical matrix/ordinary restoration is next. Initial phone captures retained.
+- 2026-10-21 current: UnitC Preview repaired with14 I; server01fc78ab merged; freeze03 closed; exact report recovery/client and D context/media tests added. A16 found popover right-edge clipping on2c223348; toolbar-anchored popovers now pass14 isolated cases; b87932 A16 geometry captures pass; cream popover contrast2.294 exposed, now rd-panel token fixed and8 I pass.200% colour recheck bothversions/palettes and ordinary restoration next;100% geometry carries by one background-property delta. BoundedD FoundrySwitchboard8 captures and exact Main1492.2667 restore pass; otherD coverage pending. Initial phone captures retained.
