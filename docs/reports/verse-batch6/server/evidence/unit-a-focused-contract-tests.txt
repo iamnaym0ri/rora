@@ -8,3 +8,5 @@ Reader canonical runtime contract — 16/16 passed
 Channel Hub layout selection contract — 26 passed, 0 failed
 == node tests/showcaseLayoutSelectionContract.mjs @ 007b11ae2c018962c6eef6897247eaad8f2a0e58
 Showcase layout selection contract — 8/9 passed
+== node tests/showcaseLayoutSelectionContract.mjs @ dfa9448f5716c318d53027ecc0d95a9ff2fed6c4 (after the stale-assertion repair)
+Showcase layout selection contract — 9/9 passed
