@@ -1,0 +1,12 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-c9963f51
+
+{"probe":"Q11 RPC","rpc":"purge_account_database_v2","entry":{"table":"audience_token_verse_grants","column":"granted_by_user_id","disposition":"anonymise"},"manifestCount":118}
+{"probe":"profile","slot":"pfp","status":400,"body":{"code":"invalid_media_bytes","message":"This file could not be safely processed. Use a supported image or attachment.","reason":"content_inspection"},"calls":["rpc:account_is_hidden"],"admissions":0,"writes":0}
+{"probe":"profile","slot":"banner","status":400,"body":{"code":"invalid_media_bytes","message":"This file could not be safely processed. Use a supported image or attachment.","reason":"content_inspection"},"calls":["rpc:account_is_hidden"],"admissions":0,"writes":0}
+{"probe":"profile","slot":"background","status":400,"body":{"code":"invalid_media_bytes","message":"This file could not be safely processed. Use a supported image or attachment.","reason":"content_inspection"},"calls":["rpc:account_is_hidden"],"admissions":0,"writes":0}
+
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  05:07:29
+   Duration  3.98s (transform 2.16s, setup 0ms, import 2.76s, tests 1.12s, environment 0ms)

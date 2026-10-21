@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "runnerStarted": true,
+  "wdaReady": true,
+  "runnerMode": "existing xcodebuild test-without-building; no build/install"
+}

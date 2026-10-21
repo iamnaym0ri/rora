@@ -1,0 +1,12 @@
+{
+  "receiptSource": "c9963f5161304e60a89c52dc2b8de4c6da66cfdc",
+  "receiptCells": 6,
+  "historicalTrackAMigrationSha256": "c144084cb9913cf574332c3c07db21e1af0ab324a8401fcb17dc09c7df68ff57",
+  "capturedLivePurgeMd5": "9772ff20bb95261259ab035613c2f616",
+  "manifestLoopSha256": "77b8e82359b09da472c179694bede5ea9843d21418d51afe0cb6cbe056dba278",
+  "scope": "exact captured manifest loop + synthetic account/Verse cascade; not full live purge lifecycle",
+  "localDockerExecutable": null,
+  "localPostgresExecutable": null,
+  "executionAttribution": "server disposable PostgreSQL 17.11; source and hashes inspected independently; not re-executed on iMac",
+  "newSqlFiles": []
+}

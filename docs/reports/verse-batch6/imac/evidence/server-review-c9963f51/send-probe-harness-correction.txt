@@ -1,0 +1,39 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-c9963f51
+
+{"surface":"Main DM inline","status":400,"body":{"code":"invalid_media_bytes","message":"This file could not be safely processed. Use a supported image or attachment.","reason":"content_inspection","definite":true,"operation":{"state":"not_committed"}}}
+{"surface":"Look Into inline","status":400,"body":{"code":"invalid_media_bytes","message":"This file could not be safely processed. Use a supported image or attachment.","reason":"content_inspection","error":"This file could not be safely processed. Use a supported image or attachment."}}
+ ❯ review-probes/send-review.test.mjs (3 tests | 1 failed) 1161ms
+   × reviewer real group update avatar refusal is typed 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  review-probes/send-review.test.mjs > reviewer real group update avatar refusal is typed
+AssertionError: expected [ { threadId: '77', …(1) } ] to deeply equal [ { threadId: 77, …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "threadId": 77,
++     "threadId": "77",
+      "title": "Renamed fixture",
+    },
+  ]
+
+ ❯ review-probes/send-review.test.mjs:192:112
+    190|  const r=res();await messaging.updateGroup(req({params:{threadId:77},b…
+    191|  expect(r.statusCode).toBe(400);expect(r.body.code).toBe('invalid_medi…
+    192|  expect(h.slotAdmissions).toHaveLength(0);expect(r.headers['Retry-Afte…
+       |                                                                                                                ^
+    193|  process.stdout.write(JSON.stringify({surface:'group avatar update',st…
+    194| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  05:11:20
+   Duration  2.66s (transform 1.65s, setup 0ms, import 1.25s, tests 1.16s, environment 0ms)

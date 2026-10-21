@@ -1,0 +1,404 @@
+diff --git a/backend-logic/roraArch/contracts/accountDeletion.js b/backend-logic/roraArch/contracts/accountDeletion.js
+index 317bb98bf..5ad59d208 100644
+--- a/backend-logic/roraArch/contracts/accountDeletion.js
++++ b/backend-logic/roraArch/contracts/accountDeletion.js
+@@ -50,6 +50,10 @@ export const DELETION_MANIFEST = Object.freeze([
+   { table: "verse_join_requests", columns: ["decided_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+   { table: "verse_support_grants", columns: ["granted_by_user_id", "revoked_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+   { table: "verse_support_requests", columns: ["resolved_by_user_id"], disposition: DISPOSITION.ANONYMISE },
++  // Track A audience tokens (VERSE-B6, owner Q11 21 Oct): the operator who
++  // granted a token a Verse. Audit only (the API never reads it), so the grant
++  // stays and the identity goes; authority rests on granted_owner_user_id.
++  { table: "audience_token_verse_grants", columns: ["granted_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+   { table: "account_deletion_requests", columns: ["cleanup_user_id"], disposition: DISPOSITION.CASCADE },
+   { table: "account_lifecycle_notices", columns: ["recipient_id"], disposition: DISPOSITION.PURGE },
+   { table: "account_erasure_ledger", columns: ["user_id"], disposition: DISPOSITION.CASCADE },
+diff --git a/backend-logic/shared/mediaErrors.js b/backend-logic/shared/mediaErrors.js
+index 8c3c4b50f..b373af4aa 100644
+--- a/backend-logic/shared/mediaErrors.js
++++ b/backend-logic/shared/mediaErrors.js
+@@ -85,8 +85,9 @@ export function toTypedMediaError(error) {
+ // attachmentInspection.js`, run by `uploadBytes` before an image is decoded)
+ // throws `AttachmentInspectionError` (httpStatus 400) with its own codes. Every
+ // one is a permanent refusal of THESE bytes, so each maps onto the shared
+-// permanent vocabulary. Kept separate from `toTypedMediaError`, whose existing
+-// callers (Main messages, profile media) keep their current answers.
++// permanent vocabulary. Applied at the shared stage (`stagedMediaUpload.js`,
++// approved Main change "owner Q10 21 Oct") and at the Reader create boundary;
++// `toTypedMediaError` itself is unchanged.
+ const INSPECTION_REFUSALS = Object.freeze({
+   CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH: "invalid_media_bytes",
+   CHANNEL_HUB_ATTACHMENT_EMPTY: "invalid_media_bytes",
+diff --git a/backend-logic/shared/stagedMediaUpload.js b/backend-logic/shared/stagedMediaUpload.js
+index 7a4186419..7f741e82b 100644
+--- a/backend-logic/shared/stagedMediaUpload.js
++++ b/backend-logic/shared/stagedMediaUpload.js
+@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
+ import path from 'node:path';
+ import { supabaseAdmin } from './supabaseAdmin.js';
+ import { admissionClassFor, extensionForMime, mediaEntry, normalizeMime } from './mediaClasses.js';
+-import { mediaError, storageDiagnostics, storageRefusal, toTypedMediaError } from './mediaErrors.js';
++import { mediaError, storageDiagnostics, storageRefusal, typedUploadRefusal } from './mediaErrors.js';
+ 
+ const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
+ // PostgREST builders are thenables without `.catch`; a thrown transport error
+@@ -16,7 +16,9 @@ async function settle(request) {
+ // Every failure leaves this function TYPED (shared/mediaErrors.js, contract §4.1):
+ //   400 unsupported_media_type / file_too_large (source:"storage") — storage
+ //       refused the type or size; permanent for these bytes;
+-//   400 invalid_media_bytes — the bytes are not what they claim;
++//   400 invalid_media_bytes — the bytes are not what they claim (a byte
++//       inspector refusal also carries reason "content_inspection"; VERSE-B6,
++//       approved Main change "owner Q10 21 Oct");
+ //   409 media_upload_key_conflict — this request key already names other bytes;
+ //   410 media_upload_expired — the reserved stage expired or was cleaned;
+ //   503 media_upload_transient — registry, bucket or network failure; retrying
+@@ -53,7 +55,7 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
+   try {
+     await prepare(file);
+   } catch (error) {
+-    throw toTypedMediaError(error) || error;
++    throw typedUploadRefusal(error) || error;
+   }
+   const mime = normalizeMime(file.mimetype);
+   const digest = sha256(file.buffer);
+diff --git a/backend-logic/tests/mainBatch4LookIntoMessageAttachments.test.mjs b/backend-logic/tests/mainBatch4LookIntoMessageAttachments.test.mjs
+index 6cb368ab4..1285ae9a7 100644
+--- a/backend-logic/tests/mainBatch4LookIntoMessageAttachments.test.mjs
++++ b/backend-logic/tests/mainBatch4LookIntoMessageAttachments.test.mjs
+@@ -295,3 +295,13 @@ test.each([{ intended_audience: 'public' }, { object_key: 'elsewhere/file.mp4' }
+   await upload(); Object.assign(firstStage(), change); const writes = [...h.state.writes];
+   expect((await status()).body.code).toBe('media_upload_key_conflict'); expect(h.state.writes).toEqual(writes);
+ });
++
++// VERSE-B6, approved Main change "owner Q10 21 Oct": the shared stage types the
++// byte inspector's refusal, so Look Into staging answers it as definite.
++test('owner Q10: a mislabeled image is a typed 400 invalid_media_bytes (content_inspection), never a retry', async () => {
++  const buffer = Buffer.from('isolated');
++  const refused = await upload({ descriptor: source(buffer, { name: 'bad.png', type: 'image/png' }), buffer, mime: 'image/png' });
++  expect(refused.status).toBe(400);
++  expect(refused.body).toEqual({ code: 'invalid_media_bytes', message: expect.any(String), reason: 'content_inspection' });
++  expect(h.state.writes).toEqual([]);
++});
+diff --git a/backend-logic/tests/mainBatch4MainMessageAttachments.test.mjs b/backend-logic/tests/mainBatch4MainMessageAttachments.test.mjs
+index f0f153e5e..4c463b7af 100644
+--- a/backend-logic/tests/mainBatch4MainMessageAttachments.test.mjs
++++ b/backend-logic/tests/mainBatch4MainMessageAttachments.test.mjs
+@@ -348,3 +348,20 @@ test('the existing durable operation hash binds exact staged descriptors, thread
+   }
+   expect(h.state.writes).toEqual([]);
+ });
++
++// VERSE-B6, approved Main change "owner Q10 21 Oct": the byte inspector's
++// refusal of a mislabeled image leaves the shared stage TYPED, so this route
++// answers the definite permanent refusal instead of a retryable 503. Real
++// transport, handler, stage, uploadBytes and inspector; nothing is reserved.
++test('owner Q10: a mislabeled image is a typed 400 invalid_media_bytes (content_inspection), never a retry', async () => {
++  const buffer = Buffer.from('isolated');
++  const refused = await upload({ descriptor: source(buffer, { name: 'bad.png', type: 'image/png' }), buffer, mime: 'image/png' });
++  expect(refused.status).toBe(400);
++  expect(refused.body).toEqual({ code: 'invalid_media_bytes', message: expect.any(String), reason: 'content_inspection' });
++  expect(refused.headers['retry-after']).toBeUndefined();
++  expect(h.state.writes).toEqual([]); expect(h.state.stages.size).toBe(0);
++  // Control: a genuine PNG of the same route stages normally.
++  const png = await sharp({ create: { width: 2, height: 2, channels: 3, background: '#335577' } }).png().toBuffer();
++  const staged = await upload({ descriptor: source(png, { name: 'fine.png', type: 'image/png' }), buffer: png, mime: 'image/png' });
++  expect(staged.status).toBe(201); expect(staged.body.state).toBe('stored');
++});
+diff --git a/backend-logic/tests/verseB6Q10ProfileMediaRefusal.test.mjs b/backend-logic/tests/verseB6Q10ProfileMediaRefusal.test.mjs
+new file mode 100644
+index 000000000..4174250dd
+--- /dev/null
++++ b/backend-logic/tests/verseB6Q10ProfileMediaRefusal.test.mjs
+@@ -0,0 +1,100 @@
++/**
++ * VERSE-B6, approved Main change "owner Q10 21 Oct": profile media.
++ *
++ * The REAL `updateProfile` handler runs the real `admitProfileSlotFile` →
++ * `uploadToBucket` → `stageMediaUpload` → `uploadBytes` → byte inspector and
++ * image-decode worker. Only the profile read, the media-admission tables, the
++ * account-lifecycle RPC and the private bucket lookup are doubled. A mislabeled
++ * image must answer the shared definite refusal (400 invalid_media_bytes,
++ * reason content_inspection) and change nothing: no stage, no admission, no
++ * profile write. Before the stage fix it escaped untyped (a 500).
++ *
++ * Run: npx vitest run tests/verseB6Q10ProfileMediaRefusal.test.mjs
++ */
++import { beforeEach, expect, test, vi } from "vitest";
++import sharp from "sharp";
++
++const h = vi.hoisted(() => {
++  process.env.DOTENV_CONFIG_PATH = "/nonexistent/b6-q10-profile.env";
++  process.env.SUPABASE_URL = "https://storage.b6-q10.invalid";
++  process.env.SUPABASE_SERVICE_ROLE_KEY = "b6-q10-tests-not-a-real-key";
++  process.env.RORA_PUBLIC_MEDIA_ORIGIN = "https://api.b6-q10.invalid";
++  process.env.RORA_MEDIA_REFERENCE_SECRET = "b6-q10-reference-secret";
++  return { calls: [], profileWrites: 0, admissions: 0 };
++});
++
++vi.mock("../shared/logger.js", () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn() } }));
++vi.mock("../roraArch/models/identityModel.js", async (importOriginal) => ({
++  ...(await importOriginal()),
++  findUserProfile: vi.fn(async () => ({ user_id: 7, bio: "fixture", profile_picture: null, banner_picture: null, background_image: null })),
++  editUserProfile: vi.fn(async () => { h.profileWrites += 1; return true; }),
++}));
++vi.mock("../shared/mediaAdmission.js", async (importOriginal) => ({
++  ...(await importOriginal()),
++  assertMediaAdmissionReady: vi.fn(async () => "enforce"),
++}));
++vi.mock("../roraArch/models/mediaAdmissionModel.js", async (importOriginal) => ({
++  ...(await importOriginal()),
++  latestAdmissions: vi.fn(async () => new Map()),
++  admitSlotMedia: vi.fn(async () => { h.admissions += 1; return null; }),
++}));
++vi.mock("../shared/supabaseAdmin.js", () => ({
++  supabaseAdmin: {
++    rpc: async (name) => { h.calls.push(`rpc:${name}`); return name === "account_is_hidden" ? { data: false, error: null } : { data: null, error: new Error(`unexpected ${name}`) }; },
++    storage: {
++      getBucket: async () => { h.calls.push("getBucket"); return { data: { public: false }, error: null }; },
++      from: () => ({ upload: async () => { h.calls.push("upload"); return { error: new Error("unexpected upload") }; } }),
++    },
++  },
++}));
++
++const { updateProfile } = await import("../roraArch/services/identityService.js");
++
++function response() {
++  const res = { statusCode: 200, body: undefined, headers: {}, headersSent: false };
++  res.status = (code) => { res.statusCode = code; return res; };
++  res.json = (body) => { res.body = body; res.headersSent = true; return res; };
++  res.set = (name, value) => { res.headers[String(name).toLowerCase()] = value; return res; };
++  return res;
++}
++const request = (pfp) => ({
++  session: { user: { id: 7, username: "fixture" } },
++  body: {},
++  files: { pfp: [pfp] },
++});
++
++beforeEach(() => { h.calls.length = 0; h.profileWrites = 0; h.admissions = 0; });
++
++test("owner Q10: a mislabeled profile picture is a typed 400 invalid_media_bytes (content_inspection); nothing is staged or written", async () => {
++  const res = response();
++  await updateProfile(request({ buffer: Buffer.from("isolated"), mimetype: "image/png", originalname: "bad.png", size: 8 }), res);
++  expect(res.statusCode).toBe(400);
++  expect(res.body).toEqual({ code: "invalid_media_bytes", message: expect.any(String), reason: "content_inspection" });
++  expect(res.headers["retry-after"]).toBeUndefined();
++  // The lifecycle check runs first; the bytes are refused before any bucket, stage or upload.
++  expect(h.calls).toEqual(["rpc:account_is_hidden"]);
++  expect(h.admissions).toBe(0);
++  expect(h.profileWrites).toBe(0);
++});
++
++test("control: an undecodable PNG is still the decoder's invalid_media_bytes (no inspection reason)", async () => {
++  const bytes = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from("not really a png body")]);
++  const res = response();
++  await updateProfile(request({ buffer: bytes, mimetype: "image/png", originalname: "broken.png", size: bytes.length }), res);
++  expect(res.statusCode).toBe(400);
++  expect(res.body).toEqual({ code: "invalid_media_bytes", message: expect.any(String) });
++  expect(h.admissions).toBe(0);
++  expect(h.profileWrites).toBe(0);
++});
++
++test("control: a genuine PNG passes byte preparation and reaches the private bucket check", async () => {
++  const png = await sharp({ create: { width: 2, height: 2, channels: 3, background: "#335577" } }).png().toBuffer();
++  const res = response();
++  await updateProfile(request({ buffer: png, mimetype: "image/png", originalname: "fine.png", size: png.length }), res);
++  // The isolated registry refuses the reservation, so the answer is the typed
++  // transient; what matters is that the bytes were accepted and staging began.
++  expect(h.calls).toEqual(["rpc:account_is_hidden", "getBucket", "rpc:reserve_media_upload_v1"]);
++  expect(res.statusCode).toBe(503);
++  expect(res.body.code).toBe("media_upload_transient");
++  expect(h.profileWrites).toBe(0);
++});
+diff --git a/backend-logic/tests/verseB6TrackADeletion.pgproof.mjs b/backend-logic/tests/verseB6TrackADeletion.pgproof.mjs
+new file mode 100644
+index 000000000..bfec983d6
+--- /dev/null
++++ b/backend-logic/tests/verseB6TrackADeletion.pgproof.mjs
+@@ -0,0 +1,163 @@
++// VERSE-B6 owner Q11 (21 Oct): the pre-existing Track A deletion-manifest gap.
++//
++// `audience_token_verse_grants.granted_by_user_id` (the operator who granted an
++// audience token a Verse) was not in the deletion manifest, so a deleted
++// operator's id survived a purge. It is now classified `anonymise`. No SQL
++// changes: the LIVE purge (`purge_account_database_v2`, md5 9772ff20…) walks
++// the manifest the API passes it, so the fix ships as backend bytes and is
++// listed as a separate SENSITIVE (account deletion) release item.
++//
++// Disposable PostgreSQL proof, nothing touches production:
++//   T1 the Track A migration, run verbatim, gives the live shape (read-only
++//      catalog, 2026-10-21): granted_by_user_id bigint NULL, no trigger, the
++//      only FKs go to tokens and Verses
++//   T2 the real manifest classifies the column `anonymise`; the census covers
++//      it; the anonymise target is nullable
++//   T3 negative control: the manifest before Q11 leaves the operator's id
++//   T4 the live purge loop, verbatim, with the real manifest: a deleted
++//      operator's id is gone from every grant; every grant row, its owner
++//      binding, grant time and revocation stay; the grants the API treats as
++//      effective are identical before and after
++//   T5 a Verse owner's deletion still removes that Verse's grants (cascade,
++//      unchanged) and nothing else
++//   T6 the backend's runtime identity (service_role) still reads every column
++//      the API selects, on the anonymised rows
++//
++//   node tests/verseB6TrackADeletion.pgproof.mjs [--image=postgres:17] [--out=/abs/receipt.json]
++import assert from "node:assert/strict";
++import { createHash } from "node:crypto";
++import { readFileSync, writeFileSync } from "node:fs";
++import pg from "pg";
++import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
++import { assertManifestCoversSchema, flattenManifest, DISPOSITION } from "../roraArch/contracts/accountDeletion.js";
++
++const opts = Object.fromEntries(process.argv.slice(2).map((a) => { const i = a.indexOf("="); return i < 0 ? [a.slice(2), "1"] : [a.slice(2, i), a.slice(i + 1)]; }));
++const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
++const sha256 = (text) => createHash("sha256").update(text).digest("hex");
++const PURGE = "purge_account_database_v2(bigint,uuid,jsonb,text)";
++const live = JSON.parse(read("./fixtures/verseB6LiveChannelAuthority.json")).functions[PURGE];
++const MIGRATION = "TRACK_A_2026-09-22_audience_service_tokens.sql";
++const migration = read(`../scripts/sql/${MIGRATION}`);
++const TABLE = "audience_token_verse_grants";
++// What the API selects (verseArch/audience/audienceTokenModel.js GRANT_COLUMNS).
++const API_GRANT_COLUMNS = "token_id, verse_id, granted_owner_user_id, granted_at, revoked_at";
++
++const db = await startDisposablePostgres("b6-track-a-deletion", { dataTmpfsMb: 64, image: opts.image || "postgres:17" });
++const cells = [];
++const check = async (label, fn) => { await fn(); cells.push(label); process.stdout.write(`PASS ${label}\n`); };
++const one = async (sql, params = []) => (await db.query(sql, params)).rows[0];
++const rows = async (sql, params = []) => (await db.query(sql, params)).rows;
++
++// The manifest loop, verbatim from the live definition.
++const definition = live.definition;
++const from = definition.indexOf(" FOR e IN SELECT value FROM jsonb_array_elements(p_manifest)");
++const to = definition.indexOf(" END LOOP;", from) + " END LOOP;".length;
++const loop = definition.slice(from, to);
++// Run the loop, then the purge's own final account delete (FK cascades follow).
++const purge = (uid, manifest, client = db) => client.query(`DO $purge$ DECLARE e jsonb; n int; report jsonb := '[]'::jsonb; uid bigint := ${Number(uid)};
++  p_manifest jsonb := '${JSON.stringify(manifest)}'::jsonb; BEGIN ${loop} DELETE FROM public.rora WHERE id = uid; END $purge$;`);
++// The grants the API treats as live: not revoked, and the Verse still has the owner who granted it.
++const effective = () => rows(`SELECT g.token_id, g.verse_id FROM public.${TABLE} g JOIN public.verses v ON v.verse_id = g.verse_id
++  WHERE g.revoked_at IS NULL AND v.owner_user_id = g.granted_owner_user_id ORDER BY 1, 2`);
++const snapshot = () => rows(`SELECT token_id, verse_id, granted_owner_user_id, granted_by_user_id, granted_at, revoked_at FROM public.${TABLE} ORDER BY 1, 2`);
++
++try {
++  // Supabase's roles and default privileges, as production hands them to a migration.
++  await db.query(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
++    GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
++    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
++    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated, service_role;
++    CREATE TABLE public.rora (id bigint PRIMARY KEY);
++    CREATE TABLE public.verses (verse_id integer PRIMARY KEY, owner_user_id bigint REFERENCES public.rora(id) ON DELETE CASCADE);`);
++
++  await check("T1 the Track A migration run verbatim gives the live shape: granted_by_user_id bigint NULL, no trigger, FKs only to tokens and Verses", async () => {
++    await db.query(migration);
++    const cols = await rows(`SELECT column_name, data_type, is_nullable FROM information_schema.columns
++      WHERE table_schema = 'public' AND table_name = $1 AND column_name IN ('granted_by_user_id', 'granted_owner_user_id') ORDER BY 1`, [TABLE]);
++    assert.deepEqual(cols, [
++      { column_name: "granted_by_user_id", data_type: "bigint", is_nullable: "YES" },
++      { column_name: "granted_owner_user_id", data_type: "bigint", is_nullable: "NO" },
++    ]);
++    assert.equal(Number((await one(`SELECT count(*) n FROM pg_trigger WHERE tgrelid = 'public.${TABLE}'::regclass AND NOT tgisinternal`)).n), 0);
++    const fks = (await rows(`SELECT confrelid::regclass::text t FROM pg_constraint WHERE conrelid = 'public.${TABLE}'::regclass AND contype = 'f' ORDER BY 1`)).map((r) => r.t);
++    assert.deepEqual(fks, ["audience_service_tokens", "verses"]);
++  });
++
++  // Fixture: operators 10 and 11 (staff, not owners) grant tokens; owners 20 and 21.
++  await db.query(`INSERT INTO public.rora (id) VALUES (10), (11), (20), (21), (99);
++    INSERT INTO public.verses VALUES (1, 20), (2, 21), (3, 21);
++    INSERT INTO public.audience_service_tokens (id, label, token_hash, token_tail, scopes, expires_at, created_by_user_id)
++      VALUES (1, 'fixture one', 'hash-one', 'aaaaaa', ARRAY['metrics:read'], now() + interval '30 days', 10),
++             (2, 'fixture two', 'hash-two', 'bbbbbb', ARRAY['metrics:read','feedback:read'], now() + interval '30 days', 11);
++    INSERT INTO public.${TABLE} (token_id, verse_id, granted_owner_user_id, granted_by_user_id, revoked_at) VALUES
++      (1, 1, 20, 10, NULL), (1, 2, 21, 10, now()), (2, 2, 21, 11, NULL), (2, 3, 21, 10, NULL), (1, 3, 21, 11, NULL);`);
++
++  const entries = flattenManifest().filter((entry) => entry.table === TABLE);
++
++  await check("T2 the real manifest classifies granted_by_user_id anonymise; the census covers it; the target is nullable", async () => {
++    assert.deepEqual(entries.map((e) => `${e.column}:${e.disposition}`), [`granted_by_user_id:${DISPOSITION.ANONYMISE}`]);
++    assert.equal(assertManifestCoversSchema([{ table: TABLE, columns: ["granted_by_user_id"] }]).ok, true);
++    assert.equal((await one(`SELECT is_nullable FROM information_schema.columns WHERE table_name = $1 AND column_name = 'granted_by_user_id'`, [TABLE])).is_nullable, "YES");
++  });
++
++  await check("T3 negative control: the manifest before Q11 (no entry for this table) leaves a deleted operator's id on the grants", async () => {
++    // One connection, so the purge (and its account delete) is rolled back.
++    const c = new pg.Client({ connectionString: db.connectionString });
++    await c.connect();
++    try {
++      await c.query("BEGIN");
++      await purge(10, [], c);
++      assert.equal(Number((await c.query(`SELECT count(*) n FROM public.${TABLE} WHERE granted_by_user_id = 10`)).rows[0].n), 3);
++      assert.equal(Number((await c.query("SELECT count(*) n FROM public.rora WHERE id = 10")).rows[0].n), 0);
++    } finally { await c.query("ROLLBACK").catch(() => {}); await c.end(); }
++  });
++
++  await check("T4 the live purge loop with the real manifest: a deleted operator's id leaves every grant; rows, owner binding, times and the effective grants are unchanged", async () => {
++    assert.equal(Number((await one("SELECT count(*) n FROM public.rora WHERE id = 10")).n), 1);
++    const before = await snapshot();
++    const live0 = await effective();
++    await purge(10, entries);
++    const after = await snapshot();
++    assert.equal(Number((await one(`SELECT count(*) n FROM public.${TABLE} WHERE granted_by_user_id = 10`)).n), 0);
++    assert.equal(after.length, before.length);
++    after.forEach((row, i) => {
++      const was = before[i];
++      assert.deepEqual({ ...row, granted_by_user_id: null }, { ...was, granted_by_user_id: null });
++      assert.equal(row.granted_by_user_id, Number(was.granted_by_user_id) === 10 ? null : was.granted_by_user_id);
++    });
++    // Operator 11's attribution is untouched.
++    assert.equal(Number((await one(`SELECT count(*) n FROM public.${TABLE} WHERE granted_by_user_id = 11`)).n), 2);
++    assert.deepEqual(await effective(), live0);
++    assert.equal(Number((await one("SELECT count(*) n FROM public.rora WHERE id = 10")).n), 0);
++  });
++
++  await check("T5 a Verse owner's deletion still removes only that Verse's grants (FK cascade, unchanged)", async () => {
++    const others = Number((await one(`SELECT count(*) n FROM public.${TABLE} WHERE verse_id <> 1`)).n);
++    await purge(20, entries);
++    assert.equal(Number((await one(`SELECT count(*) n FROM public.${TABLE} WHERE verse_id = 1`)).n), 0);
++    assert.equal(Number((await one(`SELECT count(*) n FROM public.${TABLE}`)).n), others);
++  });
++
++  await check("T6 the runtime identity (service_role) still reads every column the API selects on anonymised rows", async () => {
++    const c = new pg.Client({ connectionString: db.connectionString });
++    await c.connect();
++    try {
++      await c.query("SET ROLE service_role");
++      const got = (await c.query(`SELECT ${API_GRANT_COLUMNS} FROM public.${TABLE} WHERE token_id = 2 ORDER BY verse_id`)).rows;
++      assert.equal(got.length, 2);
++      assert.deepEqual(got.map((r) => Number(r.granted_owner_user_id)), [21, 21]);
++    } finally { await c.end(); }
++  });
++
++  const version = (await one("SELECT version() v")).v;
++  const receipt = {
++    proof: "verseB6TrackADeletion.pgproof.mjs", date: "2026-10-21", postgres: version,
++    migrationRunVerbatim: { file: MIGRATION, sha256: sha256(migration) },
++    livePurge: { signature: PURGE, md5: live.md5, loopSha256: sha256(loop) },
++    manifestEntries: entries, cells,
++  };
++  if (opts.out) writeFileSync(opts.out, `${JSON.stringify(receipt, null, 2)}\n`);
++  process.stdout.write(`ALL ${cells.length} PASS on ${version}\n`);
++} finally {
++  await db.stop();
++}
+diff --git a/shared/legal/release.json b/shared/legal/release.json
+index 7ae131587..cdaf49741 100644
+--- a/shared/legal/release.json
++++ b/shared/legal/release.json
+@@ -59,7 +59,7 @@
+     "backend-logic/package.json": "72a6ecefd49b9f70df899dc02c16645288693d120290ef6057bfd205469ccff8",
+     "backend-logic/realtimeArch/realtimeEmit.js": "c632d4745118730126d72a5ee15de24f2dd99696feec898462268b3b991d2518",
+     "backend-logic/realtimeArch/realtimeRoutes.js": "4a2a9dcf57193ef4eabb428c66a0b8b979c4da2a989e259c57246e0f85fb07d2",
+-    "backend-logic/roraArch/contracts/accountDeletion.js": "7d7624c5a3494eee7e6d107b3cd22c94cbc9a419af79a2c23dafd4740a69bdc0",
++    "backend-logic/roraArch/contracts/accountDeletion.js": "396aa2c136c6487d457c1a59aa3e62d509c4a7ddd4d9b92df1d8e408325ee4b6",
+     "backend-logic/roraArch/contracts/agePrivacyDefaults.js": "5c142551a5af95c4f7b6c339b13e1440299459ba0b4afe9bcb598f6c1d67aee3",
+     "backend-logic/roraArch/contracts/audienceMetrics.js": "1edfd2023d88722c01011d6ec25df8190df821de55e584e3733dee806528e893",
+     "backend-logic/roraArch/contracts/audiencePrivacy.js": "2ecc83ee451d7024410981fdf2784c00aac0618e57ba91e3468917dca863764c",
+@@ -193,7 +193,7 @@
+     "backend-logic/shared/publicAssetFetch.js": "3da084f36b9478a70b5b2f0eda9df3d515fe6d28ccf3a68294216ed542cb5d12",
+     "backend-logic/shared/resourceStorage.js": "dede35d262621ba6d84d9c43d01613a2a9d563a842cfcbc9a27b861f26d11502",
+     "backend-logic/shared/restorePrivacy.js": "a5e03873dfdf0f227668adf13afc37e13c0d2467ef628f5bb8f9d4c529aaa26b",
+-    "backend-logic/shared/stagedMediaUpload.js": "0fa51435cd5db2fc3b1e2c6ea06d5713a163ba6fe28874ad447be99321beaad8",
++    "backend-logic/shared/stagedMediaUpload.js": "4390be346f08e12f5282af51bcc532f8a84387157eafaf1d40055d20c2200f40",
+     "backend-logic/shared/uploadByteLimits.js": "8907bebfe8fffe75911e0f803ea569a807b8c24076203e329d8eb30f76910b87",
+     "backend-logic/shared/uploadBytes.js": "5d5c8f8e0425b357f9146c73f11d02ba4cefa165094a3600437e9586b2d5764d",
+     "backend-logic/tests/authOAuthContract.mjs": "cfbaf7617902196869b8d0448dfcb9531992871d17c5cdf8d9c30ddf97d4d7ad",
