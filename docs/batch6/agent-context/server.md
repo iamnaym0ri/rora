@@ -4,28 +4,27 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source`, 2026-10-21, set 20, for android #705.
-  - DONE: E-CREATE-RECOVERY-01 (`runtime.operations.keyedCreateReplay`), committed LOCALLY.
-  - NOT DONE: freeze reconciliation B6-E-FREEZE-02 against android `dea5618a`: six comparisons (`showcase:edit-statement`, count 201, `useId` in `sheets.createChatroom`/`editChatroom`/`createChannel`/`editChannel`).
-  - Why: `~/.ssh/rora-agent.sock` has no identities, so fetch and push fail. Published `blocked` (owner: reload the agent).
-- **On resume, first:**
-  1. `git status`; check that HEAD is the set 20 commit, then `git push origin server/verse-b6`.
-  2. `git fetch origin android/verse-b6`; reconcile the six comparisons against `dea5618a`'s product parent (tree in `/tmp/b6-freeze-dea5618a`), as in sets 13–19.
-  3. Publish ONE server-source naming the commit and the `operations` signal.
+- **Last turn:** `server-continue-after-source` retry a2, 2026-10-21, set 20.
+  - a1: E-CREATE-RECOVERY-01, local `ddb52f47`, `blocked` #707 (empty SSH agent).
+  - a2 (agent reloaded): freeze reconciliation 9 against android `dea5618a` (product `dbd2bca8`), 6 comparisons, 9603/9603. Pushed both commits and published ONE server-source; see the TURN LOG.
 - **Uncommitted files:** none after the turn's commit. Never commit `/tmp` material or other roles' untracked files.
 - **Done:**
   - contracts through revision 20;
   - SR6-01..09 closed;
   - owner Q4, Q5, Q6, Q10 and Q11 implemented;
-  - freeze reconciliations 1–8;
+  - freeze reconciliations 1–9;
   - S-GRANT-NAME (16), D-RECOVERY-01 (18), E-PUBLIC-SHARE-01 (19), E-CREATE-RECOVERY-01 (20).
-- **Publishing:** consumable results as `server-source` (coordinator, replaces #87), one cumulative handoff per meaningful increment.
-- **Next after that:** answer android contract requests (Unit E rest); `server-complete` only when units C–E are done; then assembly and the ONE release proposal (live-catalog facts become owner-run checks, #86).
+- **Publishing:** consumable results as `server-source`; one cumulative handoff per meaningful increment.
+- **Next, in order:**
+  1. Reconcile android's batched freeze deltas (#75).
+  2. Answer android contract requests (rest of Unit E).
+  3. `server-complete` only when units C–E are done and no backend work remains.
+  4. Assembly on `server/verse-b6-r` and the ONE release proposal (index "Release-proposal inputs" 1–8; live-catalog facts become owner-run checks, #86).
 - **Open owner items:**
   - Track A siblings;
   - the wider deletion census;
   - Main post create and the legacy Feed post still answer 500.
-- **Blockers:** the SSH agent reload (owner).
+- **Blockers:** none.
 
 ## 2. READ FIRST
 
@@ -76,4 +75,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-21 set 17 (`7bd70271`): freeze reconciliation 6 (android `8e0cb7f4`, `authorizeRequiredRole`, 9561/9561); #86 applied (production-read recipe removed).
 - 10-21 set 18 (`01fc78ab`): freeze reconciliation 7 (android `57418695`, 9 entries); D-RECOVERY-01 by-id report read and queue 503; tests 9/9.
 - 10-21 set 19 (`432aa608`): freeze reconciliation 8 (android `583d8b02`, 9 entries); E-PUBLIC-SHARE-01 public wall `share.wallUrl`; tests 23/23.
-- 10-21 set 20 (local commit, unpushed): E-CREATE-RECOVERY-01 `operations.keyedCreateReplay`; freeze for `dea5618a` pending (SSH agent empty → blocked).
+- 10-21 set 20 (a1 `ddb52f47` local → blocked #707 on the empty SSH agent; a2 after the reload): E-CREATE-RECOVERY-01 `runtime.operations.keyedCreateReplay`; freeze reconciliation 9 (android `dea5618a`, 6 comparisons, 9603/9603); pushed.

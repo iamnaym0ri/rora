@@ -155,7 +155,7 @@
     ],
     "caveat": "The service/authority columns below were traced by the deep recon, not re-executed here. A backend refactor can invalidate them without failing this suite. Named as a gap in the Phase 0a report §F."
   },
-  "commandCount": 201,
+  "commandCount": 202,
   "commands": [
     {
       "id": "access:invite-links",
@@ -22905,6 +22905,98 @@
       ],
       "destinationSheets": [],
       "verseNavLine": 3785,
+      "handlerBodyHash": "bb5bb9d4c31f40d9",
+      "destinationComponents": [],
+      "destinationHttp": [],
+      "panelControlSurface": null,
+      "panelControlSection": null,
+      "observableResultToCaller": "typed-result",
+      "outcomeVisibleAtDestination": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": false,
+        "busyState": false
+      },
+      "confirmationToday": {
+        "mechanism": "none",
+        "prompts": []
+      },
+      "panelDanger": false,
+      "panelRequiresConfirmation": false,
+      "panelConfirmAction": null,
+      "panelExecutable": true,
+      "terminalAuthority": {
+        "service": "showcaseRuntimeService (on the later submit, not on dispatch)",
+        "enforces": "window CustomEvent with no listener count, acknowledgement or rejection; vanishes when the wall is unmounted"
+      },
+      "knownDefects": [],
+      "annotated": true
+    },
+    {
+      "id": "showcase:edit-statement",
+      "dynamic": false,
+      "recipeKey": "showcase_wall",
+      "retired": false,
+      "archetypeKey": "gallery_showcase",
+      "provider": "recipe:showcase_wall",
+      "source": "recipe",
+      "group": "recipe",
+      "section": "recipe",
+      "label": "Edit wall statement",
+      "description": "Introduce this gallery without changing its official Verse name.",
+      "keywords": [
+        "statement",
+        "identity",
+        "about",
+        "tagline"
+      ],
+      "requiredRole": "owner",
+      "requiredCapability": "verse.settings.manage",
+      "danger": false,
+      "requiresConfirmation": false,
+      "intent": "SHOWCASE_RUNTIME_ACTION",
+      "payloadShape": {
+        "action": "string",
+        "recipe": "string",
+        "source": "string"
+      },
+      "embeddedSection": null,
+      "priority": 15,
+      "telemetryKey": "command.showcase.edit_statement",
+      "badge": null,
+      "roleStates": {
+        "owner": "emitted-enabled",
+        "admin": "emitted-disabled",
+        "cohost": "emitted-disabled",
+        "co_host": "emitted-disabled",
+        "co-host": "emitted-disabled",
+        "host": "emitted-disabled",
+        "steward": "emitted-disabled",
+        "mod": "emitted-disabled",
+        "moderator": "emitted-disabled",
+        "member": "emitted-disabled",
+        "unknown_string": "emitted-disabled",
+        "guest": "not-emitted",
+        "visitor": "not-emitted",
+        "missing": "not-emitted"
+      },
+      "designAuthorityStates": {
+        "testing": true,
+        "sealed": true,
+        "suspended": true,
+        "absent": true
+      },
+      "ownerMembershipStates": {
+        "owner_active": "emitted-enabled",
+        "owner_drifted": "emitted-enabled"
+      },
+      "capabilityGate": "recipe",
+      "intentResolves": true,
+      "destinationShapes": [
+        "runtime-dispatch"
+      ],
+      "destinationSheets": [],
+      "verseNavLine": 3963,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],

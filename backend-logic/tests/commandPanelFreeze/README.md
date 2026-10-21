@@ -216,3 +216,16 @@ Android's B6-E-FREEZE-01 (Unit E foundation, Showcase): nine comparisons, read f
 No permission is relaxed and no stored data or lock changes (V4).
 
 Combined result: freeze 9561/9561, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A client older than `583d8b02` now fails by exactly these comparisons. That is intended.
+
+## VERSE-B6 reconciliation 9 (android product `dbd2bca8`, publication `dea5618a`, 2026-10-21)
+
+Android's B6-E-FREEZE-02 (D corrections plus Unit E): six comparisons, read from a throwaway regeneration of this backend-logic + `dea5618a` and applied structurally. The new entry sits at its regenerated position; every other value and line number is kept.
+
+* **Command added: `showcase_wall` `showcase:edit-statement`** ("Edit wall statement"), and **`commandCount` 201 → 202**. This is contract **SC-3**, which named this exact row: the statement had no editor after creation. The command dispatches `SHOWCASE_RUNTIME_ACTION {action: "edit-statement"}`; the wall host opens its statement editor only when `canEditWallIdentity` (owner). The editor saves `PATCH /verses/:id/admin/config` with `builder_config: { tagline }` and an `idempotencyKey`, re-reading the runtime before an exact keyed retry. It never sends a partial `showcase` object (the shallow merge would drop the visuals).
+  * **Gates:** the command is `requiredRole: "owner"`, `verse.settings.manage`; the server is `updateVerseAdminConfig`, which refuses non-owners with 403; `tagline` is an existing top-level builder field (`compiler.cjs`).
+  * **Frozen annotation:** the `terminalAuthority` text is the generic note for every Showcase runtime action. It names `showcaseRuntimeService`, but this command's write is the owner-checked `admin/config` above. The frozen value is kept as regenerated.
+* **`sheets.createChatroom`, `editChatroom`, `createChannel` and `editChannel` `http.viaImportedHelper` += `useId`.** Labels are tied to their inputs (`htmlFor`/`id`) for accessibility. The direct calls (`POST /verses/:x/rooms`, `POST …/rooms/:x/channels`, `PATCH`/`DELETE` of rooms and channels) are unchanged.
+
+No permission is relaxed and no stored data or lock changes (V4).
+
+Combined result: freeze **9603/9603** (the new command adds comparisons), operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A client older than `dbd2bca8` now fails by exactly these comparisons. That is intended.
