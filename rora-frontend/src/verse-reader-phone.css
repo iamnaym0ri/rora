@@ -1,3 +1,5 @@
+.rd-compose-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+
 /* B6's first vertical slice. Behaviour is scoped to Ink Archive phones;
  * every colour/type role still comes from this Verse's Reader projection. */
 @media (max-width: 599.98px) {

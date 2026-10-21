@@ -1,0 +1,55 @@
+{
+  "source": "SOURCE_PENDING",
+  "parent": "6e5a0d72c0545706600f7ccc3fa2bee2c1d61bf4",
+  "inputs": {
+    "ios": "7ada720554bd217165782d52288ec754eae5fd40",
+    "server_set2": "9ef733b73dc00ec153b0e642eaaa6c3506fe0516",
+    "server_set3": "c0e456cd47c85d0069b63ed6ba9fe89369024d91"
+  },
+  "tests": {
+    "browser": "14 cases; 13 pass full run, corrected denied-copy assertion and affected identity/setup/denial cases3/3; setup direct destination1/1; final delta verification recorded in publication receipt",
+    "node": "12/12",
+    "eslint": "changed JS/JSX: no errors",
+    "legal": "four inherited readiness failures only; no binding delta"
+  },
+  "build": {
+    "check_go": "android-build go=true",
+    "command": "npm run build:mobile",
+    "result": "blocked by mandatory command-panel freeze before compilation/APK",
+    "final_focused_freeze": "9516/9527; feature-work addition; view-setup embedded destination; EXIT_VERSE bodyHash",
+    "installed": false
+  },
+  "phone": {
+    "evidence": "physical Android baseline only; P2 incomplete",
+    "device": "SM-A166U Android16 R5GL54K932P",
+    "native_sequence": [
+      "Main Joined",
+      "freshly located Enter Aesthetic",
+      "freshly located Exit Aesthetic verse",
+      "Main Joined",
+      "HOME"
+    ],
+    "begin": "2026-10-21T01:09:35.980Z",
+    "end": "2026-10-21T01:10:21.546Z",
+    "account": 30,
+    "drafts_before": 12,
+    "drafts_after": 12,
+    "actions_before": 0,
+    "actions_after": 0,
+    "journal_sha256_before_and_after": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304",
+    "apk_sha256": "398947a5c55152d5ec8be237fe41629940cb0503f9632c52bc2e2c9cb7d1d909",
+    "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "safe_surface": "launcher",
+    "lock_released": true,
+    "forwards": null,
+    "local_screenshot": {
+      "path": "C:\\rw\\main-b4\\output\\b6-aesthetic-baseline.png",
+      "sha256": "62fe920f70d4c2884cc2aa5ac8d9e063ea34ee141d285b4c9befabd4c300b271",
+      "published": false
+    }
+  },
+  "main_ui_touched": "none",
+  "new_system": "none",
+  "owner_accepted": false,
+  "independently_reviewed": false
+}

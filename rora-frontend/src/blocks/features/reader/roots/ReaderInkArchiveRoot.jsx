@@ -427,7 +427,7 @@ export default function ReaderInkArchiveRoot({
             so Reader owns the single main landmark for this route. */}
         <main className="rd-page" id="rd-main" ref={focusRefs.mainRef} tabIndex={-1} aria-busy={loading || undefined}>
           <div className="rd-live" role="status" aria-live="polite">
-            {worksPending ? "Loading the archive…" : ""}
+            {worksPending && !error ? "Loading the archive…" : ""}
           </div>
           <ReaderNotice notice={notice} onDismiss={actions.clearNotice} />
           {renderBody()}

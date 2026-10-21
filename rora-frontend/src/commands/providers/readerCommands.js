@@ -46,6 +46,14 @@ export function buildCommands(ctx) {
     telemetryKey: "command.reader.new_work",
   });
   out.push({
+    id: "reader:feature-work", label: "Choose a featured work",
+    description: "Open the works list and choose Feature on a work.",
+    group: GROUP_KEYS.RECIPE, keywords: ["feature", "work"],
+    ...ARCHIVE("feature-work"), enabled: true, requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.CONTENT_PUBLISH,
+    source: COMMAND_SOURCE.RECIPE, priority: 15,
+  });
+  out.push({
     id: "reader:open-references",
     label: "Open the Reference Shelf",
     description: "Jump to the archive's PDFs, source links, files, and notes.",
@@ -124,7 +132,8 @@ export function buildCommands(ctx) {
       description: "Walk the first-run steps for your Reader archive.",
       group: GROUP_KEYS.SETUP,
       keywords: ["setup", "onboarding", "checklist", "tasks", "first run", "start"],
-      ...ARCHIVE("view-setup"),
+      intent: "OPEN_COMMAND_PANEL",
+      payload: { initialSection: "setup" },
       enabled: true,
       requiredRole: "owner",
       requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,

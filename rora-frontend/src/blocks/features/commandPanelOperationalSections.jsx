@@ -151,9 +151,9 @@ function commandForSetupTask(task, commandsByIntent, commandsById) {
  * the click record says so — an observer exists to catch work the record
  * missed, never to un-finish something the owner already ticked.
  */
-function completedTaskKeys(recipeState) {
+function completedTaskKeys(recipeState, serverOnly = false) {
   const keys = new Set();
-  for (const row of Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks : []) {
+  for (const row of !serverOnly && Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks : []) {
     const key = row?.task_key || row?.taskKey || row?.key;
     if (key && (row?.completed_at != null || row?.completedAt != null || row?.done === true)) keys.add(key);
   }
@@ -174,8 +174,11 @@ export function CommandPanelSetupSection({
   commands = [],
   onRunCommand = null,
 }) {
-  const tasks = useMemo(() => setupTasks(rawPayload, verseManifest), [rawPayload, verseManifest]);
-  const done = useMemo(() => completedTaskKeys(recipeState), [recipeState]);
+  const tasks = useMemo(() => {
+    const progress = new Map((recipeState?.setup_progress || []).map(row => [row.key, row]));
+    return setupTasks(rawPayload, verseManifest).map(task => ({ ...task, ...progress.get(task.key) }));
+  }, [rawPayload, verseManifest, recipeState?.setup_progress]);
+  const done = useMemo(() => completedTaskKeys(recipeState, verseManifest?.recipe?.key === 'reader'), [recipeState, verseManifest?.recipe?.key]);
   const commandByIntent = useMemo(
     () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.intent, command])),
     [commands],

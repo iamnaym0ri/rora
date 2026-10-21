@@ -48,7 +48,7 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
       ) : null}
 
       {identityEditor ? (
-        <ReaderDialog title="Edit archive identity" onClose={() => actions.setIdentityEditor(null)}
+        <ReaderDialog title="Edit archive identity" onClose={actions.closeIdentityEditor}
           closeDisabled={identityEditor.busy} describedById={identityEditor.error ? "rd-identity-error" : null}>
           {/* The separation is stated in the UI, not left for an owner to
               discover: this flow edits the archive, never the Verse. */}
@@ -93,7 +93,7 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
           {identityEditor.error ? <p className="rd-cmsg" id="rd-identity-error" role="alert">{identityEditor.error}</p> : null}
           <div className="rd-cactions">
             <button type="button" className="rd-btn" disabled={identityEditor.busy}
-              onClick={() => actions.setIdentityEditor(null)}>Cancel</button>
+              onClick={actions.closeIdentityEditor}>Cancel</button>
             <span className="sp" />
             <button type="button" className="rd-btn primary" disabled={identityEditor.busy}
               aria-busy={identityEditor.busy || undefined} onClick={actions.saveIdentity}>

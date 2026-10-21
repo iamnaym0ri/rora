@@ -75,7 +75,7 @@ function ResourceRow({ resource, onOpen }) {
   );
 }
 
-export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onBeginEdit, editing, onDelete, onReport, busy, timestamp, editedSuffix }) {
+export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onBeginEdit, editing, onDelete, onReport, busy, timestamp, editedSuffix, canEdit = true }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const Wrapper = reply ? "article" : "div";
   return (
@@ -98,7 +98,7 @@ export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onR
       <div className="rd-comment-actions">
         {!editing && !reply && onReply ? <button type="button" className="rd-alink" onClick={() => onReply(entry)}><MessageCircle size={12} aria-hidden="true" /> Reply</button> : null}
         {!entry.canManage && !entry.pending && onReport ? <button type="button" className="rd-alink" onClick={() => onReport(entry)}>Report</button> : null}
-        {entry.canManage && onBeginEdit && !editing ? <button type="button" className="rd-alink" disabled={busy} onClick={() => { setConfirmDelete(false); onBeginEdit(entry); }}>Edit</button> : null}
+        {entry.canManage && canEdit && onBeginEdit && !editing ? <button type="button" className="rd-alink" disabled={busy} onClick={() => { setConfirmDelete(false); onBeginEdit(entry); }}>Edit</button> : null}
         {entry.canManage && onBeginEdit && !editing ? (
           confirmDelete
             ? <><button type="button" className="rd-alink danger" disabled={busy} onClick={() => onDelete?.(entry.id)}>Confirm delete</button><button type="button" className="rd-alink" onClick={() => setConfirmDelete(false)}>Cancel</button></>

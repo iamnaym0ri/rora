@@ -157,6 +157,10 @@ export const RESOURCES = [
 export type ReaderRole = "owner" | "member" | "visitor";
 
 export type ReaderMockOptions = {
+  runtimeSetup?: Array<{ key: string; label: string; commandId: string; done: boolean }>;
+  setupProgress?: Array<{ key: string; commandId: string; done: boolean }>;
+  recordedSetup?: Array<{ task_key: string; completed_at: string }>;
+  archiveUrl?: string;
   longIdentity?: boolean;
   /** Archive display name, deliberately distinct from the official Verse name. */
   archiveDisplayName?: string;
@@ -279,7 +283,8 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
       status: 200, contentType: "application/json",
       body: JSON.stringify({
         recipe_state: {
-          setup_tasks: [], reads: [], latest_message_at: [], pins: [], dismissed_suggestions: [],
+          setup_tasks: options.recordedSetup ?? [], reads: [], latest_message_at: [], pins: [], dismissed_suggestions: [],
+          setup_progress: options.setupProgress ?? [],
           // Omitted unless the scenario asks for one — an absent coordinate is
           // exactly what a pre-existing Reader Verse projects.
           ...(options.layoutKey === undefined ? {} : { layoutKey: options.layoutKey }),
@@ -304,6 +309,8 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
       body: JSON.stringify({
         ok: true,
         runtime: {
+          setup: options.runtimeSetup ?? [],
+          share: { archiveUrl: options.archiveUrl ?? `https://rorasocial.com/s/verse/${VERSE_ID}`, archivePath: `/s/verse/${VERSE_ID}` },
           verseId: VERSE_ID,
           recipeInstanceId: "reader-stabilization-instance",
           identity: {

@@ -438,7 +438,10 @@ export default function Verse({ payload }) {
     };
   }, [retainedOverlay?.type, routeOverlayIdentity]);
 
-  const overlay = routeOverlay || retainedOverlay;
+  // A phone command hands off directly to Reader's editor. Keeping its
+  // invisible closing modal alive would leave that new editor inert for 160ms
+  // and then steal its focus back to the command launcher.
+  const overlay = routeOverlay || (inkPhone && retainedOverlay?.props?.sheet === 'commandPanel' ? null : retainedOverlay);
   const commandPage = inkPhone && overlay?.type === 'actionSheet' && overlay?.props?.sheet === 'commandPanel';
   const dismissOverlay = () => {
     if (commandPage && commandBackRef.current) commandBackRef.current();
@@ -511,10 +514,14 @@ export default function Verse({ payload }) {
       const trigger = overlayTriggerRef.current;
       overlayTriggerRef.current = null;
       if (trigger?.isConnected) {
-        window.requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
+        window.requestAnimationFrame(() => {
+          const active = document.activeElement;
+          if (inkPhone && active && active !== document.body && !root.contains(active)) return;
+          trigger.focus({ preventScroll: true });
+        });
       }
     };
-  }, [emitIntent, overlayIdentity, overlayIsModal]);
+  }, [emitIntent, inkPhone, overlayIdentity, overlayIsModal]);
 
   // A hardware back press closes the open overlay (Command Panel, Design
   // Studio, an action sheet) through the same intent Escape and the backdrop

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openReader, work } from './reader-stabilization.fixture';
+import { openReader, work, VERSE_ID } from './reader-stabilization.fixture';
 import { READER_PRESETS_V2, resolveReaderPresentationV2 } from '../../src/designStudio/core/recipes/reader/readerPresetCatalogV2.mjs';
 import { resolveReaderPresentation, READER_PRESETS } from '../../src/designStudio/core/recipes/reader/readerPresetCatalog.mjs';
 
@@ -137,4 +137,147 @@ test('legacy and V1 presentation survive, desktop keeps its paging and floating 
     await expect(page.locator('.rd-paged')).toBeVisible();
     await expect(page.locator('.rd-continuous')).toHaveCount(0);
   }
+});
+
+async function command(page, id, search) {
+  await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
+  await page.getByPlaceholder('Search commands').fill(search);
+  await page.locator(`button[data-command-id="${id}"]`).click();
+}
+
+test('archive identity partial save retains notes, dirty Back and exact retry', async ({ page }) => {
+  await openReader(page, phone, 'owner');
+  const configs: any[] = [];
+  let notesFailed = true;
+  await page.route(`**/verses/${VERSE_ID}/admin/config`, route => {
+    configs.push(route.request().postDataJSON());
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.route(`**/verses/${VERSE_ID}/reader/notes`, route => notesFailed
+    ? route.fulfill({ status: 503, json: { message: 'Notes unavailable' } })
+    : route.fulfill({ json: { notes: route.request().postDataJSON().notes } }));
+  await command(page, 'reader:edit-profile', 'archive identity');
+  await page.getByLabel('Archive display name', { exact: true }).fill('Letters from the coast');
+  await expect(page.getByLabel('Archive display name', { exact: true })).toHaveValue('Letters from the coast');
+  await page.getByLabel('Archive description', { exact: true }).fill('');
+  await expect(page.getByLabel('Archive description', { exact: true })).toHaveValue('');
+  await page.getByLabel('Note 1', { exact: true }).fill('An unresolved note.');
+  await page.getByRole('button', { name: 'Save identity', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Name and description saved. Notes could not be confirmed');
+  expect(configs[0].builder_config).toEqual({ reader: { displayName: 'Letters from the coast', description: '' } });
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page.getByRole('alertdialog', { name: 'Leave archive identity?' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Note 1', { exact: true })).toHaveValue('An unresolved note.');
+  notesFailed = false;
+  await page.getByRole('button', { name: 'Save identity', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Edit archive identity', exact: true })).toHaveCount(0);
+  await expect(page.locator('.rd-mast .desc')).toHaveText('');
+  expect(configs).toHaveLength(1);
+});
+
+test('lost publication response keeps UUID and exact payload; next click only reads', async ({ page }) => {
+  await openReader(page, phone, 'owner');
+  const requests: string[] = [];
+  await page.route('**/verses/aesthetic/posts/create', async route => {
+    requests.push(route.request().postData() || '');
+    await route.abort('connectionfailed');
+  });
+  await command(page, 'reader:new-work', 'Publish a new work');
+  await page.getByLabel('Title', { exact: true }).fill('The unconfirmed work');
+  await page.getByLabel('Body optional with a file', { exact: true }).fill('The original text stays attached to this publication.');
+  await page.getByRole('button', { name: 'Publish work', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Check publication', exact: true })).toBeEnabled();
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatch(/"idempotencyKey":"[a-f0-9-]{36}"/);
+  await page.locator('.rora-service-layer').getByRole('button', { name: /Close/i }).click();
+  await page.getByRole('button', { name: 'Check publication', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Publication is still unconfirmed');
+  expect(requests).toHaveLength(1);
+  await expect(page.getByLabel('Title', { exact: true })).toBeDisabled();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Check publication', exact: true })).toBeVisible();
+  expect(requests).toHaveLength(1);
+});
+
+test('muted discussion retains readable thread and delete but no composer or edit', async ({ page }) => {
+  await openReader(page, phone, 'member');
+  await page.route(`**/verses/${VERSE_ID}/reader/works/*/discussion**`, route => route.fulfill({ json: {
+    capabilities: { canComment: false, canReply: false }, nextCursor: null,
+    threads: [{ id: '7001', text: 'Kept discussion text', canManage: true, createdAt: '2026-10-20T00:00:00Z',
+      author: { displayName: 'Member' }, replies: [] }],
+  } }));
+  await page.locator('[data-role="worklist"] .rd-work-open').first().click();
+  await expect(page.getByText('Kept discussion text', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Add to the discussion', { exact: true })).toHaveCount(0);
+  await expect(page.locator('.rd-discussion').getByRole('button', { name: 'Edit', exact: true })).toHaveCount(0);
+  await expect(page.locator('.rd-discussion').getByRole('button', { name: 'Delete', exact: true })).toBeVisible();
+  await expect(page.getByText('Discussion is read-only for you right now.')).toBeVisible();
+});
+
+test('large text preserves reading start, Focus bounds and command access', async ({ page }) => {
+  await openReader(page, { width: 320, height: 740 }, 'owner', { worksOverride: works });
+  await insets(page);
+  await page.addStyleTag({ content: '.rd-rv-body { font-size: 28px !important; } .rd-chrome .nm { font-size: 28px !important; }' });
+  await page.locator('[data-role="worklist"] .rd-work-open').first().click();
+  await expect.poll(() => page.locator('.rd-scroll').evaluate(e => e.scrollTop)).toBe(0);
+  await page.getByRole('button', { name: 'Focus', exact: true }).click();
+  const bounds = await page.locator('.rd-paged').boundingBox();
+  expect(bounds!.height).toBeGreaterThan(100);
+  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(692);
+  expect(await page.locator('.rd-ink').evaluate(e => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+});
+
+test('share uses canonical runtime address; cancellation never completes setup', async ({ page }) => {
+  await openReader(page, phone, 'owner', { archiveUrl: `https://rorasocial.com/s/verse/${VERSE_ID}` });
+  let completions = 0;
+  await page.route(`**/verses/${VERSE_ID}/setupTasks/share-reader/done`, route => {
+    completions++;
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: async () => { throw new DOMException('Cancelled', 'AbortError'); } }));
+  await command(page, 'reader:share-archive', 'Share this archive');
+  await expect(page.locator('.rd-command-page')).toHaveCount(0);
+  expect(completions).toBe(0);
+  await page.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: async data => { (window as any).__sharedArchive = data; } }));
+  await command(page, 'reader:share-archive', 'Share this archive');
+  await expect.poll(() => completions).toBe(1);
+  expect(await page.evaluate(() => (window as any).__sharedArchive.url)).toBe(`https://rorasocial.com/s/verse/${VERSE_ID}`);
+});
+
+test('setup on an old compiled manifest resolves server command IDs to real work actions', async ({ page }) => {
+  await openReader(page, phone, 'owner', {
+    setupProgress: [{ key: 'feature-work', done: false, commandId: 'reader:feature-work' }],
+    recordedSetup: [{ task_key: 'feature-work', completed_at: '2026-10-18T00:00:00Z' }],
+  });
+  await command(page, 'reader:view-setup', 'Open setup checklist');
+  await expect(page.locator('[data-role="command-panel-setup"]')).toBeVisible();
+  const feature = page.locator('.v-command-panel-setup-tasks li').filter({ hasText: 'Feature' });
+  await expect(feature.getByRole('button')).toBeEnabled();
+  await feature.getByRole('button').click();
+  await expect(page.locator('.rd-command-page')).toHaveCount(0);
+  await expect(page.locator('[data-role="worklist"]')).toBeVisible();
+});
+
+test('curator split failure retains choices and dirty close keeps the editor', async ({ page }) => {
+  await openReader(page, phone, 'owner');
+  await page.route(`**/verses/${VERSE_ID}/reader/curator/favourites`, route => route.fulfill({ status: 503, json: { message: 'Unavailable' } }));
+  await command(page, 'reader:edit-curator', 'Edit curator profile');
+  await page.getByLabel('Display name', { exact: true }).fill('Coastal Curator');
+  await page.getByRole('button', { name: 'Save curator profile', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Profile saved. Favourite works could not be confirmed');
+  await page.getByLabel('Display name', { exact: true }).fill('Another unsaved name');
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page.getByRole('alertdialog', { name: 'Leave curator profile?' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Display name', { exact: true })).toHaveValue('Another unsaved name');
+});
+
+test('initial definitive denial wins over concurrently successful work reads', async ({ page }) => {
+  await openReader(page, phone, 'member');
+  await page.route(`**/verses/${VERSE_ID}/reader/runtime`, route => route.fulfill({ status: 404, json: { code: 'READER_NOT_FOUND', message: 'Archive unavailable.' } }));
+  await page.reload();
+  await expect(page.getByText('This archive is not available.', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-role="worklist"]')).toHaveCount(0);
+  await expect(page.getByText('Loading the archive…', { exact: true })).toHaveCount(0);
 });

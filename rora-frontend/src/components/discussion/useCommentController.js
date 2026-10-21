@@ -351,12 +351,19 @@ export default function useCommentController({ resource, open, onClose, onCountC
     try {
       const response = await action.submit(resource.createBody && action === reliableAction ? resource.createBody(text, reply?.id) : { text, ...(reply?.id ? { [resource.native ? 'parentId' : 'parentCommentId']: reply.id } : {}) });
       if (current()) acknowledge(response.data, response.reconciled === true);
-    } catch {
-      if (current()) { if (action.saved()) setOptimistic(null); else setDeliveryError('This device could not save the submission. Your draft is kept.'); }
+    } catch (failure) {
+      if (current()) {
+        if (resource.native && !mainSurface && failure?.response?.data?.code === 'comment_muted') {
+          setCapabilities({ canComment: false, canReply: false });
+          setDeliveryError('Discussion is read-only for you right now. Your draft is kept.');
+        }
+        if (action.saved()) setOptimistic(null); else setDeliveryError('This device could not save the submission. Your draft is kept.');
+      }
     } finally { flight.current = false; if (current()) setBusy(false); }
   };
 
   const mutate = async (id, text, retryIntent = null) => {
+    if (text != null && resource.native && !mainSurface && !capabilities.canComment) return false;
     if (flight.current || (localMutationsRef.current[String(id)] && !retryIntent) || text != null && (!text.trim() || text.trim().length > 2000)) return false;
     const current = currentOwner();
     if (!current()) return false;
@@ -398,6 +405,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
       return true;
     } catch (failure) {
       if (current()) {
+        if (resource.native && !mainSurface && failure?.response?.data?.code === 'comment_muted') setCapabilities({ canComment: false, canReply: false });
         if (keyed) {
           const saved = editAction.get();
           setLocalMutations(previous => ({ ...previous, [id]: { ...intent, failed: true, state: saved?.state, failureStatus: saved?.failureStatus, failureCode: saved?.failureCode, attempts: saved?.attempts, message: "Could not confirm this edit. Your change is kept." } }));
@@ -439,7 +447,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
     input.current?.focus({ preventScroll: true });
   };
   const editTarget = edit && rows.find(row => row.id === edit.id);
-  const canEdit = Boolean(editTarget) && (typeof editTarget.canManage === 'boolean' ? editTarget.canManage : !resource.native && Number(editTarget.userId) === Number(user?.id));
+  const canEdit = Boolean(editTarget) && (!resource.native || mainSurface || capabilities.canComment) && (typeof editTarget.canManage === 'boolean' ? editTarget.canManage : !resource.native && Number(editTarget.userId) === Number(user?.id));
   const editBlocked = Boolean(edit && localMutations?.[edit.id]);
   // Resolve the excerpt from this visit's authorized rows. Persist only the
   // identity in the draft, never a cached copy of possibly withdrawn content.

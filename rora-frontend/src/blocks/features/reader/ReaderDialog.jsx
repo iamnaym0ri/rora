@@ -126,6 +126,7 @@ export default function ReaderDialog({
 
   useEffect(() => {
     const onKeyDown = (event) => {
+      if (panelRef.current?.closest('[inert]')) return;
       if (event.key === "Escape") {
         event.stopPropagation();
         requestClose();
@@ -156,6 +157,7 @@ export default function ReaderDialog({
   return (
     <div
       className="rd-note-scrim"
+      style={role === 'alertdialog' ? { zIndex: 1001 } : undefined}
       data-reader-overlay="true"
       onMouseDown={(event) => { if (event.target === event.currentTarget) requestClose(); }}
     >

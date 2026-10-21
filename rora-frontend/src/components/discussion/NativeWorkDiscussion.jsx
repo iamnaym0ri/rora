@@ -44,7 +44,7 @@ function WorkDiscussion({ resource, accountId, renderComment, notice }) {
     || (edit ? !canEdit || editBlocked : !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment));
   const rowView = row => <div key={row.id} className={row.pending ? 'rora-native-pending' : undefined}>
     {renderComment({ ...row, localMutation: localMutations?.[row.id] }, row.pending ? {} : {
-      busy, editing: edit?.id === row.id, onBeginEdit: beginEdit,
+      busy, editing: edit?.id === row.id, onBeginEdit: beginEdit, canEdit: capabilities.canComment,
       onReport: reportTarget(row) ? target => openReport(reportTarget(target)) : undefined,
       onReply: !row.parentId && capabilities.canReply && canReplyToComment(row) ? replyTo : undefined,
       onDelete: id => mutate(id),
@@ -75,7 +75,7 @@ function WorkDiscussion({ resource, accountId, renderComment, notice }) {
         {busy ? <Loader2 size={14} className={`${prefix}-spin`} aria-hidden="true" /> : <ArrowUp size={14} aria-hidden="true" />}
         {busy ? 'Sending…' : edit ? 'Update comment' : reply ? 'Post reply' : 'Post comment'}
       </button>
-    </form> : notice ? <p className={`${prefix}-disc-notice`}>{notice}</p> : null}
+    </form> : loaded ? <p className={`${prefix}-disc-notice`}>{notice || 'Discussion is read-only for you right now.'}</p> : null}
     <span className="rora-sr-only" role="status">{model.announcement}</span>
     {error ? <div className={`rora-native-read-error${!threads.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>
       {!readRetryBlocked ? <button type="button" disabled={loading || busy} onClick={() => load(failedPage.current)}>Try again</button> : null}</div> : null}
