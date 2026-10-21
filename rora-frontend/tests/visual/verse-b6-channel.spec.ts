@@ -36,7 +36,8 @@ for (const layout of hubLayouts) {
     const fixture=await mockB6Channel(page,layout,'foundry');
     await page.goto(`/verse/${fixture.slug}/messages`);
     const root=page.locator('.ch-phone');
-    const target=root.locator('.ch-phone-channel').nth(layout==='switchboard'?5:9);
+    const target=root.locator('.ch-phone-channel').last();
+    await root.locator('.ch-phone-floor').evaluate(el=>el.scrollTop=el.scrollHeight);
     await target.scrollIntoViewIfNeeded();
     const before=await root.locator('.ch-phone-floor').evaluate(el=>el.scrollTop);
     expect(before).toBeGreaterThan(100);
