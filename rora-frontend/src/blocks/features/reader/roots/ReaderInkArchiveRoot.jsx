@@ -316,6 +316,7 @@ export default function ReaderInkArchiveRoot({
         countsKnown={countsKnown}
         referenceCountKnown={referenceCountKnown}
       />
+      {isPhone && <ReaderNoteBoard notes={notes} canEditNotes={capabilities.canEditNotes} onEdit={actions.openIdentityEditor} />}
     </div>
   );
 

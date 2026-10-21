@@ -750,12 +750,13 @@ export function ReaderSetupPanel({ setupTasks, open, onToggleOpen, onDismiss, on
       <ol className="rd-tasks" id="rd-setup-tasks" role="list">
         {setupTasks.map((task, index) => (
           <li key={task.key}>
-            <button type="button" className={`rd-task${task.done ? " done" : ""}`}
+            <button type="button" className={`rd-task${task.done === null ? " unknown" : task.done ? " done" : ""}`}
               disabled={task.done !== false} onClick={() => onActivate(task)} title={task.done === null ? "Completion could not be checked" : task.hint || ""}>
               <span className="ord" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               {/* The tick is drawn in CSS, not typed — see `.rd-task .cb`. */}
               <span className="cb" aria-hidden="true" />
               <span className="lab">{task.label}</span>
+              {task.done === null && <span>Not checked</span>}
               <span className="rd-sr">{task.done === null ? " — not checked" : task.done ? " — done" : " — not done yet"}</span>
             </button>
           </li>
