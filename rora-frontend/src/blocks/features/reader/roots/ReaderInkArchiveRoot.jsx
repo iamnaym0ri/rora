@@ -9,6 +9,7 @@
 
 import { useRef } from 'react';
 import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
+import useVerseSystemBars from '../../../../platform/useVerseSystemBars.js';
 import {
   Archive, ArrowLeft, Bookmark, Library, ListFilter, Loader2, Menu, PenLine, Send as Share2, Star, User,
 } from "lucide-react";
@@ -49,6 +50,7 @@ export default function ReaderInkArchiveRoot({
   const frameRef = useRef(null);
   const { isPhone } = useMobileViewport();
   useVerseFieldReveal(frameRef, isPhone);
+  useVerseSystemBars(frameRef, isPhone, resolvedDesignStyle);
   const {
     works, archivedWorks, savedWorks, resources, loading, paging, nextCursor,
     archivedCursor, archivedPaging, resourceCursor, resourcesPaging,
