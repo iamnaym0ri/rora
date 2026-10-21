@@ -1,3 +1,4 @@
+import { RotateCcw } from 'lucide-react';
 // ── NAMING AND TONE PASS — the four kinds of nothing, in the DOM ────────────
 //
 // Every phase enforced that a failed read never renders as a zero and that the
@@ -128,9 +129,7 @@ export function telemetryToneWord(envelope) {
 export function telemetryReason(envelope) {
   const reason = envelope?.reason;
   if (VALUE_REASON_COPY[reason]) return VALUE_REASON_COPY[reason];
-  // An unknown reason is shown as-is rather than hidden — but de-underscored, so
-  // it reads as a phrase and not as a key.
-  if (typeof reason === "string" && reason.trim()) return `${reason.replaceAll("_", " ")}.`;
+  // Unknown server keys remain diagnostic data, never product copy.
   return "This could not be read just now.";
 }
 
@@ -204,9 +203,12 @@ export function TelemetryReadState({ status, error, onRetry, label = "this" }) {
       data-value-tone={TELEMETRY_TONE.FAILED}
     >
       <strong>Couldn&apos;t load this</strong>
-      <span>{error?.message || "A system error interrupted this read. Try again in a moment."}</span>
+      <span>{error?.reason === 'permission_denied'
+        ? "You don't have permission to view this."
+        : error?.reason === 'rate_limited' ? 'Please wait a moment, then try again.'
+          : 'This information could not be loaded. Try again in a moment.'}</span>
       {typeof onRetry === "function" && (
-        <button type="button" className="v-command-panel-insights-retry" onClick={onRetry}>Try again</button>
+        <button type="button" className="v-command-panel-insights-retry" onClick={onRetry} aria-label="Try again"><RotateCcw size={18} aria-hidden="true" /></button>
       )}
     </div>
   );
@@ -235,7 +237,7 @@ export function TelemetryAvailabilityState({ telemetry, onRetry, label = "This" 
       <strong>{heading}</strong>
       <span>{telemetryReason(envelope)}</span>
       {typeof onRetry === "function" && tone === TELEMETRY_TONE.FAILED && (
-        <button type="button" className="v-command-panel-insights-retry" onClick={onRetry}>Try again</button>
+        <button type="button" className="v-command-panel-insights-retry" onClick={onRetry} aria-label="Try again"><RotateCcw size={18} aria-hidden="true" /></button>
       )}
     </div>
   );

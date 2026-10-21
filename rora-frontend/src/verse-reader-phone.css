@@ -1,9 +1,9 @@
 .rd-compose-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
 
-/* B6's first vertical slice. Behaviour is scoped to Ink Archive phones;
+/* B6's proven Reader phone behaviour, reused by the layout compositions;
  * every colour/type role still comes from this Verse's Reader projection. */
 @media (max-width: 599.98px) {
-  .rd.rd-ink {
+  .rd:is(.rd-ink, .rd-reader-phone) {
     box-sizing: border-box;
     position: relative; top: var(--mobile-visible-top, 0px);
     height: var(--mobile-visible-height, 100%); min-height: 0; max-height: var(--mobile-visible-height, 100%);
@@ -11,20 +11,20 @@
     padding-top: var(--verse-safe-top, env(safe-area-inset-top, 0px));
     padding-bottom: var(--rd-phone-bottom);
   }
-  .rd-ink .rd-chrome {
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome {
     display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px;
     align-items: center; gap: 4px; padding: 4px 12px 0;
     flex: none; background: var(--rdz-mast-bg, var(--rd-bg));
   }
-  .rd-ink .rd-chrome > .nm { grid-column: 2; grid-row: 1; width: 100%; text-align: center; margin: 0; font-family: var(--rora-font-display, var(--rd-italic)); white-space: normal; overflow-wrap: anywhere; }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome > .nm { grid-column: 2; grid-row: 1; width: 100%; text-align: center; margin: 0; font-family: var(--rora-font-display, var(--rd-italic)); white-space: normal; overflow-wrap: anywhere; }
   .rd-phone-exit, .rd-phone-menu {
     min-width: 44px; min-height: 44px; display: grid; place-items: center;
     padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--rd-tx);
   }
   .rd-phone-exit { grid-column: 1; grid-row: 1; }
   .rd-phone-menu { grid-column: 3; grid-row: 1; }
-  .rd-ink .rd-chrome .rd-nav { grid-row: 2; grid-column: 1 / -1; width: 100%; max-width: none; overflow-x: auto; padding: 4px 0; gap: 2px; }
-  .rd-ink .rd-chrome .rd-nav button { min-height: 44px; flex: 1 0 auto; padding-inline: 10px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome .rd-nav { grid-row: 2; grid-column: 1 / -1; width: 100%; max-width: none; overflow-x: auto; padding: 4px 0; gap: 2px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome .rd-nav button { min-height: 44px; flex: 1 0 auto; padding-inline: 10px; }
   .rd.rd-ink .rd-chrome .rd-mast-acts { display: none; }
   .verse-surface:has(.rd-ink) > .rora-cmd-launcher { display: none; }
   .rd-ink .rd-scroll { min-height: 0; overscroll-behavior: contain; scroll-padding-block: 16px; }
@@ -48,53 +48,53 @@
   .rd-ink .rd-work h3 { font-size: 22px; }
   .rd-ink .rd-work-open { min-height: 44px; }
   .rd-ink .rd-work .excerpt { font-size: 15px; line-height: 1.55; margin: 0; }
-  .rd-ink .rd-work .foot { gap: 7px; }
-  .rd-ink .rd-work .rd-profile-link { min-height: 44px; }
-  .rd-ink .rd-topics button { min-height: 44px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-work .foot { gap: 7px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-work .rd-profile-link { min-height: 44px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-topics button { min-height: 44px; }
 
-  .rd-ink .rd-note-scrim, .rd-command-page .rd-note-scrim {
+  :is(.rd-ink, .rd-reader-phone) .rd-note-scrim, .rd-command-page .rd-note-scrim {
     top: var(--mobile-visible-top, 0px); bottom: auto;
     height: var(--mobile-visible-height, 100%); box-sizing: border-box;
     padding: var(--verse-safe-top, env(safe-area-inset-top, 0px)) 0 var(--rd-phone-bottom);
     align-items: end;
   }
-  .rd-ink .rd-note, .rd-command-page .rd-note {
+  :is(.rd-ink, .rd-reader-phone) .rd-note, .rd-command-page .rd-note {
     max-height: 100%; width: 100%; margin: 0; min-height: 0;
   }
-  .rd-ink .rd-note-body, .rd-command-page .rd-note-body { min-height: 0; overscroll-behavior: contain; }
-  .rd-ink :is(input, textarea, select) { scroll-margin-block: 20px; }
-  .rd-ink .rd-note .rd-cmsg.warn, .rd-command-page .rd-note .rd-cmsg.warn { color: var(--rd-tx); }
-  .rd-ink .rd-note .rd-cmsg.warn svg, .rd-command-page .rd-note .rd-cmsg.warn svg { color: var(--rd-brass); }
+  :is(.rd-ink, .rd-reader-phone) .rd-note-body, .rd-command-page .rd-note-body { min-height: 0; overscroll-behavior: contain; }
+  :is(.rd-ink, .rd-reader-phone) :is(input, textarea, select) { scroll-margin-block: 20px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-note .rd-cmsg.warn, .rd-command-page .rd-note .rd-cmsg.warn { color: var(--rd-tx); }
+  :is(.rd-ink, .rd-reader-phone) .rd-note .rd-cmsg.warn svg, .rd-command-page .rd-note .rd-cmsg.warn svg { color: var(--rd-brass); }
 
   /* Continuous text belongs to the live Reader scroll owner, with no nested
    * horizontal gestures. The existing paged implementation remains in Focus. */
-  .rd-ink .rd-readerview[data-phone-reading] { width: 100%; padding: 8px 0 24px; }
-  .rd-ink .rd-readerview[data-phone-reading].paper { padding: 16px; }
-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-topline { display: flex; flex-direction: column; gap: 24px; }
-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-bar { order: 0; display: flex; width: 100%; max-width: none; gap: 4px; flex-wrap: wrap; padding: 0; margin: 0; }
-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-bar :is(button, .rd-ghostbtn) { min-height: 44px; padding-inline: 8px; font-size: 13px; }
-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-head { order: 1; width: 100%; }
-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-head h1 { font-size: clamp(28px, 8vw, 38px); overflow-wrap: anywhere; }
-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-byline { display: flex; flex-direction: column; align-items: start; gap: 12px; }
-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-page { margin-top: 24px; padding: 0; border: 0; box-shadow: none; background: transparent; }
-  .rd-ink .rd-rv-body.rd-continuous { width: 100%; max-width: 68ch; min-height: 0; height: auto; overflow: visible; columns: auto; font-size: 18px; line-height: 1.75; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] { width: 100%; padding: 8px 0 24px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].paper { padding: 16px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-topline { display: flex; flex-direction: column; gap: 24px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-bar { order: 0; display: flex; width: 100%; max-width: none; gap: 4px; flex-wrap: wrap; padding: 0; margin: 0; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-bar :is(button, .rd-ghostbtn) { min-height: 44px; padding-inline: 8px; font-size: 13px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-head { order: 1; width: 100%; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-head h1 { font-size: clamp(28px, 8vw, 38px); overflow-wrap: anywhere; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-byline { display: flex; flex-direction: column; align-items: start; gap: 12px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-page { margin-top: 24px; padding: 0; border: 0; box-shadow: none; background: transparent; }
+  :is(.rd-ink, .rd-reader-phone) .rd-rv-body.rd-continuous { width: 100%; max-width: 68ch; min-height: 0; height: auto; overflow: visible; columns: auto; font-size: 18px; line-height: 1.75; }
   .rd-reading-options { display: grid; gap: 12px; margin-top: 20px; }
-  .rd-ink .rd-readerview[data-phone-reading].focus {
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus {
     display: flex; flex-direction: column; gap: 12px; overflow: hidden; top: var(--mobile-visible-top, 0px); bottom: auto; height: var(--mobile-visible-height, 100%);
     padding: calc(var(--verse-safe-top, env(safe-area-inset-top, 0px)) + 8px) 20px
       calc(var(--rd-phone-bottom) + 12px);
   }
-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-topline { display: contents; }
-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-bar { position: static; flex: none; }
-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-bar > :not([data-role="reader-back"]):not([data-role="reader-focus-toggle"]) { display: none; }
-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-head { order: 0; flex: none; }
-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-head :is(.topic, .deck, .rd-rv-meta) { display: none; }
-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-head h1 { font-size: 20px; margin: 0 0 8px; }
-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-byline { padding: 0; border: 0; }
-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-page-turner { display: flex; justify-content: space-between; width: 100%; gap: 8px; font-size: 12px; }
-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-page-turner button { min-height: 44px; font-size: 12px; padding-inline: 6px; }
-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-page { flex: 1; min-height: 0; width: 100%; margin: 0; display: block; }
-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-body.rd-paged { width: 100%; height: 100%; block-size: 100%; min-height: 0; font-size: 18px; line-height: 1.75; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-topline { display: contents; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-bar { position: static; flex: none; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-bar > :not([data-role="reader-back"]):not([data-role="reader-focus-toggle"]) { display: none; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-head { order: 0; flex: none; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-head :is(.topic, .deck, .rd-rv-meta) { display: none; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-head h1 { font-size: 20px; margin: 0 0 8px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-byline { padding: 0; border: 0; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-page-turner { display: flex; justify-content: space-between; width: 100%; gap: 8px; font-size: 12px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-page-turner button { min-height: 44px; font-size: 12px; padding-inline: 6px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-page { flex: 1; min-height: 0; width: 100%; margin: 0; display: block; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-body.rd-paged { width: 100%; height: 100%; block-size: 100%; min-height: 0; font-size: 18px; line-height: 1.75; }
 
   /* The existing command providers and forms now occupy a phone page. It
    * covers the frame, retains the underlying live list, and owns nested Back. */
@@ -188,12 +188,12 @@
  * Destination rows and consequence/mode choices retain their labels. */
 .rd-phone-icon { display: none; }
 @media (max-width: 599.98px) {
-  .rd-ink .rd-utility-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-  .rd-ink .rd-phone-icon { display: inline-block; }
-  .rd-ink :is(.rd-rv-bar button, .rd-page-turner button, .rd-reading-options button, .rd-iconbtn, .rd-note-close, .rd-comment-actions button, .rora-native-compose button, .rd-cactions button, .rd-ghostbtn, .rd-alink, .rd-scoped-error button, .rd-block .more, .rd-empty button),
+  :is(.rd-ink, .rd-reader-phone) .rd-utility-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  :is(.rd-ink, .rd-reader-phone) .rd-phone-icon { display: inline-block; }
+  :is(.rd-ink, .rd-reader-phone) :is(.rd-rv-bar button, .rd-page-turner button, .rd-reading-options button, .rd-iconbtn, .rd-note-close, .rd-comment-actions button, .rora-native-compose button, .rd-cactions button, .rd-ghostbtn, .rd-alink, .rd-scoped-error button, .rd-block .more, .rd-empty button),
   .rd-command-page .v-command-panel-head > button { min-width: 44px; min-height: 44px; }
-  .rd-ink .rd-reading-options { display: flex; flex-wrap: wrap; gap: 12px; }
-  .rd-ink .rd-reading-options button { display: inline-flex; align-items: center; justify-content: center; padding: 10px; }
-  .rd-ink .rora-native-compose > button { width: 44px; padding: 10px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-reading-options { display: flex; flex-wrap: wrap; gap: 12px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-reading-options button { display: inline-flex; align-items: center; justify-content: center; padding: 10px; }
+  :is(.rd-ink, .rd-reader-phone) .rora-native-compose > button { width: 44px; padding: 10px; }
   .rd-command-page .v-command-panel-index-exit { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-shrink: 0; text-align: left; color: var(--rd-tx); }
 }

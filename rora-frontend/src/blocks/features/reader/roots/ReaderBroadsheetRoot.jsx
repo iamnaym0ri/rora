@@ -1,3 +1,5 @@
+import useMobileViewport from '../../../../main/mobile/useMobileViewport.js';
+import ReaderPhoneLayout from './ReaderPhoneLayout.jsx';
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // READER LAYOUT — "Broadsheet" (reader.layout.broadsheet.v1).
 //
@@ -48,7 +50,7 @@ const ROOM_LABEL = {
   archived: "Archived",
 };
 
-export default function ReaderBroadsheetRoot({
+function ReaderBroadsheetDesktopRoot({
   server, semantic, presentation, actions, derived, identity,
   paperMode, setPaperMode, resolvedDesignStyle, focusRefs, overlays,
   setupOpen, onToggleSetupOpen, workRowCtx,
@@ -725,4 +727,10 @@ export default function ReaderBroadsheetRoot({
       {overlays}
     </section>
   );
+}
+
+export default function ReaderBroadsheetRoot(props) {
+  const { isPhone } = useMobileViewport();
+  const preview = useDraftPreview();
+  return isPhone && !preview ? <ReaderPhoneLayout {...props} layout="broadsheet" /> : <ReaderBroadsheetDesktopRoot {...props} />;
 }

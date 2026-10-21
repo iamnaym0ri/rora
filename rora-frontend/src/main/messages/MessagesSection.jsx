@@ -1,3 +1,4 @@
+import { UNUSABLE_FILE_MESSAGE } from '../../platform/mediaRefusal.js';
 import { openSharedVersePost } from '../components/SharedVersePostDialog.jsx';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import { verseDisplayPacket } from '../utils/verseDisplay.js';
@@ -3019,6 +3020,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         // "Not confirmed": the menu offers "Remove from this phone" (the server is asked to cancel it).
         pending: false, failed: true, failUnknown: stopped.outcome === "unknown",
         failLabel: stoppedSendLabel(stopped.outcome, stopped.reason),
+        ...(stopped.retry === false ? { failRetry: false } : {}),
         ...(released ? { postedAfter: null } : {}),
       };
       // "Not sent": never posted again by itself, and kept past this screen
@@ -3247,6 +3249,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // Retry always uses the retained operation. An older unsent row without its
   // original operation cannot safely be resent. Missing files are reselected.
   const retryFailedMainMessage = useCallback(async (message) => {
+    if (message.failRetry === false) return;
     const job = failedSendsRef.current.get(String(message.id));
     if (!job || job.final) return;
     if (job.actions?.get()?.removal || job.actions?.get()?.state === "remove_pending") {
@@ -3365,7 +3368,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       const saved = actions?.get();
       const removing = saved?.removal || saved?.state === "remove_pending";
       const shown = unsentRow(entry, user.id, { retry: recovering && !removing });
-      if (recovering && !removing && entry.files.length) Object.assign(shown, { failRetry: true, failLabel: 'Reselect the same files to retry. The original message is kept.' });
+      if (recovering && !removing && entry.files.length && entry.reason !== UNUSABLE_FILE_MESSAGE) Object.assign(shown, { failRetry: true, failLabel: 'Reselect the same files to retry. The original message is kept.' });
       if (removing) Object.assign(shown, { failRetry: false, failUnknown: true, failLabel: saved.message || "Removal is pending. Sending stays stopped." });
       failedSendsRef.current.set(entry.id, {
         optimisticId: entry.id, threadId, payload: unsentPayload(entry), files: [],

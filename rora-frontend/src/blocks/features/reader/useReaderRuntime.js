@@ -103,6 +103,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const generation = generationRef.current.value;
   const resourceClient = useMemo(() => createVerseResourcesClient(axios), []);
   const [runtime, setRuntime] = useState(null);
+  const [workListRequest, setWorkListRequest] = useState(0);
   const [works, setWorks] = useState([]);
   const [archivedWorks, setArchivedWorks] = useState([]);
   const [savedWorks, setSavedWorks] = useState([]);
@@ -1418,7 +1419,10 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     generation,
     actions: {
       "new-work": () => beginCompose(null),
-      "feature-work": () => setSection("archive"),
+      "feature-work": () => requestTransition(() => {
+        setSection("archive");
+        setWorkListRequest(value => value + 1);
+      }),
       "open-references": () => setSection("references"),
       "add-reference": openAddReference,
       "edit-profile": openIdentityEditor,
@@ -1427,7 +1431,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       "share-archive": () => { void shareArchive(); },
       "view-setup": () => emitIntent?.({ type: "OPEN_COMMAND_PANEL", from: "ReaderRuntimeModel", payload: { initialSection: "setup" } }),
     },
-  }), [beginCompose, emitIntent, generation, openAddReference, openCuratorEditor, openIdentityEditor, setSection, shareArchive, verseId]);
+  }), [requestTransition, beginCompose, emitIntent, generation, openAddReference, openCuratorEditor, openIdentityEditor, setSection, shareArchive, verseId]);
 
   // A success confirmation is transient; a failure stays until the reader
   // dismisses it or a newer result replaces it.
@@ -1460,7 +1464,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     },
     semantic: { capabilities, topicPresets, setupTasks },
     presentation: {
-      nav, activeWork, compose, draft, dirty, draftError, pending, discard, confirmAction,
+      nav, workListRequest, activeWork, compose, draft, dirty, draftError, pending, discard, confirmAction,
       identityEditor, curatorEditor, profileOverlay, discussion, setupVisible, textNote, toast, notice,
     },
     actions: {

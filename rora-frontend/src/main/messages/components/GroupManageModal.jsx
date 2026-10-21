@@ -1,3 +1,4 @@
+import { unusableFileError, UNUSABLE_FILE_MESSAGE } from '../../../platform/mediaRefusal.js';
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -136,7 +137,11 @@ export default function GroupManageModal({ open, threadId, viewerId, onClose, on
     try {
       await fn();
     } catch (err) {
-      setError(err?.response?.data?.message || "That didn't go through.");
+      if (unusableFileError(err)) {
+        setAvatarFile(null);
+        setAvatarPreview(current => { if (current) URL.revokeObjectURL(current); return ''; });
+        setError(UNUSABLE_FILE_MESSAGE);
+      } else setError(err?.response?.data?.message || "That didn't go through.");
     } finally {
       setBusy("");
     }

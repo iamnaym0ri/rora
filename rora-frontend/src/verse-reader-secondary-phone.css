@@ -1,0 +1,38 @@
+/* Two phone homes, dressed only by the current Reader presentation. */
+@media (max-width: 599.98px) {
+  .verse-surface:has(.rd-reader-phone) > .rora-cmd-launcher { display: none; }
+  .rd-reader-phone { display: flex; flex-direction: column; overflow: hidden; }
+  .rd-reader-phone .rd-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 16px; }
+  .rd-reader-phone .rd-phone-page { padding: 20px 20px 32px; min-width: 0; }
+  .rd-reader-phone .rd-phone-page > * { min-width: 0; max-width: 100%; }
+  .rd-reader-phone :is(h1,h2,h3,p,strong,small,button) { overflow-wrap: anywhere; }
+  .rd-reader-phone h1 { font: 400 calc(30px * var(--rdz-archive-name-scale, 1))/1.2 var(--rdz-archive-name-font, var(--rd-italic)); margin: 8px 0 12px; color: var(--rdz-archive-name-color, var(--rd-tx)); }
+  .rd-reader-phone h2 { font: 500 21px/1.3 var(--rd-italic); margin: 0 0 12px; color: var(--rd-tx); }
+  .rd-reader-phone .rd-phone-description { font: 15px/1.65 var(--rd-ui); color: var(--rd-dim); margin: 0 0 28px; }
+  .rd-reader-phone .rd-phone-heading { margin-bottom: 20px; }
+  .rd-reader-phone :is(.rd-room-destinations,.rd-room-topics,.rd-room-desk) { margin-block: 24px; }
+  .rd-reader-phone .rd-room-destinations > button { display: grid; grid-template-columns: 24px minmax(0,1fr) 20px; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--rd-line); background: transparent; color: var(--rd-tx); text-align: start; font: 500 17px/1.5 var(--rd-ui); }
+  .rd-reader-phone .rd-room-number { font: 12px/1.5 var(--rd-mono); color: var(--rd-dim); }
+  .rd-reader-phone .rd-room-topics > button { display: grid; grid-template-columns: minmax(0,1fr) 20px; width: 100%; min-height: 64px; gap: 4px 12px; margin-block: 8px; padding: 16px; text-align: start; border: 1px solid var(--rd-line); border-radius: 6px; background: var(--rdz-topicrail-bed, var(--rd-panel)); color: var(--rdz-topicrail-ink, var(--rd-tx)); font: 500 20px/1.35 var(--rd-italic); }
+  .rd-reader-phone .rd-room-topics small { grid-column: 1; color: var(--rdz-topicrail-dim, var(--rd-dim)); font: 13px/1.5 var(--rd-ui); }
+  .rd-reader-phone .rd-room-topics svg { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+  .rd-reader-phone .rd-room-desk { border-top: 1px solid var(--rd-line-s); padding-top: 24px; }
+  .rd-reader-phone .rd-edition-lead { padding: 4px 0 24px; border-bottom: 3px double var(--rd-line-s); }
+  .rd-reader-phone .rd-edition-lead h1 { font-family: var(--rdz-work-title-font, var(--rd-italic)); color: var(--rd-tx); font-size: 36px; line-height: 1.12; }
+  .rd-reader-phone .rd-edition-deck { font: 18px/1.55 var(--rd-serif); color: var(--rd-tx); margin: 12px 0; }
+  .rd-reader-phone .rd-edition-byline { font: 12px/1.7 var(--rd-mono); color: var(--rd-dim); }
+  .rd-reader-phone .rd-edition-begin { display: grid; place-items: center; min-width: 48px; min-height: 48px; margin-top: 16px; border: 1px solid var(--rd-line-s); border-radius: 50%; background: var(--rd-elev); color: var(--rd-tx); }
+  .rd-reader-phone .rd-edition-also { margin-block: 24px; }
+  .rd-reader-phone .rd-edition-also > button { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; min-height: 64px; width: 100%; padding: 16px 0; text-align: start; border: 0; border-bottom: 1px solid var(--rd-line); background: transparent; color: var(--rd-tx); }
+  .rd-reader-phone .rd-edition-also strong { font: 400 22px/1.3 var(--rdz-work-title-font, var(--rd-italic)); }
+  .rd-reader-phone .rd-edition-also :is(small,span) { font: 12px/1.5 var(--rd-mono); color: var(--rd-dim); }
+  .rd-reader-phone .rd-edition-also span { display: flex; align-items: center; justify-content: space-between; }
+  .rd-reader-phone .rd-edition-catalogue { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--rd-line-s); }
+  .rd-reader-phone .rd-topics { flex-wrap: wrap; }
+  .rd-reader-phone .rd-topics-scroll { min-width: 0; flex-wrap: wrap; overflow: visible; }
+  .rd-reader-phone .rd-work { padding: 18px 0; gap: 8px; min-height: 0; }
+  .rd-reader-phone .rd-work h3 { font-size: 22px; }
+  .rd-reader-phone .rd-work .excerpt { font-size: 15px; line-height: 1.55; }
+  .rd-reader-phone :is(.rd-work-open,.rd-profile-link,.rd-topics button) { min-height: 44px; }
+  .rd-reader-phone .rd-work .foot { flex-wrap: wrap; gap: 8px; }
+}

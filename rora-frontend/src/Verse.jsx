@@ -140,7 +140,7 @@ export default function Verse({ payload }) {
   const blockMode = useVerseBlockMode();
   const { isPhone } = useMobileViewport();
   const inkPhone = isPhone && manifest?.recipe?.key === 'reader'
-    && (!recipeState?.layoutKey || recipeState.layoutKey === 'reader.layout.ink_archive.v1');
+    && (!recipeState?.layoutKey || ['reader.layout.ink_archive.v1', 'reader.layout.reading_room.v1', 'reader.layout.broadsheet.v1'].includes(recipeState.layoutKey));
   const commandBackRef = useRef(null);
 
   const { layout, features, regions } = payload;

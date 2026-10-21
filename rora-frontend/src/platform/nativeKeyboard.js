@@ -72,7 +72,7 @@ function revealFocusedField() {
       // Ink's phone frame already subtracts the native cover. Reveal within
       // that live scrollport without adding the same keyboard space twice.
       // Main retains its existing anchored-sheet policy.
-      if (field.closest('.rd-ink, .rd-command-page')
+      if (field.closest('.rd-ink, .rd-reader-phone, .rd-command-page')
         && scroller.getBoundingClientRect().bottom <= window.innerHeight - cover + 1) {
         undoReveal();
         scroller.scrollBy({ top: hidden, behavior: 'auto' });

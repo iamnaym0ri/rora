@@ -52,7 +52,7 @@ test("a 413 says why: the server's words, or the status's when a proxy answers w
 test("known refusal codes are worded for people", () => {
   assert.equal(sendFailureDecision(answered(400, { code: "invalid_gif" }), 0).reason, "That GIF couldn’t be sent. Try another.");
   assert.equal(sendFailureDecision(answered(400, { code: "too_many_files", message: "Too many attachments uploaded." }), 0).reason, "Up to 3 attachments can go in one message.");
-  assert.equal(sendFailureDecision(answered(400, { code: "file_too_large" }), 0).reason, "An attachment is over the 12 MB limit.");
+  assert.equal(sendFailureDecision(answered(400, { code: "file_too_large" }), 0).reason, "this file can't be used");
 });
 
 test("a committed answer settles, whatever its status", () => {

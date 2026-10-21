@@ -2,6 +2,8 @@
 
 ## Android
 
+**Current: first Unit C client-progress.** [Reader homes/task/Q10 report](android/unit-c-reader-2026-10-21.md). Exact server c9963f51 merged; Reading Room and Broadsheet phone compositions added on the proven frame. Final A16 receipts follow below. Prior Ink slice evidence is carried except the documented common task copy/navigation fixes.
+
 **Current corrective Ink-only client-slice: I6-SLICE-05 colour class.** Read the [report](android/command-state-colors-2026-10-21.md), [receipt and hashes](android/evidence/command-state-colors/verification.json), then [ledger](ledger.md). Executable/build `f5e58bc76cb78325fad2ad48547226fac0f3d7e6`; the publication adds docs/evidence only. Product delta from reviewed33140e42 is two CSS files; no server merge or Unit C expansion.
 
 - B6-1.16/.24: 348 literal Command colour declarations and 14 text-opacity declarations mapped to Reader-only scheme tokens. Non-Reader fallbacks reconstruct exactly; fonts/geometry/handlers unchanged. Preview alpha and chart visibility preserved. Dark placeholder fixed as part of the class sweep.

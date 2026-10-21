@@ -3964,6 +3964,12 @@ export default function VerseNav() {
           if (!resolvedVerseId) {
             return unavailable(COMMAND_REASON.DEPENDENCY_DOWN, "This Verse isn't fully loaded yet. Try again in a moment.");
           }
+          if (readerAction === "add-reference" && typeof intent.onPanelNavigate === "function") {
+            // This task belongs to the current panel. Reopening the same overlay
+            // keeps its old search state and hides the newly requested form.
+            intent.onPanelNavigate({ initialSection: "resources", resourceAction: "create" });
+            return accepted({ ownsOverlay: true, message: null });
+          }
           const result = dispatchRecipeRuntimeAction({
             recipeKey: "reader",
             verseId: resolvedVerseId,

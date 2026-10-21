@@ -75,7 +75,7 @@ export default function ReaderDialog({
     // Only restore what this overlay itself silenced, so a stacked overlay can
     // never un-silence the archive for the overlay still underneath it.
     const silenced = [];
-    const isolateFrame = Boolean(scrim.closest('.rd-ink, .rd-command-page'));
+    const isolateFrame = Boolean(scrim.closest('.rd-ink, .rd-reader-phone, .rd-command-page'));
     let branch = scrim;
     do {
       for (const node of branch.parentElement?.children || []) {

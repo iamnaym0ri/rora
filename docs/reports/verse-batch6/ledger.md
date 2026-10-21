@@ -1,5 +1,10 @@
 # VERSE-B6 Stage 1 live ledger
 
+## Unit C first implementation checkpoint — 21 October
+
+B6-1.09/.10/.16/.17/.19/.22/.23/.24 and .06 advance in this implementation commit. [Report](android/unit-c-reader-2026-10-21.md). Reader homes and command task navigation implemented; independent review, physical evidence and owner acceptance remain separate. Server c9963f51 merged. Final build source and A16 receipt follow in the evidence-only publication commit. Unit B a4662cfa awaits iPhone colour observation, with other passes carried.
+
+
 Current corrective [I6-SLICE-05 colour-class slice](android/command-state-colors-2026-10-21.md), executable `f5e58bc76cb78325fad2ad48547226fac0f3d7e6`: B6-1.16/.24 in progress with implemented repair, 4/4 browser and 56-surface/76-capture A16 proof. Every sampled text role passes composited AA; minimum6.34 cream/7.59 dark. Ordinary786497d3 restored/pulled equal, account30/12drafts/0actions/exact journal preserved. [Receipt](android/evidence/command-state-colors/verification.json): 394 checks. iMac #643 closes SLICE-01–04; current colour-delta review and owner acceptance remain open. No server merge or Unit C expansion. Historical checkpoints below are superseded by this paragraph.
 
 Seeded 20 October 2026 Central / 21 October UTC, manifest revision 1. One row per requirement. No row is owner accepted.

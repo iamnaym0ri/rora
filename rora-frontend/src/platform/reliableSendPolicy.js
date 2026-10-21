@@ -1,3 +1,4 @@
+import { unusableFileError, UNUSABLE_FILE_MESSAGE } from './mediaRefusal.js';
 /**
  * What the DM send queue does after one failed attempt (MessagesSection; owner,
  * 8B: a message shows at once, greyed, and turns normal when the server has it).
@@ -70,6 +71,7 @@ function retryAfterMs(error, fallback) {
 // C-8.1b distinguishes the complete multipart body from an individual file.
 // Keep legacy per-file copy and unrelated errors on their existing paths.
 export function uploadRequestFailureReason(error) {
+  if (unusableFileError(error)) return UNUSABLE_FILE_MESSAGE;
   const { status, data } = error?.response || {};
   if (status === 400 && data?.code === "file_too_large" && data?.reason === "request_body_too_large") {
     return "This message is too large to send.";
@@ -120,6 +122,7 @@ export function sendFailureDecision(error, attempt, { operationState } = {}) {
     const unknown = operationState === "unknown" || (operationState == null && attempt > 0 && !definite);
     return { action: "stop", outcome: unknown ? "unknown" : "refused", reason: uploadRequestFailureReason(error) };
   }
+  if (unusableFileError(error)) return { action: 'stop', outcome: 'refused', reason: UNUSABLE_FILE_MESSAGE, retry: false };
   if (REFUSED_STATUSES.has(status)) {
     return {
       action: "stop",
@@ -142,7 +145,7 @@ export function stoppedSendLabel(outcome, reason, { retry = true } = {}) {
   if (outcome === "cancelled") return reason || "Removed before it was sent.";
   const words = [];
   if (reason) words.push(String(reason).trim().replace(/([^.!?…])$/u, "$1."));
-  if (retry) words.push(outcome === "unknown" ? "Tap to retry" : "Tap to try again");
+  if (retry && reason !== UNUSABLE_FILE_MESSAGE) words.push(outcome === "unknown" ? "Tap to retry" : "Tap to try again");
   const head = outcome === "unknown" ? "Not confirmed" : "Not sent";
   return words.length ? `${head} · ${words.join(" ")}` : head;
 }

@@ -618,7 +618,7 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
         ok: true, resources: pageResources,
         nextCursor: cursored ? null : (options.resourcesNextCursor || null),
         meta: { countKind: "loaded", count: pageResources.length },
-        viewer: { canManage: role === "owner" },
+        viewer: { canManage: role === "owner", canCreate: role === "owner" },
       }),
     });
   });

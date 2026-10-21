@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
-  testDir: './visual', testMatch: 'verse-b6-frame.spec.ts', timeout: 60000,
+  testDir: './visual', testMatch: ['verse-b6-frame.spec.ts', 'verse-b6-reader-c.spec.ts'], timeout: 60000,
   workers: 1, retries: 0, reporter: 'list',
   outputDir: '../test-results/verse-b6',
   use: { baseURL: 'http://127.0.0.1:4196', headless: true, trace: 'retain-on-failure' },

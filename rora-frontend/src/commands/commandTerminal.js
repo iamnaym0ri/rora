@@ -452,7 +452,7 @@ function fallbackMessage(result, label, handler) {
     case COMMAND_RESULT_STATE.ACCEPTED:
       return handler?.shape === DESTINATION_SHAPE.EMBEDDED
         ? `${label} is ready in this panel.`
-        : `${label} was handed off to the surface now in view.`;
+        : `${label} is open.`;
     case COMMAND_RESULT_STATE.CANCELLED:
       return `${label} was cancelled. Nothing was changed.`;
     case COMMAND_RESULT_STATE.FAILED:
