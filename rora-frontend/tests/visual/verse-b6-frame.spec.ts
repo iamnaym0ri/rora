@@ -185,21 +185,25 @@ for (const [index, preset] of [READER_PRESETS_V2[1], READER_PRESETS_V2[0]].entri
     await page.locator('button[data-section="recipe"]').click();
     // I6-SLICE-01: measure child-page roles, including alpha compositing, not
     // just the Menu index. Task labels and descriptions are primary content.
-    const roles = await page.locator('.v-command-panel-content').evaluate(root => {
+    const contrastRoles = (root: Element) => {
       const rgba = (value: string) => value.match(/[\d.]+/g)!.map(Number);
       const over = (a: number[], b: number[]) => a.slice(0, 3).map((v, i) => v * (a[3] ?? 1) + b[i] * (1 - (a[3] ?? 1)));
       const background = (e: Element): number[] => over(rgba(getComputedStyle(e).backgroundColor), e.parentElement ? background(e.parentElement) : [255, 255, 255]);
       const lum = (rgb: number[]) => rgb.map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
-      return [...root.querySelectorAll('strong, small, .v-command-panel-section-headline, .v-command-panel-group-label, .v-command-panel-control-command > span')].filter(e => e.getBoundingClientRect().height && e.textContent?.trim()).map(e => {
+      return [...root.querySelectorAll('strong, small, h2, label, legend, [role="note"], .v-command-panel-section-headline, .v-command-panel-group-label, .v-command-panel-control-command > span')].filter(e => e.getBoundingClientRect().height && e.textContent?.trim()).map(e => {
         const bg = background(e), fg = over(rgba(getComputedStyle(e).color), bg), a = lum(bg), b = lum(fg);
         return { text: e.textContent, contrast: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
       });
-    });
+    };
+    const roles = await page.locator('.v-command-panel-content').evaluate(contrastRoles);
     expect(roles.length).toBeGreaterThan(3);
     for (const role of roles) expect(role.contrast, role.text!).toBeGreaterThanOrEqual(4.5);
     await page.screenshot({ path: info.outputPath(`configuration-${index}-content.png`) });
     await page.getByRole('button', { name: /Edit archive identity/ }).click();
     await expect(page.getByLabel('Archive display name', { exact: true })).toBeVisible();
+    const editorRoles = await page.getByRole('dialog', { name: 'Edit archive identity', exact: true }).evaluate(contrastRoles);
+    expect(editorRoles.length).toBeGreaterThan(3);
+    for (const role of editorRoles) expect(role.contrast, role.text!).toBeGreaterThanOrEqual(4.5);
     await page.screenshot({ path: info.outputPath(`configuration-${index}-identity.png`) });
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
     await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();

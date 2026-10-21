@@ -63,6 +63,8 @@
   }
   .rd-ink .rd-note-body, .rd-command-page .rd-note-body { min-height: 0; overscroll-behavior: contain; }
   .rd-ink :is(input, textarea, select) { scroll-margin-block: 20px; }
+  .rd-ink .rd-note .rd-cmsg.warn, .rd-command-page .rd-note .rd-cmsg.warn { color: var(--rd-tx); }
+  .rd-ink .rd-note .rd-cmsg.warn svg, .rd-command-page .rd-note .rd-cmsg.warn svg { color: var(--rd-brass); }
 
   /* Continuous text belongs to the live Reader scroll owner, with no nested
    * horizontal gestures. The existing paged implementation remains in Focus. */
