@@ -29,12 +29,19 @@
 -- 17.6): verse_channel_access_requests has 0 rows; channels: 145
 -- members/members, 74 members/owner/announcements, 2 mod/mod.
 --
--- SENSITIVITY: SENSITIVE (authorization). It adds an admission path into
--- channels (announcements posting included) and edits two SECURITY DEFINER
--- authorization functions; it changes a constraint on an existing table; the
--- new table is covered by the account-deletion manifest (purge by user_id),
--- which is why this must be applied BEFORE an API carrying that manifest entry
--- runs a purge. Owner intent: Q6, 21 Oct; listed separately for the owner.
+-- SENSITIVITY: SENSITIVE (authorization AND account deletion). It adds an
+-- admission path into channels (announcements posting included) and edits two
+-- SECURITY DEFINER authorization functions; it changes a constraint on an
+-- existing table; and it adds three account references, all classified in the
+-- account-deletion manifest (roraArch/contracts/accountDeletion.js):
+--   user_id                               purge (the grantee's grants go),
+--   granted_by_user_id, revoked_by_user_id anonymise (set NULL: another
+--     member's grant survives a former owner's deletion without their id;
+--     the same pattern as verse_support_grants, iMac #624 SR6-07).
+-- No account FK (the purge's FK census needs none); the purge reaches these
+-- columns only through the manifest, which is why this must be applied BEFORE
+-- an API carrying that manifest runs a purge. Owner intent: Q6, 21 Oct;
+-- listed separately for the owner.
 --
 -- LOCKS. FKs take SHARE ROW EXCLUSIVE on verses, verse_chat_channels and
 -- verse_channel_access_requests for the CREATE TABLE; the constraint swap takes
@@ -48,7 +55,9 @@
 -- missing table as "no grants". ORDER: apply before the B6 API deploy.
 -- ROLLBACK: VERSE_B6_2026-10-21_channel_access_grants.rollback.sql (removes
 -- both patches exactly, drops the approve function, restores the old request
--- key when history allows; keeps the grants table and rows, no data loss).
+-- key when history allows, and DROPS the grants table: an older API's
+-- deletion manifest can't clean it, so no account identifier may outlive the
+-- rollback. Run it right after the API rollback).
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 
@@ -58,13 +67,14 @@ CREATE TABLE IF NOT EXISTS public.verse_chat_channel_grants (
   verse_id integer NOT NULL REFERENCES public.verses(verse_id) ON DELETE CASCADE,
   channel_id bigint NOT NULL REFERENCES public.verse_chat_channels(id) ON DELETE CASCADE,
   user_id bigint NOT NULL,
-  granted_by bigint NOT NULL,
+  -- Nullable: account deletion detaches a deleted granting owner (anonymise).
+  granted_by_user_id bigint,
   access_request_id bigint REFERENCES public.verse_channel_access_requests(id) ON DELETE SET NULL,
   status text NOT NULL DEFAULT 'active',
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   revoked_at timestamptz,
-  revoked_by bigint,
+  revoked_by_user_id bigint,
   CONSTRAINT verse_chat_channel_grants_channel_user_key UNIQUE (channel_id, user_id),
   CONSTRAINT verse_chat_channel_grants_status_check CHECK (status IN ('active', 'revoked')),
   CONSTRAINT verse_chat_channel_grants_revoked_shape CHECK ((status = 'revoked') = (revoked_at IS NOT NULL))
@@ -137,11 +147,11 @@ BEGIN
      SET status = 'approved', resolved_at = now(), resolved_by = p_owner_user_id
    WHERE id = r.id;
 
-  INSERT INTO public.verse_chat_channel_grants (verse_id, channel_id, user_id, granted_by, access_request_id)
+  INSERT INTO public.verse_chat_channel_grants (verse_id, channel_id, user_id, granted_by_user_id, access_request_id)
   VALUES (p_verse_id, r.channel_id, r.user_id, p_owner_user_id, r.id)
   ON CONFLICT (channel_id, user_id) DO UPDATE
-     SET status = 'active', granted_by = EXCLUDED.granted_by, access_request_id = EXCLUDED.access_request_id,
-         revoked_at = NULL, revoked_by = NULL, updated_at = now()
+     SET status = 'active', granted_by_user_id = EXCLUDED.granted_by_user_id, access_request_id = EXCLUDED.access_request_id,
+         revoked_at = NULL, revoked_by_user_id = NULL, updated_at = now()
   RETURNING id INTO v_grant;
 
   RETURN QUERY SELECT 'approved'::text, v_grant;

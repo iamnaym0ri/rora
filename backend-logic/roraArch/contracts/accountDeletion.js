@@ -176,6 +176,9 @@ export const DELETION_MANIFEST = Object.freeze([
   // The table must exist before an API carrying this entry runs a purge
   // (VERSE_B6_2026-10-21_channel_access_grants.sql is applied first).
   { table: "verse_chat_channel_grants",       columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  // The owner who granted or withdrew it (SR6-07): detached, so another
+  // member's grant survives a former owner's deletion without their id.
+  { table: "verse_chat_channel_grants", columns: ["granted_by_user_id", "revoked_by_user_id"], disposition: DISPOSITION.ANONYMISE },
   { table: "call_participants",               columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "main_message_participants",       columns: ["user_id"],        disposition: DISPOSITION.PURGE },
 

@@ -10486,6 +10486,9 @@ function channelSlugFromChannelKey(channelKey) {
 // VERSE-B6 CH-HIST-1: an opaque history position, bound to the room/channel it
 // came from. It only names a place in the list; every page re-runs the full
 // read authority.
+const CHAT_CURSOR_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CHAT_CURSOR_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
+
 function encodeChatHistoryCursor(row, { roomId, channelId }) {
   return Buffer.from(JSON.stringify({ v: 1, t: String(row.created_at), i: String(row.id),
     r: Number(roomId), c: channelId == null ? null : Number(channelId) })).toString("base64url");
@@ -10496,9 +10499,12 @@ function decodeChatHistoryCursor(raw, { roomId, channelId }) {
     const value = JSON.parse(Buffer.from(String(raw), "base64url").toString("utf8"));
     if (value?.v !== 1 || Number(value.r) !== Number(roomId)
         || (value.c == null ? channelId != null : Number(value.c) !== Number(channelId))) return null;
+    // SR6-08: only a canonical UUID and a strict ISO-8601 timestamptz
+    // (PostgREST's form, up to microseconds, kept as the exact string, never
+    // round-tripped through Date) may reach the keyset predicate.
     const createdAt = String(value.t || "");
     const id = String(value.i || "");
-    if (!Number.isFinite(Date.parse(createdAt)) || !/^[0-9a-f-]{1,64}$/i.test(id)) return null;
+    if (!CHAT_CURSOR_TIMESTAMP.test(createdAt) || !Number.isFinite(Date.parse(createdAt)) || !CHAT_CURSOR_UUID.test(id)) return null;
     return { createdAt, id };
   } catch {
     return null;

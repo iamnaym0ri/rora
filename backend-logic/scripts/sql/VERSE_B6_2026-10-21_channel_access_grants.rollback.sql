@@ -7,12 +7,15 @@
 -- member now has two denied or two approved rows, the partial "one pending"
 -- index is kept and a NOTICE says so; no row is deleted).
 --
--- The grants table and its rows are KEPT (no data loss): nothing reads them
--- once the API and these functions are rolled back. Dropping them is a
--- separate, explicit owner decision:
---   DROP TABLE public.verse_chat_channel_grants;
--- Roll the API back FIRST if C6-CH-GRANT must disappear entirely: the B6 API
--- reads grants and lists the table in the account-deletion manifest.
+-- The grants table is DROPPED (iMac #624 SR6-07). Its rows hold account
+-- identifiers (grantee, granting and revoking owner) that only the B6 API's
+-- deletion manifest reaches; after an API rollback an account purge could no
+-- longer clean them. They are authorization state that only the B6 API uses,
+-- so the rollback restores the pre-B6 database exactly. Data lost: who was
+-- granted which channel (the approved requests remain as history).
+-- ORDER: roll the API back FIRST, then run this at once (the B6 API's purge
+-- would fail on a missing table; a purge in the gap leaves grant rows only
+-- until this drop).
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 
@@ -51,6 +54,7 @@ END
 $rollback$;
 
 DROP FUNCTION IF EXISTS public.approve_channel_access_request_v1(integer, bigint, bigint);
+DROP TABLE IF EXISTS public.verse_chat_channel_grants;
 
 DO $rollback$
 BEGIN

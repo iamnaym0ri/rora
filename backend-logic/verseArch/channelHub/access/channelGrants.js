@@ -69,7 +69,7 @@ export async function hasActiveChannelGrant({ channelId, userId }, db = supabase
 /** The owner's view: every active grant in the Verse. */
 export async function listVerseChannelGrants({ verseId }, db = supabase) {
   const { data, error } = await db.from(CHANNEL_GRANT_TABLE)
-    .select("id, verse_id, channel_id, user_id, granted_by, access_request_id, status, created_at, updated_at")
+    .select("id, verse_id, channel_id, user_id, granted_by_user_id, access_request_id, status, created_at, updated_at")
     .eq("verse_id", Number(verseId))
     .eq("status", CHANNEL_GRANT_STATUS.ACTIVE)
     .order("created_at", { ascending: false })
@@ -112,7 +112,7 @@ export async function approveChannelAccessRequest({ verseId, requestId, ownerUse
 export async function revokeChannelGrant({ verseId, channelId, userId, revokerUserId }, db = supabase) {
   const now = new Date().toISOString();
   const { data, error } = await db.from(CHANNEL_GRANT_TABLE)
-    .update({ status: CHANNEL_GRANT_STATUS.REVOKED, revoked_at: now, revoked_by: Number(revokerUserId), updated_at: now })
+    .update({ status: CHANNEL_GRANT_STATUS.REVOKED, revoked_at: now, revoked_by_user_id: Number(revokerUserId), updated_at: now })
     .eq("verse_id", Number(verseId))
     .eq("channel_id", Number(channelId))
     .eq("user_id", Number(userId))

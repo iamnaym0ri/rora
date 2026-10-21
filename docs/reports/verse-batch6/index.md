@@ -4,7 +4,14 @@ One section per role, each kept current by its owner so a fresh session can resu
 
 ## server
 
-**Current state (2026-10-21, after set 8 + SR6-06, one commit):**
+**Current state (2026-10-21, after set 10):**
+- **Set 10** (report `server/set10-2026-10-21.md`) fixes the iMac's #624 on `57f162fc`:
+  - SR6-06: real byte-inspector refusals are typed through the real upload path;
+  - SR6-07: grant actor columns are anonymised on account deletion, and the rollback drops the table;
+  - SR6-08: cursor UUID/timestamp validation.
+  The **grants migration is revised: sha256 `6f383961…`, rollback `370c1675…`** (supersedes `6b72dc06…`/`f92230e3…`). Pre-existing finding outside B6: `audience_token_verse_grants.granted_by_user_id` is not in the deletion manifest.
+
+**Earlier (set 8 + SR6-06 first pass, `57f162fc`):**
 - **This commit** recovers the interrupted set 8 turn (unchanged) and fixes the iMac's #606: SR6-06 typed permanent upload outcomes, committed-winner reconciliation, and the wording/label corrections. Contracts revision 9. Report `server/set8-2026-10-21.md` §6.
 - **Set 8** (report `server/set8-2026-10-21.md`): the owner's Q4 (option B: anonymous artist on the public wall, canonical /s share links), Q5 (the Verse mute on Main's comment path; approved Main change "owner Q5 21 Oct"), Q6 (NEW SYSTEM per-member channel grants, C6-CH-GRANT, CH-L1 closed) and the approved repairs SC-4, SC-OP and CH-HIST-1. Contracts revision 8.
 - **Two migrations written and proven, neither applied:** `VERSE_B6_2026-10-21_channel_access_grants.sql` (SENSITIVE, sha256 `6b72dc06…`, apply **before** the API) and `VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql` (`d41a871b…`, apply **after** the API).
@@ -27,14 +34,14 @@ One section per role, each kept current by its owner so a fresh session can resu
 - Combined branch `server/verse-b6-r`: not created yet.
 
 **Release-proposal inputs so far (for `server-assemble`):**
-1. The grants migration (Q6), applied **before** the API deploy: `server/set8-2026-10-21.md` §2. SENSITIVE, listed separately.
+1. The grants migration (Q6), applied **before** the API deploy: `server/set10-2026-10-21.md` §2 (revised; SENSITIVE: authorization + account deletion; rollback = API first, then drop).
 2. Backend deploy: backend bytes differ from `1805fe28`. Production has `RORA_VERIFIER_KEY_ACTIVE`/`_K1` (names checked), which Showcase create now needs.
 3. The report-uniqueness migration, applied **after** the API: `server/sr6-address-2026-10-21.md` §3. Sensitivity low.
 4. Gate C6-NATIVE-01: native `1a00eb44` only with every /verse input surface proven on iPhone.
 5. Client contract: Reader and Showcase create resends become safe only once the B6 backend is live.
 
 **Read, in order:**
-1. `docs/reports/verse-batch6/server/set8-2026-10-21.md` (Q4–Q6, SC-4, SC-OP, CH-HIST-1, the grants migration), then `set7-2026-10-21.md` (freeze reconciliation, C6-CH-HIST), then `docs/reports/verse-batch6/server/sr6-address-2026-10-21.md` (set 6: finding → fix → test, the migration, android's contract changes, limits).
+1. `docs/reports/verse-batch6/server/set10-2026-10-21.md` (#624 fixes, revised grants migration), then `set8-2026-10-21.md` (Q4–Q6, SC-4, SC-OP, CH-HIST-1), then `set7-2026-10-21.md` (freeze reconciliation, C6-CH-HIST), then `docs/reports/verse-batch6/server/sr6-address-2026-10-21.md` (set 6: finding → fix → test, the migration, android's contract changes, limits).
 2. `docs/reports/verse-batch6/contracts.md`: C6-OP.1, C6-OPS, C6-SETUP, C6-LIM, C6-SCHEMA (revision 6), then C6-CMD.R/SC/CH/SH, C6-DS, C6-MAIN, C6-AUTH, C6-ID, C6-FRAME-01, C6-NATIVE-01.
 3. `docs/reports/verse-batch6/server/set4-2026-10-21.md`, `set3-2026-10-21.md`, `set2-2026-10-21.md`, `unit-a-2026-10-20.md`, `ios-review-31456da5.md`.
 4. Evidence in `docs/reports/verse-batch6/server/evidence/`: `sr6-tests.txt`, `sr6-pgproof.json`, `set4-tests.txt`, `set3-tests.txt`, `set2-tests.txt`, `unit-a-focused-contract-tests.txt`.
@@ -50,4 +57,4 @@ One section per role, each kept current by its owner so a fresh session can resu
 - Disposable-Postgres proofs: `startDisposablePostgres(label, { image: "postgres:17" })` (the Supabase image isn't cached here). Embedded proofs need `LD_LIBRARY_PATH` pointed at a temp dir of soname symlinks to `backend-logic/node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`; never edit `node_modules`.
 - For read-only production probes, extract only the `DATABASE_URL` line from the backend `.env` (never source the whole file).
 
-**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = the server-source after this commit (#606 addressed). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.
+**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = the server-source after this commit (#624 addressed). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.

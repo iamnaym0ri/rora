@@ -182,6 +182,38 @@ describe("CH-HIST-1: the history keyset (C6-CH-HIST)", () => {
     const legacy = await read(11, { before: stamp(5) });
     expect(legacy.body.messages.map((m) => m.content)).toEqual(["m0", "m1", "m2", "m3", "m4"]);
   });
+  // SR6-08 (iMac #624): a cursor is opaque to clients, but a forged one must
+  // be refused before the keyset predicate is built.
+  const forge = (fields) => Buffer.from(JSON.stringify({ v: 1, r: 101, c: 1001, t: stamp(1), i: uuid(1), ...fields })).toString("base64url");
+  test.each([
+    ["a non-UUID id", { i: "abc" }],
+    ["a hex string that isn't a UUID", { i: "deadbeef" }],
+    ["a space-separated timestamp", { t: "2026-10-01 00:00:00" }],
+    ["a timestamp carrying filter syntax", { t: "2026-10-01T00:00:00Z),id.gt.(x" }],
+    ["more than microsecond precision", { t: "2026-10-01T00:00:00.1234567Z" }],
+    ["an impossible date", { t: "2026-13-45T99:99:99Z" }],
+    ["no timestamp", { t: "" }],
+  ])("a forged cursor with %s is 400 CHAT_CURSOR_INVALID, and no messages are read", async (_label, fields) => {
+    seed(5);
+    mocks.model.getRoomMessagesByRoomId.mockClear();
+    const response = await read(11, { cursor: forge(fields) });
+    expect(response.statusCode).toBe(400);
+    expect(response.body.code).toBe("CHAT_CURSOR_INVALID");
+    expect(mocks.model.getRoomMessagesByRoomId).not.toHaveBeenCalled();
+  });
+  test("a well-formed cursor keeps PostgreSQL's microseconds exactly (no Date round-trip)", async () => {
+    for (let n = 0; n < 6; n += 1) {
+      mocks.state.messages.push({ id: uuid(n), room_id: 101, channel_id: 1001, sender_subaccount_id: 111, content: `m${n}`,
+        created_at: `2026-10-01T00:00:0${n}.12345${n}+00:00` });
+    }
+    const first = await read(11, { limit: "3" });
+    mocks.model.getRoomMessagesByRoomId.mockClear();
+    const second = await read(11, { limit: "3", cursor: first.body.nextCursor });
+    expect(second.statusCode).toBe(200);
+    expect(mocks.model.getRoomMessagesByRoomId).toHaveBeenCalledWith(expect.objectContaining({
+      keyset: { createdAt: "2026-10-01T00:00:03.123453+00:00", id: uuid(3) } }));
+    expect(second.body.messages.map((m) => m.content)).toEqual(["m0", "m1", "m2"]);
+  });
   test("every page re-authorizes: a member removed mid-scroll gets the typed denial, no rows", async () => {
     seed(80);
     const page = await read(11, { limit: "50" });

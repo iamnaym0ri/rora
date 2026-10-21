@@ -243,7 +243,7 @@ Findings:
 
 The iMac found (I6-CH-06, C only) that the Hub reads 50 messages, replaces its rows, and the Stage adapter reports `nextCursor: null`, so a long history can't be reached.
 
-**Set 8 (CH-HIST-1 repaired, source-only):** the room/channel read now returns `nextCursor` (opaque, a `(created_at, id)` keyset bound to the room and channel) and `hasMore` (from the raw fetch, before the sender and moderation filters), and accepts `cursor=<nextCursor>`. Continue with `cursor` until `hasMore: false`; a page may be short, or even empty, while `hasMore` is true. A cursor from another room or channel, or a malformed one, is `400 CHAT_CURSOR_INVALID`. [C; I: `tests/verseB6ChannelHistoryAndGrants.test.mjs`]
+**Set 8 (CH-HIST-1 repaired, source-only):** the room/channel read now returns `nextCursor` (opaque, a `(created_at, id)` keyset bound to the room and channel) and `hasMore` (from the raw fetch, before the sender and moderation filters), and accepts `cursor=<nextCursor>`. Continue with `cursor` until `hasMore: false`; a page may be short, or even empty, while `hasMore` is true. A cursor from another room or channel, or a malformed one, is `400 CHAT_CURSOR_INVALID`. **Set 10 (SR6-08):** the cursor's id must be a canonical UUID and its timestamp a strict ISO-8601 `timestamptz` (PostgREST's form, at most microseconds, `Z` or `±hh:mm`). Both are checked before any query; the timestamp is used as the exact string, never round-tripped through `Date`, so microseconds are kept. [C; I: `tests/verseB6ChannelHistoryAndGrants.test.mjs` 24/24, including forged non-UUID ids, space-separated, injected, over-precise and impossible timestamps, and microsecond preservation]
 
 The timestamp contract below still works unchanged (older clients), with its limitation.
 
@@ -287,6 +287,11 @@ CH-L1 is closed: approving an access request admits that member. **NEW SYSTEM:**
 **Effect on reads:** the wall, dock, context, Look Into and the chat read include a granted channel, and its composer state is `enabled` (unless the member is muted, or their role can't post). Nothing else changes for anyone without a grant.
 
 **Storage:** `verse_chat_channel_grants`, migration `VERSE_B6_2026-10-21_channel_access_grants.sql` (C6-SCHEMA). The B6 API treats a missing table as "no grants", so it is correct with or without the migration.
+
+**Account deletion (set 10, SR6-07):**
+- `user_id` is purged (a deleted member's grants go).
+- `granted_by_user_id` and `revoked_by_user_id` (renamed, nullable) are anonymised: a deleted former owner's id is detached, and the other members' grants stay. This is the `verse_support_grants` pattern.
+- All three are in the deletion manifest, and both actor names are in the deletion census.
 
 **Client (android):**
 - The access-requests sheet gets an Approve action (approved = admitted; say so).
@@ -413,6 +418,8 @@ Rules (V3): never one "Saved" over partly failed writes; a local Cancel never un
     | **SR6-06:** `410 media_upload_expired` `{ retryable: false, operation: { state: "not_found" } }` | this key's upload reservation expired; nothing was committed under the key when checked | pick the file again; before starting a replacement submission (a new key, the person's choice), reconcile: read the archive |
     | **SR6-06:** `409 media_upload_key_conflict` `{ retryable: false, operation: { state: "not_found" } }` | this key's upload slot holds *different* bytes: another submission under the same key is in flight, and it may still commit | never resend changed content under this key. Reconcile first: resend the original unchanged (it replays if it committed) or read the archive; only then start a replacement (new key) |
     | **SR6-06:** `503 media_upload_transient` `{ retryable: true }` + `Retry-After` | the upload layer was briefly unavailable | resend the same key and content after `Retry-After` |
+
+    **SR6-06, set 10 (iMac #624):** a mislabeled or undecodable image reaches the Reader from the REAL upload path as the byte inspector's `AttachmentInspectionError`. `typedUploadRefusal` (`shared/mediaErrors.js`) maps every inspector code onto the permanent vocabulary: content mismatch, empty and bad name → `invalid_media_bytes`; unsupported type → `unsupported_media_type`; too large → `file_too_large`; `reason: "content_inspection"`. Nothing else becomes a definite 400. A real decode failure was already `invalid_media_bytes`. [I: `tests/verseB6ReaderUploadRefusals.test.mjs` 12/12 through the real `uploadToBucket` → `stageMediaUpload` → inspector/decoder, only the account-lifecycle RPC and bucket lookup doubled; the iMac's exact `bad.png` probe gives 503 on `57f162fc`, 400 now]
 
     **SR6-06 (server):** before any typed media 4xx is answered, the receipt is re-read. If a racing original committed under the key, ITS outcome is the answer: the replay, or `409 READER_IDEMPOTENCY_MISMATCH` when this request's content differs. The server never mints a key. [I: `tests/verseB6ReaderCreateReplay.test.mjs` 25/25, including invalid bytes, an expired stage, changed bytes racing a running original, a committed winner reconciled, and transient; 5 of these fail on `a52c6cbf`]
 
@@ -578,7 +585,7 @@ Never relax a permission to obtain data for a design.
 | Reader setup authority (L1–L3) | No | source-only: catalog `commandId`s, server projection, existing `verse_setup_tasks` record via the `setupTasks` route |
 | Reader create dedup (L6) | No migration | set 6: the existing B5 receipt trigger `record_client_operation` (kind `main_post`) on `rora_posts` is the boundary; the B6 writer inserts with the operation columns (source-only). Set 2's option (b) is no longer needed |
 | **Report open uniqueness (SR6-04)** | **Yes, for the overlap guarantee** (without it the B6 API is correct for sequential repeats only) | See the notes below the table. **Written and proven, not applied: one item in the release proposal for the owner's grant** |
-| **Channel access grants (owner Q6)** | **Yes, for approvals** (without it approve answers the typed 409, as today) | `VERSE_B6_2026-10-21_channel_access_grants.sql`; see the notes below. **SENSITIVE (authorization). Written and proven, not applied; apply BEFORE the B6 API deploy** |
+| **Channel access grants (owner Q6)** | **Yes, for approvals** (without it approve answers the typed 409, as today) | `VERSE_B6_2026-10-21_channel_access_grants.sql`; see the notes below. **SENSITIVE (authorization + account deletion). Written and proven (9/9), not applied; apply BEFORE the B6 API deploy** |
 | Archive description field (L8) | No | `builder_config.reader.description` is a key inside the existing `reader` config object (jsonb), already allowlisted by `mutationCommandRegistry.js:128` |
 | Keyed native comment edits | No (Stage 2 candidate) | would use existing `mutate_owned_rora_comment_v2` from the native routes: source-only if the receipt kinds fit; to be checked |
 | Image position-only save (L13) | No (default: restrict to upload drafts) | a route through canonical config if the owner wants it |
@@ -591,13 +598,13 @@ Never relax a permission to obtain data for a design.
 - **Proof:** PostgreSQL 17, pgproof B0–B8.
 
 **Channel access grants (owner Q6, C6-CH-GRANT) in detail:**
-- **Files:** `backend-logic/scripts/sql/VERSE_B6_2026-10-21_channel_access_grants.sql` and `…rollback.sql` (sha256 values in `server/set8-2026-10-21.md`).
+- **Files (set 10):** `backend-logic/scripts/sql/VERSE_B6_2026-10-21_channel_access_grants.sql`, sha256 `6f383961acd21599ab87c3acd24cfa3180947683f19d925aed9cb0682f2b2d92`, and `…rollback.sql`, sha256 in `server/set10-2026-10-21.md` (set 8's `6b72dc06…`/`f92230e3…` are superseded).
 - **What it adds:** a new table `verse_chat_channel_grants` (RLS on; anon and authenticated nothing; service_role SELECT and UPDATE only; FKs cascade from the Verse and the channel); the atomic `approve_channel_access_request_v1` (service_role only); `verse_channel_access_requests` UNIQUE `(channel_id, user_id, status)` replaced by one pending per member and channel; and two anchored, exactly-once patches, so that `assert_channel_hub_attachment_write_authority` and `authorize_owned_media_v4` honour an active grant.
 - **Live state:** 0 request rows; both function md5s match the fixtures.
-- **Sensitivity:** SENSITIVE (authorization: two SECURITY DEFINER authorities change, and a new admission path exists). It is also covered by the account-deletion manifest (purge by `user_id`).
+- **Sensitivity:** SENSITIVE, on two counts. Authorization: two SECURITY DEFINER authorities change, and a new admission path exists. Account deletion: three account references (`user_id` purge; `granted_by_user_id`/`revoked_by_user_id` anonymise), reached only through the manifest.
 - **Order:** apply **before** the B6 API, whose manifest lists the table. It is safe under the deployed API (with no grants, every rule answers as today).
-- **Rollback:** restores both production md5s exactly, keeps the grants (no data loss), and restores the old request key only when history fits.
-- **Proof:** PostgreSQL 17, `tests/verseB6ChannelGrants.pgproof.mjs` G0–G7, including the D-066 runtime read.
+- **Rollback (set 10):** restores both production md5s exactly, restores the old request key only when history fits, and **DROPS the grants table**, because an older API's manifest can't clean it. Order: roll the API back first, then this at once.
+- **Proof:** PostgreSQL 17, `tests/verseB6ChannelGrants.pgproof.mjs` **G0–G8 (9/9)**, including the D-066 runtime read and **G7 account deletion**. G7 runs the live purge's manifest loop (`purge_account_database_v2`, md5 `9772ff20…`) verbatim with the real manifest: a deleted grantee's grants go; a former owner who granted and withdrew grants, then transferred the Verse and deleted their account, is detached from the members' grants; every account column is classified.
 
 These are the two migrations written and proven; **neither is applied**. Both go to the single release proposal for the owner's grant, with opposite orders: grants **before** the API, report uniqueness **after**.
 
@@ -612,7 +619,8 @@ These are the two migrations written and proven; **neither is applied**. Both go
 | 3 | 2026-10-21 | backend `2609c1c9` + `db2626d1` (pin 409); docs `c0e456cd` | full C6-CMD.SC and C6-CMD.CH maps; C6-CMD.SH shared sections; SH-1 (mute ignored in Reader/Showcase discussions) fixed; R1 report-queue projection (no reporter id) and R2 report dedupe; CH-1, CH-2, CH-4, SC-3 client contracts; C6-DS (Design Studio check incl. 3 disposable-Postgres proofs); C6-OPS operation map; C6-LIM named limitations (CH-L1 with a NEW SYSTEM proposal); F2 answered (client-only) |
 | 4 | 2026-10-21 | backend `394d0d87`; this revision's docs commit | C6-FRAME-01 (android's Reader frame exit reviewed, frozen `EXIT_VERSE` reconciled); C6-ID.F2 contract: cold-entry `identity` on `/verses/resolve/:slug` |
 | 5 | 2026-10-21 | docs `48d078d8` | C6-NATIVE-01 assembly gate from the ios-review of `31456da5` (native `1a00eb44` passes; release only with every /verse input surface proven on iPhone) |
-| 9 | 2026-10-21 | this revision's commit | iMac #606: SR6-06 (typed permanent upload outcomes in C6-OP.1/C6-OPS, committed-winner reconciliation); wording: UUIDs can break ties, timestamp ties aren't confined to one transaction; disposable-PostgreSQL proofs labelled I, not P2 |
+| 10 | 2026-10-21 | this revision's commit | iMac #624: SR6-06 (real byte-inspector refusals typed, `typedUploadRefusal`); SR6-07 (grant actor columns renamed `granted_by_user_id`/`revoked_by_user_id`, nullable, anonymised; census extended; rollback drops the table; new migration sha256); SR6-08 (cursor UUID and strict timestamp validation, microseconds kept) |
+| 9 | 2026-10-21 | `57f162fc` | iMac #606: SR6-06 (typed permanent upload outcomes in C6-OP.1/C6-OPS, committed-winner reconciliation); wording: UUIDs can break ties, timestamp ties aren't confined to one transaction; disposable-PostgreSQL proofs labelled I, not P2 |
 | 8 | 2026-10-21 | same commit as 9 (set 8 recovered from the interrupted turn) | Owner Q4–Q6 and the approved repairs. C6-AUTH.Q1 decided B and implemented (anonymous artist; canonical /s share links). Q5: the Verse mute on Main's comment path (C6-MAIN; approved Main UI change "owner Q5 21 Oct"). Q6: new C6-CH-GRANT (NEW SYSTEM, migration written and proven, not applied; CH-L1 closed). SC-4 (Showcase setup existence, C6-SETUP). SC-OP (Showcase create on the B5 receipt, C6-OP.1/OPS; C6-LIM). CH-HIST-1 keyset (C6-CH-HIST). C6-SCHEMA |
 | 7 | 2026-10-21 | `a52c6cbf` | Command freeze reconciled to android `3f124096` (reader:feature-work added; reader:view-setup → embedded Setup section; embedded.setup's observed-completion helper), each reviewed against L1/C6-SETUP; C6-SETUP Reader observed-only note; new C6-CH-HIST (I6-CH-06) with named limitation CH-HIST-1 |
 | 6 | 2026-10-21 | `f74dc0b6` | iMac review #593 (SR6-01..05) addressed. C6-OP.1 rewritten on the B5 receipt boundary (atomic; typed outcomes; client contract). C6-OPS: Reader create, Verse report and Showcase create classes corrected. C6-SETUP: `done: null`. C6-LIM: "none in practice" removed; R2-overlap and SC-OP named. C6-SCHEMA: the report-uniqueness migration (written, proven, not applied) |
