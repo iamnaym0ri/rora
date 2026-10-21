@@ -107,7 +107,7 @@ vi.mock("../moderationArch/moderationHooks.js", async (importOriginal) => ({
   filterPosts: vi.fn(async (rows) => rows.map((row) => (h.removed.has(String(row.id)) ? { ...row, _moderation: { moderationState: "removed" } } : row))),
   moderateSharedContent: vi.fn(async () => ({ blocked: false })),
 }));
-vi.mock("../shareArch/publicOrigin.js", () => ({ publicSiteOrigin: () => "https://rorasocial.example" }));
+vi.mock("../shareArch/publicOrigin.js", () => ({ publicSiteOrigin: () => (h.publicOrigin === undefined ? "https://rorasocial.example" : h.publicOrigin) }));
 vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, text: async () => "{}", json: async () => ({}) })));
 
 const showcase = await import("../verseArch/recipes/showcaseRuntimeService.js");
@@ -205,6 +205,40 @@ describe("Q4: the signed-out wall follows B5's anonymous-author rule", () => {
     expect(page.works).toEqual([]);
     h.memory.tables.rora_posts.push(work(501));
     expect((await showcase.listShowcaseWorks(context, {})).works[0].artist.displayName).toBe("Studio Persona");
+  });
+});
+
+describe("E-PUBLIC-SHARE-01: the signed-out wall shares the canonical Verse link", () => {
+  const wall = () => showcase.getPublicShowcaseWall({ slug: "harbour-wall" });
+  test("share is exactly { wallUrl }, the same canonical /s/verse link members share", async () => {
+    const result = await wall();
+    expect(result.share).toEqual({ wallUrl: "https://rorasocial.example/s/verse/41/harbour-wall" });
+    const member = await showcase.resolveShowcaseShare({ verseId: 41, userId: OWNER, target: "wall" });
+    expect(result.share.wallUrl).toBe(member.url);
+    expect(result.share.wallUrl).not.toContain("/showcase/");
+  });
+  test("no configured public origin: wallUrl is null, never a relative path", async () => {
+    h.publicOrigin = null;
+    try {
+      expect((await wall()).share).toEqual({ wallUrl: null });
+    } finally { delete h.publicOrigin; }
+  });
+  test("an invite-only or private Verse has no public wall, so nothing to share (404)", async () => {
+    for (const visibility of ["invite_only", "private", null]) {
+      h.verse.visibility = visibility;
+      await expect(wall()).rejects.toMatchObject({ code: "SHOWCASE_NOT_FOUND", httpStatus: 404 });
+    }
+  });
+  test("signed-out authority: public works only, no member data, no management capability", async () => {
+    h.memory.tables.rora_posts.push(work(501, { title: "Harbour at dusk" }), work(502, {}, { visibility: "members" }));
+    const result = await wall();
+    expect(result.viewer).toEqual({ scope: "public", subaccountId: null });
+    expect(Object.entries(result.capabilities).filter(([, allowed]) => allowed).map(([name]) => name)).toEqual(["canShare"]);
+    expect(result.works.map((w) => String(w.id))).toEqual(["501"]);
+    const text = JSON.stringify(result);
+    expect(text).not.toMatch(/owner_user_id|membership|"role"|"user_id"/);
+    await expect(showcase.getPublicShowcaseWork({ slug: "harbour-wall", workId: 502 })).rejects.toMatchObject({ code: "SHOWCASE_WORK_NOT_FOUND", httpStatus: 404 });
+    expect((await showcase.getPublicShowcaseWork({ slug: "harbour-wall", workId: 501 })).work).toBeTruthy();
   });
 });
 

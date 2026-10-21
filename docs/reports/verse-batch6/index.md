@@ -12,7 +12,10 @@ Previous completed D+C correction: [report](android/unit-d-complete-2026-10-21.m
 
 ## server
 
-**Current state (2026-10-21, after set 18):**
+**Current state (2026-10-21, after set 19):**
+- **Set 19** (report `server/set19-2026-10-21.md`): two items.
+  - Freeze reconciliation 8 against android `583d8b02` (publication `2f401275`): Showcase Setup → embedded section; `EXIT_VERSE` gains the ShowcaseFrame sender. 9561/9561.
+  - **E-PUBLIC-SHARE-01:** the public Showcase wall carries `share: { wallUrl }`, the canonical `/s/verse` link, or `null` with no public origin. Tests 23/23.
 - **Set 18** (report `server/set18-2026-10-21.md`): two items.
   - Freeze reconciliation 7 against android `57418695` (publication `ecac83fc`): `owner:access-requests` → embedded access page, plus the legacy intent. 9561/9561.
   - **D-RECOVERY-01:** new `GET /verses/:id/moderation/reports/:reportId` (by-id status read, same gate and projection), and the queue's failed read is now `503 REPORTS_READ_FAILED` (it was `200 []`). Recovery contract in C6-OPS. Tests 9/9.
@@ -85,4 +88,4 @@ Previous completed D+C correction: [report](android/unit-d-complete-2026-10-21.m
 - Disposable-Postgres proofs: `startDisposablePostgres(label, { image: "postgres:17" })` (the Supabase image isn't cached here). Embedded proofs need `LD_LIBRARY_PATH` pointed at a temp dir of soname symlinks to `backend-logic/node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`; never edit `node_modules`.
 - Directive #86 (standing): no production read of any kind through the relay (no `.env` values, no psql). Facts that need the live catalog become owner-run checks in the release proposal; the `/health` `deployedSha` HTTP check stays allowed.
 
-**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = `d36df7d9` (#628); set 11 = `3ea20bb2` (#636; iMac pass #640); set 12 = `c9963f51` (#647; iMac #652: executable and Q11 pass, SR6-09 docs); SR6-09 = `889bf5c2` (#655); set 13 = `ad661a16` (#658; iMac pass #662); set 14 = `b1ad95e7` (#667); set 15 = `9cbeab7f` (#678); set 16 = `2b0b72a7` (#683); set 17 = `7bd70271` (#687); set 18 = the server-source after this commit (freeze reconciliation 7, D-RECOVERY-01). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.
+**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = `d36df7d9` (#628); set 11 = `3ea20bb2` (#636; iMac pass #640); set 12 = `c9963f51` (#647; iMac #652: executable and Q11 pass, SR6-09 docs); SR6-09 = `889bf5c2` (#655); set 13 = `ad661a16` (#658; iMac pass #662); set 14 = `b1ad95e7` (#667); set 15 = `9cbeab7f` (#678); set 16 = `2b0b72a7` (#683); set 17 = `7bd70271` (#687); set 18 = `01fc78ab` (#692); set 19 = the server-source after this commit (freeze reconciliation 8, E-PUBLIC-SHARE-01). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.

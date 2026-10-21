@@ -880,6 +880,15 @@ function shareTargets(context) {
   };
 }
 
+// VERSE-B6 E-PUBLIC-SHARE-01 (owner Q4 = B): the signed-out wall's Share hands
+// out the same canonical Verse link members share. Absolute only: without a
+// configured public origin there is no link to hand out, so it is null rather
+// than a relative path. It names the Verse already shown; it grants nothing.
+function publicWallShare(context) {
+  const { url } = shareTargets(context);
+  return { wallUrl: /^https?:\/\//i.test(String(url || "")) ? url : null };
+}
+
 async function loadShowcasePresentation(verseId) {
   try {
     return await designStudioService.runtimePresentation({ verseId });
@@ -1606,6 +1615,7 @@ export async function getPublicShowcaseWall({ slug, limit, cursor, series }) {
       canEditWallIdentity: false, canManageMaterials: false, canCompleteSetup: false, canShare: true,
     },
     viewer: { scope: "public", subaccountId: null },
+    share: publicWallShare(context),
     ...page,
   };
 }
