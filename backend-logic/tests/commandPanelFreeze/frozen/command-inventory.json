@@ -18568,6 +18568,9 @@
       "requiresConfirmation": false,
       "intent": "OPEN_DESIGN_CUSTOMIZE_SHEET",
       "payloadShape": {
+        "designControls": [
+          "string"
+        ],
         "recipe": "string"
       },
       "embeddedSection": null,
