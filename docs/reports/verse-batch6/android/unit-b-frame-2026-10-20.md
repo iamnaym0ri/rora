@@ -8,7 +8,7 @@
 - B6 baseline: `dec33f2181d378b97cae4d62e7281a672d27692d`, executable `7e5e51fa99dde20e50f9a0d1945720ea3e38c9da`.
 - Consumed server contract set 1: `6837a695be874524d345d96aeac3835deb352760`, `contracts.md` SHA256 `110f636a69d131c023ee294b22bb1bc6280697caeae7c1b89a1a10e6ff9331b0`. Read from the fetched immutable source; no backend product tree merged.
 - Consumed iMac direction: `8fe881ad504f0adf9a221eb324db3111d3c0641f`. Its three home directions remain design inputs, not accepted phone evidence. The #576 iPhone UI Automation prerequisite remains a peer-reported limitation.
-- Implementation source C: **PENDING_COMMIT**. The final publication may add documentation only; its receipt separately pins executable trees.
+- Implementation source C: **f08d42f75c8e4ba4ed58f2f20406c5d7324df7b5**. The final publication may add documentation only; its receipt separately pins executable trees.
 
 Implemented a bounded phone presentation inside the existing Ink Archive root, Reader runtime, work view and Command Panel providers. Preserved `.rd-scroll`, the layout registry, versioned presentation projections and existing operations. No new store, native dependency, endpoint or migration. No automatic retry added to Reader work creation (C6-OP.1 remains open).
 

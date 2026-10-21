@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-10-21T01:01:51.545Z",
+  "batch": "VERSE-B6",
+  "task": "android-incorporate-server",
+  "execution": "android-mvhd21ll-im79r",
+  "codeCommit": "f08d42f75c8e4ba4ed58f2f20406c5d7324df7b5",
+  "parent": "9b598e980fd4febb3611a577da732a7d3cb42eec",
+  "base": "dec33f2181d378b97cae4d62e7281a672d27692d",
+  "contractsCommit": "6837a695be874524d345d96aeac3835deb352760",
+  "designDirectionCommit": "8fe881ad504f0adf9a221eb324db3111d3c0641f",
+  "trees": {
+    "rora-frontend": "f9780ddd1d33399e4d1eb8665da843946e83e5ee",
+    "rora-frontend/src": "76f54bb1a4c867aed8f96334b3013c7c89b931e7",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "f294d25656cb1e5129b14b049d3d63490eb20bb8",
+    "shared": "1aa6e52aa323bbdeb1547fca8f52ed7e4ddfdb5a"
+  },
+  "unchangedTerritories": [
+    "backend-logic",
+    "rora-frontend/android",
+    "rora-frontend/ios",
+    "rora-admin-portal"
+  ],
+  "changedProductFiles": {
+    "rora-frontend/src/Verse.jsx": "544a095535871a592e726197bcffda3936c6a162087d05485471bdc240b2053f",
+    "rora-frontend/src/blocks/features/actionSheetBlock.jsx": "011433ede6db39ed593547ecd9f7111d04e0420e41284623aa5764a52a2d9bf9",
+    "rora-frontend/src/blocks/features/commandPanelBlock.jsx": "51c7ef26e8d6fee9ba28832431e5206945bb2666fbe8d2956de9bb90113d826a",
+    "rora-frontend/src/blocks/features/commandPanelMembersSection.jsx": "d99fd759bdb873972fd5236c6494aae471b14b96ffda37fd4fb976a602e14279",
+    "rora-frontend/src/blocks/features/reader/ReaderDialog.jsx": "3df8186ea68adc1f8c56538f38b6aa087e253a6829c5c228fe0cc8c9ff87a10f",
+    "rora-frontend/src/blocks/features/reader/ReaderView.jsx": "3e2a7608af2402f9757666782d24133b15e977cefacb43e8e346cdca366eb28d",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderInkArchiveRoot.jsx": "3059cadb17449d76d2a9e103b0f70665486722d74db04419652221abea1661e0",
+    "rora-frontend/src/blocks/features/reader/useReaderPosition.js": "4e0ef64761aaa2b9229d2817efe6190f28c3721213231ac4a3807bfb3a9305b6",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "0da593c59d3a2cb41aadd8826d718ee8c7792fa7b91e33a7afee7f01fa4551b4",
+    "rora-frontend/src/blocks/features/readerArchiveBlock.jsx": "308ccb00d0969c1281d25efc916a8892330bbe0c59b97e7880fbcb0719bf1c6b",
+    "rora-frontend/src/commands/commandConfirmation.js": "b20114cfbdfb70ea939e45b942b44d5fe790d97018521ad6f8b8ea59e2eb9e66",
+    "rora-frontend/src/main/sections/VersesSection.jsx": "0b8f9fa33de7b36da4cbe23a51056ff6f78367eae24bc029758ab1c404a205b2",
+    "rora-frontend/src/main/utils/deepLinkReturn.js": "88c641cc10ba572dda7308d6ad1fc6930d1939b503e0c6384c3373be40932ea9",
+    "rora-frontend/src/platform/nativeKeyboard.js": "9cbe2921c4b30a0c229f7aeac2d81aa5f4ca4e2cfd9fa55d1534f0f021d55810",
+    "rora-frontend/src/platform/nativeKeyboard.reader.test.mjs": "674f01c09414be3452ef04ab2561900fbc39f917c19ad94fad9f5ae15c9b6756",
+    "rora-frontend/src/platform/restoreElementScroll.js": "7a38e1e637fab68d099920b9d52a8e3a98948c3918587d70a0f5f896213ddee8",
+    "rora-frontend/src/platform/restoreElementScroll.test.mjs": "a842a20d53a0406b282045a0418958caf41c08fb192055642edf0d52371c5825",
+    "rora-frontend/src/verse-reader-phone.css": "f679d032bd1dfc542d37940e82b82e58860255b1626cd0243079e447459120f7",
+    "rora-frontend/src/verseNav.jsx": "62c5aeaeb00a8f867fae8859900bd04cee1617e925186026668f7c6b66476b16",
+    "rora-frontend/tests/verse-b6.config.ts": "30f5b2a3b31234afc19d4184e2fb605882008f5dd3177feb0a597ae6af829f6d",
+    "rora-frontend/tests/visual/reader-stabilization.fixture.ts": "dc8dde72776cbc8ff8b054818ec55c674c09ddfbdba38d11554ad2d87858b01c",
+    "rora-frontend/tests/visual/verse-b6-frame.spec.ts": "df694faaaa67ffdc971029f740be816ba947682c3eee17029bdb185cc362afb6",
+    "shared/legal/release.json": "73a03aada43d94478b2c8355e4c2f42ac90b0bef569f3b763c8d752f6b67455f"
+  },
+  "evidenceCodes": [
+    "C",
+    "I"
+  ],
+  "independentReview": false,
+  "installed": false,
+  "physicalObservation": false,
+  "ownerAccepted": false,
+  "tests": {
+    "browser": {
+      "passed": 6,
+      "deltaReruns": [
+        "explicit frame exit",
+        "conditional invite omission",
+        "two V2 configurations",
+        "late-content restoration"
+      ],
+      "fixture": "existing Reader runtime; synthetic API; 384x832 and 1280x900"
+    },
+    "node": {
+      "passed": 6,
+      "command": "node --test src/platform/restoreElementScroll.test.mjs src/platform/nativeKeyboard.reader.test.mjs"
+    },
+    "eslint": {
+      "errors": 0,
+      "carriedWarnings": 4
+    },
+    "vite": {
+      "passed": true,
+      "modules": 2831
+    },
+    "privatePlane": {
+      "passed": true,
+      "textAssets": 69,
+      "bytes": 8064181,
+      "findings": 0
+    },
+    "fixtureMarkerScan": {
+      "jsCssAssets": 63,
+      "findings": 0
+    },
+    "fullBuild": {
+      "passed": false,
+      "isolationFiles": 17,
+      "operationsContractPassed": 18,
+      "freezePassed": 9525,
+      "freezeTotal": 9526,
+      "onlyMismatch": {
+        "intent": "EXIT_VERSE",
+        "expected": "00e6b195c6899b75",
+        "actual": "916f17fd37f68b53",
+        "owner": "server",
+        "disposition": "Review owner-required explicit frame exit and update expected contract in server territory"
+      }
+    }
+  },
+  "legal": {
+    "activationAllowed": false,
+    "changedBindings": [
+      "rora-frontend/src/main/sections/VersesSection.jsx",
+      "rora-frontend/src/verseNav.jsx"
+    ],
+    "issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "captures": {
+    "configuration-0-home.png": "8369b1f92bc05fa147bfbbb9e23530da52b9fd50d5785327900c5e88a0abe719",
+    "configuration-0-menu.png": "4aef98381a59546571cfc38c7c6512300a7b71c8c856e0e486c6c4c56b7f1ffb",
+    "configuration-0-work.png": "bee31419d1daf960ab983fe6bf3304d059b9f7b088efb0a11429dffbe1632af9",
+    "configuration-1-home.png": "abd7efb550d9af240d4b37bbf68b39027e22b344bbefa7b1c99c963239e697c3",
+    "configuration-1-menu.png": "6d851859492c11f20567604249e0ff9cb2f3a8b433aced091da9eb96365a6242",
+    "configuration-1-work.png": "0d703eccd06be84f3c1d8cf2614769a436b2a1c0e3435ef482dad3e5fb29b331"
+  },
+  "phone": {
+    "touchedThisTurn": false,
+    "installedThisTurn": false,
+    "latestHistoricalApk": "398947a5c55152d5ec8be237fe41629940cb0503f9632c52bc2e2c9cb7d1d909",
+    "historicalCode": "7e5e51fa99dde20e50f9a0d1945720ea3e38c9da",
+    "note": "Unit A receipt only; no fresh preservation read or current-build physical claim this turn"
+  },
+  "mainUiTouched": "none",
+  "limitations": [
+    "B6-FRAME-01",
+    "B6-FRAME-02",
+    "B6-FRAME-03",
+    "B6-FRAME-04",
+    "B6-FRAME-05",
+    "B6-FRAME-06",
+    "B6-FRAME-07",
+    "B6-FRAME-08"
+  ]
+}
