@@ -194,3 +194,19 @@ test('Resources quietly refresh and retain an open draft; access loss removes re
   await expect(page.locator('[data-role="resource-create-link"]')).toHaveCount(0);
   await expect(page.locator('[data-role="resource-library-error"], [data-role="resource-library-unavailable"]')).toBeVisible();
 });
+
+for (const layout of ['reading_room', 'broadsheet']) test(`${layout}: enlarged composer contains visibility controls and native root exits`, async ({ page }) => {
+  await openReader(page, phone, 'owner', { layoutKey: `reader.layout.${layout}.v1`, presentationSurfaces: resolveReaderPresentationV2(READER_PRESETS_V2[1]) });
+  await page.evaluate(() => { document.documentElement.style.webkitTextSizeAdjust = '200%'; });
+  await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
+  await page.locator('[data-section="recipe"].v-command-panel-section-btn').click();
+  await page.locator('[data-command-id="reader:new-work"]').click();
+  const overflow = await page.locator('.rd-compose').evaluate(el => {
+    const parent = el.getBoundingClientRect();
+    return [...el.querySelectorAll('button,input,textarea')].filter(e => { const r=e.getBoundingClientRect(); return r.width > 2 && (r.left < parent.left - 1 || r.right > parent.right + 1); }).map(e=>e.textContent);
+  });
+  expect(overflow).toEqual([]);
+  await page.locator('.rd-cactions button').first().click();
+  await page.evaluate(async () => { const { dismissNativeTop } = await import('/src/platform/backStack.js'); if (!dismissNativeTop()) throw new Error('Missing root Back layer'); });
+  await expect(page).not.toHaveURL(/\/verse\//);
+});

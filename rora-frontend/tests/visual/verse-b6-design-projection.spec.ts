@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { openReader, SLUG } from './reader-stabilization.fixture';
+import { openReader, mockReaderApi, SLUG, VERSE_ID } from './reader-stabilization.fixture';
+import { mockAuthenticatedApi, waitForAppReady } from './helpers';
 import { READER_PRESETS, resolveReaderPresentation } from '../../src/designStudio/core/recipes/reader/readerPresetCatalog.mjs';
 import { READER_PRESETS_V2, resolveReaderPresentationV2 } from '../../src/designStudio/core/recipes/reader/readerPresetCatalogV2.mjs';
 
@@ -27,5 +28,38 @@ for (const layout of ['ink_archive', 'reading_room', 'broadsheet']) {
     await page.reload(); await expect(root).toBeVisible();
     expect(await measure()).toEqual(before);
     expect(page.url()).toContain(`/verse/${SLUG}/feed`);
+  });
+}
+
+for (const [layout, label] of [['ink_archive', 'Ink Archive'], ['reading_room', 'Reading Room'], ['broadsheet', 'Broadsheet']]) {
+  test(`current Creator returns ${label} and enters its locked projection`, async ({ page }) => {
+    await page.setViewportSize({ width: 384, height: 832 });
+    await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+    await mockAuthenticatedApi(page);
+    await mockReaderApi(page, 'owner', { layoutKey: `reader.layout.${layout}.v1` });
+    let created = false; const requests: any[] = [];
+    await page.route('**/verses/resolve/**', route => created ? route.fallback() : route.fulfill({ status: 404, json: {} }));
+    await page.route('**/verses/mine**', route => route.fulfill({ json: { owned: [] } }));
+    await page.route('**/rora/main/verses/hub', route => route.fulfill({ json: { joined: [], directory: [], recommended: [], settingsContext: {}, buckets: {} } }));
+    await page.route('**/verses/generate', route => {
+      requests.push(route.request().postDataJSON()); created = true;
+      return route.fulfill({ json: { verseId: VERSE_ID, slug: SLUG, navigateTo: `/verse/${SLUG}/feed`, recipeId: 'editorial_journal.reader', recipeKey: 'reader', recipeLabel: 'Reader',
+        choices: { recipe: { label: 'Reader' }, layout: { label }, preset: { label: 'Fixture preset' } }, summary: { name: 'Reader fixture', scaffold: [] } } });
+    });
+    await page.goto('/main/verses'); await waitForAppReady(page, '.main-verses-section');
+    await page.getByRole('tab', { name: 'Create', exact: true }).click();
+    const panel = page.getByTestId('verse-generate');
+    await panel.locator('.vg-row input').first().fill('Reader fixture');
+    await panel.locator('textarea').fill(`A Reader archive for essays and discussions, arranged as ${label}.`);
+    await expect(panel.locator('.vg-hint .is-ok')).toHaveText('Available');
+    await panel.getByRole('button', { name: 'Assemble my Verse', exact: true }).click();
+    await expect(panel.getByRole('heading', { name: 'Your Verse is assembled!' })).toBeVisible();
+    await expect(panel.getByText(label, { exact: true }).first()).toBeVisible();
+    expect(requests).toHaveLength(1);
+    // Creation stays describe-first: no client override can unlock the layout.
+    expect(requests[0].recipeLayout).toBeUndefined();
+    await panel.getByRole('button', { name: 'Enter Verse', exact: true }).click();
+    const root = page.locator(layout === 'ink_archive' ? '.rd-ink' : `.rd-phone-${layout}`);
+    await expect(root).toBeVisible(); await page.reload(); await expect(root).toBeVisible();
   });
 }

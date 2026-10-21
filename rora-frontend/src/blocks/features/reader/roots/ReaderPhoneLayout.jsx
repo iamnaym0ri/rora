@@ -41,7 +41,7 @@ export default function ReaderPhoneLayout({
   const openShelf = (topic) => { setAllWorksOpen(topic === 'all'); actions.setTopic(topic); };
   // A shelf is a page inside Reading Room, not a second global navigation stack.
   // Work, editor and modal Back retain their existing owners above this layer.
-  useDismissLayer(room && !home && !activeWork && !compose, goHome);
+  useDismissLayer(!activeWork && !compose, atRoot ? actions.exitToMain : goHome);
   useReaderPosition({ mainRef: focusRefs.mainRef, enabled: true,
     scope: `${verse.verseId}:${server.runtime?.viewer?.subaccountId || ''}:${layout}`,
     route: compose ? `compose:${compose.work?.id || 'new'}` : activeWork ? `work:${activeWork.id}`

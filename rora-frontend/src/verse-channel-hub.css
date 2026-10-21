@@ -7807,3 +7807,5 @@ select.v-sheet-input {
 
 /* Verse task utilities remain touchable without repeating their labels. */
 .rd-command-page :is(.v-command-panel-resource-iconbtn,.v-command-panel-resource-btn,.v-command-panel-resource-createbar button,.v-command-panel-resources-state button) { min-width: 44px; min-height: 44px; }
+.rd-command-page .v-command-panel-resource-form-head .v-command-panel-resource-iconbtn { flex: 0 0 44px; width: 44px; }
+.rd-command-page .v-command-panel-resource-form-head strong { flex: 1 1 auto; min-width: 0; }

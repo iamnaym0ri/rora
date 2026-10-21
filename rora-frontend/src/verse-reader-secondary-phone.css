@@ -38,4 +38,5 @@
   .rd-reader-phone :is(.rd-kick, .rd-work .topic, .rd-featmark, .rd-rv-head .topic, .rd-compose .ct) { color: var(--rd-dim); }
   .rd-reader-phone :is(input,textarea)::placeholder { color: var(--rd-dim); opacity: 1; }
   .rd-reader-phone .rd-seg button.on { color: var(--rd-bg); background: var(--rd-tx); }
+  .rd-reader-phone .rd-compose .rd-seg { flex-wrap: wrap; max-width: 100%; }
 }
