@@ -67,12 +67,13 @@ class TrialBridgeViewController: CAPBridgeViewController {
 
     private func updateMainScrollPolicy(_ webView: WKWebView) {
         guard let localURL = bridge?.config.localURL else { return }
-        let isMain = RoraMainScrollPolicy.holdsOuterOrigin(url: webView.url, localURL: localURL)
-        if isMain {
+        let holdsOrigin = RoraMainScrollPolicy.holdsOuterOrigin(
+            url: webView.url, localURL: localURL, isPhone: UIDevice.current.userInterfaceIdiom == .phone)
+        if holdsOrigin {
             if scrollEnabledBeforeMain == nil {
                 scrollEnabledBeforeMain = webView.scrollView.isScrollEnabled
             }
-            // Main owns internal DOM scrollports. CSS overflow containment
+            // Main and phone Verses own DOM scrollports. CSS overflow containment
             // alone does not disable WKWebView's outer native scroll view.
             // This touches only that outer view, not nested overflow views,
             // text-selection recognizers, focus, keyboard insets or delegates.
@@ -92,12 +93,14 @@ class TrialBridgeViewController: CAPBridgeViewController {
     // which moved the whole page, header included (measured on R2: offset
     // 0 -> 388, bottom inset 388, isScrollEnabled false, inset behaviour never).
     // The inset stays: it is what makes visualViewport report the keyboard,
-    // and Main's surfaces lift themselves into that visual viewport
-    // (useKeyboardInset). Only the pan is undone. On Main this view has one
+    // and the web surfaces must fit themselves into that visual viewport
+    // (useKeyboardInset). Only the pan is undone. This outer view has one
     // valid position, its rest origin, so any programmatic move away from it
     // is put back synchronously, in the same run-loop turn and before it is
     // drawn. Inner DOM scrollports are separate scroll views and keep their
-    // own reveal. Leaving Main releases the observation.
+    // own reveal. B6 extends the same hold to phone Verse routes (measured
+    // search/discussion pan: 37/388 points). Leaving the held routes releases
+    // the observation and restores the original native scroll-enabled state.
     private func holdMainScrollOrigin(_ scrollView: UIScrollView) {
         guard mainOriginObservation == nil else { return }
         mainOriginObservation = scrollView.observe(\.contentOffset, options: [.initial, .new]) { scrollView, _ in
