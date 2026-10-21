@@ -44,4 +44,4 @@ From the snapshot:
 
 ## Integrity
 
-`source-verification.json` contains exact source/tree identities,2111 blob matches, unchanged dependency/helper/index blobs and hashes for the reviewed server artifacts and two new SQL files. `SHA256SUMS.txt` covers this evidence folder except itself. Logs contain synthetic test identities, not production account state or credentials. No material was imported from old investigation product trees.
+`source-verification.json` contains exact source/tree identities,2111 blob matches, unchanged dependency/helper/index blobs and hashes for the reviewed server artifacts and two new SQL files. `SHA256SUMS.txt` covers this evidence folder except itself. Only surplus terminal blank lines were trimmed from raw logs. Logs contain synthetic test identities, not production account state or credentials. No material was imported from old investigation product trees.
