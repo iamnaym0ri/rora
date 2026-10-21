@@ -176,3 +176,12 @@ describe("SH-1: a member mute silences native discussions in every recipe", () =
     }
   });
 });
+
+describe("1.23: a repeated pin is a definitive answer, not a server error", () => {
+  test("the unique (channel_id, message_id) violation answers 409 PIN_EXISTS", () => {
+    const service = read("../verseArch/verseService.js");
+    const start = service.indexOf("export async function createVerseChannelPinHandler");
+    const body = service.slice(start, service.indexOf("\nexport async function", start + 10));
+    expect(body).toMatch(/if \(err\?\.code === "23505"\) \{\s*return res\.status\(409\)\.json\(\{ error: "That message is already pinned", code: "PIN_EXISTS", traceId \}\);/);
+  });
+});

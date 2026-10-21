@@ -21353,6 +21353,12 @@ export async function createVerseChannelPinHandler(req, res) {
     });
     return res.status(201).json({ pin, traceId });
   } catch (err) {
+    // VERSE-B6 1.23: `verse_channel_pins (channel_id, message_id)` is unique,
+    // so a retry after a lost response (or a second tap) is "already pinned",
+    // a definitive answer the client confirms by reading the pins, never a 500.
+    if (err?.code === "23505") {
+      return res.status(409).json({ error: "That message is already pinned", code: "PIN_EXISTS", traceId });
+    }
     logError({ traceId, where: "createVerseChannelPinHandler", req, err });
     return sendError(res, traceId, 500, "Failed to create pin");
   }
