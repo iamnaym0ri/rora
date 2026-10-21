@@ -1,0 +1,972 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a52c6cbf
+
+[01:33:17.226] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+[01:33:18.662] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:33:18.665] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:33:18.667] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:33:18.671] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:33:18.674] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:33:18.675] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:33:18.676] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:33:18.919] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[01:33:18.920] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs (16 tests | 13 failed) 39ms
+     × paging a long history reaches every visible message once, in order, then stops 15ms
+     × rows sharing one created_at across a page boundary are not skipped 2ms
+     × a page whose rows are all filtered out is not the end of history 5ms
+     × a malformed or foreign cursor is refused; the legacy `before` still works 1ms
+     × policy: a grant passes read and write policies (announcements included) but never stands in for a role 1ms
+     × posting state: granted members get an enabled composer; a mute still restricts them 2ms
+     × aggregate reads: a granted channel becomes readable; a private room still needs admission 2ms
+     × the shared resolver reads a grant only when the policy refuses, and returns it 4ms
+     × an unreadable grant fails closed (503), never open 1ms
+     × history of a granted channel is readable through the handler; revoking closes it 1ms
+     × approving writes the grant (one call, audited once); a committed retry answers replayed without a second audit 1ms
+     × an approval the database refuses is a 404, never a success 1ms
+     × a member already granted can't file a request; only the owner can revoke 1ms
+ ❯ review-probes-57fnegative/verseB6ReaderCreateReplay.test.mjs (25 tests | 5 failed) 132ms
+     × invalid bytes: 400 invalid_media_bytes, definite, not committed; never 'resend' 5ms
+     × an expired upload stage: 410 media_upload_expired, nothing committed under the key, not retryable 1ms
+     × changed bytes race the still-running original under the same key: 409 media_upload_key_conflict; the original still commits once 2ms
+     × …and when the original commits before the conflict is answered, the committed winner decides (409 mismatch), no new key 3ms
+     × a transient upload failure stays retryable under the same key (typed 503, Retry-After), then publishes once 4ms
+[01:33:21.185] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.187] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.193] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.194] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.198] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.200] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.206] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.209] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.211] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.215] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.262] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at fail (operationIdentity.js:14:45)",
+        "at operationReceipt (operationIdentity.js:46:63)",
+        "at readOperationResult (operationIdentity.js:52:17)",
+        "at insertOperationRow (operationIdentity.js:66:20)",
+        "at Module.createVersePost (sharedModels.js:357:17)",
+        "at Proxy.createVersePost (verseModel.js:2126:10)",
+        "at Module.createAestheticPost (verseService.js:13935:18)",
+        "at create (verseB6ReaderCreateReplay.test.mjs:139:3)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:311:21)"
+      ]
+    }
+[01:33:21.264] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[01:33:21.264] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.265] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[01:33:21.268] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:99:58)"
+      ]
+    }
+[01:33:21.272] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:100:64)"
+      ]
+    }
+[01:33:21.273] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:104:89)"
+      ]
+    }
+[01:33:21.275] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.275] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:104:89)"
+      ]
+    }
+[01:33:21.278] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:101:38)"
+      ]
+    }
+[01:33:21.282] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.283] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.298] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.300] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:33:21.305] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+ ❯ review-probes-57fnegative/verseB6MainSeamMuteEdit.test.mjs (0 test)
+ ❯ review-probes-57fnegative/verseB6MainSeamMute.test.mjs (10 tests | 5 failed) 23ms
+   × a muted member can't comment on this Verse's post from Main: 403 comment_muted with the lift time, nothing written 11ms
+   × a reply is refused the same way 1ms
+   × the comment sheet says whether this viewer may comment, and until when a mute lasts 4ms
+   × canComment also reflects the existing gates (no seat; comments off; Reader discussion not opted in) 1ms
+   × if the mute can't be read, the sheet claims nothing; the write still refuses to guess 1ms
+ ❯ review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs (19 tests | 13 failed) 5080ms
+     × the wall: /s/verse/<id>/<slug>, absolute on the public origin, and the setup step is recorded 17ms
+     × a work: /s/verse-post/<workId>/<slug>; a members-only work is not promised to visitors 3ms
+     × an anonymous Verse: the anonymous author's name, no persona id, avatar, bio or links, on the wall and on every work 2ms
+     × if the B5 reading fails, the wall fails closed to the default anonymous author 2ms
+     × a detailed work past the first page completes the step (the first page holds only bare works) 3ms
+     × if the wall can't be read for it, the step is not observed (null), never false 1ms
+     × first create writes the work and its receipt; a sequential retry replays without a second row 31ms
+     × PAUSE / RETRY / RESUME: a retry that overtakes a still-running original yields one work; both name it 5002ms
+     × the same key with different content is a conflict (409), never a replay 1ms
+     × removed since: a typed committed-but-unavailable answer, no new work 1ms
+     × its review state unreadable: the replay says unknown, never plain success 1ms
+     × the receipt can't be read: unknown (503, retryable), and nothing is written 2ms
+     × the insert fails without an answer: unknown (503); the same-key retry then publishes exactly once 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  review-probes-57fnegative/verseB6MainSeamMuteEdit.test.mjs [ review-probes-57fnegative/verseB6MainSeamMuteEdit.test.mjs ]
+Error: Cannot find module '/review-probes-57fnegative/helpers/memoryTables.mjs' imported from /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a52c6cbf/review-probes-57fnegative/verseB6MainSeamMuteEdit.test.mjs
+ ❯ review-probes-57fnegative/verseB6MainSeamMuteEdit.test.mjs:18:32
+     16|   return { memory: null, post: null, writes: [], replayed: null };
+     17| });
+     18| const { createMemoryTables } = await import('./helpers/memoryTables.mj…
+       |                                ^
+     19| vi.mock('../shared/db.js', () => ({ supabase: {
+     20|   from: (...args) => h.memory.client.from(...args),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/37]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 36 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > paging a long history reaches every visible message once, in order, then stops
+AssertionError: expected 37 to be 97 // Object.is equality
+
+- Expected
++ Received
+
+- 97
++ 37
+
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:153:24
+    151|     const ids = pages.flatMap((p) => p.messages.map((m) => m.id));
+    152|     expect(new Set(ids).size).toBe(ids.length);
+    153|     expect(ids.length).toBe(130 - 33);
+       |                        ^
+    154|     expect(pages.at(-1)).toMatchObject({ hasMore: false, nextCursor: n…
+    155|     // Each page is oldest → newest, and pages go back in time.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > rows sharing one created_at across a page boundary are not skipped
+AssertionError: expected 50 to be 60 // Object.is equality
+
+- Expected
++ Received
+
+- 60
++ 50
+
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:164:31
+    162|     seed(60, { at: (n) => (n >= 45 && n < 55 ? "2026-10-01T00:47:30.00…
+    163|     const ids = (await readAll(11, 50)).flatMap((p) => p.messages.map(…
+    164|     expect(new Set(ids).size).toBe(60);
+       |                               ^
+    165|   });
+    166|   test("a page whose rows are all filtered out is not the end of histo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a page whose rows are all filtered out is not the end of history
+AssertionError: expected { messages: [], routing: { …(3) } } to match object { hasMore: true }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "hasMore": true,
++   "messages": [],
++   "routing": {
++     "channel_id": 1001,
++     "room_id": 101,
++     "source": "channel_id",
++   },
+  }
+
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:170:24
+    168|     const first = await read(11, { limit: "50" });
+    169|     expect(first.body.messages).toHaveLength(0);
+    170|     expect(first.body).toMatchObject({ hasMore: true });
+       |                        ^
+    171|     expect(typeof first.body.nextCursor).toBe("string");
+    172|     const ids = (await readAll(11, 50)).flatMap((p) => p.messages.map(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a malformed or foreign cursor is refused; the legacy `before` still works
+AssertionError: expected undefined to be 'CHAT_CURSOR_INVALID' // Object.is equality
+
+- Expected:
+"CHAT_CURSOR_INVALID"
+
++ Received:
+undefined
+
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:177:68
+    175|   test("a malformed or foreign cursor is refused; the legacy `before` …
+    176|     seed(10);
+    177|     expect((await read(11, { cursor: "not-a-cursor" })).body.code).toB…
+       |                                                                    ^
+    178|     const page = await read(11, { limit: "5" });
+    179|     const elsewhere = await invoke(service.getChatMessages, req({ user…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > policy: a grant passes read and write policies (announcements included) but never stands in for a role
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:199:142
+    197|   test("policy: a grant passes read and write policies (announcements …
+    198|     expect(authority.channelPolicyAllows({ action: "write", policy: "o…
+    199|     expect(authority.channelPolicyAllows({ action: "write", policy: "o…
+       |                                                                                                                                              ^
+    200|     expect(authority.channelPolicyAllows({ action: "read", policy: "mo…
+    201|     expect(authority.channelPolicyAllows({ action: "read", policy: "me…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > posting state: granted members get an enabled composer; a mute still restricts them
+AssertionError: expected 'read_only' to be 'enabled' // Object.is equality
+
+Expected: "enabled"
+Received: "read_only"
+
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:207:133
+    205|     const member = { user_id: 11, role: "member", status: "active" };
+    206|     expect(authority.resolveChannelPostingRestriction({ channel, role:…
+    207|     expect(authority.resolveChannelPostingRestriction({ channel, role:…
+       |                                                                                                                                     ^
+    208|     expect(authority.resolveChannelPostingRestriction({ channel, role:…
+    209|       membership: { ...member, metadata: { muted_until: "2999-01-01T00…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > aggregate reads: a granted channel becomes readable; a private room still needs admission
+AssertionError: expected [ [ 1001, undefined ], …(1) ] to deeply equal [ [ 1001, false ], [ 1002, false ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      1001,
+-     false,
++     undefined,
+    ],
+    [
+      1002,
+-     false,
++     undefined,
+    ],
+  ]
+
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:216:26
+    214|       rooms: [...mocks.state.rooms.values()], channels: [...mocks.stat…
+    215|     }).readable.map((r) => [r.channel.id, r.granted]);
+    216|     expect(evaluate([])).toEqual([[1001, false], [1002, false]]);
+       |                          ^
+    217|     expect(evaluate([1004, 1003])).toEqual([[1001, false], [1002, fals…
+    218|     expect(evaluate([1004, 1003], [102])).toEqual([[1001, false], [100…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > the shared resolver reads a grant only when the policy refuses, and returns it
+AssertionError: promise rejected "ChannelHubChatAuthorityError: Chat access… { …(2) }" instead of resolving
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:226:7
+    224|     mocks.state.grants.set("1004:11", { id: 1, channel_id: 1004, user_…
+    225|     await expect(resolve({ requestVerseId: 1, actorUserId: 11, channel…
+    226|       .resolves.toMatchObject({ granted: true });
+       |       ^
+    227|     mocks.model.hasActiveChannelGrant.mockClear();
+    228|     await resolve({ requestVerseId: 1, actorUserId: 11, channelId: 100…
+
+Caused by: ChannelHubChatAuthorityError: Chat access denied
+ ❯ fail backend-logic/verseArch/services/channelHubChatAuthority.js:39:9
+ ❯ accessDenied backend-logic/verseArch/services/channelHubChatAuthority.js:236:10
+ ❯ resolveChannelHubChatAuthority backend-logic/verseArch/services/channelHubChatAuthority.js:427:23
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:225:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'CHAT_ACCESS_DENIED', httpStatus: 403 }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > an unreadable grant fails closed (503), never open
+AssertionError: expected ChannelHubChatAuthorityError: Chat access… { …(2) } to match object { …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "code": "CHAT_AUTHORITY_UNAVAILABLE",
+-   "httpStatus": 503,
++ ChannelHubChatAuthorityError {
++   "code": "CHAT_ACCESS_DENIED",
++   "httpStatus": 403,
+  }
+
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:238:7
+    236|     const resolve = authority.createChannelHubChatAuthority({ model: {…
+    237|     await expect(resolve({ requestVerseId: 1, actorUserId: 11, channel…
+    238|       .rejects.toMatchObject({ code: "CHAT_AUTHORITY_UNAVAILABLE", htt…
+       |       ^
+    239|   });
+    240|   test("history of a granted channel is readable through the handler; …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > history of a granted channel is readable through the handler; revoking closes it
+AssertionError: expected 403 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 403
+
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:246:32
+    244|     mocks.state.grants.set("1004:11", { id: 1, channel_id: 1004, user_…
+    245|     const allowed = await invoke(service.getChatMessages, req({ userId…
+    246|     expect(allowed.statusCode).toBe(200);
+       |                                ^
+    247|     expect(allowed.body.messages.map((m) => m.content)).toEqual(["mods…
+    248|     const revoked = await invoke(service.revokeVerseChannelGrantHandle…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > approving writes the grant (one call, audited once); a committed retry answers replayed without a second audit
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:258:30
+    256|     const approve = () => invoke(service.resolveVerseChannelAccessRequ…
+    257|     const first = await approve();
+    258|     expect(first.statusCode).toBe(200);
+       |                              ^
+    259|     expect(first.body).toMatchObject({ request: { status: "approved" }…
+    260|     expect(first.body.replayed).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > an approval the database refuses is a 404, never a success
+AssertionError: expected 409 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 409
+
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:278:33
+    276|     mocks.model.approveChannelAccessRequest.mockImplementationOnce(asy…
+    277|     const response = await invoke(service.resolveVerseChannelAccessReq…
+    278|     expect(response.statusCode).toBe(404);
+       |                                 ^
+    279|     expect(mocks.audit).not.toHaveBeenCalled();
+    280|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > a member already granted can't file a request; only the owner can revoke
+AssertionError: expected 201 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 201
+
+ ❯ review-probes-57fnegative/verseB6ChannelHistoryAndGrants.test.mjs:290:30
+    288|     mocks.state.grants.set("1004:11", { id: 1, channel_id: 1004, user_…
+    289|     const again = await invoke(service.createVerseChannelAccessRequest…
+    290|     expect(again.statusCode).toBe(409);
+       |                              ^
+    291|     expect(again.body.code).toBe("ACCESS_ALREADY_GRANTED");
+    292|     expect(mocks.model.insertVerseChannelAccessRequest).not.toHaveBeen…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6MainSeamMute.test.mjs > a muted member can't comment on this Verse's post from Main: 403 comment_muted with the lift time, nothing written
+AssertionError: expected 201 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 201
+
+ ❯ review-probes-57fnegative/verseB6MainSeamMute.test.mjs:84:26
+     82|   mute(8);
+     83|   const res = await comment();
+     84|   expect(res.statusCode).toBe(403);
+       |                          ^
+     85|   expect(res.body).toEqual({ error: "You're muted in this Verse for no…
+     86|   expect(h.inserts).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6MainSeamMute.test.mjs > a reply is refused the same way
+AssertionError: expected 201 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 201
+
+ ❯ review-probes-57fnegative/verseB6MainSeamMute.test.mjs:92:26
+     90|   h.memory.tables.rora_comments[0].parent_comment_id = null;
+     91|   const res = await comment(8, { text: "Reply", parentCommentId: 5 });
+     92|   expect(res.statusCode).toBe(403);
+       |                          ^
+     93|   expect(h.inserts).toEqual([]);
+     94| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6MainSeamMute.test.mjs > the comment sheet says whether this viewer may comment, and until when a mute lasts
+AssertionError: expected { interactions: [ { id: 5, …(2) } ] } to match object { canComment: true }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "canComment": true,
++   "interactions": [
++     {
++       "id": 5,
++       "postId": 20,
++       "text": "Earlier",
++     },
++   ],
+  }
+
+ ❯ review-probes-57fnegative/verseB6MainSeamMute.test.mjs:118:32
+    116| });
+    117| test("the comment sheet says whether this viewer may comment, and unti…
+    118|   expect((await sheet()).body).toMatchObject({ canComment: true });
+       |                                ^
+    119|   expect((await sheet()).body.mutedUntil).toBeUndefined();
+    120|   mute(8);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6MainSeamMute.test.mjs > canComment also reflects the existing gates (no seat; comments off; Reader discussion not opted in)
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ review-probes-57fnegative/verseB6MainSeamMute.test.mjs:129:43
+    127| test("canComment also reflects the existing gates (no seat; comments o…
+    128|   h.participant = false;
+    129|   expect((await sheet()).body.canComment).toBe(false);
+       |                                           ^
+    130|   h.participant = true;
+    131|   h.post.metadata = { allowComments: false };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6MainSeamMute.test.mjs > if the mute can't be read, the sheet claims nothing; the write still refuses to guess
+AssertionError: expected 201 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 201
+
+ ❯ review-probes-57fnegative/verseB6MainSeamMute.test.mjs:147:40
+    145|     { failures: { "verse_memberships:select": { code: "57014", message…
+    146|   expect((await sheet()).body).toEqual({ interactions: [] });
+    147|   expect((await comment()).statusCode).toBe(500);
+       |                                        ^
+    148|   expect(h.inserts).toEqual([]);
+    149| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ReaderCreateReplay.test.mjs > SR6-06: permanent upload outcomes stay typed; a racing committed winner is reconciled > invalid bytes: 400 invalid_media_bytes, definite, not committed; never 'resend'
+AssertionError: expected 503 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 503
+
+ ❯ review-probes-57fnegative/verseB6ReaderCreateReplay.test.mjs:356:33
+    354|   test("invalid bytes: 400 invalid_media_bytes, definite, not committe…
+    355|     const response = await create(withFile(), { files: [pdf("INVALID-n…
+    356|     expect(response.statusCode).toBe(400);
+       |                                 ^
+    357|     expect(response.body).toMatchObject({ ok: false, code: "invalid_me…
+    358|     expect(rows()).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ReaderCreateReplay.test.mjs > SR6-06: permanent upload outcomes stay typed; a racing committed winner is reconciled > an expired upload stage: 410 media_upload_expired, nothing committed under the key, not retryable
+AssertionError: expected 503 to be 410 // Object.is equality
+
+- Expected
++ Received
+
+- 410
++ 503
+
+ ❯ review-probes-57fnegative/verseB6ReaderCreateReplay.test.mjs:364:33
+    362|     mocks.expiredKeys.add(`${KEY}:0`);
+    363|     const response = await create(withFile(), { files: [pdf("%PDF-1.4 …
+    364|     expect(response.statusCode).toBe(410);
+       |                                 ^
+    365|     expect(response.body).toMatchObject({ code: "media_upload_expired"…
+    366|     expect(response.body.definite).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ReaderCreateReplay.test.mjs > SR6-06: permanent upload outcomes stay typed; a racing committed winner is reconciled > changed bytes race the still-running original under the same key: 409 media_upload_key_conflict; the original still commits once
+AssertionError: expected 503 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 503
+
+ ❯ review-probes-57fnegative/verseB6ReaderCreateReplay.test.mjs:374:31
+    372|     await paused.arrived;
+    373|     const racing = await create(withFile(), { files: [pdf("%PDF-1.4 ch…
+    374|     expect(racing.statusCode).toBe(409);
+       |                               ^
+    375|     expect(racing.body).toMatchObject({ code: "media_upload_key_confli…
+    376|     paused.release();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ReaderCreateReplay.test.mjs > SR6-06: permanent upload outcomes stay typed; a racing committed winner is reconciled > …and when the original commits before the conflict is answered, the committed winner decides (409 mismatch), no new key
+AssertionError: expected 503 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 503
+
+ ❯ review-probes-57fnegative/verseB6ReaderCreateReplay.test.mjs:394:31
+    392|     held.release();
+    393|     const answer = await racing;                                      …
+    394|     expect(answer.statusCode).toBe(409);
+       |                               ^
+    395|     expect(answer.body.code).toBe("READER_IDEMPOTENCY_MISMATCH");
+    396|     expect(rows()).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ReaderCreateReplay.test.mjs > SR6-06: permanent upload outcomes stay typed; a racing committed winner is reconciled > a transient upload failure stays retryable under the same key (typed 503, Retry-After), then publishes once
+AssertionError: expected { ok: false, …(3) } to match object { Object (code, retryable) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "code": "media_upload_transient",
++   "code": "READER_CREATE_STATE_UNKNOWN",
+    "retryable": true,
+  }
+
+ ❯ review-probes-57fnegative/verseB6ReaderCreateReplay.test.mjs:403:24
+    401|     const first = await create(withFile(), { files: [pdf("%PDF-1.4 ess…
+    402|     expect(first.statusCode).toBe(503);
+    403|     expect(first.body).toMatchObject({ code: "media_upload_transient",…
+       |                        ^
+    404|     expect(first.headers["Retry-After"]).toBe("3");
+    405|     mocks.transientUpload = false;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > Q4: Share hands out Rora's canonical links > the wall: /s/verse/<id>/<slug>, absolute on the public origin, and the setup step is recorded
+AssertionError: expected { target: 'wall', …(3) } to match object { target: 'wall', …(4) }
+
+- Expected
++ Received
+
+  {
+-   "path": "/s/verse/41/harbour-wall",
++   "path": "/showcase/harbour-wall",
+    "publiclyReadable": true,
+    "setupPersisted": true,
+    "target": "wall",
+-   "url": "https://rorasocial.example/s/verse/41/harbour-wall",
+  }
+
+ ❯ review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs:164:20
+    162|   test("the wall: /s/verse/<id>/<slug>, absolute on the public origin,…
+    163|     const result = await showcase.resolveShowcaseShare({ verseId: 41, …
+    164|     expect(result).toMatchObject({ target: "wall", path: "/s/verse/41/…
+       |                    ^
+    165|       publiclyReadable: true, setupPersisted: true });
+    166|     expect(result.path).not.toContain("/showcase/");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > Q4: Share hands out Rora's canonical links > a work: /s/verse-post/<workId>/<slug>; a members-only work is not promised to visitors
+AssertionError: expected { target: 'work', …(3) } to match object { …(3) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "path": "/s/verse-post/501/harbour-at-dusk",
++   "path": "/showcase/harbour-wall?work=501",
+    "publiclyReadable": true,
+-   "url": "https://rorasocial.example/s/verse-post/501/harbour-at-dusk",
+  }
+
+ ❯ review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs:171:8
+    169|     h.memory.tables.rora_posts.push(work(501, { title: "Harbour at dus…
+    170|     expect(await showcase.resolveShowcaseShare({ verseId: 41, userId: …
+    171|       .toMatchObject({ path: "/s/verse-post/501/harbour-at-dusk", url:…
+       |        ^
+    172|     expect((await showcase.resolveShowcaseShare({ verseId: 41, userId:…
+    173|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > Q4: the signed-out wall follows B5's anonymous-author rule > an anonymous Verse: the anonymous author's name, no persona id, avatar, bio or links, on the wall and on every work
+AssertionError: expected { subaccountId: '9101', …(4) } to deeply equal { subaccountId: null, …(4) }
+
+- Expected
++ Received
+
+  {
+    "avatar": null,
+-   "bio": null,
+-   "displayName": "quiet harbour",
++   "bio": "Paints harbours.",
++   "displayName": "Studio Persona",
+    "links": [],
+-   "subaccountId": null,
++   "subaccountId": "9101",
+  }
+
+ ❯ review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs:192:36
+    190|     h.memory.tables.rora_posts.push(work(501));
+    191|     const result = await wall();
+    192|     expect(result.identity.artist).toEqual({ subaccountId: null, displ…
+       |                                    ^
+    193|     expect(result.works[0].artist).toEqual({ displayName: "quiet harbo…
+    194|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > Q4: the signed-out wall follows B5's anonymous-author rule > if the B5 reading fails, the wall fails closed to the default anonymous author
+AssertionError: expected 'Studio Persona' to be 'username' // Object.is equality
+
+Expected: "username"
+Received: "Studio Persona"
+
+ ❯ review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs:198:48
+    196|     h.cardFails = true;
+    197|     const result = await wall();
+    198|     expect(result.identity.artist.displayName).toBe("username");
+       |                                                ^
+    199|     expect(result.identity.artist.subaccountId).toBeNull();
+    200|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > SC-4: 'Add work details' is read from the whole wall > a detailed work past the first page completes the step (the first page holds only bare works)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs:216:52
+    214|     for (let id = 100; id < 180; id += 1) h.memory.tables.rora_posts.p…
+    215|     h.memory.tables.rora_posts.push(work(1, { statement: "Oil on board…
+    216|     expect((await progress())["add-work-details"]).toBe(true);
+       |                                                    ^
+    217|   });
+    218|   test("a removed detailed work doesn't count; without any, the step i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > SC-4: 'Add work details' is read from the whole wall > if the wall can't be read for it, the step is not observed (null), never false
+AssertionError: expected true to be null
+
+- Expected:
+null
+
++ Received:
+true
+
+ ❯ review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs:230:52
+    228|     h.memory.tables.rora_posts.push(work(1, { statement: "Oil on board…
+    229|     h.failDetails = true;
+    230|     expect((await progress())["add-work-details"]).toBeNull();
+       |                                                    ^
+    231|   });
+    232| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > first create writes the work and its receipt; a sequential retry replays without a second row
+Unknown Error: no rpc create_verse_post
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > PAUSE / RETRY / RESUME: a retry that overtakes a still-running original yields one work; both name it
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs:246:3
+    244|     expect(rows()).toHaveLength(1);
+    245|   });
+    246|   test("PAUSE / RETRY / RESUME: a retry that overtakes a still-running…
+       |   ^
+    247|     const paused = pauseNextInsert();
+    248|     const original = create();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > the same key with different content is a conflict (409), never a replay
+Unknown Error: no rpc create_verse_post
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > removed since: a typed committed-but-unavailable answer, no new work
+Unknown Error: no rpc create_verse_post
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > its review state unreadable: the replay says unknown, never plain success
+Unknown Error: no rpc create_verse_post
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > the receipt can't be read: unknown (503, retryable), and nothing is written
+AssertionError: expected { code: 'PGRST202', …(1) } to match object { …(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "code": "SHOWCASE_CREATE_STATE_UNKNOWN",
+-   "details": {
+-     "retryable": true,
+-   },
+-   "httpStatus": 503,
++   "code": "PGRST202",
+  }
+
+ ❯ review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs:282:27
+    280|   test("the receipt can't be read: unknown (503, retryable), and nothi…
+    281|     h.failures["client_operation_receipts:select"] = { code: "57014", …
+    282|     await expect(create()).rejects.toMatchObject({ code: "SHOWCASE_CRE…
+       |                           ^
+    283|     expect(rows()).toHaveLength(0);
+    284|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/37]⎯
+
+ FAIL  review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs > SC-OP: a keyed Showcase create is one durable operation > the insert fails without an answer: unknown (503); the same-key retry then publishes exactly once
+AssertionError: expected { code: 'PGRST202', …(1) } to match object { …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "code": "SHOWCASE_CREATE_STATE_UNKNOWN",
+-   "httpStatus": 503,
++   "code": "PGRST202",
+  }
+
+ ❯ review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs:287:27
+    285|   test("the insert fails without an answer: unknown (503); the same-ke…
+    286|     h.failures["rora_posts:insert"] = { code: "08006", message: "conne…
+    287|     await expect(create()).rejects.toMatchObject({ code: "SHOWCASE_CRE…
+       |                           ^
+    288|     delete h.failures["rora_posts:insert"];
+    289|     expect((await create()).replayed).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/37]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Unknown Error: no rpc create_verse_post
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'PGRST202' }
+This error originated in "review-probes-57fnegative/verseB6ShowcaseOwnerDecisions.test.mjs" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "PAUSE / RETRY / RESUME: a retry that overtakes a still-running original yields one work; both name it". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  5 failed (5)
+      Tests  36 failed | 34 passed (70)
+     Errors  1 error
+   Start at  01:33:16
+   Duration  7.75s (transform 9.33s, setup 0ms, import 12.49s, tests 5.27s, environment 1ms)
+

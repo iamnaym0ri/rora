@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-57f162fc
+
+[01:34:25.662] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+SR6-06 actual uploadToBucket + stagedMediaUpload + byte inspector: signature mismatch ->503retryable; only isolated account-lifecycle RPC read, no stored row/receipt or upload.
+[01:34:27.119] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "AttachmentInspectionError",
+      "code": "CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH",
+      "frames": [
+        "at inspectAttachmentBytes (attachmentInspection.js:97:11)",
+        "at prepareBytes (uploadBytes.js:53:3)",
+        "at prepareUploadBytes (uploadBytes.js:30:9)",
+        "at stageUpload (stagedMediaUpload.js:54:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:37:10)",
+        "at uploadToBucket (mediaUpload.js:31:66)"
+      ]
+    }
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 33 skipped (34)
+   Start at  01:34:23
+   Duration  4.10s (transform 2.83s, setup 0ms, import 3.82s, tests 35ms, environment 0ms)
+

@@ -1,0 +1,535 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-57f162fc
+
+[01:30:31.485] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+[01:30:32.708] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:30:32.711] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:30:32.726] WARN: Verse card unavailable; artist shown anonymously
+    service: "rora-backend"
+    verseId: 41
+    where: "showcase.public.artist"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at <anonymous> (extra-verseB6ShowcaseOwnerDecisions.test.mjs:100:61)",
+        "at Mock (index.js:332:34)",
+        "at loadArtist (showcaseRuntimeService.js:629:20)",
+        "at Module.getPublicShowcaseWall (showcaseRuntimeService.js:1588:5)",
+        "at <anonymous> (extra-verseB6ShowcaseOwnerDecisions.test.mjs:197:20)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[01:30:32.726] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:30:32.727] WARN: Verse card unavailable; artist shown anonymously
+    service: "rora-backend"
+    verseId: 41
+    where: "showcase.public.artist"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at <anonymous> (extra-verseB6ShowcaseOwnerDecisions.test.mjs:100:61)",
+        "at Mock (index.js:332:34)",
+        "at loadArtist (showcaseRuntimeService.js:629:20)",
+        "at listShowcaseWorks (showcaseRuntimeService.js:699:47)",
+        "at Module.getPublicShowcaseWall (showcaseRuntimeService.js:1587:49)",
+        "at <anonymous> (extra-verseB6ShowcaseOwnerDecisions.test.mjs:197:20)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[01:30:32.733] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:30:32.737] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:30:32.738] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:30:32.739] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:30:32.739] WARN: Showcase work-details probe failed
+    service: "rora-backend"
+    verseId: 41
+    where: "showcase.setup.details"
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[01:30:32.769] WARN: Showcase create outcome unknown
+    service: "rora-backend"
+    where: "showcase.create.unknown"
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[01:30:32.770] WARN: Showcase create outcome unknown
+    service: "rora-backend"
+    where: "showcase.create.unknown"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[01:30:32.772] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:30:32.774] WARN: Verse card unavailable; artist shown anonymously
+    service: "rora-backend"
+    verseId: 41
+    where: "showcase.public.artist"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at <anonymous> (extra-verseB6ShowcaseOwnerDecisions.test.mjs:100:61)",
+        "at Mock (index.js:332:34)",
+        "at loadArtist (showcaseRuntimeService.js:629:20)",
+        "at Module.getPublicShowcaseWall (showcaseRuntimeService.js:1588:5)",
+        "at <anonymous> (extra-verseB6ShowcaseOwnerDecisions.test.mjs:302:16)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[01:30:32.774] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:30:32.774] WARN: Verse card unavailable; artist shown anonymously
+    service: "rora-backend"
+    verseId: 41
+    where: "showcase.public.artist"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at <anonymous> (extra-verseB6ShowcaseOwnerDecisions.test.mjs:100:61)",
+        "at Mock (index.js:332:34)",
+        "at loadArtist (showcaseRuntimeService.js:629:20)",
+        "at listShowcaseWorks (showcaseRuntimeService.js:699:47)",
+        "at Module.getPublicShowcaseWall (showcaseRuntimeService.js:1587:49)",
+        "at <anonymous> (extra-verseB6ShowcaseOwnerDecisions.test.mjs:302:16)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[01:30:32.774] WARN: Verse card unavailable; artist shown anonymously
+    service: "rora-backend"
+    verseId: 41
+    where: "showcase.public.artist"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at <anonymous> (extra-verseB6ShowcaseOwnerDecisions.test.mjs:100:61)",
+        "at Mock (index.js:332:34)",
+        "at loadArtist (showcaseRuntimeService.js:629:20)",
+        "at getShowcaseWork (showcaseRuntimeService.js:720:47)",
+        "at Module.getPublicShowcaseWork (showcaseRuntimeService.js:1615:16)",
+        "at <anonymous> (extra-verseB6ShowcaseOwnerDecisions.test.mjs:304:18)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[01:30:32.901] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[01:30:32.902] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[01:30:33.234] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+PROBE report lookup failure: existing report + failed prior read ->503; one original report retained
+PROBE report overlap: same member/target, both lookup empty -> two reports/actions
+PROBE report overlap: same member/target, both lookup empty, index guards insert -> one report/action
+[01:30:33.553] WARN: report duplicate check failed; nothing filed
+    service: "rora-backend"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[01:30:34.618] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ❯ review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs (18 tests | 1 failed) 50ms
+   × reviewer grant scope: private room, absent membership, custom role and foreign hierarchy still deny 21ms
+[01:30:34.652] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.654] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.659] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.661] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.665] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.668] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.674] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.679] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.681] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.685] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.735] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at fail (operationIdentity.js:14:45)",
+        "at operationReceipt (operationIdentity.js:46:63)",
+        "at readOperationResult (operationIdentity.js:52:17)",
+        "at insertOperationRow (operationIdentity.js:66:20)",
+        "at Module.createVersePost (sharedModels.js:357:17)",
+        "at Proxy.createVersePost (verseModel.js:2132:10)",
+        "at Module.createAestheticPost (verseService.js:13980:18)",
+        "at create (reader-review.test.mjs:139:3)",
+        "at <anonymous> (reader-review.test.mjs:311:21)"
+      ]
+    }
+[01:30:34.737] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[01:30:34.738] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.739] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[01:30:34.741] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (reader-review.test.mjs:99:58)"
+      ]
+    }
+[01:30:34.742] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (reader-review.test.mjs:100:64)"
+      ]
+    }
+[01:30:34.744] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (reader-review.test.mjs:104:89)"
+      ]
+    }
+[01:30:34.745] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.748] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.748] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (reader-review.test.mjs:104:89)"
+      ]
+    }
+[01:30:34.749] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (reader-review.test.mjs:101:38)"
+      ]
+    }
+[01:30:34.750] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.751] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.759] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.761] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.762] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.764] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.766] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.767] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.769] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:34.770] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+PROBE setup scan: one active topic-bearing work behind 200 archived rows -> publish-first-work=true, choose-topics=true
+REVIEW SR6-06: stage changed-byte conflict 409 -> Reader 409 non-retryable; winner still one row
+[01:30:35.508] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at registryError (stagedMediaUpload.js:31:58)",
+        "at stageUpload (stagedMediaUpload.js:83:20)"
+      ]
+    }
+[01:30:35.509] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:30:35.511] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "AttachmentInspectionError",
+      "code": "CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH",
+      "frames": [
+        "at inspectAttachmentBytes (attachmentInspection.js:97:11)",
+        "at prepareBytes (uploadBytes.js:53:3)",
+        "at prepareUploadBytes (uploadBytes.js:30:9)",
+        "at stageUpload (stagedMediaUpload.js:54:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:37:10)",
+        "at <anonymous> (reader-review.test.mjs:543:56)",
+        "at Mock (index.js:332:34)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6018:28)",
+        "at Module.createAestheticPost (verseService.js:13813:25)",
+        "at create (reader-review.test.mjs:139:3)"
+      ]
+    }
+REVIEW SR6-06: expired stage -> Reader 410 non-retryable, no row/receipt
+[01:30:35.749] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at registryError (stagedMediaUpload.js:32:53)",
+        "at stageUpload (stagedMediaUpload.js:83:20)"
+      ]
+    }
+ ❯ review-probes/reader-review.test.mjs (33 tests | 1 failed) 1111ms
+   × SR6-06: invalid image bytes is permanent keeps its typed permanent outcome 5ms
+[01:30:35.752] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Module.mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (reader-review.test.mjs:555:66)"
+      ]
+    }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs > reviewer grant scope: private room, absent membership, custom role and foreign hierarchy still deny
+AssertionError: promise resolved "{ verse: { verse_id: 1, …(5) }, …(9) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "channel": {
++     "id": 1004,
++     "posting_mode": "free",
++     "read_policy": "mod",
++     "room_id": 101,
++     "slug": "mods",
++     "status": "active",
++     "verse_id": 1,
++     "write_policy": "mod",
++   },
++   "granted": true,
++   "isOwner": false,
++   "membership": {
++     "id": 2,
++     "metadata": {
++       "custom_role": "observer",
++     },
++     "role": "member",
++     "status": "active",
++     "subaccount_id": 111,
++     "user_id": 11,
++     "verse_id": 1,
++   },
++   "replyTarget": null,
++   "role": "member",
++   "room": {
++     "id": 101,
++     "is_private": false,
++     "name": "main",
++     "status": "active",
++     "verse_id": 1,
++   },
++   "senderSubaccount": {
++     "id": 111,
++     "user_id": 11,
++     "verse_id": 1,
++   },
++   "verse": {
++     "governance": {
++       "roles": [
++         {
++           "capabilities": [
++             "verse.read",
++           ],
++           "id": "observer",
++           "label": "Observer",
++         },
++       ],
++     },
++     "is_predefined": false,
++     "owner_user_id": 10,
++     "status": "active",
++     "template_key": "aesthetic_club",
++     "verse_id": 1,
++   },
++   "verseId": 1,
+  }
+
+ ❯ review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs:312:26
+    310|   member.metadata={custom_role:"observer"};
+    311|   mocks.state.verses.get(1).governance={roles:[{id:"observer",label:"O…
+    312|   await expect(ask(1004)).rejects.toMatchObject({code:"CHAT_ROLE_CANNO…
+       |                          ^
+    313|   delete member.metadata; member.status="left";
+    314|   await expect(ask(1004,"read")).rejects.toMatchObject({code:"CHAT_ACC…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  review-probes/reader-review.test.mjs > SR6-06: invalid image bytes is permanent keeps its typed permanent outcome
+AssertionError: expected 503 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 503
+
+ ❯ review-probes/reader-review.test.mjs:545:29
+    543|   upload.uploadToBucket.mockImplementationOnce(args => stageMediaUploa…
+    544|   const result = await create({ ...work(), idempotencyKey:KEY }, { fil…
+    545|   expect(result.statusCode).toBe(name === "invalid image bytes" ? 400 …
+       |                             ^
+    546|   expect(result.body.code).toBe(name === "invalid image bytes" ? "inva…
+    547|   expect(rows()).toHaveLength(0); expect(receipts()).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  2 failed | 74 passed (76)
+   Start at  01:30:30
+   Duration  5.57s (transform 7.28s, setup 0ms, import 12.12s, tests 1.27s, environment 1ms)
+

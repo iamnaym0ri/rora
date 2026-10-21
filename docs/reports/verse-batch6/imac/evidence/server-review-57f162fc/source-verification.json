@@ -1,0 +1,133 @@
+{
+  "reviewBase": "a52c6cbf147ea9d5ea0eaeb9aab1c9db41107866",
+  "reviewHead": "57f162fc41105530a1fdb9e5e8ec4c86cdab6ab7",
+  "checkedAt": "2026-10-21T06:35:54.507352+00:00",
+  "trees": {
+    "backend-logic": {
+      "base": "fab244f8f102b5dd380b22158f8359585b1a2ec4",
+      "head": "531a72a7569ee33a07e92eb770fb3a400d9c6396"
+    },
+    "shared": {
+      "base": "e2d4f1e7f2b78ba10ffeb2114598cae65344bb2d",
+      "head": "d26eca9852db96701318b53182e0cb7f3f8e9c24"
+    },
+    "rora-frontend/src": {
+      "base": "1c7c4a59bbdc06d5a056ac23085006593d98d6ad",
+      "head": "1c7c4a59bbdc06d5a056ac23085006593d98d6ad"
+    },
+    "rora-frontend/ios": {
+      "base": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "head": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+    },
+    "rora-frontend/android": {
+      "base": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "head": "406850ec8e4d3f0f1789c454b279e5499e0f20ea"
+    },
+    "rora-admin-portal": {
+      "base": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+      "head": "32ac791c2dc61f4450a10686bf4bae081a98016f"
+    },
+    "infra": {
+      "base": "05c948f48cb9ef0021620d19a472168e042663d6",
+      "head": "05c948f48cb9ef0021620d19a472168e042663d6"
+    }
+  },
+  "backendAndSharedSnapshot": {
+    "files": 2111,
+    "blobExact": 2111,
+    "mismatches": []
+  },
+  "carriedFiles": {
+    "backend-logic/package-lock.json": {
+      "base": "cf180236626dd67ab5c6a1a6a9e647b980fa708f",
+      "head": "cf180236626dd67ab5c6a1a6a9e647b980fa708f"
+    },
+    "backend-logic/roraArch/reliability/operationIdentity.js": {
+      "base": "93694546d520f40585ac81033313d65ddd814599",
+      "head": "93694546d520f40585ac81033313d65ddd814599"
+    },
+    "backend-logic/verseArch/recipes/recipePublicationRead.js": {
+      "base": "02da9721806c349f8d1b99f50970bb6eb1508282",
+      "head": "02da9721806c349f8d1b99f50970bb6eb1508282"
+    },
+    "backend-logic/shared/mediaErrors.js": {
+      "base": "f9178354690c7a722d6e275a04d17da808a05cf3",
+      "head": "f9178354690c7a722d6e275a04d17da808a05cf3"
+    },
+    "backend-logic/shared/uploadBytes.js": {
+      "base": "b9a61710c4537196b9b8f8c031eb69989fa4ecfa",
+      "head": "b9a61710c4537196b9b8f8c031eb69989fa4ecfa"
+    },
+    "backend-logic/shared/stagedMediaUpload.js": {
+      "base": "7a4186419371f0bddba7112f113e6c3b3355cc8f",
+      "head": "7a4186419371f0bddba7112f113e6c3b3355cc8f"
+    },
+    "backend-logic/shared/mediaUpload.js": {
+      "base": "966fa63d449042697ef0fc95190b529eb7910ab9",
+      "head": "966fa63d449042697ef0fc95190b529eb7910ab9"
+    },
+    "backend-logic/scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql": {
+      "base": "0a7d8e5b31522ac33c97a0565ea9ff05a255e20b",
+      "head": "0a7d8e5b31522ac33c97a0565ea9ff05a255e20b"
+    },
+    "backend-logic/scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.rollback.sql": {
+      "base": "c595ffcb445b50afb6f088fd2ad48747e595fb2e",
+      "head": "c595ffcb445b50afb6f088fd2ad48747e595fb2e"
+    }
+  },
+  "artifactSha256": {
+    "backend-logic/scripts/sql/VERSE_B6_2026-10-21_channel_access_grants.sql": "6b72dc06738c6a62aef6d10c2f20e137f7b0f71e57ec999448f509ec8026131c",
+    "backend-logic/scripts/sql/VERSE_B6_2026-10-21_channel_access_grants.rollback.sql": "f92230e359cb6ca5d7aaeeed60a10ad32346423795df9f240df210281982b134",
+    "backend-logic/tests/fixtures/verseB6LiveChannelAuthority.json": "54796e4cd88ca412284cdf965ef5bebf0a4ca36a83e29e3ff2e9480630ccf63a",
+    "backend-logic/tests/verseB6ChannelGrants.pgproof.mjs": "1643faf1a5e8f66e5c54e92f4ec74569ae702c17741327e216a36f33110aa46e",
+    "docs/reports/verse-batch6/server/evidence/set8-grants-pgproof.json": "93a208c76bf939f002c98d55a48ffe0e8ef879034344597fcacc4274f9401d21",
+    "docs/reports/verse-batch6/server/evidence/set8-tests.txt": "6b5c6d204bb1ea5dcb0b066562805376db0607b5fe87968dac042129a8f1c7ab",
+    "docs/reports/verse-batch6/contracts.md": "615593335e1e9139ca02db481fcc088eca2a77c0d9b6cc1c9f4b74cc5c6e5523",
+    "docs/reports/verse-batch6/server/set8-2026-10-21.md": "3d81cf5f2683e4e206016fafd2c2441c2fbfe3f56b8d4e381c385b478bebd989"
+  },
+  "changedPaths": [
+    "backend-logic/roraArch/contracts/accountDeletion.js",
+    "backend-logic/roraArch/services/feedInteractionService.js",
+    "backend-logic/roraArch/services/lookIntoCommunicationService.js",
+    "backend-logic/roraArch/services/mainContentService.js",
+    "backend-logic/roraArch/services/verseCommentMute.js",
+    "backend-logic/scripts/sql/VERSE_B6_2026-10-21_channel_access_grants.rollback.sql",
+    "backend-logic/scripts/sql/VERSE_B6_2026-10-21_channel_access_grants.sql",
+    "backend-logic/tests/channelHubAuthorityHandlers.test.mjs",
+    "backend-logic/tests/feedBatch2CommentProjection.test.mjs",
+    "backend-logic/tests/feedBatch2ModerationProjection.test.mjs",
+    "backend-logic/tests/feedBatch3CommentMutation.test.mjs",
+    "backend-logic/tests/fixtures/verseB6LiveChannelAuthority.json",
+    "backend-logic/tests/publicationGateEdits.test.mjs",
+    "backend-logic/tests/verseB6ChannelGrants.pgproof.mjs",
+    "backend-logic/tests/verseB6ChannelHistoryAndGrants.test.mjs",
+    "backend-logic/tests/verseB6CommandPanelOps.test.mjs",
+    "backend-logic/tests/verseB6MainSeamMute.test.mjs",
+    "backend-logic/tests/verseB6MainSeamMuteEdit.test.mjs",
+    "backend-logic/tests/verseB6ReaderCreateReplay.test.mjs",
+    "backend-logic/tests/verseB6ShowcaseOwnerDecisions.test.mjs",
+    "backend-logic/verseArch/channelHub/access/channelGrants.js",
+    "backend-logic/verseArch/channelHub/context/contextModel.js",
+    "backend-logic/verseArch/channelHub/context/contextService.js",
+    "backend-logic/verseArch/channelHub/dock/dockModel.js",
+    "backend-logic/verseArch/channelHub/dock/dockService.js",
+    "backend-logic/verseArch/channelHub/wall/wallSummaryModel.js",
+    "backend-logic/verseArch/channelHub/wall/wallSummaryService.js",
+    "backend-logic/verseArch/recipes/readerCreateReplay.js",
+    "backend-logic/verseArch/recipes/readerRuntimeService.js",
+    "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+    "backend-logic/verseArch/services/channelHubChatAuthority.js",
+    "backend-logic/verseArch/verseController.js",
+    "backend-logic/verseArch/verseModel.js",
+    "backend-logic/verseArch/verseService.js",
+    "docs/reports/verse-batch6/contracts.md",
+    "docs/reports/verse-batch6/index.md",
+    "docs/reports/verse-batch6/server/evidence/set8-grants-pgproof.json",
+    "docs/reports/verse-batch6/server/evidence/set8-tests.txt",
+    "docs/reports/verse-batch6/server/ios-review-b4accbf8.md",
+    "docs/reports/verse-batch6/server/set7-2026-10-21.md",
+    "docs/reports/verse-batch6/server/set8-2026-10-21.md",
+    "docs/reports/verse-batch6/server/sr6-address-2026-10-21.md",
+    "shared/legal/release.json"
+  ]
+}
