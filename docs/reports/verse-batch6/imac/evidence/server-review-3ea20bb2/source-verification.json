@@ -1,0 +1,32 @@
+{
+  "source": "3ea20bb25922dc3d65add57c69979db2ea2953bb",
+  "base": "d36df7d993a6b64a7e58c3225c0015088228b33f",
+  "changedFiles": [
+    "backend-logic/tests/verseB6ChannelHistoryAndGrants.test.mjs",
+    "backend-logic/verseArch/verseService.js",
+    "docs/reports/verse-batch6/contracts.md",
+    "docs/reports/verse-batch6/index.md",
+    "docs/reports/verse-batch6/server/evidence/set11-tests.txt",
+    "docs/reports/verse-batch6/server/set11-2026-10-21.md",
+    "shared/legal/release.json"
+  ],
+  "executableChange": "backend-logic/verseArch/verseService.js: isCursorTimestamp and decoder call only",
+  "snapshotBlobsVerified": 2112,
+  "legalBindingsVerified": 349,
+  "legalBindingsChanged": [
+    "backend-logic/verseArch/verseService.js"
+  ],
+  "activationAllowed": false,
+  "unchangedObjects": {
+    "rora-frontend": "51f5c585b4bfb7fa25544c07c5a3815a7c08c0a6",
+    "rora-admin-portal": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+    "backend-logic/scripts/sql": "492da95beceac5360feeb487548849c209a3fda0",
+    "backend-logic/shared/stagedMediaUpload.js": "7a4186419371f0bddba7112f113e6c3b3355cc8f",
+    "backend-logic/roraArch/contracts/accountDeletion.js": "317bb98bffafd38c3192f126589b9f4e66184f73",
+    "backend-logic/verseArch/verseModel.js": "1f621a847f676511e3a7bf824f2297c7f0d7489d"
+  },
+  "dependencyLocksEqual": [
+    "package-lock.json",
+    "backend-logic/package-lock.json"
+  ]
+}

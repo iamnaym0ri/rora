@@ -1,0 +1,77 @@
+diff --git a/backend-logic/tests/verseB6ChannelHistoryAndGrants.test.mjs b/backend-logic/tests/verseB6ChannelHistoryAndGrants.test.mjs
+index d3c6a7a4c..b92101373 100644
+--- a/backend-logic/tests/verseB6ChannelHistoryAndGrants.test.mjs
++++ b/backend-logic/tests/verseB6ChannelHistoryAndGrants.test.mjs
+@@ -195,0 +196,10 @@ describe("CH-HIST-1: the history keyset (C6-CH-HIST)", () => {
++    // iMac #632: calendar-valid only; Date.parse would roll these over.
++    ["February 30", { t: "2026-02-30T00:00:00.123456+00:00" }],
++    ["April 31", { t: "2026-04-31T00:00:00.123456+00:00" }],
++    ["year zero", { t: "0000-01-01T00:00:00.123456+00:00" }],
++    ["February 29 in a common year", { t: "2026-02-29T00:00:00Z" }],
++    ["February 29 in 1900 (not a leap year)", { t: "1900-02-29T00:00:00Z" }],
++    ["hour 24", { t: "2026-10-01T24:00:00Z" }],
++    ["a leap second", { t: "2026-06-30T23:59:60Z" }],
++    ["an offset beyond ±14:00", { t: "2026-10-01T00:00:00+15:00" }],
++    ["offset minutes 60", { t: "2026-10-01T00:00:00+05:60" }],
+@@ -203,0 +214,13 @@ describe("CH-HIST-1: the history keyset (C6-CH-HIST)", () => {
++  test.each([
++    ["a leap day", "2024-02-29T23:59:59.999999+00:00"],
++    ["2000-02-29 (a leap century)", "2000-02-29T00:00:00Z"],
++    ["a half-hour offset with microseconds", "2026-10-01T05:30:00.000001+05:30"],
++    ["the last microsecond of a year at -12:00", "2026-12-31T23:59:59.999999-12:00"],
++    ["+14:00", "2026-10-01T00:00:00+14:00"],
++  ])("a valid cursor timestamp (%s) reaches the query as the exact string", async (_label, t) => {
++    seed(3);
++    mocks.model.getRoomMessagesByRoomId.mockClear();
++    const response = await read(11, { cursor: forge({ t, i: uuid(2) }) });
++    expect(response.statusCode).toBe(200);
++    expect(mocks.model.getRoomMessagesByRoomId).toHaveBeenCalledWith(expect.objectContaining({ keyset: { createdAt: t, id: uuid(2) } }));
++  });
+diff --git a/backend-logic/verseArch/verseService.js b/backend-logic/verseArch/verseService.js
+index f8ecde9e9..2fa4e6d14 100644
+--- a/backend-logic/verseArch/verseService.js
++++ b/backend-logic/verseArch/verseService.js
+@@ -10490 +10490,21 @@ const CHAT_CURSOR_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
+-const CHAT_CURSOR_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
++const CHAT_CURSOR_TIMESTAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,6})?(?:Z|([+-])(\d{2}):(\d{2}))$/;
++
++// SR6-08 (iMac #632): a real calendar instant, checked field by field on the
++// string itself, never through `Date` (which rolls Feb 30 into March and has
++// no microseconds). Year 1-9999, the month's actual days (Gregorian leap
++// years), hh:mm:ss without a leap second, and a real UTC offset (at most ±14:00).
++function isCursorTimestamp(text) {
++  const m = CHAT_CURSOR_TIMESTAMP.exec(text);
++  if (!m) return false;
++  const [year, month, day, hour, minute, second] = m.slice(1, 7).map(Number);
++  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
++  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
++  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
++  if (day > days || hour > 23 || minute > 59 || second > 59) return false;
++  if (m[8]) {
++    const offsetHours = Number(m[9]);
++    const offsetMinutes = Number(m[10]);
++    if (offsetMinutes > 59 || offsetHours > 14 || (offsetHours === 14 && offsetMinutes > 0)) return false;
++  }
++  return true;
++}
+@@ -10507 +10527 @@ function decodeChatHistoryCursor(raw, { roomId, channelId }) {
+-    if (!CHAT_CURSOR_TIMESTAMP.test(createdAt) || !Number.isFinite(Date.parse(createdAt)) || !CHAT_CURSOR_UUID.test(id)) return null;
++    if (!isCursorTimestamp(createdAt) || !CHAT_CURSOR_UUID.test(id)) return null;
+diff --git a/docs/reports/verse-batch6/contracts.md b/docs/reports/verse-batch6/contracts.md
+index d4f1df156..dfe9c5160 100644
+--- a/docs/reports/verse-batch6/contracts.md
++++ b/docs/reports/verse-batch6/contracts.md
+@@ -246 +246 @@ The iMac found (I6-CH-06, C only) that the Hub reads 50 messages, replaces its r
+-**Set 8 (CH-HIST-1 repaired, source-only):** the room/channel read now returns `nextCursor` (opaque, a `(created_at, id)` keyset bound to the room and channel) and `hasMore` (from the raw fetch, before the sender and moderation filters), and accepts `cursor=<nextCursor>`. Continue with `cursor` until `hasMore: false`; a page may be short, or even empty, while `hasMore` is true. A cursor from another room or channel, or a malformed one, is `400 CHAT_CURSOR_INVALID`. **Set 10 (SR6-08):** the cursor's id must be a canonical UUID and its timestamp a strict ISO-8601 `timestamptz` (PostgREST's form, at most microseconds, `Z` or `±hh:mm`). Both are checked before any query; the timestamp is used as the exact string, never round-tripped through `Date`, so microseconds are kept. [C; I: `tests/verseB6ChannelHistoryAndGrants.test.mjs` 24/24, including forged non-UUID ids, space-separated, injected, over-precise and impossible timestamps, and microsecond preservation]
++**Set 8 (CH-HIST-1 repaired, source-only):** the room/channel read now returns `nextCursor` (opaque, a `(created_at, id)` keyset bound to the room and channel) and `hasMore` (from the raw fetch, before the sender and moderation filters), and accepts `cursor=<nextCursor>`. Continue with `cursor` until `hasMore: false`; a page may be short, or even empty, while `hasMore` is true. A cursor from another room or channel, or a malformed one, is `400 CHAT_CURSOR_INVALID`. **Set 10 (SR6-08):** the cursor's id must be a canonical UUID and its timestamp a strict ISO-8601 `timestamptz` (PostgREST's form, at most microseconds, `Z` or `±hh:mm`). Both are checked before any query; the timestamp is used as the exact string, never round-tripped through `Date`, so microseconds are kept. **Set 11 (iMac #632):** the timestamp is also checked field by field as a real calendar instant: year 1–9999, the month's actual days (Gregorian leap years, so no Feb 30, Apr 31 or Feb 29 in a common year), hour 0–23, minute and second 0–59 (no leap second), and an offset of at most ±14:00. [C; I: `tests/verseB6ChannelHistoryAndGrants.test.mjs` 38/38, including forged non-UUID ids; space-separated, injected, over-precise and impossible timestamps; Feb 30, Apr 31, year zero, Feb 29 in 2026 and 1900, hour 24, leap second and offset limits; and valid leap-day, offset and microsecond controls reaching the query as the exact string]
+@@ -622 +622,2 @@ These are the two migrations written and proven; **neither is applied**. Both go
+-| 10 | 2026-10-21 | this revision's commit | iMac #624: SR6-06 (real byte-inspector refusals typed, `typedUploadRefusal`); SR6-07 (grant actor columns renamed `granted_by_user_id`/`revoked_by_user_id`, nullable, anonymised; census extended; rollback drops the table; new migration sha256); SR6-08 (cursor UUID and strict timestamp validation, microseconds kept) |
++| 11 | 2026-10-21 | this revision's commit | iMac #632: SR6-08 calendar validation of history cursors (C6-CH-HIST); nothing else changed |
++| 10 | 2026-10-21 | `d36df7d9` | iMac #624: SR6-06 (real byte-inspector refusals typed, `typedUploadRefusal`); SR6-07 (grant actor columns renamed `granted_by_user_id`/`revoked_by_user_id`, nullable, anonymised; census extended; rollback drops the table; new migration sha256); SR6-08 (cursor UUID and strict timestamp validation, microseconds kept) |
+diff --git a/shared/legal/release.json b/shared/legal/release.json
+index 92a49f183..7ae131587 100644
+--- a/shared/legal/release.json
++++ b/shared/legal/release.json
+@@ -219 +219 @@
+-    "backend-logic/verseArch/verseService.js": "00b6b7213caade76b7bdab3114e78d0acc22e8e5e99be0a38f082f46fdf15655",
++    "backend-logic/verseArch/verseService.js": "c1da32b4650ad0dff6306bd52a980197c14ce71478f3f1f74200a8d9d59537d4",

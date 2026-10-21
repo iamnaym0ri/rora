@@ -1,0 +1,66 @@
+VERSE-B6 set 11 (iMac #632: SR6-08 calendar validation), 2026-10-21
+
+== head: tests/verseB6ChannelHistoryAndGrants.test.mjs ==
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > paging a long history reaches every visible message once, in order, then stops
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > rows sharing one created_at across a page boundary are not skipped
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a page whose rows are all filtered out is not the end of history
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a malformed or foreign cursor is refused; the legacy `before` still works
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a non-UUID id is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a hex string that isn't a UUID is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a space-separated timestamp is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a timestamp carrying filter syntax is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with more than microsecond precision is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with an impossible date is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with no timestamp is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with February 30 is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with April 31 is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with year zero is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with February 29 in a common year is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with February 29 in 1900 (not a leap year) is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with hour 24 is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a leap second is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with an offset beyond ±14:00 is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with offset minutes 60 is 400 CHAT_CURSOR_INVALID, and no messages are read
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a valid cursor timestamp (a leap day) reaches the query as the exact string
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a valid cursor timestamp (2000-02-29 (a leap century)) reaches the query as the exact string
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a valid cursor timestamp (a half-hour offset with microseconds) reaches the query as the exact string
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a valid cursor timestamp (the last microsecond of a year at -12:00) reaches the query as the exact string
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a valid cursor timestamp (+14:00) reaches the query as the exact string
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a well-formed cursor keeps PostgreSQL's microseconds exactly (no Date round-trip)
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > every page re-authorizes: a member removed mid-scroll gets the typed denial, no rows
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > policy: a grant passes read and write policies (announcements included) but never stands in for a role
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > posting state: granted members get an enabled composer; a mute still restricts them
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > aggregate reads: a granted channel becomes readable; a private room still needs admission
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > the shared resolver reads a grant only when the policy refuses, and returns it
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > an unreadable grant fails closed (503), never open
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > history of a granted channel is readable through the handler; revoking closes it
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > approving writes the grant (one call, audited once); a committed retry answers replayed without a second audit
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > denying an approved request is still refused (only an approval retries)
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > an approval the database refuses is a 404, never a success
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > before the migration (no approve function) approval stays the typed 409
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > a member already granted can't file a request; only the owner can revoke
+      Tests  38 passed (38)
+
+== negative control on d36df7d9 (same test file) ==
+     × a forged cursor with February 30 is 400 CHAT_CURSOR_INVALID, and no messages are read
+     × a forged cursor with April 31 is 400 CHAT_CURSOR_INVALID, and no messages are read
+     × a forged cursor with year zero is 400 CHAT_CURSOR_INVALID, and no messages are read
+     × a forged cursor with February 29 in a common year is 400 CHAT_CURSOR_INVALID, and no messages are read
+     × a forged cursor with February 29 in 1900 (not a leap year) is 400 CHAT_CURSOR_INVALID, and no messages are read
+     × a forged cursor with hour 24 is 400 CHAT_CURSOR_INVALID, and no messages are read
+     × a forged cursor with an offset beyond ±14:00 is 400 CHAT_CURSOR_INVALID, and no messages are read
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  7 failed | 31 passed (38)
+
+== freeze: this backend + android de6ddf4a ==
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9568/9568 passed
+
+== whole backend vitest vs dec33f21 ==
+head: files 560, failed files 60, tests 2462, passed 2456, failed 6
+base: files 526, failed files 61, tests 2287, passed 2281, failed 6
+failing files: head 58, base 59; failing at head but not at base: []; failing at base but not at head: ['tests/legalRelease.test.mjs']
+tests failing at head but not at base: 0
+
+== legal ==
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
