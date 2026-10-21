@@ -25,7 +25,7 @@
   },
   {
     "path": "lint.txt",
-    "sha256": "c3b6b217f1c795ef4cc866cdf7d64964b70b1af29cc03b1139f105ab261ea82e"
+    "sha256": "1e1c29da7f88adf1678347a6e6b5fbd65877c203087f69620d59122b94e59852"
   },
   {
     "path": "mandatory-build-blocker.txt",
@@ -53,7 +53,7 @@
   },
   {
     "path": "reference-fix-and-q10-harness-debug.txt",
-    "sha256": "3cb46e00cbdc66e1e19882defad112e9cb3f554e7cee97657eeefc33899856f4"
+    "sha256": "81b5a8b73c6e9f32457cb475e62d8744b5d5a786d7c4fd17545780fe11b473d6"
   },
   {
     "path": "upload-policy-node.txt",

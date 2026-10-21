@@ -30,7 +30,7 @@ Running 5 tests using 1 worker
   x  5 tests\visual\verse-b6-reader-c.spec.ts:108:1 › Q10 profile media: refused selection cleared, existing profile retained (6.7s)
 
 
-  1) tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar invalid_media_bytes: definite refusal clears only local file 
+  1) tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar invalid_media_bytes: definite refusal clears only local file
 
     [31mTest timeout of 60000ms exceeded.[39m
 
@@ -58,7 +58,7 @@ Running 5 tests using 1 worker
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  2) tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar unsupported_media_type: definite refusal clears only local file 
+  2) tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar unsupported_media_type: definite refusal clears only local file
 
     [31mTest timeout of 60000ms exceeded.[39m
 
@@ -86,7 +86,7 @@ Running 5 tests using 1 worker
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  3) tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar file_too_large: definite refusal clears only local file 
+  3) tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar file_too_large: definite refusal clears only local file
 
     [31mTest timeout of 60000ms exceeded.[39m
 
@@ -114,7 +114,7 @@ Running 5 tests using 1 worker
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  4) tests\visual\verse-b6-reader-c.spec.ts:108:1 › Q10 profile media: refused selection cleared, existing profile retained 
+  4) tests\visual\verse-b6-reader-c.spec.ts:108:1 › Q10 profile media: refused selection cleared, existing profile retained
 
     Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeAttached[2m([22m[2m)[22m failed
 
@@ -149,8 +149,8 @@ Running 5 tests using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   4 failed
-    tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar invalid_media_bytes: definite refusal clears only local file 
-    tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar unsupported_media_type: definite refusal clears only local file 
-    tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar file_too_large: definite refusal clears only local file 
-    tests\visual\verse-b6-reader-c.spec.ts:108:1 › Q10 profile media: refused selection cleared, existing profile retained 
+    tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar invalid_media_bytes: definite refusal clears only local file
+    tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar unsupported_media_type: definite refusal clears only local file
+    tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar file_too_large: definite refusal clears only local file
+    tests\visual\verse-b6-reader-c.spec.ts:108:1 › Q10 profile media: refused selection cleared, existing profile retained
   1 passed (3.6m)
