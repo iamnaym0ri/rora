@@ -168,3 +168,30 @@ Both functions already existed in `verseAuthority.js` (unchanged at `8e0cb7f4`),
 The filter can only remove rows; it grants nothing. The server stays the authority for every operation. Exit Verse is panel chrome, not a command row, so it stays reachable for everyone. No stored data, lock or permission changes (V4).
 
 Combined result: freeze 9561/9561, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A client older than `8e0cb7f4` now fails by this one comparison. That is intended.
+
+## VERSE-B6 reconciliation 7 (android product `57418695`, publication `ecac83fc`, 2026-10-21)
+
+Android's B6-D-FREEZE-03: nine comparisons, read from a throwaway regeneration of this backend-logic + `ecac83fc` and applied structurally (line numbers kept, nothing else moved).
+
+* **`channel_hub` `owner:access-requests`**, eight fields:
+  * `intent` `OPEN_ACCESS_REQUESTS_SHEET` → `OPEN_COMMAND_PANEL`;
+  * `payloadShape` `{}` → `{initialSection, moderationPage}` (`"moderation"`, `"access"`);
+  * `embeddedSection` → `moderation`;
+  * `destinationShapes` sheet → embedded;
+  * `destinationSheets` `accessRequests` → `commandPanel`;
+  * `destinationComponents` `AccessRequestsSheet` → `CommandPanelBlock`;
+  * `handlerBodyHash` `c70bf75c…` → `edfb6d6c…`;
+  * `terminalAuthority` → client-only (the section's own calls carry the authority).
+
+  The command now opens the access page nested inside the panel (Menu → Moderation → Access) instead of a separate sheet. On a phone, the page renders without the generic panel controls around it.
+* **`intentsWithNoCommand` += `OPEN_ACCESS_REQUESTS_SHEET`.** No command emits it any more. The arm stays because the Verse strip (`verseStripBlock.jsx`) still emits it, and that sheet's wrapper renders the same `ChannelAccessPage` (reconciliation 5). Both entry points therefore converge on one page.
+
+**Traced beyond the shallow census** (`8e0cb7f4..57418695`):
+- **Gates.** The command is unchanged: `verse.access.manage`, and since reconciliation 6 it is omitted for actors without it. The page renders nothing unless `ctx.isOwner` (`actor.role === 'owner'`), and its `recipeState` read runs only for the owner. The server stays the authority: `_requireVerseOwner` for approve/deny, the owner check on withdraw, and the owner-only `recipeState` lists.
+- **`channelAccessOperations.js`.** Approve, deny and withdraw semantics are unchanged: one request, success only on the receipt. Only copy changed, plus a `denied` flag (401/403/404) that clears the page.
+- **New `commandPageGuard.js`, `useCommandOperation.js` and `useCommandRead.js`.** Client-side flight, confirmation and read-state helpers only: no new endpoint, no authority.
+- **`axios.jsx`.** A scoped opt-out of the global failure notice for four explicit Verse GET paths (the page shows its own Retry). It is not a permission.
+
+No permission is relaxed and no stored data or lock changes (V4).
+
+Combined result: freeze 9561/9561, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A client older than `57418695` now fails by exactly these comparisons. That is intended.

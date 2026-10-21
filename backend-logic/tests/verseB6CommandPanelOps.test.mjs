@@ -67,11 +67,11 @@ describe("R1: the queue projection", () => {
     const service = moderation.projectVerseReportForQueue({ ...row, reporter_user_id: null, reporter_type: "service", reporter_ref: "moderation.basic" }, 99);
     expect(service.reporter).toEqual({ kind: "service", service: "moderation.basic", isYou: false });
   });
-  test("the list, resolve and create routes all answer through the projection", () => {
+  test("the list, by-id (D-RECOVERY-01), resolve and create routes all answer through the projection", () => {
     const routes = read("../verseArch/moderationRoutes.js");
     expect(routes).toMatch(/reports: \(result\.reports \|\| \[\]\)\.map\(\(row\) => moderationService\.projectVerseReportForQueue\(row, userId\)\)/);
     expect(routes).toMatch(/report: moderationService\.projectVerseReportForQueue\(result\.report, userId\)/);
-    expect(routes.match(/projectVerseReportForQueue\(/g)).toHaveLength(3);
+    expect(routes.match(/projectVerseReportForQueue\(/g)).toHaveLength(4);
   });
 });
 
