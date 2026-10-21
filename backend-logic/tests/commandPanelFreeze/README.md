@@ -153,3 +153,18 @@ Android's B6-D-FREEZE-01, the first Unit D checkpoint (Channel Hub). The values 
 V4: no stored data, lock or permission changes. The grants migration stays unapplied (owner grant, before the API).
 
 Combined result: freeze **9561/9561** (fewer comparisons: two arms became one), operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A client older than `c820d5ac` now fails by exactly these comparisons. That is intended.
+
+## VERSE-B6 reconciliation 6 (android product `8e0cb7f4`, publication `c4cd7579`, 2026-10-21)
+
+Android's B6-D-FREEZE-02. One comparison: **`sheets.commandPanel.http.viaImportedHelper` += `authorizeRequiredRole`**, read from a throwaway regeneration of this backend-logic + `c4cd7579` and applied alone. The panel's `direct` (`GET /verses/:x/members`) and `viaClient` calls are unchanged, and no other entry moved.
+
+**Why it is intended.** The panel's command list now omits rows the actor cannot use (D6: a role-filtered Command Panel, no dead rows; android's D-TEST-02 found a custom reviewer shown a disabled access row). The filter is presentation only:
+- a command declaring `requiredCapability` stays only if `can(actor, capability)`;
+- otherwise one declaring `requiredRole` stays only if `authorizeRequiredRole(actor, role).allowed`;
+- commands with neither always stay.
+
+Both functions already existed in `verseAuthority.js` (unchanged at `8e0cb7f4`), and they are the panel's existing execution-time authority. `authorizeRequiredRole` maps a legacy role onto the capability model and fails closed on an unknown role.
+
+The filter can only remove rows; it grants nothing. The server stays the authority for every operation. Exit Verse is panel chrome, not a command row, so it stays reachable for everyone. No stored data, lock or permission changes (V4).
+
+Combined result: freeze 9561/9561, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A client older than `8e0cb7f4` now fails by this one comparison. That is intended.

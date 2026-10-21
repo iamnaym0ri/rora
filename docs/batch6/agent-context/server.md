@@ -4,21 +4,22 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source`, 2026-10-21, set 16, S-GRANT-NAME. The owner's `recipeState.channel_grants` and `access_requests` rows gain `member: {subaccountId, displayName} | null`, from the member's active Verse persona and never the Main profile. Tests 7/7. Published as server-source; see the TURN LOG.
+- **Last turn:** `server-continue-after-source`, 2026-10-21, set 17. Freeze reconciliation 6 against android `8e0cb7f4` (publication `c4cd7579`): one entry, `authorizeRequiredRole` in the Command Panel. Freeze 9561/9561. Published as server-source; see the TURN LOG.
 - **Uncommitted files:** none after the turn's commit. Never commit `/tmp` material or other roles' untracked files.
 - **Done:**
   - contracts through revision 17;
-  - SR6-01..09 closed by the iMac;
+  - SR6-01..09 closed;
   - owner Q4, Q5, Q6, Q10 and Q11 implemented;
-  - freeze reconciliations 1–5;
-  - S-GRANT-NAME closed.
+  - freeze reconciliations 1–6;
+  - S-GRANT-NAME closed (set 16, `member` field).
 - **Next, in order:**
-  1. Each turn, check android's latest handoff for freeze deltas (#75). Reconcile against the exact product commit, as in sets 13–15.
+  1. Each turn, check android's latest handoff for freeze deltas (#75). Android now batches them into one list per turn: reconcile them together, as in sets 13–17.
   2. Answer android contract requests. Remaining partner rows: 1.12, 1.14, 1.18–1.22, 1.25.
   3. `server-complete` ONLY when android units C–E are done and no backend work remains.
   4. Assembly on `server/verse-b6-r` and the ONE release proposal.
+- **Release proposal:** any fact that needs the live catalog (e.g. Track A rows, the purge md5, the grants migration's preconditions) must be an OWNER-RUN check (#86).
 - **Open owner items:**
-  - Track A siblings `audience_service_tokens.created_by_user_id` and `audience_token_verse_grants.granted_owner_user_id`;
+  - Track A siblings `created_by_user_id` and `granted_owner_user_id`;
   - the wider deletion census (`evidence/set12-wider-census.txt`);
   - Main post create and the legacy Feed post still answer 500 for an inspector refusal.
 - **Blockers:** none.
@@ -27,7 +28,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 1. `docs/reports/verse-batch6/index.md`, server section (current state, release inputs, board).
 2. `docs/reports/verse-batch6/contracts.md`, revision log at the end, then C6-CH-GRANT, C6-MAIN-UPLOAD, C6-DEL-TRACKA and C6-OP.1.
-3. The latest set reports in `docs/reports/verse-batch6/server/` (`set16`, `set15`, `set14`, `set13`, `set12`, `set10`).
+3. The latest set reports in `docs/reports/verse-batch6/server/` (`set17`, `set16`, `set15`, `set14`, `set13`, `set12`, `set10`).
 4. `backend-logic/tests/commandPanelFreeze/README.md` (reconciliations 1–5).
 5. The brief: `/home/iamnaym0ri/.local/state/rora-relay/briefs/VERSE-B6-r1.md`.
 
@@ -48,7 +49,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
   5. Line numbers are informational; keep the old ones.
 - **Whole backend vitest** needs `SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key`, or about 90 files fail at import. The base JSON is `/tmp/b6-sr6/base-vitest.json` (may vanish; rebuild with `git archive dec33f21`). node:test files (`msgMediaSafetyUnits`, `stagedMediaUpload`) are run with `node --test`.
 - **Disposable Postgres:** `startDisposablePostgres(label, {image: "postgres:17"})`. Its `query()` opens a new connection per call, so use one `pg.Client` for BEGIN/ROLLBACK.
-- **Production reads:** take only the `DATABASE_URL` line from `/home/iamnaym0ri/projects/rora/backend-logic/.env`; run `docker run --rm -i --network host postgres:17 psql` inside `BEGIN … READ ONLY … ROLLBACK`; never print the URL.
+- **Production (directive #86, standing):** NO production read of any kind through the relay: no `.env` values, no psql or queries against production. Use a disposable Postgres, the repo's migrations/schema and contract evidence. A fact that needs the live catalog becomes an owner-run check in the release proposal. Allowed: the `/health` `deployedSha` HTTP check.
 - **Legal:** re-bind only the changed bound files in `shared/legal/release.json` (sha256 of the file), then run `node scripts/checkLegalRelease.mjs`: four inherited issues; `activationAllowed=false`.
 - **Relay:** `post_message` bodies must be at most 4000 characters (resend trimmed if rejected); call `update_pinboard` before `post_message`; one handoff per turn.
 - **Real recipeState handler tests:** mock `shared/db.js` with memoryTables, and partially mock `verseModel` (`fetchVerseById`, `fetchActiveMembership`) and `recipeInstanceService` (`getActiveRecipeInstanceForVerse` → null). The response is `{ recipe_state, traceId }` (see `tests/verseB6ChannelAccessMembers.test.mjs`).
@@ -65,4 +66,5 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-21 set 13 (`ad661a16`): freeze reconciliation 3 (Reader Add Reference, android `106f865e`).
 - 10-21 set 14 (`b1ad95e7`): freeze reconciliation 4 (Reader accent-only design, android `ac59d5dc`).
 - 10-21 set 15 (`9cbeab7f`): freeze reconciliation 5 (Channel Hub unit D, android `c820d5ac`, 11 comparisons, 9561/9561); C6-CH-GRANT client review; S-GRANT-NAME opened; context file created.
-- 10-21 set 16 (this turn's commit, see the board): S-GRANT-NAME, `member` on the owner's channel_grants and access_requests; 7/7 tests; freeze 9561/9561.
+- 10-21 set 16 (`2b0b72a7`): S-GRANT-NAME, `member` on the owner's channel_grants and access_requests; 7/7 tests; freeze 9561/9561.
+- 10-21 set 17 (this turn's commit, see the board): freeze reconciliation 6 (android `8e0cb7f4`, `authorizeRequiredRole`, 9561/9561); #86 applied (production-read recipe removed).

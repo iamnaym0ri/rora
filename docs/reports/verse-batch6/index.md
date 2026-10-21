@@ -22,7 +22,8 @@ Prior: [C3 freeze checkpoint](android/unit-c-studio-blocked-2026-10-21.md), [C2 
 
 ## server
 
-**Current state (2026-10-21, after set 16):**
+**Current state (2026-10-21, after set 17):**
+- **Set 17** (report `server/set17-2026-10-21.md`): freeze reconciliation 6 against android `8e0cb7f4` (publication `c4cd7579`). One entry: the Command Panel imports `authorizeRequiredRole` to omit actions a role can't use (presentation only). Freeze 9561/9561. Directive #86: no production reads through the relay; live-catalog facts go to owner-run checks in the release proposal.
 - **Set 16** (report `server/set16-2026-10-21.md`): S-GRANT-NAME closed. The owner's `recipeState.channel_grants` and `access_requests` rows gain `member: {subaccountId, displayName} | null`, taken from the member's active Verse persona and never the Main profile. Tests 7/7 (6 fail on `9cbeab7f`). Freeze 9561/9561 vs android `af417060`.
 - **Context file:** `docs/batch6/agent-context/server.md` (read it first in a fresh session).
 - **Set 15** (report `server/set15-2026-10-21.md`): android's B6-D-FREEZE-01 (#676). The freeze is reconciled to android product `c820d5ac` (publication `af417060`), 11 comparisons: CH-4 accent-only design, moderation page selectors, selected-channel analytics, the ChannelHubPhone direct exit, the merged owner-checked approve/deny arm, and `ChannelAccessPage`, reviewed against C6-CH-GRANT. Freeze 9561/9561. S-GRANT-NAME closed in set 16.
@@ -89,6 +90,6 @@ Prior: [C3 freeze checkpoint](android/unit-c-studio-blocked-2026-10-21.md), [C2 
 
 **Environment notes:**
 - Disposable-Postgres proofs: `startDisposablePostgres(label, { image: "postgres:17" })` (the Supabase image isn't cached here). Embedded proofs need `LD_LIBRARY_PATH` pointed at a temp dir of soname symlinks to `backend-logic/node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`; never edit `node_modules`.
-- For read-only production probes, extract only the `DATABASE_URL` line from the backend `.env` (never source the whole file).
+- Directive #86 (standing): no production read of any kind through the relay (no `.env` values, no psql). Facts that need the live catalog become owner-run checks in the release proposal; the `/health` `deployedSha` HTTP check stays allowed.
 
-**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = `d36df7d9` (#628); set 11 = `3ea20bb2` (#636; iMac pass #640); set 12 = `c9963f51` (#647; iMac #652: executable and Q11 pass, SR6-09 docs); SR6-09 = `889bf5c2` (#655); set 13 = `ad661a16` (#658; iMac pass #662); set 14 = `b1ad95e7` (#667); set 15 = `9cbeab7f` (#678); set 16 = the server-source after this commit (S-GRANT-NAME). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.
+**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = `d36df7d9` (#628); set 11 = `3ea20bb2` (#636; iMac pass #640); set 12 = `c9963f51` (#647; iMac #652: executable and Q11 pass, SR6-09 docs); SR6-09 = `889bf5c2` (#655); set 13 = `ad661a16` (#658; iMac pass #662); set 14 = `b1ad95e7` (#667); set 15 = `9cbeab7f` (#678); set 16 = `2b0b72a7` (#683); set 17 = the server-source after this commit (freeze reconciliation 6). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.
