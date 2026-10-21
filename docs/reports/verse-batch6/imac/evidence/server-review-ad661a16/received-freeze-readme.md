@@ -1,0 +1,115 @@
+# Command Panel freeze — Phase 0a
+
+The baseline that makes Phase 0 provable.
+
+Phase 0 replaces the Command Panel's execution seam. Today a command reports
+nothing when it runs, so a command that *stops* working looks exactly like one
+that works. "We clicked around and it seemed fine" is not evidence. This is.
+
+## Run
+
+```
+node tests/commandPanelFreeze.contract.mjs      # the freeze suite — must be green
+node tests/readerCommandsContract.mjs           # Reader's command inventory
+node tests/commandPanelFreeze/regenerate.mjs    # rewrite frozen/ — DELIBERATE changes only
+```
+
+## What is derived and what is testimony
+
+| Layer | How it is produced | If the freeze fails on it |
+|---|---|---|
+| `inventory.mjs` | Executes the real providers through `getVerseCommands` | the product changed |
+| `intentSurface.mjs` | Brace-walks `verseNav`'s switch; reads the sheet registry | the product changed |
+| `destinations.mjs` | Reads the destination component's own source | the product changed |
+| `contexts.mjs` | Imports the layout catalogs, lifecycle statuses, binding states, role table | the vocabulary changed |
+| `annotations.mjs` | **Hand-written from the deep recon** | someone edited that file |
+
+Only `annotations.mjs` is testimony, and it holds only what leaves the file —
+the backend service behind an HTTP call and the authority it enforces. A backend
+refactor can invalidate it without failing this suite. That gap is named in the
+Phase 0a report §F and is the one thing here Phase 0 should not lean on.
+
+## The freeze records what IS
+
+The panel has confirmed defects. A resource attach that sends the literal string
+`"null"`, an access approval that always 409s, a roster that never refreshes:
+all frozen as they are, tagged with their ledger id in `knownDefects`.
+
+Phase 0 will change them on purpose. The diff has to show that as intended
+repair — which it cannot do if the baseline was quietly tidied first.
+
+## Regenerating is not a fix
+
+If this suite fails and the change was not intended, the change is the bug.
+Regenerating to get back to green deletes the only baseline that exists.
+
+## Phase 1 additions
+
+Two axes changed and one was added; the reasons are in
+`doc_key='command_panel_phase_1_report'` §H3.
+
+* **The role axis is re-derived.** It came from `commandNormalize.ROLE_RANK`,
+  which Phase 1 deleted. It now derives from `rora-frontend/src/commands/verseAuthority.js`
+  and deliberately keeps the SAME fourteen inputs, so the axis stays comparable
+  across the phase boundary and the diff lands in the states rather than in the
+  columns. `contexts.mjs` fails if a canonical role or a withdrawn spelling
+  leaves the axis, or if a new alias appears.
+* **`requiredRoleRank` → `requiredCapability`.** The rank model is gone, so the
+  field that recorded it is gone. A row still gated only by a `requiredRole`
+  string freezes `null` here, and that list is Phase 4's provider-conversion
+  worklist.
+* **`ownerMembershipStates` is new.** Each row's state for a canonical owner
+  whose membership row is present (`owner_active`) versus absent
+  (`owner_drifted`). This is the H17 repair as a measurement: 130 rows behave
+  identically, 66 render disabled with a reason because their backends require
+  an active membership that canonical ownership alone does not satisfy.
+  `buildContext` takes an `ownership` argument for it, and the owner sweep runs
+  separately from the role sweep so the two diffs never blur.
+
+## VERSE-B6 reconciliation (B6-FRAME-01, 2026-10-21)
+
+One deliberate change, reconciled by hand rather than by `regenerate.mjs` (a
+full regeneration would also rewrite every positional `line`, which the suite
+deliberately does not compare and which was already stale at the B6 base, and
+would bury this diff):
+
+* **`EXIT_VERSE` `bodyHash` `00e6b195c6899b75` → `916f17fd37f68b53`** (`bodyChars`
+  778 → 811). Android's B6 Reader phone frame (executable `f08d42f7`) adds one
+  sender, `intent.from === "ReaderFrame"`, to the panel's own exemption, so the
+  frame's explicit exit runs the same exit tail as the Command Panel's: stored
+  Main origin (`returnToDeepLinkOrigin`), else the Verses hub, with the same
+  history cleanup. The sender is the frame's `exitToMain`, which goes through
+  the Reader's draft guard ("Discard this draft and exit the Verse?") first.
+  Every other recipe still opens the panel before leaving. Destination shapes,
+  sheets, owner gate, axios use and typed-result flags are unchanged. Reviewed
+  against the owner's rule (an explicit, obvious exit to the Main origin; root
+  Back to the stored origin): correct. Server review in
+  `docs/reports/verse-batch6/contracts.md` (C6-FRAME-01).
+
+  The expectation now describes the B6 client. A tree that combines this
+  backend-logic with a client older than `f08d42f7` fails here by exactly this
+  one entry, which is the point of the freeze.
+
+## VERSE-B6 reconciliation 2 (android client `3f124096`, 2026-10-21)
+
+Three deliberate changes, reconciled by hand from the live values of a tree combining this backend-logic with android's `3f124096`. Only the entries named below changed; the command order is otherwise identical. `regenerate.mjs` was not run.
+
+* **`reader:feature-work` added** (count 200 → 201). This is the contract's L1 row: owner, `verse.content.publish`; `READER_RUNTIME_ACTION {action: "feature-work"}` → the Reader runtime opens the works list, where Feature lives (`useReaderRuntime.js` `case "feature-work"`). The server's setup map (`READER_SETUP_TASK_COMMANDS["feature-work"]`) names exactly this id. The feature write itself stays the owner-checked `…/reader/works/:workId/feature` CAS.
+* **`reader:view-setup` → `OPEN_COMMAND_PANEL {initialSection: "setup"}`.** It is now an embedded `CommandPanelSetupSection` instead of a runtime dispatch, so `intent`, `payloadShape`, `embeddedSection`, `destinationShapes`, `destinationSheets`, `destinationComponents`, `handlerBodyHash` and `terminalAuthority` (client-only: the section's own reads carry authority) all changed. It is the same pattern fresh creation and Channel Hub already use. The section reads the server's owner-only `setup_progress` with its `commandId`s (C6-SETUP). Owner gate and `verse.settings.manage` are unchanged.
+* **`embedded.setup` `http.viaImportedHelper` += `usesObservedSetupCompletion`.** This is a pure recipe-policy function (no network) that makes Reader completion server-observed only (C6-SETUP, set 7 note).
+
+Combined result: freeze 9568/9568, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). This backend-logic alone, against the base client, now fails by these entries plus EXIT_VERSE. That is intended: the expectation describes the B6 client from `3f124096` on.
+
+## VERSE-B6 reconciliation 3 (android product `106f865e`, publication `d7e98c0f`, 2026-10-21)
+
+One deliberate change, android's B6-C-FREEZE-01. Reconciled by hand from the live values of a tree combining this backend-logic with android's `d7e98c0f`. Its client source equals product `106f865e` (`git diff 106f865e d7e98c0f -- rora-frontend` is empty). `regenerate.mjs` was run only in that throwaway tree, to read the live values; its output was not copied, because it would also rewrite the informational `verseNavLine` numbers. Exactly these ten values changed:
+
+* **`READER_RUNTIME_ACTION`** (intent surface): `bodyHash` `e77ceb17a960d789` → `4ab9f5d8fdc5f65d`, `bodyChars` 648 → 876.
+* **The eight Reader commands routed through that intent**, `handlerBodyHash` (same value): `reader:add-reference`, `reader:edit-curator`, `reader:edit-profile`, `reader:feature-work`, `reader:new-work`, `reader:open-curator`, `reader:open-references`, `reader:share-archive`. Seven of them share the changed arm and nothing about them changed: the arm still dispatches them to the Reader runtime exactly as before.
+
+**Why it is intended (the Add Reference repair).** The arm gains one branch. When `reader:add-reference` runs from inside the mounted panel (`intent.onPanelNavigate` present), it moves the current panel to `{initialSection: "resources", resourceAction: "create"}` and returns `accepted({ownsOverlay: true})`. The old path dispatched to the runtime, which re-emitted `OPEN_COMMAND_PANEL` with the same payload (`useReaderRuntime.js` `openAddReference`). Reopening the mounted overlay kept its old search, so the create form never showed: the command was dead.
+- **Destination unchanged.** The payload is identical, the panel's own in-place navigation is the one `OPEN_COMMAND_PANEL` from `CommandPanelBlock` already uses (`applyEmbeddedNavigation`), and destination shapes, sheets, owner gate, axios use and typed-result flags are unchanged in the frozen data.
+- **Gates unchanged.** The command is still declared only when Reader resources exist, with `requiredRole: "mod"` and `verse.resources.manage`. The panel still shows Resources only to an actor whose section is visible (`visibleSections`; an invisible section falls back to the first visible one). The server still refuses resource creation without the owner, cohost or mod role (`verseResourceService.createResource`, 403 `FORBIDDEN`).
+- **One behaviour difference, by design.** From the panel, the archive underneath no longer switches to the Reference Shelf, so the runtime's draft-discard prompt no longer runs: no draft is discarded. Outside the panel (e.g. the shelf's "add first reference"), the runtime path and its prompt are unchanged.
+
+Combined result: freeze 9568/9568, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A tree combining this backend-logic with a client older than `106f865e` now fails by exactly these nine entries. That is intended.

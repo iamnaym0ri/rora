@@ -1,0 +1,1712 @@
+{
+  "liveAgainstHead": {
+    "command-inventory.json": [],
+    "dynamic-templates.json": [],
+    "intent-surface.json": [],
+    "matrix-summary.json": [],
+    "destination-behaviour.json": []
+  },
+  "liveAgainstOld": {
+    "command-inventory.json": [
+      {
+        "path": "/commands/158/handlerBodyHash",
+        "before": "e77ceb17a960d789",
+        "after": "4ab9f5d8fdc5f65d"
+      },
+      {
+        "path": "/commands/160/handlerBodyHash",
+        "before": "e77ceb17a960d789",
+        "after": "4ab9f5d8fdc5f65d"
+      },
+      {
+        "path": "/commands/161/handlerBodyHash",
+        "before": "e77ceb17a960d789",
+        "after": "4ab9f5d8fdc5f65d"
+      },
+      {
+        "path": "/commands/162/handlerBodyHash",
+        "before": "e77ceb17a960d789",
+        "after": "4ab9f5d8fdc5f65d"
+      },
+      {
+        "path": "/commands/163/handlerBodyHash",
+        "before": "e77ceb17a960d789",
+        "after": "4ab9f5d8fdc5f65d"
+      },
+      {
+        "path": "/commands/164/handlerBodyHash",
+        "before": "e77ceb17a960d789",
+        "after": "4ab9f5d8fdc5f65d"
+      },
+      {
+        "path": "/commands/165/handlerBodyHash",
+        "before": "e77ceb17a960d789",
+        "after": "4ab9f5d8fdc5f65d"
+      },
+      {
+        "path": "/commands/167/handlerBodyHash",
+        "before": "e77ceb17a960d789",
+        "after": "4ab9f5d8fdc5f65d"
+      }
+    ],
+    "dynamic-templates.json": [],
+    "intent-surface.json": [
+      {
+        "path": "/arms/84/bodyHash",
+        "before": "e77ceb17a960d789",
+        "after": "4ab9f5d8fdc5f65d"
+      },
+      {
+        "path": "/arms/84/bodyChars",
+        "before": 648,
+        "after": 876
+      }
+    ],
+    "matrix-summary.json": [],
+    "destination-behaviour.json": []
+  },
+  "ignoredInformationalLineDifferences": {
+    "command-inventory.json": [
+      {
+        "path": "/commands/0/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/1/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/2/verseNavLine",
+        "before": 3503,
+        "after": 3702
+      },
+      {
+        "path": "/commands/3/verseNavLine",
+        "before": 3675,
+        "after": 3874
+      },
+      {
+        "path": "/commands/4/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/5/verseNavLine",
+        "before": 1952,
+        "after": 2151
+      },
+      {
+        "path": "/commands/6/verseNavLine",
+        "before": 3334,
+        "after": 3533
+      },
+      {
+        "path": "/commands/7/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/8/verseNavLine",
+        "before": 3079,
+        "after": 3278
+      },
+      {
+        "path": "/commands/9/verseNavLine",
+        "before": 3448,
+        "after": 3647
+      },
+      {
+        "path": "/commands/10/verseNavLine",
+        "before": 3114,
+        "after": 3313
+      },
+      {
+        "path": "/commands/11/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/12/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/13/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/14/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/15/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/16/verseNavLine",
+        "before": 3989,
+        "after": 4194
+      },
+      {
+        "path": "/commands/17/verseNavLine",
+        "before": 3989,
+        "after": 4194
+      },
+      {
+        "path": "/commands/18/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/19/verseNavLine",
+        "before": 2950,
+        "after": 3149
+      },
+      {
+        "path": "/commands/20/verseNavLine",
+        "before": 3910,
+        "after": 4115
+      },
+      {
+        "path": "/commands/21/verseNavLine",
+        "before": 2783,
+        "after": 2982
+      },
+      {
+        "path": "/commands/22/verseNavLine",
+        "before": 3553,
+        "after": 3752
+      },
+      {
+        "path": "/commands/23/verseNavLine",
+        "before": 3236,
+        "after": 3435
+      },
+      {
+        "path": "/commands/24/verseNavLine",
+        "before": 3190,
+        "after": 3389
+      },
+      {
+        "path": "/commands/25/verseNavLine",
+        "before": 3144,
+        "after": 3343
+      },
+      {
+        "path": "/commands/26/verseNavLine",
+        "before": 3213,
+        "after": 3412
+      },
+      {
+        "path": "/commands/27/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/28/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/29/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/30/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/31/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/32/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/33/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/34/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/35/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/36/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/37/verseNavLine",
+        "before": 3407,
+        "after": 3606
+      },
+      {
+        "path": "/commands/38/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/39/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/40/verseNavLine",
+        "before": 3539,
+        "after": 3738
+      },
+      {
+        "path": "/commands/41/verseNavLine",
+        "before": 3813,
+        "after": 4018
+      },
+      {
+        "path": "/commands/42/verseNavLine",
+        "before": 3813,
+        "after": 4018
+      },
+      {
+        "path": "/commands/43/verseNavLine",
+        "before": 3813,
+        "after": 4018
+      },
+      {
+        "path": "/commands/44/verseNavLine",
+        "before": 3813,
+        "after": 4018
+      },
+      {
+        "path": "/commands/45/verseNavLine",
+        "before": 3813,
+        "after": 4018
+      },
+      {
+        "path": "/commands/46/verseNavLine",
+        "before": 3813,
+        "after": 4018
+      },
+      {
+        "path": "/commands/47/verseNavLine",
+        "before": 3813,
+        "after": 4018
+      },
+      {
+        "path": "/commands/48/verseNavLine",
+        "before": 3813,
+        "after": 4018
+      },
+      {
+        "path": "/commands/49/verseNavLine",
+        "before": 3503,
+        "after": 3702
+      },
+      {
+        "path": "/commands/50/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/51/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/52/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/53/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/54/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/55/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/56/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/57/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/58/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/59/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/60/verseNavLine",
+        "before": 3539,
+        "after": 3738
+      },
+      {
+        "path": "/commands/61/verseNavLine",
+        "before": 3503,
+        "after": 3702
+      },
+      {
+        "path": "/commands/62/verseNavLine",
+        "before": 3835,
+        "after": 4040
+      },
+      {
+        "path": "/commands/63/verseNavLine",
+        "before": 3835,
+        "after": 4040
+      },
+      {
+        "path": "/commands/64/verseNavLine",
+        "before": 3835,
+        "after": 4040
+      },
+      {
+        "path": "/commands/65/verseNavLine",
+        "before": 3835,
+        "after": 4040
+      },
+      {
+        "path": "/commands/66/verseNavLine",
+        "before": 3835,
+        "after": 4040
+      },
+      {
+        "path": "/commands/67/verseNavLine",
+        "before": 3835,
+        "after": 4040
+      },
+      {
+        "path": "/commands/68/verseNavLine",
+        "before": 3835,
+        "after": 4040
+      },
+      {
+        "path": "/commands/69/verseNavLine",
+        "before": 3835,
+        "after": 4040
+      },
+      {
+        "path": "/commands/70/verseNavLine",
+        "before": 3835,
+        "after": 4040
+      },
+      {
+        "path": "/commands/71/verseNavLine",
+        "before": 3835,
+        "after": 4040
+      },
+      {
+        "path": "/commands/72/verseNavLine",
+        "before": 3835,
+        "after": 4040
+      },
+      {
+        "path": "/commands/73/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/74/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/75/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/76/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/77/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/78/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/79/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/80/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/81/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/82/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/83/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/84/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/85/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/86/verseNavLine",
+        "before": 3539,
+        "after": 3738
+      },
+      {
+        "path": "/commands/87/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/88/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/89/verseNavLine",
+        "before": 3503,
+        "after": 3702
+      },
+      {
+        "path": "/commands/90/verseNavLine",
+        "before": 3172,
+        "after": 3371
+      },
+      {
+        "path": "/commands/91/verseNavLine",
+        "before": 1952,
+        "after": 2151
+      },
+      {
+        "path": "/commands/92/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/93/verseNavLine",
+        "before": 3079,
+        "after": 3278
+      },
+      {
+        "path": "/commands/94/verseNavLine",
+        "before": 3448,
+        "after": 3647
+      },
+      {
+        "path": "/commands/95/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/96/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/97/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/98/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/99/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/100/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/101/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/102/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/103/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/104/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/105/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/106/verseNavLine",
+        "before": 3989,
+        "after": 4194
+      },
+      {
+        "path": "/commands/107/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/108/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/109/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/110/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/111/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/112/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/113/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/114/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/115/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/116/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/117/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/118/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/119/verseNavLine",
+        "before": 3539,
+        "after": 3738
+      },
+      {
+        "path": "/commands/120/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/121/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/122/verseNavLine",
+        "before": 3503,
+        "after": 3702
+      },
+      {
+        "path": "/commands/123/verseNavLine",
+        "before": 3172,
+        "after": 3371
+      },
+      {
+        "path": "/commands/124/verseNavLine",
+        "before": 1952,
+        "after": 2151
+      },
+      {
+        "path": "/commands/125/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/126/verseNavLine",
+        "before": 3079,
+        "after": 3278
+      },
+      {
+        "path": "/commands/127/verseNavLine",
+        "before": 3448,
+        "after": 3647
+      },
+      {
+        "path": "/commands/128/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/129/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/130/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/131/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/132/verseNavLine",
+        "before": 3989,
+        "after": 4194
+      },
+      {
+        "path": "/commands/133/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/134/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/135/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/136/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/137/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/138/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/139/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/140/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/141/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/142/verseNavLine",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/commands/143/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/144/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/145/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/146/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/147/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/148/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/149/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/150/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/151/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/152/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/153/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/154/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/155/verseNavLine",
+        "before": 3539,
+        "after": 3738
+      },
+      {
+        "path": "/commands/156/verseNavLine",
+        "before": 3503,
+        "after": 3702
+      },
+      {
+        "path": "/commands/157/verseNavLine",
+        "before": 3114,
+        "after": 3313
+      },
+      {
+        "path": "/commands/158/verseNavLine",
+        "before": 3760,
+        "after": 3959
+      },
+      {
+        "path": "/commands/159/verseNavLine",
+        "before": 3079,
+        "after": 3278
+      },
+      {
+        "path": "/commands/160/verseNavLine",
+        "before": 3760,
+        "after": 3959
+      },
+      {
+        "path": "/commands/161/verseNavLine",
+        "before": 3760,
+        "after": 3959
+      },
+      {
+        "path": "/commands/163/verseNavLine",
+        "before": 3760,
+        "after": 3959
+      },
+      {
+        "path": "/commands/164/verseNavLine",
+        "before": 3760,
+        "after": 3959
+      },
+      {
+        "path": "/commands/165/verseNavLine",
+        "before": 3760,
+        "after": 3959
+      },
+      {
+        "path": "/commands/166/verseNavLine",
+        "before": 3989,
+        "after": 4194
+      },
+      {
+        "path": "/commands/167/verseNavLine",
+        "before": 3760,
+        "after": 3959
+      },
+      {
+        "path": "/commands/168/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/170/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/171/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/172/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/173/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/174/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/175/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/176/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/177/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/178/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/179/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/180/verseNavLine",
+        "before": 3539,
+        "after": 3738
+      },
+      {
+        "path": "/commands/181/verseNavLine",
+        "before": 3503,
+        "after": 3702
+      },
+      {
+        "path": "/commands/182/verseNavLine",
+        "before": 3114,
+        "after": 3313
+      },
+      {
+        "path": "/commands/183/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/184/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/185/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/186/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/187/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/188/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/189/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/190/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/191/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/192/verseNavLine",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/commands/193/verseNavLine",
+        "before": 3785,
+        "after": 3990
+      },
+      {
+        "path": "/commands/194/verseNavLine",
+        "before": 3785,
+        "after": 3990
+      },
+      {
+        "path": "/commands/195/verseNavLine",
+        "before": 3785,
+        "after": 3990
+      },
+      {
+        "path": "/commands/196/verseNavLine",
+        "before": 3785,
+        "after": 3990
+      },
+      {
+        "path": "/commands/197/verseNavLine",
+        "before": 3785,
+        "after": 3990
+      },
+      {
+        "path": "/commands/198/verseNavLine",
+        "before": 3785,
+        "after": 3990
+      },
+      {
+        "path": "/commands/199/verseNavLine",
+        "before": 3785,
+        "after": 3990
+      },
+      {
+        "path": "/commands/200/verseNavLine",
+        "before": 3539,
+        "after": 3738
+      }
+    ],
+    "dynamic-templates.json": [],
+    "intent-surface.json": [
+      {
+        "path": "/arms/0/line",
+        "before": 1800,
+        "after": 1989
+      },
+      {
+        "path": "/arms/1/line",
+        "before": 1807,
+        "after": 1996
+      },
+      {
+        "path": "/arms/2/line",
+        "before": 1813,
+        "after": 2002
+      },
+      {
+        "path": "/arms/3/line",
+        "before": 1821,
+        "after": 2010
+      },
+      {
+        "path": "/arms/4/line",
+        "before": 1828,
+        "after": 2017
+      },
+      {
+        "path": "/arms/5/line",
+        "before": 1835,
+        "after": 2024
+      },
+      {
+        "path": "/arms/6/line",
+        "before": 1840,
+        "after": 2029
+      },
+      {
+        "path": "/arms/7/line",
+        "before": 1848,
+        "after": 2037
+      },
+      {
+        "path": "/arms/8/line",
+        "before": 1854,
+        "after": 2043
+      },
+      {
+        "path": "/arms/9/line",
+        "before": 1859,
+        "after": 2048
+      },
+      {
+        "path": "/arms/10/line",
+        "before": 1911,
+        "after": 2100
+      },
+      {
+        "path": "/arms/11/line",
+        "before": 1923,
+        "after": 2112
+      },
+      {
+        "path": "/arms/12/line",
+        "before": 2069,
+        "after": 2124
+      },
+      {
+        "path": "/arms/13/line",
+        "before": 1952,
+        "after": 2151
+      },
+      {
+        "path": "/arms/14/line",
+        "before": 1990,
+        "after": 2189
+      },
+      {
+        "path": "/arms/15/line",
+        "before": 2007,
+        "after": 2206
+      },
+      {
+        "path": "/arms/16/line",
+        "before": 2013,
+        "after": 2212
+      },
+      {
+        "path": "/arms/17/line",
+        "before": 2019,
+        "after": 2218
+      },
+      {
+        "path": "/arms/18/line",
+        "before": 2031,
+        "after": 2230
+      },
+      {
+        "path": "/arms/19/line",
+        "before": 2046,
+        "after": 2245
+      },
+      {
+        "path": "/arms/20/line",
+        "before": 2073,
+        "after": 2272
+      },
+      {
+        "path": "/arms/21/line",
+        "before": 2093,
+        "after": 2292
+      },
+      {
+        "path": "/arms/22/line",
+        "before": 2141,
+        "after": 2340
+      },
+      {
+        "path": "/arms/23/line",
+        "before": 2146,
+        "after": 2345
+      },
+      {
+        "path": "/arms/24/line",
+        "before": 2182,
+        "after": 2381
+      },
+      {
+        "path": "/arms/25/line",
+        "before": 2195,
+        "after": 2394
+      },
+      {
+        "path": "/arms/26/line",
+        "before": 2233,
+        "after": 2432
+      },
+      {
+        "path": "/arms/27/line",
+        "before": 2246,
+        "after": 2445
+      },
+      {
+        "path": "/arms/28/line",
+        "before": 2260,
+        "after": 2459
+      },
+      {
+        "path": "/arms/29/line",
+        "before": 2266,
+        "after": 2465
+      },
+      {
+        "path": "/arms/30/line",
+        "before": 2272,
+        "after": 2471
+      },
+      {
+        "path": "/arms/31/line",
+        "before": 2281,
+        "after": 2480
+      },
+      {
+        "path": "/arms/32/line",
+        "before": 2287,
+        "after": 2486
+      },
+      {
+        "path": "/arms/33/line",
+        "before": 2297,
+        "after": 2496
+      },
+      {
+        "path": "/arms/34/line",
+        "before": 2307,
+        "after": 2506
+      },
+      {
+        "path": "/arms/35/line",
+        "before": 2317,
+        "after": 2516
+      },
+      {
+        "path": "/arms/36/line",
+        "before": 2325,
+        "after": 2524
+      },
+      {
+        "path": "/arms/37/line",
+        "before": 2331,
+        "after": 2530
+      },
+      {
+        "path": "/arms/38/line",
+        "before": 2336,
+        "after": 2535
+      },
+      {
+        "path": "/arms/39/line",
+        "before": 2342,
+        "after": 2541
+      },
+      {
+        "path": "/arms/40/line",
+        "before": 2349,
+        "after": 2548
+      },
+      {
+        "path": "/arms/41/line",
+        "before": 2355,
+        "after": 2554
+      },
+      {
+        "path": "/arms/42/line",
+        "before": 2405,
+        "after": 2604
+      },
+      {
+        "path": "/arms/43/line",
+        "before": 2496,
+        "after": 2695
+      },
+      {
+        "path": "/arms/44/line",
+        "before": 2594,
+        "after": 2793
+      },
+      {
+        "path": "/arms/45/line",
+        "before": 2605,
+        "after": 2804
+      },
+      {
+        "path": "/arms/46/line",
+        "before": 2620,
+        "after": 2819
+      },
+      {
+        "path": "/arms/47/line",
+        "before": 2650,
+        "after": 2849
+      },
+      {
+        "path": "/arms/48/line",
+        "before": 2660,
+        "after": 2859
+      },
+      {
+        "path": "/arms/49/line",
+        "before": 2675,
+        "after": 2874
+      },
+      {
+        "path": "/arms/50/line",
+        "before": 2680,
+        "after": 2879
+      },
+      {
+        "path": "/arms/51/line",
+        "before": 2735,
+        "after": 2934
+      },
+      {
+        "path": "/arms/52/line",
+        "before": 2750,
+        "after": 2949
+      },
+      {
+        "path": "/arms/53/line",
+        "before": 2774,
+        "after": 2973
+      },
+      {
+        "path": "/arms/54/line",
+        "before": 2783,
+        "after": 2982
+      },
+      {
+        "path": "/arms/55/line",
+        "before": 2912,
+        "after": 3111
+      },
+      {
+        "path": "/arms/56/line",
+        "before": 2950,
+        "after": 3149
+      },
+      {
+        "path": "/arms/57/line",
+        "before": 3008,
+        "after": 3207
+      },
+      {
+        "path": "/arms/58/line",
+        "before": 3016,
+        "after": 3215
+      },
+      {
+        "path": "/arms/59/line",
+        "before": 3039,
+        "after": 3238
+      },
+      {
+        "path": "/arms/60/line",
+        "before": 3055,
+        "after": 3254
+      },
+      {
+        "path": "/arms/61/line",
+        "before": 3079,
+        "after": 3278
+      },
+      {
+        "path": "/arms/62/line",
+        "before": 3114,
+        "after": 3313
+      },
+      {
+        "path": "/arms/63/line",
+        "before": 3144,
+        "after": 3343
+      },
+      {
+        "path": "/arms/64/line",
+        "before": 3172,
+        "after": 3371
+      },
+      {
+        "path": "/arms/65/line",
+        "before": 3190,
+        "after": 3389
+      },
+      {
+        "path": "/arms/66/line",
+        "before": 3213,
+        "after": 3412
+      },
+      {
+        "path": "/arms/67/line",
+        "before": 3236,
+        "after": 3435
+      },
+      {
+        "path": "/arms/68/line",
+        "before": 3262,
+        "after": 3461
+      },
+      {
+        "path": "/arms/69/line",
+        "before": 3286,
+        "after": 3485
+      },
+      {
+        "path": "/arms/70/line",
+        "before": 3310,
+        "after": 3509
+      },
+      {
+        "path": "/arms/71/line",
+        "before": 3334,
+        "after": 3533
+      },
+      {
+        "path": "/arms/72/line",
+        "before": 3355,
+        "after": 3554
+      },
+      {
+        "path": "/arms/73/line",
+        "before": 3407,
+        "after": 3606
+      },
+      {
+        "path": "/arms/74/line",
+        "before": 3448,
+        "after": 3647
+      },
+      {
+        "path": "/arms/75/line",
+        "before": 3503,
+        "after": 3702
+      },
+      {
+        "path": "/arms/76/line",
+        "before": 3539,
+        "after": 3738
+      },
+      {
+        "path": "/arms/77/line",
+        "before": 3553,
+        "after": 3752
+      },
+      {
+        "path": "/arms/78/line",
+        "before": 3588,
+        "after": 3787
+      },
+      {
+        "path": "/arms/79/line",
+        "before": 3593,
+        "after": 3792
+      },
+      {
+        "path": "/arms/80/line",
+        "before": 3636,
+        "after": 3835
+      },
+      {
+        "path": "/arms/81/line",
+        "before": 3655,
+        "after": 3854
+      },
+      {
+        "path": "/arms/82/line",
+        "before": 3675,
+        "after": 3874
+      },
+      {
+        "path": "/arms/83/line",
+        "before": 3702,
+        "after": 3901
+      },
+      {
+        "path": "/arms/84/line",
+        "before": 3760,
+        "after": 3959
+      },
+      {
+        "path": "/arms/85/line",
+        "before": 3785,
+        "after": 3990
+      },
+      {
+        "path": "/arms/86/line",
+        "before": 3813,
+        "after": 4018
+      },
+      {
+        "path": "/arms/87/line",
+        "before": 3835,
+        "after": 4040
+      },
+      {
+        "path": "/arms/88/line",
+        "before": 3856,
+        "after": 4061
+      },
+      {
+        "path": "/arms/89/line",
+        "before": 3886,
+        "after": 4091
+      },
+      {
+        "path": "/arms/90/line",
+        "before": 3910,
+        "after": 4115
+      },
+      {
+        "path": "/arms/91/line",
+        "before": 3930,
+        "after": 4135
+      },
+      {
+        "path": "/arms/92/line",
+        "before": 3951,
+        "after": 4156
+      },
+      {
+        "path": "/arms/93/line",
+        "before": 3989,
+        "after": 4194
+      },
+      {
+        "path": "/arms/94/line",
+        "before": 4013,
+        "after": 4218
+      },
+      {
+        "path": "/arms/95/line",
+        "before": 4020,
+        "after": 4225
+      },
+      {
+        "path": "/arms/96/line",
+        "before": 4095,
+        "after": 4300
+      },
+      {
+        "path": "/arms/97/line",
+        "before": 4133,
+        "after": 4338
+      },
+      {
+        "path": "/arms/98/line",
+        "before": 4230,
+        "after": 4435
+      },
+      {
+        "path": "/arms/99/line",
+        "before": 4277,
+        "after": 4482
+      },
+      {
+        "path": "/arms/100/line",
+        "before": 4325,
+        "after": 4530
+      },
+      {
+        "path": "/arms/101/line",
+        "before": 4399,
+        "after": 4604
+      },
+      {
+        "path": "/arms/102/line",
+        "before": 4423,
+        "after": 4628
+      },
+      {
+        "path": "/arms/103/line",
+        "before": 4630,
+        "after": 4656
+      },
+      {
+        "path": "/arms/104/line",
+        "before": 4606,
+        "after": 4821
+      },
+      {
+        "path": "/arms/105/line",
+        "before": 4708,
+        "after": 4923
+      },
+      {
+        "path": "/arms/106/line",
+        "before": 4748,
+        "after": 4963
+      },
+      {
+        "path": "/arms/107/line",
+        "before": 4793,
+        "after": 5008
+      },
+      {
+        "path": "/arms/108/line",
+        "before": 4856,
+        "after": 5071
+      },
+      {
+        "path": "/arms/109/line",
+        "before": 4861,
+        "after": 5076
+      },
+      {
+        "path": "/arms/110/line",
+        "before": 4928,
+        "after": 5143
+      },
+      {
+        "path": "/arms/111/line",
+        "before": 4960,
+        "after": 5175
+      },
+      {
+        "path": "/arms/112/line",
+        "before": 5021,
+        "after": 5236
+      },
+      {
+        "path": "/arms/113/line",
+        "before": 5048,
+        "after": 5263
+      },
+      {
+        "path": "/arms/114/line",
+        "before": 5092,
+        "after": 5307
+      },
+      {
+        "path": "/arms/115/line",
+        "before": 5136,
+        "after": 5351
+      },
+      {
+        "path": "/arms/116/line",
+        "before": 5167,
+        "after": 5382
+      },
+      {
+        "path": "/arms/117/line",
+        "before": 5197,
+        "after": 5412
+      },
+      {
+        "path": "/arms/118/line",
+        "before": 5231,
+        "after": 5446
+      },
+      {
+        "path": "/arms/119/line",
+        "before": 5244,
+        "after": 5459
+      },
+      {
+        "path": "/arms/120/line",
+        "before": 5287,
+        "after": 5502
+      },
+      {
+        "path": "/arms/121/line",
+        "before": 5296,
+        "after": 5511
+      },
+      {
+        "path": "/arms/122/line",
+        "before": 5317,
+        "after": 5532
+      },
+      {
+        "path": "/arms/123/line",
+        "before": 5322,
+        "after": 5537
+      },
+      {
+        "path": "/arms/124/line",
+        "before": 5335,
+        "after": 5550
+      },
+      {
+        "path": "/arms/125/line",
+        "before": 5345,
+        "after": 5560
+      },
+      {
+        "path": "/arms/126/line",
+        "before": 5356,
+        "after": 5571
+      },
+      {
+        "path": "/arms/127/line",
+        "before": 5365,
+        "after": 5580
+      }
+    ],
+    "matrix-summary.json": [],
+    "destination-behaviour.json": []
+  }
+}

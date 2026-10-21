@@ -1,0 +1,28 @@
+{
+  "verdict": "review-pass",
+  "source": "ad661a16398d68ed4161e6e840d2ce7a45274da5",
+  "checks": {
+    "exact_source": true,
+    "product_unchanged": true,
+    "all_five_freeze_structures_match": true,
+    "old_baseline_ten_values": true,
+    "operations_pass": true,
+    "freeze_pass": true,
+    "isolation_pass": true,
+    "snapshot_blobs": true,
+    "report_links_resolve": true
+  },
+  "local_test_exit_code": 0,
+  "report_links": [
+    "server-review-c9963f51.md",
+    "evidence/server-review-ad661a16/received-contracts.md",
+    "evidence/server-review-ad661a16/received-set12.md",
+    "evidence/server-review-ad661a16/combined-command-panel.txt",
+    "evidence/server-review-ad661a16/freeze-comparison.json",
+    "evidence/server-review-ad661a16/received-freeze-readme.md",
+    "evidence/server-review-ad661a16/source-verification.json",
+    "slice-review-a4662cfa.md",
+    "../index.md#imac"
+  ],
+  "unresolved_new_findings": []
+}
