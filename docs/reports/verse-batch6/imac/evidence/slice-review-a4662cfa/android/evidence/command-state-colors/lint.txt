@@ -1,0 +1,2 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint rora-frontend/tests/fixtures/verse-b6-state-samples.jsx rora-frontend/tests/fixtures/verse-b6-contrast.mjs

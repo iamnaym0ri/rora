@@ -1,0 +1,2090 @@
+[
+  {
+    "line": 116,
+    "selector": ".v-command-panel-telemetry-value.is-tone-failed .v-command-panel-telemetry-reason",
+    "prop": "color",
+    "value": "rgba(255, 190, 190, 0.82)"
+  },
+  {
+    "line": 124,
+    "selector": ".v-command-panel-telemetry-value.is-tone-failed .v-command-panel-telemetry-number",
+    "prop": "color",
+    "value": "rgba(255, 184, 184, 0.9)"
+  },
+  {
+    "line": 148,
+    "selector": ".v-command-panel-insights-state.is-unavailable.is-tone-failed,\n.v-command-panel-insights-note.is-unavailable.is-tone-failed",
+    "prop": "border-color",
+    "value": "rgba(255, 107, 107, 0.3)"
+  },
+  {
+    "line": 149,
+    "selector": ".v-command-panel-insights-state.is-unavailable.is-tone-failed,\n.v-command-panel-insights-note.is-unavailable.is-tone-failed",
+    "prop": "background",
+    "value": "rgba(255, 107, 107, 0.06)"
+  },
+  {
+    "line": 150,
+    "selector": ".v-command-panel-insights-state.is-unavailable.is-tone-failed,\n.v-command-panel-insights-note.is-unavailable.is-tone-failed",
+    "prop": "color",
+    "value": "rgba(255, 190, 190, 0.9)"
+  },
+  {
+    "line": 175,
+    "selector": ".v-command-panel-window-select select",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.62)"
+  },
+  {
+    "line": 188,
+    "selector": ".v-command-panel-history-empty",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 217,
+    "selector": ".v-command-panel-history-series",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.52)"
+  },
+  {
+    "line": 254,
+    "selector": ".v-command-panel-history-bar",
+    "prop": "background",
+    "value": "rgba(198, 224, 255, 0.66)"
+  },
+  {
+    "line": 258,
+    "selector": ".v-command-panel-history-point.is-unavailable .v-command-panel-history-bar",
+    "prop": "background",
+    "value": "repeating-linear-gradient(135deg, rgba(255, 145, 145, 0.65) 0 3px, transparent 3px 6px)"
+  },
+  {
+    "line": 287,
+    "selector": ".v-command-panel-history-timestamp",
+    "prop": "border-left",
+    "value": "2px solid rgba(198, 224, 255, 0.48)"
+  },
+  {
+    "line": 288,
+    "selector": ".v-command-panel-history-timestamp",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.025)"
+  },
+  {
+    "line": 291,
+    "selector": ".v-command-panel-history-timestamp.is-unavailable",
+    "prop": "border-left-color",
+    "value": "rgba(255, 145, 145, 0.5)"
+  },
+  {
+    "line": 320,
+    "selector": ".v-command-panel-home-action,\n.v-command-panel-control-command",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.52)"
+  },
+  {
+    "line": 332,
+    "selector": ".v-command-panel-home-action:hover,\n.v-command-panel-control-command:hover:not(:disabled)",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.25)"
+  },
+  {
+    "line": 333,
+    "selector": ".v-command-panel-home-action:hover,\n.v-command-panel-control-command:hover:not(:disabled)",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.05)"
+  },
+  {
+    "line": 347,
+    "selector": ".v-command-panel-control-group",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.42)"
+  },
+  {
+    "line": 359,
+    "selector": ".v-command-panel-control-missing",
+    "prop": "border",
+    "value": "1px dashed rgba(255, 107, 107, 0.3)"
+  },
+  {
+    "line": 360,
+    "selector": ".v-command-panel-control-missing",
+    "prop": "color",
+    "value": "rgba(255, 184, 184, 0.88)"
+  },
+  {
+    "line": 384,
+    "selector": ".v-command-panel-setup-tasks button",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.05)"
+  },
+  {
+    "line": 407,
+    "selector": ".v-command-panel-setup-state.is-done",
+    "prop": "border-color",
+    "value": "rgba(130, 230, 178, 0.3)"
+  },
+  {
+    "line": 408,
+    "selector": ".v-command-panel-setup-state.is-done",
+    "prop": "background",
+    "value": "rgba(130, 230, 178, 0.08)"
+  },
+  {
+    "line": 409,
+    "selector": ".v-command-panel-setup-state.is-done",
+    "prop": "color",
+    "value": "rgba(170, 242, 204, 0.92)"
+  },
+  {
+    "line": 440,
+    "selector": ".v-command-panel-members-refresh:hover",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.06)"
+  },
+  {
+    "line": 454,
+    "selector": ".v-command-panel-member-links a",
+    "prop": "color",
+    "value": "rgba(186, 220, 255, 0.9)"
+  },
+  {
+    "line": 483,
+    "selector": ".v-command-panel-member-inline-tools select,\n.v-command-panel-member-inline-tools input,\n.v-command-panel-member-owner-note textarea",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.56)"
+  },
+  {
+    "line": 522,
+    "selector": ".v-command-panel-members-feedback.is-success",
+    "prop": "border-color",
+    "value": "rgba(130, 230, 178, 0.3)"
+  },
+  {
+    "line": 523,
+    "selector": ".v-command-panel-members-feedback.is-success",
+    "prop": "background",
+    "value": "rgba(130, 230, 178, 0.07)"
+  },
+  {
+    "line": 524,
+    "selector": ".v-command-panel-members-feedback.is-success",
+    "prop": "color",
+    "value": "rgba(178, 242, 209, 0.94)"
+  },
+  {
+    "line": 527,
+    "selector": ".v-command-panel-members-feedback.is-error",
+    "prop": "border-color",
+    "value": "rgba(255, 107, 107, 0.3)"
+  },
+  {
+    "line": 528,
+    "selector": ".v-command-panel-members-feedback.is-error",
+    "prop": "background",
+    "value": "rgba(255, 107, 107, 0.06)"
+  },
+  {
+    "line": 529,
+    "selector": ".v-command-panel-members-feedback.is-error",
+    "prop": "color",
+    "value": "rgba(255, 184, 184, 0.9)"
+  },
+  {
+    "line": 539,
+    "selector": ".v-command-panel-member-inline-tools button,\n.v-command-panel-member-owner-note button,\n.v-command-panel-member-history button",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.05)"
+  },
+  {
+    "line": 550,
+    "selector": ".v-command-panel-member-rolechip.tag-banned,\n.v-command-panel-member-rolechip.tag-left",
+    "prop": "background",
+    "value": "rgba(255, 135, 135, 0.12)"
+  },
+  {
+    "line": 551,
+    "selector": ".v-command-panel-member-rolechip.tag-banned,\n.v-command-panel-member-rolechip.tag-left",
+    "prop": "color",
+    "value": "rgba(255, 183, 183, 0.9)"
+  },
+  {
+    "line": 554,
+    "selector": ".v-command-panel-resource-warning[data-tone=\"success\"]",
+    "prop": "border-color",
+    "value": "rgba(130, 230, 178, 0.3)"
+  },
+  {
+    "line": 555,
+    "selector": ".v-command-panel-resource-warning[data-tone=\"success\"]",
+    "prop": "background",
+    "value": "rgba(130, 230, 178, 0.07)"
+  },
+  {
+    "line": 556,
+    "selector": ".v-command-panel-resource-warning[data-tone=\"success\"]",
+    "prop": "color",
+    "value": "rgba(178, 242, 209, 0.94)"
+  },
+  {
+    "line": 620,
+    "selector": ".v-command-panel-health-measure,\n.v-command-panel-health-series,\n.v-command-panel-health-point",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.48)"
+  },
+  {
+    "line": 630,
+    "selector": ".v-command-panel-health-measure.is-unavailable",
+    "prop": "border-color",
+    "value": "rgba(255, 184, 107, 0.28)"
+  },
+  {
+    "line": 670,
+    "selector": ".v-command-panel-health [data-role=\"health-coverage\"]",
+    "prop": "border-color",
+    "value": "rgba(255, 184, 107, 0.28)"
+  },
+  {
+    "line": 671,
+    "selector": ".v-command-panel-health [data-role=\"health-coverage\"]",
+    "prop": "background",
+    "value": "rgba(255, 184, 107, 0.045)"
+  },
+  {
+    "line": 674,
+    "selector": ".v-command-panel-health [data-role=\"health-coverage\"][data-attestation=\"complete\"]",
+    "prop": "border-color",
+    "value": "rgba(126, 200, 227, 0.28)"
+  },
+  {
+    "line": 675,
+    "selector": ".v-command-panel-health [data-role=\"health-coverage\"][data-attestation=\"complete\"]",
+    "prop": "background",
+    "value": "rgba(126, 200, 227, 0.04)"
+  },
+  {
+    "line": 683,
+    "selector": ".v-command-panel-health [data-role=\"health-probes\"]",
+    "prop": "border-color",
+    "value": "rgba(255, 184, 107, 0.28)"
+  },
+  {
+    "line": 684,
+    "selector": ".v-command-panel-health [data-role=\"health-probes\"]",
+    "prop": "background",
+    "value": "rgba(255, 184, 107, 0.045)"
+  },
+  {
+    "line": 687,
+    "selector": ".v-command-panel-health [data-role=\"health-probes\"][data-read-ok=\"true\"]",
+    "prop": "border-color",
+    "value": "rgba(126, 200, 227, 0.28)"
+  },
+  {
+    "line": 688,
+    "selector": ".v-command-panel-health [data-role=\"health-probes\"][data-read-ok=\"true\"]",
+    "prop": "background",
+    "value": "rgba(126, 200, 227, 0.04)"
+  },
+  {
+    "line": 703,
+    "selector": ".v-command-panel-health-probe",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.48)"
+  },
+  {
+    "line": 709,
+    "selector": ".v-command-panel-health-probe[data-substrate-state=\"unavailable\"]",
+    "prop": "border-color",
+    "value": "rgba(255, 138, 128, 0.34)"
+  },
+  {
+    "line": 712,
+    "selector": ".v-command-panel-health-probe[data-substrate-state=\"degraded\"]",
+    "prop": "border-color",
+    "value": "rgba(255, 184, 107, 0.28)"
+  },
+  {
+    "line": 794,
+    "selector": ".v-command-panel-health-claim",
+    "prop": "border",
+    "value": "1px solid rgba(255, 184, 107, 0.3)"
+  },
+  {
+    "line": 796,
+    "selector": ".v-command-panel-health-claim",
+    "prop": "background",
+    "value": "rgba(255, 184, 107, 0.05)"
+  },
+  {
+    "line": 3815,
+    "selector": ".v-command-panel",
+    "prop": "--cmd-bg",
+    "value": "#000"
+  },
+  {
+    "line": 3816,
+    "selector": ".v-command-panel",
+    "prop": "--cmd-panel",
+    "value": "rgba(0, 0, 0, 0.84)"
+  },
+  {
+    "line": 3817,
+    "selector": ".v-command-panel",
+    "prop": "--cmd-panel-strong",
+    "value": "rgba(255, 255, 255, 0.055)"
+  },
+  {
+    "line": 3818,
+    "selector": ".v-command-panel",
+    "prop": "--cmd-line",
+    "value": "rgba(255, 255, 255, 0.10)"
+  },
+  {
+    "line": 3819,
+    "selector": ".v-command-panel",
+    "prop": "--cmd-line-strong",
+    "value": "rgba(255, 255, 255, 0.20)"
+  },
+  {
+    "line": 3820,
+    "selector": ".v-command-panel",
+    "prop": "--cmd-text",
+    "value": "rgba(255, 255, 255, 0.94)"
+  },
+  {
+    "line": 3821,
+    "selector": ".v-command-panel",
+    "prop": "--cmd-muted",
+    "value": "rgba(255, 255, 255, 0.58)"
+  },
+  {
+    "line": 3822,
+    "selector": ".v-command-panel",
+    "prop": "--cmd-dim",
+    "value": "rgba(255, 255, 255, 0.38)"
+  },
+  {
+    "line": 3845,
+    "selector": ".v-command-panel-head",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.94)"
+  },
+  {
+    "line": 3853,
+    "selector": ".v-command-panel-head-glyph",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.78)"
+  },
+  {
+    "line": 3855,
+    "selector": ".v-command-panel-head-glyph",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.035)"
+  },
+  {
+    "line": 3889,
+    "selector": ".v-command-panel-search:focus-within",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.46)"
+  },
+  {
+    "line": 3890,
+    "selector": ".v-command-panel-search:focus-within",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.026)"
+  },
+  {
+    "line": 3938,
+    "selector": ".v-command-panel-close:hover,\n.v-command-panel-close:focus-visible",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.045)"
+  },
+  {
+    "line": 3951,
+    "selector": ".v-command-panel-exit",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.84)"
+  },
+  {
+    "line": 3952,
+    "selector": ".v-command-panel-exit",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.035)"
+  },
+  {
+    "line": 3967,
+    "selector": ".v-command-panel-exit svg",
+    "prop": "color",
+    "value": "rgba(255, 185, 185, 0.86)"
+  },
+  {
+    "line": 3972,
+    "selector": ".v-command-panel-exit:hover,\n.v-command-panel-exit:focus-visible",
+    "prop": "border-color",
+    "value": "rgba(255, 160, 160, 0.38)"
+  },
+  {
+    "line": 3973,
+    "selector": ".v-command-panel-exit:hover,\n.v-command-panel-exit:focus-visible",
+    "prop": "background",
+    "value": "rgba(255, 120, 120, 0.105)"
+  },
+  {
+    "line": 3992,
+    "selector": ".v-command-panel-section-nav",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.76)"
+  },
+  {
+    "line": 4029,
+    "selector": ".v-command-panel-section-icon",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.48)"
+  },
+  {
+    "line": 4039,
+    "selector": ".v-command-panel-section-btn:hover,\n.v-command-panel-section-btn.is-active",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.045)"
+  },
+  {
+    "line": 4042,
+    "selector": ".v-command-panel-section-btn.is-active",
+    "prop": "border-left-color",
+    "value": "#fff"
+  },
+  {
+    "line": 4046,
+    "selector": ".v-command-panel-section-btn:hover .v-command-panel-section-icon,\n.v-command-panel-section-btn.is-active .v-command-panel-section-icon",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.9)"
+  },
+  {
+    "line": 4058,
+    "selector": ".v-command-panel-section-count",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.025)"
+  },
+  {
+    "line": 4064,
+    "selector": ".v-command-panel-section-btn.is-active .v-command-panel-section-count",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.76)"
+  },
+  {
+    "line": 4072,
+    "selector": ".v-command-panel-content",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.9)"
+  },
+  {
+    "line": 4091,
+    "selector": ".v-command-panel-terminal-result",
+    "prop": "border-left",
+    "value": "2px solid rgba(255, 255, 255, 0.72)"
+  },
+  {
+    "line": 4093,
+    "selector": ".v-command-panel-terminal-result",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.025)"
+  },
+  {
+    "line": 4100,
+    "selector": ".v-command-panel-terminal-result.is-failed,\n.v-command-panel-terminal-result.is-unavailable,\n.v-command-panel-terminal-result.is-partially_applied",
+    "prop": "border-left-color",
+    "value": "rgba(255, 126, 126, 0.88)"
+  },
+  {
+    "line": 4101,
+    "selector": ".v-command-panel-terminal-result.is-failed,\n.v-command-panel-terminal-result.is-unavailable,\n.v-command-panel-terminal-result.is-partially_applied",
+    "prop": "background",
+    "value": "rgba(255, 92, 92, 0.035)"
+  },
+  {
+    "line": 4104,
+    "selector": ".v-command-panel-terminal-result.is-completed",
+    "prop": "border-left-color",
+    "value": "rgba(146, 238, 173, 0.84)"
+  },
+  {
+    "line": 4107,
+    "selector": ".v-command-panel-terminal-result.is-cancelled",
+    "prop": "border-left-color",
+    "value": "rgba(255, 211, 128, 0.78)"
+  },
+  {
+    "line": 4120,
+    "selector": ".v-command-panel-terminal-prompt",
+    "prop": "color",
+    "value": "rgba(146, 238, 173, 0.88)"
+  },
+  {
+    "line": 4161,
+    "selector": ".v-command-panel-terminal-input-copy span",
+    "prop": "color",
+    "value": "rgba(146, 238, 173, 0.72)"
+  },
+  {
+    "line": 4165,
+    "selector": ".v-command-panel-terminal-message",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.82)"
+  },
+  {
+    "line": 4193,
+    "selector": ".v-command-panel-empty",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 4214,
+    "selector": ".v-command-panel-item",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.58)"
+  },
+  {
+    "line": 4236,
+    "selector": ".v-command-panel-item:hover,\n.v-command-panel-item.is-active",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.045)"
+  },
+  {
+    "line": 4237,
+    "selector": ".v-command-panel-item:hover,\n.v-command-panel-item.is-active",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.22)"
+  },
+  {
+    "line": 4246,
+    "selector": ".v-command-panel-item.is-active::before",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.82)"
+  },
+  {
+    "line": 4253,
+    "selector": ".v-command-panel-item.is-danger .v-command-panel-item-label",
+    "prop": "color",
+    "value": "#ff6b6b"
+  },
+  {
+    "line": 4263,
+    "selector": ".v-command-panel-item-source",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.035)"
+  },
+  {
+    "line": 4270,
+    "selector": ".v-command-panel-item-source[data-source=\"recipe\"]",
+    "prop": "color",
+    "value": "rgba(180, 220, 255, 0.78)"
+  },
+  {
+    "line": 4271,
+    "selector": ".v-command-panel-item-source[data-source=\"archetype\"]",
+    "prop": "color",
+    "value": "rgba(255, 220, 180, 0.78)"
+  },
+  {
+    "line": 4272,
+    "selector": ".v-command-panel-item-source[data-source=\"runtime\"]",
+    "prop": "color",
+    "value": "rgba(180, 255, 200, 0.78)"
+  },
+  {
+    "line": 4273,
+    "selector": ".v-command-panel-item-source[data-source=\"manifest\"]",
+    "prop": "color",
+    "value": "rgba(220, 180, 255, 0.78)"
+  },
+  {
+    "line": 4274,
+    "selector": ".v-command-panel-item-source[data-source=\"global\"]",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.55)"
+  },
+  {
+    "line": 4295,
+    "selector": ".v-command-panel-item-badge",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.06)"
+  },
+  {
+    "line": 4314,
+    "selector": ".v-command-panel-item-tag",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.025)"
+  },
+  {
+    "line": 4320,
+    "selector": ".v-command-panel-item-tag.tag-role.tag-owner",
+    "prop": "color",
+    "value": "#ffd180"
+  },
+  {
+    "line": 4321,
+    "selector": ".v-command-panel-item-tag.tag-role.tag-owner",
+    "prop": "border-color",
+    "value": "rgba(255, 209, 128, 0.35)"
+  },
+  {
+    "line": 4322,
+    "selector": ".v-command-panel-item-tag.tag-role.tag-owner",
+    "prop": "background",
+    "value": "rgba(255, 209, 128, 0.08)"
+  },
+  {
+    "line": 4325,
+    "selector": ".v-command-panel-item-tag.tag-role.tag-mod",
+    "prop": "color",
+    "value": "#b9d6ff"
+  },
+  {
+    "line": 4326,
+    "selector": ".v-command-panel-item-tag.tag-role.tag-mod",
+    "prop": "border-color",
+    "value": "rgba(185, 214, 255, 0.30)"
+  },
+  {
+    "line": 4327,
+    "selector": ".v-command-panel-item-tag.tag-role.tag-mod",
+    "prop": "background",
+    "value": "rgba(185, 214, 255, 0.06)"
+  },
+  {
+    "line": 4330,
+    "selector": ".v-command-panel-item-tag.tag-status.tag-degraded",
+    "prop": "color",
+    "value": "#ffb86b"
+  },
+  {
+    "line": 4331,
+    "selector": ".v-command-panel-item-tag.tag-status.tag-degraded",
+    "prop": "border-color",
+    "value": "rgba(255, 184, 107, 0.40)"
+  },
+  {
+    "line": 4332,
+    "selector": ".v-command-panel-item-tag.tag-status.tag-degraded",
+    "prop": "background",
+    "value": "rgba(255, 184, 107, 0.08)"
+  },
+  {
+    "line": 4335,
+    "selector": ".v-command-panel-item-tag.tag-status.tag-deferred",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.42)"
+  },
+  {
+    "line": 4336,
+    "selector": ".v-command-panel-item-tag.tag-status.tag-deferred",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.10)"
+  },
+  {
+    "line": 4339,
+    "selector": ".v-command-panel-item-tag.tag-status.tag-disabled",
+    "prop": "color",
+    "value": "rgba(255, 107, 107, 0.78)"
+  },
+  {
+    "line": 4340,
+    "selector": ".v-command-panel-item-tag.tag-status.tag-disabled",
+    "prop": "border-color",
+    "value": "rgba(255, 107, 107, 0.30)"
+  },
+  {
+    "line": 4341,
+    "selector": ".v-command-panel-item-tag.tag-status.tag-disabled",
+    "prop": "background",
+    "value": "rgba(255, 107, 107, 0.06)"
+  },
+  {
+    "line": 4370,
+    "selector": ".v-command-panel-confirm-scrim",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.72)"
+  },
+  {
+    "line": 4384,
+    "selector": ".v-command-panel-confirm",
+    "prop": "box-shadow",
+    "value": "0 18px 48px rgba(0, 0, 0, 0.6)"
+  },
+  {
+    "line": 4390,
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm",
+    "prop": "background",
+    "value": "#070707"
+  },
+  {
+    "line": 4414,
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-glyph",
+    "prop": "color",
+    "value": "rgba(126, 232, 164, 0.98)"
+  },
+  {
+    "line": 4415,
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-glyph",
+    "prop": "border",
+    "value": "1px solid rgba(74, 222, 128, 0.26)"
+  },
+  {
+    "line": 4417,
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-glyph",
+    "prop": "background",
+    "value": "rgba(74, 222, 128, 0.07)"
+  },
+  {
+    "line": 4420,
+    "selector": ".v-command-panel-confirm-scrim[data-severity=\"severe\"] .v-command-panel-confirm-glyph",
+    "prop": "color",
+    "value": "#ff6b6b"
+  },
+  {
+    "line": 4471,
+    "selector": ".v-command-panel-confirm-accept",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 4472,
+    "selector": ".v-command-panel-confirm-accept",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.14)"
+  },
+  {
+    "line": 4476,
+    "selector": ".v-command-panel-confirm-accept:hover",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.22)"
+  },
+  {
+    "line": 4479,
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-accept",
+    "prop": "color",
+    "value": "rgba(225, 255, 235, 0.98)"
+  },
+  {
+    "line": 4480,
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-accept",
+    "prop": "background",
+    "value": "rgba(74, 222, 128, 0.08)"
+  },
+  {
+    "line": 4481,
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-accept",
+    "prop": "border-color",
+    "value": "rgba(74, 222, 128, 0.52)"
+  },
+  {
+    "line": 4484,
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-accept:hover",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 4485,
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-accept:hover",
+    "prop": "background",
+    "value": "rgba(74, 222, 128, 0.17)"
+  },
+  {
+    "line": 4486,
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-accept:hover",
+    "prop": "border-color",
+    "value": "rgba(74, 222, 128, 0.86)"
+  },
+  {
+    "line": 4489,
+    "selector": ".v-command-panel-confirm-scrim[data-severity=\"severe\"] .v-command-panel-confirm-accept",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 4490,
+    "selector": ".v-command-panel-confirm-scrim[data-severity=\"severe\"] .v-command-panel-confirm-accept",
+    "prop": "background",
+    "value": "#7f1d1d"
+  },
+  {
+    "line": 4491,
+    "selector": ".v-command-panel-confirm-scrim[data-severity=\"severe\"] .v-command-panel-confirm-accept",
+    "prop": "border-color",
+    "value": "#b91c1c"
+  },
+  {
+    "line": 4494,
+    "selector": ".v-command-panel-confirm-scrim[data-severity=\"severe\"] .v-command-panel-confirm-accept:hover",
+    "prop": "background",
+    "value": "#991b1b"
+  },
+  {
+    "line": 4497,
+    "selector": ".v-command-panel-confirm-actions button:focus-visible",
+    "prop": "outline",
+    "value": "2px solid rgba(255, 255, 255, 0.75)"
+  },
+  {
+    "line": 4533,
+    "selector": ".v-command-panel-design-intro",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.025)"
+  },
+  {
+    "line": 4541,
+    "selector": ".v-command-panel-design-intro-icon",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.82)"
+  },
+  {
+    "line": 4544,
+    "selector": ".v-command-panel-design-intro-icon",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.035)"
+  },
+  {
+    "line": 4579,
+    "selector": ".v-command-panel-design-notice",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.78)"
+  },
+  {
+    "line": 4581,
+    "selector": ".v-command-panel-design-notice",
+    "prop": "border-left",
+    "value": "2px solid rgba(255, 126, 126, 0.82)"
+  },
+  {
+    "line": 4583,
+    "selector": ".v-command-panel-design-notice",
+    "prop": "background",
+    "value": "rgba(255, 92, 92, 0.035)"
+  },
+  {
+    "line": 4588,
+    "selector": ".v-command-panel-design-notice[data-tone=\"success\"]",
+    "prop": "color",
+    "value": "rgba(213, 255, 226, 0.9)"
+  },
+  {
+    "line": 4589,
+    "selector": ".v-command-panel-design-notice[data-tone=\"success\"]",
+    "prop": "border-left-color",
+    "value": "rgba(126, 232, 164, 0.86)"
+  },
+  {
+    "line": 4590,
+    "selector": ".v-command-panel-design-notice[data-tone=\"success\"]",
+    "prop": "background",
+    "value": "rgba(74, 222, 128, 0.045)"
+  },
+  {
+    "line": 4608,
+    "selector": ".v-command-panel-design-form",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.62)"
+  },
+  {
+    "line": 4611,
+    "selector": ".v-command-panel-design-form[data-slot=\"search\"]",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.16)"
+  },
+  {
+    "line": 4612,
+    "selector": ".v-command-panel-design-form[data-slot=\"search\"]",
+    "prop": "background",
+    "value": "linear-gradient(145deg, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.62))"
+  },
+  {
+    "line": 4674,
+    "selector": ".v-command-panel-design-file",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.82)"
+  },
+  {
+    "line": 4675,
+    "selector": ".v-command-panel-design-file",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.035)"
+  },
+  {
+    "line": 4687,
+    "selector": ".v-command-panel-design-save",
+    "prop": "color",
+    "value": "#080808"
+  },
+  {
+    "line": 4688,
+    "selector": ".v-command-panel-design-save",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.9)"
+  },
+  {
+    "line": 4692,
+    "selector": ".v-command-panel-design-file:hover,\n.v-command-panel-design-file:focus-within",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 4693,
+    "selector": ".v-command-panel-design-file:hover,\n.v-command-panel-design-file:focus-within",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.48)"
+  },
+  {
+    "line": 4694,
+    "selector": ".v-command-panel-design-file:hover,\n.v-command-panel-design-file:focus-within",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.075)"
+  },
+  {
+    "line": 4697,
+    "selector": ".v-command-panel-design-save:hover:not(:disabled)",
+    "prop": "background",
+    "value": "#fff"
+  },
+  {
+    "line": 4702,
+    "selector": ".v-command-panel-design-save:disabled",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.04)"
+  },
+  {
+    "line": 4712,
+    "selector": ".v-command-panel-design-preview",
+    "prop": "background",
+    "value": "radial-gradient(circle at 82% 8%, rgba(255, 255, 255, 0.055), transparent 34%), #050505"
+  },
+  {
+    "line": 4720,
+    "selector": ".v-command-panel-design-preview-label,\n.v-command-panel-design-search-wrap > div:first-child",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.72)"
+  },
+  {
+    "line": 4736,
+    "selector": ".v-command-panel-design-stage,\n.v-command-panel-design-hero",
+    "prop": "background-color",
+    "value": "#090909"
+  },
+  {
+    "line": 4745,
+    "selector": ".v-command-panel-design-stage",
+    "prop": "border",
+    "value": "1px solid rgba(255, 255, 255, 0.14)"
+  },
+  {
+    "line": 4747,
+    "selector": ".v-command-panel-design-stage",
+    "prop": "background-image",
+    "value": "linear-gradient(145deg, #111, #020202)"
+  },
+  {
+    "line": 4751,
+    "selector": ".v-command-panel-design-stage:focus-visible,\n.v-command-panel-design-hero:focus-visible",
+    "prop": "box-shadow",
+    "value": "inset 0 0 0 2px rgba(255, 255, 255, 0.78)"
+  },
+  {
+    "line": 4756,
+    "selector": ".v-command-panel-design-stage-shade",
+    "prop": "background",
+    "value": "linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.68))"
+  },
+  {
+    "line": 4769,
+    "selector": ".v-command-panel-design-hero",
+    "prop": "border",
+    "value": "1px solid rgba(255, 255, 255, 0.24)"
+  },
+  {
+    "line": 4771,
+    "selector": ".v-command-panel-design-hero",
+    "prop": "box-shadow",
+    "value": "0 18px 34px rgba(0, 0, 0, 0.42)"
+  },
+  {
+    "line": 4772,
+    "selector": ".v-command-panel-design-hero",
+    "prop": "background-image",
+    "value": "linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(0, 0, 0, 0.88))"
+  },
+  {
+    "line": 4778,
+    "selector": ".v-command-panel-design-hero::after",
+    "prop": "background",
+    "value": "linear-gradient(180deg, transparent 44%, rgba(0, 0, 0, 0.84))"
+  },
+  {
+    "line": 4786,
+    "selector": ".v-command-panel-design-hero strong",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 4790,
+    "selector": ".v-command-panel-design-hero strong",
+    "prop": "text-shadow",
+    "value": "0 2px 12px rgba(0, 0, 0, 0.9)"
+  },
+  {
+    "line": 4812,
+    "selector": ".v-command-panel-design-drag",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.76)"
+  },
+  {
+    "line": 4813,
+    "selector": ".v-command-panel-design-drag",
+    "prop": "border",
+    "value": "1px solid rgba(255, 255, 255, 0.18)"
+  },
+  {
+    "line": 4815,
+    "selector": ".v-command-panel-design-drag",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.64)"
+  },
+  {
+    "line": 4832,
+    "selector": ".v-command-panel-design-search-preview",
+    "prop": "border",
+    "value": "1px solid rgba(255, 255, 255, 0.18)"
+  },
+  {
+    "line": 4834,
+    "selector": ".v-command-panel-design-search-preview",
+    "prop": "background",
+    "value": "linear-gradient(135deg, #171717, #030303 70%)"
+  },
+  {
+    "line": 4842,
+    "selector": ".v-command-panel-design-search-preview > span",
+    "prop": "background",
+    "value": "linear-gradient(90deg, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.08) 70%), linear-gradient(180deg, transparent 38%, rgba(0, 0, 0, 0.72))"
+  },
+  {
+    "line": 4852,
+    "selector": ".v-command-panel-design-search-preview strong",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 4856,
+    "selector": ".v-command-panel-design-search-preview strong",
+    "prop": "text-shadow",
+    "value": "0 2px 10px #000"
+  },
+  {
+    "line": 4875,
+    "selector": ".v-command-panel-design-recipe-tools",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 4899,
+    "selector": ".v-command-panel-design-tools-list button",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.54)"
+  },
+  {
+    "line": 4904,
+    "selector": ".v-command-panel-design-tools-list button:hover:not(:disabled)",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.04)"
+  },
+  {
+    "line": 4976,
+    "selector": ".v-command-panel-foot",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.94)"
+  },
+  {
+    "line": 5011,
+    "selector": ".v-command-panel-members-search:focus",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.42)"
+  },
+  {
+    "line": 5012,
+    "selector": ".v-command-panel-members-search:focus",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.025)"
+  },
+  {
+    "line": 5022,
+    "selector": ".v-command-panel-members-invite",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.045)"
+  },
+  {
+    "line": 5031,
+    "selector": ".v-command-panel-members-invite:hover",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.08)"
+  },
+  {
+    "line": 5048,
+    "selector": ".v-command-panel-members-state",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 5053,
+    "selector": ".v-command-panel-members-inline-invite",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.045)"
+  },
+  {
+    "line": 5062,
+    "selector": ".v-command-panel-members-inline-invite:hover",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.08)"
+  },
+  {
+    "line": 5082,
+    "selector": ".v-command-panel-member-row",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.58)"
+  },
+  {
+    "line": 5092,
+    "selector": ".v-command-panel-member-row:hover",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.04)"
+  },
+  {
+    "line": 5093,
+    "selector": ".v-command-panel-member-row:hover",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.18)"
+  },
+  {
+    "line": 5096,
+    "selector": ".v-command-panel-member-row.is-active",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.06)"
+  },
+  {
+    "line": 5097,
+    "selector": ".v-command-panel-member-row.is-active",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.26)"
+  },
+  {
+    "line": 5105,
+    "selector": ".v-command-panel-member-avatar",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.075)"
+  },
+  {
+    "line": 5112,
+    "selector": ".v-command-panel-member-avatar",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.78)"
+  },
+  {
+    "line": 5133,
+    "selector": ".v-command-panel-member-self",
+    "prop": "color",
+    "value": "rgba(180, 220, 255, 0.72)"
+  },
+  {
+    "line": 5143,
+    "selector": ".v-command-panel-member-rolechip",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.045)"
+  },
+  {
+    "line": 5147,
+    "selector": ".v-command-panel-member-rolechip.tag-owner",
+    "prop": "background",
+    "value": "rgba(255, 210, 150, 0.16)"
+  },
+  {
+    "line": 5147,
+    "selector": ".v-command-panel-member-rolechip.tag-owner",
+    "prop": "color",
+    "value": "rgba(255, 214, 158, 0.92)"
+  },
+  {
+    "line": 5149,
+    "selector": ".v-command-panel-member-rolechip.tag-mod,\n.v-command-panel-member-rolechip.tag-moderator",
+    "prop": "background",
+    "value": "rgba(170, 210, 255, 0.16)"
+  },
+  {
+    "line": 5149,
+    "selector": ".v-command-panel-member-rolechip.tag-mod,\n.v-command-panel-member-rolechip.tag-moderator",
+    "prop": "color",
+    "value": "rgba(180, 216, 255, 0.92)"
+  },
+  {
+    "line": 5155,
+    "selector": ".v-command-panel-member-preview",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.64)"
+  },
+  {
+    "line": 5204,
+    "selector": ".v-command-panel-member-preview-close:hover",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.04)"
+  },
+  {
+    "line": 5210,
+    "selector": ".v-command-panel-member-btn",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.04)"
+  },
+  {
+    "line": 5220,
+    "selector": ".v-command-panel-member-btn:hover",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.08)"
+  },
+  {
+    "line": 5222,
+    "selector": ".v-command-panel-member-btn.primary",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.72)"
+  },
+  {
+    "line": 5223,
+    "selector": ".v-command-panel-member-btn.primary",
+    "prop": "background",
+    "value": "#fff"
+  },
+  {
+    "line": 5224,
+    "selector": ".v-command-panel-member-btn.primary",
+    "prop": "color",
+    "value": "#000"
+  },
+  {
+    "line": 5226,
+    "selector": ".v-command-panel-member-btn.ghost",
+    "prop": "color",
+    "value": "rgba(255, 180, 180, 0.86)"
+  },
+  {
+    "line": 5226,
+    "selector": ".v-command-panel-member-btn.ghost",
+    "prop": "border-color",
+    "value": "rgba(255, 150, 150, 0.32)"
+  },
+  {
+    "line": 5227,
+    "selector": ".v-command-panel-member-btn.ghost:hover",
+    "prop": "background",
+    "value": "rgba(255, 120, 120, 0.12)"
+  },
+  {
+    "line": 5255,
+    "selector": ".v-command-panel-insights-refresh,\n.v-command-panel-insights-retry",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.045)"
+  },
+  {
+    "line": 5266,
+    "selector": ".v-command-panel-insights-refresh:hover,\n.v-command-panel-insights-retry:hover",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.08)"
+  },
+  {
+    "line": 5275,
+    "selector": ".v-command-panel-insights-state",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 5290,
+    "selector": ".v-command-panel-insights-metric",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.58)"
+  },
+  {
+    "line": 5342,
+    "selector": ".v-command-panel-insights-audit-row",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.5)"
+  },
+  {
+    "line": 5354,
+    "selector": ".v-command-panel-insights-audit-tag",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.08)"
+  },
+  {
+    "line": 5357,
+    "selector": ".v-command-panel-insights-audit-tag.tag-danger",
+    "prop": "background",
+    "value": "rgba(255, 150, 150, 0.16)"
+  },
+  {
+    "line": 5357,
+    "selector": ".v-command-panel-insights-audit-tag.tag-danger",
+    "prop": "color",
+    "value": "rgba(255, 178, 178, 0.92)"
+  },
+  {
+    "line": 5358,
+    "selector": ".v-command-panel-insights-audit-tag.tag-config",
+    "prop": "background",
+    "value": "rgba(170, 210, 255, 0.16)"
+  },
+  {
+    "line": 5358,
+    "selector": ".v-command-panel-insights-audit-tag.tag-config",
+    "prop": "color",
+    "value": "rgba(180, 216, 255, 0.92)"
+  },
+  {
+    "line": 5359,
+    "selector": ".v-command-panel-insights-audit-tag.tag-member",
+    "prop": "background",
+    "value": "rgba(255, 210, 150, 0.16)"
+  },
+  {
+    "line": 5359,
+    "selector": ".v-command-panel-insights-audit-tag.tag-member",
+    "prop": "color",
+    "value": "rgba(255, 214, 158, 0.92)"
+  },
+  {
+    "line": 5409,
+    "selector": ".v-command-panel-resource-search:focus-within",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.42)"
+  },
+  {
+    "line": 5410,
+    "selector": ".v-command-panel-resource-search:focus-within",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.025)"
+  },
+  {
+    "line": 5418,
+    "selector": ".v-command-panel-resource-search input,\n.v-command-panel-resources-toolbar select,\n.v-command-panel-resource-field input,\n.v-command-panel-resource-field select,\n.v-command-panel-resource-field textarea",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.5)"
+  },
+  {
+    "line": 5452,
+    "selector": ".v-command-panel-resource-iconbtn,\n.v-command-panel-resource-createbar button,\n.v-command-panel-resource-empty-actions button,\n.v-command-panel-resource-btn",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.04)"
+  },
+  {
+    "line": 5464,
+    "selector": ".v-command-panel-resource-iconbtn:hover,\n.v-command-panel-resource-createbar button:hover,\n.v-command-panel-resource-empty-actions button:hover,\n.v-command-panel-resource-btn:hover",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.075)"
+  },
+  {
+    "line": 5484,
+    "selector": ".v-command-panel-resource-warning",
+    "prop": "border",
+    "value": "1px solid rgba(255, 184, 107, 0.36)"
+  },
+  {
+    "line": 5485,
+    "selector": ".v-command-panel-resource-warning",
+    "prop": "background",
+    "value": "rgba(255, 184, 107, 0.07)"
+  },
+  {
+    "line": 5486,
+    "selector": ".v-command-panel-resource-warning",
+    "prop": "color",
+    "value": "rgba(255, 219, 174, 0.95)"
+  },
+  {
+    "line": 5498,
+    "selector": ".v-command-panel-resource-form,\n.v-command-panel-resource-edit",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.58)"
+  },
+  {
+    "line": 5544,
+    "selector": ".v-command-panel-resource-field input:focus,\n.v-command-panel-resource-field select:focus,\n.v-command-panel-resource-field textarea:focus",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.42)"
+  },
+  {
+    "line": 5545,
+    "selector": ".v-command-panel-resource-field input:focus,\n.v-command-panel-resource-field select:focus,\n.v-command-panel-resource-field textarea:focus",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.025)"
+  },
+  {
+    "line": 5557,
+    "selector": ".v-command-panel-resource-error",
+    "prop": "border",
+    "value": "1px solid rgba(255, 107, 107, 0.32)"
+  },
+  {
+    "line": 5558,
+    "selector": ".v-command-panel-resource-error",
+    "prop": "background",
+    "value": "rgba(255, 107, 107, 0.07)"
+  },
+  {
+    "line": 5559,
+    "selector": ".v-command-panel-resource-error",
+    "prop": "color",
+    "value": "rgba(255, 170, 170, 0.95)"
+  },
+  {
+    "line": 5574,
+    "selector": ".v-command-panel-resource-btn.primary",
+    "prop": "background",
+    "value": "#fff"
+  },
+  {
+    "line": 5575,
+    "selector": ".v-command-panel-resource-btn.primary",
+    "prop": "color",
+    "value": "#000"
+  },
+  {
+    "line": 5576,
+    "selector": ".v-command-panel-resource-btn.primary",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.72)"
+  },
+  {
+    "line": 5579,
+    "selector": ".v-command-panel-resource-btn.danger",
+    "prop": "color",
+    "value": "rgba(255, 160, 160, 0.95)"
+  },
+  {
+    "line": 5580,
+    "selector": ".v-command-panel-resource-btn.danger",
+    "prop": "border-color",
+    "value": "rgba(255, 107, 107, 0.34)"
+  },
+  {
+    "line": 5593,
+    "selector": ".v-command-panel-resources-state",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 5603,
+    "selector": ".v-command-panel-resources-state button",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.045)"
+  },
+  {
+    "line": 5637,
+    "selector": ".v-command-panel-resource-row",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.58)"
+  },
+  {
+    "line": 5644,
+    "selector": ".v-command-panel-resource-row:hover,\n.v-command-panel-resource-row.is-active",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.045)"
+  },
+  {
+    "line": 5645,
+    "selector": ".v-command-panel-resource-row:hover,\n.v-command-panel-resource-row.is-active",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.22)"
+  },
+  {
+    "line": 5654,
+    "selector": ".v-command-panel-resource-type-icon",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.035)"
+  },
+  {
+    "line": 5655,
+    "selector": ".v-command-panel-resource-type-icon",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.76)"
+  },
+  {
+    "line": 5697,
+    "selector": ".v-command-panel-resource-tags span",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.025)"
+  },
+  {
+    "line": 5718,
+    "selector": ".v-command-panel-resource-detail",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.64)"
+  },
+  {
+    "line": 5742,
+    "selector": ".v-command-panel-resource-linkout",
+    "prop": "color",
+    "value": "rgba(190, 220, 255, 0.95)"
+  },
+  {
+    "line": 5754,
+    "selector": ".v-command-panel-resource-kv",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 5785,
+    "selector": ".v-command-panel-resource-linkrow",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 5859,
+    "selector": ".v-command-panel-section-btn.is-active",
+    "prop": "border-bottom-color",
+    "value": "#fff"
+  },
+  {
+    "line": 5964,
+    "selector": ".v-command-panel-resource-packs",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.58)"
+  },
+  {
+    "line": 5997,
+    "selector": ".v-command-panel-resource-pack-row",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.02)"
+  },
+  {
+    "line": 6002,
+    "selector": ".v-command-panel-resource-pack-row:hover",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.05)"
+  },
+  {
+    "line": 6018,
+    "selector": ".v-command-panel-resource-pack-row .v-command-panel-resource-tags span[data-compatible=\"true\"]",
+    "prop": "color",
+    "value": "rgba(150, 224, 168, 0.95)"
+  },
+  {
+    "line": 6021,
+    "selector": ".v-command-panel-resource-pack-row .v-command-panel-resource-tags span[data-compatible=\"false\"]",
+    "prop": "color",
+    "value": "rgba(255, 184, 107, 0.95)"
+  },
+  {
+    "line": 6040,
+    "selector": ".v-command-panel-resource-pack-preview-title p",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.8)"
+  },
+  {
+    "line": 6082,
+    "selector": ".v-command-panel-resource-pack-item",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 6096,
+    "selector": ".v-command-panel-resource-pack-item-main p",
+    "prop": "color",
+    "value": "rgba(255, 255, 255, 0.74)"
+  },
+  {
+    "line": 6123,
+    "selector": ".v-command-panel-resource-pack-asset-missing",
+    "prop": "color",
+    "value": "rgba(255, 138, 138, 0.95)"
+  },
+  {
+    "line": 6144,
+    "selector": ".v-command-panel-resource-pack-badge.is-resolved",
+    "prop": "color",
+    "value": "rgba(150, 224, 168, 0.95)"
+  },
+  {
+    "line": 6145,
+    "selector": ".v-command-panel-resource-pack-badge.is-resolved",
+    "prop": "border-color",
+    "value": "rgba(150, 224, 168, 0.4)"
+  },
+  {
+    "line": 6146,
+    "selector": ".v-command-panel-resource-pack-badge.is-resolved",
+    "prop": "background",
+    "value": "rgba(150, 224, 168, 0.07)"
+  },
+  {
+    "line": 6149,
+    "selector": ".v-command-panel-resource-pack-badge.is-skipped",
+    "prop": "color",
+    "value": "rgba(255, 184, 107, 0.92)"
+  },
+  {
+    "line": 6150,
+    "selector": ".v-command-panel-resource-pack-badge.is-skipped",
+    "prop": "border-color",
+    "value": "rgba(255, 184, 107, 0.36)"
+  },
+  {
+    "line": 6151,
+    "selector": ".v-command-panel-resource-pack-badge.is-skipped",
+    "prop": "background",
+    "value": "rgba(255, 184, 107, 0.06)"
+  },
+  {
+    "line": 6154,
+    "selector": ".v-command-panel-resource-warning[data-tone=\"info\"]",
+    "prop": "border-color",
+    "value": "rgba(120, 184, 255, 0.36)"
+  },
+  {
+    "line": 6155,
+    "selector": ".v-command-panel-resource-warning[data-tone=\"info\"]",
+    "prop": "background",
+    "value": "rgba(120, 184, 255, 0.07)"
+  },
+  {
+    "line": 6156,
+    "selector": ".v-command-panel-resource-warning[data-tone=\"info\"]",
+    "prop": "color",
+    "value": "rgba(196, 222, 255, 0.95)"
+  },
+  {
+    "line": 6173,
+    "selector": ".v-command-panel-resource-pack-result",
+    "prop": "border",
+    "value": "1px solid rgba(150, 224, 168, 0.4)"
+  },
+  {
+    "line": 6174,
+    "selector": ".v-command-panel-resource-pack-result",
+    "prop": "background",
+    "value": "rgba(150, 224, 168, 0.08)"
+  },
+  {
+    "line": 6175,
+    "selector": ".v-command-panel-resource-pack-result",
+    "prop": "color",
+    "value": "rgba(186, 240, 200, 0.97)"
+  },
+  {
+    "line": 6367,
+    "selector": ".v-command-panel-health-verdict",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.02)"
+  },
+  {
+    "line": 6379,
+    "selector": ".v-command-panel-health-verdict.is-tone-ok",
+    "prop": "border-left-color",
+    "value": "rgba(150, 220, 170, 0.55)"
+  },
+  {
+    "line": 6380,
+    "selector": ".v-command-panel-health-verdict.is-tone-failed",
+    "prop": "border-left-color",
+    "value": "rgba(255, 140, 140, 0.65)"
+  },
+  {
+    "line": 6386,
+    "selector": ".v-command-panel-health-measure.is-tone-failed",
+    "prop": "border-color",
+    "value": "rgba(255, 184, 107, 0.28)"
+  },
+  {
+    "line": 6428,
+    "selector": ".v-command-panel-audience-card",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.025)"
+  },
+  {
+    "line": 6469,
+    "selector": ".v-command-panel-audience-avatar",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.055)"
+  },
+  {
+    "line": 6518,
+    "selector": ".v-command-panel-audience-capabilities li",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.025)"
+  },
+  {
+    "line": 6538,
+    "selector": ".v-command-panel-audience-actions button,\n.v-command-panel-lifecycle button",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.045)"
+  },
+  {
+    "line": 6548,
+    "selector": ".v-command-panel-audience-actions button:hover,\n.v-command-panel-lifecycle button:hover",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.085)"
+  },
+  {
+    "line": 6552,
+    "selector": ".v-command-panel-audience-actions button.is-danger,\n.v-command-panel-lifecycle button",
+    "prop": "border-color",
+    "value": "rgba(255, 140, 140, 0.34)"
+  },
+  {
+    "line": 6553,
+    "selector": ".v-command-panel-audience-actions button.is-danger,\n.v-command-panel-lifecycle button",
+    "prop": "color",
+    "value": "rgba(255, 190, 190, 0.96)"
+  },
+  {
+    "line": 6571,
+    "selector": ".v-command-panel-lifecycle",
+    "prop": "border",
+    "value": "1px solid rgba(255, 140, 140, 0.24)"
+  },
+  {
+    "line": 6573,
+    "selector": ".v-command-panel-lifecycle",
+    "prop": "background",
+    "value": "rgba(255, 120, 120, 0.035)"
+  },
+  {
+    "line": 6617,
+    "selector": ".v-command-panel-history-series.is-summary .v-command-panel-history-point",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.02)"
+  },
+  {
+    "line": 6865,
+    "selector": ".v-command-panel",
+    "prop": "--cmd-title-color",
+    "value": "#fff"
+  },
+  {
+    "line": 6866,
+    "selector": ".v-command-panel",
+    "prop": "--cmd-body-color",
+    "value": "#fff"
+  },
+  {
+    "line": 6867,
+    "selector": ".v-command-panel",
+    "prop": "--cmd-meta-color",
+    "value": "rgba(255, 255, 255, 0.58)"
+  },
+  {
+    "line": 7067,
+    "selector": ".v-command-panel-section-card,\n.v-command-panel-metric-family,\n.v-command-panel-analytics-block,\n.v-command-panel-history-family,\n.v-command-panel-insights-auditwrap,\n.v-command-panel-control-group,\n.v-command-panel-audience-card",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 7137,
+    "selector": ".v-command-panel-history-family-title",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7161,
+    "selector": ".v-command-panel-history-series-head > strong",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7193,
+    "selector": ".v-command-panel-control-surface",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.5)"
+  },
+  {
+    "line": 7210,
+    "selector": ".v-command-panel-control-row",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 7247,
+    "selector": ".v-command-panel-control-command,\n.v-command-panel-control-row-action,\n.v-command-panel-control-submit,\n.v-command-panel-setup-tasks button",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.035)"
+  },
+  {
+    "line": 7258,
+    "selector": ".v-command-panel-control-command:hover:not(:disabled),\n.v-command-panel-control-row-action.tone-secondary:hover:not(:disabled),\n.v-command-panel-setup-tasks button:hover:not(:disabled)",
+    "prop": "border-color",
+    "value": "rgba(255, 255, 255, 0.38)"
+  },
+  {
+    "line": 7259,
+    "selector": ".v-command-panel-control-command:hover:not(:disabled),\n.v-command-panel-control-row-action.tone-secondary:hover:not(:disabled),\n.v-command-panel-setup-tasks button:hover:not(:disabled)",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.08)"
+  },
+  {
+    "line": 7265,
+    "selector": ".v-command-panel-control-submit[data-tone=\"write\"],\n.v-command-panel-control-row-action.tone-primary,\n.v-command-panel-resource-btn.primary",
+    "prop": "border-color",
+    "value": "rgba(74, 222, 128, 0.48)"
+  },
+  {
+    "line": 7266,
+    "selector": ".v-command-panel-control-submit[data-tone=\"write\"],\n.v-command-panel-control-row-action.tone-primary,\n.v-command-panel-resource-btn.primary",
+    "prop": "background",
+    "value": "rgba(74, 222, 128, 0.04)"
+  },
+  {
+    "line": 7267,
+    "selector": ".v-command-panel-control-submit[data-tone=\"write\"],\n.v-command-panel-control-row-action.tone-primary,\n.v-command-panel-resource-btn.primary",
+    "prop": "color",
+    "value": "rgba(225, 255, 235, 0.96)"
+  },
+  {
+    "line": 7273,
+    "selector": ".v-command-panel-control-submit[data-tone=\"write\"]:hover:not(:disabled),\n.v-command-panel-control-row-action.tone-primary:hover:not(:disabled),\n.v-command-panel-resource-btn.primary:hover:not(:disabled)",
+    "prop": "border-color",
+    "value": "rgba(74, 222, 128, 0.82)"
+  },
+  {
+    "line": 7274,
+    "selector": ".v-command-panel-control-submit[data-tone=\"write\"]:hover:not(:disabled),\n.v-command-panel-control-row-action.tone-primary:hover:not(:disabled),\n.v-command-panel-resource-btn.primary:hover:not(:disabled)",
+    "prop": "background",
+    "value": "rgba(74, 222, 128, 0.15)"
+  },
+  {
+    "line": 7275,
+    "selector": ".v-command-panel-control-submit[data-tone=\"write\"]:hover:not(:disabled),\n.v-command-panel-control-row-action.tone-primary:hover:not(:disabled),\n.v-command-panel-resource-btn.primary:hover:not(:disabled)",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7280,
+    "selector": ".v-command-panel-control-row-action.tone-danger,\n.v-command-panel-resource-btn.danger",
+    "prop": "border-color",
+    "value": "rgba(255, 107, 107, 0.58)"
+  },
+  {
+    "line": 7281,
+    "selector": ".v-command-panel-control-row-action.tone-danger,\n.v-command-panel-resource-btn.danger",
+    "prop": "background",
+    "value": "rgba(255, 107, 107, 0.035)"
+  },
+  {
+    "line": 7282,
+    "selector": ".v-command-panel-control-row-action.tone-danger,\n.v-command-panel-resource-btn.danger",
+    "prop": "color",
+    "value": "rgba(255, 190, 190, 0.96)"
+  },
+  {
+    "line": 7287,
+    "selector": ".v-command-panel-control-row-action.tone-danger:hover:not(:disabled),\n.v-command-panel-resource-btn.danger:hover:not(:disabled)",
+    "prop": "border-color",
+    "value": "rgba(255, 107, 107, 0.88)"
+  },
+  {
+    "line": 7288,
+    "selector": ".v-command-panel-control-row-action.tone-danger:hover:not(:disabled),\n.v-command-panel-resource-btn.danger:hover:not(:disabled)",
+    "prop": "background",
+    "value": "rgba(255, 107, 107, 0.15)"
+  },
+  {
+    "line": 7289,
+    "selector": ".v-command-panel-control-row-action.tone-danger:hover:not(:disabled),\n.v-command-panel-resource-btn.danger:hover:not(:disabled)",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7374,
+    "selector": ".v-command-panel-health > .v-command-panel-diagnostic-section",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 7380,
+    "selector": ".v-command-panel-health > [data-role=\"health-coverage\"],\n.v-command-panel-health > [data-role=\"health-probes\"]",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.018)"
+  },
+  {
+    "line": 7388,
+    "selector": ".v-command-panel-health-verdict[data-health-tone=\"good\"]",
+    "prop": "box-shadow",
+    "value": "inset 3px 0 0 rgba(74, 222, 128, 0.72)"
+  },
+  {
+    "line": 7392,
+    "selector": ".v-command-panel-health-verdict[data-health-tone=\"bad\"]",
+    "prop": "box-shadow",
+    "value": "inset 3px 0 0 rgba(255, 107, 107, 0.78)"
+  },
+  {
+    "line": 7424,
+    "selector": ".v-command-panel-health-primary-value .v-command-panel-telemetry-number,\n.v-command-panel-health-measure .v-command-panel-telemetry-number",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7452,
+    "selector": ".v-command-panel-health-measure,\n.v-command-panel-health-probe,\n.v-command-panel-health-series,\n.v-command-panel-health-claim,\n.v-command-panel-health-command-hour,\n.v-command-panel-health-point,\n.v-command-panel-health .v-sheet-telemetry-field",
+    "prop": "background",
+    "value": "rgba(0, 0, 0, 0.5)"
+  },
+  {
+    "line": 7465,
+    "selector": ".v-command-panel-health-probe [data-role=\"health-probe-state\"]",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7499,
+    "selector": ".v-command-panel-health-series-title > strong",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7512,
+    "selector": ".v-command-panel-health-series-head .v-command-panel-telemetry-number,\n.v-command-panel-health .v-sheet-telemetry-field .v-command-panel-telemetry-number",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7524,
+    "selector": ".v-command-panel-health-claim > strong",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7556,
+    "selector": ".v-command-panel-health-measure[data-health-tone=\"good\"] .v-command-panel-telemetry-number,\n.v-command-panel-health-probe[data-health-tone=\"good\"] [data-role=\"health-probe-state\"],\n.v-command-panel-health-series[data-health-tone=\"good\"] > summary .v-command-panel-telemetry-number,\n.v-command-panel-health-point[data-health-tone=\"good\"] .v-command-panel-telemetry-number,\n.v-command-panel-health [data-role=\"health-coverage\"][data-health-tone=\"good\"] .v-command-panel-health-primary-value .v-command-panel-telemetry-number,\n.v-command-panel-health .v-sheet-telemetry-field[data-health-tone=\"good\"] .v-command-panel-telemetry-number",
+    "prop": "color",
+    "value": "rgba(126, 232, 164, 0.98)"
+  },
+  {
+    "line": 7565,
+    "selector": ".v-command-panel-health-measure[data-health-tone=\"bad\"] .v-command-panel-telemetry-number,\n.v-command-panel-health-probe[data-health-tone=\"bad\"] [data-role=\"health-probe-state\"],\n.v-command-panel-health-series[data-health-tone=\"bad\"] > summary .v-command-panel-telemetry-number,\n.v-command-panel-health-point[data-health-tone=\"bad\"] .v-command-panel-telemetry-number,\n.v-command-panel-health [data-role=\"health-coverage\"][data-health-tone=\"bad\"] .v-command-panel-health-primary-value .v-command-panel-telemetry-number,\n.v-command-panel-health .v-sheet-telemetry-field[data-health-tone=\"bad\"] .v-command-panel-telemetry-number",
+    "prop": "color",
+    "value": "rgba(255, 139, 139, 0.98)"
+  },
+  {
+    "line": 7573,
+    "selector": ".v-command-panel-health-measure[data-health-tone=\"none\"] .v-command-panel-telemetry-number,\n.v-command-panel-health-probe[data-health-tone=\"none\"] [data-role=\"health-probe-state\"],\n.v-command-panel-health-series[data-health-tone=\"none\"] > summary .v-command-panel-telemetry-number,\n.v-command-panel-health [data-role=\"health-coverage\"][data-health-tone=\"none\"] .v-command-panel-health-primary-value .v-command-panel-telemetry-number,\n.v-command-panel-health .v-sheet-telemetry-field[data-health-tone=\"none\"] .v-command-panel-telemetry-number",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7581,
+    "selector": ".v-command-panel select",
+    "prop": "background-color",
+    "value": "#050505"
+  },
+  {
+    "line": 7582,
+    "selector": ".v-command-panel select",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7587,
+    "selector": ".v-command-panel select option,\n.v-command-panel select optgroup",
+    "prop": "background",
+    "value": "#050505"
+  },
+  {
+    "line": 7588,
+    "selector": ".v-command-panel select option,\n.v-command-panel select optgroup",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7612,
+    "selector": ".v-command-panel-audience-card-head",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.025)"
+  },
+  {
+    "line": 7683,
+    "selector": ".v-command-panel-audience-role-chip",
+    "prop": "background",
+    "value": "rgba(255, 255, 255, 0.035)"
+  },
+  {
+    "line": 7705,
+    "selector": ".v-command-panel-audience-capabilities li svg",
+    "prop": "color",
+    "value": "rgba(170, 220, 185, 0.88)"
+  },
+  {
+    "line": 7774,
+    "selector": ".v-command-panel button[data-tone=\"write\"]",
+    "prop": "border",
+    "value": "1px solid rgba(74, 222, 128, 0.48)"
+  },
+  {
+    "line": 7775,
+    "selector": ".v-command-panel button[data-tone=\"write\"]",
+    "prop": "background",
+    "value": "rgba(74, 222, 128, 0.04)"
+  },
+  {
+    "line": 7776,
+    "selector": ".v-command-panel button[data-tone=\"write\"]",
+    "prop": "color",
+    "value": "rgba(225, 255, 235, 0.96)"
+  },
+  {
+    "line": 7780,
+    "selector": ".v-command-panel button[data-tone=\"write\"]:hover:not(:disabled)",
+    "prop": "border-color",
+    "value": "rgba(74, 222, 128, 0.82)"
+  },
+  {
+    "line": 7781,
+    "selector": ".v-command-panel button[data-tone=\"write\"]:hover:not(:disabled)",
+    "prop": "background",
+    "value": "rgba(74, 222, 128, 0.15)"
+  },
+  {
+    "line": 7782,
+    "selector": ".v-command-panel button[data-tone=\"write\"]:hover:not(:disabled)",
+    "prop": "color",
+    "value": "#fff"
+  },
+  {
+    "line": 7786,
+    "selector": ".v-command-panel button[data-tone=\"danger\"]",
+    "prop": "border",
+    "value": "1px solid rgba(255, 107, 107, 0.58)"
+  },
+  {
+    "line": 7787,
+    "selector": ".v-command-panel button[data-tone=\"danger\"]",
+    "prop": "background",
+    "value": "rgba(255, 107, 107, 0.035)"
+  },
+  {
+    "line": 7788,
+    "selector": ".v-command-panel button[data-tone=\"danger\"]",
+    "prop": "color",
+    "value": "rgba(255, 190, 190, 0.96)"
+  },
+  {
+    "line": 7792,
+    "selector": ".v-command-panel button[data-tone=\"danger\"]:hover:not(:disabled)",
+    "prop": "border-color",
+    "value": "rgba(255, 107, 107, 0.88)"
+  },
+  {
+    "line": 7793,
+    "selector": ".v-command-panel button[data-tone=\"danger\"]:hover:not(:disabled)",
+    "prop": "background",
+    "value": "rgba(255, 107, 107, 0.15)"
+  },
+  {
+    "line": 7794,
+    "selector": ".v-command-panel button[data-tone=\"danger\"]:hover:not(:disabled)",
+    "prop": "color",
+    "value": "#fff"
+  }
+]

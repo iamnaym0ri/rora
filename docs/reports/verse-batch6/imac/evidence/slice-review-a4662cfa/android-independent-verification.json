@@ -1,0 +1,74 @@
+{
+  "method": "Independent hashes/source bindings and 2336 composited ratio recalculations. APK readback is Android receipt evidence, not a fresh iMac pull. Native screenshots inspected separately.",
+  "checks": 391,
+  "summaries": [
+    {
+      "palette": "night",
+      "scale": 100,
+      "kind": "A16",
+      "surfaces": 14,
+      "roles": 292,
+      "minimum": 7.588171509718246
+    },
+    {
+      "palette": "night",
+      "scale": 100,
+      "kind": "browser",
+      "surfaces": 14,
+      "roles": 292,
+      "minimum": 7.588171509718246
+    },
+    {
+      "palette": "night",
+      "scale": 200,
+      "kind": "A16",
+      "surfaces": 14,
+      "roles": 292,
+      "minimum": 7.588171509718246
+    },
+    {
+      "palette": "night",
+      "scale": 200,
+      "kind": "browser",
+      "surfaces": 14,
+      "roles": 292,
+      "minimum": 7.588171509718246
+    },
+    {
+      "palette": "daylight",
+      "scale": 100,
+      "kind": "A16",
+      "surfaces": 14,
+      "roles": 292,
+      "minimum": 6.335254920229143
+    },
+    {
+      "palette": "daylight",
+      "scale": 100,
+      "kind": "browser",
+      "surfaces": 14,
+      "roles": 292,
+      "minimum": 6.335254920229143
+    },
+    {
+      "palette": "daylight",
+      "scale": 200,
+      "kind": "A16",
+      "surfaces": 14,
+      "roles": 292,
+      "minimum": 6.335254920229143
+    },
+    {
+      "palette": "daylight",
+      "scale": 200,
+      "kind": "browser",
+      "surfaces": 14,
+      "roles": 292,
+      "minimum": 6.335254920229143
+    }
+  ],
+  "textRolesRecomputed": 2336,
+  "nativeCaptures": 76,
+  "hashes": 178,
+  "failures": []
+}

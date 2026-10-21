@@ -1,0 +1,14 @@
+{
+  "apkSha256": "786497d376c46c9170efbffb01fec15821a34f7dced1bfc64c3b86cbee6ab404",
+  "hostname": "localhost",
+  "assetCount": 152,
+  "fixtureMarkers": [],
+  "markers": [
+    "__B6_DEVICE_FIXTURE__",
+    "b6-reader-fixture.local",
+    "Advance fixture time",
+    "Colour state samples",
+    "data-b6-state-samples",
+    "Writes are disabled in this phone fixture."
+  ]
+}
