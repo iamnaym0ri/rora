@@ -2,36 +2,28 @@
 
 ## 1 RESUME HERE
 
-UnitE foundation checkpoint / android-continue execution android-mviir6q4-ruedl. Worktree C:/rw/main-b4; branch android/verse-b6; product 583d8b0263d02f268a0adbb54e3d326757a6df57, publication is docs/evidence child. Started445447c031fa76975965d89659258683d954075d, whose combined D+C/Q12 review remains independently bound. Coordinator explicitly authorized pipelinedE. Server01fc78ab was already integrated; no new server merge.
+Unit E operations checkpoint / android-incorporate-server execution android-mvioone7-9xxxo. Worktree C:/rw/main-b4, branch android/verse-b6. Product PRODUCT_COMMIT; publication is the docs/evidence child. Started2f401275, merged ONLY approved432aa60801ad3d789c9350e91a1079c8f82616e2 (#700), merge0c5e8d40e4cb25b576df7de9b48674187d3035cf.
 
-DONE C/I: all3Q9 phone homes (HomeRail collection, Promenade horizontal exhibition, Cabinet records), existing runtime/scroll owners, nested/root Back, gallery positions, isolated More, official-title/artist separation, two real presets across home/work/Menu. Showcase Menu/Studio phone-page palette adapter; setup command now opens Setup page. Member share consumes server canonical URL; definitive runtime denial clears retained work. Main/draft-preview renderers unchanged; no new system. Not finalE/slice/phone proof.
+DONE C/I: SC-3 real owner statement editor (top-level tagline, immutable keyed request, dirty draft); native work save/edit/feature/delete recovery using existing journal; held/unknown outcomes; public canonical wall/work sharing and null refusal; native-only local error ownership; exact V2 binding recognition; three-layout input focus attachment and light/dark contrast repairs; actual Studio/Creator fixtures. See report/verification for exact counts. Not a complete E slice, no E phone or independent review.
 
 NEXT IN ORDER:
-1. Server responds to this turn's ONE contract-request: B6-E-FREEZE-01 (nine exact comparisons: setup command8 + EXIT_VERSE sender1), E-PUBLIC-SHARE-01 (public wall lacks canonical URL/id; request bounded share.wallUrl). Do not regenerate baseline locally. Merge only coordinator-named commit. Public share currently refuses locally, no fabricated URL.
-2. Any445447c0 review findings first, own coherent commit. UnitD source remained exact while this work ran.
-3. FinishE: SC-3 statement editor; all visible role-filtered commands; C6-OP.1 create/edit/feature/delete recovery/held media/drafts; actual Studio unbound/V1/V2/Creator; V18 secondary sweep, NR-1 every input, media/denial/pagination/index/room returns. Then green gate + current-commit A16 in-place fixtures/ordinary/preservation. Last reservedE paired review only when complete. F/candidate/combinedR/release follows.
+1. Any dispatched445447c0 (D/C/Q12) review findings first in their own commit. No newer D verdict was in this turn's inputs/inbox read.
+2. Server reconcile B6-E-FREEZE-02: exact2 comparisons, newshowcase:edit-statement and commandcount201. Final17 isolation/18 ops, freeze9560/9562. No local baseline generation. Freeze01/public share are CLOSED by432aa608. Merge only coordinator-named source. No APK build/install before gate green.
+3. Complete E: native discussion/resources/role/task and media/access/secondary V18 matrices; L13 legacy design restrict drag to upload drafts (contract default, no position-only API); ambiguous generic image error wording; statement/secondary NR-1 fields. C6-OP.1/SC-OP create replay must be integrated for verified B6 release backend; current older production only gets read-only recovery (original immutable payload retained).
+4. Then current-commit A16 dev build/install under check_go + fresh preservation: all3 homes,2palettes,100/200%, every input, exact Main scroll exit, signed-out wall/share; release fixture hooks absent. Complete ONE E client-slice (last paired review). F/candidate/combinedR/release still follows.
 
-VERIFICATION: final disposition in unit-e-foundation report/verification.json. Mandatory isolation17/operations18; freeze9552/9561 intentional9. Browser matrix plus pure share test/lint/legal. Failed initial geometry and wrong Setup locator attempts retained; corrected runs separate. Legal only verseNav binding changed, activationAllowed=false/4inherited readiness issues.
+PHONE: untouched this turn. No APK/build/install/new P2. Historical ordinarybd9 APKc51f271f23757b0c25e3b65b07d663b7876365cc8e8c760712ac8161ba050034, account30/12drafts/0actions; only priorD receipt proves it. Inspect fresh next time. No production mutation/deploy/env change. Initial browser fixture fell through external Main verse GET mocks (connection dialog); corrected fallback + external guard. No real account used.
 
-PHONE: untouched this turn; no fresh inspection/build/install/P2. Last recorded ordinarybd9 APKc51f271f23757b0c25e3b65b07d663b7876365cc8e8c760712ac8161ba050034, account30/12drafts/0actions, full rows/signing preserved, Launcher and lock/forwards clear in priorD receipt. Never treat that as current readiness. No production read/mutation/deploy.
-
-WORKTREE: turn-owned source/tests/docs committed. Preserve original5untracked paths: docs/reports/self-verse-variant-layer/,output/,rora-frontend/.playwright-cli/,tests/fixtures/.b6-device-generator.mjs and verse-b6-device-data.json. No generated fixture JSON edit this turn.
+WORKTREE: turn-owned source/tests/docs committed. Keep original5untracked paths: docs/reports/self-verse-variant-layer/, output/, rora-frontend/.playwright-cli/, tests/fixtures/.b6-device-generator.mjs and verse-b6-device-data.json. No generated fixture JSON touched. Owned Vite stopped at completion. Never run heavy checks alongside the first cold fixture page with a shortened45s timeout; use the config120s. MAIN UI TOUCHED none this turn; prior Q5/Q10/Q12 unchanged. NEW SYSTEM none.
 
 ## 2 READ FIRST
 
-- NOW: docs/reports/verse-batch6/android/unit-e-foundation-2026-10-21.md and evidence/unit-e-foundation/{verification.json,command-gate.txt,browser-corrected.txt}. Product 583d8b0263d02f268a0adbb54e3d326757a6df57.
-- Accepted Showcase direction: fetched origin/ios/verse-b6 file docs/reports/verse-batch6/imac/showcase-direction.md atb4accbf8997b8f9850310201c7a3b944db4733e0; Q9 supersedes its old pending owner-option wording. Contracts C6-CMD.SC/SC-3, C6-OP.1/SC-OP/Q4.
-
-- NOW: docs/reports/verse-batch6/android/unit-d-complete-2026-10-21.md; evidence/unit-d-complete/{verification.json,source-trees.json,source-carry.json,evidence-manifest.json}; productbd9b9c9e.
-
-- Prior: android/unit-c-preview-and-d-recovery-2026-10-21.md; evidence/unit-c-preview-fix/. Server set18/C6-OPS rev18. iMac#689 report at0c7bbc054b58b37356aa6c8ac16666c748740fa7.
-
-- Prior: docs/reports/verse-batch6/android/unit-d-page-recovery-2026-10-21.md @ 57418695e923e3d042cb5ec1326145345cdce76c; evidence/unit-d-page-recovery/ (raw failed fixture iterations retained with final scoped results).
-- Server sources:2b0b72a7 report server/set16-2026-10-21.md + contracts revision17/C6-CH-GRANT;7bd70271 server/set17-2026-10-21.md + freeze README. Server directive86 prohibits production reads through relay.
-- docs/reports/verse-batch6/index.md Android section; ledger.md per-ID state. Prior role checkpoint unit-d-role-progress-2026-10-21.md @8e0cb7f; unit-d-integration-blocked-2026-10-21.md @c820d5ac.
-- D start c6dd691c/product0dbc5d11: android/unit-d-start-2026-10-21.md and evidence/unit-d-start/verification.json (last actual Android install).
-- Unit C56504e6f18b1e0e69a543ab235a31d847904b66e/product31d2dd6e: android/unit-c-finish-2026-10-21.md and evidence/unit-c-final-phone/verification.json. Its exact review is independent of newer D deltas.
-- backend-logic/tests/commandPanelFreeze/README.md; AGENTS.md; C:/Users/Joshua/rora-relay-b6-context/docs/INJECTION-TEMPLATE.md.
+- docs/reports/verse-batch6/android/unit-e-operations-2026-10-21.md and evidence/unit-e-operations/verification.json @ PRODUCT_COMMIT (source pin is in publication child). Initial failures retained; final tests separate.
+- docs/reports/verse-batch6/contracts.md C6-CMD.SC/SC-3, C6-OPS, C6-OP.1, C6-DS, L13; server/set19-2026-10-21.md @432aa608. Backend freeze README; never regenerate locally.
+- docs/reports/verse-batch6/android/unit-e-foundation-2026-10-21.md @583d8b0263d02f268a0adbb54e3d326757a6df57. Accepted Q9 direction docs/reports/verse-batch6/imac/showcase-direction.md on fetchedios sourceb4accbf8997b8f9850310201c7a3b944db4733e0.
+- docs/reports/verse-batch6/android/unit-d-complete-2026-10-21.md; evidence/unit-d-complete/{verification.json,source-trees.json,source-carry.json,evidence-manifest.json}; exact slice445447c0/productbd9b9c9e.
+- docs/reports/verse-batch6/android/unit-c-preview-and-d-recovery-2026-10-21.md; evidence/unit-c-preview-fix/. iMac#689 report at0c7bbc054b58b37356aa6c8ac16666c748740fa7; server01fc78ab integration already carried.
+- docs/reports/verse-batch6/index.md Android section, ledger.md. AGENTS.md; C:/Users/Joshua/rora-relay-b6-context/docs/INJECTION-TEMPLATE.md. PriorD recovery57418695 and role8e0cb7f reports remain linked from index history.
 
 ## 3 KNOW-HOW
 
@@ -51,13 +43,16 @@ WORKTREE: turn-owned source/tests/docs committed. Preserve original5untracked pa
 - Fixture Channel generator must be bundled to tests/visual/.b6-preview-channel-generator.mjs: its imported mock resolves channel-hub.fixture.json relative to import.meta.url. Putting bundle in fixtures fails. Validate17 variants/6Hub before building; Reader generator replaces the generated data. Save/restore pre-existing generated JSON.
 - Studio selector popovers must anchor to toolbar, not each button (right-edge phone overflow). Tests now assert all4 edges and last options. D-IME-01 is repaired in product; immediate native tap→Back has zero added delay and preserves search. Temporary script output logs remain failures, not passes.
 
-- Showcase tests: tests/verse-b6-showcase.config.ts uses owned4197. mockShowcaseApi + exported mockFixtureArt avoid old openShowcase helper's desktop-toolbar wait. Command search results are buttons, not options. Anonymous fixture must use role visitor. Real public wall currently lacks canonical share projection. Stop owned Vite before source edits. Run paths from repo root when scripts include rora-frontend; a wrong-CWD correction attempt was aborted, not evidence.
+- Showcase tests: tests/verse-b6-showcase.config.ts uses owned4197. mockShowcaseApi + exported mockFixtureArt avoid old openShowcase helper's desktop-toolbar wait. Command search results are buttons, not options. Anonymous fixture must use role visitor. Public share now consumes server432aa608 wall.share.wallUrl; null refuses locally. Stop owned Vite before source edits. Run paths from repo root when scripts include rora-frontend; a wrong-CWD correction attempt was aborted, not evidence.
+
+- Showcase V2 exact binding430f7c8dfd590c13474f490ef674f3184ded4ed72d7ad6b3c9640e522fe50f1c; keepV1 default. Unbound Showcase has native Design image controls, NOT Channel Hub Customize design. Menu URL restores its index on reload; explicitly reopen Design. L13 default restricts drag to upload drafts; do not invent position-only save API.
+- A child frame useLayoutEffect ran before Host rootRef attached: attach useVerseFieldReveal at ShowcaseHost. Preserve the same root scroll owner. CSS200%/474px is I, never physical keyboard/OS scaling proof.
+- Native Showcase local outcome flag is opt-in AND allowlisted in platform/verseRequestOutcome.js. Main paths retain global service notice. Check exact server authority; never route native author recovery through a Main profile fallback.
+- New Showcase fixture must fallback on non-/verses paths (broad glob also matches Main verse URLs); continue skips earlier mocks/external guard. Isolate every write and block nonlocal unmatched requests. Retain failed fixture logs honestly.
 
 ## 4 TURN LOG
 
-- 2026-10-21 previous: UnitB pass#660; UnitC56504e6f; D1 c6dd691c/product0dbc5d11 installed ordinaryfb7e. D roles8e0cb7f and D recovery57418695/ecac83fc followed; freeze01/02 resolved, freeze03 queued.
-- 2026-10-21 current: consumed UnitC#689 +server#692/01fc78ab; product2c223348 exact report recovery/Preview, b879 popover geometry,9b0276e8 palette. Final report/receipt pins I/A16/preservation and limits. One client-progress; focused UnitC re-review and widerD remain.
-
-- 2026-10-21 address-slice: bd9b9c9e closes D matrix/IME/palette + Q12;863/863, ordinary restored,12drafts/0actions preserved. One combined client-slice; iMac paired review pending.
-
-- 2026-10-21 E foundation: three phone homes/frame/Menu and return/isolation in fixtures; no phone. One contract-request for intendedfreeze9 + anonymous canonical URL. Full E still pending, D review independent.
+- 2026-10-21 prior: UnitB pass#660; UnitC56504e6f; D startc6dd691c and roles/recovery8e0cb7f/57418695; freeze01–03 resolved. Preview/popover/palette corrections2c223348/b879/9b0276e8.
+- 2026-10-21 D slice: bd9b9c9e closes D matrix/IME/palette/Q12;863/863 Android captures/checks, ordinary restored12drafts/0actions. Combined client-slice445447c0, paired review pending.
+- 2026-10-21 E foundation:583d8b02,3 homes/frame/Menu in fixtures, no phone; publication2f401275 requested freeze/public URL.
+- 2026-10-21 E operations: exact432aa608 merged, SC-3/durable operations/V2/input/Creator implemented and tested; freeze02 two new entries. One client-progress; no APK/P2; final E slice reserved.

@@ -1,0 +1,153 @@
+{
+  "source": "PRODUCT_COMMIT",
+  "startingSource": "2f401275fd055c807bd1977c2185e13fd11ae25e",
+  "approvedServer": "432aa60801ad3d789c9350e91a1079c8f82616e2",
+  "merge": "0c5e8d40e4cb25b576df7de9b48674187d3035cf",
+  "evidenceClass": [
+    "C",
+    "I"
+  ],
+  "apkBuilt": false,
+  "installed": false,
+  "physicalObservation": false,
+  "ownerAccepted": false,
+  "gates": {
+    "merged": {
+      "isolation": 17,
+      "operations": 18,
+      "freeze": "9561/9561",
+      "exit": 0
+    },
+    "final": {
+      "isolation": 17,
+      "operations": 18,
+      "freeze": "9560/9562",
+      "exit": 1,
+      "unresolved": "B6-E-FREEZE-02: showcase:edit-statement new command and count201 only"
+    }
+  },
+  "verification": {
+    "node": "8/8",
+    "eslint": "exit0",
+    "creator": "3/3 scoped in studio-inputs-corrected.txt",
+    "inputMatrix": "6/6: 3 layouts x 2 presets x 11 fields x CSS100/200; 132 checks; final-browser.txt",
+    "boundStudio": "6/6: all3 x V1/V2; final-browser.txt",
+    "unboundStudio": "3/3 final-unbound-public.txt",
+    "operations": "11 distinct cases have passing scoped evidence: final-browser.txt plus late staging case in final-lifecycle-and-captures.txt",
+    "signedOutShare": "2/2 with mockUnauthenticatedApi; final-unbound-public.txt",
+    "fullRunDisposition": "final-browser.txt itself is22 pass/2 failed unbound-reopen fixture assumptions/1 not run. Corrected scoped5/5 supplements unbound and genuinely signed-out cases. Do not call the earlier full run a pass.",
+    "lifecycleSupplement": "4 pass/1 cold navigation45s timeout; timings captured. Light recheck with normal120s timeout1/1 pass, no source change."
+  },
+  "legal": {
+    "changedBindings": [
+      "rora-frontend/src/axios.jsx"
+    ],
+    "activationAllowed": false,
+    "issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ],
+    "sourceMismatch": false
+  },
+  "mainUiTouched": "none this turn; earlierQ5/Q10/Q12 carried",
+  "newSystem": "none",
+  "remaining": [
+    "E-FREEZE-02 server reconciliation",
+    "E-CREATE-RECOVERY-01 B6 release receipt integration",
+    "E-LEGACY-01 L13 upload-draft-only drag and ambiguous error wording",
+    "E-COVERAGE-01 client secondary/role/media/access/NR-1 and both-phone matrices"
+  ],
+  "files": [
+    {
+      "path": "browser-initial.txt",
+      "sha256": "442f03af311db5a9b1ef8001f055cacb92658ef78ff6ff4fea9b8e9e83c5f870"
+    },
+    {
+      "path": "browser-local-outcomes.txt",
+      "sha256": "a083af988a8a6040d121fd8692ec45e49c7e383de963d4d6b377e7488edc5195"
+    },
+    {
+      "path": "cold-start-timeout.json",
+      "sha256": "d821191bce068a4ab89e9f7c4fc9962dc2fa9bcb329059319de482556d03b0d3"
+    },
+    {
+      "path": "final-browser.txt",
+      "sha256": "10da5f0b28ebba52f63a716013679c0024e48c8de0214a963211d63b0797dc91"
+    },
+    {
+      "path": "final-lifecycle-and-captures.txt",
+      "sha256": "be86b7a1e49b1823eda3515fa69142f788a491a881df8606ba523b54c07295d9"
+    },
+    {
+      "path": "final-light-capture.txt",
+      "sha256": "8e90ade63764a99e327cbeeb56588baff9324e58e924b07b8a9b691a6fc86a3c"
+    },
+    {
+      "path": "final-unbound-public.txt",
+      "sha256": "49317dbd7f62820ad2bab924e85208d6eab60e426f46947e9ff1f68f94d4d226"
+    },
+    {
+      "path": "gate-delta.txt",
+      "sha256": "d1df137e821e9960fd29c918ddb3458e1a88a7ac2bf58b0ac22b7149bcdd22c5"
+    },
+    {
+      "path": "gate-final.txt",
+      "sha256": "d1df137e821e9960fd29c918ddb3458e1a88a7ac2bf58b0ac22b7149bcdd22c5"
+    },
+    {
+      "path": "gate-merged.txt",
+      "sha256": "35e7ff4999adf5b21e8494f1b297981237411ad1ba26d0746b60a4d16a915e4e"
+    },
+    {
+      "path": "homeRail-mossAtelier-editor-100.png",
+      "sha256": "542a205a06c3dafd62a1f5eed537e46330ee1f3c22befed5a87bf65030d61ecf"
+    },
+    {
+      "path": "homeRail-mossAtelier-editor-200.png",
+      "sha256": "94a65b17867b139084c4df71293819b203a2d89af3f23a3e2907170184d6f3d2"
+    },
+    {
+      "path": "homeRail-whiteCube-editor-100.png",
+      "sha256": "de88c51dbfdc5d3bcb81c58d87f3c6f2fe592d3de8bec70b54888d54d8b9fb2a"
+    },
+    {
+      "path": "homeRail-whiteCube-editor-200.png",
+      "sha256": "cd7bc7e83638fe448235d6abacaad7e4a86ffedf33883307c1d7312bed8e988a"
+    },
+    {
+      "path": "legal.txt",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "15a8bfef78962edc73bc0179d2555fa190655cefde4fe4033f70b8203cfa7aa9"
+    },
+    {
+      "path": "node-tests.txt",
+      "sha256": "2c92cd516bf92db54a4d677164a07c3af97cc66a185cfd396455fc5008fbf204"
+    },
+    {
+      "path": "source-carry.json",
+      "sha256": "7d11aa1649c544d300c8936f61fcc781f000b392ada639b0279eb2a8a47e42c0"
+    },
+    {
+      "path": "studio-initial.txt",
+      "sha256": "215b7e82a78d1b29aa8d03cdc36b728f1d93b531fe399a31af4a0baa6eae1c68"
+    },
+    {
+      "path": "studio-inputs-corrected.txt",
+      "sha256": "dc5ed2cba5047b87f37ac62248df7020b205b4a66a8bde94550f2bed7f6afc9a"
+    },
+    {
+      "path": "studio-inputs.txt",
+      "sha256": "1ca8a18a8d9e54afd7943bcbaa065c8b77d13e5938ba9130425fd02909287c3e"
+    },
+    {
+      "path": "targeted-corrections.txt",
+      "sha256": "71bdbc7b1d9d042d5c27e36ddd2116332ecb5f02805f41ba5447837c24ef0537"
+    }
+  ],
+  "logNormalization": "UTF-8/LF and trailing whitespace only; failures retained."
+}

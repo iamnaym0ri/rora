@@ -31,6 +31,11 @@ export const SHOWCASE_DESIGN_STUDIO_BINDING = Object.freeze({
   contractHash: "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936",
 });
 
+export const SHOWCASE_DESIGN_STUDIO_BINDING_V2 = Object.freeze({
+  ...SHOWCASE_DESIGN_STUDIO_BINDING,
+  contractHash: "sha256:430f7c8dfd590c13474f490ef674f3184ded4ed72d7ad6b3c9640e522fe50f1c",
+});
+
 // The Reader's real frozen contract, on the same terms. Two recipes now have
 // one, so the authority is a REGISTRY rather than a single constant: a
 // descriptor is exact when it matches one registered binding COMPLETELY, and
@@ -58,6 +63,7 @@ const DESIGN_STUDIO_BINDINGS = Object.freeze([
   CHANNEL_HUB_DESIGN_STUDIO_BINDING,
   CHANNEL_HUB_DESIGN_STUDIO_BINDING_V2,
   SHOWCASE_DESIGN_STUDIO_BINDING,
+  SHOWCASE_DESIGN_STUDIO_BINDING_V2,
   READER_DESIGN_STUDIO_BINDING_V2,
   READER_DESIGN_STUDIO_BINDING,
 ]);

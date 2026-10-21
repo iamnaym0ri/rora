@@ -1,0 +1,16 @@
+✔ held and unreadable review never become plain saved/live (1.3463ms)
+✔ definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original (0.5757ms)
+✔ create recovery reads, never republishes or infers a receipt from a title (1.4343ms)
+✔ edit recovery matches canonical id, every field, visibility and resource identities (0.6139ms)
+✔ feature and delete recover by resource state; denied reads do not claim deletion (1.0812ms)
+✔ local outcome ownership is opt-in and cannot suppress Main notices (1.8377ms)
+✔ registered Showcase V2 launches only for its exact server descriptor; V1 stays the default (120.5108ms)
+✔ anonymous share uses a server-resolved canonical Verse identity and work id (2.3622ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 301.8748

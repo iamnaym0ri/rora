@@ -268,7 +268,7 @@
     "rora-frontend/src/Auth.jsx": "8e5404bbd6c9fbafe0e7cb9d405c8a9e37343ddf0fadaa773abcac3b5ef30542",
     "rora-frontend/src/api/mediaDeliveryProgress.js": "05ec7ed7a90e7c67d4f5d8f92981bff319aaee2e7047b54b3db308e6cf14efbb",
     "rora-frontend/src/api/verseHubInvalidation.js": "19216b856d11a5bdfe05cae617f053b3bf551780bd052114ded83e27edde5713",
-    "rora-frontend/src/axios.jsx": "c7f2aec39d744ae55c7764d94102bd522a40e7364263c77d77256666965b0a02",
+    "rora-frontend/src/axios.jsx": "b33f9e80af49d4899e9bca672ffa3665d4200dcdc2422c63d40d74a882d4f6a3",
     "rora-frontend/src/blocks/features/settingsBlock.jsx": "5a805543bd92e74a765d1657b7c3d9eab2d146b545f1239189e5f92aa6f212f1",
     "rora-frontend/src/components/DeletionRecovery.jsx": "8461bda75dacb8c3e97dc81867dc9e174b6c6a590eb0fee90822cb43291ab928",
     "rora-frontend/src/main.jsx": "78b831962cac50f942cef7eab776941224888adcbea7e6b21c5cfaae48c40918",

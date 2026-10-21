@@ -1,0 +1,97 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts tests/visual/verse-b6-showcase-studio.spec.ts tests/visual/verse-b6-showcase-inputs.spec.ts --grep homeRail (V2|whiteCube|unbound) --timeout=45000
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:34792) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:28976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail whiteCube every composer input stays contained and retains its draft (18.8s)
+(node:19904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › homeRail V2 Studio Apply, reload and reopen retain binding and locked layout (19.0s)
+  x  3 tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › homeRail unbound image Apply, reload and reopen preserve the layout and existing configuration (45.5s)
+
+
+  1) tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail whiteCube every composer input stays contained and retains its draft
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 14[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "ratio": 3.837165236548176,[39m
+    [31m+     "text": "New work",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "ratio": 3.837165236548176,[39m
+    [31m+     "text": "required",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "ratio": 1.088385519272307,[39m
+    [31m+     "text": "Public",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      40 |       }
+      41 |       const contrast = await editor.evaluate(commandTextContrast);
+    > 42 |       expect(contrast.failures.filter(row => !row.disabled).map(row => ({ text: row.text, ratio: row.ratio }))).toEqual([]);
+         |                                                                                                                 ^
+      43 |       await page.screenshot({ path: info.outputPath(`editor-${scale * 100}.png`) });
+      44 |       await page.setViewportSize({ width: 384, height: 832 });
+      45 |     }
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-inputs.spec.ts:42:113
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-inputs-h-06635-ained-and-retains-its-draft\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-inputs-h-06635-ained-and-retains-its-draft\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-inputs-h-06635-ained-and-retains-its-draft\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › homeRail unbound image Apply, reload and reopen preserve the layout and existing configuration
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Open Verse menu', exact: true })[22m
+
+
+       98 |   });
+       99 |   const openDesign = async () => {
+    > 100 |     await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
+          |                                                                              ^
+      101 |     await page.getByRole('button', { name: /^Design\b/ }).click();
+      102 |     await expect(page.locator('[data-role="command-panel-native-design"]')).toBeVisible();
+      103 |   };
+        at openDesign (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-studio.spec.ts:100:78)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-studio.spec.ts:112:9
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-studio-h-0ae02--and-existing-configuration\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-studio-h-0ae02--and-existing-configuration\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-studio-h-0ae02--and-existing-configuration\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail whiteCube every composer input stays contained and retains its draft
+    tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › homeRail unbound image Apply, reload and reopen preserve the layout and existing configuration
+  1 passed (1.5m)

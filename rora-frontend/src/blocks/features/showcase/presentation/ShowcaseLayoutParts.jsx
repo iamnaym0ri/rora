@@ -6,6 +6,7 @@ import {
   LayoutGrid, PencilLine, Plus, Send as Share2, Star, User, X,
 } from "lucide-react";
 import ShowcaseAbout from "../ShowcaseAbout.jsx";
+import ShowcaseStatementEditor from "../ShowcaseStatementEditor.jsx";
 import ShowcaseComposer from "../ShowcaseComposer.jsx";
 import ShowcaseMaterialsShelf from "../ShowcaseMaterialsShelf.jsx";
 import ShowcaseWorkView from "../ShowcaseWorkView.jsx";
@@ -409,6 +410,8 @@ export function ShowcaseSetupRegion({ setup, collapsed = false, className = "" }
 // Each root supplies only the destination placement rendered as `children`.
 export function ShowcaseStageGate({ model, children, workHeadingLevel = 1 }) {
   if (model.accessDenied) return <div className="sw-empty" role="status"><h2>This gallery is unavailable</h2><p>You no longer have access to this gallery.</p></div>;
+  if (model.composer?.mode === 'statement') return <ShowcaseStatementEditor verseId={model.verseId}
+    initialValue={model.statementValue} actions={model.runtimeActions} onClose={model.closeCompose} onSaved={model.onStatementSaved} />;
   if (model.composer) return <ShowcaseComposer
     verseId={model.verseId}
     mode={model.composer.mode}

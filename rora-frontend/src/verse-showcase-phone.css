@@ -91,3 +91,22 @@
 .sw.sw-phone .sp-phone-bar .sp-now .l { font-size: 12px; letter-spacing: normal; text-transform: none; color: var(--swz-section-dim, var(--dim)); }
 .sw.sw-phone .sp-phone-bar .sp-now .t { color: var(--swz-section-title-color, var(--tx)); }
 .sw.sw-phone .sp-phone-bar .sp-phone-rooms { color: var(--swz-section-title-color, var(--tx)); }
+
+/* Work and identity forms remain in the root's single scroll owner. */
+.sw .sw-compose-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.sw.sw-phone :is(.sw-compose, .sw-statement-editor) { max-width: 100%; min-width: 0; }
+.sw.sw-phone .sw-cgrid { grid-template-columns: minmax(0, 1fr); }
+.sw.sw-phone :is(.sw-crow, .sw-cgroup) { min-width: 0; }
+.sw.sw-phone .sw-crow { display: grid; grid-template-columns: minmax(0, 1fr); }
+.sw.sw-phone :is(.sw-cinput, .sw-cfield) { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.sw.sw-phone .sw-cactions { flex-wrap: wrap; position: static; }
+.sw.sw-phone .sw-cmsg { color: var(--tx); background: var(--panel); overflow-wrap: anywhere; }
+.sw.sw-phone .sw-compose :is(.guide, .hint, .opt, .cl) { color: var(--dim); }
+.sw.sw-phone .sw-compose h1 { color: var(--swz-section-title-color, var(--tx)); font-family: var(--swz-section-title-font, var(--ui)); overflow-wrap: anywhere; }
+.sw.sw-phone .sw-compose .sw-drop { min-height: 150px; }
+.sw.sw-phone .sw-compose :is(.ct, .req) { color: var(--dim); }
+.sw.sw-phone .sw-compose .sw-seg button.on { background: var(--tx); color: var(--wall); }
+.sw.sw-phone .sw-compose .sw-seg { flex-wrap: wrap; max-width: 100%; border-radius: 16px; }
+
+.sw .sw-management-pending { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--panel); color: var(--tx); font: 14px/1.4 var(--ui); }
+.sw .sw-management-pending span { flex: 1; min-width: 0; overflow-wrap: anywhere; }

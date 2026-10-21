@@ -53,6 +53,15 @@ export function buildCommands(ctx) {
     telemetryKey: "command.showcase.new_work",
   });
 
+  out.push({
+    id: "showcase:edit-statement", label: "Edit wall statement",
+    description: "Introduce this gallery without changing its official Verse name.",
+    group: GROUP_KEYS.RECIPE, keywords: ["statement", "identity", "about", "tagline"],
+    ...WALL("edit-statement"), enabled: true, requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE, source: COMMAND_SOURCE.RECIPE,
+    priority: 15, telemetryKey: "command.showcase.edit_statement",
+  });
+
   // ── Navigate the wall (everyone — visitor/member safe) ───────────────────
   out.push({
     id: "showcase:open-works",

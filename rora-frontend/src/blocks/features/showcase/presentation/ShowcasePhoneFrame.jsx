@@ -1,12 +1,10 @@
 import { ArrowLeft, Menu, Send as Share } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
-import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
-import useVerseSystemBars from '../../../../platform/useVerseSystemBars.js';
 
 // Behaviour over the existing host/roots. The wall projection dresses every
 // part of this frame; it owns no authority, transport or parallel route state.
-export default function ShowcasePhoneFrame({ rootRef, model, emitIntent, designStyle }) {
+export default function ShowcasePhoneFrame({ model, emitIntent }) {
   const navigate = useNavigate();
   const atRoot = !model.workId && !model.composer && model.section === 'wall' && model.seriesKey === 'all';
   const back = () => {
@@ -18,8 +16,6 @@ export default function ShowcasePhoneFrame({ rootRef, model, emitIntent, designS
     else emitIntent?.({ type: 'EXIT_VERSE', from: 'ShowcaseFrame' });
   };
   useDismissLayer(true, back);
-  useVerseFieldReveal(rootRef, true);
-  useVerseSystemBars(rootRef, true, designStyle);
   return <header className="sw-phone-chrome">
     <button type="button" aria-label={atRoot ? 'Exit Verse' : 'Back'} onClick={back}><ArrowLeft size={20} aria-hidden="true" /></button>
     <span className="sw-phone-title">{model.verseName}</span>

@@ -241,6 +241,7 @@ export interface MockOpts {
   /** false → every setup task done, so the onboarding strip is not rendered. */
   onboarding?: boolean;
   statement?: string;
+  publicWallUrl?: string | null;
   /**
    * Live identity overrides, added for Translation Layer V2 evidence: the gate
    * screenshots must show the GENERATED wall's own name and artist, not the
@@ -374,7 +375,9 @@ export async function mockShowcaseApi(page: Page, opts: MockOpts, log?: RequestL
     const url = new URL(route.request().url());
     const p = url.pathname;
     const method = route.request().method().toUpperCase();
-    if (!p.startsWith("/verses/")) return route.continue();
+    // Preserve earlier Main mocks and the external-request guard. continue()
+    // skips the whole route chain for /rora/main/verses/* requests.
+    if (!p.startsWith("/verses/")) return route.fallback();
     if (log) log.urls.push(`${method} ${p}${url.search}`);
 
     if (p.includes("/verses/resolve/")) {
@@ -387,7 +390,7 @@ export async function mockShowcaseApi(page: Page, opts: MockOpts, log?: RequestL
           verse: {
             ...SHOWCASE_PAYLOAD, id: SHOWCASE_VERSE_ID, verse_id: SHOWCASE_VERSE_ID, slug: SHOWCASE_SLUG,
             name: opts.verseTitle ?? "Atelier North", owner_user_id: 1001, member_count: 3, rooms: [], members: [],
-            template_key: "aesthetic_club", builder_config: {}, manifest: SHOWCASE_PAYLOAD.manifest, routes: SHOWCASE_PAYLOAD.routes,
+            template_key: "aesthetic_club", builder_config: { tagline: opts.statement ?? "Paintings and works on paper from a coastal studio.", showcase: { preservedFixture: true } }, manifest: SHOWCASE_PAYLOAD.manifest, routes: SHOWCASE_PAYLOAD.routes,
           },
           manifest: SHOWCASE_PAYLOAD.manifest, verseType: "aesthetic_club",
           subAcc: opts.role === "visitor" ? null : {
@@ -447,7 +450,8 @@ export async function mockShowcaseApi(page: Page, opts: MockOpts, log?: RequestL
           capabilities: { canPublishWorks: false, canEditWorks: false, canFeatureWorks: false,
             canEditWallIdentity: false, canManageMaterials: false, canCompleteSetup: false, canShare: true },
           viewer: { scope: "public", subaccountId: null },
-          presentation: null, layoutKey: opts.layoutKey ?? null,
+          presentation: opts.presentationSurfaces ? { surfaces: opts.presentationSurfaces } : null, layoutKey: opts.layoutKey ?? null,
+          share: { wallUrl: opts.publicWallUrl === undefined ? `https://rorasocial.com/s/verse/${SHOWCASE_VERSE_ID}/${SHOWCASE_SLUG}` : opts.publicWallUrl },
           works: works.map(runtimeWork), nextCursor: null,
         }),
       });

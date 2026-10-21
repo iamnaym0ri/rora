@@ -1,0 +1,24 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts tests/visual/verse-b6-showcase-operations.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:13736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:13728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-showcase-operations.spec.ts:27:1 › SC-3 statement uses only tagline, keeps a dirty draft, retries the exact keyed request (13.8s)
+  ok 2 tests\visual\verse-b6-showcase-operations.spec.ts:53:1 › unconfirmed create locks exact payload and staged image across close and reload; Check never resends (6.6s)
+  ok 3 tests\visual\verse-b6-showcase-operations.spec.ts:73:48 › create in_review is kept distinct from plain success (3.6s)
+  ok 4 tests\visual\verse-b6-showcase-operations.spec.ts:73:48 › create unknown is kept distinct from plain success (4.2s)
+  ok 5 tests\visual\verse-b6-showcase-operations.spec.ts:82:1 › edit with a lost response is confirmed by exact canonical read without another PATCH (3.8s)
+  ok 6 tests\visual\verse-b6-showcase-operations.spec.ts:101:43 › feature lost response keeps a durable decision and recovers by read (3.7s)
+  ok 7 tests\visual\verse-b6-showcase-operations.spec.ts:101:43 › delete lost response keeps a durable decision and recovers by read (3.6s)
+  ok 8 tests\visual\verse-b6-showcase-operations.spec.ts:127:40 › signed-out Share canonical projection available=true (3.2s)
+  ok 9 tests\visual\verse-b6-showcase-operations.spec.ts:127:40 › signed-out Share canonical projection available=false (2.6s)
+
+  9 passed (49.9s)

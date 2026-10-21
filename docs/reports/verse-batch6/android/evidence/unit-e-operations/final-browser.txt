@@ -1,0 +1,116 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts tests/visual/verse-b6-showcase-studio.spec.ts tests/visual/verse-b6-showcase-operations.spec.ts tests/visual/verse-b6-showcase-inputs.spec.ts --max-failures=2 --timeout=45000
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:2920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 25 tests using 1 worker
+
+(node:19364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail whiteCube every composer input stays contained and retains its draft (20.2s)
+  ok  2 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail mossAtelier every composer input stays contained and retains its draft (7.9s)
+  ok  3 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › promenade whiteCube every composer input stays contained and retains its draft (8.1s)
+  ok  4 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › promenade mossAtelier every composer input stays contained and retains its draft (7.1s)
+  ok  5 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › cabinet whiteCube every composer input stays contained and retains its draft (7.1s)
+  ok  6 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › cabinet mossAtelier every composer input stays contained and retains its draft (7.5s)
+  ok  7 tests\visual\verse-b6-showcase-operations.spec.ts:29:1 › SC-3 statement uses only tagline, keeps a dirty draft, retries the exact keyed request (5.2s)
+  ok  8 tests\visual\verse-b6-showcase-operations.spec.ts:55:1 › unconfirmed create locks exact payload and staged image across close and reload; Check never resends (8.8s)
+  ok  9 tests\visual\verse-b6-showcase-operations.spec.ts:75:1 › leaving an in-flight save retains its receipt without stealing the newer route (5.7s)
+  ok 10 tests\visual\verse-b6-showcase-operations.spec.ts:97:48 › create in_review is kept distinct from plain success (4.7s)
+  ok 11 tests\visual\verse-b6-showcase-operations.spec.ts:97:48 › create unknown is kept distinct from plain success (4.5s)
+  ok 12 tests\visual\verse-b6-showcase-operations.spec.ts:106:1 › edit with a lost response is confirmed by exact canonical read without another PATCH (5.3s)
+  ok 13 tests\visual\verse-b6-showcase-operations.spec.ts:125:43 › feature lost response keeps a durable decision and recovers by read (4.5s)
+  ok 14 tests\visual\verse-b6-showcase-operations.spec.ts:125:43 › delete lost response keeps a durable decision and recovers by read (5.2s)
+  ok 15 tests\visual\verse-b6-showcase-operations.spec.ts:151:40 › signed-out Share canonical projection available=true (4.4s)
+  ok 16 tests\visual\verse-b6-showcase-operations.spec.ts:151:40 › signed-out Share canonical projection available=false (3.6s)
+  ok 17 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › homeRail V1 Studio Apply, reload and reopen retain binding and locked layout (16.3s)
+  ok 18 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › homeRail V2 Studio Apply, reload and reopen retain binding and locked layout (15.7s)
+  ok 19 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › promenade V1 Studio Apply, reload and reopen retain binding and locked layout (14.8s)
+  ok 20 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › promenade V2 Studio Apply, reload and reopen retain binding and locked layout (15.2s)
+  ok 21 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › cabinet V1 Studio Apply, reload and reopen retain binding and locked layout (17.2s)
+  ok 22 tests\visual\verse-b6-showcase-studio.spec.ts:35:75 › cabinet V2 Studio Apply, reload and reopen retain binding and locked layout (18.2s)
+  x  23 tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › homeRail unbound image Apply, reload and reopen preserve the layout and existing configuration (16.5s)
+(node:34620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  24 tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › promenade unbound image Apply, reload and reopen preserve the layout and existing configuration (13.6s)
+[31mTesting stopped early after 2 maximum allowed failures.[39m
+
+
+  1) tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › homeRail unbound image Apply, reload and reopen preserve the layout and existing configuration
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('[data-role="command-panel-native-design"]')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('[data-role="command-panel-native-design"]')[22m
+
+
+      111 |   await expect(page.locator('.sw-phone')).toHaveAttribute('data-showcase-layout', `showcase.layout.${layout}.v1`);
+      112 |   // Menu is a URL-owned page and returns directly to Design after reload.
+    > 113 |   await expect(page.locator('[data-role="command-panel-native-design"]')).toBeVisible();
+          |                                                                           ^
+      114 |   await expect(hero.locator('.v-command-panel-design-state')).toHaveText('Set');
+      115 |   await expect(page.locator('[data-visual-slot="hero"]')).toHaveCSS('background-image', /legacy-hero/);
+      116 |   expect(fixture.verse.manifest).toEqual(original);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-studio.spec.ts:113:75
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-studio-h-0ae02--and-existing-configuration\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-studio-h-0ae02--and-existing-configuration\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-studio-h-0ae02--and-existing-configuration\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › promenade unbound image Apply, reload and reopen preserve the layout and existing configuration
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('[data-role="command-panel-native-design"]')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('[data-role="command-panel-native-design"]')[22m
+
+
+      111 |   await expect(page.locator('.sw-phone')).toHaveAttribute('data-showcase-layout', `showcase.layout.${layout}.v1`);
+      112 |   // Menu is a URL-owned page and returns directly to Design after reload.
+    > 113 |   await expect(page.locator('[data-role="command-panel-native-design"]')).toBeVisible();
+          |                                                                           ^
+      114 |   await expect(hero.locator('.v-command-panel-design-state')).toHaveText('Set');
+      115 |   await expect(page.locator('[data-visual-slot="hero"]')).toHaveCSS('background-image', /legacy-hero/);
+      116 |   expect(fixture.verse.manifest).toEqual(original);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-studio.spec.ts:113:75
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-studio-p-8fd0f--and-existing-configuration\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-studio-p-8fd0f--and-existing-configuration\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-studio-p-8fd0f--and-existing-configuration\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › homeRail unbound image Apply, reload and reopen preserve the layout and existing configuration
+    tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › promenade unbound image Apply, reload and reopen preserve the layout and existing configuration
+  1 did not run
+  22 passed (4.1m)
+  1 error was not a part of any test, see above for details
