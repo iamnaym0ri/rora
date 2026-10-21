@@ -2,9 +2,12 @@
 
 ## Android
 
-Current: [Set 8 / Ink slice follow-up](android/set8-slice-fix-2026-10-21.md). Exact server57f162fc merged; executable a1c2bd668e2c8e8df2753efee22bd5f55be21f95. I6-SLICE-01 child/editor palette repaired, SR6-06 and approved Q5 adopted. Reader25/25, mute9/9, final contrast2/2, Node4/4; build9568/9568. A16 dark/cream child+keyboard captures; ordinary4ac93ad2 installed/pulled equal; account30/12drafts/0actions exact journal preserved. **client-progress only**: iMac restoration/verdict and exact delta review remain.
+**Current corrective Ink-only client-slice:** [long-visit report](android/long-visit-slice-2026-10-21.md), [receipt](android/evidence/long-visit/verification.json). Build9e024f68bca1e37ec993038e94343d72c63cd94e; sourceaa828120. I6-SLICE-02 fixed; SLICE01+SR6-06+approved Q5 carried fromfb9d6aac. Node13/13, clock-advanced browser2/2, mandatory9568/9568. A16 native root/Menu/Back returns after isolated28min clock advance, both palettes. Ordinarybb10c37a installed/pulled equal; account30/12drafts/0actions/exact journal preserved. iMac re-review31a7..this publication required before expansion.
 
-**Current: Ink-only client-slice ready for independent paired physical review.** Read [ready report](android/unit-b-ready-2026-10-21.md), [artifact/preservation receipt](android/evidence/unit-b-ready/artifact.json), then [ledger](ledger.md). Historical [slice](android/unit-b-slice-2026-10-21.md) supplies earlier unchanged evidence.
+
+Previous progress: [Set 8 / Ink slice follow-up](android/set8-slice-fix-2026-10-21.md). Exact server57f162fc merged; executable a1c2bd668e2c8e8df2753efee22bd5f55be21f95. I6-SLICE-01 child/editor palette repaired, SR6-06 and approved Q5 adopted. Reader25/25, mute9/9, final contrast2/2, Node4/4; build9568/9568. A16 dark/cream child+keyboard captures; ordinary4ac93ad2 installed/pulled equal; account30/12drafts/0actions exact journal preserved. **client-progress only**: iMac restoration/verdict and exact delta review remain.
+
+**Previous Ink-only client-slice (31a7 review now received).** Read [ready report](android/unit-b-ready-2026-10-21.md), [artifact/preservation receipt](android/evidence/unit-b-ready/artifact.json), then [ledger](ledger.md). Historical [slice](android/unit-b-slice-2026-10-21.md) supplies earlier unchanged evidence.
 
 - Product/build e383b293ed7b53cfbf778f4e2d86687e7c3c2b8f; core26908a7f. Server a52c6cbf merged. Mandatory freeze9568/9568, operations18/18, isolation17; final fixture/ordinary builds pass. Browser21 cases with passing evidence (20/21 initial, corrected-label delta3/3, final contrast2/2).
 - Q1/Q3 Ink composition, V18 utilities, last-index Exit Verse, continuous/Focus, keyboard/Back/list/Main return and two-config D5 observed on A16 fixture. No paired P2 or independent review yet. Do not expand before slice-review.
