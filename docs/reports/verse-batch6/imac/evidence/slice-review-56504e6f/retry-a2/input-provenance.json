@@ -1,0 +1,28 @@
+{
+  "source": "56504e6f18b1e0e69a543ab235a31d847904b66e",
+  "native": "1a00eb448dc2ff5ff0695c1a3799c8689ed527c8",
+  "composition": "19d3d23629b3f84a85ad9b9c2a138322d800eb94",
+  "phone": "iPhone11 iOS27.0",
+  "cssViewport": [
+    414,
+    896
+  ],
+  "nativeScreenshot": [
+    828,
+    1792
+  ],
+  "counts": {
+    "nativeTap": 276,
+    "nativeSwipe": 133,
+    "nativeScroll": 6,
+    "nativeKeyboardDone": 48,
+    "nativeType": 18,
+    "capture": 149
+  },
+  "nativeInput": "WebDriverAgent16.15.0 XCTest-synthesised input, exclusive lock, fresh native screenshot and target/hit-test every tap",
+  "inspectorUse": "read-only geometry; isolated CSS text scaling; no JS click/focus",
+  "scaleLimit": "CSS text-size-adjust200%, not OS font settings",
+  "peerAndroid": "90 final captures at source56504 (broad7fdf plus final31d2 delta) and source-equal C2 68492bf3 journeys; see peer immutable report",
+  "corrections": "Missing target fails before tap. Root Exit correctly returned to Main during compose; resumed with own Cancel. Removed fixture clock for clean Room arrival. Original diagnostics retained.",
+  "privateData": "All public screenshots are synthetic fixture screens; ordinary account snapshots remain outside Git."
+}

@@ -1,0 +1,867 @@
+{
+  "at": "2026-10-21T18:42:22.207Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/night-margins/feed",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 508,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "INPUT",
+    "label": null,
+    "rect": {
+      "x": 33,
+      "y": 450.765625,
+      "w": 348,
+      "h": 50,
+      "bottom": 500.765625
+    }
+  },
+  "fixture": true,
+  "textScale": "200%",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".v-sheet",
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "w": 414,
+        "h": 460,
+        "bottom": 508
+      },
+      "text": "Night MarginsEscVerse HomeInsightsVerse LogsResourcesContent and identityAnalyticsMembersModerationDesignSetupDiagnosticsExit VerseColour st",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 460,
+      "scrollHeight": 460,
+      "inert": false,
+      "font": "Source Serif Pro, Georgia, serif",
+      "fontSize": "32px",
+      "bg": "rgb(13, 16, 20)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Night MarginsEscVerse HomeInsightsVerse LogsResourcesContent and identityAnalyticsMembersModerationDesignSetupDiagnosticsExit VerseColour st",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-ink",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 508,
+        "bottom": 508
+      },
+      "text": "Skip to the archiveNight MarginsArchiveSavedReferencesCurator New work ShareECuratorE. MarchettiThe working archiveShare archiveEdit archive",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 508,
+      "scrollHeight": 2042,
+      "inert": true,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgb(13, 16, 20)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 221.78125,
+        "w": 414,
+        "h": 286.21875,
+        "bottom": 508
+      },
+      "text": "ECuratorE. MarchettiThe working archiveShare archiveEdit archive identity Edit curator profileYou have not written a curator biography yet. ",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 286,
+      "scrollHeight": 1925,
+      "inert": true,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rd-command-page",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 508,
+        "bottom": 508
+      },
+      "text": "Night MarginsEscVerse HomeInsightsVerse LogsResourcesContent and identityAnalyticsMembersModerationDesignSetupDiagnosticsExit VerseColour st",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 508,
+      "scrollHeight": 508,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgb(13, 16, 20)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "form",
+      "rect": {
+        "x": 18,
+        "y": 320.78125,
+        "w": 378,
+        "h": 748.765625,
+        "bottom": 1069.546875
+      },
+      "text": "Add linkTitleURLDescriptionVisibilityOwner onlyMembersPublicAttach to Verse libraryCreate resource",
+      "clientWidth": 376,
+      "scrollWidth": 376,
+      "scrollTop": 0,
+      "clientHeight": 747,
+      "scrollHeight": 747,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "28px",
+      "bg": "rgb(20, 23, 27)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "textarea",
+      "rect": {
+        "x": 33,
+        "y": 651.953125,
+        "w": 348,
+        "h": 156.3125,
+        "bottom": 808.265625
+      },
+      "text": "",
+      "clientWidth": 346,
+      "scrollWidth": 346,
+      "scrollTop": 0,
+      "clientHeight": 154,
+      "scrollHeight": 154,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgb(20, 23, 27)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 47.65625,
+        "y": 127,
+        "w": 343.34375,
+        "h": 42,
+        "bottom": 169
+      },
+      "text": "",
+      "clientWidth": 343,
+      "scrollWidth": 343,
+      "scrollTop": 0,
+      "clientHeight": 42,
+      "scrollHeight": 42,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 53.03125,
+        "y": -147,
+        "w": 330.96875,
+        "h": 38,
+        "bottom": -109
+      },
+      "text": "",
+      "clientWidth": 331,
+      "scrollWidth": 331,
+      "scrollTop": 0,
+      "clientHeight": 38,
+      "scrollHeight": 38,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 33,
+        "y": 450.765625,
+        "w": 348,
+        "h": 50,
+        "bottom": 500.765625
+      },
+      "text": "",
+      "clientWidth": 346,
+      "scrollWidth": 346,
+      "scrollTop": 0,
+      "clientHeight": 48,
+      "scrollHeight": 48,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgb(25, 28, 32)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 33,
+        "y": 551.359375,
+        "w": 348,
+        "h": 50,
+        "bottom": 601.359375
+      },
+      "text": "",
+      "clientWidth": 346,
+      "scrollWidth": 346,
+      "scrollTop": 0,
+      "clientHeight": 48,
+      "scrollHeight": 48,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgb(20, 23, 27)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 35,
+        "y": 952.203125,
+        "w": 14.21875,
+        "h": 16,
+        "bottom": 968.203125
+      },
+      "text": "",
+      "clientWidth": 14,
+      "scrollWidth": 14,
+      "scrollTop": 0,
+      "clientHeight": 16,
+      "scrollHeight": 16,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "32px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back to Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 65,
+        "w": 66,
+        "h": 44,
+        "bottom": 109
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": "Search commands",
+      "rect": {
+        "x": 47.65625,
+        "y": 127,
+        "w": 343.34375,
+        "h": 42,
+        "bottom": 169
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": "Search resources...",
+      "rect": {
+        "x": 53.03125,
+        "y": -147,
+        "w": 330.96875,
+        "h": 38,
+        "bottom": -109
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Link",
+      "placeholder": null,
+      "rect": {
+        "x": 18,
+        "y": 160.78125,
+        "w": 115.03125,
+        "h": 44,
+        "bottom": 204.78125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Text",
+      "placeholder": null,
+      "rect": {
+        "x": 141.03125,
+        "y": 160.78125,
+        "w": 115.03125,
+        "h": 44,
+        "bottom": 204.78125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "File",
+      "placeholder": null,
+      "rect": {
+        "x": 264.0625,
+        "y": 160.78125,
+        "w": 115.03125,
+        "h": 44,
+        "bottom": 204.78125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Import starter pack",
+      "placeholder": null,
+      "rect": {
+        "x": 18,
+        "y": 212.78125,
+        "w": 366.375,
+        "h": 44,
+        "bottom": 256.78125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "About resource storage",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 18,
+        "y": 264.78125,
+        "w": 44,
+        "h": 44,
+        "bottom": 308.78125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close create form",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 337,
+        "y": 345.96875,
+        "w": 44,
+        "h": 44,
+        "bottom": 389.96875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 33,
+        "y": 450.765625,
+        "w": 348,
+        "h": 50,
+        "bottom": 500.765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": "https://...",
+      "rect": {
+        "x": 33,
+        "y": 551.359375,
+        "w": 348,
+        "h": 50,
+        "bottom": 601.359375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "TEXTAREA",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 33,
+        "y": 651.953125,
+        "w": 348,
+        "h": 156.3125,
+        "bottom": 808.265625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 35,
+        "y": 952.203125,
+        "w": 14.21875,
+        "h": 16,
+        "bottom": 968.203125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Cancel",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 33,
+        "y": 1010.546875,
+        "w": 44,
+        "h": 44,
+        "bottom": 1054.546875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Create resource",
+      "placeholder": null,
+      "rect": {
+        "x": 85,
+        "y": 1010.546875,
+        "w": 247.1875,
+        "h": 44,
+        "bottom": 1054.546875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Primary Source Paper (1974 reprint, annotated by the Marginalia Working Group, second corrected impr",
+      "placeholder": null,
+      "rect": {
+        "x": 18,
+        "y": 1081.546875,
+        "w": 378,
+        "h": 193.78125,
+        "bottom": 1275.328125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Source Linkexample.comLinkPublicactive",
+      "placeholder": null,
+      "rect": {
+        "x": 18,
+        "y": 1283.328125,
+        "w": 378,
+        "h": 193.78125,
+        "bottom": 1477.109375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Member NoteA members-only note used for the text-note overlay.Text noteMembersactive",
+      "placeholder": null,
+      "rect": {
+        "x": 18,
+        "y": 1485.109375,
+        "w": 378,
+        "h": 193.78125,
+        "bottom": 1678.890625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Field Recording IndexA supporting file.FilePublicactivepublic file",
+      "placeholder": null,
+      "rect": {
+        "x": 18,
+        "y": 1686.890625,
+        "w": 378,
+        "h": 234.375,
+        "bottom": 1921.265625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Plate IVA scanned plate.ImagePublicactivepublic file",
+      "placeholder": null,
+      "rect": {
+        "x": 18,
+        "y": 1929.265625,
+        "w": 378,
+        "h": 234.375,
+        "bottom": 2163.640625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "A",
+      "label": null,
+      "text": "Skip to the archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": -68.5,
+        "w": 328.40625,
+        "h": 60.296875,
+        "bottom": -8.203125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Exit Verse to Rora",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 78.390625,
+        "w": 44,
+        "h": 44,
+        "bottom": 122.390625
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 78.390625,
+        "w": 44,
+        "h": 44,
+        "bottom": 122.390625
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 156.78125,
+        "w": 135.40625,
+        "h": 56,
+        "bottom": 212.78125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Saved",
+      "placeholder": null,
+      "rect": {
+        "x": 149.40625,
+        "y": 156.78125,
+        "w": 103,
+        "h": 56,
+        "bottom": 212.78125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "References",
+      "placeholder": null,
+      "rect": {
+        "x": 254.40625,
+        "y": 156.78125,
+        "w": 184,
+        "h": 56,
+        "bottom": 212.78125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Curator",
+      "placeholder": null,
+      "rect": {
+        "x": 440.40625,
+        "y": 156.78125,
+        "w": 135.40625,
+        "h": 56,
+        "bottom": 212.78125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Share archive",
+      "placeholder": null,
+      "rect": {
+        "x": 39,
+        "y": 652.03125,
+        "w": 44,
+        "h": 44,
+        "bottom": 696.03125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit archive identity",
+      "placeholder": null,
+      "rect": {
+        "x": 91,
+        "y": 652.03125,
+        "w": 44,
+        "h": 44,
+        "bottom": 696.03125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit curator profile",
+      "placeholder": null,
+      "rect": {
+        "x": 39,
+        "y": 704.03125,
+        "w": 336,
+        "h": 86,
+        "bottom": 790.03125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "1The shape of a quiet morning",
+      "placeholder": null,
+      "rect": {
+        "x": 39,
+        "y": 1106.21875,
+        "w": 336,
+        "h": 108,
+        "bottom": 1214.21875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "2A place for thought 2",
+      "placeholder": null,
+      "rect": {
+        "x": 39,
+        "y": 1222.21875,
+        "w": 336,
+        "h": 108,
+        "bottom": 1330.21875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit notes",
+      "placeholder": null,
+      "rect": {
+        "x": 185,
+        "y": 2019.546875,
+        "w": 44,
+        "h": 44,
+        "bottom": 2063.546875
+      },
+      "disabled": false,
+      "inert": true
+    }
+  ]
+}

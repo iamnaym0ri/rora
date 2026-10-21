@@ -1,0 +1,433 @@
+{
+  "at": "2026-10-21T18:35:18.613Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/broadsheet-1/feed",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 508,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "TEXTAREA",
+    "label": "Add to the discussion",
+    "rect": {
+      "x": 49,
+      "y": 323.390625,
+      "w": 316,
+      "h": 125.1875,
+      "bottom": 448.578125
+    }
+  },
+  "fixture": true,
+  "textScale": "200%",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Night EditionEditionSavedReferencesCurator EssaysThe shape of a quiet morningA short abstract introducing \u201cThe shape of a quiet morning\u201d.E. ",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 227.59375,
+        "w": 414,
+        "h": 280.40625,
+        "bottom": 508
+      },
+      "text": "EssaysThe shape of a quiet morningA short abstract introducing \u201cThe shape of a quiet morning\u201d.E. MarchettiJun 20, 20265 min readParagraph 1.",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 17407,
+      "clientHeight": 280,
+      "scrollHeight": 18226,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "form",
+      "rect": {
+        "x": 49,
+        "y": 323.390625,
+        "w": 316,
+        "h": 177.1875,
+        "bottom": 500.578125
+      },
+      "text": "",
+      "clientWidth": 316,
+      "scrollWidth": 316,
+      "scrollTop": 0,
+      "clientHeight": 177,
+      "scrollHeight": 177,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "textarea",
+      "rect": {
+        "x": 49,
+        "y": 323.390625,
+        "w": 316,
+        "h": 125.1875,
+        "bottom": 448.578125
+      },
+      "text": "",
+      "clientWidth": 314,
+      "scrollWidth": 314,
+      "scrollTop": 0,
+      "clientHeight": 123,
+      "scrollHeight": 123,
+      "inert": false,
+      "font": "Spectral, Georgia, Times New Roman, serif",
+      "fontSize": "32px",
+      "bg": "color(srgb 0.076392 0.096627 0.126431)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 54.796875,
+        "w": 44,
+        "h": 44,
+        "bottom": 98.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54.796875,
+        "w": 44,
+        "h": 44,
+        "bottom": 98.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edition",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 109.59375,
+        "w": 210.203125,
+        "h": 56,
+        "bottom": 165.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Saved",
+      "placeholder": null,
+      "rect": {
+        "x": 224.203125,
+        "y": 109.59375,
+        "w": 177.796875,
+        "h": 56,
+        "bottom": 165.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "References",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 167.59375,
+        "w": 218.296875,
+        "h": 56,
+        "bottom": 223.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Curator",
+      "placeholder": null,
+      "rect": {
+        "x": 232.296875,
+        "y": 167.59375,
+        "w": 169.703125,
+        "h": 56,
+        "bottom": 223.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": -17151.40625,
+        "w": 44,
+        "h": 44,
+        "bottom": -17107.40625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Focus",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 254,
+        "y": -17151.40625,
+        "w": 44,
+        "h": 44,
+        "bottom": -17107.40625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Discuss",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 302,
+        "y": -17151.40625,
+        "w": 44,
+        "h": 44,
+        "bottom": -17107.40625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "More",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 350,
+        "y": -17151.40625,
+        "w": 44,
+        "h": 44,
+        "bottom": -17107.40625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 43,
+        "y": -16616,
+        "w": 187.203125,
+        "h": 44,
+        "bottom": -16572
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "text": "",
+      "placeholder": "Write a thoughtful response\u2026",
+      "rect": {
+        "x": 49,
+        "y": 323.390625,
+        "w": 316,
+        "h": 125.1875,
+        "bottom": 448.578125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Send discussion entry",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 321,
+        "y": 456.578125,
+        "w": 44,
+        "h": 44,
+        "bottom": 500.578125
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 89,
+        "y": 541.578125,
+        "w": 142.78125,
+        "h": 68.1875,
+        "bottom": 609.765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Reply",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 49,
+        "y": 715.765625,
+        "w": 46,
+        "h": 44,
+        "bottom": 759.765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Report",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 105,
+        "y": 715.765625,
+        "w": 46,
+        "h": 44,
+        "bottom": 759.765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reader Guest",
+      "placeholder": null,
+      "rect": {
+        "x": 89,
+        "y": 792.765625,
+        "w": 142.78125,
+        "h": 68.1875,
+        "bottom": 860.953125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Reply",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 49,
+        "y": 917.453125,
+        "w": 46,
+        "h": 44,
+        "bottom": 961.453125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Report",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 105,
+        "y": 917.453125,
+        "w": 46,
+        "h": 44,
+        "bottom": 961.453125
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

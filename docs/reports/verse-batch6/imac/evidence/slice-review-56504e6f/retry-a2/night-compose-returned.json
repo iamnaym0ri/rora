@@ -1,0 +1,315 @@
+{
+  "at": "2026-10-21T18:42:00.385Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/night-margins/feed",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "MAIN",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 157,
+      "w": 414,
+      "h": 1057.984375,
+      "bottom": 1214.984375
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Skip to the archiveNight MarginsArchiveSavedReferencesCurator New work ShareECuratorE. MarchettiThe working archiveShare archiveEdit archive",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-ink",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Skip to the archiveNight MarginsArchiveSavedReferencesCurator New work ShareECuratorE. MarchettiThe working archiveShare archiveEdit archive",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 1110,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "16px",
+      "bg": "rgb(13, 16, 20)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 157,
+        "w": 414,
+        "h": 705,
+        "bottom": 862
+      },
+      "text": "ECuratorE. MarchettiThe working archiveShare archiveEdit archive identity Edit curator profileYou have not written a curator biography yet. ",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 705,
+      "scrollHeight": 1058,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "label": null,
+      "text": "Skip to the archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": -52,
+        "w": 180.203125,
+        "h": 44,
+        "bottom": -8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Exit Verse to Rora",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 52,
+        "w": 44,
+        "h": 44,
+        "bottom": 96
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 52,
+        "w": 44,
+        "h": 44,
+        "bottom": 96
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 104,
+        "w": 93.984375,
+        "h": 44,
+        "bottom": 148
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Saved",
+      "placeholder": null,
+      "rect": {
+        "x": 107.984375,
+        "y": 104,
+        "w": 77.78125,
+        "h": 44,
+        "bottom": 148
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "References",
+      "placeholder": null,
+      "rect": {
+        "x": 187.765625,
+        "y": 104,
+        "w": 118.28125,
+        "h": 44,
+        "bottom": 148
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Curator",
+      "placeholder": null,
+      "rect": {
+        "x": 308.046875,
+        "y": 104,
+        "w": 93.984375,
+        "h": 44,
+        "bottom": 148
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Share archive",
+      "placeholder": null,
+      "rect": {
+        "x": 39,
+        "y": 437.6875,
+        "w": 44,
+        "h": 44,
+        "bottom": 481.6875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit archive identity",
+      "placeholder": null,
+      "rect": {
+        "x": 91,
+        "y": 437.6875,
+        "w": 44,
+        "h": 44,
+        "bottom": 481.6875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit curator profile",
+      "placeholder": null,
+      "rect": {
+        "x": 143,
+        "y": 437.6875,
+        "w": 197,
+        "h": 44,
+        "bottom": 481.6875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "1The shape of a quiet morning",
+      "placeholder": null,
+      "rect": {
+        "x": 39,
+        "y": 615.46875,
+        "w": 336,
+        "h": 46,
+        "bottom": 661.46875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "2A place for thought 2",
+      "placeholder": null,
+      "rect": {
+        "x": 39,
+        "y": 669.46875,
+        "w": 336,
+        "h": 46,
+        "bottom": 715.46875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit notes",
+      "placeholder": null,
+      "rect": {
+        "x": 185,
+        "y": 1087.984375,
+        "w": 44,
+        "h": 44,
+        "bottom": 1131.984375
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

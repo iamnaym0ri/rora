@@ -1,0 +1,1900 @@
+{
+  "workStarts": [
+    {
+      "capture": "broad-daylight-100-work",
+      "scrollTop": [
+        0
+      ],
+      "atStart": true
+    },
+    {
+      "capture": "broad-daylight-200-work",
+      "scrollTop": [
+        0
+      ],
+      "atStart": true
+    },
+    {
+      "capture": "broad-night-100-work",
+      "scrollTop": [
+        0
+      ],
+      "atStart": true
+    },
+    {
+      "capture": "broad-night-200-work",
+      "scrollTop": [
+        0
+      ],
+      "atStart": true
+    },
+    {
+      "capture": "room-daylight-100-work",
+      "scrollTop": [
+        0
+      ],
+      "atStart": true
+    },
+    {
+      "capture": "room-daylight-200-work",
+      "scrollTop": [
+        0
+      ],
+      "atStart": true
+    },
+    {
+      "capture": "room-night-100-work",
+      "scrollTop": [
+        0
+      ],
+      "atStart": true
+    },
+    {
+      "capture": "room-night-200-work",
+      "scrollTop": [
+        0
+      ],
+      "atStart": true
+    }
+  ],
+  "captureCount": 149,
+  "captureChecks": [
+    {
+      "capture": "Creator-100-description-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "Creator-100-form",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "Creator-100-name-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "Creator-100-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "Creator-200-description-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "Creator-200-form",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "Creator-200-name-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "Creator-200-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-daylight-100-dismissed",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-daylight-100-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-daylight-100-preview",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-daylight-100-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-daylight-100-top_mast",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-daylight-200-dismissed",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-daylight-200-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-daylight-200-map-check",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-daylight-200-map-retry",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-daylight-200-preview",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-daylight-200-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-daylight-200-top_mast",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-night-100-dismissed",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-night-100-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-night-100-preview",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-night-100-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-night-100-top_mast",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-night-200-dismissed",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-night-200-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-night-200-preview",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-night-200-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V1-night-200-top_mast",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-100-archive_identity",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-100-curator_card",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-100-discussion",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-100-dismissed",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-100-featured_work",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-100-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-100-preview",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-100-reader_shell",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-100-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-100-top_mast",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-100-topic_rail",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-100-works",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-200-dismissed",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-200-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-200-preview",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-200-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-daylight-200-top_mast",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-night-100-dismissed",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-night-100-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-night-100-preview",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-night-100-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-night-100-top_mast",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-night-200-dismissed",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-night-200-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-night-200-preview",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-night-200-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "V2-night-200-top_mast",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-100-also",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-100-catalogue",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-100-discussion-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-100-focus",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-100-home",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-100-main",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-100-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-100-work",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-200-also",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-200-catalogue",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-200-discussion-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-200-focus",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-200-home",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-200-main",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-200-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-daylight-200-work",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-100-also",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-100-catalogue",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-100-discussion-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-100-focus",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-100-home",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-100-main",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-100-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-100-work",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-200-also",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-200-catalogue",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-200-discussion-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-200-focus",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-200-home",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-200-main",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-200-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "broad-night-200-work",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "daylight-compose-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "daylight-compose",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "daylight-curator-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "daylight-curator",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "daylight-menu-exit",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "daylight-menu-index",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "daylight-resource-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "daylight-resource",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "fixture-final-main",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "night-compose-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "night-compose-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "night-compose",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "night-curator-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "night-curator",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "night-menu-exit",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "night-menu-index",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "night-resource-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "night-resource",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-100-discussion-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-100-focus",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-100-home-clean",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-100-home",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-100-main",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-100-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-100-work",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-200-discussion-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-200-focus",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-200-home",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-200-main",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-200-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-daylight-200-work",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-night-100-discussion-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-night-100-focus",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-night-100-home",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-night-100-main",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-night-100-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-night-100-work",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-night-200-discussion-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-night-200-focus",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-night-200-home",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-night-200-main",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-night-200-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "room-night-200-work",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "secondary-navigation-check",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-daylight-100-dismissed",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-daylight-100-editor",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-daylight-100-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-daylight-100-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-daylight-200-dismissed",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-daylight-200-editor",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-daylight-200-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-daylight-200-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-night-100-dismissed",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-night-100-editor",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-night-100-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-night-100-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-night-200-dismissed",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-night-200-editor",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-night-200-keyboard",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    },
+    {
+      "capture": "unbound-night-200-returned",
+      "outerZero": true,
+      "zoomOne": true,
+      "fixture": true
+    }
+  ],
+  "keyboardCount": 30,
+  "keyboard": [
+    {
+      "capture": "Creator-100-description-keyboard",
+      "tag": "TEXTAREA",
+      "label": null,
+      "bottom": 500.265625,
+      "visibleHeight": 508,
+      "top": 250.265625,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "Creator-100-name-keyboard",
+      "tag": "INPUT",
+      "label": null,
+      "bottom": 340.65625,
+      "visibleHeight": 508,
+      "top": 289.859375,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "Creator-200-description-keyboard",
+      "tag": "TEXTAREA",
+      "label": null,
+      "bottom": 500.1875,
+      "visibleHeight": 508,
+      "top": 250.1875,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "Creator-200-name-keyboard",
+      "tag": "INPUT",
+      "label": null,
+      "bottom": 375.90625,
+      "visibleHeight": 508,
+      "top": 300.3125,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "V1-daylight-100-keyboard",
+      "tag": "INPUT",
+      "label": "Hex value",
+      "bottom": 454.0625,
+      "visibleHeight": 508,
+      "top": 410.0625,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "V1-daylight-200-keyboard",
+      "tag": "INPUT",
+      "label": "Hex value",
+      "bottom": 454.65625,
+      "visibleHeight": 508,
+      "top": 396.671875,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "V1-night-100-keyboard",
+      "tag": "INPUT",
+      "label": "Hex value",
+      "bottom": 454.0625,
+      "visibleHeight": 508,
+      "top": 410.0625,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "V1-night-200-keyboard",
+      "tag": "INPUT",
+      "label": "Hex value",
+      "bottom": 391.15625,
+      "visibleHeight": 508,
+      "top": 333.171875,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "V2-daylight-100-keyboard",
+      "tag": "INPUT",
+      "label": "Hex value",
+      "bottom": 454.0625,
+      "visibleHeight": 508,
+      "top": 410.0625,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "V2-daylight-200-keyboard",
+      "tag": "INPUT",
+      "label": "Hex value",
+      "bottom": 454.65625,
+      "visibleHeight": 508,
+      "top": 396.671875,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "V2-night-100-keyboard",
+      "tag": "INPUT",
+      "label": "Hex value",
+      "bottom": 454.0625,
+      "visibleHeight": 508,
+      "top": 410.0625,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "V2-night-200-keyboard",
+      "tag": "INPUT",
+      "label": "Hex value",
+      "bottom": 391.15625,
+      "visibleHeight": 508,
+      "top": 333.171875,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "broad-daylight-100-discussion-keyboard",
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "bottom": 411.953125,
+      "visibleHeight": 508,
+      "top": 323.953125,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "broad-daylight-200-discussion-keyboard",
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "bottom": 448.578125,
+      "visibleHeight": 508,
+      "top": 323.390625,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "broad-night-100-discussion-keyboard",
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "bottom": 411.953125,
+      "visibleHeight": 508,
+      "top": 323.953125,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "broad-night-200-discussion-keyboard",
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "bottom": 448.578125,
+      "visibleHeight": 508,
+      "top": 323.390625,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "daylight-compose-keyboard",
+      "tag": "INPUT",
+      "label": null,
+      "bottom": 426.125,
+      "visibleHeight": 508,
+      "top": 358.125,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "daylight-curator-keyboard",
+      "tag": "INPUT",
+      "label": null,
+      "bottom": 448.40625,
+      "visibleHeight": 508,
+      "top": 378.40625,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "daylight-resource-keyboard",
+      "tag": "INPUT",
+      "label": null,
+      "bottom": 500.765625,
+      "visibleHeight": 508,
+      "top": 450.765625,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "night-compose-keyboard",
+      "tag": "INPUT",
+      "label": null,
+      "bottom": 426.125,
+      "visibleHeight": 508,
+      "top": 358.125,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "night-curator-keyboard",
+      "tag": "INPUT",
+      "label": null,
+      "bottom": 448.40625,
+      "visibleHeight": 508,
+      "top": 378.40625,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "night-resource-keyboard",
+      "tag": "INPUT",
+      "label": null,
+      "bottom": 500.765625,
+      "visibleHeight": 508,
+      "top": 450.765625,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "room-daylight-100-discussion-keyboard",
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "bottom": 411.234375,
+      "visibleHeight": 508,
+      "top": 323.234375,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "room-daylight-200-discussion-keyboard",
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "bottom": 409.109375,
+      "visibleHeight": 508,
+      "top": 283.921875,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "room-night-100-discussion-keyboard",
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "bottom": 411.234375,
+      "visibleHeight": 508,
+      "top": 323.234375,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "room-night-200-discussion-keyboard",
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "bottom": 409.109375,
+      "visibleHeight": 508,
+      "top": 283.921875,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "unbound-daylight-100-keyboard",
+      "tag": "INPUT",
+      "label": null,
+      "bottom": 276.453125,
+      "visibleHeight": 508,
+      "top": 232.453125,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "unbound-daylight-200-keyboard",
+      "tag": "INPUT",
+      "label": null,
+      "bottom": 408.203125,
+      "visibleHeight": 508,
+      "top": 349.203125,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "unbound-night-100-keyboard",
+      "tag": "INPUT",
+      "label": null,
+      "bottom": 276.453125,
+      "visibleHeight": 508,
+      "top": 232.453125,
+      "outerZero": true,
+      "contained": true
+    },
+    {
+      "capture": "unbound-night-200-keyboard",
+      "tag": "INPUT",
+      "label": null,
+      "bottom": 408.203125,
+      "visibleHeight": 508,
+      "top": 349.203125,
+      "outerZero": true,
+      "contained": true
+    }
+  ],
+  "roomReturn": [
+    {
+      "capture": "room-daylight-100-returned",
+      "before": 321,
+      "after": 321,
+      "same": true
+    },
+    {
+      "capture": "room-daylight-200-returned",
+      "before": 1015,
+      "after": 1015,
+      "same": true
+    },
+    {
+      "capture": "room-night-100-returned",
+      "before": 333,
+      "after": 333,
+      "same": true
+    },
+    {
+      "capture": "room-night-200-returned",
+      "before": 1011,
+      "after": 1011,
+      "same": true
+    }
+  ],
+  "sampledTargets": [
+    {
+      "capture": "V1-night-200-preview",
+      "label": "Open design map",
+      "text": "",
+      "width": 44,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V1-night-200-preview",
+      "label": "Close Design Studio",
+      "text": "",
+      "width": 44,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V1-night-200-preview",
+      "label": null,
+      "text": "Presets6",
+      "width": 238,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V1-night-200-preview",
+      "label": "Compare the recipe base and your preview",
+      "text": "",
+      "width": 44,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V1-night-200-preview",
+      "label": null,
+      "text": "Preview",
+      "width": 197.5,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V1-night-200-preview",
+      "label": null,
+      "text": "Presets",
+      "width": 197.5,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V1-night-200-preview",
+      "label": null,
+      "text": "FrameDesktop 1440\u25be",
+      "width": 156.96875,
+      "height": 66,
+      "minimum44": true
+    },
+    {
+      "capture": "V1-night-200-preview",
+      "label": null,
+      "text": "StateDefault\u25be",
+      "width": 103.515625,
+      "height": 66,
+      "minimum44": true
+    },
+    {
+      "capture": "V1-night-200-preview",
+      "label": null,
+      "text": "ViewFit 28%\u25be",
+      "width": 103.515625,
+      "height": 66,
+      "minimum44": true
+    },
+    {
+      "capture": "V2-night-100-preview",
+      "label": "Open design map",
+      "text": "",
+      "width": 44,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V2-night-100-preview",
+      "label": "Close Design Studio",
+      "text": "",
+      "width": 44,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V2-night-100-preview",
+      "label": null,
+      "text": "Presets6",
+      "width": 238,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V2-night-100-preview",
+      "label": "Compare the recipe base and your preview",
+      "text": "",
+      "width": 44,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V2-night-100-preview",
+      "label": null,
+      "text": "Preview",
+      "width": 197.5,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V2-night-100-preview",
+      "label": null,
+      "text": "Presets",
+      "width": 197.5,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V2-night-100-preview",
+      "label": null,
+      "text": "FrameDesktop 1440\u25be",
+      "width": 118.21875,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V2-night-100-preview",
+      "label": null,
+      "text": "StateDefault\u25be",
+      "width": 82.21875,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "V2-night-100-preview",
+      "label": null,
+      "text": "ViewFit 28%\u25be",
+      "width": 82.21875,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "broad-daylight-100-home",
+      "label": "Exit Verse to Rora",
+      "text": "",
+      "width": 44,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "broad-daylight-100-home",
+      "label": "Open Verse menu",
+      "text": "",
+      "width": 44,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "broad-daylight-100-home",
+      "label": null,
+      "text": "Edition",
+      "width": 90.125,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "broad-daylight-100-home",
+      "label": null,
+      "text": "Saved",
+      "width": 84.421875,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "broad-daylight-100-home",
+      "label": null,
+      "text": "References",
+      "width": 116.265625,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "broad-daylight-100-home",
+      "label": null,
+      "text": "Curator",
+      "width": 93.203125,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "broad-daylight-100-home",
+      "label": "Begin reading",
+      "text": "",
+      "width": 60.375,
+      "height": 48,
+      "minimum44": true
+    },
+    {
+      "capture": "broad-daylight-100-home",
+      "label": null,
+      "text": "EssaysA place for thought 25 min",
+      "width": 374,
+      "height": 111.59375,
+      "minimum44": true
+    },
+    {
+      "capture": "broad-daylight-100-home",
+      "label": null,
+      "text": "EssaysA place for thought 35 min",
+      "width": 374,
+      "height": 111.59375,
+      "minimum44": true
+    },
+    {
+      "capture": "broad-daylight-100-home",
+      "label": null,
+      "text": "EssaysA place for thought 45 min",
+      "width": 374,
+      "height": 111.59375,
+      "minimum44": true
+    },
+    {
+      "capture": "room-daylight-200-home",
+      "label": "Exit Verse to Rora",
+      "text": "",
+      "width": 44,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "room-daylight-200-home",
+      "label": "Open Verse menu",
+      "text": "",
+      "width": 44,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "room-daylight-200-home",
+      "label": null,
+      "text": "All works",
+      "width": 374,
+      "height": 76,
+      "minimum44": true
+    },
+    {
+      "capture": "room-daylight-200-home",
+      "label": null,
+      "text": "02Saved",
+      "width": 374,
+      "height": 76,
+      "minimum44": true
+    },
+    {
+      "capture": "room-daylight-200-home",
+      "label": null,
+      "text": "03References",
+      "width": 374,
+      "height": 76,
+      "minimum44": true
+    },
+    {
+      "capture": "room-daylight-200-home",
+      "label": null,
+      "text": "04Curator",
+      "width": 374,
+      "height": 76,
+      "minimum44": true
+    },
+    {
+      "capture": "unbound-daylight-200-editor",
+      "label": "Close",
+      "text": "\u00d7",
+      "width": 44,
+      "height": 58.234375,
+      "minimum44": true
+    },
+    {
+      "capture": "unbound-daylight-200-editor",
+      "label": "Amber",
+      "text": "",
+      "width": 78.78125,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "unbound-daylight-200-editor",
+      "label": "Blue",
+      "text": "",
+      "width": 78.78125,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "unbound-daylight-200-editor",
+      "label": "Rose",
+      "text": "",
+      "width": 78.78125,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "unbound-daylight-200-editor",
+      "label": "White",
+      "text": "",
+      "width": 78.78125,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "unbound-daylight-200-editor",
+      "label": null,
+      "text": "Custom",
+      "width": 146.59375,
+      "height": 55,
+      "minimum44": true
+    },
+    {
+      "capture": "unbound-daylight-200-editor",
+      "label": "Reset accent",
+      "text": "",
+      "width": 48,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "unbound-daylight-200-editor",
+      "label": "Cancel",
+      "text": "",
+      "width": 48,
+      "height": 44,
+      "minimum44": true
+    },
+    {
+      "capture": "unbound-daylight-200-editor",
+      "label": null,
+      "text": "Apply",
+      "width": 116.46875,
+      "height": 55,
+      "minimum44": true
+    }
+  ],
+  "editorIsolation": [
+    {
+      "capture": "V1-daylight-100-dismissed",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-daylight-100-keyboard",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-daylight-100-preview",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-daylight-100-top_mast",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-daylight-200-dismissed",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-daylight-200-keyboard",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-daylight-200-map-check",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-daylight-200-map-retry",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-daylight-200-preview",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-daylight-200-top_mast",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-night-100-dismissed",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-night-100-keyboard",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-night-100-preview",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-night-100-top_mast",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-night-200-dismissed",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-night-200-keyboard",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-night-200-preview",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V1-night-200-top_mast",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-100-archive_identity",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-100-curator_card",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-100-discussion",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-100-dismissed",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-100-featured_work",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-100-keyboard",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-100-preview",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-100-reader_shell",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-100-top_mast",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-100-topic_rail",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-100-works",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-200-dismissed",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-200-keyboard",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-200-preview",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-daylight-200-top_mast",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-night-100-dismissed",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-night-100-keyboard",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-night-100-preview",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-night-100-top_mast",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-night-200-dismissed",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-night-200-keyboard",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-night-200-preview",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "V2-night-200-top_mast",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "unbound-daylight-100-dismissed",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "unbound-daylight-100-editor",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "unbound-daylight-100-keyboard",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "unbound-daylight-200-dismissed",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "unbound-daylight-200-editor",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "unbound-daylight-200-keyboard",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "unbound-night-100-dismissed",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "unbound-night-100-editor",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "unbound-night-100-keyboard",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "unbound-night-200-dismissed",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "unbound-night-200-editor",
+      "backgroundCount": 2,
+      "allInert": true
+    },
+    {
+      "capture": "unbound-night-200-keyboard",
+      "backgroundCount": 2,
+      "allInert": true
+    }
+  ],
+  "failures": []
+}

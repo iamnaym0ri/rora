@@ -1,0 +1,36 @@
+{
+  "at": "2026-10-21T18:46:24.367Z",
+  "beforeAt": "2026-10-21T18:08:02.620Z",
+  "checks": {
+    "account28Authenticated": true,
+    "countsUnchanged": true,
+    "wholeJournalUnchanged": true,
+    "allRowsUnchanged": true,
+    "durableUnchanged": true,
+    "pushUnchanged": true,
+    "ordinaryOrigin": true,
+    "safeFeed": false,
+    "keyboardDismissed": true
+  },
+  "pass": false,
+  "account": 28,
+  "counts": {
+    "drafts": 26,
+    "actions": 3,
+    "mutations": 0
+  },
+  "journalSha256": "3031897531c6577c3d45c2253b73e0a45bd152952e2da408e3af55bb85be8fcb",
+  "retainedRows": 29,
+  "workingEqualsDurable": true,
+  "path": "/profile/<self>",
+  "origin": "capacitor://app.rorasocial.com",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "vvHeight": 896,
+    "offsetTop": 0
+  },
+  "privateInputsRetainedOutsideGit": true,
+  "redaction": "Self username removed; all preservation checks passed except final Feed location."
+}

@@ -1,0 +1,302 @@
+{
+  "at": "2026-10-21T18:29:22.227Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/reading-room-1/feed",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BODY",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 414,
+      "h": 896,
+      "bottom": 896
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Night RoomsReading roomThe working archiveA quiet archive of essays, papers and the sources behind them.RoomsAll works02Saved03References04C",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 96,
+        "w": 414,
+        "h": 766,
+        "bottom": 862
+      },
+      "text": "Reading roomThe working archiveA quiet archive of essays, papers and the sources behind them.RoomsAll works02Saved03References04CuratorTopic",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 766,
+      "scrollHeight": 1408,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Exit Verse to Rora",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 52,
+        "w": 44,
+        "h": 44,
+        "bottom": 96
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 52,
+        "w": 44,
+        "h": 44,
+        "bottom": 96
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "All works",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 314.390625,
+        "w": 374,
+        "h": 56,
+        "bottom": 370.390625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "02Saved",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 370.390625,
+        "w": 374,
+        "h": 56,
+        "bottom": 426.390625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "03References",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 426.390625,
+        "w": 374,
+        "h": 56,
+        "bottom": 482.390625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "04Curator",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 482.390625,
+        "w": 374,
+        "h": 56,
+        "bottom": 538.390625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Papers0 works",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 601.6875,
+        "w": 374,
+        "h": 84.5,
+        "bottom": 686.1875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Sources0 works",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 694.1875,
+        "w": 374,
+        "h": 84.5,
+        "bottom": 778.6875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Notes0 works",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 786.6875,
+        "w": 374,
+        "h": 84.5,
+        "bottom": 871.1875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Literature0 works",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 879.1875,
+        "w": 374,
+        "h": 84.5,
+        "bottom": 963.6875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reports0 works",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 971.6875,
+        "w": 374,
+        "h": 84.5,
+        "bottom": 1056.1875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Essays18 works",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1064.1875,
+        "w": 374,
+        "h": 84.5,
+        "bottom": 1148.6875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "The shape of a quiet morning",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1279.484375,
+        "w": 339.1875,
+        "h": 44,
+        "bottom": 1323.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1385.984375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 1429.984375
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}
