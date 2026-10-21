@@ -4,10 +4,11 @@ One section per role, each kept current by its owner so a fresh session can resu
 
 ## server
 
-**Current state (2026-10-21, after set 4):**
+**Current state (2026-10-21, after set 4 and the first ios-review):**
 - Branch `server/verse-b6` from the base `dec33f21`. Backend product changes: `3f048715` (set 2) and `2609c1c9` + `db2626d1` (set 3: mute in Reader/Showcase discussions, report-queue privacy projection and dedupe, pin 409). **The backend differs from the deployed R `1805fe28`**; Stage 1 needs a backend deploy. No migration has been written.
 - Set 4 (`394d0d87`): android's Reader frame exit reviewed as correct and the frozen `EXIT_VERSE` reconciled (C6-FRAME-01); cold-entry `identity` on `/verses/resolve/:slug` (C6-ID.F2). **This branch alone fails the freeze by that one entry until combined with android ≥ `f08d42f7`** (intended).
-- Contracts: set 4 in `contracts.md` (set 1 `6837a695`, set 2 `9ef733b7`, set 3 `c0e456cd`).
+- ios-review of `31456da5` (native `1a00eb44`): **pass** with the binding assembly gate C6-NATIVE-01 (every /verse input surface proven on iPhone before the native hold ships). Report `server/ios-review-31456da5.md`.
+- Contracts: set 5 in `contracts.md` (set 1 `6837a695`, set 2 `9ef733b7`, set 3 `c0e456cd`, set 4 `a8c3ee5a`).
 - With the owner: C6-AUTH.Q1 (public Showcase wall); the proposals in set3 report section 5 (Main-seam mute; NEW SYSTEM channel grants for CH-L1).
 - Production read-only at B6 start: `/health` `deployedSha` `1805fe28`, 14/14 workers; Railway `9df352ba`; Vercel `dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN`.
 - Combined branch `server/verse-b6-r`: not created yet.

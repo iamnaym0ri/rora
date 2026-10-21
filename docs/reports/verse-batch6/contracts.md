@@ -6,7 +6,7 @@ Owner: server. Readers: android (implementation), imac (design and review). This
 |---|---|
 | Source examined | B6 base `dec33f2181d378b97cae4d62e7281a672d27692d` (code `7e5e51fa`; trees: `backend-logic` `f294d256`, `rora-frontend/src` `1c7c4a59`, `shared` `289c7cfd`). The deployed API (R `1805fe28`) runs this exact `backend-logic` tree |
 | Branch | `server/verse-b6` |
-| Revision | contract set 4 (2026-10-21; set 1 `6837a695`, set 2 `9ef733b7`, set 3 `c0e456cd`). Ids stay stable; changed rows say what changed and at which commit |
+| Revision | contract set 5 (2026-10-21; set 1 `6837a695`, set 2 `9ef733b7`, set 3 `c0e456cd`, set 4 `a8c3ee5a`). Ids stay stable; changed rows say what changed and at which commit |
 | Evidence codes | **C** source at the base (path:line resolves at `dec33f21`); **C-live** read-only production catalog read (READ ONLY transaction, 2026-10-21 00:1x UTC); **I** existing focused tests run at the base on rora-Server. No phone (P2) and no owner (O) evidence is claimed anywhere in this file |
 | Paths | `B/` = `backend-logic/`, `F/` = `rora-frontend/src/`, `R/` = `rora-frontend/src/blocks/features/reader/`, `S/` = `rora-frontend/src/blocks/features/showcase/`, `H/` = `rora-frontend/src/blocks/features/channel-hub/` |
 
@@ -287,6 +287,22 @@ Rules: `done` from the Verse's own state (active non-removed works, topics, feat
 | Proof | android's client (`f08d42f7`) + this backend: `npm run test:command-panel-phase2` passes (operations 18/18, freeze 9526/9526); `commandPanelPhase6` 39/39, `healthProbes` 44/44, `commandPanelExecution` 148/149 (inherited, same at the base). This branch alone (base client) shows the mirror diff by exactly this entry, as a freeze should |
 | For android | merge `server/verse-b6` (or cherry-pick `394d0d87`) into `android/verse-b6` so the full `npm run build` prebuild is green |
 
+### C6-NATIVE-01 Assembly gate for the iPhone Verse origin hold (set 5; from the ios-review of `31456da5`)
+
+Native `1a00eb44` (reviewed: pass) holds WKWebView's outer origin on **every** local `/verse/:name/*` route on iPhone. The web side has always frozen the document there, so the only effect is that WebKit's keyboard pan no longer lifts a focused field. Any Verse surface that doesn't fit itself into the visible region keeps the field under the keyboard. **Gate:** a combined R (or a dev build handed to the owner) carries `1a00eb44` only with a client candidate that has physical iPhone evidence, at the R's exact bytes, of focused field plus primary action visible for each surface class below, or that shows a class unreachable:
+
+| Surface class | Status at `31456da5` |
+|---|---|
+| Reader work, discussion, dialogs, composer | I6-NATIVE-02 measured failing with the old frame |
+| Channel Hub Switchboard / Stage Rail / Community Map composer and sheets | no keyboard-signal consumption (the `.layout-chat-hub` rule doesn't reach the Switchboard) |
+| Showcase composer, discussion, edit dialogs | no keyboard-signal consumption |
+| Command Panel pages and forms (all recipes) | panel 800px under the keyboard (iMac) |
+| Design Studio inspector | unverified |
+| Aesthetic (predefined) inputs | consumes the signals; verify one focused input |
+| Live legacy-recipe Verses | unverified |
+
+android: every Verse input surface consumes `--mobile-visible-top/height` (or `--mobile-keyboard-inset`) once and reveals inside its own scrollport; never re-enable the outer pan or add a second keyboard bridge. Full review: `docs/reports/verse-batch6/server/ios-review-31456da5.md`.
+
 ## C6-SAVE: split saves and the upload lifecycle
 
 | Flow | Requests | Atomic? | What the client must show | Status |
@@ -484,3 +500,4 @@ No migration is written or proposed in this revision (set 2).
 | 2 | 2026-10-21 | backend `3f048715`, docs `9ef733b7` | server repairs L1/L2/L3/L8/L11, SC-1, SC-2 (new), F1/F3/F4 (F4 new), C6-OP.1 (a) implemented with its client contract; new C6-SETUP; C6-MAIN traced both ways; C6-AUTH.Q1 resolved to an owner question; keyed native create RPC recorded |
 | 3 | 2026-10-21 | backend `2609c1c9` + `db2626d1` (pin 409); docs `c0e456cd` | full C6-CMD.SC and C6-CMD.CH maps; C6-CMD.SH shared sections; SH-1 (mute ignored in Reader/Showcase discussions) fixed; R1 report-queue projection (no reporter id) and R2 report dedupe; CH-1, CH-2, CH-4, SC-3 client contracts; C6-DS (Design Studio check incl. 3 disposable-Postgres proofs); C6-OPS operation map; C6-LIM named limitations (CH-L1 with a NEW SYSTEM proposal); F2 answered (client-only) |
 | 4 | 2026-10-21 | backend `394d0d87`; this revision's docs commit | C6-FRAME-01 (android's Reader frame exit reviewed, frozen `EXIT_VERSE` reconciled); C6-ID.F2 contract: cold-entry `identity` on `/verses/resolve/:slug` |
+| 5 | 2026-10-21 | this revision's docs commit | C6-NATIVE-01 assembly gate from the ios-review of `31456da5` (native `1a00eb44` passes; release only with every /verse input surface proven on iPhone) |
