@@ -88,6 +88,7 @@ export function emitCommandResultTelemetry({ transport, verseId, result, duratio
         reason: result.reason || null,
         durationMs: Number.isFinite(Number(durationMs)) ? Math.max(0, Math.round(Number(durationMs))) : undefined,
       },
+      { roraQuietTelemetry: true },
     )).catch(() => null);
   } catch {
     return Promise.resolve(null);

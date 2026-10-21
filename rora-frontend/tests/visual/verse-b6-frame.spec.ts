@@ -7,6 +7,60 @@ const phone = { width: 384, height: 832 };
 const prose = Array.from({ length: 55 }, (_, i) => `Paragraph ${i + 1}. A library holds the questions of the people who read it. The margins give each thought room to grow, and each return offers a different way to see what came before.`).join('\n\n');
 const works = Array.from({ length: 16 }, (_, i) => work(9001 + i, `A place for thought ${i + 1}`, 'Essays', { body: prose }));
 
+test('ancillary command telemetry cannot raise a connection dialog over a successful editor handoff', async ({ page }) => {
+  await openReader(page, phone, 'owner');
+  let calls = 0;
+  await page.route(`**/verses/${VERSE_ID}/operational-telemetry/command-results`, route => {
+    calls += 1;
+    return route.fulfill({ status: 503, json: { message: 'Isolated telemetry failure' } });
+  });
+  await command(page, 'reader:edit-profile', 'archive');
+  await expect(page.getByRole('dialog', { name: 'Edit archive identity', exact: true })).toBeVisible();
+  await expect.poll(() => calls).toBe(1);
+  await expect.poll(() => page.evaluate(async () => {
+    const { serviceNotices } = await import('/src/api/serviceNoticeStore.js');
+    return serviceNotices.getSnapshot().failures.filter(row => row.ticket.path.endsWith('/command-results')).length;
+  })).toBe(0);
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // A copied option must not silence a real foreground operation. This is an
+  // isolated denied write; the failure has no automatic resend.
+  let writes = 0;
+  await page.route(`**/verses/${VERSE_ID}/admin/config`, route => {
+    writes += 1;
+    return route.fulfill({ status: 503, json: { message: 'Isolated save failure' } });
+  });
+  const foreground = await page.evaluate(async verseId => {
+    const { default: axios } = await import('/src/axios.jsx');
+    const { serviceNotices } = await import('/src/api/serviceNoticeStore.js');
+    await axios.patch(`/verses/${verseId}/admin/config`, {}, { roraQuietTelemetry: true }).catch(() => {});
+    return serviceNotices.getSnapshot().failures.filter(row => row.ticket.path.endsWith('/admin/config')).length;
+  }, VERSE_ID);
+  expect(foreground).toBe(1);
+  expect(writes).toBe(1);
+});
+
+test('phone utility icons keep names and targets, with Exit Verse last in each role menu', async ({ page }) => {
+  for (const role of ['owner', 'member'] as const) {
+    await openReader(page, phone, role);
+    await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
+    const menu = page.locator('[data-phone-page="true"]');
+    const exit = menu.getByRole('button', { name: 'Exit Verse', exact: true });
+    await expect(exit).toHaveCount(1);
+    await expect(menu.locator('nav > button').last()).toHaveText('Exit Verse');
+    await expect(menu.locator('.v-command-panel-head')).not.toContainText('Exit Verse');
+    await menu.getByRole('button', { name: 'Back to Verse', exact: true }).click();
+    await page.locator('[data-role="worklist"] .rd-work-open').first().click();
+    for (const name of ['Back', 'Focus', 'Discuss', 'More']) {
+      const button = page.getByRole('button', { name, exact: true });
+      await expect(button).toHaveText('');
+      const rect = await button.boundingBox();
+      expect(rect!.width).toBeGreaterThanOrEqual(44);
+      expect(rect!.height).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
 test.beforeEach(async ({ page }) => {
   // There are no live identities or API calls. The existing fixture handlers
   // sit above this deny-by-default network boundary.
@@ -210,8 +264,8 @@ test('muted discussion retains readable thread and delete but no composer or edi
   await page.locator('[data-role="worklist"] .rd-work-open').first().click();
   await expect(page.getByText('Kept discussion text', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Add to the discussion', { exact: true })).toHaveCount(0);
-  await expect(page.locator('.rd-discussion').getByRole('button', { name: 'Edit', exact: true })).toHaveCount(0);
-  await expect(page.locator('.rd-discussion').getByRole('button', { name: 'Delete', exact: true })).toBeVisible();
+  await expect(page.locator('.rd-discussion').getByRole('button', { name: 'Edit comment', exact: true })).toHaveCount(0);
+  await expect(page.locator('.rd-discussion').getByRole('button', { name: 'Delete comment', exact: true })).toBeVisible();
   await expect(page.getByText('Discussion is read-only for you right now.')).toBeVisible();
 });
 

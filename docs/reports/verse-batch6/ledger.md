@@ -6,9 +6,9 @@ Source B = `dec33f2181d378b97cae4d62e7281a672d27692d`, executable `7e5e51fa99dde
 
 Current evidence: [Android Unit A](android/unit-a-2026-10-20.md), [source map](android/source-map.md), [integrity receipt](android/evidence/unit-a/verification.json), [import provenance](investigations/android/provenance.md). Server contract set 1 and iMac direction consumed; their product trees are not merged. Latest Android evidence: [physical baseline supplement](android/unit-a-phone-2026-10-20.md), installed executable 7e5e51fa; P2 remains incomplete. B6 installation is distinct from the historical base phone builds. Latest [Unit B frame progress](android/unit-b-frame-2026-10-20.md) has C/I evidence only; full npm build has one server-owned EXIT_VERSE freeze mismatch. No new install or P2.
 
-## Ink slice checkpoint — owner pause
+## Ink slice resumed — V18 delta
 
-Source K = b5718418c9f232f2265647a4dfb1d47dc0ecf3d8; server S7 = a52c6cbf147ea9d5ea0eaeb9aab1c9db41107866 merged. [Slice report](android/unit-b-slice-2026-10-21.md) supersedes historical build/home holds: mandatory gate9568/9568, browser19/19, theme3/3, ordinary build passed. Android fixture physical evidence exists; ordinary restoration and final account preservation blocked by owner pause. Installed fixture88754699; ordinary a0a233ca built only. No paired P2, independent review, release installation or owner acceptance inferred.
+[Ready report](android/unit-b-ready-2026-10-21.md) supersedes the paused status. Ordinary restoration and owner30/12drafts/0actions/exact journal verified; B6-PAUSE-01 closed. This implementation commit adds V18 controls/last-index Exit and fixes ancillary telemetry connection notices. Source K=b5718418c9f232f2265647a4dfb1d47dc0ecf3d8 physical journey carries; fresh delta evidence pending. No paired P2/review/owner acceptance yet.
 
 ## Operations checkpoint â€” 21 October UTC
 

@@ -128,3 +128,17 @@
   .rd-command-page .v-command-panel-section-headline { font: 600 20px/1.3 var(--rd-ui); letter-spacing: 0; text-transform: none; color: var(--rd-tx); }
   .rd-command-page :is(input, textarea, select) { font-size: 16px; scroll-margin-block: 16px; }
 }
+
+/* V18 utility controls: preserve their accessible names and 44px targets.
+ * Destination rows and consequence/mode choices retain their labels. */
+.rd-phone-icon { display: none; }
+@media (max-width: 599.98px) {
+  .rd-ink .rd-utility-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .rd-ink .rd-phone-icon { display: inline-block; }
+  .rd-ink :is(.rd-rv-bar button, .rd-page-turner button, .rd-reading-options button, .rd-iconbtn, .rd-note-close, .rd-comment-actions button, .rora-native-compose button, .rd-cactions button, .rd-ghostbtn, .rd-alink, .rd-scoped-error button, .rd-block .more, .rd-empty button),
+  .rd-command-page .v-command-panel-head > button { min-width: 44px; min-height: 44px; }
+  .rd-ink .rd-reading-options { display: flex; flex-wrap: wrap; gap: 12px; }
+  .rd-ink .rd-reading-options button { display: inline-flex; align-items: center; justify-content: center; padding: 10px; }
+  .rd-ink .rora-native-compose > button { width: 44px; padding: 10px; }
+  .rd-command-page .v-command-panel-index-exit { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-shrink: 0; text-align: left; color: var(--rd-tx); }
+}

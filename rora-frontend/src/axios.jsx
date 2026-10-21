@@ -147,7 +147,14 @@ async function reportServiceFailure(error) {
 axios.interceptors.request.use(async (config) => {
     config.roraStartedAt = Date.now();
     const path = new URL(config.url || '/', config.baseURL || window.location.origin).pathname;
-    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true,
+    // This ancillary Verse log is never the user's operation. Its failure
+    // must not cover a successful command/editor with the connection dialog.
+    // Restrict opt-out to that exact endpoint; foreground and Main requests
+    // retain their notice, auth, CSRF and recovery behavior.
+    const quietTelemetry = config.roraQuietTelemetry === true
+        && String(config.method).toLowerCase() === 'post'
+        && /^\/verses\/[^/]+\/operational-telemetry\/command-results$/.test(path);
+    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry,
         returnFocus: captureServiceReturnFocus(),
         query: JSON.stringify(config.params || {}) + new URL(config.url || '/', config.baseURL || window.location.origin).search,
         operationKey: config.headers?.get?.('Idempotency-Key') || config.headers?.['Idempotency-Key'] || null });

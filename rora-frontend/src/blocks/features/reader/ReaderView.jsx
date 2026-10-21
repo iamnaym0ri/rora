@@ -21,7 +21,7 @@ import {
   ArrowLeft, Send as Share2, BookOpen, ExternalLink, FileText, Link2, File, Image as ImageIcon,
   Newspaper, Quote, Lock, Users,
   PenLine, Archive, RotateCcw, Loader2, Bookmark, ChevronLeft, ChevronRight,
-  MessageCircle, Trash2, User,
+  MessageCircle, Trash2, User, MoreHorizontal, Star, X, Flag,
 } from "lucide-react";
 import { formatWorkDate, readingMinutes } from "./readerWork.js";
 import { readerPresenceCopy } from "./readerRuntimeModel.js";
@@ -75,7 +75,7 @@ function ResourceRow({ resource, onOpen }) {
   );
 }
 
-export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onBeginEdit, editing, onDelete, onReport, busy, timestamp, editedSuffix, canEdit = true }) {
+export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onBeginEdit, editing, onDelete, onReport, busy, timestamp, editedSuffix, canEdit = true, iconButtons = false }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const Wrapper = reply ? "article" : "div";
   return (
@@ -96,13 +96,13 @@ export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onR
       </header>
       <p>{entry.text}{editedSuffix}</p>
       <div className="rd-comment-actions">
-        {!editing && !reply && onReply ? <button type="button" className="rd-alink" onClick={() => onReply(entry)}><MessageCircle size={12} aria-hidden="true" /> Reply</button> : null}
-        {!entry.canManage && !entry.pending && onReport ? <button type="button" className="rd-alink" onClick={() => onReport(entry)}>Report</button> : null}
-        {entry.canManage && canEdit && onBeginEdit && !editing ? <button type="button" className="rd-alink" disabled={busy} onClick={() => { setConfirmDelete(false); onBeginEdit(entry); }}>Edit</button> : null}
+        {!editing && !reply && onReply ? <button type="button" className="rd-alink" aria-label="Reply" onClick={() => onReply(entry)}><MessageCircle size={iconButtons ? 16 : 12} aria-hidden="true" />{!iconButtons && " Reply"}</button> : null}
+        {!entry.canManage && !entry.pending && onReport ? <button type="button" className="rd-alink" aria-label="Report" onClick={() => onReport(entry)}>{iconButtons ? <Flag size={16} aria-hidden="true" /> : "Report"}</button> : null}
+        {entry.canManage && canEdit && onBeginEdit && !editing ? <button type="button" className="rd-alink" aria-label={iconButtons ? "Edit comment" : undefined} disabled={busy} onClick={() => { setConfirmDelete(false); onBeginEdit(entry); }}>{iconButtons ? <PenLine size={16} aria-hidden="true" /> : "Edit"}</button> : null}
         {entry.canManage && onBeginEdit && !editing ? (
           confirmDelete
-            ? <><button type="button" className="rd-alink danger" disabled={busy} onClick={() => onDelete?.(entry.id)}>Confirm delete</button><button type="button" className="rd-alink" onClick={() => setConfirmDelete(false)}>Cancel</button></>
-            : <button type="button" className="rd-alink danger" disabled={Boolean(entry.localMutation)} onClick={() => { setConfirmDelete(true); }}>Delete</button>
+            ? <><button type="button" className="rd-alink danger" disabled={busy} onClick={() => onDelete?.(entry.id)}>Confirm delete</button><button type="button" className="rd-alink" aria-label={iconButtons ? "Cancel delete" : undefined} onClick={() => setConfirmDelete(false)}>{iconButtons ? <X size={16} aria-hidden="true" /> : "Cancel"}</button></>
+            : <button type="button" className="rd-alink danger" aria-label={iconButtons ? "Delete comment" : undefined} disabled={Boolean(entry.localMutation)} onClick={() => { setConfirmDelete(true); }}>{iconButtons ? <Trash2 size={16} aria-hidden="true" /> : "Delete"}</button>
         ) : null}
       </div>
     </Wrapper>
@@ -454,8 +454,8 @@ export default function ReaderView({
             inside the focus inset) so the exit control is reachable at every
             scroll depth rather than only at the top of the reading surface. */}
         <div className="rd-rv-bar" data-role="reader-view-bar">
-          <button type="button" className="rd-rv-back" data-role="reader-back" onClick={() => focusMode ? changeFocus(false) : onBack?.()}>
-            <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" /> {phoneReading ? 'Back' : backLabel}
+          <button type="button" className="rd-rv-back" data-role="reader-back" aria-label={phoneReading ? "Back" : undefined} onClick={() => focusMode ? changeFocus(false) : onBack?.()}>
+            <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" /> {!phoneReading && backLabel}
           </button>
           <span className="sp" />
           {work.archivedAt ? <span className="rd-vis private rd-rv-archived">
@@ -470,11 +470,11 @@ export default function ReaderView({
             </div>
           ) : null}
           <button ref={focusCloseRef} type="button" className={`rd-ghostbtn${focusMode ? " on" : ""}`}
-            data-role="reader-focus-toggle" aria-pressed={focusMode} onClick={(event) => {
+            aria-label={focusMode ? "Close focus" : "Focus"} data-role="reader-focus-toggle" aria-pressed={focusMode} onClick={(event) => {
               if (!focusMode) focusTriggerRef.current = event.currentTarget;
               changeFocus(!focusMode);
             }}>
-            <BookOpen size={14} aria-hidden="true" /> {focusMode ? "Close focus" : "Focus"}
+            <BookOpen size={phoneReading ? 18 : 14} aria-hidden="true" />{!phoneReading && (focusMode ? "Close focus" : "Focus")}
           </button>
           {onToggleSave && !work.archivedAt && !phoneReading ? (
             <button type="button" className="rd-ghostbtn" onClick={() => onToggleSave(work)}
@@ -489,13 +489,13 @@ export default function ReaderView({
               <Share2 size={14} strokeWidth={1.8} aria-hidden="true" /> Share
             </button>
           ) : null}
-          {phoneReading && !focusMode && work.discussionEnabled && !work.archivedAt && discussion && <button type="button" className="rd-ghostbtn" onClick={() => {
+          {phoneReading && !focusMode && work.discussionEnabled && !work.archivedAt && discussion && <button type="button" className="rd-ghostbtn" aria-label="Discuss" onClick={() => {
             const target = discussionRef.current;
             const scroller = articleRef.current?.closest('.rd-scroll');
             if (target && scroller) scroller.scrollTop += target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 16;
             target?.focus({ preventScroll: true });
-          }}>Discuss</button>}
-          {phoneReading && !focusMode && <button type="button" className="rd-ghostbtn" onClick={() => setMoreOpen(true)}>More</button>}
+          }}><MessageCircle size={18} aria-hidden="true" /></button>}
+          {phoneReading && !focusMode && <button type="button" className="rd-ghostbtn" aria-label="More" onClick={() => setMoreOpen(true)}><MoreHorizontal size={20} aria-hidden="true" /></button>}
           {!phoneReading && onEdit && !work.archivedAt ? (
             <button type="button" className="rd-ghostbtn" onClick={() => onEdit(work)} disabled={mutationPending}>
               <PenLine size={14} strokeWidth={1.8} aria-hidden="true" /> Edit
@@ -542,13 +542,13 @@ export default function ReaderView({
             {paged && bodyParas.length && pageCount > 1 ? (
               <nav className="rd-page-turner" aria-label="Work pages">
                 <button type="button" className="rd-btn sm" disabled={pageIndex === 0}
-                  onClick={() => goToPage(pageIndex - 1)}>
-                  <ChevronLeft size={14} aria-hidden="true" /> Previous page
+                  aria-label="Previous page" onClick={() => goToPage(pageIndex - 1)}>
+                  <ChevronLeft size={phoneReading ? 18 : 14} aria-hidden="true" />{!phoneReading && " Previous page"}
                 </button>
                 <span aria-live="polite">Page {pageIndex + 1} of {pageCount}</span>
                 <button type="button" className="rd-btn sm" disabled={pageIndex === pageCount - 1}
-                  onClick={() => goToPage(pageIndex + 1)}>
-                  Next page <ChevronRight size={14} aria-hidden="true" />
+                  aria-label="Next page" onClick={() => goToPage(pageIndex + 1)}>
+                  {!phoneReading && "Next page "}<ChevronRight size={phoneReading ? 18 : 14} aria-hidden="true" />
                 </button>
               </nav>
             ) : null}
@@ -618,8 +618,8 @@ export default function ReaderView({
       ) : null}
 
       {work.discussionEnabled && !work.archivedAt && discussion ? (
-        <div ref={discussionRef} tabIndex={-1} className="rd-discussion-destination"><NativeWorkDiscussion coordinate={discussion} renderComment={(entry, props) => (
-          <ReaderDiscussionEntry entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} />
+        <div ref={discussionRef} tabIndex={-1} className="rd-discussion-destination"><NativeWorkDiscussion iconButtons={phoneReading} coordinate={discussion} renderComment={(entry, props) => (
+          <ReaderDiscussionEntry iconButtons={phoneReading} entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} />
         )} /></div>
       ) : null}
       {moreOpen && <ReaderDialog title="Reading options" onClose={() => setMoreOpen(false)}>
@@ -628,13 +628,13 @@ export default function ReaderView({
           <button type="button" aria-pressed={paperMode} onClick={() => onTogglePaper(true)}>Paper</button>
         </div>}
         <div className="rd-reading-options">
-          {onToggleSave && !work.archivedAt && <button type="button" className="rd-btn" disabled={savePending} onClick={() => onToggleSave(work)}><Bookmark size={16} aria-hidden="true" />{savePending ? "Saving…" : work.saved ? "Remove from Saved" : "Save work"}</button>}
-          {onShare && <button type="button" className="rd-btn" onClick={() => { setMoreOpen(false); onShare(work); }}><Share2 size={16} aria-hidden="true" />Share work</button>}
-          {onEdit && !work.archivedAt && <button className="rd-btn" type="button" onClick={() => { setMoreOpen(false); onEdit(work); }}>Edit work</button>}
-          {onFeature && !work.archivedAt && <button className="rd-btn" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onFeature(work); }}>{work.featured ? "Unfeature work" : "Feature work"}</button>}
-          {onArchive && !work.archivedAt && <button className="rd-btn" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onArchive(work); }}>Archive work</button>}
-          {onRestore && work.archivedAt && <button className="rd-btn" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onRestore(work); }}>Restore work</button>}
-          {onDelete && <button className="rd-btn danger" type="button" disabled={mutationPending} onClick={() => { setMoreOpen(false); onDelete(work); }}>Delete work</button>}
+          {onToggleSave && !work.archivedAt && <button type="button" className="rd-btn" aria-label={work.saved ? "Remove from Saved" : "Save work"} aria-pressed={work.saved} aria-busy={savePending || undefined} disabled={savePending} onClick={() => onToggleSave(work)}>{savePending ? <Loader2 className="rd-skel-spin" size={20} aria-hidden="true" /> : <Bookmark size={20} fill={work.saved ? "currentColor" : "none"} aria-hidden="true" />}</button>}
+          {onShare && <button type="button" className="rd-btn" aria-label="Share work" onClick={() => { setMoreOpen(false); onShare(work); }}><Share2 size={20} aria-hidden="true" /></button>}
+          {onEdit && !work.archivedAt && <button className="rd-btn" type="button" aria-label="Edit work" onClick={() => { setMoreOpen(false); onEdit(work); }}><PenLine size={20} aria-hidden="true" /></button>}
+          {onFeature && !work.archivedAt && <button className="rd-btn" type="button" aria-label={work.featured ? "Unfeature work" : "Feature work"} aria-pressed={work.featured} disabled={mutationPending} onClick={() => { setMoreOpen(false); onFeature(work); }}><Star size={20} fill={work.featured ? "currentColor" : "none"} aria-hidden="true" /></button>}
+          {onArchive && !work.archivedAt && <button className="rd-btn" type="button" aria-label="Archive work" disabled={mutationPending} onClick={() => { setMoreOpen(false); onArchive(work); }}><Archive size={20} aria-hidden="true" /></button>}
+          {onRestore && work.archivedAt && <button className="rd-btn" type="button" aria-label="Restore work" disabled={mutationPending} onClick={() => { setMoreOpen(false); onRestore(work); }}><RotateCcw size={20} aria-hidden="true" /></button>}
+          {onDelete && <button className="rd-btn danger" type="button" aria-label="Delete work" disabled={mutationPending} onClick={() => { setMoreOpen(false); onDelete(work); }}><Trash2 size={20} aria-hidden="true" /></button>}
         </div>
       </ReaderDialog>}
     </article>

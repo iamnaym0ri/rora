@@ -11,7 +11,7 @@
 import { useMemo, useState } from "react";
 import {
   FileText, File, Link2, Newspaper, Image as ImageIcon, Plus, Lock, Users,
-  Library, ExternalLink, Loader2, TriangleAlert,
+  Library, ExternalLink, Loader2, TriangleAlert, RotateCcw,
 } from "lucide-react";
 // Track A / A2a — outreach draft preview mode (null outside a preview).
 import { useDraftPreview } from "../../../draftPreview/draftPreviewContext.js";
@@ -83,8 +83,8 @@ function ShelfFailure({ message, onRetry, retrying, stale = false }) {
       </div>
       {onRetry ? (
         <button type="button" className="rd-btn sm" onClick={onRetry} disabled={retrying} aria-busy={retrying || undefined}>
-          {retrying ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> : null}
-          {retrying ? "Retrying…" : "Try again"}
+          {retrying ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> : <RotateCcw size={18} className="rd-phone-icon" aria-hidden="true" />}
+          <span className="rd-utility-label">{retrying ? "Retrying…" : "Try again"}</span>
         </button>
       ) : null}
     </div>
@@ -191,7 +191,7 @@ export default function ReaderReferenceShelf({
         <h2>Reference Shelf</h2>
         {canManage ? (
           <button type="button" className="more" onClick={() => onAddReference && onAddReference()}>
-            <Plus size={13} strokeWidth={2} aria-hidden="true" /> Add reference
+            <Plus size={13} strokeWidth={2} aria-hidden="true" /><span className="rd-utility-label">Add reference</span>
           </button>
         ) : null}
       </div>
@@ -235,7 +235,7 @@ export default function ReaderReferenceShelf({
               {canManage ? (
                 <div className="acts">
                   <button type="button" className="rd-btn primary" onClick={() => onAddReference && onAddReference()}>
-                    <Plus size={15} strokeWidth={2} /> Add reference
+                    <Plus size={15} strokeWidth={2} /><span className="rd-utility-label">Add reference</span>
                   </button>
                 </div>
               ) : null}

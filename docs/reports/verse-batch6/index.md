@@ -2,15 +2,12 @@
 
 ## Android
 
-**PAUSED CHECKPOINT: fixture remains installed; ordinary restoration denied by owner pause.** Read [Unit B slice report](android/unit-b-slice-2026-10-21.md), [artifact receipt](android/evidence/unit-b-slice/artifact.json), [paused phone status](android/evidence/unit-b-slice/paused-device-status.json), then [ledger](ledger.md).
+**Current: ordinary restored; V18 slice delta under verification.** Read [ready report](android/unit-b-ready-2026-10-21.md), then [previous physical slice](android/unit-b-slice-2026-10-21.md) and [ledger](ledger.md).
 
-- Worktree C:/rw/main-b4, branch android/verse-b6. Product/build source b5718418c9f232f2265647a4dfb1d47dc0ecf3d8. Server exact a52c6cbf merged; freeze9568/9568, operations18/18, isolation17 clean. Browser19/19 plus final theme3/3. Final ordinary mobile build succeeds.
-- Q1/Q3 Ink home, compact work/Discuss/More, unknown setup/review truthfulness implemented. Android physical Main→Ink→work→discussion keyboard→Menu/editor→Back→Main and two-config D5 evidence captured. iPhone and independent paired review pending. No client-slice published yet because final preservation is blocked.
-- Installed fixture APK88754699ccc474e5f9456a802f64f5913672ed4b6d46c03718feeea515a9e948 uses isolated b6-reader-fixture.local; not a release artifact. Phone on launcher, lock/forward clear. Ordinary APK a0a233ca14948c43ef894bb2b7b10d4017f2772cd293deea1ac544c39f4bd5fd at output/b6-unit-b-ordinary.apk is ready, clean of fixture code; NOT installed. Owner before: account30/12drafts/0actions; final owner read pending restoration.
-- First resumed action: fresh lock/readiness + check_go, verify source/hash, upgrade in place with prepared ordinary APK, prove installed bytes and account/session/journal, then publish Ink-only client-slice for iMac. Do not redo implementation. Native1a00 remains withheld pending C6-NATIVE-01; iMac tests it with this slice.
-- B6-OBS-01: fixture telemetry503 exposed global ancillary-failure notice; unitC audit required. Create remains same-key/exact-payload paused until backend live. Full Menu/Studio/other layouts/Q5/history remain later scope; no expansion before unitB review.
-- MAIN UI TOUCHED: none. VERSE DIRECTION D1/D2/D3/D5/D6/D8/D9/D10 scoped evidence; D4/D7 pending. NEW SYSTEM:none. activationAllowed=false. Preserve unrelated output/ and .playwright-cli/; generated fixture module/JSON are disposable uncommitted inputs, README documents regeneration.
-- History: [operations](android/unit-b-operations-2026-10-21.md), [frame](android/unit-b-frame-2026-10-20.md), [Unit A](android/unit-a-2026-10-20.md), [source map](android/source-map.md), [baseline](android/unit-a-phone-2026-10-20.md), [import](investigations/android/provenance.md).
+- Worktree C:/rw/main-b4, branch android/verse-b6. Exact server a52c6cbf already merged. Ink-only unitB; do not expand before paired slice-review.
+- Owner account30/12drafts/0actions restored and exact journal preserved. B6-PAUSE-01 closed. V18 utility icons, last-index Exit Verse and ancillary telemetry notice fix implemented; fresh build/device delta in progress.
+- Main UI touched:none. No backend/iOS authored edits. iMac native1a00/C6-NATIVE-01 paired evidence remains. Full Stage1/Studio/other layouts/Q5/history and SR6-06 server repair remain.
+- Historical [slice](android/unit-b-slice-2026-10-21.md), [operations](android/unit-b-operations-2026-10-21.md), [frame](android/unit-b-frame-2026-10-20.md), [baseline](android/unit-a-phone-2026-10-20.md).
 
 ## server
 

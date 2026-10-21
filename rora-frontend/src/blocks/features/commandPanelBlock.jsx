@@ -24,6 +24,7 @@ import {
 } from "../../commandRegistry.js";
 import {
   Activity,
+  ArrowLeft,
   BarChart3,
   FolderOpen,
   Gauge,
@@ -882,7 +883,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       aria-label={panelTier === PANEL_TIER.OPERATOR ? "Verse command panel" : "Verse menu"}
     >
       <div className="v-command-panel-head">
-        {phonePage && <button type="button" className="rd-btn" onClick={goBack} aria-label={phoneSection ? 'Back to Verse menu' : 'Back to Verse'}>← Back</button>}
+        {phonePage && <button type="button" className="rd-btn" onClick={goBack} aria-label={phoneSection ? 'Back to Verse menu' : 'Back to Verse'}><ArrowLeft size={20} aria-hidden="true" /></button>}
         {phonePage && <div className="rd-command-name">{rawPayload?.verse?.name || rawPayload?.verse?.compiled_payload?.name || 'Verse menu'}</div>}
         <span className="v-command-panel-head-glyph" aria-hidden="true">
           {panelTier === PANEL_TIER.OPERATOR
@@ -915,6 +916,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             <span>{panelTier === PANEL_TIER.MEMBER ? "Your account, membership and shared space" : "About the space you’re visiting"}</span>
           </div>
         )}
+        {!phonePage && <>
         <button
           type="button"
           className="v-command-panel-exit"
@@ -925,6 +927,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
           <LogOut size={16} strokeWidth={2} aria-hidden="true" />
           <span>Exit Verse</span>
         </button>
+        </>}
         <button
           type="button"
           className="v-command-panel-close"
@@ -967,6 +970,10 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
               </button>
             );
           })}
+          {phonePage && <button type="button" className="v-command-panel-section-btn v-command-panel-index-exit"
+            onClick={exitVerse} aria-label="Exit Verse" data-role="command-panel-exit-verse">
+            <LogOut size={20} aria-hidden="true" /><span>Exit Verse</span>
+          </button>}
         </nav>
         <div
           className="v-command-panel-content"

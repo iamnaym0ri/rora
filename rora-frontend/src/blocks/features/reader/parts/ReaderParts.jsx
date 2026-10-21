@@ -313,24 +313,24 @@ export function ReaderWorkRow({ work, ctx, archived = false, columns = false, pr
         {capabilities.canManageWorks && !archived && !compact ? <>
           <button type="button" className="rd-alink" disabled={actionPending}
             onClick={() => actions.beginCompose(work)}>
-            <PenLine size={12} aria-hidden="true" /> Edit<span className="rd-sr"> “{work.title}”</span>
+            <PenLine size={12} aria-hidden="true" /><span className="rd-utility-label">Edit</span><span className="rd-sr"> “{work.title}”</span>
           </button>
           <button type="button" className="rd-alink" disabled={actionPending} aria-busy={featurePending || undefined}
             onClick={() => actions.featureWork(work)}>
             {featurePending ? spin : <Star size={12} fill={work.featured ? "currentColor" : "none"} aria-hidden="true" />}
-            {featurePending ? "Saving…" : work.featured ? "Unfeature" : "Feature"}
+            <span className="rd-utility-label">{featurePending ? "Saving…" : work.featured ? "Unfeature" : "Feature"}</span>
             <span className="rd-sr"> “{work.title}”</span>
           </button>
           <button type="button" className="rd-alink" disabled={actionPending} aria-busy={archivePending || undefined}
             onClick={() => actions.requestArchive(work)}>
             {archivePending ? spin : <Archive size={12} aria-hidden="true" />}
-            {archivePending ? "Archiving…" : "Archive"}
+            <span className="rd-utility-label">{archivePending ? "Archiving…" : "Archive"}</span>
             <span className="rd-sr"> “{work.title}”</span>
           </button>
           <button type="button" className="rd-alink danger" disabled={actionPending} aria-busy={deletePending || undefined}
             onClick={() => actions.requestDelete(work)}>
             {deletePending ? spin : <Trash2 size={12} aria-hidden="true" />}
-            {deletePending ? "Deleting…" : "Delete"}
+            <span className="rd-utility-label">{deletePending ? "Deleting…" : "Delete"}</span>
             <span className="rd-sr"> “{work.title}” permanently</span>
           </button>
         </> : null}
@@ -339,30 +339,30 @@ export function ReaderWorkRow({ work, ctx, archived = false, columns = false, pr
             <button type="button" className="rd-alink" disabled={actionPending} aria-busy={restorePending || undefined}
               onClick={() => actions.requestRestore(work)}>
               {restorePending ? spin : <RotateCcw size={12} aria-hidden="true" />}
-              {restorePending ? "Restoring…" : "Restore"}
+              <span className="rd-utility-label">{restorePending ? "Restoring…" : "Restore"}</span>
               <span className="rd-sr"> “{work.title}”</span>
             </button>
             <button type="button" className="rd-alink danger" disabled={actionPending} aria-busy={deletePending || undefined}
               onClick={() => actions.requestDelete(work)}>
               {deletePending ? spin : <Trash2 size={12} aria-hidden="true" />}
-              {deletePending ? "Deleting…" : "Delete"}
+              <span className="rd-utility-label">{deletePending ? "Deleting…" : "Delete"}</span>
               <span className="rd-sr"> “{work.title}” permanently</span>
             </button>
           </>
         ) : null}
         {archived ? (
           <button type="button" className="rd-alink" onClick={() => actions.openWork(work)}>
-            <BookOpen size={12} aria-hidden="true" /> Open<span className="rd-sr"> “{work.title}”</span>
+            <BookOpen size={12} aria-hidden="true" /><span className="rd-utility-label">Open</span><span className="rd-sr"> “{work.title}”</span>
           </button>
         ) : !compact ? (
           <>
             <button type="button" className="rd-alink" onClick={() => actions.toggleSave(work)} disabled={savePending}>
               {savePending ? <Loader2 size={12} className="rd-skel-spin" aria-hidden="true" />
                 : <Bookmark size={12} fill={work.saved ? "currentColor" : "none"} aria-hidden="true" />}
-              {work.saved ? "Saved" : "Save"}<span className="rd-sr"> “{work.title}”</span>
+              <span className="rd-utility-label">{work.saved ? "Saved" : "Save"}</span><span className="rd-sr"> “{work.title}”</span>
             </button>
             <button type="button" className="rd-alink" onClick={() => actions.shareWork(work)}>
-              <Share2 size={12} aria-hidden="true" /> Share<span className="rd-sr"> “{work.title}”</span>
+              <Share2 size={12} aria-hidden="true" /><span className="rd-utility-label">Share</span><span className="rd-sr"> “{work.title}”</span>
             </button>
           </>
         ) : null}
@@ -565,11 +565,11 @@ export function ReaderCuratorCard({ identity, capabilities, actions, stats, coun
         </p>
         <div className="links">
           <button type="button" className="rd-ghostbtn" onClick={actions.shareArchive}>
-            <Share2 size={13} aria-hidden="true" /> Share archive
+            <Share2 size={13} aria-hidden="true" /><span className="rd-utility-label">Share archive</span>
           </button>
           {capabilities.canEditArchiveIdentity ? (
             <button type="button" className="rd-ghostbtn" onClick={actions.openIdentityEditor}>
-              <PenLine size={13} aria-hidden="true" /> Edit archive identity
+              <PenLine size={13} aria-hidden="true" /><span className="rd-utility-label">Edit archive identity</span>
             </button>
           ) : null}
         </div>
@@ -616,11 +616,11 @@ export function ReaderCuratorPage({
       </div>
       <div className="rd-cacts">
         <button type="button" className="rd-ghostbtn" onClick={actions.shareArchive}>
-          <Share2 size={13} aria-hidden="true" /> Share archive
+          <Share2 size={13} aria-hidden="true" /><span className="rd-utility-label">Share archive</span>
         </button>
         {capabilities.canEditArchiveIdentity ? (
           <button type="button" className="rd-ghostbtn" onClick={actions.openIdentityEditor}>
-            <PenLine size={13} aria-hidden="true" /> Edit archive identity
+            <PenLine size={13} aria-hidden="true" /><span className="rd-utility-label">Edit archive identity</span>
           </button>
         ) : null}
         {capabilities.canEditCuratorProfile ? (
@@ -707,7 +707,7 @@ export function ReaderNoteBoard({ notes, canEditNotes, onEdit, bounded = null })
       ) : <p className="rd-muted rd-note-empty">No notes from the curator yet.</p>}
       {canEditNotes ? (
         <div className="rd-note-act">
-          <button type="button" className="rd-alink" onClick={onEdit}><PenLine size={12} aria-hidden="true" /> Edit notes</button>
+          <button type="button" className="rd-alink" onClick={onEdit}><PenLine size={12} aria-hidden="true" /><span className="rd-utility-label">Edit notes</span></button>
         </div>
       ) : null}
     </aside>
