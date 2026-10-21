@@ -42,4 +42,4 @@ Next: finish by-id cases, lint/legal, commit; check_go build exact product; fres
 - 2026-10-21 integration/roles: recovered D, generic isolation/freeze01; merged9cbeab7f, D6/U7 tests13+Reader9 passed; freeze02 one helper, no install.
 - 2026-10-21 current: merged2b0b72a7/7bd70271; member names, nested access page/read/recovery, V2 binding and D-MATRIX regressions; freeze03 nine route entries; no build/install. See current report for final verification.
 
-- 2026-10-21 current: UnitC Preview repaired with14 I; server01fc78ab merged; freeze03 closed; exact report recovery/client and D context/media tests added. Final supplement pending at implementation checkpoint.
+- 2026-10-21 current: UnitC Preview repaired with14 I; server01fc78ab merged; freeze03 closed; exact report recovery/client and D context/media tests added. A16 found popover right-edge clipping on2c223348; toolbar-anchored popovers now pass14 isolated cases; rebuilt physical matrix/ordinary restoration is next. Initial phone captures retained.

@@ -96,8 +96,9 @@
   .rd-studio-page .dsx .dsx-tool .ch { color: var(--rd-dim); }
   /* Let enlarged values take another row, never split a word to keep three
    * selectors abreast. Keep popovers outside the toolbar's clipping box. */
-  .rd-studio-page .dsx[data-mode] .dsx-tools { flex-wrap: wrap; overflow: visible; }
-  .rd-studio-page .dsx .dsx-tools > .dsx-popwrap { flex: 0 0 auto; max-width: 100%; }
+  .rd-studio-page .dsx[data-mode] .dsx-tools { position: relative; flex-wrap: wrap; overflow: visible; }
+  .rd-studio-page .dsx .dsx-tools > .dsx-popwrap { position: static; flex: 0 0 auto; max-width: 100%; }
+  .rd-studio-page .dsx .dsx-tools .dsx-pop { left: 10px; right: 10px; min-width: 0; max-width: none; max-height: min(300px, 40dvh); }
   .rd-studio-page .dsx .dsx-tool { overflow-wrap: normal; }
   .rd-studio-page .dsx .dsx-tag { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; }
   .rd-studio-page .dsx .dsx-truth { white-space: normal; overflow: visible; font-family: inherit; letter-spacing: normal; text-transform: none; line-height: 1.4; }

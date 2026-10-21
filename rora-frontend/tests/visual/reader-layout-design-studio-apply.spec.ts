@@ -413,6 +413,14 @@ test.describe('Reader Studio Preview readability', () => {
         await tools.nth(index).click();
         const list = studio.getByRole('listbox', { name: title });
         await expect(list).toBeVisible();
+        const bounds = await list.evaluate(el => {
+          const box = el.getBoundingClientRect(), frame = el.closest('.rd-studio-page')!.getBoundingClientRect();
+          return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, frame: frame.toJSON() };
+        });
+        expect(bounds.left, title).toBeGreaterThanOrEqual(bounds.frame.left);
+        expect(bounds.right, title).toBeLessThanOrEqual(bounds.frame.right);
+        expect(bounds.top, title).toBeGreaterThanOrEqual(bounds.frame.top);
+        expect(bounds.bottom, title).toBeLessThanOrEqual(bounds.frame.bottom);
         const options = list.getByRole('option');
         expect(await options.count()).toBeGreaterThan(1);
         await options.last().click();

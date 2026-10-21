@@ -1,0 +1,80 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-design.config.ts -g Reader Studio Preview readability.*V1.*200
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:3752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:33296) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33296) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 0 200 (15.7s)
+(node:35656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 1 200 (6.6s)
+
+
+  1) tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 0 200 
+
+    Error: Preview state
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m384[39m
+    Received:    [31m441.21875[39m
+
+      419 |         });
+      420 |         expect(bounds.left, title).toBeGreaterThanOrEqual(bounds.frame.left);
+    > 421 |         expect(bounds.right, title).toBeLessThanOrEqual(bounds.frame.right);
+          |                                     ^
+      422 |         expect(bounds.top, title).toBeGreaterThanOrEqual(bounds.frame.top);
+      423 |         expect(bounds.bottom, title).toBeLessThanOrEqual(bounds.frame.bottom);
+      424 |         const options = list.getByRole('option');
+        at C:\rw\main-b4\rora-frontend\tests\visual\reader-layout-design-studio-apply.spec.ts:421:37
+
+    Error Context: test-results\verse-b6-design\reader-layout-design-studi-84c06-eadability-preview-V1-0-200\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\reader-layout-design-studi-84c06-eadability-preview-V1-0-200\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\reader-layout-design-studi-84c06-eadability-preview-V1-0-200\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 1 200 
+
+    Error: Preview state
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m384[39m
+    Received:    [31m430.71875[39m
+
+      419 |         });
+      420 |         expect(bounds.left, title).toBeGreaterThanOrEqual(bounds.frame.left);
+    > 421 |         expect(bounds.right, title).toBeLessThanOrEqual(bounds.frame.right);
+          |                                     ^
+      422 |         expect(bounds.top, title).toBeGreaterThanOrEqual(bounds.frame.top);
+      423 |         expect(bounds.bottom, title).toBeLessThanOrEqual(bounds.frame.bottom);
+      424 |         const options = list.getByRole('option');
+        at C:\rw\main-b4\rora-frontend\tests\visual\reader-layout-design-studio-apply.spec.ts:421:37
+
+    Error Context: test-results\verse-b6-design\reader-layout-design-studi-de696-eadability-preview-V1-1-200\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\reader-layout-design-studi-de696-eadability-preview-V1-1-200\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\reader-layout-design-studi-de696-eadability-preview-V1-1-200\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 0 200 
+    tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 1 200 
