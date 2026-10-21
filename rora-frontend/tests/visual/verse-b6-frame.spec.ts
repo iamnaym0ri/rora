@@ -25,6 +25,10 @@ test.describe('Command containment sweep', () => {
           results.push({ name, ...result });
           await page.screenshot({ path: info.outputPath(`${name}.png`) });
           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+          if (name === 'resources') {
+            expect(result.resourceContrast.length).toBeGreaterThan(0);
+            for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+          }
         };
         await sample('index', '.rd-command-page .v-command-panel');
         const sections = await page.locator('.v-command-panel-section-btn[data-section]').evaluateAll(elements => elements.map(e => e.getAttribute('data-section')));

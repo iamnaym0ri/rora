@@ -137,6 +137,9 @@
   .rd-command-page .v-command-panel-insights-subhead { font-size: var(--cmd-body-size); line-height: 1.4; overflow-wrap: anywhere; }
   .rd-command-page :is(input, textarea, select) { min-width: 0; max-width: 100%; box-sizing: border-box; }
   .rd-command-page .v-command-panel-window-select { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+  .rd-command-page .v-command-panel-resource-row { background: var(--cmd-panel); }
+  .rd-command-page .v-command-panel-resource-row:is(:hover, .is-active) { background: var(--cmd-panel-strong); border-color: var(--cmd-line-strong); }
+  .rd-command-page .v-command-panel-resource-type-icon { color: var(--cmd-meta-color); }
   /* Legacy task buttons supplied literal white. Keep every child-page role
    * on the same Verse palette, including native select popups. */
   .rd-command-page :is(.v-command-panel-home-action, .v-command-panel-control-command, .v-command-panel-item, .v-command-panel-setup-task) { color: var(--cmd-body-color); }

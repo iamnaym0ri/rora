@@ -34,5 +34,20 @@ export function commandContainment(root) {
       }
     }
   }
-  return { rows, failures, outer: window.scrollX, scale: document.documentElement.dataset.roraTextScale || '1' };
+  const rgb = value => (value.match(/[\d.]+/g) || []).map(Number);
+  const luminance = color => color.slice(0, 3).map(c => { c /= 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }).reduce((sum, c, i) => sum + c * [.2126, .7152, .0722][i], 0);
+  const resourceContrast = [...root.querySelectorAll('.v-command-panel-resource-row-main > strong, .v-command-panel-resource-row-main > span, .v-command-panel-resource-tags > span, .v-command-panel-resource-type-icon')].map(element => {
+    let background = [255, 255, 255];
+    const chain = [];
+    for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) chain.unshift(ancestor);
+    for (const ancestor of chain) {
+      const color = rgb(getComputedStyle(ancestor).backgroundColor);
+      const alpha = color[3] ?? 1;
+      background = background.map((c, i) => c * (1 - alpha) + color[i] * alpha);
+    }
+    const foreground = rgb(getComputedStyle(element).color);
+    const a = luminance(foreground), b = luminance(background);
+    return { text: element.textContent, foreground, background, contrast: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
+  });
+  return { rows, failures, resourceContrast, outer: window.scrollX, scale: document.documentElement.dataset.roraTextScale || '1' };
 }
