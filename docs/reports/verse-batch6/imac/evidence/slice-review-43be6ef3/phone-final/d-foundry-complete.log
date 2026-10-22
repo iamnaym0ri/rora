@@ -1,0 +1,16 @@
+{"capture": "D-switchboard-foundry-composer-100", "outer": 0, "cover": 388, "field": "Message Open conversation"}
+{"capture": "D-switchboard-foundry-composer-100-keyboard", "outer": 0, "cover": 388, "field": "Message Open conversation"}
+{"capture": "D-switchboard-foundry-gif-100-keyboard", "outer": 0, "cover": 388, "field": "Search GIFs"}
+{"capture": "D-switchboard-foundry-gif-100", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-composer-200", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-composer-200-keyboard", "outer": 0, "cover": 388, "field": "Message Open conversation"}
+{"capture": "D-switchboard-foundry-gif-200-keyboard", "outer": 0, "cover": 388, "field": "Search GIFs"}
+{"capture": "D-switchboard-foundry-gif-200", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-profile-view-100", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-profile-view-200", "outer": 0, "cover": 0, "field": null}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/d-review.py", line 19, in <module>
+    scale(100);tap(label('Edit profile'))
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/phone.py", line 31, in tap
+    if target.get('origin')!='capacitor://b6-reader-fixture.local':raise Exception('fixture required')
+Exception: fixture required

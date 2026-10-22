@@ -1,0 +1,51 @@
+{"capture": "D-switchboard-foundry-profile-view-100", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-profile-view-200", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-profile-edit-100", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-profile-100-Identity-0-keyboard", "outer": 0, "cover": 388, "field": "_r_1q_"}
+{"capture": "D-switchboard-foundry-profile-100-About-0-keyboard", "outer": 0, "cover": 388, "field": "_r_1r_"}
+{"capture": "D-switchboard-foundry-profile-100-What-I-listen-to-0-keyboard", "outer": 0, "cover": 388, "field": "_r_1s_"}
+{"capture": "D-switchboard-foundry-profile-100-What-I-listen-to-1-keyboard", "outer": 0, "cover": 388, "field": "Artists 1"}
+{"capture": "D-switchboard-foundry-profile-100-What-I-listen-to-2-keyboard", "outer": 0, "cover": 388, "field": "Genres 1"}
+{"capture": "D-switchboard-foundry-profile-100-Profile-canvas-0-keyboard", "outer": 0, "cover": 388, "field": "Angle in degrees"}
+{"capture": "D-switchboard-foundry-profile-100-Profile-canvas-1-keyboard", "outer": 0, "cover": 388, "field": "_r_1t_"}
+{"capture": "D-switchboard-foundry-profile-100-Profile-canvas-2-keyboard", "outer": 0, "cover": 388, "field": "Stop 1 position value"}
+{"capture": "D-switchboard-foundry-profile-100-Profile-canvas-3-keyboard", "outer": 0, "cover": 388, "field": "_r_1u_"}
+{"capture": "D-switchboard-foundry-profile-100-Profile-canvas-4-keyboard", "outer": 0, "cover": 388, "field": "Stop 2 position value"}
+{"capture": "D-switchboard-foundry-profile-edit-200", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-profile-200-Identity-0-keyboard", "outer": 0, "cover": 388, "field": "_r_1q_"}
+{"capture": "D-switchboard-foundry-profile-200-About-0-keyboard", "outer": 0, "cover": 388, "field": "_r_1r_"}
+{"capture": "D-switchboard-foundry-profile-200-What-I-listen-to-0-keyboard", "outer": 0, "cover": 388, "field": "_r_1s_"}
+{"capture": "D-switchboard-foundry-profile-200-What-I-listen-to-1-keyboard", "outer": 0, "cover": 388, "field": "Artists 1"}
+{"capture": "D-switchboard-foundry-profile-200-What-I-listen-to-2-keyboard", "outer": 0, "cover": 388, "field": "Genres 1"}
+{"capture": "D-switchboard-foundry-profile-200-Profile-canvas-0-keyboard", "outer": 0, "cover": 388, "field": "Angle in degrees"}
+{"capture": "D-switchboard-foundry-profile-200-Profile-canvas-1-keyboard", "outer": 0, "cover": 388, "field": "_r_1t_"}
+{"capture": "D-switchboard-foundry-profile-200-Profile-canvas-2-keyboard", "outer": 0, "cover": 388, "field": "Stop 1 position value"}
+{"capture": "D-switchboard-foundry-profile-200-Profile-canvas-3-keyboard", "outer": 0, "cover": 388, "field": "_r_1u_"}
+{"capture": "D-switchboard-foundry-profile-200-Profile-canvas-4-keyboard", "outer": 0, "cover": 388, "field": "Stop 2 position value"}
+{"capture": "D-switchboard-foundry-dirty", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-Create-room-100", "outer": 0, "cover": 388, "field": "_r_20_-name"}
+{"capture": "D-switchboard-foundry-Create-room-100-0-keyboard", "outer": 0, "cover": 388, "field": "_r_20_-name"}
+{"capture": "D-switchboard-foundry-Create-room-100-1-keyboard", "outer": 0, "cover": 388, "field": "_r_20_-topic"}
+{"capture": "D-switchboard-foundry-Create-room-200", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-Create-room-200-0-keyboard", "outer": 0, "cover": 388, "field": "_r_20_-name"}
+{"capture": "D-switchboard-foundry-Create-room-200-1-keyboard", "outer": 0, "cover": 388, "field": "_r_20_-topic"}
+{"capture": "D-switchboard-foundry-Edit-room-100", "outer": 0, "cover": 0, "field": "Close"}
+{"capture": "D-switchboard-foundry-Edit-room-100-0-keyboard", "outer": 0, "cover": 388, "field": "_r_21_-name"}
+{"capture": "D-switchboard-foundry-Edit-room-100-1-keyboard", "outer": 0, "cover": 388, "field": "_r_21_-topic"}
+{"capture": "D-switchboard-foundry-Edit-room-200", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-Edit-room-200-0-keyboard", "outer": 0, "cover": 388, "field": "_r_21_-name"}
+{"capture": "D-switchboard-foundry-Edit-room-200-1-keyboard", "outer": 0, "cover": 388, "field": "_r_21_-topic"}
+{"capture": "D-switchboard-foundry-Create-channel-100", "outer": 0, "cover": 388, "field": "_r_22_-name"}
+{"capture": "D-switchboard-foundry-Create-channel-100-0-keyboard", "outer": 0, "cover": 388, "field": "_r_22_-name"}
+{"capture": "D-switchboard-foundry-Create-channel-100-1-keyboard", "outer": 0, "cover": 388, "field": "_r_22_-slug"}
+{"capture": "D-switchboard-foundry-Create-channel-100-2-keyboard", "outer": 0, "cover": 388, "field": "_r_22_-topic"}
+{"capture": "D-switchboard-foundry-Create-channel-200", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-Create-channel-200-0-keyboard", "outer": 0, "cover": 388, "field": "_r_22_-name"}
+{"capture": "D-switchboard-foundry-Create-channel-200-1-keyboard", "outer": 0, "cover": 388, "field": "_r_22_-slug"}
+{"capture": "D-switchboard-foundry-Create-channel-200-2-keyboard", "outer": 0, "cover": 388, "field": "_r_22_-topic"}
+{"capture": "D-switchboard-foundry-Edit-channel-100", "outer": 0, "cover": 0, "field": "Close"}
+{"capture": "D-switchboard-foundry-Edit-channel-100-0-keyboard", "outer": 0, "cover": 388, "field": "_r_23_-name"}
+{"capture": "D-switchboard-foundry-Edit-channel-100-1-keyboard", "outer": 0, "cover": 388, "field": "_r_23_-topic"}
+{"capture": "D-switchboard-foundry-Edit-channel-200", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-foundry-Edit-channel-200-0-keyboard", "outer": 0, "cover": 388, "field": "_r_23_-name"}
+{"capture": "D-switchboard-foundry-Edit-channel-200-1-keyboard", "outer": 0, "cover": 388, "field": "_r_23_-topic"}
