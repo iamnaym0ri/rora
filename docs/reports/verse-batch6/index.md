@@ -4,7 +4,11 @@ One section per role, each kept current by its owner so a fresh session can resu
 
 ## server
 
-**Current state (2026-10-21, after set 20):**
+**Current state (2026-10-22, after set 21, the FINAL backend before assembly):**
+- **Set 21** (report `server/set21-2026-10-22.md`): the Q11 siblings are fixed in the deletion manifest (owner pre-approval #96).
+  - `audience_service_tokens.created_by_user_id` → anonymise;
+  - `audience_token_verse_grants.granted_owner_user_id` → purge (void or cascading rows only).
+  - Proof 7/7 on PostgreSQL 17.11. Release-proposal inputs finalized below.
 - **Set 20** (report `server/set20-2026-10-21.md`):
   - E-CREATE-RECOVERY-01: `runtime.operations.keyedCreateReplay: true` on the Reader and Showcase runtimes is the trusted signal that create keys are honoured. C6-OP.1 rule: fresh read, exactly `true`, else read-only recovery.
   - Freeze reconciliation 9 against android `dea5618a` (product `dbd2bca8`): `showcase:edit-statement` added (SC-3), count 202, and `useId` in four room/channel sheets. 9603/9603. Done on the owner's retry, after the SSH agent was reloaded.
@@ -57,15 +61,27 @@ One section per role, each kept current by its owner so a fresh session can resu
 - Production read-only at B6 start: `/health` `deployedSha` `1805fe28`, 14/14 workers; Railway `9df352ba`; Vercel `dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN`.
 - Combined branch `server/verse-b6-r`: not created yet.
 
-**Release-proposal inputs so far (for `server-assemble`):**
-1. The grants migration (Q6), applied **before** the API deploy: `server/set10-2026-10-21.md` §2 (revised; SENSITIVE: authorization + account deletion; rollback = API first, then drop).
-2. Backend deploy: backend bytes differ from `1805fe28`. Production has `RORA_VERIFIER_KEY_ACTIVE`/`_K1` (names checked), which Showcase create now needs.
-3. The report-uniqueness migration, applied **after** the API: `server/sr6-address-2026-10-21.md` §3. Sensitivity low.
-4. Gate C6-NATIVE-01: native `1a00eb44` only with every /verse input surface proven on iPhone.
-5. Client contract: Reader and Showcase create resends become safe only once the B6 backend is live.
-6. **Separate SENSITIVE item (account deletion), owner Q11:** the manifest anonymises `audience_token_verse_grants.granted_by_user_id`; it ships with the API bytes, needs no SQL, and its rollback is the API rollback (`server/set12-2026-10-21.md` §3).
-7. Approved Main change "owner Q10 21 Oct" ships with the API bytes (C6-MAIN-UPLOAD). Android's copy mapping must be in the same release so Main shows "this file can't be used".
-8. Create recovery (E-CREATE-RECOVERY-01): no ordering constraint. The client resends only when the B6 runtime says `operations.keyedCreateReplay === true`; until then it recovers read-only. Note it in the proposal; schedule no API rollback without the owner.
+**Release-proposal inputs, FINAL for assembly (set 21; all database items owner pre-approved 22 Oct, #96; applied only at release under the owner's written grant in a direct session, never through the relay):**
+
+Order of operations:
+
+| # | Step | Item | sha256 (file) | Sensitivity | Rollback |
+|---|---|---|---|---|---|
+| 1 | **before the API** | Grants migration (owner Q6, C6-CH-GRANT): `backend-logic/scripts/sql/VERSE_B6_2026-10-21_channel_access_grants.sql` | `6f383961acd21599ab87c3acd24cfa3180947683f19d925aed9cb0682f2b2d92` | **SENSITIVE**: authorization (two SECURITY DEFINER authorities patched, a new admission path) and account deletion (three account columns) | `…_channel_access_grants.rollback.sql` `370c1675ef471b7de270f680290762cf31265e92764651dcea6e3682f53856c1`: **API rollback FIRST, then this at once** (drops the grants table, restores both function md5s) |
+| 2 | **the API deploy** | Backend bytes differ from deployed R `1805fe28` (Railway, guarded GitHub-sourced method). It carries Q10 (`shared/stagedMediaUpload.js` `4390be34…`; approved Main change "owner Q10 21 Oct"), **Q11 plus siblings** (deletion manifest, `roraArch/contracts/accountDeletion.js` `707e700b…`; SENSITIVE: account deletion; no SQL) and E-CREATE-RECOVERY-01 (`runtime.operations.keyedCreateReplay`). Showcase create needs `RORA_VERIFIER_KEY_ACTIVE`/`_K1` (names present) | — | Q11: SENSITIVE (account deletion) | Railway `446995f5`, or the then-current target re-read at P0; never `79b56524` or `4d2327da`. Q11's rollback is the API rollback; ids already cleared stay cleared |
+| 3 | **after the API is live and verified** | Report open-uniqueness index (SR6-04): `…_verse_report_open_uniqueness.sql` | `d41a871bd14dca75dec8939f125010c1566ae011784d13a2e3e9b23cf44adb59` | low (a new partial unique index) | `…_verse_report_open_uniqueness.rollback.sql` `0d275188b8752bc42ba3f1998836a3169b0018287506055f115613be04b90d8f` (drops only the index); also run it if the API is rolled back to pre-B6 |
+| — | **phones** | Gate C6-NATIVE-01: native `1a00eb44` ships only with every /verse input surface proven on iPhone | — | — | — |
+| — | **no ordering** | E-CREATE-RECOVERY-01: clients resend a create only when a fresh runtime read says `operations.keyedCreateReplay === true`, so the client may ship before or after the API. Schedule no API rollback without the owner (one-request exposure window) | — | — | — |
+
+**Owner-run checks at release** (directive #86: nothing read through the relay):
+- **Before step 1:**
+  - `md5(pg_get_functiondef(…))` of `assert_channel_hub_attachment_write_authority(bigint,bigint,bigint,bigint,bigint)` and `authorize_owned_media_v4(uuid,bigint)` equal the fixtures in `tests/fixtures/verseB6LiveChannelAuthority.json`. The migration's exactly-once anchors refuse on drift anyway.
+  - `verse_channel_access_requests` has no member with two pending rows for one channel.
+- **Before step 2:** `purge_account_database_v2(bigint,uuid,jsonb,text)` md5 is `9772ff20bb95261259ab035613c2f616`, the loop Q11 and C6-CH-GRANT were proven against.
+- **Before step 3:** the duplicate-open-report pre-check query (`server/sr6-address-2026-10-21.md` §3) returns no rows.
+- **After each step:** verify the catalog (indexes, constraints, RLS, grants) and do a service_role read of each touched table (D-066 for the new grants table).
+
+**Named follow-ups, not in this release** (other census findings): the wider list of about 60 actor-style columns outside the manifest (`server/evidence/set12-wider-census.txt`; e.g. `verse_resources.created_by_user_id`, `verse_outreach_drafts.created_by_user_id`, moderation, legal and worker actors), for its own deletion-audit track. Main post create and the legacy Feed post still answer 500 for an inspector refusal (not covered by Q10).
 
 **Read, in order:**
 1. `docs/reports/verse-batch6/server/set12-2026-10-21.md` (Q10, Q11), `set11-2026-10-21.md` (SR6-08), then `docs/reports/verse-batch6/server/set10-2026-10-21.md` (#624 fixes, revised grants migration), then `set8-2026-10-21.md` (Q4–Q6, SC-4, SC-OP, CH-HIST-1), then `set7-2026-10-21.md` (freeze reconciliation, C6-CH-HIST), then `docs/reports/verse-batch6/server/sr6-address-2026-10-21.md` (set 6: finding → fix → test, the migration, android's contract changes, limits).
@@ -84,4 +100,4 @@ One section per role, each kept current by its owner so a fresh session can resu
 - Disposable-Postgres proofs: `startDisposablePostgres(label, { image: "postgres:17" })` (the Supabase image isn't cached here). Embedded proofs need `LD_LIBRARY_PATH` pointed at a temp dir of soname symlinks to `backend-logic/node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`; never edit `node_modules`.
 - Directive #86 (standing): no production read of any kind through the relay (no `.env` values, no psql). Facts that need the live catalog become owner-run checks in the release proposal; the `/health` `deployedSha` HTTP check stays allowed.
 
-**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = `d36df7d9` (#628); set 11 = `3ea20bb2` (#636; iMac pass #640); set 12 = `c9963f51` (#647; iMac #652: executable and Q11 pass, SR6-09 docs); SR6-09 = `889bf5c2` (#655); set 13 = `ad661a16` (#658; iMac pass #662); set 14 = `b1ad95e7` (#667); set 15 = `9cbeab7f` (#678); set 16 = `2b0b72a7` (#683); set 17 = `7bd70271` (#687); set 18 = `01fc78ab` (#692); set 19 = `432aa608` (#700); set 20 = `ddb52f47` (E-CREATE-RECOVERY-01) plus the reconciliation-9 commit after it (the server-source). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.
+**Board:** set 1 = `6837a695` (#572); set 2 = `9ef733b7` (#579); set 3 = `c0e456cd` (#583); set 4 = `a8c3ee5a`; ios-review = `48d078d8`; set 6 = `f74dc0b6` (#599); set 7 = `a52c6cbf` (#601); set 8 + SR6-06 = `57f162fc` (#614); set 10 = `d36df7d9` (#628); set 11 = `3ea20bb2` (#636; iMac pass #640); set 12 = `c9963f51` (#647; iMac #652: executable and Q11 pass, SR6-09 docs); SR6-09 = `889bf5c2` (#655); set 13 = `ad661a16` (#658; iMac pass #662); set 14 = `b1ad95e7` (#667); set 15 = `9cbeab7f` (#678); set 16 = `2b0b72a7` (#683); set 17 = `7bd70271` (#687); set 18 = `01fc78ab` (#692); set 19 = `432aa608` (#700); set 20 = `ddb52f47` + `8a35c216` (#709); set 21 = the FINAL server-source after this commit (Q11 siblings, release inputs). ios-review of `b4accbf8` = `1e7e0c63` (#612). Carried, not B6: the iPhone timeout diagnosis is on origin `server/b5-timeout-diagnosis` `f418a945`.

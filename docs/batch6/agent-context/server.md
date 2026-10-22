@@ -4,33 +4,30 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source` retry a2, 2026-10-21, set 20.
-  - a1: E-CREATE-RECOVERY-01, local `ddb52f47`, `blocked` #707 (empty SSH agent).
-  - a2 (agent reloaded): freeze reconciliation 9 against android `dea5618a` (product `dbd2bca8`), 6 comparisons, 9603/9603. Pushed both commits and published ONE server-source; see the TURN LOG.
+- **Last turn:** `server-continue-after-source`, 2026-10-22, set 21, the FINAL backend run before assembly.
+  - Q11 siblings fixed in the deletion manifest (`created_by_user_id` anonymise, `granted_owner_user_id` purge); proof 7/7.
+  - Release-proposal inputs FINAL in the index (ordered table, sha256s, rollbacks, owner-run checks).
+  - Published the FINAL server-source; see the TURN LOG.
 - **Uncommitted files:** none after the turn's commit. Never commit `/tmp` material or other roles' untracked files.
 - **Done:**
-  - contracts through revision 20;
+  - contracts through revision 21;
   - SR6-01..09 closed;
-  - owner Q4, Q5, Q6, Q10 and Q11 implemented;
+  - owner Q4, Q5, Q6, Q10 and Q11 + siblings implemented;
   - freeze reconciliations 1–9;
-  - S-GRANT-NAME (16), D-RECOVERY-01 (18), E-PUBLIC-SHARE-01 (19), E-CREATE-RECOVERY-01 (20).
-- **Publishing:** consumable results as `server-source`; one cumulative handoff per meaningful increment.
-- **Next, in order:**
-  1. Reconcile android's batched freeze deltas (#75).
-  2. Answer android contract requests (rest of Unit E).
-  3. `server-complete` only when units C–E are done and no backend work remains.
-  4. Assembly on `server/verse-b6-r` and the ONE release proposal (index "Release-proposal inputs" 1–8; live-catalog facts become owner-run checks, #86).
-- **Open owner items:**
-  - Track A siblings;
-  - the wider deletion census;
-  - Main post create and the legacy Feed post still answer 500.
+  - S-GRANT-NAME, D-RECOVERY-01, E-PUBLIC-SHARE-01, E-CREATE-RECOVERY-01.
+- **Next:**
+  1. The `server-continue-after-source` on this final source should publish `review-pass` server-complete for it, unless something changed.
+  2. Then `server-assemble`: build `server/verse-b6-r` from `dec33f21`, merging the reviewed client candidate (android `1a41e696`, once the iMac passes it), this final server source and the reviewed ios-source (native `1a00eb44`, gate C6-NATIVE-01).
+  3. Legal merge by path (`activationAllowed=false`, run `checkLegalRelease`); backend tests; `check_go client-build-check`.
+  4. Write `docs/reports/verse-batch6/server/release-proposal-stage1.md` from the index's FINAL inputs; publish `combined-source`.
+- **Open owner items:** none blocking. Named follow-ups: the wider census; Main post/Feed 500.
 - **Blockers:** none.
 
 ## 2. READ FIRST
 
 1. `docs/reports/verse-batch6/index.md`, server section (current state, release inputs, board).
 2. `docs/reports/verse-batch6/contracts.md`, revision log at the end, then C6-CH-GRANT, C6-MAIN-UPLOAD, C6-DEL-TRACKA and C6-OP.1.
-3. The latest set reports in `docs/reports/verse-batch6/server/` (`set20` back to `set10`).
+3. The latest set reports in `docs/reports/verse-batch6/server/` (`set21-2026-10-22` back to `set10`), then the index's "Release-proposal inputs, FINAL".
 4. `backend-logic/tests/commandPanelFreeze/README.md` (reconciliations 1–5).
 5. The brief: `/home/iamnaym0ri/.local/state/rora-relay/briefs/VERSE-B6-r1.md`.
 
@@ -75,4 +72,5 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-21 set 17 (`7bd70271`): freeze reconciliation 6 (android `8e0cb7f4`, `authorizeRequiredRole`, 9561/9561); #86 applied (production-read recipe removed).
 - 10-21 set 18 (`01fc78ab`): freeze reconciliation 7 (android `57418695`, 9 entries); D-RECOVERY-01 by-id report read and queue 503; tests 9/9.
 - 10-21 set 19 (`432aa608`): freeze reconciliation 8 (android `583d8b02`, 9 entries); E-PUBLIC-SHARE-01 public wall `share.wallUrl`; tests 23/23.
-- 10-21 set 20 (a1 `ddb52f47` local → blocked #707 on the empty SSH agent; a2 after the reload): E-CREATE-RECOVERY-01 `runtime.operations.keyedCreateReplay`; freeze reconciliation 9 (android `dea5618a`, 6 comparisons, 9603/9603); pushed.
+- 10-21 set 20 (`ddb52f47` + `8a35c216`; a1 blocked #707 on the empty SSH agent): E-CREATE-RECOVERY-01 `runtime.operations.keyedCreateReplay`; freeze reconciliation 9 (android `dea5618a`, 6 comparisons, 9603/9603); pushed.
+- 10-22 set 21 (this turn's commit, see the board): Q11 siblings (proof 7/7); release-proposal inputs FINAL; FINAL server-source before assembly.
