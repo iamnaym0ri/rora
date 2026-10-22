@@ -1,0 +1,19 @@
+{
+  "id": "I6-E-DEVICE-01",
+  "ownerActionRequired": true,
+  "observedOSPrompt": "Enter iPhone Passcode for \u201cXCTest\u201d \u2014 Enable UI Automation",
+  "nativeScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-review-artifacts/private/native-readiness.png",
+  "nativeScreenshotSha256": "c6ffc8692e8611c9dae335dfe63bc0171c9d0529014780bd14e81937d9887a86",
+  "captureMethod": "pymobiledevice3 developer dvt screenshot --userspace; physical screen capture, no touch",
+  "uiAutomationStarted": false,
+  "installs": 0,
+  "phoneTaps": 0,
+  "phoneTyping": 0,
+  "initialWebInspector": {
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/main/feed",
+    "visibility": "visible"
+  },
+  "stopDisposition": "WDA and both forwards stopped; OS prompt not touched; no session/draft changes by this task; no fresh preservation claim",
+  "notAProductDefect": true
+}

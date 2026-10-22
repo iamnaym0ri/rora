@@ -1,0 +1,31 @@
+{
+  "client": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "product": "446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "validatedArtifacts": {
+    "docs/reports/verse-batch6/android/unit-de-final-2026-10-21.md": "60a0c6704b45c3198bac2c178cfcc225e0a3687d6ecbf4f66d740799d0d489a5",
+    "docs/reports/verse-batch6/android/evidence/unit-de-final/verification.json": "e06021faae089a3f334e2e62a35b537444d1f873f67342a1faaa0101ed46f5e8",
+    "docs/reports/verse-batch6/android/evidence/unit-de-final/evidence-manifest.json": "9bf3d25e41ab8e88c763760df8202d92f7a7deb2f5ebf47af2dff7657f2170d1",
+    "docs/batch6/agent-context/android.md": "74a42cc21afb3cd638bd1fcbdefb9e14bdcf618c4064a7b35ac4a8514f9e65ee"
+  },
+  "evidenceHashes": 2614,
+  "hashFailures": [],
+  "trees": {
+    "rora-frontend/src": "6436d83fef6dea55903d69acfdfd4afa3b692d28",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "backend-logic": "b461fb63e163939dc40b3198433ea65573ebd460",
+    "shared": "5511a59ea48b1902afaf71cabc6110ce87c023ae"
+  },
+  "carryChangedPaths": {
+    "rora-frontend/src/blocks/features/reader": [],
+    "rora-frontend/src/verse-reader.css": [],
+    "rora-frontend/src/main": [
+      "rora-frontend/src/main/utils/channelHubDesignAuthority.js"
+    ],
+    "rora-frontend/src/pages/VerseCreatorFlow.jsx": [],
+    "rora-frontend/src/verse-generate.css": [],
+    "rora-frontend/src/designStudio": []
+  },
+  "compositionDelta": ".../ios/App/App/RoraMainScrollPolicy.swift         |  9 ++++---\n rora-frontend/ios/App/App/SceneDelegate.swift      | 15 ++++++-----\n .../App/Tests/MainScrollPolicyFixtures/main.swift  | 31 ++++++++++++++++++----\n 3 files changed, 41 insertions(+), 14 deletions(-)"
+}

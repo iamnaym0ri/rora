@@ -1,0 +1,28 @@
+{
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "kind": "I desktop WebKit, isolated fixtures, not physical iPhone",
+  "command": "node_modules/.bin/playwright test --config playwright.imac-review.config.ts verse-b6-showcase.spec.ts verse-b6-showcase-studio.spec.ts verse-b6-showcase-operations.spec.ts verse-b6-showcase-secondary.spec.ts verse-b6-showcase-device-chooser.spec.ts verse-b6-showcase-resource-inputs.spec.ts verse-b6-channel-corrections.spec.ts",
+  "passed": 78,
+  "failed": 0,
+  "duration": "6.7m",
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "port": 4196,
+  "workers": 2,
+  "configSha256": "ce7ce665d214339804dacb5d49fd1b6ea7e950d95b59a53be6f6241c480fa40d",
+  "logSha256": "7a1cd6c17f1cbee6f00567ae2455eec9a32c5f6f0cc77b63feab85af0f8d7712",
+  "earlierAttempt": "initial reviewer config omitted phone viewport, causing desktop-renderer phone-selector failures; canceled, corrected to414x896; wrong-viewport log retained, not product acceptance failures",
+  "legal": {
+    "activationAllowed": false,
+    "bindingMismatch": false,
+    "inheritedIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  }
+}

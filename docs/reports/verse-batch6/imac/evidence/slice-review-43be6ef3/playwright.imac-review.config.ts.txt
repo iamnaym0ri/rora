@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'./tests/visual',timeout:120000,workers:2,reporter:'list',use:{baseURL:'http://127.0.0.1:4196',browserName:'webkit',headless:true,viewport:{width:414,height:896},trace:'retain-on-failure'},webServer:{command:'npm run dev -- --host 127.0.0.1 --port 4196',port:4196,reuseExistingServer:false,timeout:120000}});
