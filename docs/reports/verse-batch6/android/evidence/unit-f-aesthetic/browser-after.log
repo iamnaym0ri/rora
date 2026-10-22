@@ -1,0 +1,25 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-aesthetic-keyboard.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:31772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:16572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › tests\visual\aesthetic-phone-phase7-keyboard-overflow.spec.ts:73:3 › aesthetic-phone-phase7-keyboard-overflow › keyboard inset hides the tabbar in Feed and Explore (11.9s)
+  ok 2 [chromium] › tests\visual\aesthetic-phone-phase7-keyboard-overflow.spec.ts:84:3 › aesthetic-phone-phase7-keyboard-overflow › keyboard inset clear restores the tabbar without a viewport resize (3.4s)
+  ok 3 [chromium] › tests\visual\aesthetic-phone-phase7-keyboard-overflow.spec.ts:113:3 › aesthetic-phone-phase7-keyboard-overflow › keyboard inset hides tabbar while the post-focus comments composer is open (3.0s)
+(node:35956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 [webkit] › tests\visual\aesthetic-phone-phase7-keyboard-overflow.spec.ts:73:3 › aesthetic-phone-phase7-keyboard-overflow › keyboard inset hides the tabbar in Feed and Explore (4.9s)
+  ok 5 [webkit] › tests\visual\aesthetic-phone-phase7-keyboard-overflow.spec.ts:84:3 › aesthetic-phone-phase7-keyboard-overflow › keyboard inset clear restores the tabbar without a viewport resize (4.5s)
+  ok 6 [webkit] › tests\visual\aesthetic-phone-phase7-keyboard-overflow.spec.ts:113:3 › aesthetic-phone-phase7-keyboard-overflow › keyboard inset hides tabbar while the post-focus comments composer is open (3.6s)
+
+  6 passed (37.9s)
