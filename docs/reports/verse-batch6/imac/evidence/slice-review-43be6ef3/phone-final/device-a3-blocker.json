@@ -1,0 +1,18 @@
+{
+  "at": "2026-10-22T02:54:10.066140+00:00",
+  "id": "I6-E-DEVICE-01",
+  "attempt": "a3",
+  "observedOSPrompt": "Enter iPhone Passcode for XCTest \u2014 Enable UI Automation",
+  "method": "physical DVT screenshot; no native input",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-review-artifacts/private/native-readiness-a3.png",
+  "sha256": "28425f8c8972c56c61a5754562e16d8854d656b99774e0a0fcae15c485e7212e",
+  "installedFixtureEntry": "capacitor://b6-reader-fixture.local/assets/index-DP0ids28.js",
+  "route": "/verse/porcelain-switchboard/feed",
+  "fixtureReinstalled": false,
+  "builds": 0,
+  "installs": 0,
+  "nativeTaps": 0,
+  "nativeTyping": 0,
+  "ownerPrerequisite": "Start iphone automation on iMac, approve XCTest passcode on phone, leave Rora idle and automation running, then send iphone-observation. Never send passcode.",
+  "notProductDefect": true
+}

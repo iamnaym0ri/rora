@@ -2,13 +2,13 @@
 
 ## 1 RESUME HERE
 
-22 Oct2026 UTC /21OctCentral. **OWNER AVAILABILITY STOP; FIXTURE STILL INSTALLED.** Task `imac-review-slice`, execution `imac-mviw1khe-uwqks`, attempta2, input#711 / `0d69f66e-6893-43ae-8b7f-9f29a10b371f`. Last scheduled D/E slice review; no final verdict. Branch `ios/verse-b6`, startingHEAD `7c65300575144369029088b047fc5b35710cc740`; publicationHEAD is commit containing this context. No iMac product edits.
+22 Oct2026 UTC /21OctCentral. **a3 OS PREREQUISITE STOP; FIXTURE STILL INSTALLED.** Task `imac-review-slice`, execution `imac-mviw1khe-uwqks`, input#711/`0d69f66e-6893-43ae-8b7f-9f29a10b371f`. Last scheduled D/E review; no final verdict. Branch `ios/verse-b6`, startingHEAD `5bc168221fb9f87227aa06c5cacae880d4445f30`; publicationHEAD is commit containing this context. No product edits.
 
-**I6-E-DEVICE-02:** native control reconnected and66 field cases passed. At02:37:17Z intended native tap was fresh-located Close profile(380,82); at02:37:18Z next-input guard saw Rora state2 and stopped. Read-only screenshot showed another application. Cause unknown: owner use, notification, unintended external opening cannot be distinguished. Do not blame owner or assert product navigation defect. Fresh screenshot preceding last tap was overwritten; cannot exclude an OS banner over target. No further native input/activation/install. WDA/forwards stopped. Owner availability is uncertain, so ordinary restoration MUST wait. Private screenshot retained outsideGit; foreground-stop.json has hash.
+**I6-E-DEVICE-01 reopened a3:** owner retried; fresh Inspector sees samefixture/Porcelainroute. Account28 exact26drafts+3failed journal/durable/push preserved by a3 read-only copy. One WDA test-without-building attempt failed enabling automation; physical DVT screenshot confirms XCTest Enable UI Automation passcode prompt. No tap/type/activation/build/install. Automation stopped. **Owner must start iphone automation, approve the prompt onphone while it runs, leave Rora idle and working automation running**, then:
+`relay admin request VERSE-B6 1 iphone-observation imac "XCTest UI Automation is enabled and running; the iPhone is idle in Rora. Resume the exact 43be6ef3 a3 checkpoint without rebuilding or reinstalling the fixture. Complete D/E review and restore the prepared ordinary build."`
+Never request/pass/store passcode. Do not restart working WDA on resume; status first. No fixture reinstall, no repeated completed checks.
 
-**Owner prerequisite:** finish using phone, open Rora, leave it idle/available; no logout/clear/reinstall. Command:
-`relay admin request VERSE-B6 1 iphone-observation imac "The iPhone is idle in Rora and available. Resume exact43be6ef3 a2 checkpoint without reinstalling the fixture; finish D/E review, then restore the prepared ordinary build."`
-This is an owner-action checkpoint, not changes-required/review-pass. Continue same review; do not rebuild or repeat completed cases.
+Prior **I6-E-DEVICE-02** a2 foreground loss remains cause-unknown: intended freshly located Close profile at02:37:17Z; nextinputguard sawstate2, screenshotanotherapp. No further input/activation/install. Privatecapture retained. Do not infer owneruse or productdefect. Fresh idleforeground check still required after OSpermission.
 
 **Exact sources/artifacts:** client `43be6ef3c6d98ee10ac11123b3d631e0105ab8c1`; product `446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49`; composition `bd27d66e8f6f12a5691c9d098e2985d226eff8a7` = client + only3native files from `1a00eb448dc2ff5ff0695c1a3799c8689ed527c8`. Checkout `.b6-builds/unit-e-43be6`, pushedbranch `ios/review-43be6-combined`.
 A=`.b6-builds/unit-e-review-artifacts`:
@@ -26,18 +26,19 @@ A=`.b6-builds/unit-e-review-artifacts`:
 **Minor follow-up:** F6-D-TARGET-01 remove artist/genre/gradient-stop buttons42.20×44iPhone,41.61×44A16 (<44width); fold into profile fix, convergence minor. I6-D-INPUT01/ICON01 focused two-scheme closure; UTILITY01 Foundry forms +bothprofile editors pass, Porcelainforms pending. F6DSTATUSsafeareas pass captured palettes. NR-1 outside slice/Aesthetic/livelegacy finalcandidate remains open.
 
 **Resume in order:**
-1. Owner idle confirmation; check currentscreen/foreground, WDAready, installedfixture entry/hash, appdata preservation. Never reinstall fixture if still installed. All phone sequences exclusivehold. No input while owneractive or OS passcode/trust.
+1. Owner XCTest approval/idle confirmation; check currentscreen/foreground, WDAready, installedfixture entry/hash, appdata preservation. Never reinstall fixture if still installed. All phone sequences exclusivehold. No input while owneractive or OS passcode/trust.
 2. Inspect exactcurrentRora state (lastDOM Porcelain Peoplepanel after Closeprofile); dismiss only freshly located safe fixture overlays. Finish Porcelain fourforms without replaying66cases; helpersd-review.py/matrix.py can be adapted to resume. Saved origin `D-switchboard-porcelain-origin.json`.
 3. RemainingHubdelta: d-review.py foundry/porcelain stage_forward_rail and community_map. Targetedprofile-contrast.py. Run one case at a time/sequentialrun-matrix.py; stop on failure and inspect actualstate.
 4. FullE: run-matrix.py e (3layouts×2palettes) then extras (V1/unbound,secondary,taskpages,member/visitor,media). Everyinput/primaryaction/native1a00;100/200; Main/galleryexactreturns. Public e-public.py is prepared through first Share only; finish public work/share safely. Native iOS file input is SYSTEMchooser (not Androidportal): open/cancel without selecting media. Nativewrite outcomes remain I only.
 5. Read-onlycopy real-origin WebKit,verify-storage-copy.py; freshcheck_goios-install state_verified; ordinary.app inplace; verify-installed.py ordinary; preservation.js → A/private/after.json,return-feed.py,verify-preservation.py. 152assets/session/wholejournal/push/Feed/no fixture/scaleempty/keyboardclosed. StopWDA.
 6. One complete exact43be6 slice verdict; allacceptance defects, scopedcarry, D1-D10, MainQ5/Q10/Q12 only, limitations. Updatecontext/index/pinboard; pushown docs; onepost thenend. No combinedR orowneracceptance claim.
 
-**Worktree:** newa2checkpoint/evidence/context/index committed withthisturn; no productdelta. Leave unrelated untracked `.b6-builds/`, `docs/reports/main-batch5/ios/device-readiness-20261020.md`, `imac/device-reconnect-20261021T050619Z.md`, `device-reconnect-20261022T013205Z.md` untouched. Reviewcheckout generatedfixtureJSON/testconfig/buildoutputs nevercommit. No outsideinvestigation merges.
+**Worktree:** newa3checkpoint/readiness/storage receipts/context/index committed withthisturn; no productdelta. Leave unrelated untracked `.b6-builds/`, `docs/reports/main-batch5/ios/device-readiness-20261020.md`, `imac/device-reconnect-20261021T050619Z.md`, `device-reconnect-20261022T013205Z.md` untouched. Reviewcheckout generatedfixtureJSON/testconfig/buildoutputs nevercommit. No outsideinvestigation merges.
 
 ## 2 READ FIRST
 
 - Thisfile, coordinatornote, exactvalidatedinput.
+- `imac/slice-review-43be6ef3-a3-checkpoint.md`; `phone-final/{device-a3-blocker,preservation-a3-start,automation-a3-stopped}.json`.
 - `docs/reports/verse-batch6/imac/slice-review-43be6ef3-retry-checkpoint.md`; `evidence/slice-review-43be6ef3/phone-final/{partial-verification,foreground-stop,retry-preservation-boundary,preservation-at-stop,automation-stopped}.json`.
 - a1 `slice-review-43be6ef3-checkpoint.md` + parent evidence source-verification/android-independent/artifacts/isolated-verification. a1XCTest blocker CLEARED; don'tresurrect.
 - Exactclient checkout report `docs/reports/verse-batch6/android/unit-de-final-2026-10-21.md`, evidence/unit-de-final/review-map.md andcapture*.mjs. All2614files alreadyhashverified.
@@ -59,6 +60,8 @@ Fixtureoriginseparate; realtransportdenied, mutationsrefused, notificationsstubb
 Review78caseconfig WebKit414×896,port4196,2workers,reuseExistingServerfalse. Originalwrong1280viewportfail logretained; corrected78pass. Don'tredo. No subagents. MainonlyQ5/Q10/Q12; no productscopeexpansion. Sourceequality carriesproof, reportcommitisnotbuildidentity.
 
 ## 4 TURN LOG
+
+- 22Oct a3: samefixture/source; fresh26+3 exactjournal/durable/push; XCTestpasscodepromptrecurred. No nativeinput/build/install. Ownerapprovalwhileautomationrunning needed; fixturestillinstalled,ordinaryready.
 
 - 22Oct a2: reconnected; fixtureinstalledonce;158assets;66nativefieldpass/91captures;Porcelainprofile readcontraststillfails. Foregroundloss stoppedbefore nexttap; owneravailabilityneeded; fixtureNOTrestored. Exactrealjournal26+3/durable/pushpreserved; automationoff.
 - 22Oct a1: exact43be6source/804Android/78I/buildsprepared; XCTestpasscodeblock; noinstall. CLEARED a2.
