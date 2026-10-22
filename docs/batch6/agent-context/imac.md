@@ -2,7 +2,7 @@
 
 ## 1 RESUME HERE
 
-22 October 2026: **imac-continue-after-source**, execution `imac-mvhiae8t-2zpy1`, retry a2. The current IOS-COMPLETE directive overrides the old dispatch note. **ios-complete withheld; ios-progress only**, because candidate review #728 is changes-required. Pinned ios-source stays `b4accbf8997b8f9850310201c7a3b944db4733e0` (#604, native1a00); do NOT publish a replacement ios-source. This turn only reconciles the completion gate; no build/install/phone interaction or repeated test. Report: `docs/reports/verse-batch6/imac/ios-completion-gate-2026-10-22.md`. Before checkpoint, local/remote HEAD both fdf160a6; client remote1a41e696; server remote0381fde8. Product trees equal pinned ios-source.
+22 October 2026: **imac-continue**, execution `imac-mvj7baji-j3guk`, a1. Corrected directive #98 supersedes #97 and the preceding completion checkpoint. Publish **new ios-source as this docs-only HEAD**; native implementation is complete for Stage1 and byte-identical to b4accbf8/native1a00. Native tree **3c19c1672ae73f92c270ef583e5d9100c39490c8**. Client acceptance/NR-1 remain separately uncleared by #728. Later imac-continue-after-source declares ios-complete for this refreshed source AFTER corrected candidate delta review passes. Report: `docs/reports/verse-batch6/imac/ios-source-refresh-2026-10-22.md`. No build/install/phone work or repeated tests. Starting local/remote iOS HEAD3da3387d; client1a41e696/server0381fde8. All product trees equal prior ios-source b4accbf8. Previous report is historical, not the current scheduling instruction.
 
 Latest substantive work: **imac-review-client**, execution `imac-mvj56yk5-wz9t7`, a1. **CHANGES REQUIRED** against final client#720 `1a41e69613a1d44c3db769445d5ff09d554f3991` (product6416aa4e), previous#718 `43be6ef3`. All three #718 findings and five follow-ups CLOSED scoped. Only one new NR-1 acceptance finding remains; no owner action is needed.
 
@@ -10,7 +10,7 @@ Latest substantive work: **imac-review-client**, execution `imac-mvj56yk5-wz9t7`
 - **Live legacy PASS scoped:** account28 Music Verse139 hybrid_club/no recipeKey, empty Search vibes field/action physically fully visible; Done restores. I6-F-LEGACY-01 was an initial geometry flag (bottom517.5 vs reported508) RETIRED by native image review: floating accessory starts~518.5. Do NOT request a fix for the9.5px metric discrepancy. Actual screenshots win. No text/search/social write.
 - NR-1/C6-NATIVE-01 remains uncleared. Android fixes Aesthetic dismissal; next review is only that correction plus actual touched regression. Do NOT repeat confirmed recipe/layout/Studio/Main matrices.
 
-Branch ios/verse-b6, this checkpoint started fdf160a6; final docs commit is current HEAD. No product edits. Review composition **b55c637f34361cdcfb3f6f3101cd379568d8f44e**, pushed ios/review-1a41e-combined, separate `.b6-builds/unit-f-1a41e`, adds only3 native files from **1a00eb448dc2ff5ff0695c1a3799c8689ed527c8** to exact client. It is not releaseR.
+Branch ios/verse-b6, this source refresh started3da3387d; final docs commit is current HEAD. No product edits. Review composition **b55c637f34361cdcfb3f6f3101cd379568d8f44e**, pushed ios/review-1a41e-combined, separate `.b6-builds/unit-f-1a41e`, adds only3 native files from **1a00eb448dc2ff5ff0695c1a3799c8689ed527c8** to exact client. It is not releaseR.
 
 E=`docs/reports/verse-batch6/imac/evidence/client-review-1a41e696/`; A=`.b6-builds/unit-f-review-artifacts/`. Final report `docs/reports/verse-batch6/imac/client-review-1a41e696.md`; board E/review-board.html; gate E/native-gate.json.
 
@@ -20,7 +20,7 @@ Completed:8-file product delta; Main/backend/shared/native equal to previous cli
 
 Unrelated untracked preserve: `.b6-builds/`; docs/reports/main-batch5/ios/device-readiness-20261020.md; imac/device-reconnect-20261021T050619Z.md, device-reconnect-20261022T013205Z.md, device-reconnect-20261022T031549Z.md. Never stage these, private snapshots or Python caches.
 
-Next: consume coordinator's next exact-source task; Android owns the Aesthetic correction. Server still owes final independent backend/release gates. No new native source justified yet. One typed handoff at turn boundary; no polling. B6-1.26 remains open.
+Next in order: cumulative server review of0381fde8 when dispatched; focused review of Android's corrected Aesthetic candidate; then formal ios-complete on this refreshed ios-source in its assigned run. Server reviews this docs-only refresh by tree equality. No new native implementation justified. One typed handoff per turn; no polling. B6-1.26 remains open.
 
 ## 2 READ FIRST
 
@@ -49,6 +49,7 @@ Live phone scripts use phone.ALLOW_LIVE=True explicitly; typing remains fixture-
 
 ## 4 TURN LOG
 
+- 22Oct directive98: new docs-only ios-source from3da3387d; native tree3c19c167 exactly equals b4accbf8. Client/NR-1 gate stays separate; later formal completion follows corrected-candidate pass. No build/phone/test work.
 - 22Oct completion retry a2: #728 changes-required prevents ios-complete on b4accbf8; docs-only ios-progress per current directive. Native source unchanged; Android owes I6-F-AESTHETIC-01, then focused review. No new phone/test/build/install evidence.
 - 22Oct final client1a41e: #718 fixes/minors closed,12I/184iPhone/146Android checks pass; new Aesthetic NR-1 dismissal defect; legacy geometry flag retired by native images. Ordinarycf623eea/152assets/19+3 unchanged/Feed/WDAoff; changes-required.
 

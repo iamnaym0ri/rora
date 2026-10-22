@@ -1,5 +1,7 @@
 # iOS completion gate — declaration withheld
 
+Historical checkpoint: corrected directive #98 subsequently separates native completion from client acceptance and requests a docs-only replacement ios-source. See [the current source refresh](ios-source-refresh-2026-10-22.md). The client finding below remains open; this page's publication instruction is superseded.
+
 22 October 2026. Task `imac-continue-after-source`, execution `imac-mvhiae8t-2zpy1`, retry a2. **Publish ios-progress; do not declare ios-complete.** The current standing directive supersedes this retry's old 21 October note and expressly conditions completion on a passing candidate review.
 
 ## Exact state [C]
