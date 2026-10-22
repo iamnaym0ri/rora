@@ -1,0 +1,7 @@
+{
+  "activationAllowed": false,
+  "onlyChangedBinding": "rora-frontend/src/verseNav.jsx",
+  "sha256": "2d8b47fe4ddf9b7bacfa3938cab5c054e3e8bce250eb2a5c9f4a627fa19754db",
+  "sourceDiff": "source-verification.json",
+  "unchangedBindingsCarried": true
+}

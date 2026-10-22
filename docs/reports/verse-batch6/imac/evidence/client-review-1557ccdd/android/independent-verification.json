@@ -1,0 +1,247 @@
+{
+  "method": "iMac recomputation from exact-source Android receipts; physical native screenshots inspected separately",
+  "checks": [
+    {
+      "name": "arrival native keyboard",
+      "pass": true
+    },
+    {
+      "name": "arrival published and shell",
+      "pass": true
+    },
+    {
+      "name": "arrival isolation",
+      "pass": true
+    },
+    {
+      "name": "arrival outer origin",
+      "pass": true
+    },
+    {
+      "name": "arrival empty fields",
+      "pass": true
+    },
+    {
+      "name": "arrival full bar",
+      "pass": true
+    },
+    {
+      "name": "search-focused native keyboard",
+      "pass": true
+    },
+    {
+      "name": "search-focused published and shell",
+      "pass": true
+    },
+    {
+      "name": "search-focused isolation",
+      "pass": true
+    },
+    {
+      "name": "search-focused outer origin",
+      "pass": true
+    },
+    {
+      "name": "search-focused empty fields",
+      "pass": true
+    },
+    {
+      "name": "search-focused native capture hash",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed native keyboard",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed published and shell",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed isolation",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed outer origin",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed empty fields",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed native capture hash",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed full bar",
+      "pass": true
+    },
+    {
+      "name": "search-closed native keyboard",
+      "pass": true
+    },
+    {
+      "name": "search-closed published and shell",
+      "pass": true
+    },
+    {
+      "name": "search-closed isolation",
+      "pass": true
+    },
+    {
+      "name": "search-closed outer origin",
+      "pass": true
+    },
+    {
+      "name": "search-closed empty fields",
+      "pass": true
+    },
+    {
+      "name": "search-closed native capture hash",
+      "pass": true
+    },
+    {
+      "name": "search-closed full bar",
+      "pass": true
+    },
+    {
+      "name": "next-tab native keyboard",
+      "pass": true
+    },
+    {
+      "name": "next-tab published and shell",
+      "pass": true
+    },
+    {
+      "name": "next-tab isolation",
+      "pass": true
+    },
+    {
+      "name": "next-tab outer origin",
+      "pass": true
+    },
+    {
+      "name": "next-tab empty fields",
+      "pass": true
+    },
+    {
+      "name": "next-tab full bar",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable native keyboard",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable published and shell",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable isolation",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable outer origin",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable empty fields",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable native capture hash",
+      "pass": true
+    },
+    {
+      "name": "compose-focused native keyboard",
+      "pass": true
+    },
+    {
+      "name": "compose-focused published and shell",
+      "pass": true
+    },
+    {
+      "name": "compose-focused isolation",
+      "pass": true
+    },
+    {
+      "name": "compose-focused outer origin",
+      "pass": true
+    },
+    {
+      "name": "compose-focused empty fields",
+      "pass": true
+    },
+    {
+      "name": "compose-focused native capture hash",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed native keyboard",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed published and shell",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed isolation",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed outer origin",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed empty fields",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed native capture hash",
+      "pass": true
+    },
+    {
+      "name": "compose-closed native keyboard",
+      "pass": true
+    },
+    {
+      "name": "compose-closed published and shell",
+      "pass": true
+    },
+    {
+      "name": "compose-closed isolation",
+      "pass": true
+    },
+    {
+      "name": "compose-closed outer origin",
+      "pass": true
+    },
+    {
+      "name": "compose-closed empty fields",
+      "pass": true
+    },
+    {
+      "name": "compose-closed native capture hash",
+      "pass": true
+    },
+    {
+      "name": "compose-closed full bar",
+      "pass": true
+    },
+    {
+      "name": "next tab is Feed",
+      "pass": true
+    },
+    {
+      "name": "Compose reachable without re-entry",
+      "pass": true
+    },
+    {
+      "name": "Main return",
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "count": 60
+}

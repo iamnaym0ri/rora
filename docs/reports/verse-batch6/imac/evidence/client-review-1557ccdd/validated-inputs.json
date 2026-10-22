@@ -1,0 +1,26 @@
+[
+  {
+    "path": "unit-f-aesthetic-2026-10-22.md",
+    "sha256": "9a0f1b5465633dd711d476854ca1a753ba0842b7b7ca63556d2d86c094eebac6"
+  },
+  {
+    "path": "evidence/unit-f-aesthetic/evidence-manifest.json",
+    "sha256": "dbe16b75ac0161f541c5b7ad9b730a85a07cb15fb5667677ca25e47f21999025"
+  },
+  {
+    "path": "evidence/unit-f-aesthetic/verification.json",
+    "sha256": "04badc78db9e80fe87ac1e87ce6bb1073883a29c5d28d7d0a119995c45aef9eb"
+  },
+  {
+    "path": "evidence/unit-f-aesthetic/installed-artifact.json",
+    "sha256": "ee4c8708c6c6d638d42c37fb5220af62c6233a67f52fa9d835c679e5ba69d7cc"
+  },
+  {
+    "path": "docs/batch6/agent-context/android.md",
+    "sha256": "8b804222d60cebed585dc6ead893c979fe07f9e02d901a78a976184b28ac8b80"
+  },
+  {
+    "path": "docs/reports/verse-batch6/imac/ios-source-refresh-2026-10-22.md",
+    "sha256": "2ef6b366b75e255a17bdc424bd2d3f16badb95a54fe5f2cb7d9e242d879a5da5"
+  }
+]

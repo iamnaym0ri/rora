@@ -1,0 +1,516 @@
+{
+  "reviewedClient": "1557ccdd41e4cea68de20f2ae39e7ece0485ebfe",
+  "composition": "dbfde83294eefae24c6ea120d53e7a360a55b8b2",
+  "files": [
+    {
+      "path": "android/arrival-output.json",
+      "sha256": "d9f97724e6efff514b7d4130743c1e982f5c7d476875f17a51ae2d37e13c28a0",
+      "bytes": 16226
+    },
+    {
+      "path": "android/arrival.json",
+      "sha256": "ceba35ddf6397aef3f7c307e4a65b0fea1993eee7f1178a473f3e456fe59d7d8",
+      "bytes": 25995
+    },
+    {
+      "path": "android/artifact.json",
+      "sha256": "fa692fb69b5ceed2de24f513f7f672feba0264216e539e3b7540b82509f11de3",
+      "bytes": 1477
+    },
+    {
+      "path": "android/cleanup.json",
+      "sha256": "7191445d3bb140589acb8075d930cfb2d520cc34c5590ebe672de6becb16e93e",
+      "bytes": 997
+    },
+    {
+      "path": "android/closed-output.json",
+      "sha256": "9020e6398db48f6b089853c77d680928c70d8c02a769700562e6a2419b82eeaa",
+      "bytes": 5595
+    },
+    {
+      "path": "android/compose-closed-output.json",
+      "sha256": "c23ba280bff898505054c9c587bdc2dbd698e1296699c363854ac1422166ed5d",
+      "bytes": 16472
+    },
+    {
+      "path": "android/compose-closed.json",
+      "sha256": "0f57317253ef7476d924b3807367aaf207399b72b2a21de02bf15981f6003381",
+      "bytes": 26247
+    },
+    {
+      "path": "android/compose-dismissed-output.json",
+      "sha256": "b7d9517de517b22aea9dc98fff99cac4c2fa25dd0db50dcdc65ff1d1f21538df",
+      "bytes": 18959
+    },
+    {
+      "path": "android/compose-dismissed.json",
+      "sha256": "bf7752fdc33433871a7d2a435695167effde31be09395e37321f437d4a38f6d8",
+      "bytes": 30916
+    },
+    {
+      "path": "android/compose-focused-output.json",
+      "sha256": "9c9f5243456c0618e5900ee6d4e69b62c4d770374f522673b2f605a8226fff20",
+      "bytes": 18959
+    },
+    {
+      "path": "android/compose-focused.json",
+      "sha256": "27e82ee0d34cc66f0c9144dfde3533ce8ffd9fde5428d920a06f379f8ca3ed8a",
+      "bytes": 30916
+    },
+    {
+      "path": "android/compose-output.json",
+      "sha256": "303b99d2809b6aa75876265f2dfa118a42dc831d0f6ebe23fc75877ff7bb9928",
+      "bytes": 19160
+    },
+    {
+      "path": "android/compose-reachable.json",
+      "sha256": "41cf91c0b6f54491b95187515c168812a82cfa8e25ef6de92f6e89d341f1bbce",
+      "bytes": 31117
+    },
+    {
+      "path": "android/dismissed-output.json",
+      "sha256": "3f8f61a567dea9f22d3a8709b905081a8d4bd8aeb23ebdc666c1c21c665935aa",
+      "bytes": 5725
+    },
+    {
+      "path": "android/evidence-manifest.json",
+      "sha256": "81b2198f7f2c5ac9c7fb3ea0986ad64eb7e4bce91a4ffc0a5cbbcf6bf87e906b",
+      "bytes": 7997
+    },
+    {
+      "path": "android/focused-output.json",
+      "sha256": "0341222da8b16606f2d7feb753d984a86a79477ac53e1728d7c52c4b77fd5b29",
+      "bytes": 5723
+    },
+    {
+      "path": "android/independent-verification.json",
+      "sha256": "4ffac469e964688f84bb8918b5ccafad065695ff1e59a9e132abcedca344d1bc",
+      "bytes": 4833
+    },
+    {
+      "path": "android/input-verification.json",
+      "sha256": "831ece6ba79f587097c9c2d9b70afbd244b1e986d09a0a34c49f2b115020700a",
+      "bytes": 209
+    },
+    {
+      "path": "android/installed-artifact.json",
+      "sha256": "ee4c8708c6c6d638d42c37fb5220af62c6233a67f52fa9d835c679e5ba69d7cc",
+      "bytes": 20847
+    },
+    {
+      "path": "android/manifest-verification.json",
+      "sha256": "fc9e650e191d3ef152fc9d2c522ba16a164c6a05fedf2e1a26e022ed5ed32d10",
+      "bytes": 6937
+    },
+    {
+      "path": "android/native/compose-closed.png",
+      "sha256": "1673fada800feb9910775ec114b296eacfa027e5f325bce436c04b45f3a05516",
+      "bytes": 1533843
+    },
+    {
+      "path": "android/native/compose-dismissed.png",
+      "sha256": "b21cd98069de1e94088253567a836cc14a792af15dc13358b5b4870f7b6aee88",
+      "bytes": 310368
+    },
+    {
+      "path": "android/native/compose-focused.png",
+      "sha256": "824e948682d7646c7be3707cd23f039d3f1b59061969354fd441b98c921653dc",
+      "bytes": 250230
+    },
+    {
+      "path": "android/native/compose-reachable.png",
+      "sha256": "c63b876ad3d44910000ff89db669f0306840a92bb678fe8103057ef58ce0bd6e",
+      "bytes": 311083
+    },
+    {
+      "path": "android/native/search-closed.png",
+      "sha256": "b203efb6512002ff702c29fef742a5d335ea94b23baa2cc512bc4cc11afeeabc",
+      "bytes": 1236767
+    },
+    {
+      "path": "android/native/search-dismissed.png",
+      "sha256": "006b57683085203623f91daf45ef3a5249f5fd2b6609fbde31d28170df2be6c9",
+      "bytes": 170015
+    },
+    {
+      "path": "android/native/search-focused.png",
+      "sha256": "4cca95c5890872a6a39f22693b2fb9fee09cc57f98199dc8b7115a9dce4a4ccc",
+      "bytes": 198047
+    },
+    {
+      "path": "android/next-tab.json",
+      "sha256": "d3467790ace13d43e0cb7882eb6a385b3ad95f62f145d093adc0bd776900ae24",
+      "bytes": 4277
+    },
+    {
+      "path": "android/phone-proof.mjs",
+      "sha256": "9cec59e55166ac3395b2ae93e89bdae3446608ad6e755fc2b6cbad3c84739265",
+      "bytes": 3004
+    },
+    {
+      "path": "android/preinstall-preservation.json",
+      "sha256": "3a8a8212501cc9b07aab0c7496c1a8747e3b18bfe5d3c5994f702c14470b0477",
+      "bytes": 3408
+    },
+    {
+      "path": "android/preinstall-status.json",
+      "sha256": "1fff1d445588e1a272b71849b1e8cb21a8868d6316fdeeab7d2f4ca2a8b6d2fd",
+      "bytes": 1233
+    },
+    {
+      "path": "android/preservation-after.json",
+      "sha256": "74e88211b00e50d60e7b64e0377b743e5fd58053981a78e216510b7c0fc973e7",
+      "bytes": 3702
+    },
+    {
+      "path": "android/preservation-before.json",
+      "sha256": "02c3d5622d78086f9d1d38ed3797d940fd87d4ea60917f51fd1248a5d47afd56",
+      "bytes": 3408
+    },
+    {
+      "path": "android/return-main.json",
+      "sha256": "9bd4f338b377301aa43d11cda6a6ee0c739b04f7f57aad86c52e964422297161",
+      "bytes": 10433
+    },
+    {
+      "path": "android/return-output.json",
+      "sha256": "a0674846569effaddf7e27080f505ad306aeeb613c1db517ec27281bbb5af786",
+      "bytes": 6077
+    },
+    {
+      "path": "android/search-closed.json",
+      "sha256": "6471beb0d51d5edaca55f52cd3616d2b5847cce128efc60267924ef876280a7b",
+      "bytes": 9735
+    },
+    {
+      "path": "android/search-dismissed.json",
+      "sha256": "bc04174603d00b695489e7919c72b4c0837aebf544be62584bbfa1be070b3b58",
+      "bytes": 9978
+    },
+    {
+      "path": "android/search-focused.json",
+      "sha256": "87af25395ef2d4e313a4032fcc4cadf2f8c305fe631648ac2d3c502a78ab07ef",
+      "bytes": 9976
+    },
+    {
+      "path": "android/search-open.json",
+      "sha256": "656171a9ec719f752475a3afb31197bb4f33a427634070790940b33c41953345",
+      "bytes": 9973
+    },
+    {
+      "path": "android/search-output.json",
+      "sha256": "1c622f82f557b81dd6e2b38453f04740de1a824dbff7e32f96241e5a6a241f93",
+      "bytes": 5720
+    },
+    {
+      "path": "android/source-verification.json",
+      "sha256": "8f733799027775bc9e7c55c120c1be127d2240343b1b843a25fe46579e714359",
+      "bytes": 998
+    },
+    {
+      "path": "android/tab-output.json",
+      "sha256": "b204ad09303a7f92b7e1d1b7f1bca3c2c6c619dfaff2902f3ed7cbad0f48e802",
+      "bytes": 2638
+    },
+    {
+      "path": "android/verification.json",
+      "sha256": "04badc78db9e80fe87ac1e87ce6bb1073883a29c5d28d7d0a119995c45aef9eb",
+      "bytes": 6923
+    },
+    {
+      "path": "artifacts.json",
+      "sha256": "b35737302604e91f11a492fe1d08d1d9e1a09dfd67e30417dcccb3ad2ec4c84e",
+      "bytes": 19882
+    },
+    {
+      "path": "build-ordinary.sh",
+      "sha256": "e9d51f0bcbae37fe70d7c3d13108e2c3da29cc6a983ae7ca10dd60f26a7adc29",
+      "bytes": 1405
+    },
+    {
+      "path": "legal-delta.json",
+      "sha256": "44e6dc5d74ed8e3a917b3ecf4feb7d5e4ce15458c2f172d4d913b967604cd1b0",
+      "bytes": 250
+    },
+    {
+      "path": "logs/cap-sync.log",
+      "sha256": "41dec0a23f5a9ebff356f65559625e6b7597b6700786ef3da1e59dd1a28c2ab8",
+      "bytes": 615
+    },
+    {
+      "path": "logs/fixture-absence.json",
+      "sha256": "78f08c53dc3330b5dfdcb3e982e04ca30bbff3af4a6201814f979305ef6f565d",
+      "bytes": 10053
+    },
+    {
+      "path": "logs/mobile-build.log",
+      "sha256": "d591366fe31737da8b9a25407898d3f50c4599f5b2507eb4ef1ade5da0f0b839",
+      "bytes": 9258
+    },
+    {
+      "path": "native-gate.json",
+      "sha256": "40d874e282364aca568ecaf0fdf50c294fd78e470000c70c44e19b5d03f00e4a",
+      "bytes": 1736
+    },
+    {
+      "path": "native-verification.json",
+      "sha256": "598135d3ed73702f7694562cd9e1540f6a38404a60496ca1d1cdc71145137a91",
+      "bytes": 5458
+    },
+    {
+      "path": "ordinary-assets.js",
+      "sha256": "1567b651cd3573b666fccc534ed41eed15ce463bada2745fadf0ce6e8527c114",
+      "bytes": 18205
+    },
+    {
+      "path": "ordinary-install.json",
+      "sha256": "110b9d0b705cd3671e38b28a33cdf236f41da39619a97a33e172c0daae328f1b",
+      "bytes": 1095
+    },
+    {
+      "path": "phone/arrival.json",
+      "sha256": "f035cbfed9a954a48d482bf5d904fe48eba62456a8516c503ace65cebde1fd42",
+      "bytes": 1517
+    },
+    {
+      "path": "phone/capture.py",
+      "sha256": "90671b8da27b8d662e729db21ef8fb47a51c14e9946523260e4dba29873ba5d9",
+      "bytes": 1834
+    },
+    {
+      "path": "phone/cleanup.json",
+      "sha256": "a56115d9bb65b0333b3e7eedaf985e10ac915cd8f5508095d4c819cb30611bf9",
+      "bytes": 340
+    },
+    {
+      "path": "phone/compose-closed.json",
+      "sha256": "f38b554bb62d98a57f01da6cbbcc1337c3b611ae6200f641078e68cae2295ae1",
+      "bytes": 1526
+    },
+    {
+      "path": "phone/compose-dismissed.json",
+      "sha256": "ffa1575061b61556aa6a23cbd3e48598afc617677167981cbd1e4d6bc8185767",
+      "bytes": 2965
+    },
+    {
+      "path": "phone/compose-focused.json",
+      "sha256": "d5945512f34901ebed95cae170dc003744b1dcb1da2583535fd94a1e483b364f",
+      "bytes": 2968
+    },
+    {
+      "path": "phone/compose-reachable.json",
+      "sha256": "aa4913f58ac0138abc375551f09c8e75213825559a5ceea24992b0d787562f2f",
+      "bytes": 2965
+    },
+    {
+      "path": "phone/compose.py",
+      "sha256": "2c5994d7727d54b60029d5c58714acae2e3527eed0a663c3a3f1036bd5d8f883",
+      "bytes": 983
+    },
+    {
+      "path": "phone/enter.py",
+      "sha256": "de1dfda639594625243a4eccd87da895b2ea1f8d572f0e0a2331d5a1da719072",
+      "bytes": 758
+    },
+    {
+      "path": "phone/final-feed.json",
+      "sha256": "398b7dbd539bf307d36c57d2bcc08519fbf818c0998ce48f5543eea0a3028b3b",
+      "bytes": 735
+    },
+    {
+      "path": "phone/inspector-stream.py",
+      "sha256": "822b0e0e16ec8d377d468f73d52e6d3e70b9c6f62ddfd9152b100a4c729932e4",
+      "bytes": 1534
+    },
+    {
+      "path": "phone/main-origin.json",
+      "sha256": "affc0a7d415b04eeb048390cc2de0b5c1821c1352c877878cdc9ec441b1b3631",
+      "bytes": 37
+    },
+    {
+      "path": "phone/main-return.json",
+      "sha256": "d439e5938813da040e69151a75cea4e8aa5eb3386327022961c004a4b48727d1",
+      "bytes": 58
+    },
+    {
+      "path": "phone/native/search-dismissed.png",
+      "sha256": "727bca8b912fb59dcf0610b3a6bd8c25d6cdd691dd73a8add19e1634a7240c63",
+      "bytes": 717779
+    },
+    {
+      "path": "phone/native/search-focused.png",
+      "sha256": "2a569c916d58edf6cc599e0d46fb00bb925a5917dc782922bcb5c28d12831a76",
+      "bytes": 494930
+    },
+    {
+      "path": "phone/native-events.jsonl",
+      "sha256": "1accd8771694e49cb3105efae8f738de12e85a0a4c6df12cb378d87bb1c4b14c",
+      "bytes": 13699
+    },
+    {
+      "path": "phone/next-tab.json",
+      "sha256": "7769627e3f512619db4fe02721a21950e38eb538f67e423977da9d96720bffd2",
+      "bytes": 1522
+    },
+    {
+      "path": "phone/ordinary-assets-0.json",
+      "sha256": "ce6278fd2c4df7349a90500ccbf3b49ea84e0baaa51e646ac2855a071c04aa99",
+      "bytes": 1744
+    },
+    {
+      "path": "phone/ordinary-assets-108.json",
+      "sha256": "5f510a757a9caf7a73c39b21b3e5ceb0cf62ea8bc4bc5e84e3afb5613ccdb054",
+      "bytes": 1829
+    },
+    {
+      "path": "phone/ordinary-assets-12.json",
+      "sha256": "78156400d5eb31cd866283bbbb0d3408513db0a9527796d164b03c342967c2b8",
+      "bytes": 1770
+    },
+    {
+      "path": "phone/ordinary-assets-120.json",
+      "sha256": "93ddac14f46a1a6986b1d4da16a655a9b56a4d7dea5ad3f6efe4fada59a806ca",
+      "bytes": 2114
+    },
+    {
+      "path": "phone/ordinary-assets-132.json",
+      "sha256": "6d58e1b9b1c78196f4264796aaf475bde766228bb6824a2b3b95310bbee88974",
+      "bytes": 2032
+    },
+    {
+      "path": "phone/ordinary-assets-144.json",
+      "sha256": "48d8b25671579b64276549277e49af1c17a7da204665988d847165612c46b8eb",
+      "bytes": 1121
+    },
+    {
+      "path": "phone/ordinary-assets-24.json",
+      "sha256": "f412ff45b3cc1be1f35d2b21f988602c37df973c6d6e4a646e99ceafb96b298e",
+      "bytes": 1692
+    },
+    {
+      "path": "phone/ordinary-assets-36.json",
+      "sha256": "b6dd50f33809068d5b9441843198e920ceb6b935042f83e7a1a37a42cdfcbe67",
+      "bytes": 1796
+    },
+    {
+      "path": "phone/ordinary-assets-48.json",
+      "sha256": "ee1b1acd5be76d903a965d8e08db0b6f6f954227201749577b05c4085ab8fb70",
+      "bytes": 1754
+    },
+    {
+      "path": "phone/ordinary-assets-60.json",
+      "sha256": "d246efd17b0011c0221838fa8b520a4c6f5bd502dd4cbe1a7c62d3ce36e17416",
+      "bytes": 1764
+    },
+    {
+      "path": "phone/ordinary-assets-72.json",
+      "sha256": "0740b4d6ce340dc50e79813911b274f758a3dc1396bfba23a6cd1ae9d71918ab",
+      "bytes": 1954
+    },
+    {
+      "path": "phone/ordinary-assets-84.json",
+      "sha256": "b1ed5cd16de66e8add7c14f41dcfdf41b22d0abcfc2a32dda795b1f56a81b186",
+      "bytes": 2198
+    },
+    {
+      "path": "phone/ordinary-assets-96.json",
+      "sha256": "9e3ee5b10fd96bc14b5b71a1668f187db6e61c915df92a36540b6c40179f0c51",
+      "bytes": 1927
+    },
+    {
+      "path": "phone/ordinary-installed-assets.json",
+      "sha256": "8dd7c6b7ca2b1f8e96c0baf014d7c6dd609d3f0f36d9665eed3e10547bf4813e",
+      "bytes": 26692
+    },
+    {
+      "path": "phone/phone.py",
+      "sha256": "110271afeb7652bd06f0dc577a19b1edc786d2d85c2236329a9719197953609b",
+      "bytes": 8079
+    },
+    {
+      "path": "phone/preservation-after.json",
+      "sha256": "120e23336b3895cc85300211963e226fea5807c39d86498988f9b993c36bf2ab",
+      "bytes": 9364
+    },
+    {
+      "path": "phone/preservation-before.json",
+      "sha256": "c1c571a7413506419d82e5465d997d0035b76fa359c60411a3f1fa874581a191",
+      "bytes": 9364
+    },
+    {
+      "path": "phone/preservation-installed.json",
+      "sha256": "d18a3f1f55dc016ba5a54453f67a2f86f756494456adc46c0f986586faeca813",
+      "bytes": 9373
+    },
+    {
+      "path": "phone/preservation-preinstall.json",
+      "sha256": "e189bf17c42c196bfa063e1fa86f7dedc2e54989044c0aba23033d26c6c47efb",
+      "bytes": 9364
+    },
+    {
+      "path": "phone/preservation-receipt.json",
+      "sha256": "ec55662e97a06a5808dc1cf56219cf0e6ec983391b3327cfc99cb0d327cd80a2",
+      "bytes": 659
+    },
+    {
+      "path": "phone/preservation.js",
+      "sha256": "365b67031a31637d1d127986eafecf3dec6f4feefa5bfd67e5c904a27d3563b1",
+      "bytes": 2749
+    },
+    {
+      "path": "phone/preserve.py",
+      "sha256": "ad09766f35e39ec9339f926ab0aadfe29cd991e08b7edefc9e1171aca5ac5b9f",
+      "bytes": 563
+    },
+    {
+      "path": "phone/search-closed.json",
+      "sha256": "de413eb75534c43ce06a6ef9ad37ae57f210784267d750f017901392ef8f5e30",
+      "bytes": 1807
+    },
+    {
+      "path": "phone/search-dismissed.json",
+      "sha256": "de2a1cfd27f2286f174423a48339e6afa0a313150c8813d19f791bb791d9110e",
+      "bytes": 2087
+    },
+    {
+      "path": "phone/search-focused.json",
+      "sha256": "5cfb55532fb07a5ced40bb263e7abebafc326aacdeb4e1fb9fb8f8ab2d98fd65",
+      "bytes": 2085
+    },
+    {
+      "path": "phone/search.py",
+      "sha256": "c1e87d8fc8b0458aba85d700e648e994e56fa4d7e3547b6811cd485d87cae115",
+      "bytes": 871
+    },
+    {
+      "path": "phone/verify-installed.py",
+      "sha256": "450b83dbb43e6a39bca525be03695643d3549f5415ff54e0358cf659e65ec33b",
+      "bytes": 1288
+    },
+    {
+      "path": "readiness-resolved.json",
+      "sha256": "b792a1150d3c6858bae0d6b1055906ba0f8d3778f007f80c8fe779e878fce1aa",
+      "bytes": 473
+    },
+    {
+      "path": "review-board.html",
+      "sha256": "ba213020cb24e2dd97536917a658e42fb248b0007ceab4b03526226cbf1f3146",
+      "bytes": 2105
+    },
+    {
+      "path": "source-verification.json",
+      "sha256": "4dcd38b6c696803ad49933e39cc1231bc4dd983ef32d28afa07f92bb3491314b",
+      "bytes": 4479
+    },
+    {
+      "path": "validated-inputs.json",
+      "sha256": "e48e880e4edee8a8efdf2df86a02ac4410c61ca6550c701699d11069557dfbf4",
+      "bytes": 907
+    },
+    {
+      "path": "verify-artifacts.py",
+      "sha256": "84eac94764e631542ef4b281aff76b76e013363db0a885614b92a79f7a62636b",
+      "bytes": 2698
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "condition": "XCTest Enable UI Automation passcode prompt",
+  "nativeScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-f-delta-artifacts/private/native-readiness.png",
+  "sha256": "bca73aade40cd0ae4e7023fe8338798076e8112c2975821dbf10892282b319cd",
+  "method": "physical DVT screenshot --userspace; no input",
+  "ownerReply": "passcode entered",
+  "resolution": "Direct user message in this turn; resume fresh checks",
+  "noInstallBeforeResolution": true
+}

@@ -1,0 +1,22 @@
+{
+  "client": "1557ccdd41e4cea68de20f2ae39e7ece0485ebfe",
+  "nativeSource": "79221d4155078dd3d8fad16f86b65fc720256ef2",
+  "nativeProduct": "1a00eb448dc2ff5ff0695c1a3799c8689ed527c8",
+  "composition": "dbfde83294eefae24c6ea120d53e7a360a55b8b2",
+  "gate": "PASS",
+  "finding": "I6-F-AESTHETIC-01 CLOSED",
+  "NR-1": "CLEARED for all required surface classes",
+  "C6-NATIVE-01": "CLEARED for exact reviewed client plus native tree3c19c167",
+  "surfaceClassMap": {
+    "Reader work/discussion/dialogs/composer": "slice-review-31a7b2f3, de6ddf4a, 33140e42, a4662cfa, 56504e6f; #728 closed corrections carry",
+    "Channel Hub 3 layouts/composer/sheets/profile": "slice-review-43be6ef3 plus client-review-1a41e696 #728 profile correction",
+    "Showcase 3 layouts/composer/discussion/edit": "slice-review-43be6ef3 plus client-review-1a41e696 #728 form corrections",
+    "Command Panel all recipes": "Unit B/C/D/E and client-review-1a41e696 #728 icon/target correction",
+    "Design Studio inspector": "56504e6f then445447c0 Preview correction and43be6ef3/1a41e696 scope; exact Studio tree unchanged",
+    "Live legacy recipes": "client-review-1a41e696 #728 Music Verse139 empty Search vibes focus/Done; field/action physically visible; initial geometry flag retired",
+    "Aesthetic inputs": "Only remaining delta; this review search/Done/Close/nexttab/Compose, ordinary build"
+  },
+  "scope": "Earlier focused physical evidence carries by source equality. Not exhaustive every configuration, OS Dynamic Type or every legacy Verse. Combined R must retain these exact product bytes; delivery gates remain.",
+  "newEvidence": "native-verification.json and android/independent-verification.json",
+  "legacyGeometryFlag": "retired; not reopened"
+}

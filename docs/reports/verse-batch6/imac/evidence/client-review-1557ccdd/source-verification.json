@@ -1,0 +1,69 @@
+{
+  "client": "1557ccdd41e4cea68de20f2ae39e7ece0485ebfe",
+  "previous": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "native": "79221d4155078dd3d8fad16f86b65fc720256ef2",
+  "composition": "dbfde83294eefae24c6ea120d53e7a360a55b8b2",
+  "productDelta": [
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneShell.jsx"
+  ],
+  "unchanged": {
+    "rora-frontend/src/main": {
+      "before": "3cb4798b1feedd70f621f5c5dce0c65e96f1b4d9",
+      "after": "3cb4798b1feedd70f621f5c5dce0c65e96f1b4d9"
+    },
+    "rora-frontend/src/platform": {
+      "before": "81015ea6969df58737dd520e82fc74f0d6977084",
+      "after": "81015ea6969df58737dd520e82fc74f0d6977084"
+    },
+    "rora-frontend/src/blocks": {
+      "before": "47e9d5a95723847b24c941a34eaae27fad5f993d",
+      "after": "47e9d5a95723847b24c941a34eaae27fad5f993d"
+    },
+    "rora-frontend/src/commands": {
+      "before": "2a0ed72c2835eda4052052a29c1328975461b661",
+      "after": "2a0ed72c2835eda4052052a29c1328975461b661"
+    },
+    "rora-frontend/src/designStudio": {
+      "before": "6d894dd735736adade7edad8680642ec9d0d499e",
+      "after": "6d894dd735736adade7edad8680642ec9d0d499e"
+    },
+    "rora-frontend/src/pages": {
+      "before": "06b2c427e7d362d875aeec74272dc1aaa4c91be5",
+      "after": "06b2c427e7d362d875aeec74272dc1aaa4c91be5"
+    },
+    "rora-frontend/ios": {
+      "before": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "after": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+    },
+    "rora-frontend/android": {
+      "before": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "after": "406850ec8e4d3f0f1789c454b279e5499e0f20ea"
+    },
+    "backend-logic": {
+      "before": "b461fb63e163939dc40b3198433ea65573ebd460",
+      "after": "b461fb63e163939dc40b3198433ea65573ebd460"
+    },
+    "rora-admin-portal": {
+      "before": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+      "after": "32ac791c2dc61f4450a10686bf4bae081a98016f"
+    }
+  },
+  "compositionOnlyNative": [
+    "rora-frontend/ios/App/App/RoraMainScrollPolicy.swift",
+    "rora-frontend/ios/App/App/SceneDelegate.swift",
+    "rora-frontend/ios/App/Tests/MainScrollPolicyFixtures/main.swift"
+  ],
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "compositionNativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "legalDelta": "diff --git a/shared/legal/release.json b/shared/legal/release.json\nindex a464ff873..243632f87 100644\n--- a/shared/legal/release.json\n+++ b/shared/legal/release.json\n@@ -325,7 +325,7 @@\n     \"rora-frontend/src/pages/legal/review/entry.jsx\": \"8e3d2bfec5ce57c8a94a4b1f333c9199f8f248e3a3b19f0a0edb783b940a24cf\",\n     \"rora-frontend/src/pages/legal/upcomingLegal.js\": \"d643fadf744e786f6f67921c40724344150895c09fce88a44eed9430c43f929e\",\n     \"rora-frontend/src/utils/mediaFallback.js\": \"295acd6620a7ec1317d44e1980ca177d6cfad2ebb6a11d18eafc948697205d6b\",\n-    \"rora-frontend/src/verseNav.jsx\": \"d098bdd0728c5780782069d987057f40823aad077afa8b6756c9d68b7e41359d\",\n+    \"rora-frontend/src/verseNav.jsx\": \"2d8b47fe4ddf9b7bacfa3938cab5c054e3e8bce250eb2a5c9f4a627fa19754db\",\n     \"rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx\": \"b3ae07ee90f157b25b0119b5b9b44844ecdddb78eb5ab684139e76658c19d8d3\",\n     \"rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx\": \"c3b90f9d3b4b41704e2c0db1e7d1215467aa994c7167ad7b1f54831b69a89ea8\",\n     \"rora-frontend/tests/unit/verseHubOrder.test.mjs\": \"1918d31e61275fbd0eb60a1e9c9d91b7280419a454cc7ddecda1e9d8f85755a1\",",
+  "nativeGateCarry": {
+    "Reader work/discussion/dialogs/composer": "slice-review-31a7b2f3, de6ddf4a, 33140e42, a4662cfa, 56504e6f; #728 closed corrections carry",
+    "Channel Hub 3 layouts/composer/sheets/profile": "slice-review-43be6ef3 plus client-review-1a41e696 #728 profile correction",
+    "Showcase 3 layouts/composer/discussion/edit": "slice-review-43be6ef3 plus client-review-1a41e696 #728 form corrections",
+    "Command Panel all recipes": "Unit B/C/D/E and client-review-1a41e696 #728 icon/target correction",
+    "Design Studio inspector": "56504e6f then445447c0 Preview correction and43be6ef3/1a41e696 scope; exact Studio tree unchanged",
+    "Live legacy recipes": "client-review-1a41e696 #728 Music Verse139 empty Search vibes focus/Done; field/action physically visible; initial geometry flag retired",
+    "Aesthetic inputs": "Only remaining delta; this review search/Done/Close/nexttab/Compose, ordinary build"
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "at": "2026-10-22T07:40:14.629Z",
+  "route": "/verse/aesthetics/compose",
+  "origin": "capacitor://app.rorasocial.com",
+  "outer": 0,
+  "viewport": {
+    "height": 896,
+    "visible": 896,
+    "top": 0,
+    "scale": 1
+  },
+  "inset": "0px",
+  "shell": {
+    "role": "phone-shell",
+    "activeTab": "feed",
+    "keyboardOpen": "false",
+    "postFocusOpen": "false",
+    "composerOpen": "true",
+    "messagesDetailOpen": "false",
+    "phase6FullrouteOpen": "false",
+    "routePhase": "idle",
+    "routeDirection": "back"
+  },
+  "bar": {
+    "hidden": "true",
+    "inert": true,
+    "opacity": "0",
+    "rect": {
+      "x": 0,
+      "y": 896,
+      "width": 414,
+      "height": 92,
+      "top": 896,
+      "right": 414,
+      "bottom": 988,
+      "left": 0
+    }
+  },
+  "active": "BODY",
+  "fields": [
+    {
+      "id": "",
+      "label": null,
+      "length": 0,
+      "rect": {
+        "x": 14,
+        "y": 125.5,
+        "width": 1,
+        "height": 1,
+        "top": 125.5,
+        "right": 15,
+        "bottom": 126.5,
+        "left": 14
+      }
+    },
+    {
+      "id": "av-phone-composer-caption",
+      "label": null,
+      "length": 0,
+      "rect": {
+        "x": 14,
+        "y": 412.15625,
+        "width": 386,
+        "height": 106,
+        "top": 412.15625,
+        "right": 400,
+        "bottom": 518.15625,
+        "left": 14
+      }
+    },
+    {
+      "id": "",
+      "label": null,
+      "length": 0,
+      "rect": {
+        "x": 14,
+        "y": 584.65625,
+        "width": 322.796875,
+        "height": 38,
+        "top": 584.65625,
+        "right": 336.796875,
+        "bottom": 622.65625,
+        "left": 14
+      }
+    }
+  ],
+  "primary": [
+    {
+      "label": "Close composer",
+      "role": "composer-close",
+      "disabled": false,
+      "rect": {
+        "x": 14,
+        "y": 61.25,
+        "width": 40.375,
+        "height": 36,
+        "top": 61.25,
+        "right": 54.375,
+        "bottom": 97.25,
+        "left": 14
+      }
+    },
+    {
+      "label": null,
+      "role": "composer-publish",
+      "disabled": true,
+      "rect": {
+        "x": 328,
+        "y": 61.25,
+        "width": 72,
+        "height": 36,
+        "top": 61.25,
+        "right": 400,
+        "bottom": 97.25,
+        "left": 328
+      }
+    },
+    {
+      "label": "Compose",
+      "disabled": false,
+      "rect": {
+        "x": 167.1875,
+        "y": 897,
+        "width": 79.609375,
+        "height": 58,
+        "top": 897,
+        "right": 246.796875,
+        "bottom": 955,
+        "left": 167.1875
+      }
+    }
+  ],
+  "method": "Native WDA input/capture plus read-only Inspector geometry; no DOM focus or click",
+  "client": "1557ccdd41e4cea68de20f2ae39e7ece0485ebfe",
+  "composition": "dbfde83294eefae24c6ea120d53e7a360a55b8b2",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-f-delta-artifacts/private/compose-reachable.png",
+  "screenshotSha256": "a0e7d523507b0eded5c4a4afdd0599196f661b59409156d4add8a4cae930a6b2"
+}

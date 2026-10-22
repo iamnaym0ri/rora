@@ -1,0 +1,92 @@
+{
+  "at": "2026-10-22T07:40:00.118Z",
+  "route": "/verse/aesthetics/explore",
+  "origin": "capacitor://app.rorasocial.com",
+  "outer": 0,
+  "viewport": {
+    "height": 896,
+    "visible": 508,
+    "top": 0,
+    "scale": 1
+  },
+  "inset": "388px",
+  "shell": {
+    "role": "phone-shell",
+    "activeTab": "explore",
+    "keyboardOpen": "true",
+    "postFocusOpen": "false",
+    "composerOpen": "false",
+    "messagesDetailOpen": "false",
+    "phase6FullrouteOpen": "false",
+    "routePhase": "idle",
+    "routeDirection": "forward"
+  },
+  "bar": {
+    "hidden": "true",
+    "inert": true,
+    "opacity": "0",
+    "rect": {
+      "x": 0,
+      "y": 896,
+      "width": 414,
+      "height": 92,
+      "top": 896,
+      "right": 414,
+      "bottom": 988,
+      "left": 0
+    }
+  },
+  "active": "INPUT",
+  "fields": [
+    {
+      "id": "",
+      "label": "Search aesthetics",
+      "length": 0,
+      "rect": {
+        "x": 52,
+        "y": 115,
+        "width": 288.625,
+        "height": 42,
+        "top": 115,
+        "right": 340.625,
+        "bottom": 157,
+        "left": 52
+      }
+    }
+  ],
+  "primary": [
+    {
+      "label": "Close search",
+      "disabled": false,
+      "rect": {
+        "x": 348.625,
+        "y": 121,
+        "width": 38.375,
+        "height": 30,
+        "top": 121,
+        "right": 387,
+        "bottom": 151,
+        "left": 348.625
+      }
+    },
+    {
+      "label": "Compose",
+      "disabled": false,
+      "rect": {
+        "x": 167.1875,
+        "y": 897,
+        "width": 79.609375,
+        "height": 58,
+        "top": 897,
+        "right": 246.796875,
+        "bottom": 955,
+        "left": 167.1875
+      }
+    }
+  ],
+  "method": "Native WDA input/capture plus read-only Inspector geometry; no DOM focus or click",
+  "client": "1557ccdd41e4cea68de20f2ae39e7ece0485ebfe",
+  "composition": "dbfde83294eefae24c6ea120d53e7a360a55b8b2",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-f-delta-artifacts/private/search-focused.png",
+  "screenshotSha256": "2a569c916d58edf6cc599e0d46fb00bb925a5917dc782922bcb5c28d12831a76"
+}

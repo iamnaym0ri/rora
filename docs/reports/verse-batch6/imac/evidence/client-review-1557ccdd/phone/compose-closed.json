@@ -1,0 +1,62 @@
+{
+  "at": "2026-10-22T07:40:59.471Z",
+  "route": "/verse/aesthetics/feed",
+  "origin": "capacitor://app.rorasocial.com",
+  "outer": 0,
+  "viewport": {
+    "height": 896,
+    "visible": 896,
+    "top": 0,
+    "scale": 1
+  },
+  "inset": "0px",
+  "shell": {
+    "role": "phone-shell",
+    "activeTab": "feed",
+    "keyboardOpen": "false",
+    "postFocusOpen": "false",
+    "composerOpen": "false",
+    "messagesDetailOpen": "false",
+    "phase6FullrouteOpen": "false",
+    "routePhase": "idle",
+    "routeDirection": "back"
+  },
+  "bar": {
+    "hidden": "false",
+    "inert": false,
+    "opacity": "1",
+    "rect": {
+      "x": 0,
+      "y": 804,
+      "width": 414,
+      "height": 92,
+      "top": 804,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    }
+  },
+  "active": "BODY",
+  "fields": [],
+  "primary": [
+    {
+      "label": "Compose",
+      "disabled": false,
+      "rect": {
+        "x": 167.1875,
+        "y": 805,
+        "width": 79.609375,
+        "height": 58,
+        "top": 805,
+        "right": 246.796875,
+        "bottom": 863,
+        "left": 167.1875
+      }
+    }
+  ],
+  "method": "Native WDA input/capture plus read-only Inspector geometry; no DOM focus or click",
+  "client": "1557ccdd41e4cea68de20f2ae39e7ece0485ebfe",
+  "composition": "dbfde83294eefae24c6ea120d53e7a360a55b8b2",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-f-delta-artifacts/private/compose-closed.png",
+  "screenshotSha256": "ca1baef7341ab0f3d8462e6e5d29941f4f470194a6cbd7b04460407e66e90a0d"
+}

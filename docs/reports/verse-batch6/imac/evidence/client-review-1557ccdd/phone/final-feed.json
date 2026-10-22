@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-22T07:41:09.818Z",
+  "route": "/main/feed",
+  "origin": "capacitor://app.rorasocial.com",
+  "outer": 0,
+  "viewport": {
+    "height": 896,
+    "visible": 896,
+    "top": 0,
+    "scale": 1
+  },
+  "inset": null,
+  "shell": null,
+  "bar": null,
+  "active": "BODY",
+  "fields": [],
+  "primary": [],
+  "method": "Native WDA input/capture plus read-only Inspector geometry; no DOM focus or click",
+  "client": "1557ccdd41e4cea68de20f2ae39e7ece0485ebfe",
+  "composition": "dbfde83294eefae24c6ea120d53e7a360a55b8b2",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-f-delta-artifacts/private/final-feed.png",
+  "screenshotSha256": "48b62cec1b95d59289b9b0c3a2b907c5b2dbf9a110c37189971e37693e8d94b2"
+}

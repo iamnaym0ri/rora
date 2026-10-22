@@ -1,0 +1,29 @@
+{
+  "beforeAt": "2026-10-22T07:37:26.244Z",
+  "afterAt": "2026-10-22T07:41:27.176Z",
+  "checks": {
+    "account": true,
+    "counts": true,
+    "rows": true,
+    "journalHash": true,
+    "durable": true,
+    "push": true,
+    "authenticated": true,
+    "durableMatches": true,
+    "safeFeed": true,
+    "keyboardOff": true,
+    "ordinary": true
+  },
+  "allPass": true,
+  "counts": {
+    "drafts": 19,
+    "actions": 3,
+    "mutations": 0
+  },
+  "rowsRetained": 22,
+  "journalHash": "7cf019f54586aa314eee681546199a7d51d608694feee5e184e6dc95545cc73b",
+  "entry": [
+    "capacitor://app.rorasocial.com/assets/index-C5ej6j2F.js"
+  ],
+  "ordinaryInstalled": true
+}

@@ -1,0 +1,264 @@
+{
+  "method": "native WDA physical input and captured screenshots, with read-only geometry assertions",
+  "client": "1557ccdd41e4cea68de20f2ae39e7ece0485ebfe",
+  "checks": [
+    {
+      "name": "arrival inset/shell",
+      "pass": true
+    },
+    {
+      "name": "arrival bar isolation",
+      "pass": true
+    },
+    {
+      "name": "arrival outer still",
+      "pass": true
+    },
+    {
+      "name": "arrival native screenshot",
+      "pass": true
+    },
+    {
+      "name": "arrival fields empty",
+      "pass": true
+    },
+    {
+      "name": "arrival keyboard visible area",
+      "pass": true
+    },
+    {
+      "name": "arrival bar fully on screen",
+      "pass": true
+    },
+    {
+      "name": "search-focused inset/shell",
+      "pass": true
+    },
+    {
+      "name": "search-focused bar isolation",
+      "pass": true
+    },
+    {
+      "name": "search-focused outer still",
+      "pass": true
+    },
+    {
+      "name": "search-focused native screenshot",
+      "pass": true
+    },
+    {
+      "name": "search-focused fields empty",
+      "pass": true
+    },
+    {
+      "name": "search-focused keyboard visible area",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed inset/shell",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed bar isolation",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed outer still",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed native screenshot",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed fields empty",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed keyboard visible area",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed bar fully on screen",
+      "pass": true
+    },
+    {
+      "name": "search-closed inset/shell",
+      "pass": true
+    },
+    {
+      "name": "search-closed bar isolation",
+      "pass": true
+    },
+    {
+      "name": "search-closed outer still",
+      "pass": true
+    },
+    {
+      "name": "search-closed native screenshot",
+      "pass": true
+    },
+    {
+      "name": "search-closed fields empty",
+      "pass": true
+    },
+    {
+      "name": "search-closed keyboard visible area",
+      "pass": true
+    },
+    {
+      "name": "search-closed bar fully on screen",
+      "pass": true
+    },
+    {
+      "name": "next-tab inset/shell",
+      "pass": true
+    },
+    {
+      "name": "next-tab bar isolation",
+      "pass": true
+    },
+    {
+      "name": "next-tab outer still",
+      "pass": true
+    },
+    {
+      "name": "next-tab native screenshot",
+      "pass": true
+    },
+    {
+      "name": "next-tab fields empty",
+      "pass": true
+    },
+    {
+      "name": "next-tab keyboard visible area",
+      "pass": true
+    },
+    {
+      "name": "next-tab bar fully on screen",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable inset/shell",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable bar isolation",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable outer still",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable native screenshot",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable fields empty",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable keyboard visible area",
+      "pass": true
+    },
+    {
+      "name": "compose-focused inset/shell",
+      "pass": true
+    },
+    {
+      "name": "compose-focused bar isolation",
+      "pass": true
+    },
+    {
+      "name": "compose-focused outer still",
+      "pass": true
+    },
+    {
+      "name": "compose-focused native screenshot",
+      "pass": true
+    },
+    {
+      "name": "compose-focused fields empty",
+      "pass": true
+    },
+    {
+      "name": "compose-focused keyboard visible area",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed inset/shell",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed bar isolation",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed outer still",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed native screenshot",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed fields empty",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed keyboard visible area",
+      "pass": true
+    },
+    {
+      "name": "compose-closed inset/shell",
+      "pass": true
+    },
+    {
+      "name": "compose-closed bar isolation",
+      "pass": true
+    },
+    {
+      "name": "compose-closed outer still",
+      "pass": true
+    },
+    {
+      "name": "compose-closed native screenshot",
+      "pass": true
+    },
+    {
+      "name": "compose-closed fields empty",
+      "pass": true
+    },
+    {
+      "name": "compose-closed keyboard visible area",
+      "pass": true
+    },
+    {
+      "name": "compose-closed bar fully on screen",
+      "pass": true
+    },
+    {
+      "name": "Feed reached",
+      "pass": true
+    },
+    {
+      "name": "Compose reached",
+      "pass": true
+    },
+    {
+      "name": "exact Main origin",
+      "pass": true
+    }
+  ],
+  "count": 62,
+  "allPass": true,
+  "captureCount": 10,
+  "keyboardSequences": 2,
+  "physicalImageReview": {
+    "searchFieldAndClose": "visible above keyboard",
+    "composeFieldAndPost": "visible above floating accessory; visualViewport508 conservative, field bottom518.156 remains physically fully visible",
+    "barAfterDoneAndClose": "visible",
+    "composeBackgroundBar": "hidden until Close; no background tap attempted"
+  }
+}
