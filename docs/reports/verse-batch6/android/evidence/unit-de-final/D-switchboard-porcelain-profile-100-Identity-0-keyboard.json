@@ -1,0 +1,210 @@
+{
+  "source": "c1c0390257cb247ef3433fe02f9320f23784bddc",
+  "fixtureSha256": "956dd8212bceddf3191b458e9e781728d77f1fdebde157dd734df8739dd9fba1",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 36,
+    "width": 384,
+    "height": 438,
+    "top": 36,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "background": "rgb(230, 230, 227)",
+  "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "_r_3r_",
+    "label": null,
+    "rect": {
+      "x": 30.711111068725586,
+      "y": 191.59445190429688,
+      "width": 312.6222229003906,
+      "height": 44,
+      "top": 191.59445190429688,
+      "right": 343.3333339691162,
+      "bottom": 235.59445190429688,
+      "left": 30.711111068725586
+    },
+    "value": "Fixture Curator"
+  },
+  "buttons": [
+    {
+      "label": null,
+      "text": "Close profile",
+      "rect": {
+        "x": 328,
+        "y": 48,
+        "width": 44,
+        "height": 44,
+        "top": 48,
+        "right": 372,
+        "bottom": 92,
+        "left": 328
+      }
+    },
+    {
+      "label": null,
+      "text": "Preview",
+      "rect": {
+        "x": 19.711111068725586,
+        "y": 55.71111297607422,
+        "width": 145.2888946533203,
+        "height": 44,
+        "top": 55.71111297607422,
+        "right": 165.0000057220459,
+        "bottom": 99.71111297607422,
+        "left": 19.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Edit",
+      "rect": {
+        "x": 167,
+        "y": 55.71111297607422,
+        "width": 145.2888946533203,
+        "height": 44,
+        "top": 55.71111297607422,
+        "right": 312.2888946533203,
+        "bottom": 99.71111297607422,
+        "left": 167
+      }
+    },
+    {
+      "label": null,
+      "text": "Identity & pictures\n−",
+      "rect": {
+        "x": 16.711111068725586,
+        "y": 104.13333892822266,
+        "width": 340.6222229003906,
+        "height": 48,
+        "top": 104.13333892822266,
+        "right": 357.3333339691162,
+        "bottom": 152.13333892822266,
+        "left": 16.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Add profile picture",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 399.0555725097656,
+        "width": 148.7888946533203,
+        "height": 44,
+        "top": 399.0555725097656,
+        "right": 194.21111679077148,
+        "bottom": 443.0555725097656,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Add banner",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 625.227783203125,
+        "width": 105.9000015258789,
+        "height": 44,
+        "top": 625.227783203125,
+        "right": 151.32222366333008,
+        "bottom": 669.227783203125,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "About\n+",
+      "rect": {
+        "x": 16.711111068725586,
+        "y": 707.3611450195312,
+        "width": 340.6222229003906,
+        "height": 48,
+        "top": 707.3611450195312,
+        "right": 357.3333339691162,
+        "bottom": 755.3611450195312,
+        "left": 16.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "What I listen to\n+",
+      "rect": {
+        "x": 16.711111068725586,
+        "y": 764.7833251953125,
+        "width": 340.6222229003906,
+        "height": 48,
+        "top": 764.7833251953125,
+        "right": 357.3333339691162,
+        "bottom": 812.7833251953125,
+        "left": 16.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Profile canvas\n+",
+      "rect": {
+        "x": 16.711111068725586,
+        "y": 822.20556640625,
+        "width": 340.6222229003906,
+        "height": 48,
+        "top": 822.20556640625,
+        "right": 357.3333339691162,
+        "bottom": 870.20556640625,
+        "left": 16.711111068725586
+      }
+    },
+    {
+      "label": "Reset all",
+      "text": "",
+      "rect": {
+        "x": 220,
+        "y": 424,
+        "width": 44,
+        "height": 44,
+        "top": 424,
+        "right": 264,
+        "bottom": 468,
+        "left": 220
+      }
+    },
+    {
+      "label": "Cancel editing",
+      "text": "",
+      "rect": {
+        "x": 272,
+        "y": 424,
+        "width": 44,
+        "height": 44,
+        "top": 424,
+        "right": 316,
+        "bottom": 468,
+        "left": 272
+      }
+    },
+    {
+      "label": "Save profile",
+      "text": "",
+      "rect": {
+        "x": 324,
+        "y": 424,
+        "width": 44,
+        "height": 44,
+        "top": 424,
+        "right": 368,
+        "bottom": 468,
+        "left": 324
+      }
+    }
+  ],
+  "text": "Close profile\nEditing your profile\nFixture Curator\nPreview\nEdit\nIdentity & pictures\n−\nDisplay name\n15/80\nProfile picture\nNONE\nAdd profile picture\nBanner\nNONE\nAdd banner\nAbout\n+\nWhat I listen to\n+\nProfile canvas\n+\n\nNO CHANGES",
+  "images": [],
+  "inert": true
+}

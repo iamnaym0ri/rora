@@ -1,0 +1,20 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T00:20:09.644Z",
+  "ok": true,
+  "pid": "22484",
+  "element": {
+    "x": 486,
+    "y": 1053,
+    "css": {
+      "x": 173,
+      "y": 374,
+      "w": 224,
+      "h": 58
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "input",
+    "label": "Artists 1"
+  }
+}

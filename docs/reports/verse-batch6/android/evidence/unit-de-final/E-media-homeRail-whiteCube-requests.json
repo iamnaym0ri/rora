@@ -1,0 +1,149 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/outreach-drafts/capability"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/metadata"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/likes"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/hub"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/onboarding"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/inbox/v2/unread-count"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/metadata"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/joined-list"
+    },
+    {
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/engagement"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "POST",
+      "path": "/rora/main/verses/event"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9700/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/9700"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9700/showcase/runtime"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9700/showcase/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9700/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/I-1600x900.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/II-900x1400.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/III-1200x1200.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/IV-1400x1000.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/X-1000x1250.svg"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9700/showcase/works/8102/view"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9700/showcase/works/8102/discussion"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9700/showcase/works/8104/view"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9700/showcase/works/8104/discussion"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings",
+    "/verses/outreach-drafts/capability",
+    "/rora/main/verses/likes",
+    "/rora/main/onboarding",
+    "/rora/main/inbox/v2/unread-count",
+    "/rora/main/messages/unread-summary"
+  ],
+  "clockUsedForVisit": false,
+  "originalTextAdjust": [
+    [
+      "-webkit-text-size-adjust",
+      "",
+      ""
+    ],
+    [
+      "text-size-adjust",
+      "",
+      ""
+    ]
+  ]
+}

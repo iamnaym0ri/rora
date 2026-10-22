@@ -1,0 +1,76 @@
+
+Running 2 tests using 1 worker
+
+  x  1 tests\visual\verse-b6-showcase-device-chooser.spec.ts:6:50 › whiteCube attachment chooser belongs to the Verse and Back retains the editor (18.0s)
+  x  2 tests\visual\verse-b6-showcase-device-chooser.spec.ts:6:50 › mossAtelier attachment chooser belongs to the Verse and Back retains the editor (6.2s)
+
+
+  1) tests\visual\verse-b6-showcase-device-chooser.spec.ts:6:50 › whiteCube attachment chooser belongs to the Verse and Back retains the editor
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 2[39m
+    [31m+ Received  + 2[39m
+
+    [2m  Object {[22m
+    [32m-   "background": "rgb(234, 238, 242)",[39m
+    [32m-   "color": "rgb(14, 14, 15)",[39m
+    [31m+   "background": "rgba(5, 5, 7, 0.92)",[39m
+    [31m+   "color": "rgba(255, 255, 255, 0.94)",[39m
+    [2m  }[22m
+
+      18 |  const dialog=page.getByRole('dialog',{name:'Choose attachment'});await expect(dialog).toBeVisible();
+      19 |  await page.screenshot({path:info.outputPath('chooser.png')});
+    > 20 |  expect(await dialog.evaluate(e=>({background:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color}))).toEqual(expected);
+         |                                                                                                                       ^
+      21 |  await expect(dialog.getByRole('button',{name:'Cancel',exact:true})).toHaveText('');
+      22 |  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(page.locator('#sw-compose-title')).toBeVisible();
+      23 | });
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-device-chooser.spec.ts:20:119
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-device-c-d6d7b-and-Back-retains-the-editor\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-device-c-d6d7b-and-Back-retains-the-editor\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-device-c-d6d7b-and-Back-retains-the-editor\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-showcase-device-chooser.spec.ts:6:50 › mossAtelier attachment chooser belongs to the Verse and Back retains the editor
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 2[39m
+    [31m+ Received  + 2[39m
+
+    [2m  Object {[22m
+    [32m-   "background": "rgb(12, 24, 17)",[39m
+    [32m-   "color": "rgb(240, 241, 241)",[39m
+    [31m+   "background": "rgba(5, 5, 7, 0.92)",[39m
+    [31m+   "color": "rgba(255, 255, 255, 0.94)",[39m
+    [2m  }[22m
+
+      18 |  const dialog=page.getByRole('dialog',{name:'Choose attachment'});await expect(dialog).toBeVisible();
+      19 |  await page.screenshot({path:info.outputPath('chooser.png')});
+    > 20 |  expect(await dialog.evaluate(e=>({background:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color}))).toEqual(expected);
+         |                                                                                                                       ^
+      21 |  await expect(dialog.getByRole('button',{name:'Cancel',exact:true})).toHaveText('');
+      22 |  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(page.locator('#sw-compose-title')).toBeVisible();
+      23 | });
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-device-chooser.spec.ts:20:119
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-device-c-db87e-and-Back-retains-the-editor\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-device-c-db87e-and-Back-retains-the-editor\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-device-c-db87e-and-Back-retains-the-editor\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\visual\verse-b6-showcase-device-chooser.spec.ts:6:50 › whiteCube attachment chooser belongs to the Verse and Back retains the editor
+    tests\visual\verse-b6-showcase-device-chooser.spec.ts:6:50 › mossAtelier attachment chooser belongs to the Verse and Back retains the editor

@@ -1,0 +1,98 @@
+{
+  "source": "c1c0390257cb247ef3433fe02f9320f23784bddc",
+  "fixtureSha256": "956dd8212bceddf3191b458e9e781728d77f1fdebde157dd734df8739dd9fba1",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 36,
+    "width": 384,
+    "height": 748,
+    "top": 36,
+    "right": 384,
+    "bottom": 784,
+    "left": 0
+  },
+  "background": "rgb(20, 18, 15)",
+  "font": "system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "_r_22_-name",
+    "label": null,
+    "rect": {
+      "x": 20,
+      "y": 138.0500030517578,
+      "width": 344,
+      "height": 44,
+      "top": 138.0500030517578,
+      "right": 364,
+      "bottom": 182.0500030517578,
+      "left": 20
+    },
+    "value": "Welcome"
+  },
+  "buttons": [
+    {
+      "label": "Close",
+      "text": "×",
+      "rect": {
+        "x": 324,
+        "y": 42,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "right": 368,
+        "bottom": 86,
+        "left": 324
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive",
+      "rect": {
+        "x": 36,
+        "y": 288.1000061035156,
+        "width": 85.87222290039062,
+        "height": 44,
+        "top": 288.1000061035156,
+        "right": 121.87222290039062,
+        "bottom": 332.1000061035156,
+        "left": 36
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 252,
+        "y": 288.1000061035156,
+        "width": 44,
+        "height": 44,
+        "top": 288.1000061035156,
+        "right": 296,
+        "bottom": 332.1000061035156,
+        "left": 252
+      }
+    },
+    {
+      "label": "Save",
+      "text": "",
+      "rect": {
+        "x": 304,
+        "y": 288.1000061035156,
+        "width": 44,
+        "height": 44,
+        "top": 288.1000061035156,
+        "right": 348,
+        "bottom": 332.1000061035156,
+        "left": 304
+      }
+    }
+  ],
+  "text": "Edit chatroom\n×\nNAME\nTOPIC\nArchive",
+  "images": [],
+  "inert": true
+}

@@ -1,0 +1,6 @@
+{"name":"E-extra-whiteCube-V1-preview-100","cover":0,"outer":0,"field":null}
+{"name":"E-extra-whiteCube-V1-preview-200","cover":0,"outer":0,"field":null}
+{"name":"E-extra-whiteCube-V1-field-100-keyboard","cover":358,"outer":0,"field":"Hex value"}
+{"name":"E-extra-whiteCube-V1-field-100-dismissed","cover":0,"outer":0,"field":"Hex value"}
+{"name":"E-extra-whiteCube-V1-field-200-keyboard","cover":358,"outer":0,"field":"Hex value"}
+{"name":"E-extra-whiteCube-V1-field-200-dismissed","cover":0,"outer":0,"field":"Hex value"}

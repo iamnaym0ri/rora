@@ -1,0 +1,21 @@
+{"name":"D-switchboard-foundry-composer-100","cover":0,"outer":0,"field":null}
+{"name":"D-switchboard-foundry-composer-100-keyboard","cover":358,"outer":0,"field":"Message Open conversation"}
+{"name":"D-switchboard-foundry-composer-100-dismissed","cover":0,"outer":0,"field":"Message Open conversation"}
+{"name":"D-switchboard-foundry-gif-100-keyboard","cover":358,"outer":0,"field":"Search GIFs"}
+{"name":"D-switchboard-foundry-gif-100-dismissed","cover":0,"outer":0,"field":"Search GIFs"}
+{"name":"D-switchboard-foundry-gif-100","cover":0,"outer":0,"field":"Search GIFs"}
+{"name":"D-switchboard-foundry-composer-200","cover":0,"outer":0,"field":"Choose a GIF"}
+{"name":"D-switchboard-foundry-composer-200-keyboard","cover":358,"outer":0,"field":"Message Open conversation"}
+{"name":"D-switchboard-foundry-composer-200-dismissed","cover":0,"outer":0,"field":"Message Open conversation"}
+{"name":"D-switchboard-foundry-gif-200-keyboard","cover":358,"outer":0,"field":"Search GIFs"}
+{"name":"D-switchboard-foundry-gif-200-dismissed","cover":0,"outer":0,"field":"Search GIFs"}
+{"name":"D-switchboard-foundry-gif-200","cover":0,"outer":0,"field":"Search GIFs"}
+file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-de-final/device.mjs:26
+  if(!g?.r.height)throw Error('Missing target '+expression);
+                        ^
+
+Error: Missing target document.querySelector('button[aria-label="Edit profile"]')
+    at tap (file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-de-final/device.mjs:26:25)
+    at file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-de-final/capture-d.mjs:17:8
+
+Node.js v24.21.0

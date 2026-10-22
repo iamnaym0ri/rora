@@ -1,0 +1,224 @@
+{
+  "source": "112d405526a2ae0ebc02e531799927f0c3a31973",
+  "fixtureSha256": "7d257f7bffa91684a707f16805e0544bf30894f7b59608588b19b82ad6e8d1f9",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "sw-compose-order",
+    "label": null,
+    "rect": {
+      "x": 16,
+      "y": 372.8500061035156,
+      "width": 343.1111145019531,
+      "height": 44.844444274902344,
+      "top": 372.8500061035156,
+      "right": 359.1111145019531,
+      "bottom": 417.69445037841797,
+      "left": 16
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 67.82222366333008,
+        "bottom": 85,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 376.0000190734863,
+        "bottom": 85,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": null,
+      "text": "Public",
+      "rect": {
+        "x": 19.711111068725586,
+        "y": -688.1555786132812,
+        "width": 58.755558013916016,
+        "height": 44,
+        "top": -688.1555786132812,
+        "right": 78.4666690826416,
+        "bottom": -644.1555786132812,
+        "left": 19.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "rect": {
+        "x": 81.46666717529297,
+        "y": -688.1555786132812,
+        "width": 75.1611099243164,
+        "height": 44,
+        "top": -688.1555786132812,
+        "right": 156.62777709960938,
+        "bottom": -644.1555786132812,
+        "left": 81.46666717529297
+      }
+    },
+    {
+      "label": null,
+      "text": "Private",
+      "rect": {
+        "x": 159.62777709960938,
+        "y": -688.1555786132812,
+        "width": 62.02777862548828,
+        "height": 44,
+        "top": -688.1555786132812,
+        "right": 221.65555572509766,
+        "bottom": -644.1555786132812,
+        "left": 159.62777709960938
+      }
+    },
+    {
+      "label": null,
+      "text": "ADVANCED DETAILS",
+      "rect": {
+        "x": 16,
+        "y": -9.172222137451172,
+        "width": 160.15000915527344,
+        "height": 44,
+        "top": -9.172222137451172,
+        "right": 176.15000915527344,
+        "bottom": 34.82777786254883,
+        "left": 16
+      }
+    },
+    {
+      "label": "Close editor and keep draft",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 608.4444580078125,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 608.4444580078125,
+        "right": 81.42222595214844,
+        "bottom": 652.4444580078125,
+        "left": 16
+      }
+    },
+    {
+      "label": "Publish work",
+      "text": "",
+      "rect": {
+        "x": 293.68890380859375,
+        "y": 608.4444580078125,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 608.4444580078125,
+        "right": 359.1111297607422,
+        "bottom": 652.4444580078125,
+        "left": 293.68890380859375
+      }
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 81.5999984741211,
+        "bottom": 780,
+        "left": 8
+      }
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 81.5999984741211,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 155.1999969482422,
+        "bottom": 780,
+        "left": 81.5999984741211
+      }
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 155.1999969482422,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 228.79999542236328,
+        "bottom": 780,
+        "left": 155.1999969482422
+      }
+    },
+    {
+      "label": "Studio Materials",
+      "text": "",
+      "rect": {
+        "x": 228.8000030517578,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 302.4000015258789,
+        "bottom": 780,
+        "left": 228.8000030517578
+      }
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 302.3999938964844,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 375.99999237060547,
+        "bottom": 780,
+        "left": 302.3999938964844
+      }
+    }
+  ],
+  "text": "Moss Atelier homeRail V2\nNEW WORK\nHang a new work\n\nAn image and a title are all you need to hang a work. Everything else can be added later.\n\nAdd the work image\nPNG, JPG, WEBP or GIF\nTitle\nREQUIRED\nStory\nBEHIND THIS WORK\n0/1200\nShown in full on the work’s own page, and as a short excerpt on the wall.\nMedium\nYear\nVisibility\nPublic\nMembers\nPrivate\nON THE PLAQUE\nSeries\nGROUPS WORKS THAT SHARE THE NAME\nCredits\nOPTIONAL\nSTUDIO MATERIALS\nAttach materials\nFROM THE SHELF\nWall Statement\ntext\nPress Link\nlink\nPress Kit\npdf\nCredits.txt\nfile\nADVANCED DETAILS\nClient\nLocation\nDimensions\nDisplay order\nLOWER = FIRST\nProcess note\nOPTIONAL",
+  "images": [],
+  "inert": false
+}

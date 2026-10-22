@@ -1,0 +1,84 @@
+{
+  "source": "c1c0390257cb247ef3433fe02f9320f23784bddc",
+  "fixtureSha256": "956dd8212bceddf3191b458e9e781728d77f1fdebde157dd734df8739dd9fba1",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 36,
+    "width": 384,
+    "height": 748,
+    "top": 36,
+    "right": 384,
+    "bottom": 784,
+    "left": 0
+  },
+  "background": "rgb(242, 242, 239)",
+  "font": "system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "_r_44_-topic",
+    "label": null,
+    "rect": {
+      "x": 20,
+      "y": 500.8388977050781,
+      "width": 344,
+      "height": 56.755558013916016,
+      "top": 500.8388977050781,
+      "right": 364,
+      "bottom": 557.5944557189941,
+      "left": 20
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Close",
+      "text": "×",
+      "rect": {
+        "x": 324,
+        "y": 42,
+        "width": 44,
+        "height": 58.2388916015625,
+        "top": 42,
+        "right": 368,
+        "bottom": 100.2388916015625,
+        "left": 324
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 44.82777786254883,
+        "y": 1001.4166870117188,
+        "width": 44,
+        "height": 44,
+        "top": 1001.4166870117188,
+        "right": 88.82777786254883,
+        "bottom": 1045.4166870117188,
+        "left": 44.82777786254883
+      }
+    },
+    {
+      "label": null,
+      "text": "Create channel",
+      "rect": {
+        "x": 96.8277816772461,
+        "y": 996.572265625,
+        "width": 251.17222595214844,
+        "height": 53.68888854980469,
+        "top": 996.572265625,
+        "right": 348.00000762939453,
+        "bottom": 1050.2611541748047,
+        "left": 96.8277816772461
+      }
+    }
+  ],
+  "text": "New channel\n×\nIn room:\n#Welcome\nNAME\nSLUG\nTOPIC\nKIND\ntext\nannouncements\nrules\nmedia\nWHO CAN POST\nmembers\nmods only\nowner only\nWHO CAN READ\nmembers\nmods only\nowner only\nPOSTING MODE\nfree\nslow\nannouncements\nCreate channel",
+  "images": [],
+  "inert": true
+}

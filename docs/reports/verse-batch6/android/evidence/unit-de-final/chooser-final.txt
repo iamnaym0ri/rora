@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ok 1 tests\visual\verse-b6-showcase-device-chooser.spec.ts:6:50 › whiteCube attachment chooser belongs to the Verse and Back retains the editor (16.3s)
+  ok 2 tests\visual\verse-b6-showcase-device-chooser.spec.ts:6:50 › mossAtelier attachment chooser belongs to the Verse and Back retains the editor (5.5s)
+  ok 3 tests\visual\verse-b6-showcase-device-chooser.spec.ts:24:1 › Main attachment chooser keeps its existing colours and Cancel wording (4.7s)
+
+  3 passed (31.6s)

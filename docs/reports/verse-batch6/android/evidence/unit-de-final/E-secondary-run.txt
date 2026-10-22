@@ -1,0 +1,26 @@
+{"name":"E-secondary-whiteCube-edit-100-keyboard","cover":358,"outer":0,"field":"Edit comment"}
+{"name":"E-secondary-whiteCube-edit-100-dismissed","cover":0,"outer":0,"field":"Edit comment"}
+{"name":"E-secondary-whiteCube-edit-200-keyboard","cover":358,"outer":0,"field":"Edit comment"}
+{"name":"E-secondary-whiteCube-edit-200-dismissed","cover":0,"outer":0,"field":"Edit comment"}
+{"name":"E-secondary-whiteCube-menu-search-100-keyboard","cover":358,"outer":0,"field":null}
+{"name":"E-secondary-whiteCube-menu-search-100-dismissed","cover":0,"outer":0,"field":null}
+{"name":"E-secondary-whiteCube-menu-search-200-keyboard","cover":358,"outer":0,"field":null}
+{"name":"E-secondary-whiteCube-menu-search-200-dismissed","cover":0,"outer":0,"field":null}
+{"name":"E-secondary-whiteCube-note-100","cover":0,"outer":0,"field":"Close Wall Statement"}
+{"name":"E-secondary-whiteCube-note-200","cover":0,"outer":0,"field":"Close Wall Statement"}
+{"name":"E-secondary-mossAtelier-edit-100-keyboard","cover":358,"outer":0,"field":"Edit comment"}
+{"name":"E-secondary-mossAtelier-edit-100-dismissed","cover":0,"outer":0,"field":"Edit comment"}
+{"name":"E-secondary-mossAtelier-edit-200-keyboard","cover":358,"outer":0,"field":"Edit comment"}
+{"name":"E-secondary-mossAtelier-edit-200-dismissed","cover":0,"outer":0,"field":"Edit comment"}
+{"name":"E-secondary-mossAtelier-menu-search-100-keyboard","cover":358,"outer":0,"field":null}
+{"name":"E-secondary-mossAtelier-menu-search-100-dismissed","cover":0,"outer":0,"field":null}
+{"name":"E-secondary-mossAtelier-menu-search-200-keyboard","cover":358,"outer":0,"field":null}
+{"name":"E-secondary-mossAtelier-menu-search-200-dismissed","cover":0,"outer":0,"field":null}
+{"name":"E-secondary-mossAtelier-note-100","cover":0,"outer":0,"field":"Close Wall Statement"}
+{"name":"E-secondary-mossAtelier-note-200","cover":0,"outer":0,"field":"Close Wall Statement"}
+{"name":"E-role-member-100","cover":0,"outer":0,"field":"Verse menu"}
+{"name":"E-role-member-200","cover":0,"outer":0,"field":"Verse menu"}
+{"name":"E-role-member-task","cover":0,"outer":0,"field":null}
+{"name":"E-role-visitor-100","cover":0,"outer":0,"field":"Verse menu"}
+{"name":"E-role-visitor-200","cover":0,"outer":0,"field":"Verse menu"}
+{"name":"E-role-visitor-task","cover":0,"outer":0,"field":null}

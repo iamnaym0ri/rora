@@ -1,0 +1,291 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-cabinet-mossatelier-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Exit Verse",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 67.82222366333008,
+        "bottom": 85,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 376.0000190734863,
+        "bottom": 85,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 70.4000015258789,
+        "bottom": 138.71111297607422,
+        "left": 8
+      }
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 72.4000015258789,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 134.8000030517578,
+        "bottom": 138.71111297607422,
+        "left": 72.4000015258789
+      }
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 136.8000030517578,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 199.20000457763672,
+        "bottom": 138.71111297607422,
+        "left": 136.8000030517578
+      }
+    },
+    {
+      "label": "Studio Materials",
+      "text": "",
+      "rect": {
+        "x": 201.20001220703125,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 263.60001373291016,
+        "bottom": 138.71111297607422,
+        "left": 201.20001220703125
+      }
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 265.6000061035156,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 328.00000762939453,
+        "bottom": 138.71111297607422,
+        "left": 265.6000061035156
+      }
+    },
+    {
+      "label": "Index and filters",
+      "text": "",
+      "rect": {
+        "x": 332,
+        "y": 94.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 376,
+        "bottom": 138.71111297607422,
+        "left": 332
+      }
+    },
+    {
+      "label": "Open Tidewrack No. 3",
+      "text": "Tidewrack No. 3\nOil on linen · 2024\nTidewrack\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 272.3611145019531,
+        "width": 352,
+        "height": 155.91111755371094,
+        "top": 272.3611145019531,
+        "right": 368,
+        "bottom": 428.27223205566406,
+        "left": 16
+      }
+    },
+    {
+      "label": "Open An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+      "text": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel · 2025\nLong Horizons\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 428.2722473144531,
+        "width": 352,
+        "height": 224.11111450195312,
+        "top": 428.2722473144531,
+        "right": 368,
+        "bottom": 652.3833618164062,
+        "left": 16
+      }
+    },
+    {
+      "label": "Open Untitled (Green Field)",
+      "text": "Untitled (Green Field)\nGouache · 2025\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 652.3833618164062,
+        "width": 352,
+        "height": 155.91111755371094,
+        "top": 652.3833618164062,
+        "right": 368,
+        "bottom": 808.2944793701172,
+        "left": 16
+      }
+    },
+    {
+      "label": "Open Winter Ledger",
+      "text": "This work's image is being moved to protected storage.\nWinter Ledger\nInk on paper · 2023\nTidewrack\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 808.29443359375,
+        "width": 352,
+        "height": 155.91111755371094,
+        "top": 808.29443359375,
+        "right": 368,
+        "bottom": 964.2055511474609,
+        "left": 16
+      }
+    },
+    {
+      "label": "Open Members Preview",
+      "text": "Members Preview\nGouache · 2025\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 964.20556640625,
+        "width": 352,
+        "height": 155.91111755371094,
+        "top": 964.20556640625,
+        "right": 368,
+        "bottom": 1120.116683959961,
+        "left": 16
+      }
+    },
+    {
+      "label": "Open Unreleased Draft",
+      "text": "Unreleased Draft\nInk · 2025\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 1120.11669921875,
+        "width": 352,
+        "height": 155.91111755371094,
+        "top": 1120.11669921875,
+        "right": 368,
+        "bottom": 1276.027816772461,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Tidewrack\n2 works",
+      "rect": {
+        "x": 16,
+        "y": 1326.4278564453125,
+        "width": 352,
+        "height": 44.977779388427734,
+        "top": 1326.4278564453125,
+        "right": 368,
+        "bottom": 1371.4056358337402,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Long Horizons\n1 works",
+      "rect": {
+        "x": 16,
+        "y": 1371.4056396484375,
+        "width": 352,
+        "height": 44.977779388427734,
+        "top": 1371.4056396484375,
+        "right": 368,
+        "bottom": 1416.3834190368652,
+        "left": 16
+      }
+    }
+  ],
+  "text": "Moss Atelier cabinet V2\nMoss Atelier cabinet V2\n\nPaintings and works on paper from a coastal studio.\n\nCatalogue\nTidewrack No. 3\nOil on linen · 2024\nTidewrack\nMara Vale\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel · 2025\nLong Horizons\nMara Vale\nUntitled (Green Field)\nGouache · 2025\nMara Vale\nThis work's image is being moved to protected storage.\nWinter Ledger\nInk on paper · 2023\nTidewrack\nMara Vale\nMembers Preview\nGouache · 2025\nMara Vale\nUnreleased Draft\nInk · 2025\nMara Vale\nSeries\nTidewrack\n2 works\nLong Horizons\n1 works",
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/a0cbb7c7-fc99-4f09-b82d-22b03dc9a249",
+      "w": 1600,
+      "h": 900
+    },
+    {
+      "src": "blob:https://b6-reader-fixture.local/6036a2ce-cd4d-42b0-9928-64c6d21b0abb",
+      "w": 900,
+      "h": 1400
+    },
+    {
+      "src": "blob:https://b6-reader-fixture.local/afbc56af-6620-4acc-94e3-e3d6b7b2d3a3",
+      "w": 1200,
+      "h": 1200
+    },
+    {
+      "src": "blob:https://b6-reader-fixture.local/0a39b0b8-3834-41ed-b9c0-a9d046bf1b38",
+      "w": 1400,
+      "h": 1000
+    },
+    {
+      "src": "blob:https://b6-reader-fixture.local/8fede312-af45-4660-aba4-fddd71bdb16c",
+      "w": 1000,
+      "h": 1250
+    }
+  ],
+  "inert": false
+}

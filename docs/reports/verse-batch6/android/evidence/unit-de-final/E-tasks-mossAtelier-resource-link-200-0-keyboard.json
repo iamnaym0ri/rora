@@ -1,0 +1,224 @@
+{
+  "source": "446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49",
+  "fixtureSha256": "f1d675889d1b13123251866f20b983ec0a7dd8bc0de799e05100d4418980daf4",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 32.71111297607422,
+      "y": 366.4666748046875,
+      "width": 318.5777893066406,
+      "height": 49.42222213745117,
+      "top": 366.4666748046875,
+      "right": 351.28890228271484,
+      "bottom": 415.8888969421387,
+      "left": 32.71111297607422
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 84,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 84,
+        "right": 77.42222595214844,
+        "bottom": 128,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "LINK",
+      "rect": {
+        "x": 18,
+        "y": 76.75555419921875,
+        "width": 108.86666870117188,
+        "height": 44,
+        "top": 76.75555419921875,
+        "right": 126.86666870117188,
+        "bottom": 120.75555419921875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "TEXT",
+      "rect": {
+        "x": 134.86666870117188,
+        "y": 76.75555419921875,
+        "width": 108.86666870117188,
+        "height": 44,
+        "top": 76.75555419921875,
+        "right": 243.73333740234375,
+        "bottom": 120.75555419921875,
+        "left": 134.86666870117188
+      }
+    },
+    {
+      "label": null,
+      "text": "FILE",
+      "rect": {
+        "x": 251.73333740234375,
+        "y": 76.75555419921875,
+        "width": 108.86666870117188,
+        "height": 44,
+        "top": 76.75555419921875,
+        "right": 360.6000061035156,
+        "bottom": 120.75555419921875,
+        "left": 251.73333740234375
+      }
+    },
+    {
+      "label": null,
+      "text": "IMPORT STARTER PACK",
+      "rect": {
+        "x": 18,
+        "y": 128.75555419921875,
+        "width": 339.26666259765625,
+        "height": 44,
+        "top": 128.75555419921875,
+        "right": 357.26666259765625,
+        "bottom": 172.75555419921875,
+        "left": 18
+      }
+    },
+    {
+      "label": "About resource storage",
+      "text": "",
+      "rect": {
+        "x": 18,
+        "y": 180.75555419921875,
+        "width": 44,
+        "height": 44,
+        "top": 180.75555419921875,
+        "right": 62,
+        "bottom": 224.75555419921875,
+        "left": 18
+      }
+    },
+    {
+      "label": "Close create form",
+      "text": "",
+      "rect": {
+        "x": 307.2889099121094,
+        "y": 261.66668701171875,
+        "width": 44,
+        "height": 44,
+        "top": 261.66668701171875,
+        "right": 351.2889099121094,
+        "bottom": 305.66668701171875,
+        "left": 307.2889099121094
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 32.71111297607422,
+        "y": 884.6278076171875,
+        "width": 44,
+        "height": 44,
+        "top": 884.6278076171875,
+        "right": 76.71111297607422,
+        "bottom": 928.6278076171875,
+        "left": 32.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "CREATE RESOURCE",
+      "rect": {
+        "x": 84.71111297607422,
+        "y": 884.6278076171875,
+        "width": 228.1444549560547,
+        "height": 44,
+        "top": 884.6278076171875,
+        "right": 312.8555679321289,
+        "bottom": 928.6278076171875,
+        "left": 84.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Wall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 955.3389282226562,
+        "width": 348,
+        "height": 225.6666717529297,
+        "top": 955.3389282226562,
+        "right": 366,
+        "bottom": 1181.005599975586,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Link\nexample.com\nLINK\nPUBLIC\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 1189.005615234375,
+        "width": 348,
+        "height": 185.6444549560547,
+        "top": 1189.005615234375,
+        "right": 366,
+        "bottom": 1374.6500701904297,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 1382.6500244140625,
+        "width": 348,
+        "height": 185.6444549560547,
+        "top": 1382.6500244140625,
+        "right": 366,
+        "bottom": 1568.2944793701172,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Credits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 1576.29443359375,
+        "width": 348,
+        "height": 185.6444549560547,
+        "top": 1576.29443359375,
+        "right": 366,
+        "bottom": 1761.9388885498047,
+        "left": 18
+      }
+    }
+  ],
+  "text": "Moss Atelier homeRail V1\nResources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nAdd link\nTITLE\nURL\nDESCRIPTION\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nCREATE RESOURCE\nWall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE\nPress Link\nexample.com\nLINK\nPUBLIC\nACTIVE\nPress Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE\nCredits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE\n\nPick something to see its details and what you can do with it.",
+  "images": [],
+  "inert": true
+}

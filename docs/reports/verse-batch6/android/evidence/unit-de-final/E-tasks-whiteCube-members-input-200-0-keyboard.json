@@ -1,0 +1,112 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-homerail-whitecube-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 44.96666717529297,
+      "y": 176.71112060546875,
+      "width": 316.3222351074219,
+      "height": 42.57777786254883,
+      "top": 176.71112060546875,
+      "right": 361.28890228271484,
+      "bottom": 219.28889846801758,
+      "left": 44.96666717529297
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 84,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 84,
+        "right": 77.42222595214844,
+        "bottom": 128,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "REFRESH",
+      "rect": {
+        "x": 18,
+        "y": 361.4222412109375,
+        "width": 130.94444274902344,
+        "height": 40,
+        "top": 361.4222412109375,
+        "right": 148.94444274902344,
+        "bottom": 401.4222412109375,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "ROLES",
+      "rect": {
+        "x": 158.94444274902344,
+        "y": 361.4222412109375,
+        "width": 100.227783203125,
+        "height": 40,
+        "top": 361.4222412109375,
+        "right": 259.17222595214844,
+        "bottom": 401.4222412109375,
+        "left": 158.94444274902344
+      }
+    },
+    {
+      "label": null,
+      "text": "M\nMara Vale · you\n@mara_vale\nOWNER",
+      "rect": {
+        "x": 18,
+        "y": 459.0222473144531,
+        "width": 348,
+        "height": 60.4444465637207,
+        "top": 459.0222473144531,
+        "right": 366,
+        "bottom": 519.4666938781738,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "A\nAda Member\n@ada",
+      "rect": {
+        "x": 18,
+        "y": 527.4666748046875,
+        "width": 348,
+        "height": 53.02222442626953,
+        "top": 527.4666748046875,
+        "right": 366,
+        "bottom": 580.488899230957,
+        "left": 18
+      }
+    }
+  ],
+  "text": "White Cube homeRail V1\nMembers\nREFRESH\nROLES\n2 PEOPLE\nM\nMara Vale · you\n@mara_vale\nOWNER\nA\nAda Member\n@ada",
+  "images": [],
+  "inert": true
+}

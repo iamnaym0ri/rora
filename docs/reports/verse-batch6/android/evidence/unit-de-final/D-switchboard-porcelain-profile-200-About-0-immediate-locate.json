@@ -1,0 +1,20 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T00:19:49.675Z",
+  "ok": true,
+  "pid": "22484",
+  "element": {
+    "x": 526,
+    "y": 1113,
+    "css": {
+      "x": 187,
+      "y": 396,
+      "w": 313,
+      "h": 317
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "textarea",
+    "label": "A careful observer."
+  }
+}

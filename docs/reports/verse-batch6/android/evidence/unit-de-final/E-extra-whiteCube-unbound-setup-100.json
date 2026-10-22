@@ -1,0 +1,167 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-homerail-whitecube-owner-unbound/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(13, 13, 16)",
+  "font": "Inter, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 44,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 44,
+        "right": 77.42222595214844,
+        "bottom": 88,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 374.3333435058594,
+        "width": 61.4444465637207,
+        "height": 36,
+        "top": 374.3333435058594,
+        "right": 106.86666870117188,
+        "bottom": 410.3333435058594,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 504.3555603027344,
+        "width": 61.4444465637207,
+        "height": 36,
+        "top": 504.3555603027344,
+        "right": 106.86666870117188,
+        "bottom": 540.3555603027344,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 634.3778076171875,
+        "width": 61.4444465637207,
+        "height": 36,
+        "top": 634.3778076171875,
+        "right": 106.86666870117188,
+        "bottom": 670.3778076171875,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 764.4000244140625,
+        "width": 61.4444465637207,
+        "height": 36,
+        "top": 764.4000244140625,
+        "right": 106.86666870117188,
+        "bottom": 800.4000244140625,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 894.4222412109375,
+        "width": 61.4444465637207,
+        "height": 36,
+        "top": 894.4222412109375,
+        "right": 106.86666870117188,
+        "bottom": 930.4222412109375,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 1024.4444580078125,
+        "width": 61.4444465637207,
+        "height": 36,
+        "top": 1024.4444580078125,
+        "right": 106.86666870117188,
+        "bottom": 1060.4444580078125,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 1154.4666748046875,
+        "width": 61.4444465637207,
+        "height": 36,
+        "top": 1154.4666748046875,
+        "right": 106.86666870117188,
+        "bottom": 1190.4666748046875,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open setup checklist\nReveal the first-run steps for hanging your Showcase Wall.",
+      "rect": {
+        "x": 34.71111297607422,
+        "y": 1216.1778564453125,
+        "width": 314.5777893066406,
+        "height": 79.73333740234375,
+        "top": 1216.1778564453125,
+        "right": 349.28890228271484,
+        "bottom": 1295.9111938476562,
+        "left": 34.71111297607422
+      }
+    }
+  ],
+  "text": "White Cube homeRail unbound\nSetup\nGetting set up\nSteps are checked off only after they are completed.\nTO DO\nAdd a wall statement\nTell visitors what this wall presents.\nOpen\nTO DO\nPublish your first work\nAdd an image work with a title and statement.\nOpen\nTO DO\nAdd work details\nAdd medium, year, credits, or process notes.\nOpen\nTO DO\nFeature one work\nChoose the piece visitors should open first.\nOpen\nTO DO\nAdd a material\nKeep a press note, file, or link near the wall.\nOpen\nTO DO\nCreate a series\nGroup related works under a series name.\nOpen\nTO DO\nShare the wall\nCopy a link to invite visitors into the wall.\nOpen\nOpen setup checklist\nReveal the first-run steps for hanging your Showcase Wall.\nPins\nWhere things are pinned in this Verse.\nNothing is pinned here yet.\nInvites\nInvitations cannot be managed here, and the invite list is unavailable.",
+  "images": [],
+  "inert": true
+}

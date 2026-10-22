@@ -1,0 +1,26 @@
+{
+  "evidence": "native",
+  "started": 1792630134780,
+  "tapped": 1792630134921,
+  "backFinished": 1792630135024,
+  "delayAfterTapMs": 0,
+  "locate": {
+    "evidence": "js-inspection",
+    "at": "2026-10-22T00:48:54.384Z",
+    "element": {
+      "x": 90,
+      "y": 978,
+      "css": {
+        "x": 32,
+        "y": 347.5666809082031,
+        "w": 343.1111145019531,
+        "h": 62.266666412353516
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "INPUT"
+    }
+  },
+  "source": "112d405526a2ae0ebc02e531799927f0c3a31973",
+  "fixtureSha256": "7d257f7bffa91684a707f16805e0544bf30894f7b59608588b19b82ad6e8d1f9"
+}

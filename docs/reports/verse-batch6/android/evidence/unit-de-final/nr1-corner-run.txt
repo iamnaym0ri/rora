@@ -1,0 +1,10 @@
+{"name":"E-nr1-corner-0-keyboard","cover":358,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-nr1-corner-0-dismissed","cover":0,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-nr1-corner-1-keyboard","cover":358,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-nr1-corner-1-dismissed","cover":0,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-nr1-corner-2-keyboard","cover":358,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-nr1-corner-2-dismissed","cover":0,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-nr1-corner-3-keyboard","cover":358,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-nr1-corner-3-dismissed","cover":0,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-nr1-corner-4-keyboard","cover":358,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-nr1-corner-4-dismissed","cover":0,"outer":0,"field":"sw-wall-statement"}

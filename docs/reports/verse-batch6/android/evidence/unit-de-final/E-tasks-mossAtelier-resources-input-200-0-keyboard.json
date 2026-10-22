@@ -1,0 +1,182 @@
+{
+  "source": "446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49",
+  "fixtureSha256": "f1d675889d1b13123251866f20b983ec0a7dd8bc0de799e05100d4418980daf4",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 44.96666717529297,
+      "y": 176.71112060546875,
+      "width": 316.3222351074219,
+      "height": 42.57777786254883,
+      "top": 176.71112060546875,
+      "right": 361.28890228271484,
+      "bottom": 219.28889846801758,
+      "left": 44.96666717529297
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 84,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 84,
+        "right": 77.42222595214844,
+        "bottom": 128,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "LINK",
+      "rect": {
+        "x": 18,
+        "y": 586.6222534179688,
+        "width": 108.86666870117188,
+        "height": 44,
+        "top": 586.6222534179688,
+        "right": 126.86666870117188,
+        "bottom": 630.6222534179688,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "TEXT",
+      "rect": {
+        "x": 134.86666870117188,
+        "y": 586.6222534179688,
+        "width": 108.86666870117188,
+        "height": 44,
+        "top": 586.6222534179688,
+        "right": 243.73333740234375,
+        "bottom": 630.6222534179688,
+        "left": 134.86666870117188
+      }
+    },
+    {
+      "label": null,
+      "text": "FILE",
+      "rect": {
+        "x": 251.73333740234375,
+        "y": 586.6222534179688,
+        "width": 108.86666870117188,
+        "height": 44,
+        "top": 586.6222534179688,
+        "right": 360.6000061035156,
+        "bottom": 630.6222534179688,
+        "left": 251.73333740234375
+      }
+    },
+    {
+      "label": null,
+      "text": "IMPORT STARTER PACK",
+      "rect": {
+        "x": 18,
+        "y": 638.6222534179688,
+        "width": 339.26666259765625,
+        "height": 44,
+        "top": 638.6222534179688,
+        "right": 357.26666259765625,
+        "bottom": 682.6222534179688,
+        "left": 18
+      }
+    },
+    {
+      "label": "About resource storage",
+      "text": "",
+      "rect": {
+        "x": 18,
+        "y": 690.6222534179688,
+        "width": 44,
+        "height": 44,
+        "top": 690.6222534179688,
+        "right": 62,
+        "bottom": 734.6222534179688,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Wall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 746.6222534179688,
+        "width": 348,
+        "height": 225.6666717529297,
+        "top": 746.6222534179688,
+        "right": 366,
+        "bottom": 972.2889251708984,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Link\nexample.com\nLINK\nPUBLIC\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 980.2889404296875,
+        "width": 348,
+        "height": 185.6444549560547,
+        "top": 980.2889404296875,
+        "right": 366,
+        "bottom": 1165.9333953857422,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 1173.933349609375,
+        "width": 348,
+        "height": 185.6444549560547,
+        "top": 1173.933349609375,
+        "right": 366,
+        "bottom": 1359.5778045654297,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Credits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 1367.5777587890625,
+        "width": 348,
+        "height": 185.6444549560547,
+        "top": 1367.5777587890625,
+        "right": 366,
+        "bottom": 1553.2222137451172,
+        "left": 18
+      }
+    }
+  ],
+  "text": "Moss Atelier homeRail V1\nResources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nWall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE\nPress Link\nexample.com\nLINK\nPUBLIC\nACTIVE\nPress Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE\nCredits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE\n\nPick something to see its details and what you can do with it.",
+  "images": [],
+  "inert": true
+}

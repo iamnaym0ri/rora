@@ -1,0 +1,98 @@
+{
+  "source": "157166a77a93549642dc7d6e9447f4f23538e6f9",
+  "fixtureSha256": "3eff12a2c1502ba3c797b67797d2371d429758039bdb503670197c320b562eeb",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 201.35556030273438,
+    "width": 384,
+    "height": 630.6444702148438,
+    "top": 201.35556030273438,
+    "right": 384,
+    "bottom": 832.0000305175781,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BUTTON",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 12.711111068725586,
+      "y": 301.17779541015625,
+      "width": 358.5777893066406,
+      "height": 104.06111145019531,
+      "top": 301.17779541015625,
+      "right": 371.2889003753662,
+      "bottom": 405.23890686035156,
+      "left": 12.711111068725586
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": null,
+      "text": "Take photo\nUse the camera",
+      "rect": {
+        "x": 12.711111068725586,
+        "y": 301.17779541015625,
+        "width": 358.5777893066406,
+        "height": 104.06111145019531,
+        "top": 301.17779541015625,
+        "right": 371.2889003753662,
+        "bottom": 405.23890686035156,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Choose photos or videos\nFrom your gallery",
+      "rect": {
+        "x": 12.711111068725586,
+        "y": 413.2388916015625,
+        "width": 358.5777893066406,
+        "height": 148.2166748046875,
+        "top": 413.2388916015625,
+        "right": 371.2889003753662,
+        "bottom": 561.45556640625,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Choose files\nAnything saved on your phone",
+      "rect": {
+        "x": 12.711111068725586,
+        "y": 569.45556640625,
+        "width": 358.5777893066406,
+        "height": 140.54444885253906,
+        "top": 569.45556640625,
+        "right": 371.2889003753662,
+        "bottom": 710.0000152587891,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 12.711111068725586,
+        "y": 722,
+        "width": 358.5777893066406,
+        "height": 48,
+        "top": 722,
+        "right": 371.2889003753662,
+        "bottom": 770,
+        "left": 12.711111068725586
+      }
+    }
+  ],
+  "text": "Choose attachment\nTake photo\nUse the camera\nChoose photos or videos\nFrom your gallery\nChoose files\nAnything saved on your phone",
+  "images": [],
+  "inert": false
+}

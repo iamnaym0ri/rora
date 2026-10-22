@@ -1,0 +1,20 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T00:07:01.891Z",
+  "ok": true,
+  "pid": "22484",
+  "element": {
+    "x": 540,
+    "y": 1972,
+    "css": {
+      "x": 192,
+      "y": 701,
+      "w": 351,
+      "h": 44
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "textarea",
+    "label": "Message Open conversation"
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-cabinet-mossatelier-owner-v2/feed?work=8102",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 67.82222366333008,
+        "bottom": 85,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 376.0000190734863,
+        "bottom": 85,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 70.4000015258789,
+        "bottom": 138.71111297607422,
+        "left": 8
+      }
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 72.4000015258789,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 134.8000030517578,
+        "bottom": 138.71111297607422,
+        "left": 72.4000015258789
+      }
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 136.8000030517578,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 199.20000457763672,
+        "bottom": 138.71111297607422,
+        "left": 136.8000030517578
+      }
+    },
+    {
+      "label": "Studio Materials",
+      "text": "",
+      "rect": {
+        "x": 201.20001220703125,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 263.60001373291016,
+        "bottom": 138.71111297607422,
+        "left": 201.20001220703125
+      }
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 265.6000061035156,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 328.00000762939453,
+        "bottom": 138.71111297607422,
+        "left": 265.6000061035156
+      }
+    },
+    {
+      "label": "Index and filters",
+      "text": "",
+      "rect": {
+        "x": 332,
+        "y": 94.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 376,
+        "bottom": 138.71111297607422,
+        "left": 332
+      }
+    },
+    {
+      "label": "Share work",
+      "text": "",
+      "rect": {
+        "x": 240.35556030273438,
+        "y": 248.57778930664062,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 248.57778930664062,
+        "right": 300.17778396606445,
+        "bottom": 292.5777893066406,
+        "left": 240.35556030273438
+      }
+    },
+    {
+      "label": "Manage work",
+      "text": "",
+      "rect": {
+        "x": 308.17779541015625,
+        "y": 248.57778930664062,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 248.57778930664062,
+        "right": 368.0000190734863,
+        "bottom": 292.5777893066406,
+        "left": 308.17779541015625
+      }
+    },
+    {
+      "label": "Send discussion entry",
+      "text": "",
+      "rect": {
+        "x": 309.2889099121094,
+        "y": 2500.772216796875,
+        "width": 44,
+        "height": 44,
+        "top": 2500.772216796875,
+        "right": 353.2889099121094,
+        "bottom": 2544.772216796875,
+        "left": 309.2889099121094
+      }
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2668.683349609375,
+        "width": 44,
+        "height": 44,
+        "top": 2668.683349609375,
+        "right": 60,
+        "bottom": 2712.683349609375,
+        "left": 16
+      }
+    },
+    {
+      "label": "Report",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 2668.683349609375,
+        "width": 44,
+        "height": 44,
+        "top": 2668.683349609375,
+        "right": 111,
+        "bottom": 2712.683349609375,
+        "left": 67
+      }
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2818.594482421875,
+        "width": 44,
+        "height": 44,
+        "top": 2818.594482421875,
+        "right": 60,
+        "bottom": 2862.594482421875,
+        "left": 16
+      }
+    },
+    {
+      "label": "Edit",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 2818.594482421875,
+        "width": 44,
+        "height": 44,
+        "top": 2818.594482421875,
+        "right": 111,
+        "bottom": 2862.594482421875,
+        "left": 67
+      }
+    },
+    {
+      "label": "Delete",
+      "text": "",
+      "rect": {
+        "x": 118,
+        "y": 2818.594482421875,
+        "width": 44,
+        "height": 44,
+        "top": 2818.594482421875,
+        "right": 162,
+        "bottom": 2862.594482421875,
+        "left": 118
+      }
+    }
+  ],
+  "text": "Moss Atelier cabinet V2\nINSPECTION DESK\nRECORD 8102\nWITHIN THE CATALOGUE\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\n\nMara Vale\n\nMIXED MEDIA ON PANEL · 2025\nLONG HORIZONS\n17 VIEWS\nSTORY\n\nThis work began as a set of tidal rubbings taken on the north jetty over three winters. The surface was built up in thin glazes and then scraped back until only the salt line remained, which is the part of the story the picture keeps and the notebooks do not. It was finished in a borrowed studio during a week of storms, and the last mark was made with the flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed.\n\nCREDITS\nStudio Vey, with printing by North Atelier and framing by Coastline Editions\nCLIENT\nA commissioning body with a very long institutional name indeed\nLOCATION\nShown at the North Atelier project space, second floor east gallery\nDIMENSIONS\n220 × 180 cm (framed)\nPROCESS\nA long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note.\nPUBLISHED\nJul 31, 2026\nDiscussion\nG\nGallery member\nOct 21, 2026\n\nAnother perspective.\n\nM\nMara Vale\nOct 21, 2026\n\nA careful look at this work.",
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/6036a2ce-cd4d-42b0-9928-64c6d21b0abb",
+      "w": 900,
+      "h": 1400
+    }
+  ],
+  "inert": false
+}

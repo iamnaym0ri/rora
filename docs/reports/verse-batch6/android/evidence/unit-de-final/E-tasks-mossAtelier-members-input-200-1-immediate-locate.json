@@ -1,0 +1,17 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T01:26:43.943Z",
+  "element": {
+    "x": 96,
+    "y": 910,
+    "css": {
+      "x": 34,
+      "y": 323.4222412109375,
+      "w": 348,
+      "h": 40
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "INPUT"
+  }
+}

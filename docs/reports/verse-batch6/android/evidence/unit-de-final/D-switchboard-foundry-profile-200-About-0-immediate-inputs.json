@@ -1,0 +1,29 @@
+{
+  "evidence": "native",
+  "started": 1792627862792,
+  "tapped": 1792627862917,
+  "backFinished": 1792627863053,
+  "delayAfterTapMs": 0,
+  "locate": {
+    "evidence": "js-inspection",
+    "at": "2026-10-22T00:11:02.745Z",
+    "ok": true,
+    "pid": "22484",
+    "element": {
+      "x": 526,
+      "y": 1135,
+      "css": {
+        "x": 187,
+        "y": 404,
+        "w": 313,
+        "h": 317
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "textarea",
+      "label": "A careful observer."
+    }
+  },
+  "source": "c1c0390257cb247ef3433fe02f9320f23784bddc",
+  "fixtureSha256": "956dd8212bceddf3191b458e9e781728d77f1fdebde157dd734df8739dd9fba1"
+}

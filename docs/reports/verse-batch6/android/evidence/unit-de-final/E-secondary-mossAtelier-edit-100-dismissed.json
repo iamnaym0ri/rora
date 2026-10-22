@@ -1,0 +1,244 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "",
+    "label": "Edit comment",
+    "rect": {
+      "x": 30.711111068725586,
+      "y": 193.43333435058594,
+      "width": 313.68890380859375,
+      "height": 92,
+      "top": 193.43333435058594,
+      "right": 344.40001487731934,
+      "bottom": 285.43333435058594,
+      "left": 30.711111068725586
+    },
+    "value": "A careful look at this work."
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 67.82222366333008,
+        "bottom": 85,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 376.0000190734863,
+        "bottom": 85,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Share work",
+      "text": "",
+      "rect": {
+        "x": 231.4666748046875,
+        "y": -787.5556030273438,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": -787.5556030273438,
+        "right": 291.2888984680176,
+        "bottom": -743.5556030273438,
+        "left": 231.4666748046875
+      }
+    },
+    {
+      "label": "Manage work",
+      "text": "",
+      "rect": {
+        "x": 299.2889099121094,
+        "y": -787.5556030273438,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": -787.5556030273438,
+        "right": 359.11113357543945,
+        "bottom": -743.5556030273438,
+        "left": 299.2889099121094
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Link\nLINK",
+      "rect": {
+        "x": 16,
+        "y": -77.92222595214844,
+        "width": 343.1111145019531,
+        "height": 60.583335876464844,
+        "top": -77.92222595214844,
+        "right": 359.1111145019531,
+        "bottom": -17.338890075683594,
+        "left": 16
+      }
+    },
+    {
+      "label": "Cancel edit",
+      "text": "",
+      "rect": {
+        "x": 300.3999938964844,
+        "y": 131.43333435058594,
+        "width": 44,
+        "height": 44,
+        "top": 131.43333435058594,
+        "right": 344.3999938964844,
+        "bottom": 175.43333435058594,
+        "left": 300.3999938964844
+      }
+    },
+    {
+      "label": "Update comment",
+      "text": "",
+      "rect": {
+        "x": 300.3999938964844,
+        "y": 293.433349609375,
+        "width": 44,
+        "height": 44,
+        "top": 293.433349609375,
+        "right": 344.3999938964844,
+        "bottom": 337.433349609375,
+        "left": 300.3999938964844
+      }
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 461.3444519042969,
+        "width": 44,
+        "height": 44,
+        "top": 461.3444519042969,
+        "right": 60,
+        "bottom": 505.3444519042969,
+        "left": 16
+      }
+    },
+    {
+      "label": "Report",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 461.3444519042969,
+        "width": 44,
+        "height": 44,
+        "top": 461.3444519042969,
+        "right": 111,
+        "bottom": 505.3444519042969,
+        "left": 67
+      }
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 81.5999984741211,
+        "bottom": 780,
+        "left": 8
+      }
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 81.5999984741211,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 155.1999969482422,
+        "bottom": 780,
+        "left": 81.5999984741211
+      }
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 155.1999969482422,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 228.79999542236328,
+        "bottom": 780,
+        "left": 155.1999969482422
+      }
+    },
+    {
+      "label": "Studio Materials",
+      "text": "",
+      "rect": {
+        "x": 228.8000030517578,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 302.4000015258789,
+        "bottom": 780,
+        "left": 228.8000030517578
+      }
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 302.3999938964844,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 375.99999237060547,
+        "bottom": 780,
+        "left": 302.3999938964844
+      }
+    }
+  ],
+  "text": "Moss Atelier homeRail V2\nFEATURED WORK\nTidewrack No. 3\n\nMara Vale\n\nOIL ON LINEN · 2024\nTIDEWRACK\n17 VIEWS\nSTORY\n\nA study of salt and erosion along the north jetty, made across three winters.\n\nCREDITS\nStudio Vey\nPUBLISHED\nJul 31, 2026\nSTUDIO MATERIALS\nPress Link\nLINK\nDiscussion\nEditing your comment.\nG\nGallery member\nOct 21, 2026\n\nAnother perspective.\n\nM\nMara Vale\nOct 21, 2026\n\nA careful look at this work.",
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/0c987476-b1a4-4455-a439-c6c98ebdc85c",
+      "w": 1600,
+      "h": 900
+    }
+  ],
+  "inert": false
+}

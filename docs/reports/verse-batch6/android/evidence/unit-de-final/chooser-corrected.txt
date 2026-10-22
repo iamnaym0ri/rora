@@ -1,0 +1,7 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 tests\visual\verse-b6-showcase-device-chooser.spec.ts:6:50 › whiteCube attachment chooser belongs to the Verse and Back retains the editor (15.8s)
+  ok 2 tests\visual\verse-b6-showcase-device-chooser.spec.ts:6:50 › mossAtelier attachment chooser belongs to the Verse and Back retains the editor (5.2s)
+
+  2 passed (25.5s)

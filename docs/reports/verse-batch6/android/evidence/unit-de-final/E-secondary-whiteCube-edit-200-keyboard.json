@@ -1,0 +1,174 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-homerail-whitecube-owner-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "",
+    "label": "Edit comment",
+    "rect": {
+      "x": 30.711111068725586,
+      "y": 179.3000030517578,
+      "width": 313.68890380859375,
+      "height": 126.62222290039062,
+      "top": 179.3000030517578,
+      "right": 344.40001487731934,
+      "bottom": 305.92222595214844,
+      "left": 30.711111068725586
+    },
+    "value": "A careful look at this work."
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 43,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 43,
+        "right": 67.82222366333008,
+        "bottom": 87,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 43,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 43,
+        "right": 376.0000190734863,
+        "bottom": 87,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Share work",
+      "text": "",
+      "rect": {
+        "x": 231.4666748046875,
+        "y": -1346.755615234375,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": -1346.755615234375,
+        "right": 291.2888984680176,
+        "bottom": -1302.755615234375,
+        "left": 231.4666748046875
+      }
+    },
+    {
+      "label": "Manage work",
+      "text": "",
+      "rect": {
+        "x": 299.2889099121094,
+        "y": -1346.755615234375,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": -1346.755615234375,
+        "right": 359.11113357543945,
+        "bottom": -1302.755615234375,
+        "left": 299.2889099121094
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Link\nLINK",
+      "rect": {
+        "x": 16,
+        "y": -159.5722198486328,
+        "width": 343.1111145019531,
+        "height": 95.46111297607422,
+        "top": -159.5722198486328,
+        "right": 359.1111145019531,
+        "bottom": -64.1111068725586,
+        "left": 16
+      }
+    },
+    {
+      "label": "Cancel edit",
+      "text": "",
+      "rect": {
+        "x": 300.3999938964844,
+        "y": 117.30000305175781,
+        "width": 44,
+        "height": 44,
+        "top": 117.30000305175781,
+        "right": 344.3999938964844,
+        "bottom": 161.3000030517578,
+        "left": 300.3999938964844
+      }
+    },
+    {
+      "label": "Update comment",
+      "text": "",
+      "rect": {
+        "x": 300.3999938964844,
+        "y": 313.9222412109375,
+        "width": 44,
+        "height": 44,
+        "top": 313.9222412109375,
+        "right": 344.3999938964844,
+        "bottom": 357.9222412109375,
+        "left": 300.3999938964844
+      }
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 559.3333740234375,
+        "width": 44,
+        "height": 44,
+        "top": 559.3333740234375,
+        "right": 60,
+        "bottom": 603.3333740234375,
+        "left": 16
+      }
+    },
+    {
+      "label": "Report",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 559.3333740234375,
+        "width": 44,
+        "height": 44,
+        "top": 559.3333740234375,
+        "right": 111,
+        "bottom": 603.3333740234375,
+        "left": 67
+      }
+    }
+  ],
+  "text": "White Cube homeRail V2\nFEATURED WORK\nTidewrack No. 3\n\nMara Vale\n\nOIL ON LINEN · 2024\nTIDEWRACK\n17 VIEWS\nSTORY\n\nA study of salt and erosion along the north jetty, made across three winters.\n\nCREDITS\nStudio Vey\nPUBLISHED\nJul 31, 2026\nSTUDIO MATERIALS\nPress Link\nLINK\nDiscussion\nEditing your comment.\nG\nGallery member\nOct 21, 2026\n\nAnother perspective.\n\nM\nMara Vale\nOct 21, 2026\n\nA careful look at this work.",
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/0c987476-b1a4-4455-a439-c6c98ebdc85c",
+      "w": 1600,
+      "h": 900
+    }
+  ],
+  "inert": false
+}

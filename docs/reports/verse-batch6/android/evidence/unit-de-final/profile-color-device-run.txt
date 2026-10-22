@@ -1,0 +1,4 @@
+{"name":"D-final-color-foundry-100","cover":0,"outer":0,"field":null}
+{"name":"D-final-color-foundry-200","cover":0,"outer":0,"field":null}
+{"name":"D-final-color-porcelain-100","cover":0,"outer":0,"field":null}
+{"name":"D-final-color-porcelain-200","cover":0,"outer":0,"field":null}

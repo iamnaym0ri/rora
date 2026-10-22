@@ -1,0 +1,305 @@
+{
+  "variants": [
+    {
+      "slug": "night-margins",
+      "name": "Night Margins",
+      "archive": "The working archive",
+      "preset": 1,
+      "id": 990881,
+      "responseCount": 47
+    },
+    {
+      "slug": "daylight-letters",
+      "name": "Daylight Letters",
+      "archive": "Letters from the coast",
+      "preset": 0,
+      "id": 990882,
+      "responseCount": 47
+    },
+    {
+      "slug": "field-notebook",
+      "name": "Field Notebook",
+      "archive": "Collected observations",
+      "preset": 3,
+      "id": 990883,
+      "responseCount": 47
+    },
+    {
+      "slug": "reading-room-0",
+      "name": "Daylight Rooms",
+      "archive": "Letters from the coast",
+      "preset": 0,
+      "layoutKey": "reader.layout.reading_room.v1",
+      "id": 990884,
+      "responseCount": 47
+    },
+    {
+      "slug": "reading-room-1",
+      "name": "Night Rooms",
+      "archive": "The working archive",
+      "preset": 1,
+      "layoutKey": "reader.layout.reading_room.v1",
+      "id": 990885,
+      "responseCount": 47
+    },
+    {
+      "slug": "broadsheet-0",
+      "name": "Daylight Edition",
+      "archive": "Letters from the coast",
+      "preset": 0,
+      "layoutKey": "reader.layout.broadsheet.v1",
+      "id": 990886,
+      "responseCount": 47
+    },
+    {
+      "slug": "broadsheet-1",
+      "name": "Night Edition",
+      "archive": "The working archive",
+      "preset": 1,
+      "layoutKey": "reader.layout.broadsheet.v1",
+      "id": 990887,
+      "responseCount": 47
+    },
+    {
+      "slug": "studio-v1-0",
+      "name": "Daylight V1",
+      "archive": "Design study archive",
+      "preset": 0,
+      "version": "V1",
+      "id": 990888,
+      "responseCount": 47
+    },
+    {
+      "slug": "studio-v1-1",
+      "name": "Night V1",
+      "archive": "Design study archive",
+      "preset": 1,
+      "version": "V1",
+      "id": 990889,
+      "responseCount": 47
+    },
+    {
+      "slug": "studio-unbound-0",
+      "name": "Daylight unbound",
+      "archive": "Design study archive",
+      "preset": 0,
+      "version": "unbound",
+      "id": 990890,
+      "responseCount": 45
+    },
+    {
+      "slug": "studio-unbound-1",
+      "name": "Night unbound",
+      "archive": "Design study archive",
+      "preset": 1,
+      "version": "unbound",
+      "id": 990891,
+      "responseCount": 45
+    },
+    {
+      "id": 9623,
+      "slug": "foundry-switchboard",
+      "name": "Kiln Assembly",
+      "preset": 1,
+      "channelHub": true,
+      "layout": "switchboard",
+      "responseCount": 166
+    },
+    {
+      "id": 9624,
+      "slug": "porcelain-switchboard",
+      "name": "Open Bench",
+      "preset": 0,
+      "channelHub": true,
+      "layout": "switchboard",
+      "responseCount": 166
+    },
+    {
+      "id": 9625,
+      "slug": "foundry-stage-forward-rail",
+      "name": "Kiln Assembly Rail",
+      "preset": 1,
+      "channelHub": true,
+      "layout": "stage_forward_rail",
+      "responseCount": 166
+    },
+    {
+      "id": 9626,
+      "slug": "porcelain-stage-forward-rail",
+      "name": "Open Bench Rail",
+      "preset": 0,
+      "channelHub": true,
+      "layout": "stage_forward_rail",
+      "responseCount": 166
+    },
+    {
+      "id": 9627,
+      "slug": "foundry-community-map",
+      "name": "Kiln Assembly Terraces",
+      "preset": 1,
+      "channelHub": true,
+      "layout": "community_map",
+      "responseCount": 166
+    },
+    {
+      "id": 9628,
+      "slug": "porcelain-community-map",
+      "name": "Open Bench Terraces",
+      "preset": 0,
+      "channelHub": true,
+      "layout": "community_map",
+      "responseCount": 166
+    },
+    {
+      "layout": "homeRail",
+      "palette": "whiteCube",
+      "role": "owner",
+      "version": "V2",
+      "id": 9700,
+      "slug": "gallery-homerail-whitecube-owner-v2",
+      "name": "White Cube homeRail V2",
+      "preset": 0,
+      "showcase": true,
+      "responseCount": 23
+    },
+    {
+      "layout": "homeRail",
+      "palette": "mossAtelier",
+      "role": "owner",
+      "version": "V2",
+      "id": 9701,
+      "slug": "gallery-homerail-mossatelier-owner-v2",
+      "name": "Moss Atelier homeRail V2",
+      "preset": 1,
+      "showcase": true,
+      "responseCount": 23
+    },
+    {
+      "layout": "promenade",
+      "palette": "whiteCube",
+      "role": "owner",
+      "version": "V2",
+      "id": 9702,
+      "slug": "gallery-promenade-whitecube-owner-v2",
+      "name": "White Cube promenade V2",
+      "preset": 0,
+      "showcase": true,
+      "responseCount": 23
+    },
+    {
+      "layout": "promenade",
+      "palette": "mossAtelier",
+      "role": "owner",
+      "version": "V2",
+      "id": 9703,
+      "slug": "gallery-promenade-mossatelier-owner-v2",
+      "name": "Moss Atelier promenade V2",
+      "preset": 1,
+      "showcase": true,
+      "responseCount": 23
+    },
+    {
+      "layout": "cabinet",
+      "palette": "whiteCube",
+      "role": "owner",
+      "version": "V2",
+      "id": 9704,
+      "slug": "gallery-cabinet-whitecube-owner-v2",
+      "name": "White Cube cabinet V2",
+      "preset": 0,
+      "showcase": true,
+      "responseCount": 23
+    },
+    {
+      "layout": "cabinet",
+      "palette": "mossAtelier",
+      "role": "owner",
+      "version": "V2",
+      "id": 9705,
+      "slug": "gallery-cabinet-mossatelier-owner-v2",
+      "name": "Moss Atelier cabinet V2",
+      "preset": 1,
+      "showcase": true,
+      "responseCount": 23
+    },
+    {
+      "layout": "homeRail",
+      "palette": "whiteCube",
+      "role": "owner",
+      "version": "V1",
+      "id": 9706,
+      "slug": "gallery-homerail-whitecube-owner-v1",
+      "name": "White Cube homeRail V1",
+      "preset": 0,
+      "showcase": true,
+      "responseCount": 23
+    },
+    {
+      "layout": "homeRail",
+      "palette": "mossAtelier",
+      "role": "owner",
+      "version": "V1",
+      "id": 9707,
+      "slug": "gallery-homerail-mossatelier-owner-v1",
+      "name": "Moss Atelier homeRail V1",
+      "preset": 1,
+      "showcase": true,
+      "responseCount": 23
+    },
+    {
+      "layout": "homeRail",
+      "palette": "whiteCube",
+      "role": "owner",
+      "version": "unbound",
+      "id": 9708,
+      "slug": "gallery-homerail-whitecube-owner-unbound",
+      "name": "White Cube homeRail unbound",
+      "preset": 0,
+      "showcase": true,
+      "responseCount": 21
+    },
+    {
+      "layout": "homeRail",
+      "palette": "mossAtelier",
+      "role": "owner",
+      "version": "unbound",
+      "id": 9709,
+      "slug": "gallery-homerail-mossatelier-owner-unbound",
+      "name": "Moss Atelier homeRail unbound",
+      "preset": 1,
+      "showcase": true,
+      "responseCount": 21
+    },
+    {
+      "layout": "homeRail",
+      "palette": "whiteCube",
+      "role": "member",
+      "version": "V2",
+      "id": 9710,
+      "slug": "gallery-homerail-whitecube-member-v2",
+      "name": "White Cube homeRail member",
+      "preset": 0,
+      "showcase": true,
+      "responseCount": 23
+    },
+    {
+      "layout": "homeRail",
+      "palette": "whiteCube",
+      "role": "visitor",
+      "version": "V2",
+      "id": 9711,
+      "slug": "gallery-homerail-whitecube-visitor-v2",
+      "name": "White Cube homeRail visitor",
+      "preset": 0,
+      "showcase": true,
+      "responseCount": 23
+    }
+  ],
+  "assets": [
+    "fixture-art/I-1600x900.svg",
+    "fixture-art/II-900x1400.svg",
+    "fixture-art/III-1200x1200.svg",
+    "fixture-art/IV-1400x1000.svg",
+    "fixture-art/X-1000x1250.svg"
+  ]
+}

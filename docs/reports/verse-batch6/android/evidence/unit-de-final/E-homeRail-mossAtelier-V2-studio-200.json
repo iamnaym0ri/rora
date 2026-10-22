@@ -1,0 +1,224 @@
+{
+  "source": "112d405526a2ae0ebc02e531799927f0c3a31973",
+  "fixtureSha256": "7d257f7bffa91684a707f16805e0544bf30894f7b59608588b19b82ad6e8d1f9",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BUTTON",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 10,
+      "y": 184.88333129882812,
+      "width": 208,
+      "height": 44,
+      "top": 184.88333129882812,
+      "right": 218,
+      "bottom": 228.88333129882812,
+      "left": 10
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Open design map",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 84.58333587646484,
+        "width": 44,
+        "height": 44,
+        "top": 84.58333587646484,
+        "right": 52,
+        "bottom": 128.58333587646484,
+        "left": 8
+      }
+    },
+    {
+      "label": "Close Design Studio",
+      "text": "",
+      "rect": {
+        "x": 332,
+        "y": 84.58333587646484,
+        "width": 44,
+        "height": 44,
+        "top": 84.58333587646484,
+        "right": 376,
+        "bottom": 128.58333587646484,
+        "left": 332
+      }
+    },
+    {
+      "label": null,
+      "text": "Presets",
+      "rect": {
+        "x": 10,
+        "y": 184.88333129882812,
+        "width": 208,
+        "height": 44,
+        "top": 184.88333129882812,
+        "right": 218,
+        "bottom": 228.88333129882812,
+        "left": 10
+      }
+    },
+    {
+      "label": "Undo last change",
+      "text": "",
+      "rect": {
+        "x": 226,
+        "y": 184.88333129882812,
+        "width": 44,
+        "height": 44,
+        "top": 184.88333129882812,
+        "right": 270,
+        "bottom": 228.88333129882812,
+        "left": 226
+      }
+    },
+    {
+      "label": "Redo last undone change",
+      "text": "",
+      "rect": {
+        "x": 278,
+        "y": 184.88333129882812,
+        "width": 44,
+        "height": 44,
+        "top": 184.88333129882812,
+        "right": 322,
+        "bottom": 228.88333129882812,
+        "left": 278
+      }
+    },
+    {
+      "label": "Compare the recipe base and your preview",
+      "text": "",
+      "rect": {
+        "x": 330,
+        "y": 184.88333129882812,
+        "width": 44,
+        "height": 44,
+        "top": 184.88333129882812,
+        "right": 374,
+        "bottom": 228.88333129882812,
+        "left": 330
+      }
+    },
+    {
+      "label": null,
+      "text": "Preview",
+      "rect": {
+        "x": 8,
+        "y": 242.59445190429688,
+        "width": 182.5,
+        "height": 44,
+        "top": 242.59445190429688,
+        "right": 190.5,
+        "bottom": 286.5944519042969,
+        "left": 8
+      }
+    },
+    {
+      "label": null,
+      "text": "Presets",
+      "rect": {
+        "x": 193.5,
+        "y": 242.59445190429688,
+        "width": 182.5,
+        "height": 44,
+        "top": 242.59445190429688,
+        "right": 376,
+        "bottom": 286.5944519042969,
+        "left": 193.5
+      }
+    },
+    {
+      "label": null,
+      "text": "Desktop 1440\n▾",
+      "rect": {
+        "x": 12,
+        "y": 301.3055725097656,
+        "width": 182.5,
+        "height": 44,
+        "top": 301.3055725097656,
+        "right": 194.5,
+        "bottom": 345.3055725097656,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Default\n▾",
+      "rect": {
+        "x": 200.5,
+        "y": 301.3055725097656,
+        "width": 109.92778015136719,
+        "height": 44,
+        "top": 301.3055725097656,
+        "right": 310.4277801513672,
+        "bottom": 345.3055725097656,
+        "left": 200.5
+      }
+    },
+    {
+      "label": null,
+      "text": "Fit 28%\n▾",
+      "rect": {
+        "x": 12,
+        "y": 351.3055725097656,
+        "width": 115.3277816772461,
+        "height": 44,
+        "top": 351.3055725097656,
+        "right": 127.3277816772461,
+        "bottom": 395.3055725097656,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Add a Work",
+      "rect": {
+        "x": 197.3693389892578,
+        "y": 666.8375854492188,
+        "width": 36.92888641357422,
+        "height": 12.319965362548828,
+        "top": 666.8375854492188,
+        "right": 234.29822540283203,
+        "bottom": 679.1575508117676,
+        "left": 197.3693389892578
+      }
+    },
+    {
+      "label": null,
+      "text": "Review",
+      "rect": {
+        "x": 258.3944396972656,
+        "y": 721.3555908203125,
+        "width": 113.60556030273438,
+        "height": 44,
+        "top": 721.3555908203125,
+        "right": 372,
+        "bottom": 765.3555908203125,
+        "left": 258.3944396972656
+      }
+    }
+  ],
+  "text": "Design Studio\nMoss Atelier homeRail V2\nRecipe default\nPresets\nPreview\nPresets\nDesktop 1440\n▾\nDefault\n▾\nFit 28%\n▾\nWHOLE COMPOSITION · SPECIMEN\nRECIPE DEFAULT\nHome Rail\nWall\nWorks\nSeries\nStudio Materials\nArtist / About\nSYNTHETIC GALLERY · OPEN\nSHOWCASE · WALL\nLumen Studies\nFeaturing\nSTUDY IN AMBER · SYNTHETIC PLATE\nWorks\nFIELD I\nFIELD II\nFIELD III\nWork detail & Story\n\nA fixed reading surface inherits the wall without exposing its prose face.\n\nSeries\nThree studies\nArtist / About\nSynthetic profile copy\nStudio Materials\nReference · Process\nCOMPOSER\nAdd a Work\nWork discussion\nA synthetic comment specimen\nPreview · not applied\nPreviewing: Entire Verse\nRecipe default\nReview",
+  "images": [],
+  "inert": true
+}

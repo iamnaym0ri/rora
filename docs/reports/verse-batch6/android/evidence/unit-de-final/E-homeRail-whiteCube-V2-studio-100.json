@@ -1,0 +1,224 @@
+{
+  "source": "112d405526a2ae0ebc02e531799927f0c3a31973",
+  "fixtureSha256": "7d257f7bffa91684a707f16805e0544bf30894f7b59608588b19b82ad6e8d1f9",
+  "route": "/verse/gallery-homerail-whitecube-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BUTTON",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 10,
+      "y": 103.71111297607422,
+      "width": 208,
+      "height": 44,
+      "top": 103.71111297607422,
+      "right": 218,
+      "bottom": 147.71111297607422,
+      "left": 10
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Open design map",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 44,
+        "width": 44,
+        "height": 44,
+        "top": 44,
+        "right": 52,
+        "bottom": 88,
+        "left": 8
+      }
+    },
+    {
+      "label": "Close Design Studio",
+      "text": "",
+      "rect": {
+        "x": 332,
+        "y": 44,
+        "width": 44,
+        "height": 44,
+        "top": 44,
+        "right": 376,
+        "bottom": 88,
+        "left": 332
+      }
+    },
+    {
+      "label": null,
+      "text": "Presets",
+      "rect": {
+        "x": 10,
+        "y": 103.71111297607422,
+        "width": 208,
+        "height": 44,
+        "top": 103.71111297607422,
+        "right": 218,
+        "bottom": 147.71111297607422,
+        "left": 10
+      }
+    },
+    {
+      "label": "Undo last change",
+      "text": "",
+      "rect": {
+        "x": 226,
+        "y": 103.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 103.71111297607422,
+        "right": 270,
+        "bottom": 147.71111297607422,
+        "left": 226
+      }
+    },
+    {
+      "label": "Redo last undone change",
+      "text": "",
+      "rect": {
+        "x": 278,
+        "y": 103.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 103.71111297607422,
+        "right": 322,
+        "bottom": 147.71111297607422,
+        "left": 278
+      }
+    },
+    {
+      "label": "Compare the recipe base and your preview",
+      "text": "",
+      "rect": {
+        "x": 330,
+        "y": 103.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 103.71111297607422,
+        "right": 374,
+        "bottom": 147.71111297607422,
+        "left": 330
+      }
+    },
+    {
+      "label": null,
+      "text": "Preview",
+      "rect": {
+        "x": 8,
+        "y": 161.42222595214844,
+        "width": 182.5,
+        "height": 44,
+        "top": 161.42222595214844,
+        "right": 190.5,
+        "bottom": 205.42222595214844,
+        "left": 8
+      }
+    },
+    {
+      "label": null,
+      "text": "Presets",
+      "rect": {
+        "x": 193.5,
+        "y": 161.42222595214844,
+        "width": 182.5,
+        "height": 44,
+        "top": 161.42222595214844,
+        "right": 376,
+        "bottom": 205.42222595214844,
+        "left": 193.5
+      }
+    },
+    {
+      "label": null,
+      "text": "Desktop 1440\n▾",
+      "rect": {
+        "x": 12,
+        "y": 220.13333129882812,
+        "width": 103.46111297607422,
+        "height": 44,
+        "top": 220.13333129882812,
+        "right": 115.46111297607422,
+        "bottom": 264.1333312988281,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Default\n▾",
+      "rect": {
+        "x": 121.46111297607422,
+        "y": 220.13333129882812,
+        "width": 67.17778015136719,
+        "height": 44,
+        "top": 220.13333129882812,
+        "right": 188.6388931274414,
+        "bottom": 264.1333312988281,
+        "left": 121.46111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Fit 28%\n▾",
+      "rect": {
+        "x": 194.63890075683594,
+        "y": 220.13333129882812,
+        "width": 69.87777709960938,
+        "height": 44,
+        "top": 220.13333129882812,
+        "right": 264.5166778564453,
+        "bottom": 264.1333312988281,
+        "left": 194.63890075683594
+      }
+    },
+    {
+      "label": null,
+      "text": "Add a Work",
+      "rect": {
+        "x": 124.36444854736328,
+        "y": 547.4658203125,
+        "width": 18.461339950561523,
+        "height": 12.319965362548828,
+        "top": 547.4658203125,
+        "right": 142.8257884979248,
+        "bottom": 559.7857856750488,
+        "left": 124.36444854736328
+      }
+    },
+    {
+      "label": null,
+      "text": "Review",
+      "rect": {
+        "x": 300.49444580078125,
+        "y": 721.3555908203125,
+        "width": 71.50555419921875,
+        "height": 44,
+        "top": 721.3555908203125,
+        "right": 372,
+        "bottom": 765.3555908203125,
+        "left": 300.49444580078125
+      }
+    }
+  ],
+  "text": "Design Studio\nWhite Cube homeRail V2\nRecipe default\nPresets\nPreview\nPresets\nDesktop 1440\n▾\nDefault\n▾\nFit 28%\n▾\nWHOLE COMPOSITION · SPECIMEN\nRECIPE DEFAULT\nHome Rail\nWall\nWorks\nSeries\nStudio Materials\nArtist / About\nSYNTHETIC GALLERY · OPEN\nSHOWCASE · WALL\nLumen Studies\nFeaturing\nSTUDY IN AMBER · SYNTHETIC PLATE\nWorks\nFIELD I\nFIELD II\nFIELD III\nWork detail & Story\n\nA fixed reading surface inherits the wall without exposing its prose face.\n\nSeries\nThree studies\nArtist / About\nSynthetic profile copy\nStudio Materials\nReference · Process\nCOMPOSER\nAdd a Work\nWork discussion\nA synthetic comment specimen\nPreview · not applied\nPreviewing: Entire Verse\nRecipe default\nReview",
+  "images": [],
+  "inert": true
+}

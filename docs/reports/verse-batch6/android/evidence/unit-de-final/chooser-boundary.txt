@@ -1,0 +1,10 @@
+✔ Main and desktop callers retain the unmarked existing device sheet (0.6941ms)
+✔ a phone Verse inherits its nearest painted surface without crossing its runtime boundary (0.6795ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.6974

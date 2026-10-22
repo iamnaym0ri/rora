@@ -1,0 +1,12 @@
+{"name":"D-stage_forward_rail-porcelain-composer-100","cover":0,"outer":0,"field":null}
+{"name":"D-stage_forward_rail-porcelain-composer-100-keyboard","cover":358,"outer":0,"field":"Message Open conversation"}
+{"name":"D-stage_forward_rail-porcelain-composer-100-dismissed","cover":0,"outer":0,"field":"Message Open conversation"}
+{"name":"D-stage_forward_rail-porcelain-gif-100-keyboard","cover":358,"outer":0,"field":"Search GIFs"}
+{"name":"D-stage_forward_rail-porcelain-gif-100-dismissed","cover":0,"outer":0,"field":"Search GIFs"}
+{"name":"D-stage_forward_rail-porcelain-gif-100","cover":0,"outer":0,"field":"Search GIFs"}
+{"name":"D-stage_forward_rail-porcelain-composer-200","cover":0,"outer":0,"field":"Choose a GIF"}
+{"name":"D-stage_forward_rail-porcelain-composer-200-keyboard","cover":358,"outer":0,"field":"Message Open conversation"}
+{"name":"D-stage_forward_rail-porcelain-composer-200-dismissed","cover":0,"outer":0,"field":"Message Open conversation"}
+{"name":"D-stage_forward_rail-porcelain-gif-200-keyboard","cover":358,"outer":0,"field":"Search GIFs"}
+{"name":"D-stage_forward_rail-porcelain-gif-200-dismissed","cover":0,"outer":0,"field":"Search GIFs"}
+{"name":"D-stage_forward_rail-porcelain-gif-200","cover":0,"outer":0,"field":"Search GIFs"}

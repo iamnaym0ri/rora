@@ -1,0 +1,126 @@
+{
+  "source": "112d405526a2ae0ebc02e531799927f0c3a31973",
+  "fixtureSha256": "7d257f7bffa91684a707f16805e0544bf30894f7b59608588b19b82ad6e8d1f9",
+  "route": "/verse/gallery-homerail-whitecube-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 16,
+    "y": -2655.51123046875,
+    "width": 343.1111145019531,
+    "height": 3527.5888671875,
+    "top": -2655.51123046875,
+    "right": 359.1111145019531,
+    "bottom": 872.07763671875,
+    "left": 16
+  },
+  "background": "rgba(0, 0, 0, 0)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "sw-compose-process",
+    "label": null,
+    "rect": {
+      "x": 16,
+      "y": 597.0555419921875,
+      "width": 343.1111145019531,
+      "height": 126.62222290039062,
+      "top": 597.0555419921875,
+      "right": 359.1111145019531,
+      "bottom": 723.6777648925781,
+      "left": 16
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": null,
+      "text": "Public",
+      "rect": {
+        "x": 19.711111068725586,
+        "y": -1046.727783203125,
+        "width": 93.50555419921875,
+        "height": 44,
+        "top": -1046.727783203125,
+        "right": 113.21666526794434,
+        "bottom": -1002.727783203125,
+        "left": 19.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "rect": {
+        "x": 116.21666717529297,
+        "y": -1046.727783203125,
+        "width": 126.3166732788086,
+        "height": 44,
+        "top": -1046.727783203125,
+        "right": 242.53334045410156,
+        "bottom": -1002.727783203125,
+        "left": 116.21666717529297
+      }
+    },
+    {
+      "label": null,
+      "text": "Private",
+      "rect": {
+        "x": 245.53334045410156,
+        "y": -1046.727783203125,
+        "width": 100.05000305175781,
+        "height": 44,
+        "top": -1046.727783203125,
+        "right": 345.5833435058594,
+        "bottom": -1002.727783203125,
+        "left": 245.53334045410156
+      }
+    },
+    {
+      "label": null,
+      "text": "ADVANCED DETAILS",
+      "rect": {
+        "x": 16,
+        "y": -41.761112213134766,
+        "width": 256.20556640625,
+        "height": 44,
+        "top": -41.761112213134766,
+        "right": 272.20556640625,
+        "bottom": 2.2388877868652344,
+        "left": 16
+      }
+    },
+    {
+      "label": "Close editor and keep draft",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 780.0778198242188,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 780.0778198242188,
+        "right": 81.42222595214844,
+        "bottom": 824.0778198242188,
+        "left": 16
+      }
+    },
+    {
+      "label": "Publish work",
+      "text": "",
+      "rect": {
+        "x": 293.68890380859375,
+        "y": 780.0778198242188,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 780.0778198242188,
+        "right": 359.1111297607422,
+        "bottom": 824.0778198242188,
+        "left": 293.68890380859375
+      }
+    }
+  ],
+  "text": "NEW WORK\nHang a new work\n\nAn image and a title are all you need to hang a work. Everything else can be added later.\n\nAdd the work image\nPNG, JPG, WEBP or GIF\nTitle\nREQUIRED\nStory\nBEHIND THIS WORK\n0/1200\nShown in full on the work’s own page, and as a short excerpt on the wall.\nMedium\nYear\nVisibility\nPublic\nMembers\nPrivate\nON THE PLAQUE\nSeries\nGROUPS WORKS THAT SHARE THE NAME\nCredits\nOPTIONAL\nSTUDIO MATERIALS\nAttach materials\nFROM THE SHELF\nWall Statement\ntext\nPress Link\nlink\nPress Kit\npdf\nCredits.txt\nfile\nADVANCED DETAILS\nClient\nLocation\nDimensions\nDisplay order\nLOWER = FIRST\nProcess note\nOPTIONAL",
+  "images": [],
+  "inert": false
+}

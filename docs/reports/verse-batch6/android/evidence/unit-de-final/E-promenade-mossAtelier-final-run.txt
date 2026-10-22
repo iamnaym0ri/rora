@@ -1,0 +1,33 @@
+{"name":"E-promenade-mossAtelier-V2-home-100","cover":0,"outer":0,"field":null}
+{"name":"E-promenade-mossAtelier-V2-home-200","cover":0,"outer":0,"field":null}
+{"name":"E-promenade-mossAtelier-V2-work-100","cover":0,"outer":0,"field":null}
+{"name":"E-promenade-mossAtelier-V2-discussion-100-keyboard","cover":358,"outer":0,"field":"Add to the discussion"}
+{"name":"E-promenade-mossAtelier-V2-discussion-100-dismissed","cover":0,"outer":0,"field":"Add to the discussion"}
+{"name":"E-promenade-mossAtelier-V2-reply-100-keyboard","cover":358,"outer":0,"field":"Write a reply"}
+{"name":"E-promenade-mossAtelier-V2-reply-100-dismissed","cover":0,"outer":0,"field":"Write a reply"}
+{"name":"E-promenade-mossAtelier-V2-work-200","cover":0,"outer":0,"field":null}
+{"name":"E-promenade-mossAtelier-V2-discussion-200-keyboard","cover":358,"outer":0,"field":"Add to the discussion"}
+{"name":"E-promenade-mossAtelier-V2-discussion-200-dismissed","cover":0,"outer":0,"field":"Add to the discussion"}
+{"name":"E-promenade-mossAtelier-V2-reply-200-keyboard","cover":358,"outer":0,"field":"Write a reply"}
+{"name":"E-promenade-mossAtelier-V2-reply-200-dismissed","cover":0,"outer":0,"field":"Write a reply"}
+{"name":"E-promenade-mossAtelier-V2-manage","cover":0,"outer":0,"field":null}
+{"name":"E-promenade-mossAtelier-V2-editor-100","cover":0,"outer":0,"field":null}
+{"name":"E-promenade-mossAtelier-V2-sw-compose-title-100-keyboard","cover":358,"outer":0,"field":"sw-compose-title"}
+{"name":"E-promenade-mossAtelier-V2-sw-compose-title-100-dismissed","cover":0,"outer":0,"field":"sw-compose-title"}
+{"name":"E-promenade-mossAtelier-V2-sw-compose-process-100-keyboard","cover":358,"outer":0,"field":"sw-compose-process"}
+{"name":"E-promenade-mossAtelier-V2-sw-compose-process-100-dismissed","cover":0,"outer":0,"field":"sw-compose-process"}
+{"name":"E-promenade-mossAtelier-V2-editor-200","cover":0,"outer":0,"field":"sw-compose-process"}
+{"name":"E-promenade-mossAtelier-V2-sw-compose-title-200-keyboard","cover":358,"outer":0,"field":"sw-compose-title"}
+{"name":"E-promenade-mossAtelier-V2-sw-compose-title-200-dismissed","cover":0,"outer":0,"field":"sw-compose-title"}
+{"name":"E-promenade-mossAtelier-V2-sw-compose-process-200-keyboard","cover":358,"outer":0,"field":"sw-compose-process"}
+{"name":"E-promenade-mossAtelier-V2-sw-compose-process-200-dismissed","cover":0,"outer":0,"field":"sw-compose-process"}
+{"name":"E-promenade-mossAtelier-V2-statement-100-keyboard","cover":358,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-promenade-mossAtelier-V2-statement-100-dismissed","cover":0,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-promenade-mossAtelier-V2-statement-200-keyboard","cover":358,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-promenade-mossAtelier-V2-statement-200-dismissed","cover":0,"outer":0,"field":"sw-wall-statement"}
+{"name":"E-promenade-mossAtelier-V2-studio-100","cover":0,"outer":0,"field":null}
+{"name":"E-promenade-mossAtelier-V2-studio-200","cover":0,"outer":0,"field":null}
+{"name":"E-promenade-mossAtelier-V2-studio-color-100-keyboard","cover":358,"outer":0,"field":"Hex value"}
+{"name":"E-promenade-mossAtelier-V2-studio-color-100-dismissed","cover":0,"outer":0,"field":"Hex value"}
+{"name":"E-promenade-mossAtelier-V2-studio-color-200-keyboard","cover":358,"outer":0,"field":"Hex value"}
+{"name":"E-promenade-mossAtelier-V2-studio-color-200-dismissed","cover":0,"outer":0,"field":"Hex value"}

@@ -1,0 +1,12 @@
+{"name":"D-community_map-porcelain-composer-100","cover":0,"outer":0,"field":null}
+{"name":"D-community_map-porcelain-composer-100-keyboard","cover":358,"outer":0,"field":"Message Open conversation"}
+{"name":"D-community_map-porcelain-composer-100-dismissed","cover":0,"outer":0,"field":"Message Open conversation"}
+{"name":"D-community_map-porcelain-gif-100-keyboard","cover":358,"outer":0,"field":"Search GIFs"}
+{"name":"D-community_map-porcelain-gif-100-dismissed","cover":0,"outer":0,"field":"Search GIFs"}
+{"name":"D-community_map-porcelain-gif-100","cover":0,"outer":0,"field":"Search GIFs"}
+{"name":"D-community_map-porcelain-composer-200","cover":0,"outer":0,"field":"Choose a GIF"}
+{"name":"D-community_map-porcelain-composer-200-keyboard","cover":358,"outer":0,"field":"Message Open conversation"}
+{"name":"D-community_map-porcelain-composer-200-dismissed","cover":0,"outer":0,"field":"Message Open conversation"}
+{"name":"D-community_map-porcelain-gif-200-keyboard","cover":358,"outer":0,"field":"Search GIFs"}
+{"name":"D-community_map-porcelain-gif-200-dismissed","cover":0,"outer":0,"field":"Search GIFs"}
+{"name":"D-community_map-porcelain-gif-200","cover":0,"outer":0,"field":"Search GIFs"}
