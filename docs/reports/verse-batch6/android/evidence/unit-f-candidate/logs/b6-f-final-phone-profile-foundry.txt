@@ -1,0 +1,6 @@
+{"name":"F-profile-foundry-read-100","cover":0,"outer":0,"field":null}
+{"name":"F-profile-foundry-read-200","cover":0,"outer":0,"field":null}
+{"name":"F-profile-foundry-What I listen to-100","cover":0,"outer":0,"field":null}
+{"name":"F-profile-foundry-What I listen to-200","cover":0,"outer":0,"field":null}
+{"name":"F-profile-foundry-Profile canvas-100","cover":0,"outer":0,"field":null}
+{"name":"F-profile-foundry-Profile canvas-200","cover":0,"outer":0,"field":null}

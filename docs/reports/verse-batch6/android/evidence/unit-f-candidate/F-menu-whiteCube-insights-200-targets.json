@@ -1,0 +1,34 @@
+{
+  "source": "6161355795f991d806c0ab012ada65c116c086ff",
+  "fixtureSha256": "af8313804b042e2dc01ffd8ba706feb77ce616d3fe37ed61c8b05461e4dd2311",
+  "rows": [
+    {
+      "label": "Refresh readings",
+      "text": "",
+      "rect": {
+        "x": 18,
+        "y": 413.24444580078125,
+        "width": 44,
+        "height": 44,
+        "top": 413.24444580078125,
+        "right": 62,
+        "bottom": 457.24444580078125,
+        "left": 18
+      }
+    },
+    {
+      "label": "Try again",
+      "text": "",
+      "rect": {
+        "x": 170,
+        "y": 776.7555541992188,
+        "width": 44,
+        "height": 47.06666946411133,
+        "top": 776.7555541992188,
+        "right": 214,
+        "bottom": 823.8222236633301,
+        "left": 170
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "source": "6161355795f991d806c0ab012ada65c116c086ff",
+  "fixtureSha256": "af8313804b042e2dc01ffd8ba706feb77ce616d3fe37ed61c8b05461e4dd2311",
+  "route": "/verse/gallery-cabinet-mossatelier-owner-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "sw-wall-statement",
+    "label": null,
+    "rect": {
+      "x": 16,
+      "y": 290.977783203125,
+      "width": 352,
+      "height": 126.62222290039062,
+      "top": 290.977783203125,
+      "right": 368,
+      "bottom": 417.6000061035156,
+      "left": 16
+    },
+    "value": "Paintings and works on paper from a coastal studio."
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 43,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 43,
+        "right": 67.82222366333008,
+        "bottom": 87,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 43,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 43,
+        "right": 376.0000190734863,
+        "bottom": 87,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Close statement and keep draft",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 555.2000122070312,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 555.2000122070312,
+        "right": 81.42222595214844,
+        "bottom": 599.2000122070312,
+        "left": 16
+      }
+    },
+    {
+      "label": "Save statement",
+      "text": "",
+      "rect": {
+        "x": 91.42222595214844,
+        "y": 555.2000122070312,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 555.2000122070312,
+        "right": 156.84445190429688,
+        "bottom": 599.2000122070312,
+        "left": 91.42222595214844
+      }
+    }
+  ],
+  "text": "Moss Atelier cabinet V2\nWall statement\n\nIntroduce this gallery. Leaving this blank uses your Verse description.\n\nStatement\n\n51/100 · Closing keeps your draft.",
+  "images": [],
+  "inert": false
+}

@@ -1,0 +1,54 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts verse-b6-showcase-review-fixes.spec.ts --timeout=30000 --max-failures=1
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:13548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:34844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-showcase-review-fixes.spec.ts:24:80 › review profile foundry 100 canvas ink and remove targets (18.0s)
+  ok  2 tests\visual\verse-b6-showcase-review-fixes.spec.ts:24:80 › review profile foundry 200 canvas ink and remove targets (6.4s)
+  ok  3 tests\visual\verse-b6-showcase-review-fixes.spec.ts:24:80 › review profile porcelain 100 canvas ink and remove targets (5.6s)
+  ok  4 tests\visual\verse-b6-showcase-review-fixes.spec.ts:24:80 › review profile porcelain 200 canvas ink and remove targets (6.1s)
+  x   5 tests\visual\verse-b6-showcase-review-fixes.spec.ts:72:80 › review showcase whiteCube 100 empty placeholders and record (30.5s)
+[31mTesting stopped early after 1 maximum allowed failures.[39m
+
+
+  1) tests\visual\verse-b6-showcase-review-fixes.spec.ts:72:80 › review showcase whiteCube 100 empty placeholders and record 
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('[data-role=showcase-discussion]').getByRole('button', { name: 'Edit comment', exact: true }).first()[22m
+
+
+      78 |   await contrast(disc.locator('textarea').last(),info,'reply-placeholder');
+      79 |   await disc.getByRole('button',{name:'Cancel reply',exact:true}).click();
+    > 80 |   await disc.getByRole('button',{name:'Edit comment',exact:true}).first().click();
+         |                                                                           ^
+      81 |   await disc.locator('textarea').last().fill('');
+      82 |   await contrast(disc.locator('textarea').last(),info,'edit-placeholder');
+      83 |   await disc.getByRole('button',{name:'Cancel edit',exact:true}).click();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-review-fixes.spec.ts:80:75
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-review-f-8b5c6-pty-placeholders-and-record\error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-review-f-8b5c6-pty-placeholders-and-record\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-review-f-8b5c6-pty-placeholders-and-record\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\verse-b6-showcase-review-fixes.spec.ts:72:80 › review showcase whiteCube 100 empty placeholders and record 
+  7 did not run
+  4 passed (1.2m)
+  1 error was not a part of any test, see above for details

@@ -1,0 +1,2 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/blocks/features/commandPanelWindowPicker.jsx src/blocks/features/commandPanelMembersSection.jsx src/blocks/features/commandPanelInsightsSection.jsx

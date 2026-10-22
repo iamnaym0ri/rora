@@ -1,0 +1,97 @@
+{
+  "source": "6161355795f991d806c0ab012ada65c116c086ff",
+  "fixtureSha256": "af8313804b042e2dc01ffd8ba706feb77ce616d3fe37ed61c8b05461e4dd2311",
+  "route": "/verse/gallery-homerail-mossatelier-owner-unbound/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 44,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 44,
+        "right": 77.42222595214844,
+        "bottom": 88,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Apply replacement",
+      "rect": {
+        "x": 40.71111297607422,
+        "y": 458.5222473144531,
+        "width": 302.5777893066406,
+        "height": 44,
+        "top": 458.5222473144531,
+        "right": 343.28890228271484,
+        "bottom": 502.5222473144531,
+        "left": 40.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Apply replacement",
+      "rect": {
+        "x": 40.71111297607422,
+        "y": 664.0555419921875,
+        "width": 302.5777893066406,
+        "height": 44,
+        "top": 664.0555419921875,
+        "right": 343.28890228271484,
+        "bottom": 708.0555419921875,
+        "left": 40.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Add image",
+      "rect": {
+        "x": 40.71111297607422,
+        "y": 884.3722534179688,
+        "width": 302.5777893066406,
+        "height": 44,
+        "top": 884.3722534179688,
+        "right": 343.28890228271484,
+        "bottom": 928.3722534179688,
+        "left": 40.71111297607422
+      }
+    }
+  ],
+  "text": "Moss Atelier homeRail unbound\nDesign\nVerse images\n\nImages for your Verse’s cards, search and other Rora surfaces.\n\nHero image\nThe primary image people see when this Verse opens.\nWAITING FOR REVIEW\nReplace image\nApply replacement\nBackground image\nThe atmospheric image behind the Verse surface.\nSET\nReplace image\nApply replacement\nVerse search image\nThe image or GIF shown in navbar and Verse Library search results.\nOPTIONAL\nChoose image\nAdd image\nLIVE EDIT PREVIEW\nChoose a new hero or background image to adjust its position before applying.\nMoss Atelier homeRail unbound\nVERSE SEARCH PREVIEW\nNavbar + Verse Library\nSEARCH IMAGE OR GIF\nMoss Atelier homeRail unbound",
+  "images": [],
+  "inert": true
+}

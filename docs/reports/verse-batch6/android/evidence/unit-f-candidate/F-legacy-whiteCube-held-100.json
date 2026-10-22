@@ -1,0 +1,97 @@
+{
+  "source": "6161355795f991d806c0ab012ada65c116c086ff",
+  "fixtureSha256": "af8313804b042e2dc01ffd8ba706feb77ce616d3fe37ed61c8b05461e4dd2311",
+  "route": "/verse/gallery-homerail-whitecube-owner-unbound/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 53,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 53,
+        "right": 77.42222595214844,
+        "bottom": 97,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Apply replacement",
+      "rect": {
+        "x": 40.71111297607422,
+        "y": 476.5222473144531,
+        "width": 302.5777893066406,
+        "height": 44,
+        "top": 476.5222473144531,
+        "right": 343.28890228271484,
+        "bottom": 520.5222473144531,
+        "left": 40.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Apply replacement",
+      "rect": {
+        "x": 40.71111297607422,
+        "y": 682.0555419921875,
+        "width": 302.5777893066406,
+        "height": 44,
+        "top": 682.0555419921875,
+        "right": 343.28890228271484,
+        "bottom": 726.0555419921875,
+        "left": 40.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Add image",
+      "rect": {
+        "x": 40.71111297607422,
+        "y": 902.3722534179688,
+        "width": 302.5777893066406,
+        "height": 44,
+        "top": 902.3722534179688,
+        "right": 343.28890228271484,
+        "bottom": 946.3722534179688,
+        "left": 40.71111297607422
+      }
+    }
+  ],
+  "text": "White Cube homeRail unbound\nDesign\nVerse images\n\nImages for your Verse’s cards, search and other Rora surfaces.\n\nHero image\nThe primary image people see when this Verse opens.\nWAITING FOR REVIEW\nReplace image\nApply replacement\nBackground image\nThe atmospheric image behind the Verse surface.\nSET\nReplace image\nApply replacement\nVerse search image\nThe image or GIF shown in navbar and Verse Library search results.\nOPTIONAL\nChoose image\nAdd image\nLIVE EDIT PREVIEW\nChoose a new hero or background image to adjust its position before applying.\nWhite Cube homeRail unbound\nVERSE SEARCH PREVIEW\nNavbar + Verse Library\nSEARCH IMAGE OR GIF\nWhite Cube homeRail unbound",
+  "images": [],
+  "inert": true
+}

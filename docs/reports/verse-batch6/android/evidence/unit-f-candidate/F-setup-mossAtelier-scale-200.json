@@ -1,0 +1,25 @@
+{
+  "evidence": "fixture-setup",
+  "at": "2026-10-22T05:58:41.562Z",
+  "method": "CSS text-size-adjust on isolated WebView only; no page zoom or system setting",
+  "origin": "https://b6-reader-fixture.local",
+  "requested": "200",
+  "properties": [
+    [
+      "-webkit-text-size-adjust",
+      "200%"
+    ],
+    [
+      "text-size-adjust",
+      "200%"
+    ]
+  ],
+  "measuredPx": 32,
+  "computedFont": "32px",
+  "viewport": {
+    "width": 384,
+    "height": 832,
+    "scale": 1
+  },
+  "systemSettingsChanged": false
+}

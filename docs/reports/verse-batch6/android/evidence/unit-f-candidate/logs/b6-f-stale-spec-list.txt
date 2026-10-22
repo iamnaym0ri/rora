@@ -1,0 +1,16 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test tests/visual/mobile-verses-phase4.spec.ts --list
+Listing tests:
+  mobile-verses-phase4.spec.ts:273:5 › mobile-verses-phase4 › verses-joined-phone-360x740
+  mobile-verses-phase4.spec.ts:273:5 › mobile-verses-phase4 › verses-joined-phone-390x844
+  mobile-verses-phase4.spec.ts:273:5 › mobile-verses-phase4 › verses-joined-phone-430x932
+  mobile-verses-phase4.spec.ts:404:3 › mobile-verses-phase4 › discover view opens and is phone-safe
+  mobile-verses-phase4.spec.ts:490:3 › mobile-verses-phase4 › owned view opens and is phone-safe
+  mobile-verses-phase4.spec.ts:531:3 › mobile-verses-phase4 › verse search follows the active Joined, Library, and Owned scope
+  mobile-verses-phase4.spec.ts:567:3 › mobile-verses-phase4 › create entry opens the creator flow phone-safe
+  mobile-verses-phase4.spec.ts:582:3 › mobile-verses-phase4 › verse detail sheet opens and closes
+  mobile-verses-phase4.spec.ts:628:3 › mobile-verses-phase4 › verse action sheet opens and closes
+  mobile-verses-phase4.spec.ts:641:3 › mobile-verses-phase4 › joined and owned preview actions return to the exact source section
+  mobile-verses-phase4.spec.ts:662:3 › mobile-verses-phase4 › joined empty state is dock-safe
+  mobile-verses-phase4.spec.ts:680:3 › mobile-verses-phase4 › entering a verse uses existing main-to-verse navigation
+Total: 12 tests in 1 file

@@ -1,0 +1,19 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts verse-b6-showcase-review-fixes.spec.ts --grep review showcase --timeout=40000
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:34736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:33384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-showcase-review-fixes.spec.ts:76:80 › review showcase whiteCube 100 empty placeholders and record (17.9s)
+  ok 2 tests\visual\verse-b6-showcase-review-fixes.spec.ts:76:80 › review showcase whiteCube 200 empty placeholders and record (10.6s)
+  ok 3 tests\visual\verse-b6-showcase-review-fixes.spec.ts:76:80 › review showcase mossAtelier 100 empty placeholders and record (7.8s)
+  ok 4 tests\visual\verse-b6-showcase-review-fixes.spec.ts:76:80 › review showcase mossAtelier 200 empty placeholders and record (11.8s)
+
+  4 passed (53.0s)

@@ -1,0 +1,291 @@
+{
+  "source": "6161355795f991d806c0ab012ada65c116c086ff",
+  "fixtureSha256": "af8313804b042e2dc01ffd8ba706feb77ce616d3fe37ed61c8b05461e4dd2311",
+  "route": "/verse/gallery-homerail-whitecube-owner-unbound/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Exit Verse",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 67.82222366333008,
+        "bottom": 85,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 376.0000190734863,
+        "bottom": 85,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Open Tidewrack No. 3",
+      "text": "Featured work\nTidewrack No. 3\nOil on linen · 2024\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 213.4888916015625,
+        "width": 343.1111145019531,
+        "height": 369.5333557128906,
+        "top": 213.4888916015625,
+        "right": 359.1111145019531,
+        "bottom": 583.0222473144531,
+        "left": 16
+      }
+    },
+    {
+      "label": "All works",
+      "text": "",
+      "rect": {
+        "x": 299.2889099121094,
+        "y": 597.022216796875,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 597.022216796875,
+        "right": 359.11113357543945,
+        "bottom": 641.022216796875,
+        "left": 299.2889099121094
+      }
+    },
+    {
+      "label": "Open An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+      "text": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel · 2025\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 651.022216796875,
+        "width": 165.55555725097656,
+        "height": 394.66668701171875,
+        "top": 651.022216796875,
+        "right": 181.55555725097656,
+        "bottom": 1045.6889038085938,
+        "left": 16
+      }
+    },
+    {
+      "label": "Open Untitled (Green Field)",
+      "text": "Untitled (Green Field)\nGouache · 2025\nMara Vale",
+      "rect": {
+        "x": 193.55555725097656,
+        "y": 651.022216796875,
+        "width": 165.55555725097656,
+        "height": 394.66668701171875,
+        "top": 651.022216796875,
+        "right": 359.1111145019531,
+        "bottom": 1045.6889038085938,
+        "left": 193.55555725097656
+      }
+    },
+    {
+      "label": "Open Winter Ledger",
+      "text": "This work's image is being moved to protected storage.\nWinter Ledger\nInk on paper · 2023\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 1057.68896484375,
+        "width": 165.55555725097656,
+        "height": 211.6666717529297,
+        "top": 1057.68896484375,
+        "right": 181.55555725097656,
+        "bottom": 1269.3556365966797,
+        "left": 16
+      }
+    },
+    {
+      "label": "Open Members Preview",
+      "text": "Members Preview\nGouache · 2025\nMara Vale",
+      "rect": {
+        "x": 193.55555725097656,
+        "y": 1057.68896484375,
+        "width": 165.55555725097656,
+        "height": 211.6666717529297,
+        "top": 1057.68896484375,
+        "right": 359.1111145019531,
+        "bottom": 1269.3556365966797,
+        "left": 193.55555725097656
+      }
+    },
+    {
+      "label": "Open Unreleased Draft",
+      "text": "Unreleased Draft\nInk · 2025\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 1281.3555908203125,
+        "width": 165.55555725097656,
+        "height": 211.6666717529297,
+        "top": 1281.3555908203125,
+        "right": 181.55555725097656,
+        "bottom": 1493.0222625732422,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Tidewrack\n2 works",
+      "rect": {
+        "x": 16,
+        "y": 1543.4222412109375,
+        "width": 343.1111145019531,
+        "height": 44.977779388427734,
+        "top": 1543.4222412109375,
+        "right": 359.1111145019531,
+        "bottom": 1588.4000205993652,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Long Horizons\n1 works",
+      "rect": {
+        "x": 16,
+        "y": 1588.4000244140625,
+        "width": 343.1111145019531,
+        "height": 44.977779388427734,
+        "top": 1588.4000244140625,
+        "right": 359.1111145019531,
+        "bottom": 1633.3778038024902,
+        "left": 16
+      }
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 81.5999984741211,
+        "bottom": 780,
+        "left": 8
+      }
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 81.5999984741211,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 155.1999969482422,
+        "bottom": 780,
+        "left": 81.5999984741211
+      }
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 155.1999969482422,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 228.79999542236328,
+        "bottom": 780,
+        "left": 155.1999969482422
+      }
+    },
+    {
+      "label": "Studio Materials",
+      "text": "",
+      "rect": {
+        "x": 228.8000030517578,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 302.4000015258789,
+        "bottom": 780,
+        "left": 228.8000030517578
+      }
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 302.3999938964844,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 375.99999237060547,
+        "bottom": 780,
+        "left": 302.3999938964844
+      }
+    }
+  ],
+  "text": "White Cube homeRail unbound\nWhite Cube homeRail unbound\n\nPaintings and works on paper from a coastal studio.\n\nFeatured work\nTidewrack No. 3\nOil on linen · 2024\nMara Vale\nWorks\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel · 2025\nMara Vale\nUntitled (Green Field)\nGouache · 2025\nMara Vale\nThis work's image is being moved to protected storage.\nWinter Ledger\nInk on paper · 2023\nMara Vale\nMembers Preview\nGouache · 2025\nMara Vale\nUnreleased Draft\nInk · 2025\nMara Vale\nSeries\nTidewrack\n2 works\nLong Horizons\n1 works",
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/7a1e726c-54e7-4ee1-a004-bae7d1a17e56",
+      "w": 1600,
+      "h": 900
+    },
+    {
+      "src": "blob:https://b6-reader-fixture.local/80363742-8d48-4b0e-ac15-bc01d80b7ee0",
+      "w": 900,
+      "h": 1400
+    },
+    {
+      "src": "blob:https://b6-reader-fixture.local/cb447662-f813-497a-a1cd-7225fa4e275b",
+      "w": 1200,
+      "h": 1200
+    },
+    {
+      "src": "blob:https://b6-reader-fixture.local/74bf3d85-3122-427a-9b78-2cb93e70fe0c",
+      "w": 1400,
+      "h": 1000
+    },
+    {
+      "src": "blob:https://b6-reader-fixture.local/0d25c692-c2e6-45e2-8d83-49365d1166c6",
+      "w": 1000,
+      "h": 1250
+    }
+  ],
+  "inert": false
+}

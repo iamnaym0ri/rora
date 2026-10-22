@@ -1,0 +1,39 @@
+{
+  "productSource": "6416aa4e47820ed51d6bfc86aa70f6529ca07bd0",
+  "beforeAt": "2026-10-22T05:25:23.069Z",
+  "afterAt": "2026-10-22T06:00:05.689Z",
+  "accountBefore": [
+    "30"
+  ],
+  "accountAfter": [
+    "30"
+  ],
+  "routeAfter": "/profile/mr.jj",
+  "draftsBefore": 12,
+  "draftsAfter": 6,
+  "actionsBefore": 0,
+  "actionsAfter": 0,
+  "journalEqual": false,
+  "journalBefore": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304",
+  "journalAfter": "2b90d9826c3e69fa5d9bee674c02623c65f74b517f752f8dd77e40c639587740",
+  "rowsEqual": false,
+  "localStorageChanged": [
+    "rora.recovery.v1"
+  ],
+  "cookieValuesEqual": false,
+  "retainedCookiesEqual": true,
+  "cookieDifferences": [
+    {
+      "host": "api.rorasocial.com",
+      "name": "XSRF-TOKEN",
+      "beforePresent": true,
+      "afterPresent": false
+    }
+  ],
+  "ordinarySha256": "82d1779a5d47682843a37385cb58232ec24b82aab3d09625a8c051a4acc1ce73",
+  "installedSha256": "82d1779a5d47682843a37385cb58232ec24b82aab3d09625a8c051a4acc1ce73",
+  "installedAssets": 152,
+  "allInstalledAssetsEqual": true,
+  "fixtureOriginIsolation": true,
+  "notes": "Cookie differences are observations, not a cause claim; no network or account settings were changed. Development candidate, not combined R."
+}

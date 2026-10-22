@@ -1,0 +1,20 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {createRecoveryStore,RECOVERY_KEY,RECOVERY_TTL} from '../../../../../../rora-frontend/src/platform/recoveryStore.js';
+const dir='docs/reports/verse-batch6/android/evidence/unit-f-candidate/';
+const before=readFileSync('output/b6-f-before-journal-private.json','utf8');
+const pre=JSON.parse(readFileSync(dir+'preservation-before.json')),post=JSON.parse(readFileSync(dir+'preservation-after.json'));
+const hash=x=>createHash('sha256').update(x).digest('hex');
+let value=before;const storage={getItem:k=>k===RECOVERY_KEY?value:null,setItem:(k,v)=>{if(k!==RECOVERY_KEY)throw Error('unexpected key');value=v;}};
+const now=Date.parse(post.at);createRecoveryStore({storage,now:()=>now}).retainAccount(30);
+const finalRows=JSON.parse(value).rows,priorRows=JSON.parse(before).rows;
+const deleted=priorRows.filter(row=>!finalRows.some(x=>x.account===row.account&&x.key===row.key));
+const base=execFileSync('git',['show','dec33f2181d378b97cae4d62e7281a672d27692d:rora-frontend/src/platform/recoveryStore.js']);
+const current=readFileSync('rora-frontend/src/platform/recoveryStore.js');
+const currentLF=Buffer.from(current.toString().replaceAll('\r\n','\n'));
+const proof={evidence:'C: unchanged actual recoveryStore retainAccount on an isolated in-memory copy; no phone storage writes',privateInputSource:'Read-only current IndexedDB 000266.log retains the exact pre-install raw JSON, hash matched below; private bytes not committed',beforeHash:hash(before),expectedBeforeHash:pre.journalHash,simulatedAfterHash:hash(value),observedAfterHash:post.journalHash,fullRawAfterEqual:hash(value)===post.journalHash,sourceEqualBase:hash(base)===hash(currentLF),sourceSha256:hash(currentLF),ttlMs:RECOVERY_TTL,simulationAt:post.at,removed:deleted.map(row=>({account:row.account,key:row.key,type:row.type,at:row.at,atIso:new Date(row.at).toISOString(),expiryIso:new Date(row.at+RECOVERY_TTL).toISOString(),expiredAtObservation:row.at+RECOVERY_TTL<=now,valueHash:hash(JSON.stringify(row.value))})),survivingRowsUnchanged:finalRows.every(row=>JSON.stringify(row)===JSON.stringify(priorRows.find(x=>x.account===row.account&&x.key===row.key))),draftsBefore:priorRows.length,draftsAfter:finalRows.length};
+writeFileSync(dir+'expiry-proof.json',JSON.stringify(proof,null,2)+'\n');
+process.stdout.write(JSON.stringify(proof,null,2));
+if(!proof.fullRawAfterEqual||!proof.sourceEqualBase||proof.beforeHash!==proof.expectedBeforeHash||!proof.survivingRowsUnchanged||deleted.length!==6||!deleted.every(x=>x.type==='draft'&&x.at+RECOVERY_TTL<=now))process.exitCode=1;
+

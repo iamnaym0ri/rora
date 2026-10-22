@@ -1,0 +1,14 @@
+{
+  "scope": "ordinary localhost IndexedDB; read-only bytes while isolated origin is running",
+  "files": {
+    "000257.ldb": "e3efcc39d0b9c2e9cae88fe9d40579a36686a92044fb30fd9dd4b93a34f449ee",
+    "000259.ldb": "28e88edb3aeae82823b01673e3fa1360746e724ffeeed30fa2e57b77f7a2de50",
+    "000262.ldb": "d0398b8174cac4ddf5667c0780d021a2fe81d837675ac45d35c3458b47975978",
+    "000263.log": "6be6541faf8682946622cf2a18c9cb780fb28585c2ae5feb3418775b6a029f74",
+    "CURRENT": "ed7bae6e4b0c85b082e4e0a68de550f70a5f22ed3e8bd6bf7aedf9ed63c67105",
+    "LOCK": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "LOG": "bb2bf96442607d5164ea49f33543811b87637739a4d55fb83d2676181081c36c",
+    "LOG.old": "0649f507bc2dcaf215b830d704f088b95dc3d8264939d4fe112723e7ce8d0265",
+    "MANIFEST-000261": "f6f377d8a61a71d4eb84640ffdac517d8b80cecadb2a171b68d9baa2050d866c"
+  }
+}

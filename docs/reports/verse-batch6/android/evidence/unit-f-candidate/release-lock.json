@@ -1,0 +1,13 @@
+{
+  "evidence": "observation",
+  "at": "2026-10-22T06:02:14.159Z",
+  "ok": true,
+  "released": {
+    "holder": "android-mvj3ba5y-knwcm",
+    "purpose": "B6 final review corrections isolated phone proof",
+    "host": "JOSH-LAPTOP",
+    "pid": 12932,
+    "acquired_at": "2026-10-22T05:25:12.110Z",
+    "expires_at": "2026-10-22T07:25:12.111Z"
+  }
+}

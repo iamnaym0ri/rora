@@ -1,0 +1,258 @@
+{
+  "source": "6161355795f991d806c0ab012ada65c116c086ff",
+  "fixtureSha256": "af8313804b042e2dc01ffd8ba706feb77ce616d3fe37ed61c8b05461e4dd2311",
+  "route": "/verse/gallery-cabinet-whitecube-owner-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "",
+    "label": "Edit comment",
+    "rect": {
+      "x": 30.711111068725586,
+      "y": 232.2666778564453,
+      "width": 322.5777893066406,
+      "height": 126.62222290039062,
+      "top": 232.2666778564453,
+      "right": 353.2889003753662,
+      "bottom": 358.88890075683594,
+      "left": 30.711111068725586
+    },
+    "value": "A careful look at this work."
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 43,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 43,
+        "right": 67.82222366333008,
+        "bottom": 87,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 43,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 43,
+        "right": 376.0000190734863,
+        "bottom": 87,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 98.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 98.71111297607422,
+        "right": 70.4000015258789,
+        "bottom": 142.71111297607422,
+        "left": 8
+      }
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 72.4000015258789,
+        "y": 98.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 98.71111297607422,
+        "right": 134.8000030517578,
+        "bottom": 142.71111297607422,
+        "left": 72.4000015258789
+      }
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 136.8000030517578,
+        "y": 98.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 98.71111297607422,
+        "right": 199.20000457763672,
+        "bottom": 142.71111297607422,
+        "left": 136.8000030517578
+      }
+    },
+    {
+      "label": "Studio Materials",
+      "text": "",
+      "rect": {
+        "x": 201.20001220703125,
+        "y": 98.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 98.71111297607422,
+        "right": 263.60001373291016,
+        "bottom": 142.71111297607422,
+        "left": 201.20001220703125
+      }
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 265.6000061035156,
+        "y": 98.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 98.71111297607422,
+        "right": 328.00000762939453,
+        "bottom": 142.71111297607422,
+        "left": 265.6000061035156
+      }
+    },
+    {
+      "label": "Index and filters",
+      "text": "",
+      "rect": {
+        "x": 332,
+        "y": 98.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 98.71111297607422,
+        "right": 376,
+        "bottom": 142.71111297607422,
+        "left": 332
+      }
+    },
+    {
+      "label": "Share work",
+      "text": "",
+      "rect": {
+        "x": 240.35556030273438,
+        "y": -1370.9444580078125,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": -1370.9444580078125,
+        "right": 300.17778396606445,
+        "bottom": -1326.9444580078125,
+        "left": 240.35556030273438
+      }
+    },
+    {
+      "label": "Manage work",
+      "text": "",
+      "rect": {
+        "x": 308.17779541015625,
+        "y": -1370.9444580078125,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": -1370.9444580078125,
+        "right": 368.0000190734863,
+        "bottom": -1326.9444580078125,
+        "left": 308.17779541015625
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Link\nLINK",
+      "rect": {
+        "x": 16,
+        "y": -106.60556030273438,
+        "width": 352,
+        "height": 95.46111297607422,
+        "top": -106.60556030273438,
+        "right": 368,
+        "bottom": -11.144447326660156,
+        "left": 16
+      }
+    },
+    {
+      "label": "Cancel edit",
+      "text": "",
+      "rect": {
+        "x": 309.2889099121094,
+        "y": 170.2666778564453,
+        "width": 44,
+        "height": 44,
+        "top": 170.2666778564453,
+        "right": 353.2889099121094,
+        "bottom": 214.2666778564453,
+        "left": 309.2889099121094
+      }
+    },
+    {
+      "label": "Update comment",
+      "text": "",
+      "rect": {
+        "x": 309.2889099121094,
+        "y": 366.8888854980469,
+        "width": 44,
+        "height": 44,
+        "top": 366.8888854980469,
+        "right": 353.2889099121094,
+        "bottom": 410.8888854980469,
+        "left": 309.2889099121094
+      }
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 612.2999877929688,
+        "width": 44,
+        "height": 44,
+        "top": 612.2999877929688,
+        "right": 60,
+        "bottom": 656.2999877929688,
+        "left": 16
+      }
+    },
+    {
+      "label": "Report",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 612.2999877929688,
+        "width": 44,
+        "height": 44,
+        "top": 612.2999877929688,
+        "right": 111,
+        "bottom": 656.2999877929688,
+        "left": 67
+      }
+    }
+  ],
+  "text": "White Cube cabinet V2\nINSPECTION DESK\nRECORD 8101\nWITHIN THE CATALOGUE\nFEATURED WORK\nTidewrack No. 3\n\nMara Vale\n\nOIL ON LINEN · 2024\nTIDEWRACK\n17 VIEWS\nSTORY\n\nA study of salt and erosion along the north jetty, made across three winters.\n\nCREDITS\nStudio Vey\nPUBLISHED\nJul 31, 2026\nSTUDIO MATERIALS\nPress Link\nLINK\nDiscussion\nEditing your comment.\nG\nGallery member\nOct 21, 2026\n\nAnother perspective.\n\nM\nMara Vale\nOct 21, 2026\n\nA careful look at this work.",
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/4d489fdd-d4ac-4acb-a94c-9ddfb55de87b",
+      "w": 1600,
+      "h": 900
+    }
+  ],
+  "inert": false
+}

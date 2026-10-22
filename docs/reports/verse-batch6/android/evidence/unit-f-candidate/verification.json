@@ -1,0 +1,1756 @@
+{
+  "candidateProduct": "6416aa4e47820ed51d6bfc86aa70f6529ca07bd0",
+  "evidence": "Android native input plus read-only geometry; CSS100/200, not OS font scale. Final iPhone candidate review pending.",
+  "scope": "top-level F files only; first-source excluded; Setup final supplement bound separately; source equality in source-verification.json",
+  "counts": {
+    "value retained across Back": 60,
+    "native keyboard containment": 60,
+    "native immediate Back": 60,
+    "input retained": 60,
+    "exact Main origin": 10,
+    "canvas foreground and name containment": 4,
+    "contrast": 24,
+    "eleven work placeholders": 4,
+    "44px targets": 32,
+    "named icon utility": 16,
+    "distinct existing unbound appearances": 2,
+    "pending admission badge": 4,
+    "surviving owner state and exact expiry accounting": 1,
+    "installed APK equality": 1,
+    "no fixture in ordinary": 1,
+    "launcher no keyboard/lock/forwards": 1
+  },
+  "checks": [
+    {
+      "name": "F-showcase-mossAtelier-discussion-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-discussion-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-discussion-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-discussion-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-edit-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-edit-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-edit-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-edit-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-reply-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-reply-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-reply-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-reply-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-statement-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-statement-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-statement-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-statement-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-client-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-client-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-client-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-client-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-credits-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-credits-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-credits-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-credits-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-dimensions-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-dimensions-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-dimensions-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-dimensions-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-location-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-location-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-location-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-location-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-medium-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-medium-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-medium-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-medium-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-order-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-order-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-order-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-order-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-process-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-process-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-process-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-process-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-series-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-series-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-series-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-series-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-statement-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-statement-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-statement-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-statement-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-title-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-title-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-title-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-title-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-year-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-year-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-year-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-year-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-discussion-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-discussion-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-discussion-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-discussion-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-edit-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-edit-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-edit-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-edit-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-reply-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-reply-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-reply-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-reply-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-statement-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-statement-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-statement-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-statement-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-client-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-client-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-client-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-client-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-credits-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-credits-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-credits-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-credits-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-dimensions-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-dimensions-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-dimensions-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-dimensions-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-location-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-location-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-location-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-location-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-medium-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-medium-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-medium-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-medium-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-order-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-order-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-order-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-order-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-process-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-process-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-process-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-process-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-series-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-series-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-series-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-series-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-statement-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-statement-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-statement-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-statement-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-title-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-title-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-title-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-title-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-year-100-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-year-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-year-200-keyboard.json",
+      "kind": "value retained across Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-year-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-discussion-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-discussion-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-edit-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-edit-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-reply-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-reply-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-statement-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-statement-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-client-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-client-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-credits-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-credits-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-dimensions-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-dimensions-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-location-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-location-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-medium-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-medium-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-order-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-order-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-process-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-process-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-series-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-series-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-statement-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-statement-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-title-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-title-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-year-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-year-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-discussion-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-discussion-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-edit-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-edit-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-reply-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-reply-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-statement-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-statement-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-client-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-client-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-credits-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-credits-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-dimensions-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-dimensions-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-location-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-location-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-medium-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-medium-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-order-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-order-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-process-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-process-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-series-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-series-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-statement-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-statement-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-title-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-title-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-year-100-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-year-200-status.json",
+      "kind": "native immediate Back",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-discussion-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-discussion-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-edit-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-edit-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-reply-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-reply-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-statement-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-statement-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-client-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-client-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-credits-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-credits-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-dimensions-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-dimensions-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-location-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-location-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-medium-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-medium-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-order-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-order-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-process-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-process-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-series-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-series-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-statement-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-statement-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-title-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-title-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-year-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-sw-compose-year-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-discussion-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-discussion-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-edit-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-edit-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-reply-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-reply-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-statement-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-statement-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-client-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-client-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-credits-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-credits-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-dimensions-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-dimensions-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-location-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-location-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-medium-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-medium-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-order-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-order-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-process-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-process-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-series-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-series-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-statement-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-statement-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-title-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-title-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-year-100-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-sw-compose-year-200-retained.json",
+      "kind": "input retained",
+      "pass_": true
+    },
+    {
+      "name": "F-legacy-mossAtelier-return.json",
+      "kind": "exact Main origin",
+      "pass_": true
+    },
+    {
+      "name": "F-legacy-whiteCube-return.json",
+      "kind": "exact Main origin",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-return.json",
+      "kind": "exact Main origin",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-return.json",
+      "kind": "exact Main origin",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-foundry-return.json",
+      "kind": "exact Main origin",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-porcelain-return.json",
+      "kind": "exact Main origin",
+      "pass_": true
+    },
+    {
+      "name": "F-setup-mossAtelier-return.json",
+      "kind": "exact Main origin",
+      "pass_": true
+    },
+    {
+      "name": "F-setup-whiteCube-return.json",
+      "kind": "exact Main origin",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-return.json",
+      "kind": "exact Main origin",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-return.json",
+      "kind": "exact Main origin",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-foundry-read-100-contrast.json",
+      "kind": "canvas foreground and name containment",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-foundry-read-200-contrast.json",
+      "kind": "canvas foreground and name containment",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-porcelain-read-100-contrast.json",
+      "kind": "canvas foreground and name containment",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-porcelain-read-200-contrast.json",
+      "kind": "canvas foreground and name containment",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-discussion-100-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-discussion-200-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-edit-100-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-edit-200-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-editor-100-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-editor-100-contrast.json",
+      "kind": "eleven work placeholders",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-editor-200-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-editor-200-contrast.json",
+      "kind": "eleven work placeholders",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-record-100-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-record-200-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-reply-100-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-reply-200-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-statement-100-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-mossAtelier-statement-200-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-discussion-100-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-discussion-200-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-edit-100-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-edit-200-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-editor-100-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-editor-100-contrast.json",
+      "kind": "eleven work placeholders",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-editor-200-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-editor-200-contrast.json",
+      "kind": "eleven work placeholders",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-record-100-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-record-200-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-reply-100-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-reply-200-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-statement-100-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-showcase-whiteCube-statement-200-contrast.json",
+      "kind": "contrast",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-diagnostics-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-diagnostics-100-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-diagnostics-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-diagnostics-200-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-insights-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-insights-100-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-insights-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-insights-200-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-members-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-members-100-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-members-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-members-200-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-recipe-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-recipe-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-setup-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-mossAtelier-setup-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-diagnostics-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-diagnostics-100-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-diagnostics-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-diagnostics-200-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-insights-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-insights-100-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-insights-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-insights-200-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-members-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-members-100-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-members-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-members-200-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-recipe-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-recipe-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-setup-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-menu-whiteCube-setup-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-foundry-Profile canvas-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-foundry-Profile canvas-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-foundry-What I listen to-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-foundry-What I listen to-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-porcelain-Profile canvas-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-porcelain-Profile canvas-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-porcelain-What I listen to-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-profile-porcelain-What I listen to-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-setup-mossAtelier-setup-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-setup-mossAtelier-setup-100-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-setup-mossAtelier-setup-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-setup-mossAtelier-setup-200-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-setup-whiteCube-setup-100-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-setup-whiteCube-setup-100-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "F-setup-whiteCube-setup-200-targets.json",
+      "kind": "44px targets",
+      "pass_": true
+    },
+    {
+      "name": "F-setup-whiteCube-setup-200-targets.json",
+      "kind": "named icon utility",
+      "pass_": true
+    },
+    {
+      "name": "legacy-palettes-100",
+      "kind": "distinct existing unbound appearances",
+      "pass_": true
+    },
+    {
+      "name": "held-whiteCube-100",
+      "kind": "pending admission badge",
+      "pass_": true
+    },
+    {
+      "name": "held-mossAtelier-100",
+      "kind": "pending admission badge",
+      "pass_": true
+    },
+    {
+      "name": "legacy-palettes-200",
+      "kind": "distinct existing unbound appearances",
+      "pass_": true
+    },
+    {
+      "name": "held-whiteCube-200",
+      "kind": "pending admission badge",
+      "pass_": true
+    },
+    {
+      "name": "held-mossAtelier-200",
+      "kind": "pending admission badge",
+      "pass_": true
+    },
+    {
+      "name": "preservation",
+      "kind": "surviving owner state and exact expiry accounting",
+      "pass_": true
+    },
+    {
+      "name": "installation",
+      "kind": "installed APK equality",
+      "pass_": true
+    },
+    {
+      "name": "artifact",
+      "kind": "no fixture in ordinary",
+      "pass_": true
+    },
+    {
+      "name": "cleanup",
+      "kind": "launcher no keyboard/lock/forwards",
+      "pass_": true
+    }
+  ],
+  "failed": [],
+  "contrastMinima": {
+    "F-profile-foundry-read-100-contrast.json": 12.811990951901143,
+    "F-profile-foundry-read-200-contrast.json": 12.811990951901143,
+    "F-profile-porcelain-read-100-contrast.json": 6.112782174227183,
+    "F-profile-porcelain-read-200-contrast.json": 6.112782174227183,
+    "F-showcase-mossAtelier-discussion-100-contrast.json": 7.346593992351012,
+    "F-showcase-mossAtelier-discussion-200-contrast.json": 7.346593992351012,
+    "F-showcase-mossAtelier-edit-100-contrast.json": 13.458494602013854,
+    "F-showcase-mossAtelier-edit-200-contrast.json": 13.458494602013854,
+    "F-showcase-mossAtelier-editor-100-contrast.json": 7.346593992351012,
+    "F-showcase-mossAtelier-editor-200-contrast.json": 7.346593992351012,
+    "F-showcase-mossAtelier-record-100-contrast.json": 8.775190149261235,
+    "F-showcase-mossAtelier-record-200-contrast.json": 8.775190149261235,
+    "F-showcase-mossAtelier-reply-100-contrast.json": 7.346593992351012,
+    "F-showcase-mossAtelier-reply-200-contrast.json": 7.346593992351012,
+    "F-showcase-mossAtelier-statement-100-contrast.json": 8.775190149261235,
+    "F-showcase-mossAtelier-statement-200-contrast.json": 8.775190149261235,
+    "F-showcase-whiteCube-discussion-100-contrast.json": 6.315658427212352,
+    "F-showcase-whiteCube-discussion-200-contrast.json": 6.315658427212352,
+    "F-showcase-whiteCube-edit-100-contrast.json": 14.159426137833238,
+    "F-showcase-whiteCube-edit-200-contrast.json": 14.159426137833238,
+    "F-showcase-whiteCube-editor-100-contrast.json": 6.315658427212352,
+    "F-showcase-whiteCube-editor-200-contrast.json": 6.315658427212352,
+    "F-showcase-whiteCube-record-100-contrast.json": 7.380997161830214,
+    "F-showcase-whiteCube-record-200-contrast.json": 7.380997161830214,
+    "F-showcase-whiteCube-reply-100-contrast.json": 6.315658427212352,
+    "F-showcase-whiteCube-reply-200-contrast.json": 6.315658427212352,
+    "F-showcase-whiteCube-statement-100-contrast.json": 7.380997161830214,
+    "F-showcase-whiteCube-statement-200-contrast.json": 7.380997161830214
+  }
+}

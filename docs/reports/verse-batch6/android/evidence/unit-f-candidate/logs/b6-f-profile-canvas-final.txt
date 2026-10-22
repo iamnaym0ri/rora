@@ -1,0 +1,19 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts verse-b6-showcase-review-fixes.spec.ts --grep review profile --timeout=40000
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:33940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:32100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-showcase-review-fixes.spec.ts:26:80 › review profile foundry 100 canvas ink and remove targets (18.1s)
+  ok 2 tests\visual\verse-b6-showcase-review-fixes.spec.ts:26:80 › review profile foundry 200 canvas ink and remove targets (8.4s)
+  ok 3 tests\visual\verse-b6-showcase-review-fixes.spec.ts:26:80 › review profile porcelain 100 canvas ink and remove targets (8.1s)
+  ok 4 tests\visual\verse-b6-showcase-review-fixes.spec.ts:26:80 › review profile porcelain 200 canvas ink and remove targets (7.8s)
+
+  4 passed (47.9s)
