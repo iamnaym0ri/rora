@@ -2,13 +2,15 @@
 
 ## 1 RESUME HERE
 
-22 October 2026: completed **imac-review-client**, execution `imac-mvj56yk5-wz9t7`, a1. **CHANGES REQUIRED** against final client#720 `1a41e69613a1d44c3db769445d5ff09d554f3991` (product6416aa4e), previous#718 `43be6ef3`. All three #718 findings and five follow-ups CLOSED scoped. Only one new NR-1 acceptance finding remains; no owner action is needed.
+22 October 2026: **imac-continue-after-source**, execution `imac-mvhiae8t-2zpy1`, retry a2. The current IOS-COMPLETE directive overrides the old dispatch note. **ios-complete withheld; ios-progress only**, because candidate review #728 is changes-required. Pinned ios-source stays `b4accbf8997b8f9850310201c7a3b944db4733e0` (#604, native1a00); do NOT publish a replacement ios-source. This turn only reconciles the completion gate; no build/install/phone interaction or repeated test. Report: `docs/reports/verse-batch6/imac/ios-completion-gate-2026-10-22.md`. Before checkpoint, local/remote HEAD both fdf160a6; client remote1a41e696; server remote0381fde8. Product trees equal pinned ios-source.
+
+Latest substantive work: **imac-review-client**, execution `imac-mvj56yk5-wz9t7`, a1. **CHANGES REQUIRED** against final client#720 `1a41e69613a1d44c3db769445d5ff09d554f3991` (product6416aa4e), previous#718 `43be6ef3`. All three #718 findings and five follow-ups CLOSED scoped. Only one new NR-1 acceptance finding remains; no owner action is needed.
 
 - **I6-F-AESTHETIC-01:** after native empty Search focus → Done → Close Search, runtime inset0/visible896 but shell keyboardOpen true, invisible bar transformed to y896–988. Compose unreachable until exit/re-entry. Source likely synchronous CSS mirror vs rAF publisher; causation vs old binary not independently measured. After re-entry, empty caption and Post are PHYSICALLY fully visible. Geometry-only bottom518.156 exceeds reported508 but lies above floating accessory~518.5. Fix shared Aesthetic synchronization; preserve native hold and Main.
 - **Live legacy PASS scoped:** account28 Music Verse139 hybrid_club/no recipeKey, empty Search vibes field/action physically fully visible; Done restores. I6-F-LEGACY-01 was an initial geometry flag (bottom517.5 vs reported508) RETIRED by native image review: floating accessory starts~518.5. Do NOT request a fix for the9.5px metric discrepancy. Actual screenshots win. No text/search/social write.
 - NR-1/C6-NATIVE-01 remains uncleared. Android fixes Aesthetic dismissal; next review is only that correction plus actual touched regression. Do NOT repeat confirmed recipe/layout/Studio/Main matrices.
 
-Branch ios/verse-b6, turn started499333509; final docs commit is current HEAD. No product edits. Review composition **b55c637f34361cdcfb3f6f3101cd379568d8f44e**, pushed ios/review-1a41e-combined, separate `.b6-builds/unit-f-1a41e`, adds only3 native files from **1a00eb448dc2ff5ff0695c1a3799c8689ed527c8** to exact client. It is not releaseR.
+Branch ios/verse-b6, this checkpoint started fdf160a6; final docs commit is current HEAD. No product edits. Review composition **b55c637f34361cdcfb3f6f3101cd379568d8f44e**, pushed ios/review-1a41e-combined, separate `.b6-builds/unit-f-1a41e`, adds only3 native files from **1a00eb448dc2ff5ff0695c1a3799c8689ed527c8** to exact client. It is not releaseR.
 
 E=`docs/reports/verse-batch6/imac/evidence/client-review-1a41e696/`; A=`.b6-builds/unit-f-review-artifacts/`. Final report `docs/reports/verse-batch6/imac/client-review-1a41e696.md`; board E/review-board.html; gate E/native-gate.json.
 
@@ -47,6 +49,7 @@ Live phone scripts use phone.ALLOW_LIVE=True explicitly; typing remains fixture-
 
 ## 4 TURN LOG
 
+- 22Oct completion retry a2: #728 changes-required prevents ios-complete on b4accbf8; docs-only ios-progress per current directive. Native source unchanged; Android owes I6-F-AESTHETIC-01, then focused review. No new phone/test/build/install evidence.
 - 22Oct final client1a41e: #718 fixes/minors closed,12I/184iPhone/146Android checks pass; new Aesthetic NR-1 dismissal defect; legacy geometry flag retired by native images. Ordinarycf623eea/152assets/19+3 unchanged/Feed/WDAoff; changes-required.
 
 - 22Oct a4: completeD/E physicalreview;292keyboard/32Main/6gallery passes,3acceptancefindings. Correctedlegacypendingfixture andnativepublicshare proven; ordinaryrestored05:04UTC,152assets/account28/Feed verified;7exact-TTL expiries26→19,3failed retained; WDAoff.
