@@ -78,6 +78,9 @@
 .sw.sw-phone :is(input, textarea, select) { font-size: 16px; }
 .sw.sw-phone :is(input, textarea)::placeholder { color: var(--dim); opacity: 1; -webkit-text-fill-color: var(--dim); }
 .sw.sw-phone .sw-lbl.steel { color: var(--dim); }
+/* The phone already has persistent navigation. A second sticky metadata bar
+   obscures discussion fields when native keyboard dismissal restores height. */
+.sw.sw-phone .sc-deskbar { position: static; }
 @container sw-phone (max-height: 560px) {
   .sw.sw-phone :is(.sw-tabbar, .sp-phone-bar, .sc-strip) { display: none; }
 }

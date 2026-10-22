@@ -20,3 +20,5 @@ C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-f-candidate/
 ## Additional same-finding correction from Android visual inspection
 
 F6-D-IDENTITY-01: the Porcelain name crossed the light banner fade above the validated canvas. Move only the phone read-view identity text below that seam, leaving the avatar overlap and paint/scrim intact. Regression now requires the name to start on the canvas. First-profile measurements certify bio/music, not this overlap; final profile captures supersede them. Showcase/Menu source remains equal to f17667e66.
+
+F6-E-CABINET-01: native large-text edit dismissal exposed a second sticky metadata strip covering the field top. Make that metadata scroll with the phone work, retaining its existing content and fixed phone navigation; desktop unchanged. The isolated regression scrolls the edit field to the reading viewport start and requires its upper text area to be the hit target. The failed fresh-target guard stopped before any tap. Final-source phone observations replace the interrupted Cabinet check.

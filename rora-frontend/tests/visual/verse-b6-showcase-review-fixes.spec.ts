@@ -82,6 +82,10 @@ for(const palette of ['whiteCube','mossAtelier']) for(const size of [100,200]) t
   await contrast(disc.locator('textarea').last(),info,'reply-placeholder');
   await disc.getByRole('button',{name:'Cancel reply',exact:true}).click();
   await disc.getByRole('button',{name:'Edit',exact:true}).first().click();
+  await disc.locator('textarea').last().evaluate(el=>el.scrollIntoView({block:'start'}));
+  await expect.poll(()=>disc.locator('textarea').last().evaluate(el=>{
+    const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+16,r.top+12));
+  })).toBe(true);
   await disc.locator('textarea').last().fill('');
   await contrast(disc.locator('textarea').last(),info,'edit-placeholder');
   await disc.getByRole('button',{name:'Cancel edit',exact:true}).click();
