@@ -1,0 +1,29 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T17:35:08.827Z",
+  "ok": true,
+  "pid": "5451",
+  "value": {
+    "route": "/verse/rora-verse/feed",
+    "outerY": 0,
+    "headings": [],
+    "buttons": [],
+    "scrollers": [],
+    "bodyClass": "",
+    "viewport": {
+      "width": 384,
+      "height": 832
+    }
+  },
+  "screen": {
+    "awake": true,
+    "keyguard": false,
+    "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "keyboardShown": false,
+    "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+  },
+  "screenshot": {
+    "path": "C:/rw/main-b4/output/b6-release-smoke/11-third-verse.png",
+    "sha256": "94335ed89e165d79d1d88fd171157103f323cb6f7f17e31ec26ab3e427c2de3a"
+  }
+}

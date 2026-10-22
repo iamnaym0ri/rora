@@ -1,0 +1,41 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T17:36:05.425Z",
+  "ok": true,
+  "pid": "5451",
+  "value": {
+    "route": "/main/verses",
+    "joinedCatalog": [
+      [
+        {
+          "id": 1,
+          "title": "Aesthetics Verse",
+          "slug": "aesthetics",
+          "recipe": null,
+          "verseType": "aesthetics"
+        },
+        {
+          "id": 306,
+          "title": "Artwork",
+          "slug": "artwork",
+          "recipe": "showcase_wall",
+          "verseType": "artwork"
+        },
+        {
+          "id": 303,
+          "title": "MY LIBLARY",
+          "slug": "my-liblary",
+          "recipe": "reader",
+          "verseType": "my-liblary"
+        },
+        {
+          "id": 140,
+          "title": "Rora verse",
+          "slug": "rora-verse",
+          "recipe": null,
+          "verseType": "rora-verse"
+        }
+      ]
+    ]
+  }
+}

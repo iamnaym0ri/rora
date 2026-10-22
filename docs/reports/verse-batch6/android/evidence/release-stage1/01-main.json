@@ -1,0 +1,381 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T17:31:51.378Z",
+  "ok": true,
+  "pid": "5451",
+  "value": {
+    "route": "/profile/mr.jj",
+    "outerY": 0,
+    "headings": [
+      {
+        "text": "hack3r",
+        "rect": {
+          "x": 121,
+          "y": 104,
+          "width": 89.62222290039062,
+          "height": 32.02777862548828
+        }
+      },
+      {
+        "text": "@mr.jj",
+        "rect": {
+          "x": 121,
+          "y": 136.0277862548828,
+          "width": 74.30000305175781,
+          "height": 27
+        }
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "label": "Open Search users",
+        "disabled": false,
+        "rect": {
+          "x": 244,
+          "y": 44,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "text": "",
+        "label": "Open inbox",
+        "disabled": false,
+        "rect": {
+          "x": 289,
+          "y": 44,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "text": "",
+        "label": "Open menu",
+        "disabled": false,
+        "rect": {
+          "x": 334,
+          "y": 44,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "text": "Edit profile",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 121,
+          "y": 235.34445190429688,
+          "width": 105.43333435058594,
+          "height": 36
+        }
+      },
+      {
+        "text": "Share",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 232.43333435058594,
+          "y": 235.34445190429688,
+          "width": 89.56666564941406,
+          "height": 36
+        }
+      },
+      {
+        "text": "",
+        "label": "More profile actions",
+        "disabled": false,
+        "rect": {
+          "x": 328,
+          "y": 234.34445190429688,
+          "width": 38,
+          "height": 38
+        }
+      },
+      {
+        "text": "Friends 2",
+        "label": "Friends: 2. Open friends list",
+        "disabled": false,
+        "rect": {
+          "x": 20.711111068725586,
+          "y": 291.0555725097656,
+          "width": 85.64444732666016,
+          "height": 53.25
+        }
+      },
+      {
+        "text": "Verse Activity",
+        "label": "Verse Activity",
+        "disabled": false,
+        "rect": {
+          "x": 20.711111068725586,
+          "y": 369.727783203125,
+          "width": 145.2888946533203,
+          "height": 34.42222213745117
+        }
+      },
+      {
+        "text": "",
+        "label": "Connections",
+        "disabled": false,
+        "rect": {
+          "x": 171,
+          "y": 369.727783203125,
+          "width": 42,
+          "height": 34.42222213745117
+        }
+      },
+      {
+        "text": "Friends Activity",
+        "label": "Friends Activity",
+        "disabled": false,
+        "rect": {
+          "x": 218,
+          "y": 369.727783203125,
+          "width": 145.2888946533203,
+          "height": 34.42222213745117
+        }
+      },
+      {
+        "text": "Last in Aesthetic Verse 10h ago",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 33.42222213745117,
+          "y": 451.41668701171875,
+          "width": 317.1555480957031,
+          "height": 31.422222137451172
+        }
+      },
+      {
+        "text": "Entered Aesthetic Verse10h",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 33.42222213745117,
+          "y": 511.39447021484375,
+          "width": 315.1555480957031,
+          "height": 22.35555648803711
+        }
+      },
+      {
+        "text": "@iamnaym0rimissMakim4",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 801.2888793945312,
+          "y": 438.0833435058594,
+          "width": 171.36111450195312,
+          "height": 15.288888931274414
+        }
+      },
+      {
+        "text": "Aesthetic Verse",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 801.2888793945312,
+          "y": 509.43890380859375,
+          "width": 114.4888916015625,
+          "height": 32.400001525878906
+        }
+      },
+      {
+        "text": "@iamnaym0rimissMakim4",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 801.2888793945312,
+          "y": 561.772216796875,
+          "width": 171.36111450195312,
+          "height": 15.288888931274414
+        }
+      },
+      {
+        "text": "Aesthetic Verse",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 801.2888793945312,
+          "y": 633.1278076171875,
+          "width": 114.4888916015625,
+          "height": 32.400001525878906
+        }
+      },
+      {
+        "text": "@iamnaym0rimissMakim4",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 801.2888793945312,
+          "y": 685.4611206054688,
+          "width": 171.36111450195312,
+          "height": 15.288888931274414
+        }
+      },
+      {
+        "text": "Aesthetic Verse",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 801.2888793945312,
+          "y": 756.8167114257812,
+          "width": 114.4888916015625,
+          "height": 32.400001525878906
+        }
+      },
+      {
+        "text": "@iamnaym0rimissMakim4",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 801.2888793945312,
+          "y": 809.1500244140625,
+          "width": 171.36111450195312,
+          "height": 15.288888931274414
+        }
+      },
+      {
+        "text": "caser",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 801.2888793945312,
+          "y": 880.5055541992188,
+          "width": 51.56666946411133,
+          "height": 27.066667556762695
+        }
+      },
+      {
+        "text": "View more",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 758.5778198242188,
+          "y": 920.2833251953125,
+          "width": 109.5888900756836,
+          "height": 31.422222137451172
+        }
+      },
+      {
+        "text": "mr.jj’s verses",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 13.711111068725586,
+          "y": 692.572265625,
+          "width": 176.7888946533203,
+          "height": 30
+        }
+      },
+      {
+        "text": "Saved",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 193.5,
+          "y": 692.572265625,
+          "width": 176.7888946533203,
+          "height": 30
+        }
+      },
+      {
+        "text": "",
+        "label": "Feed",
+        "disabled": false,
+        "rect": {
+          "x": 33.71111297607422,
+          "y": 728,
+          "width": 42,
+          "height": 42
+        }
+      },
+      {
+        "text": "",
+        "label": "Messages",
+        "disabled": false,
+        "rect": {
+          "x": 101.35556030273438,
+          "y": 728,
+          "width": 42,
+          "height": 42
+        }
+      },
+      {
+        "text": "",
+        "label": "Verse Hub",
+        "disabled": false,
+        "rect": {
+          "x": 169,
+          "y": 726,
+          "width": 46,
+          "height": 46
+        }
+      },
+      {
+        "text": "",
+        "label": "Overview",
+        "disabled": false,
+        "rect": {
+          "x": 240.6444549560547,
+          "y": 728,
+          "width": 42,
+          "height": 42
+        }
+      },
+      {
+        "text": "",
+        "label": "Profile",
+        "disabled": false,
+        "rect": {
+          "x": 308.2889099121094,
+          "y": 728,
+          "width": 42,
+          "height": 42
+        }
+      },
+      {
+        "text": "3/5",
+        "label": "Your first steps: 3 of 5 done",
+        "disabled": false,
+        "rect": {
+          "x": 312,
+          "y": 436,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "scrollers": [
+      {
+        "class": "main-section main-profile-section is-phone-profile is-pull-ready",
+        "top": 0
+      },
+      {
+        "class": "profile-activity-card-content",
+        "top": 0
+      },
+      {
+        "class": "profile-activity-card-content",
+        "top": 0
+      }
+    ],
+    "bodyClass": "main-shell-viewport-lock",
+    "viewport": {
+      "width": 384,
+      "height": 832
+    }
+  },
+  "screen": {
+    "awake": true,
+    "keyguard": false,
+    "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "keyboardShown": false,
+    "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+  },
+  "screenshot": {
+    "path": "C:/rw/main-b4/output/b6-release-smoke/01-main.png",
+    "sha256": "68ad32708e21e702e5a5a5910946461f3d7c9b6dc462f27b98d51a3102ecc7db"
+  }
+}

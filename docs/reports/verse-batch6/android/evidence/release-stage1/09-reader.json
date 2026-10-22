@@ -1,0 +1,29 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T17:34:22.990Z",
+  "ok": true,
+  "pid": "5451",
+  "value": {
+    "route": "/verse/my-liblary/feed",
+    "outerY": 0,
+    "headings": [],
+    "buttons": [],
+    "scrollers": [],
+    "bodyClass": "",
+    "viewport": {
+      "width": 384,
+      "height": 832
+    }
+  },
+  "screen": {
+    "awake": true,
+    "keyguard": false,
+    "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "keyboardShown": false,
+    "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+  },
+  "screenshot": {
+    "path": "C:/rw/main-b4/output/b6-release-smoke/09-reader.png",
+    "sha256": "4c0eba49c789b4795c942f859068644a5059da55daebc245d931a32e1bee6d1e"
+  }
+}

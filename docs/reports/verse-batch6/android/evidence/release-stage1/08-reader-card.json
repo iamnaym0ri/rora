@@ -1,0 +1,442 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T17:34:08.751Z",
+  "ok": true,
+  "pid": "5451",
+  "value": {
+    "route": "/main/verses",
+    "outerY": 0,
+    "headings": [],
+    "buttons": [
+      {
+        "text": "",
+        "label": "Open Search your joined verses",
+        "disabled": false,
+        "rect": {
+          "x": 244,
+          "y": 44,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "text": "",
+        "label": "Open inbox",
+        "disabled": false,
+        "rect": {
+          "x": 289,
+          "y": 44,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "text": "",
+        "label": "Open menu",
+        "disabled": false,
+        "rect": {
+          "x": 334,
+          "y": 44,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "text": "Joined",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 14.711111068725586,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34
+        }
+      },
+      {
+        "text": "Library",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 103.35556030273438,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34
+        }
+      },
+      {
+        "text": "Owned",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 192,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34
+        }
+      },
+      {
+        "text": "Create",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 280.6444396972656,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Aesthetic Verse",
+        "disabled": false,
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -348.6222229003906,
+          "width": 352.6222229003906,
+          "height": 202
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "disabled": false,
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -342.6222229003906,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -133.62222290039062,
+          "width": 104,
+          "height": 34
+        }
+      },
+      {
+        "text": "2",
+        "label": "Unlike Verse, 2 likes",
+        "disabled": false,
+        "rect": {
+          "x": 211.08334350585938,
+          "y": -136.62222290039062,
+          "width": 36.41666793823242,
+          "height": 40
+        }
+      },
+      {
+        "text": "0",
+        "label": "0 comments, open Verse comments",
+        "disabled": false,
+        "rect": {
+          "x": 260.5,
+          "y": -136.62222290039062,
+          "width": 37.91666793823242,
+          "height": 40
+        }
+      },
+      {
+        "text": "0",
+        "label": "Share Verse, 0 shares",
+        "disabled": false,
+        "rect": {
+          "x": 311.41668701171875,
+          "y": -136.62222290039062,
+          "width": 37.91666793823242,
+          "height": 40
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Artwork",
+        "disabled": false,
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -73.20000457763672,
+          "width": 352.6222229003906,
+          "height": 202
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "disabled": false,
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -67.20000457763672,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 141.8000030517578,
+          "width": 104,
+          "height": 34
+        }
+      },
+      {
+        "text": "0",
+        "label": "Like Verse, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 209.58334350585938,
+          "y": 138.8000030517578,
+          "width": 37.91666793823242,
+          "height": 40
+        }
+      },
+      {
+        "text": "0",
+        "label": "0 comments, open Verse comments",
+        "disabled": false,
+        "rect": {
+          "x": 260.5,
+          "y": 138.8000030517578,
+          "width": 37.91666793823242,
+          "height": 40
+        }
+      },
+      {
+        "text": "0",
+        "label": "Share Verse, 0 shares",
+        "disabled": false,
+        "rect": {
+          "x": 311.41668701171875,
+          "y": 138.8000030517578,
+          "width": 37.91666793823242,
+          "height": 40
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for MY LIBLARY",
+        "disabled": false,
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 202.22222900390625,
+          "width": 352.6222229003906,
+          "height": 202
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "disabled": false,
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 208.22222900390625,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 417.22222900390625,
+          "width": 104,
+          "height": 34
+        }
+      },
+      {
+        "text": "0",
+        "label": "Like Verse, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 214.8944549560547,
+          "y": 414.22222900390625,
+          "width": 37.91666793823242,
+          "height": 40
+        }
+      },
+      {
+        "text": "5",
+        "label": "5 comments, open Verse comments",
+        "disabled": false,
+        "rect": {
+          "x": 265.8111267089844,
+          "y": 414.22222900390625,
+          "width": 36.477779388427734,
+          "height": 40
+        }
+      },
+      {
+        "text": "1",
+        "label": "Share Verse, 1 shares",
+        "disabled": false,
+        "rect": {
+          "x": 315.2889099121094,
+          "y": 414.22222900390625,
+          "width": 34.0444450378418,
+          "height": 40
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Rora verse",
+        "disabled": false,
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 477.64447021484375,
+          "width": 352.6222229003906,
+          "height": 202
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "disabled": false,
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 483.64447021484375,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 692.6444702148438,
+          "width": 104,
+          "height": 34
+        }
+      },
+      {
+        "text": "0",
+        "label": "Like Verse, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 209.58334350585938,
+          "y": 689.6444702148438,
+          "width": 37.91666793823242,
+          "height": 40
+        }
+      },
+      {
+        "text": "0",
+        "label": "0 comments, open Verse comments",
+        "disabled": false,
+        "rect": {
+          "x": 260.5,
+          "y": 689.6444702148438,
+          "width": 37.91666793823242,
+          "height": 40
+        }
+      },
+      {
+        "text": "0",
+        "label": "Share Verse, 0 shares",
+        "disabled": false,
+        "rect": {
+          "x": 311.41668701171875,
+          "y": 689.6444702148438,
+          "width": 37.91666793823242,
+          "height": 40
+        }
+      },
+      {
+        "text": "",
+        "label": "Feed",
+        "disabled": false,
+        "rect": {
+          "x": 33.71111297607422,
+          "y": 728,
+          "width": 42,
+          "height": 42
+        }
+      },
+      {
+        "text": "",
+        "label": "Messages",
+        "disabled": false,
+        "rect": {
+          "x": 101.35556030273438,
+          "y": 728,
+          "width": 42,
+          "height": 42
+        }
+      },
+      {
+        "text": "",
+        "label": "Verse Hub",
+        "disabled": false,
+        "rect": {
+          "x": 169,
+          "y": 726,
+          "width": 46,
+          "height": 46
+        }
+      },
+      {
+        "text": "",
+        "label": "Overview",
+        "disabled": false,
+        "rect": {
+          "x": 240.6444549560547,
+          "y": 728,
+          "width": 42,
+          "height": 42
+        }
+      },
+      {
+        "text": "",
+        "label": "Profile",
+        "disabled": false,
+        "rect": {
+          "x": 308.2889099121094,
+          "y": 728,
+          "width": 42,
+          "height": 42
+        }
+      },
+      {
+        "text": "3/5",
+        "label": "Your first steps: 3 of 5 done",
+        "disabled": false,
+        "rect": {
+          "x": 312,
+          "y": 436,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "scrollers": [
+      {
+        "class": "main-verses-mobile-stage",
+        "top": 518.7555541992188
+      }
+    ],
+    "bodyClass": "main-shell-viewport-lock",
+    "viewport": {
+      "width": 384,
+      "height": 832
+    }
+  },
+  "screen": {
+    "awake": true,
+    "keyguard": false,
+    "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "keyboardShown": false,
+    "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+  },
+  "screenshot": {
+    "path": "C:/rw/main-b4/output/b6-release-smoke/08-reader-card.png",
+    "sha256": "348220b87579cd117a6ac26aeeddecf9f8a54e7ae80572bf103595dab443975d"
+  }
+}

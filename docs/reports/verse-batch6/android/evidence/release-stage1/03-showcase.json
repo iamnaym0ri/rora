@@ -1,0 +1,29 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T17:32:38.121Z",
+  "ok": true,
+  "pid": "5451",
+  "value": {
+    "route": "/verse/artwork/feed",
+    "outerY": 0,
+    "headings": [],
+    "buttons": [],
+    "scrollers": [],
+    "bodyClass": "",
+    "viewport": {
+      "width": 384,
+      "height": 832
+    }
+  },
+  "screen": {
+    "awake": true,
+    "keyguard": false,
+    "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "keyboardShown": false,
+    "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+  },
+  "screenshot": {
+    "path": "C:/rw/main-b4/output/b6-release-smoke/03-showcase.png",
+    "sha256": "a6ddc1e95b232a8bc2f71b12c508ead75061d1f5baef0a6e7b3dce6ace64c77a"
+  }
+}

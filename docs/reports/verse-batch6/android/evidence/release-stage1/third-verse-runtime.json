@@ -1,0 +1,72 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T17:35:19.322Z",
+  "ok": true,
+  "pid": "5451",
+  "value": {
+    "route": "/verse/rora-verse/feed",
+    "layouts": [],
+    "buttons": [
+      {
+        "text": "Menu",
+        "label": "Menu"
+      },
+      {
+        "text": "Rora verse",
+        "label": null
+      },
+      {
+        "text": "Rooms",
+        "label": "Rooms"
+      },
+      {
+        "text": "Enter",
+        "label": null
+      },
+      {
+        "text": "Try again",
+        "label": null
+      },
+      {
+        "text": "Try again",
+        "label": null
+      },
+      {
+        "text": "Enter",
+        "label": null
+      },
+      {
+        "text": "Fits",
+        "label": null
+      },
+      {
+        "text": "Bands",
+        "label": null
+      },
+      {
+        "text": "Albums",
+        "label": null
+      },
+      {
+        "text": "Textures",
+        "label": null
+      },
+      {
+        "text": "Tattoos",
+        "label": null
+      },
+      {
+        "text": "Photos",
+        "label": null
+      },
+      {
+        "text": "Full Board",
+        "label": null
+      },
+      {
+        "text": "",
+        "label": "Open Verse menu"
+      }
+    ]
+  }
+}

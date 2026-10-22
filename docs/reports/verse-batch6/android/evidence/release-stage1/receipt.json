@@ -1,0 +1,105 @@
+{
+  "source": "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc",
+  "checks": {
+    "account30": true,
+    "allSixDraftRowsExact": true,
+    "wholeJournalExact": true,
+    "allLocalStorageExactIncludingPush": true,
+    "onlyCsrfAndThirdPartyCookieChanges": true,
+    "signInCookiesPreserved": true,
+    "preservation-before.json-journal": true,
+    "preservation-after-install.json-journal": true,
+    "07-showcase-exit-MainOrigin": true,
+    "07-showcase-exit-MainScroll": true,
+    "10-reader-exit-MainOrigin": true,
+    "10-reader-exit-MainScroll": true,
+    "installedEqualsBuilt": true,
+    "assets152NoFixture": true,
+    "cleanup": true,
+    "noJoinedChannelHubAvailable": true,
+    "01-main.png-sha256": true,
+    "02-hub.png-sha256": true,
+    "03-showcase.png-sha256": true,
+    "04-command-index.png-sha256": true,
+    "05-command-page.png-sha256": true,
+    "06-menu-return.png-sha256": true,
+    "07-showcase-exit.png-sha256": true,
+    "08-reader-card.png-sha256": true,
+    "09-reader.png-sha256": true,
+    "10-reader-exit.png-sha256": true,
+    "11-third-verse.png-sha256": true,
+    "12-legacy-return.png-sha256": true
+  },
+  "passed": 28,
+  "cookieChanges": [
+    {
+      "host": "api.rorasocial.com",
+      "name": "XSRF-TOKEN",
+      "status": "changed"
+    },
+    {
+      "host": ".pexels.com",
+      "name": "_cfuvid",
+      "status": "removed"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "screenshots/01-main.png",
+      "sha256": "68ad32708e21e702e5a5a5910946461f3d7c9b6dc462f27b98d51a3102ecc7db"
+    },
+    {
+      "file": "screenshots/02-hub.png",
+      "sha256": "b214dd0c277bd77ba7132f418cc6e216da5ee5c588ec40ad6560effc05e6ea3d"
+    },
+    {
+      "file": "screenshots/03-showcase.png",
+      "sha256": "a6ddc1e95b232a8bc2f71b12c508ead75061d1f5baef0a6e7b3dce6ace64c77a"
+    },
+    {
+      "file": "screenshots/04-command-index.png",
+      "sha256": "e0adc34c667791603e6a79f9b492d7b6cecb73799cf12d092c634a1f29c693f8"
+    },
+    {
+      "file": "screenshots/05-command-page.png",
+      "sha256": "6bb8da3348e324a1ba0191c3fef9ebd1c9299ee5abaceea23c26907702171a79"
+    },
+    {
+      "file": "screenshots/06-menu-return.png",
+      "sha256": "0abc887c9153446cead35a36e34f34b95fd6ad0c5d5d4046ec0a808116e907f8"
+    },
+    {
+      "file": "screenshots/07-showcase-exit.png",
+      "sha256": "deea7c891d2a976383782928d7b95dc6417a92f9819508f6d3c310dfd8ae486a"
+    },
+    {
+      "file": "screenshots/08-reader-card.png",
+      "sha256": "348220b87579cd117a6ac26aeeddecf9f8a54e7ae80572bf103595dab443975d"
+    },
+    {
+      "file": "screenshots/09-reader.png",
+      "sha256": "4c0eba49c789b4795c942f859068644a5059da55daebc245d931a32e1bee6d1e"
+    },
+    {
+      "file": "screenshots/10-reader-exit.png",
+      "sha256": "1141a16de05bea6c67d45293397f17b6b417e04bc8299716d289372b00b7889d"
+    },
+    {
+      "file": "screenshots/11-third-verse.png",
+      "sha256": "94335ed89e165d79d1d88fd171157103f323cb6f7f17e31ec26ab3e427c2de3a"
+    },
+    {
+      "file": "screenshots/12-legacy-return.png",
+      "sha256": "da5c77a5538a705cd4ea8834879071ac6b749a465f96176f5ae73b12ede4e6eb"
+    }
+  ],
+  "smoke": {
+    "MainSignedIn": true,
+    "ReaderEnterExit": true,
+    "ShowcaseEnterExit": true,
+    "CommandResourcesAndBack": true,
+    "ChannelHubEnterExit": null,
+    "ChannelHubLimit": "Account30 joined catalog contains no channel_hub; no join/account switch manufactured. Prior independent P2 fixture pass carries by source equality."
+  },
+  "ownerAccepted": false
+}
