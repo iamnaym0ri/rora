@@ -4,24 +4,17 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source`, 2026-10-22, set 21, the FINAL backend run before assembly.
-  - Q11 siblings fixed in the deletion manifest (`created_by_user_id` anonymise, `granted_owner_user_id` purge); proof 7/7.
-  - Release-proposal inputs FINAL in the index (ordered table, sha256s, rollbacks, owner-run checks).
-  - Published the FINAL server-source; see the TURN LOG.
-- **Uncommitted files:** none after the turn's commit. Never commit `/tmp` material or other roles' untracked files.
-- **Done:**
-  - contracts through revision 21;
-  - SR6-01..09 closed;
-  - owner Q4, Q5, Q6, Q10 and Q11 + siblings implemented;
-  - freeze reconciliations 1–9;
-  - S-GRANT-NAME, D-RECOVERY-01, E-PUBLIC-SHARE-01, E-CREATE-RECOVERY-01.
+- **Last turn:** `server-assemble`, 2026-10-22. Combined R on branch **`server/verse-b6-r`** (base `dec33f21`): merged client `1557ccdd`, server `0381fde8` and iOS `79221d41`.
+  - The only conflict was the index (resolved by section). Trees verified, legal 349/349.
+  - Build check: freeze 9603/9603, Vite OK. Backend vitest: no new failures.
+  - Release proposal `docs/reports/verse-batch6/server/release-proposal-stage1.md`. Published `combined-source`; see the TURN LOG for R's hash.
+- **The worktree is now on `server/verse-b6-r`.** `server/verse-b6` stays at `0381fde8` (server-complete).
+- **Uncommitted files:** none after the turn's commit.
 - **Next:**
-  1. The `server-continue-after-source` on this final source should publish `review-pass` server-complete for it, unless something changed.
-  2. Then `server-assemble`: build `server/verse-b6-r` from `dec33f21`, merging the reviewed client candidate (android `1a41e696`, once the iMac passes it), this final server source and the reviewed ios-source (native `1a00eb44`, gate C6-NATIVE-01).
-  3. Legal merge by path (`activationAllowed=false`, run `checkLegalRelease`); backend tests; `check_go client-build-check`.
-  4. Write `docs/reports/verse-batch6/server/release-proposal-stage1.md` from the index's FINAL inputs; publish `combined-source`.
-- **Open owner items:** none blocking. Named follow-ups: the wider census; Main post/Feed 500.
-- **Blockers:** none.
+  1. Wait for the owner's grant/direct session and "Backend live" for R.
+  2. `server-verify-deploy`: read-only. Check `/health` `deployedSha` == R and the read-only probes in the proposal (§3 step 2). No SQL through the relay (#86); catalog facts are the owner's receipts.
+  3. `server-verify`: bind both install receipts to R; write `docs/reports/verse-batch6/final-report-stage1.md`; publish `batch-verified` or `release-findings`.
+- **Blockers:** none (the owner's gate is next).
 
 ## 2. READ FIRST
 
@@ -74,3 +67,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-21 set 19 (`432aa608`): freeze reconciliation 8 (android `583d8b02`, 9 entries); E-PUBLIC-SHARE-01 public wall `share.wallUrl`; tests 23/23.
 - 10-21 set 20 (`ddb52f47` + `8a35c216`; a1 blocked #707 on the empty SSH agent): E-CREATE-RECOVERY-01 `runtime.operations.keyedCreateReplay`; freeze reconciliation 9 (android `dea5618a`, 6 comparisons, 9603/9603); pushed.
 - 10-22 set 21 (this turn's commit, see the board): Q11 siblings (proof 7/7); release-proposal inputs FINAL; FINAL server-source before assembly.
+- 10-22 server-assemble: R on `server/verse-b6-r` (client 1557ccdd + server 0381fde8 + iOS 79221d41); release proposal written; combined-source published.

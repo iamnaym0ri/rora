@@ -14,7 +14,14 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
 
 ## server
 
-**Current state (2026-10-22, after set 21, the FINAL backend before assembly):**
+**Current state (2026-10-22, ASSEMBLED):**
+- **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).
+  - Every tree equals its reviewed input; all 349 legal bindings match; `activationAllowed=false`.
+  - Client build check: freeze 9603/9603, Vite built. Backend vitest: no new failures.
+- **Release proposal:** `server/release-proposal-stage1.md`. ONE owner decision. Nothing is deployed or applied; production still answers `1805fe28`.
+- **Next:** the owner's grant and direct session, then "Backend live", then `server-verify-deploy`, phone installs and `server-verify` (the final report).
+
+**Before assembly (set 21, the FINAL backend):**
 - **Set 21** (report `server/set21-2026-10-22.md`): the Q11 siblings are fixed in the deletion manifest (owner pre-approval #96).
   - `audience_service_tokens.created_by_user_id` → anonymise;
   - `audience_token_verse_grants.granted_owner_user_id` → purge (void or cascading rows only).
