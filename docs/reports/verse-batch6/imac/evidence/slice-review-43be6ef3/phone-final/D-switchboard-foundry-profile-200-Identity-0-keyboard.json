@@ -1,0 +1,241 @@
+{
+  "at": "2026-10-22T02:27:23.285Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 460,
+    "top": 48,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(32, 30, 27)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "_r_1q_",
+    "label": null,
+    "rect": {
+      "x": 31,
+      "y": 235.5,
+      "width": 352,
+      "height": 56,
+      "top": 235.5,
+      "right": 383,
+      "bottom": 291.5,
+      "left": 31
+    },
+    "value": "Fixture Curator"
+  },
+  "buttons": [
+    {
+      "label": null,
+      "text": "Close profile",
+      "rect": {
+        "x": 358,
+        "y": 60,
+        "width": 44,
+        "height": 44,
+        "top": 60,
+        "right": 402,
+        "bottom": 104,
+        "left": 358
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Preview",
+      "rect": {
+        "x": 20,
+        "y": 68,
+        "width": 160,
+        "height": 44,
+        "top": 68,
+        "right": 180,
+        "bottom": 112,
+        "left": 20
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Edit",
+      "rect": {
+        "x": 182,
+        "y": 68,
+        "width": 160,
+        "height": 44,
+        "top": 68,
+        "right": 342,
+        "bottom": 112,
+        "left": 182
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Identity & pictures\n\u2212",
+      "rect": {
+        "x": 17,
+        "y": 117,
+        "width": 380,
+        "height": 60,
+        "top": 117,
+        "right": 397,
+        "bottom": 177,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Add profile picture",
+      "rect": {
+        "x": 46,
+        "y": 474,
+        "width": 247.140625,
+        "height": 53,
+        "top": 474,
+        "right": 293.140625,
+        "bottom": 527,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Add banner",
+      "rect": {
+        "x": 46,
+        "y": 728.5,
+        "width": 170.015625,
+        "height": 53,
+        "top": 728.5,
+        "right": 216.015625,
+        "bottom": 781.5,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "About\n+",
+      "rect": {
+        "x": 17,
+        "y": 820.5,
+        "width": 380,
+        "height": 60,
+        "top": 820.5,
+        "right": 397,
+        "bottom": 880.5,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "What I listen to\n+",
+      "rect": {
+        "x": 17,
+        "y": 890.5,
+        "width": 380,
+        "height": 60,
+        "top": 890.5,
+        "right": 397,
+        "bottom": 950.5,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Profile canvas\nEDITED\n+",
+      "rect": {
+        "x": 17,
+        "y": 960.5,
+        "width": 380,
+        "height": 60,
+        "top": 960.5,
+        "right": 397,
+        "bottom": 1020.5,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Reset all",
+      "text": "",
+      "rect": {
+        "x": 250,
+        "y": 458,
+        "width": 44,
+        "height": 44,
+        "top": 458,
+        "right": 294,
+        "bottom": 502,
+        "left": 250
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel editing",
+      "text": "",
+      "rect": {
+        "x": 302,
+        "y": 458,
+        "width": 44,
+        "height": 44,
+        "top": 458,
+        "right": 346,
+        "bottom": 502,
+        "left": 302
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Save profile",
+      "text": "",
+      "rect": {
+        "x": 354,
+        "y": 458,
+        "width": 44,
+        "height": 44,
+        "top": 458,
+        "right": 398,
+        "bottom": 502,
+        "left": 354
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Close profile\nFixture Curator\nPreview\nEdit\nIdentity & pictures\n\u2212\nDisplay name\n15/80\nProfile picture\nNONE\nAdd profile picture\nBanner\nNONE\nAdd banner\nAbout\n+\nWhat I listen to\n+\nProfile canvas\nEDITED\n+\n\nEDITED\n1 change",
+  "images": [],
+  "inert": true
+}

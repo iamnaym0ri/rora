@@ -1,0 +1,481 @@
+{
+  "at": "2026-10-22T02:37:13.320Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 460,
+    "top": 48,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(230, 230, 227)",
+  "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": "Stop 2 position value",
+    "rect": {
+      "x": 228.640625,
+      "y": 375,
+      "width": 84,
+      "height": 62,
+      "top": 375,
+      "right": 312.640625,
+      "bottom": 437,
+      "left": 228.640625
+    },
+    "value": "1"
+  },
+  "buttons": [
+    {
+      "label": null,
+      "text": "Close profile",
+      "rect": {
+        "x": 358,
+        "y": 60,
+        "width": 44,
+        "height": 44,
+        "top": 60,
+        "right": 402,
+        "bottom": 104,
+        "left": 358
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Preview",
+      "rect": {
+        "x": 20,
+        "y": 68,
+        "width": 160,
+        "height": 44,
+        "top": 68,
+        "right": 180,
+        "bottom": 112,
+        "left": 20
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Edit",
+      "rect": {
+        "x": 182,
+        "y": 68,
+        "width": 160,
+        "height": 44,
+        "top": 68,
+        "right": 342,
+        "bottom": 112,
+        "left": 182
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Identity & pictures\n+",
+      "rect": {
+        "x": 17,
+        "y": -597,
+        "width": 380,
+        "height": 63,
+        "top": -597,
+        "right": 397,
+        "bottom": -534,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "About\n+",
+      "rect": {
+        "x": 17,
+        "y": -524,
+        "width": 380,
+        "height": 63,
+        "top": -524,
+        "right": 397,
+        "bottom": -461,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "What I listen to\n+",
+      "rect": {
+        "x": 17,
+        "y": -451,
+        "width": 380,
+        "height": 63,
+        "top": -451,
+        "right": 397,
+        "bottom": -388,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Profile canvas\nEDITED\n\u2212",
+      "rect": {
+        "x": 17,
+        "y": -378,
+        "width": 380,
+        "height": 63,
+        "top": -378,
+        "right": 397,
+        "bottom": -315,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Solid",
+      "rect": {
+        "x": 35,
+        "y": -296,
+        "width": 83.3125,
+        "height": 44,
+        "top": -296,
+        "right": 118.3125,
+        "bottom": -252,
+        "left": 35
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Gradient",
+      "rect": {
+        "x": 120.3125,
+        "y": -296,
+        "width": 126.421875,
+        "height": 44,
+        "top": -296,
+        "right": 246.734375,
+        "bottom": -252,
+        "left": 120.3125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Radial",
+      "rect": {
+        "x": 248.734375,
+        "y": -296,
+        "width": 96.53125,
+        "height": 44,
+        "top": -296,
+        "right": 345.265625,
+        "bottom": -252,
+        "left": 248.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Ink",
+      "rect": {
+        "x": 42,
+        "y": -5,
+        "width": 44,
+        "height": 44,
+        "top": -5,
+        "right": 86,
+        "bottom": 39,
+        "left": 42
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Slate",
+      "rect": {
+        "x": 92,
+        "y": -5,
+        "width": 44,
+        "height": 44,
+        "top": -5,
+        "right": 136,
+        "bottom": 39,
+        "left": 92
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Ember",
+      "rect": {
+        "x": 142,
+        "y": -5,
+        "width": 44,
+        "height": 44,
+        "top": -5,
+        "right": 186,
+        "bottom": 39,
+        "left": 142
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Moss",
+      "rect": {
+        "x": 192,
+        "y": -5,
+        "width": 44,
+        "height": 44,
+        "top": -5,
+        "right": 236,
+        "bottom": 39,
+        "left": 192
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Iris",
+      "rect": {
+        "x": 242,
+        "y": -5,
+        "width": 44,
+        "height": 44,
+        "top": -5,
+        "right": 286,
+        "bottom": 39,
+        "left": 242
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Remove stop 1\u2212",
+      "rect": {
+        "x": 320.640625,
+        "y": 117.5,
+        "width": 51.359375,
+        "height": 57,
+        "top": 117.5,
+        "right": 372,
+        "bottom": 174.5,
+        "left": 320.640625
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Ink",
+      "rect": {
+        "x": 42,
+        "y": 255,
+        "width": 44,
+        "height": 44,
+        "top": 255,
+        "right": 86,
+        "bottom": 299,
+        "left": 42
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Slate",
+      "rect": {
+        "x": 92,
+        "y": 255,
+        "width": 44,
+        "height": 44,
+        "top": 255,
+        "right": 136,
+        "bottom": 299,
+        "left": 92
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Ember",
+      "rect": {
+        "x": 142,
+        "y": 255,
+        "width": 44,
+        "height": 44,
+        "top": 255,
+        "right": 186,
+        "bottom": 299,
+        "left": 142
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Moss",
+      "rect": {
+        "x": 192,
+        "y": 255,
+        "width": 44,
+        "height": 44,
+        "top": 255,
+        "right": 236,
+        "bottom": 299,
+        "left": 192
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Iris",
+      "rect": {
+        "x": 242,
+        "y": 255,
+        "width": 44,
+        "height": 44,
+        "top": 255,
+        "right": 286,
+        "bottom": 299,
+        "left": 242
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Remove stop 2\u2212",
+      "rect": {
+        "x": 320.640625,
+        "y": 377.5,
+        "width": 51.359375,
+        "height": 57,
+        "top": 377.5,
+        "right": 372,
+        "bottom": 434.5,
+        "left": 320.640625
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Add stop",
+      "rect": {
+        "x": 31,
+        "y": 462,
+        "width": 145.703125,
+        "height": 57,
+        "top": 462,
+        "right": 176.703125,
+        "bottom": 519,
+        "left": 31
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Reset to inherited",
+      "rect": {
+        "x": 31,
+        "y": 724,
+        "width": 251.875,
+        "height": 57,
+        "top": 724,
+        "right": 282.875,
+        "bottom": 781,
+        "left": 31
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Reset all",
+      "text": "",
+      "rect": {
+        "x": 250,
+        "y": 458,
+        "width": 44,
+        "height": 44,
+        "top": 458,
+        "right": 294,
+        "bottom": 502,
+        "left": 250
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel editing",
+      "text": "",
+      "rect": {
+        "x": 302,
+        "y": 458,
+        "width": 44,
+        "height": 44,
+        "top": 458,
+        "right": 346,
+        "bottom": 502,
+        "left": 302
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Save profile",
+      "text": "",
+      "rect": {
+        "x": 354,
+        "y": 458,
+        "width": 44,
+        "height": 44,
+        "top": 458,
+        "right": 398,
+        "bottom": 502,
+        "left": 354
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Close profile\nFixture Curator\nPreview\nEdit\nIdentity & pictures\n+\nAbout\n+\nWhat I listen to\n+\nProfile canvas\nEDITED\n\u2212\nSolid\nGradient\nRadial\nAngle\ndeg\nColour stops\n2/5\nStop 1\nInk\nSlate\nEmber\nMoss\nIris\nRemove stop 1\u2212\nStop 2\nInk\nSlate\nEmber\nMoss\nIris\nRemove stop 2\u2212\nAdd stop\nREADABLE\nBody text clears 16.32:1 across the whole background.\nReset to inherited\n\nEDITED\n1 change",
+  "images": [],
+  "inert": true
+}

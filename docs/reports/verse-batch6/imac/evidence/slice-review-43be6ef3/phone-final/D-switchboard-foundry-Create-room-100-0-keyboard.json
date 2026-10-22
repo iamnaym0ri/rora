@@ -1,0 +1,97 @@
+{
+  "at": "2026-10-22T02:29:05.479Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 460,
+    "top": 48,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(20, 18, 15)",
+  "font": "system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "_r_20_-name",
+    "label": null,
+    "rect": {
+      "x": 20,
+      "y": 150.3125,
+      "width": 374,
+      "height": 44,
+      "top": 150.3125,
+      "right": 394,
+      "bottom": 194.3125,
+      "left": 20
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Close",
+      "text": "\u00d7",
+      "rect": {
+        "x": 354,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 398,
+        "bottom": 98,
+        "left": 354
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 203.796875,
+        "y": 356.625,
+        "width": 44,
+        "height": 44,
+        "top": 356.625,
+        "right": 247.796875,
+        "bottom": 400.625,
+        "left": 203.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Create room",
+      "rect": {
+        "x": 255.796875,
+        "y": 356.625,
+        "width": 122.203125,
+        "height": 44,
+        "top": 356.625,
+        "right": 378,
+        "bottom": 400.625,
+        "left": 255.796875
+      },
+      "disabled": true,
+      "inert": false
+    }
+  ],
+  "text": "New chatroom\n\u00d7\nNAME\nTOPIC\nPrivate (invite-only)\nCreate room",
+  "images": [],
+  "inert": true
+}

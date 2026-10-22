@@ -1,0 +1,113 @@
+{
+  "at": "2026-10-22T02:32:01.788Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 460,
+    "top": 48,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(20, 18, 15)",
+  "font": "system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "_r_23_-topic",
+    "label": null,
+    "rect": {
+      "x": 20,
+      "y": 401.859375,
+      "width": 374,
+      "height": 59,
+      "top": 401.859375,
+      "right": 394,
+      "bottom": 460.859375,
+      "left": 20
+    },
+    "value": "Get oriented."
+  },
+  "buttons": [
+    {
+      "label": "Close",
+      "text": "\u00d7",
+      "rect": {
+        "x": 354,
+        "y": 54,
+        "width": 44,
+        "height": 58.234375,
+        "top": 54,
+        "right": 398,
+        "bottom": 112.234375,
+        "left": 354
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Archive channel",
+      "rect": {
+        "x": 60.625,
+        "y": 831.234375,
+        "width": 265.375,
+        "height": 55,
+        "top": 831.234375,
+        "right": 326,
+        "bottom": 886.234375,
+        "left": 60.625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 334,
+        "y": 836.734375,
+        "width": 44,
+        "height": 44,
+        "top": 836.734375,
+        "right": 378,
+        "bottom": 880.734375,
+        "left": 334
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Save",
+      "text": "",
+      "rect": {
+        "x": 334,
+        "y": 894.234375,
+        "width": 44,
+        "height": 44,
+        "top": 894.234375,
+        "right": 378,
+        "bottom": 938.234375,
+        "left": 334
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Edit channel\n\u00d7\nEditing\n#start-here\nNAME\nTOPIC\nWHO CAN POST\nWHO CAN READ\nPOSTING MODE\nArchive channel",
+  "images": [],
+  "inert": true
+}

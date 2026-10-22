@@ -1,0 +1,22 @@
+{
+  "id": "I6-E-DEVICE-02",
+  "at": "2026-10-22T02:37:18Z",
+  "appState": 2,
+  "observed": "Rora background; another application visible",
+  "cause": "Unknown. Cannot distinguish owner use, an incoming notification, or an unintended external opening. No causal claim.",
+  "lastInput": {
+    "at": "2026-10-22T02:37:17.200730Z",
+    "intended": "Fresh-located Close profile",
+    "point": [
+      380,
+      82
+    ]
+  },
+  "guard": "Stopped before next native input when app-state was not4.",
+  "after": "Only read-only screenshot/status and app-container preservation copy; automation stopped. No app activation, install, credential entry or foreign-app input.",
+  "installed": "Fixture bb127761; ordinary restore NOT performed because owner availability uncertain.",
+  "ownerAction": "Return to Rora and leave phone idle/available; resume same review and restore ordinary after review.",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-review-artifacts/private/foreground-interruption.png",
+  "screenshotSha256": "ab10b75590b35517cd7e4d51184385fd65e8b6707320184f5697295516c1b487",
+  "rawExternalContentNotPublished": true
+}

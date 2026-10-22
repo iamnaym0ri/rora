@@ -1,0 +1,97 @@
+{
+  "at": "2026-10-22T02:29:28.297Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 460,
+    "top": 48,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(20, 18, 15)",
+  "font": "system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "_r_20_-topic",
+    "label": null,
+    "rect": {
+      "x": 20,
+      "y": 299.578125,
+      "width": 374,
+      "height": 59,
+      "top": 299.578125,
+      "right": 394,
+      "bottom": 358.578125,
+      "left": 20
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Close",
+      "text": "\u00d7",
+      "rect": {
+        "x": 354,
+        "y": 54,
+        "width": 44,
+        "height": 58.234375,
+        "top": 54,
+        "right": 398,
+        "bottom": 112.234375,
+        "left": 354
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 111.609375,
+        "y": 445.703125,
+        "width": 44,
+        "height": 44,
+        "top": 445.703125,
+        "right": 155.609375,
+        "bottom": 489.703125,
+        "left": 111.609375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Create room",
+      "rect": {
+        "x": 163.609375,
+        "y": 440.203125,
+        "width": 214.390625,
+        "height": 55,
+        "top": 440.203125,
+        "right": 378,
+        "bottom": 495.203125,
+        "left": 163.609375
+      },
+      "disabled": true,
+      "inert": false
+    }
+  ],
+  "text": "New chatroom\n\u00d7\nNAME\nTOPIC\nPrivate (invite-only)\nCreate room",
+  "images": [],
+  "inert": true
+}

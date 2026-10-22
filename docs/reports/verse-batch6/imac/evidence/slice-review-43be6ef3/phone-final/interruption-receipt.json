@@ -1,0 +1,17 @@
+{
+  "ownerRetry": "imac-mviw1khe-uwqks.a2",
+  "XCTestPrerequisiteCleared": true,
+  "automationReady": "WebDriverAgent 16.15.0",
+  "unrelatedOSAlert": {
+    "type": "External account reauthentication",
+    "action": "Native fresh-located Cancel; no settings opened, no credentials entered",
+    "effect": "Dismissed; Rora remained foreground",
+    "privateCaptureOutsideGit": true
+  },
+  "harnessCorrections": [
+    "First swipe acknowledgement timed out; inspected applied scroll, did not replay blindly.",
+    "Owned WDA idle waiting disabled; no Rora or phone preference changed.",
+    "Profile Edit destination exposes accessible name through visible text rather than aria-label; corrected test lookup without product changes."
+  ],
+  "productFinding": false
+}

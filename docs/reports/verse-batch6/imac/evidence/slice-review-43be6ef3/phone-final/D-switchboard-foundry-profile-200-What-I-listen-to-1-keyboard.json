@@ -1,0 +1,289 @@
+{
+  "at": "2026-10-22T02:27:52.074Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 460,
+    "top": 48,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(32, 30, 27)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": "Artists 1",
+    "rect": {
+      "x": 61,
+      "y": 381.5,
+      "width": 263.609375,
+      "height": 56,
+      "top": 381.5,
+      "right": 324.609375,
+      "bottom": 437.5,
+      "left": 61
+    },
+    "value": "Artist"
+  },
+  "buttons": [
+    {
+      "label": null,
+      "text": "Close profile",
+      "rect": {
+        "x": 358,
+        "y": 60,
+        "width": 44,
+        "height": 44,
+        "top": 60,
+        "right": 402,
+        "bottom": 104,
+        "left": 358
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Preview",
+      "rect": {
+        "x": 20,
+        "y": 68,
+        "width": 160,
+        "height": 44,
+        "top": 68,
+        "right": 180,
+        "bottom": 112,
+        "left": 20
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Edit",
+      "rect": {
+        "x": 182,
+        "y": 68,
+        "width": 160,
+        "height": 44,
+        "top": 68,
+        "right": 342,
+        "bottom": 112,
+        "left": 182
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Identity & pictures\n+",
+      "rect": {
+        "x": 17,
+        "y": 5,
+        "width": 380,
+        "height": 60,
+        "top": 5,
+        "right": 397,
+        "bottom": 65,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "About\n+",
+      "rect": {
+        "x": 17,
+        "y": 75,
+        "width": 380,
+        "height": 60,
+        "top": 75,
+        "right": 397,
+        "bottom": 135,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "What I listen to\n\u2212",
+      "rect": {
+        "x": 17,
+        "y": 145,
+        "width": 380,
+        "height": 60,
+        "top": 145,
+        "right": 397,
+        "bottom": 205,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Remove Artists 1\u2212",
+      "rect": {
+        "x": 332.609375,
+        "y": 383,
+        "width": 50.390625,
+        "height": 53,
+        "top": 383,
+        "right": 383,
+        "bottom": 436,
+        "left": 332.609375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Add artist",
+      "rect": {
+        "x": 31,
+        "y": 445.5,
+        "width": 146.453125,
+        "height": 53,
+        "top": 445.5,
+        "right": 177.453125,
+        "bottom": 498.5,
+        "left": 31
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Remove Genres 1\u2212",
+      "rect": {
+        "x": 332.609375,
+        "y": 562,
+        "width": 50.390625,
+        "height": 53,
+        "top": 562,
+        "right": 383,
+        "bottom": 615,
+        "left": 332.609375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Add genre",
+      "rect": {
+        "x": 31,
+        "y": 624.5,
+        "width": 154.796875,
+        "height": 53,
+        "top": 624.5,
+        "right": 185.796875,
+        "bottom": 677.5,
+        "left": 31
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Remove this section",
+      "rect": {
+        "x": 31,
+        "y": 695.5,
+        "width": 271.46875,
+        "height": 53,
+        "top": 695.5,
+        "right": 302.46875,
+        "bottom": 748.5,
+        "left": 31
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Profile canvas\nEDITED\n+",
+      "rect": {
+        "x": 17,
+        "y": 772.5,
+        "width": 380,
+        "height": 60,
+        "top": 772.5,
+        "right": 397,
+        "bottom": 832.5,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Reset all",
+      "text": "",
+      "rect": {
+        "x": 250,
+        "y": 458,
+        "width": 44,
+        "height": 44,
+        "top": 458,
+        "right": 294,
+        "bottom": 502,
+        "left": 250
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel editing",
+      "text": "",
+      "rect": {
+        "x": 302,
+        "y": 458,
+        "width": 44,
+        "height": 44,
+        "top": 458,
+        "right": 346,
+        "bottom": 502,
+        "left": 302
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Save profile",
+      "text": "",
+      "rect": {
+        "x": 354,
+        "y": 458,
+        "width": 44,
+        "height": 44,
+        "top": 458,
+        "right": 398,
+        "bottom": 502,
+        "left": 354
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Close profile\nFixture Curator\nPreview\nEdit\nIdentity & pictures\n+\nAbout\n+\nWhat I listen to\n\u2212\nListening note\n11/160\nArtists\n1/5\n01\nRemove Artists 1\u2212\nAdd artist\nGenres\n1/5\n01\nRemove Genres 1\u2212\nAdd genre\nRemove this section\nProfile canvas\nEDITED\n+\n\nEDITED\n1 change",
+  "images": [],
+  "inert": true
+}
