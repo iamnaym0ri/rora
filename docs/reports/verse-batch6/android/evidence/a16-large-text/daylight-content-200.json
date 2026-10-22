@@ -1,0 +1,202 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-21T07:16:27.327Z",
+  "scale": "2",
+  "adjust": "200%",
+  "viewportScale": 1,
+  "viewportWidth": 384,
+  "viewportHeight": 832,
+  "viewportTop": 0,
+  "rootRect": {
+    "x": 0,
+    "y": 228.71112060546875,
+    "width": 384,
+    "height": 555.2888793945312,
+    "top": 228.71112060546875,
+    "right": 384,
+    "bottom": 784,
+    "left": 0
+  },
+  "scrolls": [],
+  "roles": [
+    {
+      "text": "Content and identity",
+      "fontSize": "40px",
+      "lineHeight": "52px",
+      "rect": {
+        "x": 18,
+        "y": -372.66668701171875,
+        "width": 348,
+        "height": 104.71111297607422,
+        "top": -372.66668701171875,
+        "right": 366,
+        "bottom": -267.95557403564453,
+        "left": 18
+      },
+      "color": "rgb(13, 13, 12)",
+      "background": [
+        239,
+        233,
+        220
+      ],
+      "contrast": 16.073432841185582
+    },
+    {
+      "text": "Publish a new work",
+      "fontSize": "28px",
+      "lineHeight": "normal",
+      "rect": {
+        "x": 47.42222213745117,
+        "y": 1.4666666984558105,
+        "width": 289.1555480957031,
+        "height": 36.622222900390625,
+        "top": 1.4666666984558105,
+        "right": 336.5777702331543,
+        "bottom": 38.088889598846436,
+        "left": 47.42222213745117
+      },
+      "color": "rgb(13, 13, 12)",
+      "background": [
+        239.8688,
+        234.1946,
+        221.9005
+      ],
+      "contrast": 16.2459438987695
+    },
+    {
+      "text": "Open the work composer to publish an essay, paper, note, or archive record.",
+      "fontSize": "24px",
+      "lineHeight": "33.6px",
+      "rect": {
+        "x": 47.42222213745117,
+        "y": 50.088890075683594,
+        "width": 289.1555480957031,
+        "height": 168,
+        "top": 50.088890075683594,
+        "right": 336.5777702331543,
+        "bottom": 218.0888900756836,
+        "left": 47.42222213745117
+      },
+      "color": "rgb(81, 79, 75)",
+      "background": [
+        239.8688,
+        234.1946,
+        221.9005
+      ],
+      "contrast": 6.827410457437896
+    },
+    {
+      "text": "Edit archive identity",
+      "fontSize": "28px",
+      "lineHeight": "normal",
+      "rect": {
+        "x": 47.42222213745117,
+        "y": 429.73333740234375,
+        "width": 289.1555480957031,
+        "height": 36.622222900390625,
+        "top": 429.73333740234375,
+        "right": 336.5777702331543,
+        "bottom": 466.3555603027344,
+        "left": 47.42222213745117
+      },
+      "color": "rgb(13, 13, 12)",
+      "background": [
+        239.8688,
+        234.1946,
+        221.9005
+      ],
+      "contrast": 16.2459438987695
+    },
+    {
+      "text": "Edit the archive display name and description. The Verse keeps its own name.",
+      "fontSize": "24px",
+      "lineHeight": "33.6px",
+      "rect": {
+        "x": 47.42222213745117,
+        "y": 478.3555603027344,
+        "width": 289.1555480957031,
+        "height": 168,
+        "top": 478.3555603027344,
+        "right": 336.5777702331543,
+        "bottom": 646.3555603027344,
+        "left": 47.42222213745117
+      },
+      "color": "rgb(81, 79, 75)",
+      "background": [
+        239.8688,
+        234.1946,
+        221.9005
+      ],
+      "contrast": 6.827410457437896
+    },
+    {
+      "text": "Edit curator profile",
+      "fontSize": "28px",
+      "lineHeight": "normal",
+      "rect": {
+        "x": 47.42222213745117,
+        "y": 670.7777709960938,
+        "width": 289.1555480957031,
+        "height": 36.622222900390625,
+        "top": 670.7777709960938,
+        "right": 336.5777702331543,
+        "bottom": 707.3999938964844,
+        "left": 47.42222213745117
+      },
+      "color": "rgb(13, 13, 12)",
+      "background": [
+        239.8688,
+        234.1946,
+        221.9005
+      ],
+      "contrast": 16.2459438987695
+    },
+    {
+      "text": "Write the curator biography and links shown on the Curator page.",
+      "fontSize": "24px",
+      "lineHeight": "33.6px",
+      "rect": {
+        "x": 47.42222213745117,
+        "y": 719.4000244140625,
+        "width": 289.1555480957031,
+        "height": 134.40000915527344,
+        "top": 719.4000244140625,
+        "right": 336.5777702331543,
+        "bottom": 853.8000335693359,
+        "left": 47.42222213745117
+      },
+      "color": "rgb(81, 79, 75)",
+      "background": [
+        239.8688,
+        234.1946,
+        221.9005
+      ],
+      "contrast": 6.827410457437896
+    }
+  ],
+  "minContrast": 6.827410457437896,
+  "active": "BODY",
+  "activeRect": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "visibleHeight": "",
+  "keyboardInset": "",
+  "frameRect": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "outer": 0
+}

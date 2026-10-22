@@ -1,3 +1,5 @@
+import { useState } from "react";
+import ShowcaseDialog from "./presentation/ShowcaseDialog.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 // SHOWCASE — Work detail: a gallery INSPECTION surface.
 //
@@ -15,7 +17,7 @@ import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 
 import {
   ArrowLeft, Send as Share2, PencilLine, Star, FileText, File, Link2, Newspaper,
-  Image as ImageIcon, ExternalLink, Lock, Trash2, Users,
+  Image as ImageIcon, ExternalLink, Lock, Trash2, Users, Ellipsis,
 } from "lucide-react";
 import { Eye } from "lucide-react";
 import { workImageOrientation, workImageSizing, workImageSrc, workImageUnavailableReason } from "./showcaseImage.js";
@@ -53,6 +55,7 @@ function VisibilityTag({ visibility }) {
 
 export default function ShowcaseWorkView({
   work,
+  phone = false,
   resources = [],
   resourcesLoading = false,
   canEdit = false,
@@ -72,6 +75,7 @@ export default function ShowcaseWorkView({
   // masthead) demotes this title so the document keeps one logical order.
   headingLevel = 1,
 }) {
+  const [manageOpen, setManageOpen] = useState(false);
   const WorkHeading = headingLevel === 2 ? "h2" : "h1";
   if (!work) return null;
   const heroSrc = workImageSrc(work.image);
@@ -81,7 +85,10 @@ export default function ShowcaseWorkView({
 
   return (
     <div className="sw-work" data-role="showcase-workview">
-      <div className="sw-wv-bar">
+      {phone ? <div className="sw-phone-work-actions">
+        {onShare && <button type="button" aria-label="Share work" onClick={() => onShare(work)}><Share2 size={20} aria-hidden="true" /></button>}
+        {(canEdit || canFeature) && <button type="button" aria-label="Manage work" onClick={() => setManageOpen(true)}><Ellipsis size={20} aria-hidden="true" /></button>}
+      </div> : <div className="sw-wv-bar">
         <button type="button" className="sw-wv-back" onClick={() => onBack && onBack()}>
           <ArrowLeft size={15} strokeWidth={1.9} aria-hidden="true" /> {backLabel}
         </button>
@@ -115,7 +122,14 @@ export default function ShowcaseWorkView({
             <Share2 size={13} strokeWidth={1.8} aria-hidden="true" /> Share
           </button>
         ) : null}
-      </div>
+      </div>}
+      {phone && manageOpen && <ShowcaseDialog title="Manage work" sheet onClose={() => setManageOpen(false)}>
+        <div className="sw-phone-task-list">
+          {canEdit && onEdit && <button type="button" onClick={() => { setManageOpen(false); onEdit(work); }}><PencilLine size={20} aria-hidden="true" />Edit work</button>}
+          {canFeature && onToggleFeature && <button type="button" onClick={() => { setManageOpen(false); onToggleFeature(work); }}><Star size={20} aria-hidden="true" />{work.featured ? 'Remove from featured' : 'Feature work'}</button>}
+          {canEdit && onDelete && <button type="button" onClick={() => { setManageOpen(false); onDelete(work); }}><Trash2 size={20} aria-hidden="true" />Delete work</button>}
+        </div>
+      </ShowcaseDialog>}
 
       <div className="sw-wv-grid" data-orient={orientation || undefined}>
         {/* The artwork owns the canvas. Its frame follows the piece's own
@@ -143,6 +157,7 @@ export default function ShowcaseWorkView({
             <div className="lead"><span className="sw-seldot"><span className="d" />Featured work</span></div>
           ) : null}
           <WorkHeading data-showcase-work-heading tabIndex={-1}>{work.title}</WorkHeading>
+          {phone && work.artist?.displayName && <p className="sw-phone-byline">{work.artist.displayName}</p>}
           <div className="sw-wv-line">
             {mediumYearLine(work) ? <span>{mediumYearLine(work)}</span> : null}
             {mediumYearLine(work) && work.series ? <span className="sep" /> : null}

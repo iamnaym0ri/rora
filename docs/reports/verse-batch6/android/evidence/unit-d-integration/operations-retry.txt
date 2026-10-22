@@ -1,0 +1,18 @@
+✔ access approved requires a matching receipt (2.5955ms)
+✔ access denied requires a matching receipt (0.1182ms)
+✔ approval cannot report a grant from a status-only response (0.7463ms)
+✔ approval 409 is explicit and never resent (0.3577ms)
+✔ approval 404 is explicit and never resent (0.3566ms)
+✔ approval 403 is explicit and never resent (0.2962ms)
+✔ approval 503 is explicit and never resent (0.1711ms)
+✔ withdraw requires the revoked grant receipt (0.6373ms)
+✔ filtered empty pages retain the opaque server cursor (0.2397ms)
+✔ history moves beyond 100 with bounded deduped windows and stable head refreshes (0.6684ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.4925

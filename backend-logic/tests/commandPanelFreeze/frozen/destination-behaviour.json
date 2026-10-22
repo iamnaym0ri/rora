@@ -42,6 +42,7 @@
         ],
         "viaClient": [],
         "viaImportedHelper": [
+          "useId",
           "useState"
         ]
       },
@@ -75,6 +76,7 @@
         "viaClient": [],
         "viaImportedHelper": [
           "confirmDestructive",
+          "useId",
           "useState"
         ]
       },
@@ -105,6 +107,7 @@
         ],
         "viaClient": [],
         "viaImportedHelper": [
+          "useId",
           "useMemo",
           "useState"
         ]
@@ -139,6 +142,7 @@
         "viaClient": [],
         "viaImportedHelper": [
           "confirmDestructive",
+          "useId",
           "useState"
         ]
       },
@@ -220,11 +224,7 @@
       "http": {
         "direct": [],
         "viaClient": [],
-        "viaImportedHelper": [
-          "useCallback",
-          "useMemo",
-          "useVerse"
-        ]
+        "viaImportedHelper": []
       },
       "confirmation": {
         "mechanism": "none",
@@ -278,6 +278,7 @@
           "generateIdempotencyKey",
           "structuredConfigRoutesEnabled",
           "submitOwnerConfigMutation",
+          "useEffect",
           "useMemo",
           "useRef",
           "useState",
@@ -309,6 +310,7 @@
         ],
         "viaClient": [],
         "viaImportedHelper": [
+          "authorizeRequiredRole",
           "can",
           "cancelled",
           "captureCommandTrigger",
@@ -666,7 +668,8 @@
         "direct": [],
         "viaClient": [],
         "viaImportedHelper": [
-          "useMemo"
+          "useMemo",
+          "usesObservedSetupCompletion"
         ]
       },
       "confirmation": {

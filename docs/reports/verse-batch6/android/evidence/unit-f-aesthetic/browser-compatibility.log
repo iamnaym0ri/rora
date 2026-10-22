@@ -1,0 +1,59 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-aesthetic-keyboard.config.ts --project chromium --grep no collision|Explore users segment
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:35460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:30040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › tests\visual\aesthetic-phone-feed-explore-phase2.spec.ts:483:3 › aesthetic-phone-feed-explore-phase2 › Explore users segment, no history clutter, and keyboard inset behavior work (17.6s)
+(node:32144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [chromium] › tests\visual\aesthetic-phone-shell-phase1.spec.ts:216:3 › aesthetic-phone-shell-phase1 › keyboard inset hides the tab bar (no collision with the keyboard) (3.2s)
+
+
+  1) [chromium] › tests\visual\aesthetic-phone-feed-explore-phase2.spec.ts:483:3 › aesthetic-phone-feed-explore-phase2 › Explore users segment, no history clutter, and keyboard inset behavior work 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('.rora-verse-runtime.is-phone[data-archetype="aesthetic"] [data-role="search-history"]')
+    Expected: [32m0[39m
+    Received: [31m1[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveCount" with timeout 5000ms[22m
+    [2m  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype="aesthetic"] [data-role="search-history"]')[22m
+    [2m    9 × locator resolved to 1 element[22m
+    [2m      - unexpected value "1"[22m
+
+
+      485 |     await gotoAestheticPhone(page, "explore");
+      486 |
+    > 487 |     await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="search-history"]`)).toHaveCount(0);
+          |                                                                                       ^
+      488 |     await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="trending-tags"] [data-role="mobile-trending-post"]`)).toHaveCount(2);
+      489 |     await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="mobile-discover-new-aesthetics"] .av-phone-style-card`)).toHaveCount(2);
+      490 |
+        at C:\rw\main-b4\rora-frontend\tests\visual\aesthetic-phone-feed-explore-phase2.spec.ts:487:87
+
+    Error Context: test-results\verse-b6-aesthetic-keyboard\aesthetic-phone-feed-explo-0c4dc-eyboard-inset-behavior-work-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-aesthetic-keyboard\aesthetic-phone-feed-explo-0c4dc-eyboard-inset-behavior-work-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-aesthetic-keyboard\aesthetic-phone-feed-explo-0c4dc-eyboard-inset-behavior-work-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests\visual\aesthetic-phone-feed-explore-phase2.spec.ts:483:3 › aesthetic-phone-feed-explore-phase2 › Explore users segment, no history clutter, and keyboard inset behavior work 
+  1 passed (27.7s)

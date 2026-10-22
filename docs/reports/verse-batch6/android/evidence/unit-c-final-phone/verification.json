@@ -1,0 +1,3686 @@
+{
+  "source": "31d2dd6e5bf67067afd2cccc5ab553f78a8f3de6",
+  "matrixSource": "7fdf96a10b2ce7f9f47c60c7082cb417f0a49865",
+  "ordinarySha256": "a4af74fa5a3a38bd5ae7b64ecfc773e916cd00ab707e7f36cd3f966cc75a3dc5",
+  "fixtureSha256": "a08f2733a869a60edd04d70a3ca9438306383c30dd81926119b10137a2f366a7",
+  "matrixFixtureSha256": "a92106b513dc147db6ea063d1f9d14775211be5feb09726187150c8a86251bcb",
+  "matrix": [
+    {
+      "version": "V2",
+      "palette": "daylight",
+      "scale": "100",
+      "captures": 10,
+      "boxes": 225,
+      "roles": 283,
+      "minimumContrast": 6.042918910652762,
+      "fields": [
+        {
+          "bottom": 341.8611145019531,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "version": "V2",
+      "palette": "daylight",
+      "scale": "200",
+      "captures": 10,
+      "boxes": 225,
+      "roles": 282,
+      "minimumContrast": 6.042918910652762,
+      "fields": [
+        {
+          "bottom": 311.1444396972656,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "version": "V2",
+      "palette": "night",
+      "scale": "100",
+      "captures": 10,
+      "boxes": 225,
+      "roles": 283,
+      "minimumContrast": 7.6938454625376025,
+      "fields": [
+        {
+          "bottom": 341.8611145019531,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "version": "V2",
+      "palette": "night",
+      "scale": "200",
+      "captures": 10,
+      "boxes": 225,
+      "roles": 282,
+      "minimumContrast": 7.6938454625376025,
+      "fields": [
+        {
+          "bottom": 304.67779541015625,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "version": "V1",
+      "palette": "daylight",
+      "scale": "100",
+      "captures": 3,
+      "boxes": 68,
+      "roles": 59,
+      "minimumContrast": 6.335254920229143,
+      "fields": [
+        {
+          "bottom": 341.8611145019531,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "version": "V1",
+      "palette": "daylight",
+      "scale": "200",
+      "captures": 3,
+      "boxes": 68,
+      "roles": 58,
+      "minimumContrast": 6.335254920229143,
+      "fields": [
+        {
+          "bottom": 304.6555480957031,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "version": "V1",
+      "palette": "night",
+      "scale": "100",
+      "captures": 3,
+      "boxes": 68,
+      "roles": 59,
+      "minimumContrast": 7.80435724360997,
+      "fields": [
+        {
+          "bottom": 341.8611145019531,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "version": "V1",
+      "palette": "night",
+      "scale": "200",
+      "captures": 3,
+      "boxes": 68,
+      "roles": 58,
+      "minimumContrast": 7.80435724360997,
+      "fields": [
+        {
+          "bottom": 304.67779541015625,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "version": "unbound",
+      "palette": "daylight",
+      "scale": "100",
+      "captures": 3,
+      "boxes": 30,
+      "roles": 22,
+      "minimumContrast": 14.379232392616274,
+      "fields": [
+        {
+          "bottom": 264.20001220703125,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "version": "unbound",
+      "palette": "daylight",
+      "scale": "200",
+      "captures": 3,
+      "boxes": 30,
+      "roles": 22,
+      "minimumContrast": 14.379232392616274,
+      "fields": [
+        {
+          "bottom": 392.3833351135254,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "version": "unbound",
+      "palette": "night",
+      "scale": "100",
+      "captures": 3,
+      "boxes": 30,
+      "roles": 22,
+      "minimumContrast": 15.271975918448973,
+      "fields": [
+        {
+          "bottom": 264.20001220703125,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "version": "unbound",
+      "palette": "night",
+      "scale": "200",
+      "captures": 3,
+      "boxes": 30,
+      "roles": 22,
+      "minimumContrast": 15.271975918448973,
+      "fields": [
+        {
+          "bottom": 392.3833351135254,
+          "visible": 474
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "path": "assets/public/assets/1-C5gXzlRd.png",
+      "sha256": "50e00a1fbfb81bf032f85692d1788bd3e55e633cbc08c1f0710c9b6186937e1f",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/DesignStudioRuntime-s-_s0vOR.css",
+      "sha256": "e90d8a949c9defa6ff5c0683b6ed457c8b573a93d1557df7f2d2411479774c5d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/RoraSM-BKTRAio9.png",
+      "sha256": "73101a2fcbf60cbe869a7b47ba3f14ad266358e13bb5e095bae8d518b72be952",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/feed-msBbOH2-.png",
+      "sha256": "273c9601e81c3855c198fc0032fa88c3e20b250d2e4daff21a2aebcf08cc5cc9",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/inherit.reset.v1-DsxXADiu.js",
+      "sha256": "5ab7f8b6b648d446946b333c5e53dc25a0e563d8eaaee97a6b2eaa65c20197f1",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/messages-pOMm6UA2.png",
+      "sha256": "575b2a074942c4d6d83d20c042e34b0c7dddd2144568edb944eba001ed61de9b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/overview-BaVPC4ei.png",
+      "sha256": "d02fdfebbd5363030522b071838ac5e18deb5cb388203fbca09f97df693d15b3",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/profile-D4f79lfP.png",
+      "sha256": "098ab5054f6655b47e07e0626ffb54242fc0c919fe652fa99584eee2c06a55ec",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/star-Dh0mySMb.png",
+      "sha256": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/verses-6fkRDvQJ.png",
+      "sha256": "fac3b54ec86d74c68553011acf0107ec91c581f77127292b3c8a30f63b836da8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/brand/default-avatar.png",
+      "sha256": "6bddad6ba68da94502dd0cfdcc14fa111d2a31357d10801ab8fb6804bf0967d1",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/cordova.js",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matchesNative": true,
+      "matchesDist": null
+    },
+    {
+      "path": "assets/public/cordova_plugins.js",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matchesNative": true,
+      "matchesDist": null
+    },
+    {
+      "path": "assets/public/favi1.png",
+      "sha256": "f55aebd4985d6996aa0669ef70ea3100c399f53d3b203e470fa3b3617ce52ed8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/archivo-latin-ext-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLyTOxK-vA.woff2",
+      "sha256": "ff4f17d21930e36d6d93baba663e624cb767afc3feebf7adaebd82242638de05",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/archivo-latin-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+      "sha256": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2",
+      "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2",
+      "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-ext-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtGmSq17w.woff2",
+      "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-ext-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKgS4.woff2",
+      "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/courgette-latin-ext-wEO_EBrAnc9BLjLQAUk1WPoK7Es.woff2",
+      "sha256": "a84585ac0d44e4360d098762f3de16e9aa2faa370741ac3a61d366f8e3742b05",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/courgette-latin-wEO_EBrAnc9BLjLQAUk1VvoK.woff2",
+      "sha256": "405773c896e1955562d347744121c4bdfb078188d311b13fcb6471444d191400",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/delius-swash-caps-latin-oY1E8fPLr7v4JWCExZpWebxVKORpXUeaIGY.woff2",
+      "sha256": "781420e7df26291f584fa1d2f2f51caf69f96f2af87cb3b4616022d621c34722",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/edu-au-vic-wa-nt-pre-latin-ext-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwK3zFPJA.woff2",
+      "sha256": "07b6bdeac36b7a56ead0670f931dc137766255f4e31eb2c31ecfb01941830ad1",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/edu-au-vic-wa-nt-pre-latin-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwE3zE.woff2",
+      "sha256": "1d6611dd2098babd1555667016171f22eaa72601eceb448f9e59293c05627a98",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin--F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+      "sha256": "08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+      "sha256": "01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2",
+      "sha256": "0d1f0b8d0722224e32e9f28261bdc86c79115be73444ae5eceb73976a1bcdf83",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin-ext--F63fjptAgt5VM-kVkqdyU8n1iEq129k.woff2",
+      "sha256": "6bc0f226a5b7884a8170e3f62c63d7675609d4631bdc5931b5cdab81821f00eb",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2",
+      "sha256": "6bb06407c97584b0867a959e05e8874693bfeb8c317de190811c51598f2d99ea",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2",
+      "sha256": "32057cf50dd14bdb21a2c93766c4a2c43e4abe688ea3922df3203cac7751a98b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-sans-latin-ext-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2",
+      "sha256": "d160e20920ae4d6556518d352d3af27a74e9b0de3d8fe17b1c1044fc75aa2f81",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-sans-latin-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+      "sha256": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/inter-latin-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/inter-latin-ext-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+      "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/jetbrains-mono-latin-ext-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx7cwhsk.woff2",
+      "sha256": "db5ff4db83e580426280e9337a58dc57d3a83784a1b03ad80914651594441d52",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/jetbrains-mono-latin-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2",
+      "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/archivo.OFL.txt",
+      "sha256": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/cormorant-garamond.OFL.txt",
+      "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/courgette.OFL.txt",
+      "sha256": "0836fd874230b17f840efcf7d3bb529f5a7b5befbfeef94478519cfe2d8551c2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/delius-swash-caps.OFL.txt",
+      "sha256": "d8eb8611f8c98d20cbf18a28425652d6022dc2a5cca15026b920f1f2bc92a612",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/edu-au-vic-wa-nt-pre.OFL.txt",
+      "sha256": "11a98fa66908aa244c7608443d945dd50e2821d879bb25b5897ffc8f94712688",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/ibm-plex-mono.OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/ibm-plex-sans.OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/inter.OFL.txt",
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/jetbrains-mono.OFL.txt",
+      "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/montserrat.OFL.txt",
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/newsreader.OFL.txt",
+      "sha256": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/pacifico.OFL.txt",
+      "sha256": "a47e5daeda73568969395c656823102678f2eefb0d7d7ecb47aac4cc17e42204",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/playwrite-is.OFL.txt",
+      "sha256": "0370f5946020846b0ca65e44950d11411ea3bd3c4c0d755916470f9f96cd8cb8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/sora.OFL.txt",
+      "sha256": "ba0b9729c9428ba79a0459ab8ec575791b51509dbec213e383d0316d37fec299",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/space-grotesk.OFL.txt",
+      "sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/space-mono.OFL.txt",
+      "sha256": "8e4ee42b2553e1e01504e61cb0d46d148cd8c9e5eacaa3622a7df2d4f2955b9f",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/spectral.OFL.txt",
+      "sha256": "501d6ceca8e552630fe3aa9442b9a818565680a1a2f79f3fb8c13d6f309a9e98",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-JTUQjIg1_i6t8kCHKm459WxRyS7m.woff2",
+      "sha256": "0eb22e3d769a66a92dbd82e3aefa5740e5bc21afa4485f62f92b22656d49182a",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2",
+      "sha256": "06b16db7a969135d48d38c49183be7fb88d4452e2a3011957c7851941f4e4879",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-ext-JTUQjIg1_i6t8kCHKm459WxRxy7mw9c.woff2",
+      "sha256": "9f7c3dc0c1fdbc8b09d53d1beb4aca048a5aff376ac5423878e03e83e89a7fe8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-ext-JTUSjIg1_i6t8kCHKm459Wdhyzbi.woff2",
+      "sha256": "54d9a78b7ff60b689ad9f3017ffac8547b5d871afec733f6c1c3ae36577ee504",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbNJYQ.woff2",
+      "sha256": "62981321d9a3cc7a61a73792729043703fd6112da86e8ec848bb57f088578757",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYYzbA.woff2",
+      "sha256": "48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-ext-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbDJYQraA.woff2",
+      "sha256": "ac6fa9ed533278f4c8fd3ae44a1fc78c7df736040237ab86fc1160d020af0af2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-ext-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYgzbBZD.woff2",
+      "sha256": "d8c263970d52e0b94b3d5d4250d5962fe39f8f3b6fa9ad13b406d73ff3f4b036",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/pacifico-latin-FwZY7-Qmy14u9lezJ-6H6Mk.woff2",
+      "sha256": "99ec044ad9040a708e38f90ebd5984ca03fc46afeee26d5c77c4769c66ed89e2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/pacifico-latin-ext-FwZY7-Qmy14u9lezJ-6J6MmTpA.woff2",
+      "sha256": "0e2fe23a0a87bf572e6463b29ea7782e1898d87d6399698ad9fb40b676e13758",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/playwrite-is-fallback-JTUQjI4o_SGg9lecLGptrD1hyw.woff2",
+      "sha256": "6ca245c3989f1f3dd08e2937727c0a4722e74b1d32869151a3241a32e11f0f05",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/rora-fonts.css",
+      "sha256": "86c2d9846914a122102eaabcaf03216e4a0ba8d9f121f43390e491e673ea7a2b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/sora-latin-ext-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwWa-xsaQ.woff2",
+      "sha256": "08e1ba85bcb55277782f56766af09467dfe18cbeea49704203100c5797ac4cc5",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/sora-latin-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-x.woff2",
+      "sha256": "811e11966d29f3a01fcb19b087b61ac067d380665a55aebb7fcdf2cda95e4a93",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/space-grotesk-latin-V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2",
+      "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/space-grotesk-latin-ext-V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2",
+      "sha256": "952dddb45d2f96f71cbf3b7f510b24379afc3c89ea02fcf89d377b45d62c0166",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-ext-i7dMIFZifjKcF5UAWdDRaPpZUFuaHjyV.woff2",
+      "sha256": "52edd9a8959ec3e68d618e2a4757182c0e61bfeea61679850cad8744a68cadf3",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-ext-i7dPIFZifjKcF5UAWdDRYE98RWq7.woff2",
+      "sha256": "44ad50c760fa8f5b62da3d489edb40adebabaf97988b9b0adbbc3f0be859050a",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-i7dMIFZifjKcF5UAWdDRaPpZUFWaHg.woff2",
+      "sha256": "2d46bd159b53f55c41167a4f1540a074649464194fd1e416f5b4694a6c0f282c",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-i7dPIFZifjKcF5UAWdDRYEF8RQ.woff2",
+      "sha256": "fb4a81a2d0a893e5c38c394a7e716a1cef0b24610a0af49c96f6d529bd66bf2b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCr-xNNww_2s0amA9M3knj-SA.woff2",
+      "sha256": "fc4b2566ccd9714a72c2137f822311cb0131296c83c8ee93848ae6f887969e85",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9uSsG3PafadWQ.woff2",
+      "sha256": "1760bea6409f3d1a95f6c68fc3cacabc61f327753870556c826371011d998b15",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9vKsW3PafadWQ.woff2",
+      "sha256": "747fb031bc07d1d88891efbab9d64ec5106407499fe8eb227c9bc47b3e5f77cd",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCt-xNNww_2s0amA9M8onTmTMuk.woff2",
+      "sha256": "f554218b51a0eadc0709d6027e684ad9b5b21ddc4f3dfd4ba171ba2b41b0c99f",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCu-xNNww_2s0amA9M8qtHEWfqFXUIJ.woff2",
+      "sha256": "594e939d7fa93c67ef7be055df03a141e917f2ff816a0c91a48d68dd78edfa15",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCr-xNNww_2s0amA9M5kng.woff2",
+      "sha256": "cf8daee3b83c1e662196c6e34e444bc41344d54bfeb4fb5351e197de6ce94539",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCs-xNNww_2s0amA9uSsG3BafY.woff2",
+      "sha256": "3ff652c63672dac64699f04465d7e679045d8cdddfb2a2a1a8762d28866e2891",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCs-xNNww_2s0amA9vKsW3BafY.woff2",
+      "sha256": "2b70215ed40f2c73bbc7bb53cff9c8975a244c8462569e60989c77b8c5a87a00",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCt-xNNww_2s0amA9M8onrmTA.woff2",
+      "sha256": "db397149a9f73fd6a41dd2fdf3314cf8a9daf0485134465cc268cac578766b71",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCu-xNNww_2s0amA9M8qtHEWfSFXQ.woff2",
+      "sha256": "b1dc3c4e4bebc0768c8bc9b4662ea2ad7f9fb2b19f98b3b023cf2fbb6e8e362e",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/licenses/react-bits.txt",
+      "sha256": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/media-unavailable.svg",
+      "sha256": "fd68af28ed6c056db0ccc52b2467c210a05d57f00eb1bee7f8da3b350409903a",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/rora-i.png",
+      "sha256": "0af815eeb89a05c1fb019cd2e710a64bec5fa3172314c1261f6da442635e9703",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/rora-iconn.png",
+      "sha256": "7ca3447321ea2e75ffdfd5ff5f69aa078b28fc4d2242a1c8fd234f4b01a88f1e",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/vite.svg",
+      "sha256": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/tiktok-CcPZyqEj.png",
+      "sha256": "e8013e14350422f54f4b61735d91e232bf02972f6156d979cd82905559f5ee2e",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/DesignStudioRuntime-Bm23hES2.js",
+      "sha256": "342daf68b5c597204d45c18d31e833d2511113aa22e291cec0e8c9f1a3b123db",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/DraftPreviewRoute-B2UWuG-7.js",
+      "sha256": "0c7b706e076fc35ac59577e0f58b68ec2a5b1f0a48ca36ca615016f88af802fd",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/artistPreview-MNV8njBn.js",
+      "sha256": "48ebac70d076e9c9043b3b67ca402a7a4548adce89468f7b14665f9eed122358",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/boolean.toggle.v1-MxlW9cdJ.js",
+      "sha256": "6c95860eff77f845c18572ae1af839f6d1cf2e4ffaf637bab57ed2280a627cb5",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/channelHubPreviewPrimitives-GTImcgsA.js",
+      "sha256": "f3778924d3c3fce67b510df2ac8ebcac9fb18c6a7615364efee80439393a63a3",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/channelNodePreview-Vibujg7E.js",
+      "sha256": "2121e6b62cd253de0fff587c14f1078c55840bc21414908c161a8bd7fba005da",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/color.palette.v1-APF7tP3o.js",
+      "sha256": "1c4a2e90b42f368dc9fe5061712a46961e654aa513e24269ff299f4f1d421151",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/color.solid.v1-B8Ci8jay.js",
+      "sha256": "0f20462483b6121c3a49928f51e59a9f2b1ef15e0cefdbb8176d5268a4b0dba7",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/colorControls-CR_3OgBG.js",
+      "sha256": "92271b96dd1c8d7243d7c3b15d252adeb2a8135ed90c5194ab16342e75047ce1",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/composerPreview-Cpxd-SxA.js",
+      "sha256": "a45b2e7a3ed35bd340c4e46a58144f00fbbe0d0b648b4d3585afcae6f99537c0",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/composerPreview-DcTImlp3.js",
+      "sha256": "0ea471f3f5a95a0640c64858bc2f983782a7d5b873ea8ad73b665933be8ddeaf",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/compositionPreview-C3-nWLeH.js",
+      "sha256": "d7e355d84645e48570be3fbd7bd6cc32dafd6e61b4e83f7f384c63835dfe285d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/compositionPreview-DS3t-fNY.js",
+      "sha256": "f81f48c358da978bcde638e675c6809c68ee8c9b2c4647ffe60408501998a659",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/compositionSurfacePreview-Bn8KHLWy.js",
+      "sha256": "66db2ce818d56d6db3164dbc1393c346cfefa720174f970d1b11ac3fe640615b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/contextPanePreview-C4P4MI-B.js",
+      "sha256": "0eeb667d1d1326d12d455e68ba804ae10e341d7307584529a5dbddb402b3185e",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/controlPrimitives-nW2b8v3b.js",
+      "sha256": "ad81aeb17db7ff20798a853bc1526f199b7f5282c5fb6c7edeb7c566f26adf70",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/domainMastPreview-Cxfmzh0g.js",
+      "sha256": "308e056294939a413f43186bf93f71fc2d2314a2aa8fdf12a1dd2755d10e731b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/enum.segmented.v1-CaKaRJVF.js",
+      "sha256": "5fce9066dab927513413319db25b0cc36d54d7ff670f9edbada1722d665c7f66",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/enum.select.v1-5Vo0bSbQ.js",
+      "sha256": "3ef4192eec57f02b033640107c9e67f9983923e0e20cbd05dc19907cba4a1e6c",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/enumControls-BGbQaG7d.js",
+      "sha256": "f98406a0339f68b4692790f36832eb379fb0bbd6505c9be6c364b3de5696f861",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/featuringHeadingPreview-B-zvOixz.js",
+      "sha256": "a1d7daf8bec928bc7628ba058688b735d046c17b1cd9928180a7e902bb544d74",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/floorPreview-B1wKyjdu.js",
+      "sha256": "4826a0276070b4fa15b2108939f2b7906e5ba16a50f061e01417eae050047bb8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/homeRailPreview-D0FxY-wH.js",
+      "sha256": "23576a23aa0ada0c185d685795290ac6ef83caaf32fa0099c77c472120c18b85",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/index-3DO3zyw6.css",
+      "sha256": "1f938dbed632b4e4fd5a962a852b27ee1f23128c16e626bbf9deee8ec462d463",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/index-OSDt8Z_g.js",
+      "sha256": "a70a8979fe1ff3820bc65ec6c1d1f3d2cab94179edace8e77cc6a993965e7d1e",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/length.range.v1-CJ1GrpOG.js",
+      "sha256": "17469d4fdd77aa2a5072d9b1df790abd392df5e9c7966b351edf8a0379205859",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/number.range.v1-CcCR8pSA.js",
+      "sha256": "c893e3c09de025426ccf6ac6982c864c0aec261cf1becf52d1ad09eaff6e1e0a",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/paint.surface.v1-DdX3_tQd.js",
+      "sha256": "cb249ccf28fffe727d00587cc23cf85e7ddcf49efce8fc5827c053b5edaaa027",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/profileOverlayPreview-CGLIjKop.js",
+      "sha256": "e9aced61c209391fbcd2070c866aba9d2d42c335f0c9556ee271692256681ea2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/radius.range.v1-aV-A7kRO.js",
+      "sha256": "fb06f9a12f99a112dd49c8546cf58b9daf3bc3f0f6cd837288121bd9ad72a2b2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/railSectionsPreview-CWM8OEKc.js",
+      "sha256": "24b746979f742b0635eabcd04b9cc31a5cbd47c184671c5804c5e11d1413a238",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/rangeControls-CJmRUmvq.js",
+      "sha256": "9e91bd429fa8b7028a66bb441130a629c81c26cf903f2d090633608059fe96a7",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerCompositionPreview-DtBshR-v.js",
+      "sha256": "10fd36bbd3a72394ff1d7e4df02122b3e918852091872ae5d0eb1ebaa417d4af",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerCuratorPreview-CWu4jDMf.js",
+      "sha256": "8bc23f6170b615f5314f1e8628d4e0aef95b892850b894c7cbfc0700e46486e2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerDiscussionPreview-C2jzlMyg.js",
+      "sha256": "88616c9be172802c9ab6eb6eb8389680f2d2688d5ac00dcac941d4179081f827",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerFeaturedPreview-CMvsXy5J.js",
+      "sha256": "0744b44638902a9616a59686344ea9c7a3e697687296d35201750a0b9798becd",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerIdentityPreview-WzakJwmj.js",
+      "sha256": "7805e57840a125044339ae32c7f7b73729440ba0789acc6d6f3e7179985bace2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerMastPreview-BG7BHAno.js",
+      "sha256": "eb2a6c07bf1a4d5db6585621592ab6523ffc8afe550c858a02ef1365943838cd",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerPreviewPrimitives-CcuGHKDx.js",
+      "sha256": "cc73c3eb30d57a1ebff203056d69c71f7539fd15e8b36fe5d40ab60799f82775",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerShellPreview-ChRJcUeQ.js",
+      "sha256": "54900dd9b1777b3f6046e9bda35adf8bab771f1d0790124d0f1cca042ffe9be8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerTopicRailPreview-CrC2DwYA.js",
+      "sha256": "f4f64ef0eecc05635d5840071aaf1cf295c669ca55607d7cd704ce2c2575c153",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerWorksPreview-DV7G1XPE.js",
+      "sha256": "d1548539b1de25b9cbd20d63a79b85801edb96e2e14e3e0378fa1948c0c5dd45",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/resource.image.v1-MszWLt08.js",
+      "sha256": "d5e6a078318b73f15f344ffbca9ca17bc3cf3733e0910d07dffc16939ccc2661",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/seriesPreview-dYW7xQrQ.js",
+      "sha256": "6fcbc6c93928743d3996e08a96f2971ce1e7215c2a58dcacc537b1934bc2070c",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/shadow.preset.v1-CDeIVprK.js",
+      "sha256": "f7252fb129efc969116cb3f2e5e80b6fee93eab58b5279d20df9f7426a58e21a",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/showcasePreviewPrimitives-DhSLhyqS.js",
+      "sha256": "e48a437834b2191bcdfbcecf47d23d3a59d757c821eb3e1dcaf3fd57efcb0b04",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/showcaseShellPreview-LkGHVtAU.js",
+      "sha256": "4f06e020405fdd32f7c7e4312ed3b31284ef2ce2b1e8f3bf2c21c7b66a219bf2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/spacing.range.v1-ClSF3Ta4.js",
+      "sha256": "900c66e6e8829cb57e20bd3ba97e5a7da5eac681978905ddd512e7343c405a74",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/stagePreview-1_0DnSez.js",
+      "sha256": "9bbf29e96d68bcba1c2e0eed1fd599336cc59787ebea5262f506d7ccc4a07f7f",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/studioMaterialsPreview-yUYwHABI.js",
+      "sha256": "6ba7f05fd39c49e44bea1fb7dc03ee540ab1c8f69148b327116909aa0170d275",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/typography.family.v1-NX6yIrn_.js",
+      "sha256": "22d6453506e05df5af6a36e0e5f4ef0d3b2d9f7210b268ed6ffd13297ecf362b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/typography.weight.v1-Dma2lOO0.js",
+      "sha256": "b4ac57c88b77f6ecd6270a0d4af1b7f77d042e22153e52906caa5a4312b7a1ee",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/typographyControls-CwLL9YFd.js",
+      "sha256": "92d2738f9ad5c9ca582d18991a64587986b9588b395a9e42b39010b544dbbe29",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/vendor-DPXBJXXv.js",
+      "sha256": "45a9362e35e363e2d22a28b2494658d779532e7a65e74481c1be07fd656936a2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/verseIdentityPreview-C3qz4DXH.js",
+      "sha256": "f49ddf35705fac4320905a591fbcaeb23ad169e3e9e679852cbb48d21c5a0c52",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/verseShellPreview-B9XDn5JZ.js",
+      "sha256": "05f46f8838f61eaa0305e7cf4d0266c466298ee96e41803579936b97d9b9c8a5",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/wallCanvasPreview-njZmi6zR.js",
+      "sha256": "6ca35aa1cf10e90c8f7edcc9e60080f3a86b2195d06700fcf9d405ab42b6517c",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/workDetailStoryPreview-jWDvBJ_u.js",
+      "sha256": "8def29a3d81b7fc46daa0f84c5ee27775c645135d77943f55f06b1c62d79bbc3",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/workDiscussionPreview-B64cgXiX.js",
+      "sha256": "5c504fb8847ed7d749276dabda123d23b54e5a6ec779037de11f9dcdff35c7c8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/workPlatePreview-B-pfGbNZ.js",
+      "sha256": "a5b334f32bd5c74f7dc30d5f594157b69723baa0096b8c2902be39a4dc851246",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/worksHeadingPreview-CPuM34i7.js",
+      "sha256": "bed53e209a19579a07b835b528c63baab2f2086dbbd7f33a1b6431184fb50c82",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/index.html",
+      "sha256": "1bc49ced917cbf68f93c03159f21c00058fcf9b7190ad7e3b8dadeecbbf53ba1",
+      "matchesNative": true,
+      "matchesDist": true
+    }
+  ],
+  "cookieChanges": [
+    [
+      "api.rorasocial.com",
+      "XSRF-TOKEN"
+    ]
+  ],
+  "trees": {
+    "rora-frontend/src": "e577a030c5184aa173655e6da372964e9ddd57d8",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "158e38702f7417eb636c2dd4baa90e531ad3e17d",
+    "shared": "8c0bcc1e2146e1aa59c253b0cce207fa72765d2e",
+    "rora-admin-portal": "32ac791c2dc61f4450a10686bf4bae081a98016f"
+  },
+  "checks": [
+    {
+      "name": "V2-daylight-100: source",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100: Main exit",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100: isolated scale",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100: scale restored",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-preview: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-preview: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-preview: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-preview: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-preview: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-preview: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-reader_shell: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-reader_shell: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-reader_shell: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-reader_shell: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-reader_shell: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-reader_shell: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-top_mast: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-top_mast: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-top_mast: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-top_mast: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-top_mast: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-top_mast: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-keyboard: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-keyboard: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-keyboard: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-keyboard: real keyboard",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-archive_identity: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-archive_identity: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-archive_identity: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-archive_identity: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-archive_identity: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-archive_identity: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-works: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-works: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-works: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-works: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-works: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-works: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-featured_work: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-featured_work: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-featured_work: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-featured_work: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-featured_work: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-featured_work: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-topic_rail: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-topic_rail: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-topic_rail: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-topic_rail: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-topic_rail: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-topic_rail: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-curator_card: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-curator_card: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-curator_card: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-curator_card: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-curator_card: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-curator_card: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-discussion: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-discussion: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-discussion: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-discussion: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-discussion: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-100-discussion: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200: source",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200: Main exit",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200: isolated scale",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200: scale restored",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-preview: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-preview: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-preview: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-preview: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-preview: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-preview: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-reader_shell: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-reader_shell: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-reader_shell: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-reader_shell: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-reader_shell: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-reader_shell: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-top_mast: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-top_mast: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-top_mast: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-top_mast: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-top_mast: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-top_mast: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-keyboard: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-keyboard: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-keyboard: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-keyboard: real keyboard",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-archive_identity: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-archive_identity: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-archive_identity: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-archive_identity: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-archive_identity: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-archive_identity: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-works: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-works: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-works: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-works: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-works: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-works: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-featured_work: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-featured_work: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-featured_work: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-featured_work: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-featured_work: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-featured_work: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-topic_rail: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-topic_rail: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-topic_rail: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-topic_rail: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-topic_rail: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-topic_rail: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-curator_card: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-curator_card: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-curator_card: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-curator_card: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-curator_card: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-curator_card: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-discussion: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-discussion: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-discussion: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-discussion: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-discussion: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-daylight-200-discussion: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100: source",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100: Main exit",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100: isolated scale",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100: scale restored",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-preview: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-preview: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-preview: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-preview: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-preview: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-preview: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-reader_shell: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-reader_shell: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-reader_shell: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-reader_shell: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-reader_shell: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-reader_shell: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-top_mast: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-top_mast: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-top_mast: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-top_mast: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-top_mast: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-top_mast: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-keyboard: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-keyboard: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-keyboard: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-keyboard: real keyboard",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-archive_identity: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-archive_identity: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-archive_identity: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-archive_identity: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-archive_identity: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-archive_identity: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-works: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-works: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-works: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-works: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-works: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-works: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-featured_work: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-featured_work: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-featured_work: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-featured_work: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-featured_work: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-featured_work: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-topic_rail: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-topic_rail: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-topic_rail: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-topic_rail: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-topic_rail: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-topic_rail: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-curator_card: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-curator_card: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-curator_card: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-curator_card: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-curator_card: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-curator_card: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-discussion: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-discussion: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-discussion: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-discussion: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-discussion: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-100-discussion: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200: source",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200: Main exit",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200: isolated scale",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200: scale restored",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-preview: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-preview: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-preview: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-preview: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-preview: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-preview: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-reader_shell: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-reader_shell: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-reader_shell: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-reader_shell: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-reader_shell: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-reader_shell: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-top_mast: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-top_mast: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-top_mast: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-top_mast: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-top_mast: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-top_mast: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-keyboard: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-keyboard: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-keyboard: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-keyboard: real keyboard",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-archive_identity: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-archive_identity: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-archive_identity: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-archive_identity: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-archive_identity: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-archive_identity: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-works: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-works: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-works: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-works: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-works: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-works: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-featured_work: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-featured_work: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-featured_work: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-featured_work: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-featured_work: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-featured_work: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-topic_rail: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-topic_rail: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-topic_rail: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-topic_rail: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-topic_rail: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-topic_rail: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-curator_card: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-curator_card: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-curator_card: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-curator_card: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-curator_card: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-curator_card: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-discussion: captured",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-discussion: contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-discussion: outer held",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-discussion: header contained",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-discussion: text AA",
+      "pass": true
+    },
+    {
+      "name": "V2-night-200-discussion: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100: source",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100: Main exit",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100: isolated scale",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100: scale restored",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-preview: captured",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-preview: contained",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-preview: outer held",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-preview: header contained",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-preview: text AA",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-preview: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-top_mast: captured",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-top_mast: contained",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-top_mast: outer held",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-top_mast: header contained",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-top_mast: text AA",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-top_mast: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-keyboard: header contained",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-keyboard: text AA",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-keyboard: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-keyboard: real keyboard",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200: source",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200: Main exit",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200: isolated scale",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200: scale restored",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-preview: captured",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-preview: contained",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-preview: outer held",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-preview: header contained",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-preview: text AA",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-preview: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-top_mast: captured",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-top_mast: contained",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-top_mast: outer held",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-top_mast: header contained",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-top_mast: text AA",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-top_mast: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-keyboard: header contained",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-keyboard: text AA",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-keyboard: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-keyboard: real keyboard",
+      "pass": true
+    },
+    {
+      "name": "V1-daylight-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100: source",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100: Main exit",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100: isolated scale",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100: scale restored",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-preview: captured",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-preview: contained",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-preview: outer held",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-preview: header contained",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-preview: text AA",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-preview: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-top_mast: captured",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-top_mast: contained",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-top_mast: outer held",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-top_mast: header contained",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-top_mast: text AA",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-top_mast: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-keyboard: header contained",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-keyboard: text AA",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-keyboard: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-keyboard: real keyboard",
+      "pass": true
+    },
+    {
+      "name": "V1-night-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200: source",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200: Main exit",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200: isolated scale",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200: scale restored",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-preview: captured",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-preview: contained",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-preview: outer held",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-preview: header contained",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-preview: text AA",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-preview: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-top_mast: captured",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-top_mast: contained",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-top_mast: outer held",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-top_mast: header contained",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-top_mast: text AA",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-top_mast: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-keyboard: header contained",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-keyboard: text AA",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-keyboard: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-keyboard: real keyboard",
+      "pass": true
+    },
+    {
+      "name": "V1-night-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100: source",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100: Main exit",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100: isolated scale",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100: scale restored",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-editor: captured",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-editor: contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-editor: outer held",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-editor: header contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-editor: text AA",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-editor: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-editor: legacy fills visible region",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-editor: legacy Close glyph contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-keyboard: header contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-keyboard: text AA",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-keyboard: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-keyboard: legacy fills visible region",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-keyboard: legacy Close glyph contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-keyboard: real keyboard",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-failed-save: captured",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-failed-save: contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-failed-save: outer held",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-failed-save: header contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-failed-save: text AA",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-failed-save: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-failed-save: legacy fills visible region",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-100-failed-save: legacy Close glyph contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200: source",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200: Main exit",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200: isolated scale",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200: scale restored",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-editor: captured",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-editor: contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-editor: outer held",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-editor: header contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-editor: text AA",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-editor: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-editor: legacy fills visible region",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-editor: legacy Close glyph contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-keyboard: header contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-keyboard: text AA",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-keyboard: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-keyboard: legacy fills visible region",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-keyboard: legacy Close glyph contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-keyboard: real keyboard",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-failed-save: captured",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-failed-save: contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-failed-save: outer held",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-failed-save: header contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-failed-save: text AA",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-failed-save: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-failed-save: legacy fills visible region",
+      "pass": true
+    },
+    {
+      "name": "unbound-daylight-200-failed-save: legacy Close glyph contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100: source",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100: Main exit",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100: isolated scale",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100: scale restored",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-editor: captured",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-editor: contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-editor: outer held",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-editor: header contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-editor: text AA",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-editor: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-editor: legacy fills visible region",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-editor: legacy Close glyph contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-keyboard: header contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-keyboard: text AA",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-keyboard: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-keyboard: legacy fills visible region",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-keyboard: legacy Close glyph contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-keyboard: real keyboard",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-failed-save: captured",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-failed-save: contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-failed-save: outer held",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-failed-save: header contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-failed-save: text AA",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-failed-save: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-failed-save: legacy fills visible region",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-100-failed-save: legacy Close glyph contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200: source",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200: Main exit",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200: isolated scale",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200: scale restored",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-editor: captured",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-editor: contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-editor: outer held",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-editor: header contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-editor: text AA",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-editor: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-editor: legacy fills visible region",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-editor: legacy Close glyph contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-keyboard: header contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-keyboard: text AA",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-keyboard: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-keyboard: legacy fills visible region",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-keyboard: legacy Close glyph contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-keyboard: real keyboard",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-keyboard: focused field visible",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-failed-save: captured",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-failed-save: contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-failed-save: outer held",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-failed-save: header contained",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-failed-save: text AA",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-failed-save: no unsupported composite",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-failed-save: legacy fills visible region",
+      "pass": true
+    },
+    {
+      "name": "unbound-night-200-failed-save: legacy Close glyph contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100: source",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100: Main exit",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100: scale restored",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-preview: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-preview: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-preview: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-preview: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-top_mast: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-top_mast: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-top_mast: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-top_mast: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-keyboard: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-keyboard: input visible",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-curator-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-curator-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-curator-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-curator-keyboard: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-curator-keyboard: input visible",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-curator-avatar: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-curator-avatar: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-curator-avatar: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-100-curator-avatar: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200: source",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200: Main exit",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200: scale restored",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-preview: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-preview: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-preview: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-preview: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-top_mast: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-top_mast: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-top_mast: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-top_mast: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-keyboard: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-keyboard: input visible",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-curator-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-curator-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-curator-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-curator-keyboard: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-curator-keyboard: input visible",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-curator-avatar: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-curator-avatar: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-curator-avatar: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-daylight-200-curator-avatar: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100: source",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100: Main exit",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100: scale restored",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-preview: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-preview: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-preview: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-preview: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-top_mast: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-top_mast: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-top_mast: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-top_mast: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-keyboard: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-keyboard: input visible",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-curator-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-curator-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-curator-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-curator-keyboard: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-curator-keyboard: input visible",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-curator-avatar: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-curator-avatar: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-curator-avatar: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-100-curator-avatar: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200: source",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200: Main exit",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200: scale restored",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-preview: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-preview: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-preview: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-preview: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-top_mast: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-top_mast: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-top_mast: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-top_mast: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-keyboard: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-keyboard: input visible",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-curator-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-curator-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-curator-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-curator-keyboard: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-curator-keyboard: input visible",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-curator-avatar: captured",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-curator-avatar: contained",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-curator-avatar: outer held",
+      "pass": true
+    },
+    {
+      "name": "scope V2-night-200-curator-avatar: body text AA (decorative aria-hidden avatar initial excluded)",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100: source",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100: scale restored",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100form: captured",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100form: outer held",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100form: contained",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100name-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100name-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100name-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100name-keyboard: input visible",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100description-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100description-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100description-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-100description-keyboard: input visible",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200: source",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200: scale restored",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200form: captured",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200form: outer held",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200form: contained",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200name-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200name-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200name-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200name-keyboard: input visible",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200description-keyboard: captured",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200description-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200description-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "Creator-main-200description-keyboard: input visible",
+      "pass": true
+    },
+    {
+      "name": "live sign-in retained",
+      "pass": true
+    },
+    {
+      "name": "live secure CSRF token present",
+      "pass": true
+    },
+    {
+      "name": "account30",
+      "pass": true
+    },
+    {
+      "name": "12 drafts zero actions",
+      "pass": true
+    },
+    {
+      "name": "journal exact",
+      "pass": true
+    },
+    {
+      "name": "every retained row exact",
+      "pass": true
+    },
+    {
+      "name": "local storage exact",
+      "pass": true
+    },
+    {
+      "name": "session and push preserved",
+      "pass": true
+    },
+    {
+      "name": "ordinary pulled exact",
+      "pass": true
+    },
+    {
+      "name": "fixture absent",
+      "pass": true
+    },
+    {
+      "name": "ordinary hostname",
+      "pass": true
+    },
+    {
+      "name": "installed scripts present",
+      "pass": true
+    },
+    {
+      "name": "all packaged assets match synced source",
+      "pass": true
+    },
+    {
+      "name": "all Vite assets match",
+      "pass": true
+    },
+    {
+      "name": "only Capacitor generated files outside dist",
+      "pass": true
+    },
+    {
+      "name": "ordinary fixture and scale cleared",
+      "pass": true
+    },
+    {
+      "name": "final-ordinary-build.txt: mandatory build",
+      "pass": true
+    },
+    {
+      "name": "final-fixture-build.txt: mandatory build",
+      "pass": true
+    },
+    {
+      "name": "ready-ordinary-build.txt: mandatory build",
+      "pass": true
+    },
+    {
+      "name": "ready-fixture-build.txt: mandatory build",
+      "pass": true
+    },
+    {
+      "name": "delivery-ordinary-build.txt: mandatory build",
+      "pass": true
+    },
+    {
+      "name": "delivery-fixture-build.txt: mandatory build",
+      "pass": true
+    },
+    {
+      "name": "ordinary: retained signer",
+      "pass": true
+    },
+    {
+      "name": "fixture: retained signer",
+      "pass": true
+    },
+    {
+      "name": "safe surface",
+      "pass": true
+    },
+    {
+      "name": "broad Studio source carry is bounded",
+      "pass": true
+    },
+    {
+      "name": "broad Studio styles unchanged",
+      "pass": true
+    },
+    {
+      "name": "Main source unchanged this turn",
+      "pass": true
+    },
+    {
+      "name": "avatar initial is decorative",
+      "pass": true
+    },
+    {
+      "name": "rora-frontend/android: native unchanged",
+      "pass": true
+    },
+    {
+      "name": "rora-frontend/ios: native unchanged",
+      "pass": true
+    },
+    {
+      "name": "backend-logic: server source exact",
+      "pass": true
+    },
+    {
+      "name": "rora-admin-portal: server source exact",
+      "pass": true
+    },
+    {
+      "name": "shared product equals server outside inherited client legal bindings",
+      "pass": true
+    },
+    {
+      "name": "inherited legal bindings unchanged this turn",
+      "pass": true
+    }
+  ],
+  "passed": 641,
+  "total": 641,
+  "failed": []
+}

@@ -1,0 +1,168 @@
+{
+  "source": "112d405526a2ae0ebc02e531799927f0c3a31973",
+  "fixtureSha256": "7d257f7bffa91684a707f16805e0544bf30894f7b59608588b19b82ad6e8d1f9",
+  "route": "/verse/gallery-promenade-whitecube-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "sw-compose-process",
+    "label": null,
+    "rect": {
+      "x": 16,
+      "y": 416.97222900390625,
+      "width": 352,
+      "height": 126.62222290039062,
+      "top": 416.97222900390625,
+      "right": 368,
+      "bottom": 543.5944519042969,
+      "left": 16
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 43,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 43,
+        "right": 67.82222366333008,
+        "bottom": 87,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 43,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 43,
+        "right": 376.0000190734863,
+        "bottom": 87,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": null,
+      "text": "Public",
+      "rect": {
+        "x": 19.711111068725586,
+        "y": -1226.8111572265625,
+        "width": 93.50555419921875,
+        "height": 44,
+        "top": -1226.8111572265625,
+        "right": 113.21666526794434,
+        "bottom": -1182.8111572265625,
+        "left": 19.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "rect": {
+        "x": 116.21666717529297,
+        "y": -1226.8111572265625,
+        "width": 126.3166732788086,
+        "height": 44,
+        "top": -1226.8111572265625,
+        "right": 242.53334045410156,
+        "bottom": -1182.8111572265625,
+        "left": 116.21666717529297
+      }
+    },
+    {
+      "label": null,
+      "text": "Private",
+      "rect": {
+        "x": 245.53334045410156,
+        "y": -1226.8111572265625,
+        "width": 100.05000305175781,
+        "height": 44,
+        "top": -1226.8111572265625,
+        "right": 345.5833435058594,
+        "bottom": -1182.8111572265625,
+        "left": 245.53334045410156
+      }
+    },
+    {
+      "label": null,
+      "text": "ADVANCED DETAILS",
+      "rect": {
+        "x": 16,
+        "y": -221.84445190429688,
+        "width": 256.20556640625,
+        "height": 44,
+        "top": -221.84445190429688,
+        "right": 272.20556640625,
+        "bottom": -177.84445190429688,
+        "left": 16
+      }
+    },
+    {
+      "label": "Close editor and keep draft",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 599.9944458007812,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 599.9944458007812,
+        "right": 81.42222595214844,
+        "bottom": 643.9944458007812,
+        "left": 16
+      }
+    },
+    {
+      "label": "Publish work",
+      "text": "",
+      "rect": {
+        "x": 302.5777893066406,
+        "y": 599.9944458007812,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 599.9944458007812,
+        "right": 368.00001525878906,
+        "bottom": 643.9944458007812,
+        "left": 302.5777893066406
+      }
+    },
+    {
+      "label": "Rooms",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 724.2999877929688,
+        "width": 44,
+        "height": 44,
+        "top": 724.2999877929688,
+        "right": 56,
+        "bottom": 768.2999877929688,
+        "left": 12
+      }
+    }
+  ],
+  "text": "White Cube promenade V2\nNEW WORK\nHang a new work\n\nAn image and a title are all you need to hang a work. Everything else can be added later.\n\nAdd the work image\nPNG, JPG, WEBP or GIF\nTitle\nREQUIRED\nStory\nBEHIND THIS WORK\n0/1200\nShown in full on the work’s own page, and as a short excerpt on the wall.\nMedium\nYear\nVisibility\nPublic\nMembers\nPrivate\nON THE PLAQUE\nSeries\nGROUPS WORKS THAT SHARE THE NAME\nCredits\nOPTIONAL\nSTUDIO MATERIALS\nAttach materials\nFROM THE SHELF\nWall Statement\ntext\nPress Link\nlink\nPress Kit\npdf\nCredits.txt\nfile\nADVANCED DETAILS\nClient\nLocation\nDimensions\nDisplay order\nLOWER = FIRST\nProcess note\nOPTIONAL\nNow showing\nTidewrack No. 3",
+  "images": [],
+  "inert": false
+}

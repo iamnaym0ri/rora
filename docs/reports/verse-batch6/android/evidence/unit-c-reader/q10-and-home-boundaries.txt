@@ -1,0 +1,21 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts verse-b6-reader-c.spec.ts -g Q10|failed works|featured-work command --max-failures=1
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:26852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:21088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar invalid_media_bytes: definite refusal clears only local file (14.4s)
+  ok 2 tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar unsupported_media_type: definite refusal clears only local file (4.8s)
+  ok 3 tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar file_too_large: definite refusal clears only local file (4.8s)
+  ok 4 tests\visual\verse-b6-reader-c.spec.ts:111:1 › Q10 profile media: refused selection cleared, existing profile retained (4.8s)
+  ok 5 tests\visual\verse-b6-reader-c.spec.ts:134:1 › Reading Room failed works read stays a failed read on its index (4.2s)
+  ok 6 tests\visual\verse-b6-reader-c.spec.ts:139:1 › Broadsheet featured-work command opens its catalogue list (4.9s)
+
+  6 passed (42.6s)

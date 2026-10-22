@@ -1,0 +1,182 @@
+{
+  "source": "446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49",
+  "fixtureSha256": "f1d675889d1b13123251866f20b983ec0a7dd8bc0de799e05100d4418980daf4",
+  "route": "/verse/gallery-homerail-whitecube-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 52.650001525878906,
+      "y": 225.42222595214844,
+      "width": 301.6388854980469,
+      "height": 38.57777786254883,
+      "top": 225.42222595214844,
+      "right": 354.2888870239258,
+      "bottom": 264.00000381469727,
+      "left": 52.650001525878906
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 44,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 44,
+        "right": 77.42222595214844,
+        "bottom": 88,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "LINK",
+      "rect": {
+        "x": 18,
+        "y": 449.5111083984375,
+        "width": 80.06666564941406,
+        "height": 44,
+        "top": 449.5111083984375,
+        "right": 98.06666564941406,
+        "bottom": 493.5111083984375,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "TEXT",
+      "rect": {
+        "x": 106.06666564941406,
+        "y": 449.5111083984375,
+        "width": 80.06666564941406,
+        "height": 44,
+        "top": 449.5111083984375,
+        "right": 186.13333129882812,
+        "bottom": 493.5111083984375,
+        "left": 106.06666564941406
+      }
+    },
+    {
+      "label": null,
+      "text": "FILE",
+      "rect": {
+        "x": 194.13333129882812,
+        "y": 449.5111083984375,
+        "width": 80.06666564941406,
+        "height": 44,
+        "top": 449.5111083984375,
+        "right": 274.1999969482422,
+        "bottom": 493.5111083984375,
+        "left": 194.13333129882812
+      }
+    },
+    {
+      "label": null,
+      "text": "IMPORT STARTER PACK",
+      "rect": {
+        "x": 18,
+        "y": 501.5111083984375,
+        "width": 202.4666748046875,
+        "height": 44,
+        "top": 501.5111083984375,
+        "right": 220.4666748046875,
+        "bottom": 545.5111083984375,
+        "left": 18
+      }
+    },
+    {
+      "label": "About resource storage",
+      "text": "",
+      "rect": {
+        "x": 228.4666748046875,
+        "y": 501.5111083984375,
+        "width": 44,
+        "height": 44,
+        "top": 501.5111083984375,
+        "right": 272.4666748046875,
+        "bottom": 545.5111083984375,
+        "left": 228.4666748046875
+      }
+    },
+    {
+      "label": null,
+      "text": "Wall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 557.5111083984375,
+        "width": 348,
+        "height": 100.51111602783203,
+        "top": 557.5111083984375,
+        "right": 366,
+        "bottom": 658.0222244262695,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Link\nexample.com\nLINK\nPUBLIC\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 666.022216796875,
+        "width": 348,
+        "height": 100.51111602783203,
+        "top": 666.022216796875,
+        "right": 366,
+        "bottom": 766.533332824707,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 774.5333251953125,
+        "width": 348,
+        "height": 127.51111602783203,
+        "top": 774.5333251953125,
+        "right": 366,
+        "bottom": 902.0444412231445,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Credits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 910.0444946289062,
+        "width": 348,
+        "height": 127.51111602783203,
+        "top": 910.0444946289062,
+        "right": 366,
+        "bottom": 1037.5556106567383,
+        "left": 18
+      }
+    }
+  ],
+  "text": "White Cube homeRail V1\nResources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nWall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE\nPress Link\nexample.com\nLINK\nPUBLIC\nACTIVE\nPress Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE\nCredits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE\n\nPick something to see its details and what you can do with it.",
+  "images": [],
+  "inert": true
+}

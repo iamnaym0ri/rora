@@ -1,0 +1,175 @@
+diff --git a/rora-frontend/src/blocks/features/channel-hub/profile/profile.css b/rora-frontend/src/blocks/features/channel-hub/profile/profile.css
+index ca99b4728..b57640afb 100644
+--- a/rora-frontend/src/blocks/features/channel-hub/profile/profile.css
++++ b/rora-frontend/src/blocks/features/channel-hub/profile/profile.css
+@@ -211,6 +211,16 @@
+    renders. */
+ .chp-canvas-scrim { background: rgba(12, 12, 13, 0.72); }
+ 
++/* Text on the fixed dark scrim needs on-canvas ink, independently of the
++   surrounding Verse chrome. These are brighter than the server's validated
++   body/dim foregrounds, including when no member paint covers a light panel.
++   Keep the recipe tokens on buttons, avatars and the editor's own surfaces. */
++.chp-root .chp-plate-body :is(.chp-name, .chp-music-artist) { color: #eaedf3; }
++.chp-root .chp-plate-body :is(.chp-bio, .chp-music-note, .chp-section-label, .chp-identifier,
++  .chp-meta, .chp-meta-sep, .chp-meta-fact, .chp-fact, .chp-ordinal, .chp-shelf,
++  .chp-strip-word, .chp-strip-text, .chp-quiet, .chp-rail-coord) { color: #d0d5df; }
++.chp-root .chp-plate-body .chp-inline-btn { color: color-mix(in srgb, var(--sbw-ember) 25%, #eaedf3); }
++
+ .chp-plate-body {
+   position: relative;
+   display: flex;
+@@ -699,6 +709,11 @@
+   .chp-plate-body { padding: 0 18px 24px; }
+   .chp-identity { grid-template-columns: auto 1fr; gap: 15px; margin-top: -38px; }
+   .chp-avatar { width: 86px; height: 86px; }
++  /* Only the avatar crosses the banner seam. The name must stay on the
++     scrimmed canvas whose contrast is validated, including at large text. */
++  .chp-root[data-mode="view"] .chp-identity { margin-top: 0; align-items: start; }
++  .chp-root[data-mode="view"] .chp-identity .chp-avatar { margin-top: -38px; }
++  .chp-root[data-mode="view"] .chp-identity-text { padding-top: 10px; }
+   .chp-avatar-letter { font-size: 32px; }
+   .chp-presence { width: 17px; height: 17px; border-width: 2.5px; }
+   .chp-name { font-size: 27px; }
+diff --git a/rora-frontend/src/blocks/features/channel-hub/profile/profileEdit.css b/rora-frontend/src/blocks/features/channel-hub/profile/profileEdit.css
+index 6aa04c29d..d02ec3762 100644
+--- a/rora-frontend/src/blocks/features/channel-hub/profile/profileEdit.css
++++ b/rora-frontend/src/blocks/features/channel-hub/profile/profileEdit.css
+@@ -662,6 +662,7 @@
+   .chpe-savebar-actions { flex-direction: row; flex-shrink: 0; }
+   .chpe-input, .chpe-textarea { font-size: 16px; min-width: 0; }
+   .chpe-list-row { grid-template-columns: 22px minmax(0, 1fr) auto; }
++  .chpe-list-row > button, .chpe-stop button { min-width: 44px; min-height: 44px; flex-shrink: 0; }
+   .chpe-locked, .chpe-media, .chpe-stop, .chpe-banner, .chpe-accordion-btn { background: var(--sbw-panel); }
+   .chpe-tab[data-active="true"], .chpe-segment-btn[data-active="true"] { background: var(--sbw-elevated); }
+ }
+diff --git a/rora-frontend/src/blocks/features/commandPanelInsightsSection.jsx b/rora-frontend/src/blocks/features/commandPanelInsightsSection.jsx
+index 5592a5e43..24794ea3c 100644
+--- a/rora-frontend/src/blocks/features/commandPanelInsightsSection.jsx
++++ b/rora-frontend/src/blocks/features/commandPanelInsightsSection.jsx
+@@ -1,4 +1,5 @@
+ import { useCallback, useEffect, useMemo, useState } from "react";
++import { RotateCcw } from "lucide-react";
+ 
+ import axios from "../../axios.jsx";
+ import { useOperationalTelemetry } from "../../commands/useOperationalTelemetry.js";
+@@ -197,8 +198,8 @@ export default function CommandPanelOverviewSection({ commands = [], onRunComman
+       <section className="v-command-panel-metric-family" data-family="overview">
+         <div className="v-command-panel-insights-head">
+           <span className="v-command-panel-insights-count">How your Verse is doing right now</span>
+-          <button type="button" className="v-command-panel-insights-refresh" onClick={telemetryState.reload}>
+-            Refresh
++          <button type="button" className="v-command-panel-insights-refresh v-command-panel-utility" onClick={telemetryState.reload} aria-label="Refresh overview">
++            <RotateCcw className="v-command-panel-phone-icon" size={18} aria-hidden="true" /><span className="v-command-panel-utility-label">Refresh</span>
+           </button>
+         </div>
+         <div
+diff --git a/rora-frontend/src/blocks/features/commandPanelMembersSection.jsx b/rora-frontend/src/blocks/features/commandPanelMembersSection.jsx
+index 736f4bdee..14fa9ff96 100644
+--- a/rora-frontend/src/blocks/features/commandPanelMembersSection.jsx
++++ b/rora-frontend/src/blocks/features/commandPanelMembersSection.jsx
+@@ -1,4 +1,5 @@
+ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
++import { RotateCcw } from "lucide-react";
+ 
+ import axios from "../../axios.jsx";
+ import {
+@@ -528,8 +529,8 @@ export default function CommandPanelMembersSection({
+           spellCheck={false}
+           aria-label="Search people in this Verse"
+         />
+-        <button type="button" className="v-command-panel-members-refresh" onClick={() => { void loadRoster(); }}>
+-          Refresh
++        <button type="button" className="v-command-panel-members-refresh v-command-panel-utility" onClick={() => { void loadRoster(); }} aria-label="Refresh members">
++          <RotateCcw className="v-command-panel-phone-icon" size={18} aria-hidden="true" /><span className="v-command-panel-utility-label">Refresh</span>
+         </button>
+         {isOwner && (
+           <button
+diff --git a/rora-frontend/src/blocks/features/commandPanelOperationalSections.jsx b/rora-frontend/src/blocks/features/commandPanelOperationalSections.jsx
+index e3af94009..a54069747 100644
+--- a/rora-frontend/src/blocks/features/commandPanelOperationalSections.jsx
++++ b/rora-frontend/src/blocks/features/commandPanelOperationalSections.jsx
+@@ -1,5 +1,6 @@
+ import { usesObservedSetupCompletion } from "../../commands/providers/recipeProviderRegistry.js";
+ import { useMemo } from "react";
++import { ChevronRight } from "lucide-react";
+ import { CommandPanelControlSurface } from "./commandPanelControlSurface.jsx";
+ 
+ function CommandButton({ command, onRunCommand }) {
+@@ -233,13 +234,16 @@ export function CommandPanelSetupSection({
+                   {!isDone && !isUnknown && taskCommand && (
+                     <button
+                       type="button"
++                      className="v-command-panel-utility"
++                      aria-label={`Open ${task.label || task.title || taskCommand.label}`}
+                       data-role="command-panel-setup-open"
+                       data-command-id={taskCommand.id}
+                       disabled={taskCommand.enabled === false}
+                       title={taskCommand.disabledReason || taskCommand.description || taskCommand.label}
+                       onClick={() => { void onRunCommand?.(taskCommand); }}
+                     >
+-                      Open
++                      <ChevronRight className="v-command-panel-phone-icon" size={18} aria-hidden="true" />
++                      <span className="v-command-panel-utility-label">Open</span>
+                     </button>
+                   )}
+                 </li>
+diff --git a/rora-frontend/src/blocks/features/commandPanelWindowPicker.jsx b/rora-frontend/src/blocks/features/commandPanelWindowPicker.jsx
+index 76b799bd1..16bb302a6 100644
+--- a/rora-frontend/src/blocks/features/commandPanelWindowPicker.jsx
++++ b/rora-frontend/src/blocks/features/commandPanelWindowPicker.jsx
+@@ -1,4 +1,5 @@
+ import { OPERATIONAL_TELEMETRY_WINDOWS } from "../../commands/operationalTelemetry.js";
++import { RotateCcw } from "lucide-react";
+ 
+ const WINDOW_LABELS = Object.freeze({
+   "24h": "Last 24 hours",
+@@ -18,7 +19,9 @@ export default function CommandPanelWindowPicker({ value, onChange, onReload, la
+           ))}
+         </select>
+       </label>
+-      <button type="button" className="v-command-panel-insights-refresh" onClick={onReload}>Refresh</button>
++      <button type="button" className="v-command-panel-insights-refresh v-command-panel-utility" onClick={onReload} aria-label="Refresh readings">
++        <RotateCcw className="v-command-panel-phone-icon" size={18} aria-hidden="true" /><span className="v-command-panel-utility-label">Refresh</span>
++      </button>
+     </div>
+   );
+ }
+diff --git a/rora-frontend/src/verse-channel-hub.css b/rora-frontend/src/verse-channel-hub.css
+index 6ca3b946c..2444325ab 100644
+--- a/rora-frontend/src/verse-channel-hub.css
++++ b/rora-frontend/src/verse-channel-hub.css
+@@ -7816,3 +7816,17 @@ select.v-sheet-input {
+ .rd-command-page :is(.v-command-panel-resource-iconbtn,.v-command-panel-resource-btn,.v-command-panel-resource-createbar button,.v-command-panel-resources-state button) { min-width: 44px; min-height: 44px; }
+ .rd-command-page .v-command-panel-resource-form-head .v-command-panel-resource-iconbtn { flex: 0 0 44px; width: 44px; }
+ .rd-command-page .v-command-panel-resource-form-head strong { flex: 1 1 auto; min-width: 0; }
++
++/* Phone Menu targets belong to the behavioral frame; their paint still comes
++   from the current Verse. Leave desktop/tablet and Studio preview specimens alone. */
++.v-command-panel-phone-icon { display: none; }
++.v-command-panel[data-phone-page="true"] :is(.v-command-panel-insights-refresh,
++  .v-command-panel-insights-retry, .v-command-panel-members button,
++  [data-role="command-panel-setup-open"], .v-command-panel-lifecycle button,
++  .v-command-panel-window-select select) { min-width: 44px; min-height: 44px; }
++.v-command-panel[data-phone-page="true"] .v-command-panel-utility {
++  display: inline-flex; align-items: center; justify-content: center;
++  width: 44px; height: 44px; padding: 0; flex-shrink: 0;
++}
++.v-command-panel[data-phone-page="true"] .v-command-panel-phone-icon { display: block; }
++.v-command-panel[data-phone-page="true"] .v-command-panel-utility-label { display: none; }
+diff --git a/rora-frontend/src/verse-showcase-phone.css b/rora-frontend/src/verse-showcase-phone.css
+index 5b13a858a..632922b8f 100644
+--- a/rora-frontend/src/verse-showcase-phone.css
++++ b/rora-frontend/src/verse-showcase-phone.css
+@@ -76,6 +76,11 @@
+ .sw.sw-phone .sw-phone-task-list { display: flex; flex-direction: column; padding: 12px; }
+ .sw.sw-phone .sw-phone-task-list > button { display: flex; align-items: center; gap: 14px; padding: 12px; color: var(--tx); background: var(--panel); border: 0; border-bottom: 1px solid var(--lineS); text-align: left; }
+ .sw.sw-phone :is(input, textarea, select) { font-size: 16px; }
++.sw.sw-phone :is(input, textarea)::placeholder { color: var(--dim); opacity: 1; -webkit-text-fill-color: var(--dim); }
++.sw.sw-phone .sw-lbl.steel { color: var(--dim); }
++/* The phone already has persistent navigation. A second sticky metadata bar
++   obscures discussion fields when native keyboard dismissal restores height. */
++.sw.sw-phone .sc-deskbar { position: static; }
+ @container sw-phone (max-height: 560px) {
+   .sw.sw-phone :is(.sw-tabbar, .sp-phone-bar, .sc-strip) { display: none; }
+ }

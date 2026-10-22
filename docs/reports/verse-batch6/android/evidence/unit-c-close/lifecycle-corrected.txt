@@ -1,0 +1,18 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6.config.ts verse-b6-reader-operations.spec.ts -g lifecycle
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:24128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:28888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-reader-operations.spec.ts:61:66 › ink_archive: owner lifecycle uses versioned canonical operations (43.4s)
+  ok 2 tests\visual\verse-b6-reader-operations.spec.ts:61:66 › reading_room: owner lifecycle uses versioned canonical operations (16.0s)
+  ok 3 tests\visual\verse-b6-reader-operations.spec.ts:61:66 › broadsheet: owner lifecycle uses versioned canonical operations (15.1s)
+
+  3 passed (1.4m)

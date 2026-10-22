@@ -1,0 +1,89 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts tests/visual/verse-b6-showcase-studio.spec.ts tests/visual/verse-b6-showcase-creator.spec.ts tests/visual/verse-b6-showcase-inputs.spec.ts --max-failures=2 --timeout=45000
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:35404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 18 tests using 1 worker
+
+(node:33548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-showcase-creator.spec.ts:5:3 › current Creator returns Home Rail and enters its locked projection (20.7s)
+  ok  2 tests\visual\verse-b6-showcase-creator.spec.ts:5:3 › current Creator returns Promenade and enters its locked projection (9.7s)
+  ok  3 tests\visual\verse-b6-showcase-creator.spec.ts:5:3 › current Creator returns Cabinet and enters its locked projection (9.3s)
+  x   4 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail whiteCube every composer input stays contained and retains its draft (9.3s)
+(node:13816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   5 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail mossAtelier every composer input stays contained and retains its draft (9.5s)
+[31mTesting stopped early after 2 maximum allowed failures.[39m
+
+
+  1) tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail whiteCube every composer input stays contained and retains its draft
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      30 |         const input = inputs.nth(i);
+      31 |         await input.fill(i === 10 ? 'A retained process note.' : i === 9 ? '1' : `Field ${i}`);
+    > 32 |         await expect.poll(() => input.evaluate(el => {
+         |         ^
+      33 |           let parent = el.parentElement;
+      34 |           while (parent && !/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) parent = parent.parentElement;
+      35 |           if (!parent) return false;
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-inputs.spec.ts:32:9
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-inputs-h-06635-ained-and-retains-its-draft\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-inputs-h-06635-ained-and-retains-its-draft\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-inputs-h-06635-ained-and-retains-its-draft\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail mossAtelier every composer input stays contained and retains its draft
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      30 |         const input = inputs.nth(i);
+      31 |         await input.fill(i === 10 ? 'A retained process note.' : i === 9 ? '1' : `Field ${i}`);
+    > 32 |         await expect.poll(() => input.evaluate(el => {
+         |         ^
+      33 |           let parent = el.parentElement;
+      34 |           while (parent && !/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) parent = parent.parentElement;
+      35 |           if (!parent) return false;
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-inputs.spec.ts:32:9
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-inputs-h-0ca09-ained-and-retains-its-draft\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-inputs-h-0ca09-ained-and-retains-its-draft\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-inputs-h-0ca09-ained-and-retains-its-draft\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail whiteCube every composer input stays contained and retains its draft
+    tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail mossAtelier every composer input stays contained and retains its draft
+  13 did not run
+  3 passed (1.1m)
+  1 error was not a part of any test, see above for details

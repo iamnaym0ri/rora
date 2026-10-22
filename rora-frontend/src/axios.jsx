@@ -1,3 +1,4 @@
+import { ownsShowcaseOutcome, ownsVerseDesignOutcome } from './platform/verseRequestOutcome.js';
 import { Capacitor } from '@capacitor/core';
 import axios from "axios";
 import toast from 'react-hot-toast';
@@ -147,7 +148,22 @@ async function reportServiceFailure(error) {
 axios.interceptors.request.use(async (config) => {
     config.roraStartedAt = Date.now();
     const path = new URL(config.url || '/', config.baseURL || window.location.origin).pathname;
-    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true,
+    // This ancillary Verse log is never the user's operation. Its failure
+    // must not cover a successful command/editor with the connection dialog.
+    // Restrict opt-out to that exact endpoint; foreground and Main requests
+    // retain their notice, auth, CSRF and recovery behavior.
+    const quietTelemetry = config.roraQuietTelemetry === true
+        && String(config.method).toLowerCase() === 'post'
+        && /^\/verses\/[^/]+\/operational-telemetry\/command-results$/.test(path);
+    // These Verse task pages own their read failures and Retry. Scope the opt-out
+    // to explicit safe reads; Main, mutations and every other caller keep notices.
+    const localVerseRead = config.roraLocalVerseRead === true
+        && String(config.method).toLowerCase() === 'get'
+        && /^\/verses\/[1-9]\d*\/(?:recipeState|moderation\/reports(?:\/[1-9]\d*)?|channels\/restricted|channels\/[1-9]\d*\/analytics)$/.test(path);
+    // Native Showcase owns its inline read/recovery outcome. Opt-in is only
+    // used by that runtime/editor; Main's shared renderers never set this flag.
+    const localShowcaseOutcome = ownsShowcaseOutcome(config, path) || ownsVerseDesignOutcome(config, path);
+    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome,
         returnFocus: captureServiceReturnFocus(),
         query: JSON.stringify(config.params || {}) + new URL(config.url || '/', config.baseURL || window.location.origin).search,
         operationKey: config.headers?.get?.('Idempotency-Key') || config.headers?.['Idempotency-Key'] || null });

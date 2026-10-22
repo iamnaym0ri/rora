@@ -1,0 +1,20 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T00:36:23.298Z",
+  "ok": true,
+  "pid": "13489",
+  "element": {
+    "x": 528,
+    "y": 767,
+    "css": {
+      "x": 188,
+      "y": 273,
+      "w": 343,
+      "h": 48
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "input",
+    "label": ""
+  }
+}

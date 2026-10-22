@@ -1,3 +1,4 @@
+import { resolveChannelAccess } from "./commands/pages/channelAccessOperations.js";
 import { serviceFailureText } from "./api/servicePresentation.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: mixed (self-verse and shared)
@@ -21,7 +22,7 @@ import { isVerseRouteAuthorized, normalizeVerseAvailabilityKey } from "./main/ut
 import { getSafeNavigationTarget, parseAllowedOrigins, toClientPath } from "./main/utils/safeNavigation.js";
 import { MAIN_TABLET_MEDIA_QUERY } from "./main/utils/tabletMedia.js";
 import {
-  deepLinkRestoreState,
+  createActiveDeepLinkReturn,
   readPendingDeepLinkOrigin,
   resolveDeepLinkOrigin,
 } from "./main/utils/deepLinkReturn.js";
@@ -490,7 +491,7 @@ function toLoadingVerseName(rawVerseName) {
   const key = String(rawVerseName || "").trim().toLowerCase();
   if (!key) return "Verse";
   if (VERSE_LOADING_NAME_MAP[key]) return VERSE_LOADING_NAME_MAP[key];
-  return `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+  return "Verse";
 }
 
 function toVerseEntryError(error, stage) {
@@ -550,7 +551,7 @@ export default function VerseNav() {
   const overviewIntentHandledRef = useRef("");
   const prevTabletSectionRef = useRef(null);
   const explicitVerseExitRef = useRef(false);
-  const deepLinkOriginRef = useRef(resolveDeepLinkOrigin(state));
+  const deepLinkReturnRef = useRef(createActiveDeepLinkReturn(resolveDeepLinkOrigin(state)));
 
   // Keep local routeState in sync when navigation updates location.state
   useEffect(() => {
@@ -563,8 +564,8 @@ export default function VerseNav() {
   // cleanup. Read once more after commit so those handoffs are available even
   // when this Verse rendered before the old shell's cleanup ran.
   useEffect(() => {
-    if (deepLinkOriginRef.current) return;
-    deepLinkOriginRef.current = resolveDeepLinkOrigin(state);
+    if (deepLinkReturnRef.current) return;
+    deepLinkReturnRef.current = createActiveDeepLinkReturn(resolveDeepLinkOrigin(state));
   }, [state]);
 
   useEffect(() => {
@@ -573,15 +574,15 @@ export default function VerseNav() {
 
   const navigate = useNavigate();
   const returnToDeepLinkOrigin = useCallback(() => {
-    const origin = deepLinkOriginRef.current;
-    if (!origin?.path) return false;
+    const destination = deepLinkReturnRef.current?.();
+    if (!destination) return false;
 
     explicitVerseExitRef.current = true;
-    deepLinkOriginRef.current = null;
+    deepLinkReturnRef.current = null;
     readPendingDeepLinkOrigin({ consume: true });
-    navigate(origin.path, {
+    navigate(destination.path, {
       replace: true,
-      state: deepLinkRestoreState(origin),
+      state: destination.state,
     });
     return true;
   }, [navigate]);
@@ -614,7 +615,7 @@ export default function VerseNav() {
   // on desktop/tablet keeps the wrapper layout-invisible there).
   const { isPhone: isVersePhone } = useMobileViewport();
   const verseRuntimeRef = useRef(null);
-  useKeyboardInset({ enabled: isVersePhone, targetRef: verseRuntimeRef });
+  const { keyboardInset } = useKeyboardInset({ enabled: isVersePhone, targetRef: verseRuntimeRef });
   // AESTHETIC PHONE Phase 1 — phone branch beside the existing Aesthetic
   // tablet branch. The shell mounts only when the verse is Aesthetic AND the
   // runtime is in the <600px phone viewport. Tablet path is untouched and
@@ -698,6 +699,7 @@ export default function VerseNav() {
     : null;
   const [rawPayload, setRawPayload] = useState(null);
   const [resolvedVerseId, setResolvedVerseId] = useState(null);
+  const [resolvedEntryIdentity, setResolvedEntryIdentity] = useState(null);
   const [entryAttempt, setEntryAttempt] = useState(0);
   const [entryState, setEntryState] = useState({ phase: "resolving", message: "" });
   const resolveEntryRequestRef = useRef(0);
@@ -719,6 +721,7 @@ export default function VerseNav() {
     const controller = new AbortController();
 
     setRawPayload(null);
+    setResolvedEntryIdentity(null);
     if (verseIdFromState) {
       setResolvedVerseId(verseIdFromState);
       setEntryState({ phase: "entering", message: "" });
@@ -736,6 +739,7 @@ export default function VerseNav() {
         if (requestId !== resolveEntryRequestRef.current || controller.signal.aborted) return;
         const nextVerseId = res?.data?.verseId;
         if (!nextVerseId) throw new Error("Verse resolution returned no identity");
+        setResolvedEntryIdentity({ slug: verseName, identity: res?.data?.identity || null });
         setResolvedVerseId(nextVerseId);
         setEntryState({ phase: "entering", message: "" });
       } catch (err) {
@@ -819,29 +823,33 @@ export default function VerseNav() {
   const [recipeStateVerseId, setRecipeStateVerseId] = useState(null);
   const [recipeStateStatus, setRecipeStateStatus] = useState("idle");
   const recipeStateRequestRef = useRef(0);
-  const refreshRecipeState = useCallback(async ({ reset = false } = {}) => {
+  const refreshRecipeState = useCallback(async ({ reset = false, quiet = false, propagateError = false, signal } = {}) => {
     if (verseRouteUnauthorized || !resolvedVerseId) return null;
     const requestId = recipeStateRequestRef.current + 1;
     recipeStateRequestRef.current = requestId;
-    setRecipeStateStatus((current) => (
+    if (!quiet) setRecipeStateStatus((current) => (
       reset || current === "idle" || current === "unavailable"
         ? "loading"
         : "refreshing"
     ));
     if (reset) setRecipeState(null);
     try {
-      const res = await axios.get(`/verses/${resolvedVerseId}/recipeState`);
+      const res = await axios.get(`/verses/${resolvedVerseId}/recipeState`, { signal, roraLocalVerseRead: quiet });
       const next = res?.data?.recipe_state || null;
       if (requestId !== recipeStateRequestRef.current) return null;
       setRecipeState(next);
       setRecipeStateVerseId(resolvedVerseId);
       setRecipeStateStatus(next ? "ready" : "unavailable");
       return next;
-    } catch {
+    } catch (error) {
       if (requestId !== recipeStateRequestRef.current) return null;
-      setRecipeState(null);
-      setRecipeStateVerseId(resolvedVerseId);
-      setRecipeStateStatus("unavailable");
+      const denied = [401, 403, 404].includes(error?.response?.status);
+      if (!quiet || denied) {
+        setRecipeState(null);
+        setRecipeStateVerseId(resolvedVerseId);
+        setRecipeStateStatus("unavailable");
+      }
+      if (propagateError) throw error;
       return null;
     }
   }, [resolvedVerseId, verseRouteUnauthorized]);
@@ -2287,13 +2295,14 @@ export default function VerseNav() {
         }
 
         case "EXIT_VERSE": {
-          // Universal rule for EVERY self-verse recipe/archetype: leaving runs
-          // through the Command Panel. Only the panel itself may complete the
-          // exit — no recipe gets a private bypass.
+          // The B6 Reader and Channel Hub frames have explicit exits, guarded
+          // by their draft transitions. They share the panel's origin return.
+          // Older recipe chrome still opens the panel before leaving.
           if (
             canonicalVerseMode === "self-verse" &&
             verseManifest?.runtime?.commandPanel?.enabled !== false &&
-            intent.from !== "CommandPanelBlock"
+            intent.from !== "CommandPanelBlock" && intent.from !== "ReaderFrame"
+            && intent.from !== "ChannelHubPhone" && intent.from !== "ShowcaseFrame"
           ) {
             patchState({
               overlayOverride: {
@@ -3768,53 +3777,20 @@ export default function VerseNav() {
           return accepted({ ownsOverlay: true, message: null });
         }
 
-        // H09 REPAIR — the shared arm is split.
-        //
-        // `APPROVE_ACCESS_REQUEST` and `DENY_ACCESS_REQUEST` used to run the
-        // same code with a different status string. Denial works. Approval is
-        // refused by the backend with 409 `ACCESS_APPROVAL_UNSUPPORTED` BY
-        // DESIGN — no grant semantics exist for Channel Hub — so the outcome
-        // that always fails and the outcome that always works were the same
-        // handler, and both surfaced the same generic "try again" error.
-        //
-        // Implementing grant is out of scope. What this phase owes the user is
-        // that the product stops promising it: the Approve affordance is gone
-        // from `AccessRequestsSheet`, and this arm refuses the intent locally
-        // rather than sending a request it knows will be rejected.
-        case "APPROVE_ACCESS_REQUEST": {
-          return unavailable(COMMAND_REASON.NOT_SUPPORTED_FOR_RECIPE,
-            "Approving a request can't grant access — this Verse has no way to grant it yet. Invite the person, or change the channel's visibility.");
-        }
-
+        case "APPROVE_ACCESS_REQUEST":
         case "DENY_ACCESS_REQUEST": {
-          // PHASE 11UX Phase 4 — Resolving an access request is owner-only
-          // and DOES NOT change channel read/write policy. It just marks
-          // the notification as handled so the owner's queue stays clean.
-          // (Backend `_requireVerseOwner` is the authority here.)
-          if (!actorIsVerseOwner) {
-            toast.error("Only the owner can resolve access requests.");
-            return failed(COMMAND_REASON.PERMISSION_DENIED, "Only the owner can resolve access requests.", { surfaced: true });
-          }
+          if (!actorIsVerseOwner) return failed(COMMAND_REASON.PERMISSION_DENIED, "Only the owner can change channel access.");
           const requestId = Number(payload?.requestId);
-          if (!Number.isFinite(requestId) || !resolvedVerseId) {
+          if (!Number.isSafeInteger(requestId) || requestId <= 0 || !resolvedVerseId) {
             return failed(COMMAND_REASON.INVALID_PAYLOAD, "That request is no longer available.");
           }
-          try {
-            await axios.patch(`/verses/${resolvedVerseId}/accessRequests/${requestId}`, { status: "denied" });
-          } catch (err) {
-            const status = err?.response?.status;
-            const message = status === 403
-              ? "Only the owner can resolve access requests."
-              : "Couldn't update the request. Try again.";
-            toast.error(message);
-            return failed(
-              status === 403 ? COMMAND_REASON.PERMISSION_DENIED : COMMAND_REASON.BACKEND_REJECTED,
-              message,
-              { surfaced: true },
-            );
-          }
+          const result = await resolveChannelAccess(axios, {
+            verseId: resolvedVerseId, requestId,
+            status: intent.type === "APPROVE_ACCESS_REQUEST" ? "approved" : "denied",
+          });
+          if (!result.ok) return failed(COMMAND_REASON.BACKEND_REJECTED, result.message);
           void refreshRecipeState();
-          return completed({ message: "Request denied." });
+          return completed({ message: result.message });
         }
 
         // H10 REPAIR — the arm that did not exist.
@@ -3960,6 +3936,12 @@ export default function VerseNav() {
           }
           if (!resolvedVerseId) {
             return unavailable(COMMAND_REASON.DEPENDENCY_DOWN, "This Verse isn't fully loaded yet. Try again in a moment.");
+          }
+          if (readerAction === "add-reference" && typeof intent.onPanelNavigate === "function") {
+            // This task belongs to the current panel. Reopening the same overlay
+            // keeps its old search state and hides the newly requested form.
+            intent.onPanelNavigate({ initialSection: "resources", resourceAction: "create" });
+            return accepted({ ownsOverlay: true, message: null });
           }
           const result = dispatchRecipeRuntimeAction({
             recipeKey: "reader",
@@ -5896,8 +5878,13 @@ export default function VerseNav() {
   if (verseRouteUnauthorized) return null;
 
   if (!rawPayload) {
-    const loadingVerseKey = normalizeVerseAvailabilityKey(canonicalVerseType || verseName);
-    const loadingVerseNativeName = toLoadingVerseName(loadingVerseKey || verseName);
+    // A created Verse's template is not its identity. Only a predefined route
+    // may supply a predefined loading name before the entry payload arrives.
+    const loadingVerseKey = normalizeVerseAvailabilityKey(verseName);
+    const entryIdentity = state?.verseEntry?.name ? state.verseEntry
+      : resolvedEntryIdentity?.slug === verseName ? resolvedEntryIdentity.identity : null;
+    const loadingVerseNativeName = String(entryIdentity?.name || '').trim()
+      || toLoadingVerseName(loadingVerseKey || verseName);
     const loadingVerseStyleClass = VERSE_LOADING_STYLE_CLASS_MAP[loadingVerseKey] || "";
     const entryFailed = entryState.phase === "error";
 
@@ -5933,10 +5920,10 @@ export default function VerseNav() {
                 Entering The{" "}
                 {/* A full title ("Aesthetic Verse") carries its own "Verse"; its
                     words keep the same gap as the line's other words. */}
-                <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()} style={{ wordSpacing: "0.28em" }}>
+                <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()} style={{ wordSpacing: "0.28em", fontFamily: entryIdentity?.nativeFontFamily || undefined }}>
                   {loadingVerseNativeName}
                 </span>
-                {/\sverse$/i.test(loadingVerseNativeName) ? null : " Verse"}
+                {/(?:^|\s)verse$/i.test(loadingVerseNativeName) ? null : " Verse"}
               </p>
             </>
           )}
@@ -5999,6 +5986,7 @@ export default function VerseNav() {
           Verse strip. It portals to the document body and renders nothing at
           all while no target is open. */}
       <ChannelHubProfileHost
+        runtimeRef={verseRuntimeRef}
         target={routeState?.channelHubProfile || null}
         onClose={() => patchState({ channelHubProfile: null })}
         onRosterInvalidate={onProfileRosterInvalidate}
@@ -6008,7 +5996,7 @@ export default function VerseNav() {
         // owns its own internal navigation/scroll and replaces the desktop /
         // tablet `<Routes>` tree on phone viewports. Tab content is
         // intentionally placeholder in Phase 1; Phase 2+ fills it in.
-        <AestheticPhoneShell verseName={verseName} />
+        <AestheticPhoneShell verseName={verseName} keyboardOpen={keyboardInset > 80} />
       ) : (
       <Routes>
         {/* The verse home is the BARE verse URL (`/verse/:verseName`) — it

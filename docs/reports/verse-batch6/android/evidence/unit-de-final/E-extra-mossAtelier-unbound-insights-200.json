@@ -1,0 +1,83 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-homerail-mossatelier-owner-unbound/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(13, 13, 16)",
+  "font": "Inter, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 115,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 115,
+        "right": 77.42222595214844,
+        "bottom": 159,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "REFRESH",
+      "rect": {
+        "x": 18,
+        "y": 475.24444580078125,
+        "width": 134.62777709960938,
+        "height": 47.06666946411133,
+        "top": 475.24444580078125,
+        "right": 152.62777709960938,
+        "bottom": 522.3111152648926,
+        "left": 18
+      }
+    },
+    {
+      "label": "Try again",
+      "text": "",
+      "rect": {
+        "x": 170.2888946533203,
+        "y": 841.822265625,
+        "width": 43.42222213745117,
+        "height": 47.06666946411133,
+        "top": 841.822265625,
+        "right": 213.71111679077148,
+        "bottom": 888.8889350891113,
+        "left": 170.2888946533203
+      }
+    }
+  ],
+  "text": "Moss Atelier homeRail unbound\nInsights\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nREFRESH\nCouldn't load this\nThis information could not be loaded. Try again in a moment.",
+  "images": [],
+  "inert": true
+}

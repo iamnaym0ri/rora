@@ -1,7 +1,7 @@
 // IR-FB2-S01, extending iMac's independent committed-create/replay regression.
 // Real create service and persona projector; DB/receipt/authority/hooks isolated.
 import { beforeEach, expect, test, vi } from 'vitest';
-const h = vi.hoisted(() => ({ tables: {}, failTable: null, blockError: false,
+const h = vi.hoisted(() => ({ tables: {}, failTable: null, armedFailTable: null, blockError: false,
   committed: null, inserts: [], counters: [], moderation: [] }));
 vi.mock('../shared/db.js', () => ({ supabase: {
   from(table) {
@@ -34,7 +34,10 @@ vi.mock('../roraArch/reliability/operationIdentity.js', () => ({
   readOperationResult: async () => h.committed && Object.defineProperty({ ...h.committed },'operationReplayed',{ value:true }),
   insertOperationRow: async (_table,payload) => {
     const row={ ...payload,id:90,created_at:'2026-10-14T00:00:00Z' };
-    h.inserts.push(row); h.committed=row; h.tables.rora_comments.push(row); return row;
+    h.inserts.push(row); h.committed=row; h.tables.rora_comments.push(row);
+    // The projection failure under test happens AFTER the commit (VERSE-B6: the
+    // pre-commit Verse mute read uses some of the same tables).
+    h.failTable=h.armedFailTable; return row;
   }, operationError: () => null,
 }));
 vi.mock('../roraArch/services/mainContentService.js', () => ({}));
@@ -52,7 +55,7 @@ async function call(req) {
   await createInteractionV2(req,res);return res;
 }
 beforeEach(() => {
-  Object.assign(h,{ failTable:null,blockError:false,committed:null,inserts:[],counters:[],moderation:[] });
+  Object.assign(h,{ failTable:null,armedFailTable:null,blockError:false,committed:null,inserts:[],counters:[],moderation:[] });
   h.tables={ verses:[{ verse_id:41,is_predefined:false,template_key:'channel_hub' }],verse_sub_accounts:[
     { id:17,user_id:7,verse_id:41,versetype:'channel_hub' },
     { id:18,user_id:8,verse_id:41,versetype:'channel_hub',profiledata:{ username:'verse-only' } },
@@ -61,13 +64,13 @@ beforeEach(() => {
 const cases=['verse_sub_accounts','verses','verse_memberships','blocks'].flatMap(table => [null,81].map(parent => ({ table,parent })));
 test.each(cases)('IR-FB2-S01: $table projection failure with parent $parent cannot suppress or duplicate moderation',async ({ table,parent }) => {
   if(parent) h.tables.rora_comments.push({ id:parent,post_id:100,user_id:7,verse_subaccount_id:17,text:'Root',parent_comment_id:null });
-  if(table==='blocks') h.blockError=true;else h.failTable=table;
+  if(table==='blocks') h.blockError=true;else h.armedFailTable=table;
   const failed=await call(request(parent));
   expect(failed.statusCode).toBe(500);expect(failed.body.comment).toBeUndefined();
   expect(JSON.stringify(failed.body)).not.toContain('PRIVATE_MAIN');
   expect(h.inserts).toHaveLength(1);expect(h.moderation).toHaveLength(1);
   expect(h.moderation[0]).toMatchObject({ id:90,post_id:100,user_id:8,verse_subaccount_id:18,parent_comment_id:parent,text:'Original' });
-  h.failTable=null;h.blockError=false;
+  h.failTable=null;h.armedFailTable=null;h.blockError=false;
   const replay=await call(request(parent));
   expect(replay.statusCode).toBe(201);expect(replay.body.comment).toMatchObject({ id:90,postId:100,parentCommentId:parent,username:'verse-only' });
   expect(JSON.stringify(replay.body)).not.toContain('PRIVATE_MAIN');

@@ -15,6 +15,7 @@ import { useVerse } from "../../verseContext.js";
 import { pendingLabel, uploadNotice } from "./commandPanelDesignPending.js";
 
 const DEFAULT_POSITION = Object.freeze({ x: 50, y: 50 });
+const LOCAL_DESIGN_OUTCOME = Object.freeze({ roraLocalVerseDesign: true });
 
 
 const VISUAL_SLOTS = Object.freeze([
@@ -66,6 +67,7 @@ function PositionablePreview({
   label,
   onPosition,
   children,
+  editable = false,
 }) {
   const dragRef = useRef(null);
   const movePosition = useCallback((event) => {
@@ -91,9 +93,9 @@ function PositionablePreview({
         backgroundPosition: positionValue(position),
       } : undefined}
       role="img"
-      aria-label={url ? `${label}; drag to reposition` : `${label} not set`}
-      tabIndex={url ? 0 : -1}
-      onPointerDown={url ? (event) => {
+      aria-label={url ? `${label}${editable ? '; drag to reposition' : ''}` : `${label} not set`}
+      tabIndex={url && editable ? 0 : -1}
+      onPointerDown={url && editable ? (event) => {
         event.stopPropagation();
         const bounds = event.currentTarget.getBoundingClientRect();
         dragRef.current = {
@@ -106,10 +108,10 @@ function PositionablePreview({
         };
         event.currentTarget.setPointerCapture?.(event.pointerId);
       } : undefined}
-      onPointerMove={url ? movePosition : undefined}
-      onPointerUp={url ? endDrag : undefined}
-      onPointerCancel={url ? endDrag : undefined}
-      onKeyDown={url ? (event) => {
+      onPointerMove={url && editable ? movePosition : undefined}
+      onPointerUp={url && editable ? endDrag : undefined}
+      onPointerCancel={url && editable ? endDrag : undefined}
+      onKeyDown={url && editable ? (event) => {
         const delta = event.shiftKey ? 10 : 2;
         const next = { ...position };
         if (event.key === "ArrowLeft") next.x -= delta;
@@ -122,7 +124,7 @@ function PositionablePreview({
       } : undefined}
     >
       {children}
-      {url ? <span className="v-command-panel-design-drag"><Move size={11} /> Drag to position</span> : null}
+      {url && editable ? <span className="v-command-panel-design-drag"><Move size={11} /> Drag to position</span> : null}
     </div>
   );
 }
@@ -144,6 +146,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
   const [loading, setLoading] = useState(true);
   const [savingSlot, setSavingSlot] = useState("");
   const [notice, setNotice] = useState(null);
+  const [uncertainSlots, setUncertainSlots] = useState({});
   // Owner-only: an uploaded image still being checked, waiting for review or
   // not approved (media-safety contract). The live image stays in `current`.
   const [pendingSlots, setPendingSlots] = useState({});
@@ -162,7 +165,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
     }
     setLoading(true);
     try {
-      const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/design/visuals`);
+      const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/design/visuals`, LOCAL_DESIGN_OUTCOME);
       // Compose the wire key so this recipe-neutral panel module does not name
       // a recipe that happens to share the legacy presentation-envelope label.
       const visuals = response?.data?.["show" + "case"] || {};
@@ -177,11 +180,13 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       });
       setPendingSlots(response?.data?.pending && typeof response.data.pending === "object" ? response.data.pending : {});
       setNotice(null);
+      return true;
     } catch (error) {
       setNotice({
         tone: "error",
         message: error?.response?.data?.error || "Current Verse images could not be loaded. You can still choose replacements.",
       });
+      return false;
     } finally {
       setLoading(false);
     }
@@ -198,6 +203,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
 
   const selectFile = useCallback((slot, file) => {
     if (!file) return;
+    setUncertainSlots(previous => ({ ...previous, [slot]: false }));
     const nextUrl = URL.createObjectURL(file);
     objectUrlsRef.current.add(nextUrl);
     setDrafts((previous) => {
@@ -217,13 +223,20 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
     setSavingSlot(slot);
     setNotice(null);
     try {
+      if (uncertainSlots[slot]) {
+        const checked = await loadVisuals();
+        setNotice({ tone: "error", message: checked
+          ? "The previous image update is still unconfirmed. Current images have been checked; your chosen file is kept and nothing was resent."
+          : "Current images could not be checked. Your chosen file is kept here and nothing was resent." });
+        return;
+      }
       const form = new FormData();
       form.set("slot", slot);
       form.set("image", draft.file);
       if (slot === "hero" || slot === "background") {
         form.set("imagePosition", positionValue(positions[slot]));
       }
-      const response = await axios.post(`/verses/${encodeURIComponent(verseId)}/design/visuals`, form);
+      const response = await axios.post(`/verses/${encodeURIComponent(verseId)}/design/visuals`, form, LOCAL_DESIGN_OUTCOME);
       if (response?.data?.verse && typeof applyVerseUpdate === "function") {
         applyVerseUpdate(response.data.verse);
       }
@@ -242,14 +255,19 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       // 202: the image is admitted privately and appears once its check passes.
       setNotice(uploadNotice(label, response));
     } catch (error) {
+      const uncertain = ![400, 401, 403, 404, 413, 415, 422, 429].includes(error?.response?.status);
+      if (uncertain) {
+        setUncertainSlots(previous => ({ ...previous, [slot]: true }));
+      }
       setNotice({
         tone: "error",
-        message: error?.response?.data?.error || "That image could not be applied. Nothing was changed.",
+        message: uncertain ? "The image update could not be confirmed. Your chosen image is kept here; check the current images before applying again."
+          : error?.response?.data?.error || "The image could not be applied. Your chosen file is kept here.",
       });
     } finally {
       setSavingSlot("");
     }
-  }, [applyVerseUpdate, drafts, loadVisuals, positions, savingSlot, verseId]);
+  }, [applyVerseUpdate, drafts, loadVisuals, positions, savingSlot, uncertainSlots, verseId]);
 
   const heroUrl = visualUrl(current, drafts, "hero");
   const backgroundUrl = visualUrl(current, drafts, "background");
@@ -265,7 +283,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
         <span className="v-command-panel-design-intro-icon" aria-hidden="true"><Palette size={18} /></span>
         <div>
           <strong>Verse images</strong>
-          <p>Universal presentation settings. They work for every Verse without a recipe contract.</p>
+          <p>Images for your Verse’s cards, search and other Rora surfaces.</p>
         </div>
         {loading ? <LoaderCircle className="is-spinning" size={16} aria-label="Loading current Verse images" /> : null}
       </header>
@@ -310,10 +328,11 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
                     type="button"
                     className="v-command-panel-design-save"
                     disabled={!hasDraft || !!savingSlot}
+                    aria-label={uncertainSlots[slot.key] ? "Check image update" : undefined}
                     onClick={() => { void saveSlot(slot.key); }}
                   >
                     {saving ? <LoaderCircle className="is-spinning" size={13} /> : <Check size={13} />}
-                    {saving ? "Applying…" : hasCurrent ? "Apply replacement" : "Add image"}
+                    {!uncertainSlots[slot.key] && (saving ? "Applying…" : hasCurrent ? "Apply replacement" : "Add image")}
                   </button>
                 </div>
               </section>
@@ -324,10 +343,11 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
         <aside className="v-command-panel-design-preview" aria-label="Verse image previews">
           <div className="v-command-panel-design-preview-label">
             <span>Live edit preview</span>
-            <small>Drag hero or background artwork to set its focal point</small>
+            <small>Choose a new hero or background image to adjust its position before applying.</small>
           </div>
           <PositionablePreview
             slot="background"
+            editable={Boolean(drafts.background?.file) && !savingSlot}
             url={backgroundUrl}
             position={positions.background}
             className="v-command-panel-design-stage"
@@ -337,6 +357,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
             <span className="v-command-panel-design-stage-shade" aria-hidden="true" />
             <PositionablePreview
               slot="hero"
+              editable={Boolean(drafts.hero?.file) && !savingSlot}
               url={heroUrl}
               position={positions.hero}
               className="v-command-panel-design-hero"

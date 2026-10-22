@@ -1,0 +1,252 @@
+{
+  "source": "c1c0390257cb247ef3433fe02f9320f23784bddc",
+  "fixtureSha256": "956dd8212bceddf3191b458e9e781728d77f1fdebde157dd734df8739dd9fba1",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 36,
+    "width": 384,
+    "height": 748,
+    "top": 36,
+    "right": 384,
+    "bottom": 784,
+    "left": 0
+  },
+  "background": "rgb(32, 30, 27)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": "Genres 1",
+    "rect": {
+      "x": 60.71111297607422,
+      "y": 447.1000061035156,
+      "width": 224.82223510742188,
+      "height": 54.266666412353516,
+      "top": 447.1000061035156,
+      "right": 285.5333480834961,
+      "bottom": 501.36667251586914,
+      "left": 60.71111297607422
+    },
+    "value": "Jazz"
+  },
+  "buttons": [
+    {
+      "label": null,
+      "text": "Close profile",
+      "rect": {
+        "x": 328,
+        "y": 48,
+        "width": 44,
+        "height": 44,
+        "top": 48,
+        "right": 372,
+        "bottom": 92,
+        "left": 328
+      }
+    },
+    {
+      "label": null,
+      "text": "Preview",
+      "rect": {
+        "x": 19.711111068725586,
+        "y": 55.71111297607422,
+        "width": 145.2888946533203,
+        "height": 44,
+        "top": 55.71111297607422,
+        "right": 165.0000057220459,
+        "bottom": 99.71111297607422,
+        "left": 19.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Edit",
+      "rect": {
+        "x": 167,
+        "y": 55.71111297607422,
+        "width": 145.2888946533203,
+        "height": 44,
+        "top": 55.71111297607422,
+        "right": 312.2888946533203,
+        "bottom": 99.71111297607422,
+        "left": 167
+      }
+    },
+    {
+      "label": null,
+      "text": "Identity & pictures\n+",
+      "rect": {
+        "x": 16.711111068725586,
+        "y": -98.53333282470703,
+        "width": 340.6222229003906,
+        "height": 58.844444274902344,
+        "top": -98.53333282470703,
+        "right": 357.3333339691162,
+        "bottom": -39.68888854980469,
+        "left": 16.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "About\n+",
+      "rect": {
+        "x": 16.711111068725586,
+        "y": -30.26666831970215,
+        "width": 340.6222229003906,
+        "height": 58.844444274902344,
+        "top": -30.26666831970215,
+        "right": 357.3333339691162,
+        "bottom": 28.577775955200195,
+        "left": 16.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "What I listen to\n−",
+      "rect": {
+        "x": 16.711111068725586,
+        "y": 38,
+        "width": 340.6222229003906,
+        "height": 58.844444274902344,
+        "top": 38,
+        "right": 357.3333339691162,
+        "bottom": 96.84444427490234,
+        "left": 16.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Remove Artists 1\n−",
+      "rect": {
+        "x": 293.5333251953125,
+        "y": 272.70001220703125,
+        "width": 49.80000305175781,
+        "height": 51.511112213134766,
+        "top": 272.70001220703125,
+        "right": 343.3333282470703,
+        "bottom": 324.211124420166,
+        "left": 293.5333251953125
+      }
+    },
+    {
+      "label": null,
+      "text": "Add artist",
+      "rect": {
+        "x": 30.711111068725586,
+        "y": 333.5888977050781,
+        "width": 145.87777709960938,
+        "height": 51.511112213134766,
+        "top": 333.5888977050781,
+        "right": 176.58888816833496,
+        "bottom": 385.1000099182129,
+        "left": 30.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Remove Genres 1\n−",
+      "rect": {
+        "x": 293.5333251953125,
+        "y": 448.477783203125,
+        "width": 49.80000305175781,
+        "height": 51.511112213134766,
+        "top": 448.477783203125,
+        "right": 343.3333282470703,
+        "bottom": 499.98889541625977,
+        "left": 293.5333251953125
+      }
+    },
+    {
+      "label": null,
+      "text": "Add genre",
+      "rect": {
+        "x": 30.711111068725586,
+        "y": 509.3666687011719,
+        "width": 154.25,
+        "height": 51.511112213134766,
+        "top": 509.3666687011719,
+        "right": 184.9611110687256,
+        "bottom": 560.8777809143066,
+        "left": 30.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Remove this section",
+      "rect": {
+        "x": 30.711111068725586,
+        "y": 578.8778076171875,
+        "width": 270.8333435058594,
+        "height": 51.511112213134766,
+        "top": 578.8778076171875,
+        "right": 301.54445457458496,
+        "bottom": 630.3889198303223,
+        "left": 30.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Profile canvas\nEDITED\n+",
+      "rect": {
+        "x": 16.711111068725586,
+        "y": 653.8111572265625,
+        "width": 340.6222229003906,
+        "height": 58.844444274902344,
+        "top": 653.8111572265625,
+        "right": 357.3333339691162,
+        "bottom": 712.6556015014648,
+        "left": 16.711111068725586
+      }
+    },
+    {
+      "label": "Reset all",
+      "text": "",
+      "rect": {
+        "x": 220,
+        "y": 734,
+        "width": 44,
+        "height": 44,
+        "top": 734,
+        "right": 264,
+        "bottom": 778,
+        "left": 220
+      }
+    },
+    {
+      "label": "Cancel editing",
+      "text": "",
+      "rect": {
+        "x": 272,
+        "y": 734,
+        "width": 44,
+        "height": 44,
+        "top": 734,
+        "right": 316,
+        "bottom": 778,
+        "left": 272
+      }
+    },
+    {
+      "label": "Save profile",
+      "text": "",
+      "rect": {
+        "x": 324,
+        "y": 734,
+        "width": 44,
+        "height": 44,
+        "top": 734,
+        "right": 368,
+        "bottom": 778,
+        "left": 324
+      }
+    }
+  ],
+  "text": "Close profile\nFixture Curator\nPreview\nEdit\nIdentity & pictures\n+\nAbout\n+\nWhat I listen to\n−\nListening note\n11/160\nArtists\n1/5\n01\nRemove Artists 1\n−\nAdd artist\nGenres\n1/5\n01\nRemove Genres 1\n−\nAdd genre\nRemove this section\nProfile canvas\nEDITED\n+\n\nEDITED\n1 change",
+  "images": [],
+  "inert": true
+}

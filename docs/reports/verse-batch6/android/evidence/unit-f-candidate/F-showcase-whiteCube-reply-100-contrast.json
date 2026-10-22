@@ -1,0 +1,136 @@
+{
+  "source": "6161355795f991d806c0ab012ada65c116c086ff",
+  "fixtureSha256": "af8313804b042e2dc01ffd8ba706feb77ce616d3fe37ed61c8b05461e4dd2311",
+  "rows": [
+    {
+      "text": "Write a reply…",
+      "tag": "TEXTAREA",
+      "class": "sw-cinput disc",
+      "placeholder": true,
+      "disabled": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "size": "16px",
+      "foreground": "rgb(75, 76, 77)",
+      "compositedForeground": [
+        75,
+        76,
+        77,
+        1
+      ],
+      "compositedBackground": [
+        218,
+        221,
+        225,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 6.315658427212352,
+      "chain": [
+        {
+          "class": "sw-cinput disc",
+          "background": "rgb(218, 221, 225)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sw-disc-compose rora-native-compose",
+          "background": "rgb(226, 230, 234)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sw-disc rora-native-discussion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sw-work",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sc-deskbody",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sc-desk",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sc-canvas",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sc-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sc-root",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sw sw-phone",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "layout-stack",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(11, 11, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "unsupported": [],
+  "failures": []
+}

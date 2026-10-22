@@ -295,3 +295,13 @@ test.each([{ intended_audience: 'public' }, { object_key: 'elsewhere/file.mp4' }
   await upload(); Object.assign(firstStage(), change); const writes = [...h.state.writes];
   expect((await status()).body.code).toBe('media_upload_key_conflict'); expect(h.state.writes).toEqual(writes);
 });
+
+// VERSE-B6, approved Main change "owner Q10 21 Oct": the shared stage types the
+// byte inspector's refusal, so Look Into staging answers it as definite.
+test('owner Q10: a mislabeled image is a typed 400 invalid_media_bytes (content_inspection), never a retry', async () => {
+  const buffer = Buffer.from('isolated');
+  const refused = await upload({ descriptor: source(buffer, { name: 'bad.png', type: 'image/png' }), buffer, mime: 'image/png' });
+  expect(refused.status).toBe(400);
+  expect(refused.body).toEqual({ code: 'invalid_media_bytes', message: expect.any(String), reason: 'content_inspection' });
+  expect(h.state.writes).toEqual([]);
+});

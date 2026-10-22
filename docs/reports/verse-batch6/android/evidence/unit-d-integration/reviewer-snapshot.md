@@ -1,0 +1,93 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e4]:
+  - region [ref=e5]:
+    - region "Verse command panel" [ref=e8]:
+      - generic [ref=e9]:
+        - button "Back to Verse menu" [ref=e10] [cursor=pointer]:
+          - img [ref=e11]
+        - generic [ref=e13]: Kiln Assembly
+        - generic "Search or run commands" [ref=e14]:
+          - img [ref=e15]
+          - textbox "Search or run commands" [active] [ref=e18]:
+            - /placeholder: Search commands
+            - text: Open access requests
+      - generic [ref=e20]:
+        - generic [ref=e21]: Results for "Open access requests"
+        - generic [ref=e22]:
+          - generic [ref=e23]: Owner controls
+          - button "Open access requests disabled Your role doesn't include this." [disabled] [ref=e24]:
+            - generic [ref=e25]:
+              - generic [ref=e26]: R
+              - generic [ref=e27]: Open access requests
+              - generic [ref=e28]: "0"
+              - generic [ref=e30]: disabled
+            - generic [ref=e31]: Your role doesn't include this.
+  - generic [ref=e33]:
+    - generic [ref=e34]:
+      - button [ref=e35] [cursor=pointer]:
+        - img [ref=e36]
+      - generic [ref=e38]: Kiln Assembly
+      - button [ref=e39] [cursor=pointer]:
+        - img [ref=e40]
+    - generic [ref=e41]:
+      - heading [level=1] [ref=e42]: The Floor
+      - button [ref=e43] [cursor=pointer]:
+        - img [ref=e44]
+    - navigation [ref=e47]:
+      - button [ref=e48] [cursor=pointer]: Welcome
+      - button [ref=e49] [cursor=pointer]: Community
+      - button [ref=e50] [cursor=pointer]: Media
+    - main [ref=e51]:
+      - paragraph [ref=e52]: A community of makers, conversations and shared discoveries.
+      - generic [ref=e53]:
+        - button [ref=e54] [cursor=pointer]:
+          - img [ref=e55]
+          - generic [ref=e58]:
+            - strong [ref=e59]: Open conversation
+            - generic [ref=e60]: What are you working on today?
+          - img [ref=e62]
+        - button [ref=e64] [cursor=pointer]:
+          - img [ref=e65]
+          - generic [ref=e68]:
+            - strong [ref=e69]: Shared observations 2
+            - generic [ref=e70]: What are you working on today?
+          - img [ref=e72]
+        - button [ref=e74] [cursor=pointer]:
+          - img [ref=e75]
+          - generic [ref=e78]:
+            - strong [ref=e79]: Shared observations 3
+            - generic [ref=e80]: What are you working on today?
+          - img [ref=e82]
+        - button [ref=e84] [cursor=pointer]:
+          - img [ref=e85]
+          - generic [ref=e88]:
+            - strong [ref=e89]: Shared observations 4
+            - generic [ref=e90]: What are you working on today?
+          - img [ref=e92]
+        - button [ref=e94] [cursor=pointer]:
+          - img [ref=e95]
+          - generic [ref=e98]:
+            - strong [ref=e99]: Shared observations 5
+            - generic [ref=e100]: What are you working on today?
+          - img [ref=e102]
+        - button [ref=e104] [cursor=pointer]:
+          - img [ref=e105]
+          - generic [ref=e108]:
+            - strong [ref=e109]: Shared observations 6
+            - generic [ref=e110]: What are you working on today?
+          - img [ref=e112]
+        - button [ref=e114] [cursor=pointer]:
+          - img [ref=e115]
+          - generic [ref=e118]:
+            - strong [ref=e119]: Shared observations 7
+            - generic [ref=e120]: What are you working on today?
+          - img [ref=e122]
+        - button [ref=e124] [cursor=pointer]:
+          - img [ref=e125]
+          - generic [ref=e128]:
+            - strong [ref=e129]: Shared observations 8
+            - generic [ref=e130]: What are you working on today?
+          - img [ref=e132]
+```

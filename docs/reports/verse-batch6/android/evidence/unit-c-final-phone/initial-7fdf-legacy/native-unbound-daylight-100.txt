@@ -1,0 +1,3 @@
+{"name":"editor","version":"unbound","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[{"text":"Custom","ratio":1.1754592455160382}],"fieldBottom":202.1999969482422,"visible":832}
+{"name":"keyboard","version":"unbound","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[{"text":"Custom","ratio":1.181333252065174}],"fieldBottom":252.20001220703125,"visible":474}
+{"name":"failed-save","version":"unbound","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[{"text":"Custom","ratio":1.181333252065174}],"fieldBottom":357.71112060546875,"visible":832}

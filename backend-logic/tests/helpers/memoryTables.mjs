@@ -19,7 +19,22 @@ function subset(container, wanted) {
 const parseList = (text) => String(text).replace(/^\(|\)$/g, "").split(",").map((value) => value.replace(/^"|"$/g, ""));
 const same = (a, b) => a !== undefined && a !== null && String(a) === String(b);
 // "publication.status" reads an embedded row (PostgREST !inner filters).
-const field = (row, column) => (column.includes(".")
+// "metadata->reader->>featured" reads a JSON path the PostgREST way: `->` keeps
+// JSON, `->>` yields text (so a boolean true compares as "true").
+function jsonPath(row, column) {
+  const [base, ...rest] = column.split("->");
+  let value = row[base];
+  rest.forEach((part, index) => {
+    const asText = part.startsWith(">");
+    const key = asText ? part.slice(1) : part;
+    value = value == null || typeof value !== "object" ? undefined : value[key];
+    if (asText && index === rest.length - 1 && value != null) value = typeof value === "object" ? JSON.stringify(value) : String(value);
+  });
+  return value === undefined ? null : value;
+}
+const field = (row, column) => (column.includes("->")
+  ? jsonPath(row, column)
+  : column.includes(".")
   ? column.split(".").reduce((value, key) => (Array.isArray(value) ? value[0]?.[key] : value?.[key]), row)
   : row[column]);
 
@@ -75,8 +90,8 @@ export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, trigger
       in(column, values) { const list = values.map(String); filters.push((row) => field(row, column) != null && list.includes(String(field(row, column)))); return q; },
       is(column, value) { filters.push((row) => (value === null ? field(row, column) == null : field(row, column) === value)); return q; },
       not(column, operator, value) {
-        if (operator === "is" && value === null) filters.push((row) => row[column] != null);
-        else if (operator === "in") { const list = parseList(value); filters.push((row) => !list.includes(String(row[column]))); }
+        if (operator === "is" && value === null) filters.push((row) => field(row, column) != null);
+        else if (operator === "in") { const list = parseList(value); filters.push((row) => !list.includes(String(field(row, column)))); }
         else throw new Error(`memoryTables: unsupported not(${operator})`);
         return q;
       },
@@ -94,7 +109,7 @@ export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, trigger
           source += ch === "%" ? ".*" : ch === "_" ? "." : ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         }
         const regex = new RegExp(`^${source}$`, "i");
-        filters.push((row) => row[column] != null && regex.test(String(row[column])));
+        filters.push((row) => field(row, column) != null && regex.test(String(field(row, column))));
         return q;
       },
       or(expression) { const test = condition(`or(${expression})`); filters.push(test); return q; },

@@ -1,0 +1,336 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-promenade-mossatelier-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": "Hex value",
+    "rect": {
+      "x": 55.42222213745117,
+      "y": 551.2611083984375,
+      "width": 296.1555480957031,
+      "height": 44,
+      "top": 551.2611083984375,
+      "right": 351.5777702331543,
+      "bottom": 595.2611083984375,
+      "left": 55.42222213745117
+    },
+    "value": "#0C1811"
+  },
+  "buttons": [
+    {
+      "label": "Open design map",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 44,
+        "width": 44,
+        "height": 44,
+        "top": 44,
+        "right": 52,
+        "bottom": 88,
+        "left": 8
+      }
+    },
+    {
+      "label": "Close Design Studio",
+      "text": "",
+      "rect": {
+        "x": 332,
+        "y": 44,
+        "width": 44,
+        "height": 44,
+        "top": 44,
+        "right": 376,
+        "bottom": 88,
+        "left": 332
+      }
+    },
+    {
+      "label": null,
+      "text": "Wall canvas",
+      "rect": {
+        "x": 10,
+        "y": 103.71111297607422,
+        "width": 208,
+        "height": 44,
+        "top": 103.71111297607422,
+        "right": 218,
+        "bottom": 147.71111297607422,
+        "left": 10
+      }
+    },
+    {
+      "label": "Undo last change",
+      "text": "",
+      "rect": {
+        "x": 226,
+        "y": 103.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 103.71111297607422,
+        "right": 270,
+        "bottom": 147.71111297607422,
+        "left": 226
+      }
+    },
+    {
+      "label": "Redo last undone change",
+      "text": "",
+      "rect": {
+        "x": 278,
+        "y": 103.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 103.71111297607422,
+        "right": 322,
+        "bottom": 147.71111297607422,
+        "left": 278
+      }
+    },
+    {
+      "label": "Compare the recipe base and your preview",
+      "text": "",
+      "rect": {
+        "x": 330,
+        "y": 103.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 103.71111297607422,
+        "right": 374,
+        "bottom": 147.71111297607422,
+        "left": 330
+      }
+    },
+    {
+      "label": null,
+      "text": "Preview",
+      "rect": {
+        "x": 8,
+        "y": 161.42222595214844,
+        "width": 182.5,
+        "height": 44,
+        "top": 161.42222595214844,
+        "right": 190.5,
+        "bottom": 205.42222595214844,
+        "left": 8
+      }
+    },
+    {
+      "label": null,
+      "text": "Edit",
+      "rect": {
+        "x": 193.5,
+        "y": 161.42222595214844,
+        "width": 182.5,
+        "height": 44,
+        "top": 161.42222595214844,
+        "right": 376,
+        "bottom": 205.42222595214844,
+        "left": 193.5
+      }
+    },
+    {
+      "label": "#0D0D10",
+      "text": "",
+      "rect": {
+        "x": 23.711111068725586,
+        "y": 450.5500183105469,
+        "width": 44,
+        "height": 44,
+        "top": 450.5500183105469,
+        "right": 67.71111106872559,
+        "bottom": 494.5500183105469,
+        "left": 23.711111068725586
+      }
+    },
+    {
+      "label": "#111115",
+      "text": "",
+      "rect": {
+        "x": 73.71111297607422,
+        "y": 450.5500183105469,
+        "width": 44,
+        "height": 44,
+        "top": 450.5500183105469,
+        "right": 117.71111297607422,
+        "bottom": 494.5500183105469,
+        "left": 73.71111297607422
+      }
+    },
+    {
+      "label": "#17171C",
+      "text": "",
+      "rect": {
+        "x": 123.71111297607422,
+        "y": 450.5500183105469,
+        "width": 44,
+        "height": 44,
+        "top": 450.5500183105469,
+        "right": 167.71111297607422,
+        "bottom": 494.5500183105469,
+        "left": 123.71111297607422
+      }
+    },
+    {
+      "label": "#ECEBE6",
+      "text": "",
+      "rect": {
+        "x": 173.71112060546875,
+        "y": 450.5500183105469,
+        "width": 44,
+        "height": 44,
+        "top": 450.5500183105469,
+        "right": 217.71112060546875,
+        "bottom": 494.5500183105469,
+        "left": 173.71112060546875
+      }
+    },
+    {
+      "label": "#FFFFFF",
+      "text": "",
+      "rect": {
+        "x": 223.71112060546875,
+        "y": 450.5500183105469,
+        "width": 44,
+        "height": 44,
+        "top": 450.5500183105469,
+        "right": 267.71112060546875,
+        "bottom": 494.5500183105469,
+        "left": 223.71112060546875
+      }
+    },
+    {
+      "label": "#000000",
+      "text": "",
+      "rect": {
+        "x": 273.71112060546875,
+        "y": 450.5500183105469,
+        "width": 44,
+        "height": 44,
+        "top": 450.5500183105469,
+        "right": 317.71112060546875,
+        "bottom": 494.5500183105469,
+        "left": 273.71112060546875
+      }
+    },
+    {
+      "label": "#F2E9D7",
+      "text": "",
+      "rect": {
+        "x": 23.711111068725586,
+        "y": 500.5500183105469,
+        "width": 44,
+        "height": 44,
+        "top": 500.5500183105469,
+        "right": 67.71111106872559,
+        "bottom": 544.5500183105469,
+        "left": 23.711111068725586
+      }
+    },
+    {
+      "label": "#241E16",
+      "text": "",
+      "rect": {
+        "x": 73.71111297607422,
+        "y": 500.5500183105469,
+        "width": 44,
+        "height": 44,
+        "top": 500.5500183105469,
+        "right": 117.71111297607422,
+        "bottom": 544.5500183105469,
+        "left": 73.71111297607422
+      }
+    },
+    {
+      "label": "#541719",
+      "text": "",
+      "rect": {
+        "x": 123.71111297607422,
+        "y": 500.5500183105469,
+        "width": 44,
+        "height": 44,
+        "top": 500.5500183105469,
+        "right": 167.71111297607422,
+        "bottom": 544.5500183105469,
+        "left": 123.71111297607422
+      }
+    },
+    {
+      "label": "#162B55",
+      "text": "",
+      "rect": {
+        "x": 173.71112060546875,
+        "y": 500.5500183105469,
+        "width": 44,
+        "height": 44,
+        "top": 500.5500183105469,
+        "right": 217.71112060546875,
+        "bottom": 544.5500183105469,
+        "left": 173.71112060546875
+      }
+    },
+    {
+      "label": "#1C3527",
+      "text": "",
+      "rect": {
+        "x": 223.71112060546875,
+        "y": 500.5500183105469,
+        "width": 44,
+        "height": 44,
+        "top": 500.5500183105469,
+        "right": 267.71112060546875,
+        "bottom": 544.5500183105469,
+        "left": 223.71112060546875
+      }
+    },
+    {
+      "label": "#3A2D4E",
+      "text": "",
+      "rect": {
+        "x": 273.71112060546875,
+        "y": 500.5500183105469,
+        "width": 44,
+        "height": 44,
+        "top": 500.5500183105469,
+        "right": 317.71112060546875,
+        "bottom": 544.5500183105469,
+        "left": 273.71112060546875
+      }
+    },
+    {
+      "label": null,
+      "text": "Review",
+      "rect": {
+        "x": 300.49444580078125,
+        "y": 721.3555908203125,
+        "width": 71.50555419921875,
+        "height": 44,
+        "top": 721.3555908203125,
+        "right": 372,
+        "bottom": 765.3555908203125,
+        "left": 300.49444580078125
+      }
+    }
+  ],
+  "text": "Design Studio\nMoss Atelier promenade V2\nRecipe default\nWall canvas\nPreview\nEdit\nWall canvas\n1 VALUE\nAPPLIES TO\nEntire Verse\n1 OF 1\n\nEvery page uses this setting unless it has its own. No individual items are available here.\n\nWall background\nINHERITED\nThe canvas behind main destinations; media pixels are never recoloured.\nRecipe default\nReview",
+  "images": [],
+  "inert": true
+}

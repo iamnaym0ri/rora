@@ -13,6 +13,7 @@ import { apiOrigin } from './nativeMedia.js';
 import { setMediaActive } from "./mediaLifecycle.js";
 // Registers the Android keyboard report before any screen needs it (login included).
 import './nativeKeyboard.js';
+import { createVerseKeyboardBack } from './verseKeyboardBack.js';
 // Marks <html> while the platform draws text larger than the design size (main.css).
 import './textScale.js';
 import { syncNotificationState } from './notificationBridge.js';
@@ -325,7 +326,9 @@ export default function NativePlatformBridge() {
     const dismissFullscreen = createFullscreenBackDismiss(document, () => {
       if (!stopped) toast.error('Could not exit fullscreen. Try the video’s fullscreen button.');
     });
+    const verseKeyboard = createVerseKeyboardBack(document, window, Capacitor.getPlatform() === 'android');
     void add(App.addListener('backButton', () => {
+      if (verseKeyboard.dismiss()) return;
       if (dismissFullscreen()) return;
       // One back press closes exactly one layer: the most recently opened
       // registered layer first; failing that, the topmost modal dialog that
@@ -381,6 +384,7 @@ export default function NativePlatformBridge() {
       recovery.dispose();
       recoveryRef.current = null;
       handles.forEach(handle => { void handle.remove(); });
+      verseKeyboard.dispose();
       window.removeEventListener('online', online);
       window.removeEventListener('offline', offline);
       window.removeEventListener('rora:oauth-return', oauthReturn);

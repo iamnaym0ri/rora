@@ -1,0 +1,176 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-design.config.ts -g chrome
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:8040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:30680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 100 (19.6s)
+(node:34860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 200 (9.4s)
+(node:11764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 1 100 (9.7s)
+(node:28824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  4 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 1 200 (9.1s)
+
+
+  1) tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 100 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('.rd-studio-page').locator('.dsx-verse-name')
+    Expected: [32m"[7mOfficial Studio nam[27me"[39m
+    Received: [31m"[7mThe Ink Archiv[27me"[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveText" with timeout 5000ms[22m
+    [2m  - waiting for locator('.rd-studio-page').locator('.dsx-verse-name')[22m
+    [2m    6 × locator resolved to <span class="dsx-verse-name">The Ink Archive</span>[22m
+    [2m      - unexpected value "The Ink Archive"[22m
+
+
+      378 |     await page.locator('[data-role="command-panel-input"]').fill('Design Studio');
+      379 |     await page.locator('[data-command-id="design:studio"]').click();
+    > 380 |     const root=page.locator('.rd-studio-page');await expect(root).toBeVisible();await expect(root.locator('.dsx-verse-name')).toHaveText('Official Studio name');
+          |                                                                                                                               ^
+      381 |     await page.evaluate(s=>document.documentElement.style.setProperty('-webkit-text-size-adjust',s+'%'),scale);
+      382 |     await page.getByRole('tab',{name:'Presets',exact:true}).click();
+      383 |     const measures=[];
+        at C:\rw\main-b4\rora-frontend\tests\visual\reader-layout-design-studio-apply.spec.ts:380:127
+
+    Error Context: test-results\verse-b6-design\reader-layout-design-studi-13ff3-io-phone-sweep-chrome-0-100\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\reader-layout-design-studi-13ff3-io-phone-sweep-chrome-0-100\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\reader-layout-design-studi-13ff3-io-phone-sweep-chrome-0-100\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 200 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('.rd-studio-page').locator('.dsx-verse-name')
+    Expected: [32m"[7mOfficial Studio nam[27me"[39m
+    Received: [31m"[7mThe Ink Archiv[27me"[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveText" with timeout 5000ms[22m
+    [2m  - waiting for locator('.rd-studio-page').locator('.dsx-verse-name')[22m
+    [2m    6 × locator resolved to <span class="dsx-verse-name">The Ink Archive</span>[22m
+    [2m      - unexpected value "The Ink Archive"[22m
+
+
+      378 |     await page.locator('[data-role="command-panel-input"]').fill('Design Studio');
+      379 |     await page.locator('[data-command-id="design:studio"]').click();
+    > 380 |     const root=page.locator('.rd-studio-page');await expect(root).toBeVisible();await expect(root.locator('.dsx-verse-name')).toHaveText('Official Studio name');
+          |                                                                                                                               ^
+      381 |     await page.evaluate(s=>document.documentElement.style.setProperty('-webkit-text-size-adjust',s+'%'),scale);
+      382 |     await page.getByRole('tab',{name:'Presets',exact:true}).click();
+      383 |     const measures=[];
+        at C:\rw\main-b4\rora-frontend\tests\visual\reader-layout-design-studio-apply.spec.ts:380:127
+
+    Error Context: test-results\verse-b6-design\reader-layout-design-studi-ea04d-io-phone-sweep-chrome-0-200\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\reader-layout-design-studi-ea04d-io-phone-sweep-chrome-0-200\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\reader-layout-design-studi-ea04d-io-phone-sweep-chrome-0-200\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 1 100 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('.rd-studio-page').locator('.dsx-verse-name')
+    Expected: [32m"[7mOfficial Studio nam[27me"[39m
+    Received: [31m"[7mThe Ink Archiv[27me"[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveText" with timeout 5000ms[22m
+    [2m  - waiting for locator('.rd-studio-page').locator('.dsx-verse-name')[22m
+    [2m    6 × locator resolved to <span class="dsx-verse-name">The Ink Archive</span>[22m
+    [2m      - unexpected value "The Ink Archive"[22m
+
+
+      378 |     await page.locator('[data-role="command-panel-input"]').fill('Design Studio');
+      379 |     await page.locator('[data-command-id="design:studio"]').click();
+    > 380 |     const root=page.locator('.rd-studio-page');await expect(root).toBeVisible();await expect(root.locator('.dsx-verse-name')).toHaveText('Official Studio name');
+          |                                                                                                                               ^
+      381 |     await page.evaluate(s=>document.documentElement.style.setProperty('-webkit-text-size-adjust',s+'%'),scale);
+      382 |     await page.getByRole('tab',{name:'Presets',exact:true}).click();
+      383 |     const measures=[];
+        at C:\rw\main-b4\rora-frontend\tests\visual\reader-layout-design-studio-apply.spec.ts:380:127
+
+    Error Context: test-results\verse-b6-design\reader-layout-design-studi-11940-io-phone-sweep-chrome-1-100\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\reader-layout-design-studi-11940-io-phone-sweep-chrome-1-100\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\reader-layout-design-studi-11940-io-phone-sweep-chrome-1-100\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 1 200 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('.rd-studio-page').locator('.dsx-verse-name')
+    Expected: [32m"[7mOfficial Studio nam[27me"[39m
+    Received: [31m"[7mThe Ink Archiv[27me"[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveText" with timeout 5000ms[22m
+    [2m  - waiting for locator('.rd-studio-page').locator('.dsx-verse-name')[22m
+    [2m    6 × locator resolved to <span class="dsx-verse-name">The Ink Archive</span>[22m
+    [2m      - unexpected value "The Ink Archive"[22m
+
+
+      378 |     await page.locator('[data-role="command-panel-input"]').fill('Design Studio');
+      379 |     await page.locator('[data-command-id="design:studio"]').click();
+    > 380 |     const root=page.locator('.rd-studio-page');await expect(root).toBeVisible();await expect(root.locator('.dsx-verse-name')).toHaveText('Official Studio name');
+          |                                                                                                                               ^
+      381 |     await page.evaluate(s=>document.documentElement.style.setProperty('-webkit-text-size-adjust',s+'%'),scale);
+      382 |     await page.getByRole('tab',{name:'Presets',exact:true}).click();
+      383 |     const measures=[];
+        at C:\rw\main-b4\rora-frontend\tests\visual\reader-layout-design-studio-apply.spec.ts:380:127
+
+    Error Context: test-results\verse-b6-design\reader-layout-design-studi-6f646-io-phone-sweep-chrome-1-200\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\reader-layout-design-studi-6f646-io-phone-sweep-chrome-1-200\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\reader-layout-design-studi-6f646-io-phone-sweep-chrome-1-200\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 100 
+    tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 200 
+    tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 1 100 
+    tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 1 200 

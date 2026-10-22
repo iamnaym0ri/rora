@@ -1,0 +1,28 @@
+{
+  "source": "446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49",
+  "ordinarySha256": "ca47fc0e348ec0611e183ba8a380adbda176c4434683f654253a8ae425fb6967",
+  "installedSha256": "ca47fc0e348ec0611e183ba8a380adbda176c4434683f654253a8ae425fb6967",
+  "accountBefore": [
+    "30"
+  ],
+  "accountAfter": [
+    "30"
+  ],
+  "draftsBefore": 12,
+  "draftsAfter": 12,
+  "actionsBefore": 0,
+  "actionsAfter": 0,
+  "journalEqual": true,
+  "rowsEqual": true,
+  "retainedCookiesEqual": true,
+  "cookieNamesAbsentFromFinalDiskSnapshot": [
+    [
+      "api.rorasocial.com",
+      "XSRF-TOKEN"
+    ]
+  ],
+  "localStorageChanged": [],
+  "routeBefore": "/profile/mr.jj",
+  "routeAfter": "/profile/mr.jj",
+  "cookieLimit": "Disk Cookies snapshots; connect.sid and rora_push_install hashes retained. XSRF-TOKEN absent after app restart; no expiry/deletion cause asserted."
+}

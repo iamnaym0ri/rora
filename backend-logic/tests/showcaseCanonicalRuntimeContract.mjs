@@ -451,13 +451,19 @@ await check("the read model performs no feed side effects", () => {
   const writer = code.slice(code.indexOf("export async function recordShowcaseWorkView"));
   assert.ok(writer.includes("verseModel.recordPostView"),
     "the view counter must reuse the shared primitive, not a Showcase-owned one");
-  // The only RPCs the module may call are the two closure functions plus the
-  // Round 2 discussion write adapter. The list stays EXACT on purpose: a new
-  // server function reaching this service must be a deliberate decision.
+  // The only RPCs the module may call directly are the two closure functions.
+  // The list stays EXACT on purpose: a new server function reaching this
+  // service must be a deliberate decision. Discussion writes left this module
+  // in B4 (f0509e35): they go through the shared native discussion adapter,
+  // which owns the receipted create and still names this recipe's RPC.
   const rpcCalls = [...code.matchAll(/supabase\.rpc\(\s*"([^"]+)"/g)].map((m) => m[1]).sort();
   assert.deepEqual(rpcCalls, [
-    "create_showcase_comment_v1", "mutate_showcase_work_v1", "showcase_wall_summary_v1",
+    "mutate_showcase_work_v1", "showcase_wall_summary_v1",
   ]);
+  assert.ok(code.includes("createNativeDiscussionRow({"), "Showcase comments are created by the shared adapter");
+  const adapterSrc = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../verseArch/recipes/discussionOperation.js"), "utf8");
+  assert.ok(adapterSrc.includes('"create_showcase_comment_v1"') && adapterSrc.includes('"create_recipe_comment_reliable_v1"'),
+    "the adapter keeps the Showcase create RPC and its receipted successor");
   assert.ok(serviceSrc.includes("showcase_wall_summary_v1"), "counts come from the read-only aggregate");
 });
 

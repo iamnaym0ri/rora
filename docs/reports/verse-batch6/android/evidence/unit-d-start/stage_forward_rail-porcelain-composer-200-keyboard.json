@@ -1,0 +1,3496 @@
+{
+  "route": "https://b6-reader-fixture.local/verse/porcelain-stage-forward-rail/feed?room=1000&channel=2001",
+  "outer": 0,
+  "viewport": {
+    "width": 384,
+    "height": 832,
+    "visible": 474,
+    "scale": 1
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "focused": "TEXTAREA",
+  "field": {
+    "x": 16.711111068725586,
+    "y": 349.2889099121094,
+    "width": 350.5777893066406,
+    "height": 64,
+    "top": 349.2889099121094,
+    "right": 367.2889003753662,
+    "bottom": 413.2889099121094,
+    "left": 16.711111068725586
+  },
+  "send": {
+    "x": 323.2889099121094,
+    "y": 417.2889099121094,
+    "width": 44,
+    "height": 44,
+    "top": 417.2889099121094,
+    "right": 367.2889099121094,
+    "bottom": 461.2889099121094,
+    "left": 323.2889099121094
+  },
+  "rows": [
+    {
+      "label": "Back",
+      "rect": {
+        "x": 12,
+        "y": 42,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "right": 56,
+        "bottom": 86,
+        "left": 12
+      },
+      "nav": false
+    },
+    {
+      "label": "Open Verse menu",
+      "rect": {
+        "x": 328,
+        "y": 42,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "right": 372,
+        "bottom": 86,
+        "left": 328
+      },
+      "nav": false
+    },
+    {
+      "label": "Shared observations 2",
+      "rect": {
+        "x": 50,
+        "y": 96,
+        "width": 314,
+        "height": 120,
+        "top": 96,
+        "right": 364,
+        "bottom": 216,
+        "left": 50
+      },
+      "nav": false
+    },
+    {
+      "label": "BUTTON",
+      "rect": {
+        "x": 162.75555419921875,
+        "y": 290.4222412109375,
+        "width": 182.57778930664062,
+        "height": 54.25,
+        "top": 290.4222412109375,
+        "right": 345.3333435058594,
+        "bottom": 344.6722412109375,
+        "left": 162.75555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "BUTTON",
+      "rect": {
+        "x": 162.75555419921875,
+        "y": 584.822265625,
+        "width": 182.57778930664062,
+        "height": 54.25,
+        "top": 584.822265625,
+        "right": 345.3333435058594,
+        "bottom": 639.072265625,
+        "left": 162.75555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "BUTTON",
+      "rect": {
+        "x": 162.75555419921875,
+        "y": 790.2222290039062,
+        "width": 182.57778930664062,
+        "height": 54.25,
+        "top": 790.2222290039062,
+        "right": 345.3333435058594,
+        "bottom": 844.4722290039062,
+        "left": 162.75555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "BUTTON",
+      "rect": {
+        "x": 162.75555419921875,
+        "y": 995.6222534179688,
+        "width": 182.57778930664062,
+        "height": 54.25,
+        "top": 995.6222534179688,
+        "right": 345.3333435058594,
+        "bottom": 1049.8722534179688,
+        "left": 162.75555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "BUTTON",
+      "rect": {
+        "x": 162.75555419921875,
+        "y": 1201.022216796875,
+        "width": 182.57778930664062,
+        "height": 54.25,
+        "top": 1201.022216796875,
+        "right": 345.3333435058594,
+        "bottom": 1255.272216796875,
+        "left": 162.75555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "BUTTON",
+      "rect": {
+        "x": 162.75555419921875,
+        "y": 1406.4222412109375,
+        "width": 182.57778930664062,
+        "height": 54.25,
+        "top": 1406.4222412109375,
+        "right": 345.3333435058594,
+        "bottom": 1460.6722412109375,
+        "left": 162.75555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "BUTTON",
+      "rect": {
+        "x": 162.75555419921875,
+        "y": 1611.822265625,
+        "width": 182.57778930664062,
+        "height": 54.25,
+        "top": 1611.822265625,
+        "right": 345.3333435058594,
+        "bottom": 1666.072265625,
+        "left": 162.75555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "BUTTON",
+      "rect": {
+        "x": 162.75555419921875,
+        "y": 1817.2222900390625,
+        "width": 182.57778930664062,
+        "height": 54.25,
+        "top": 1817.2222900390625,
+        "right": 345.3333435058594,
+        "bottom": 1871.4722900390625,
+        "left": 162.75555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "BUTTON",
+      "rect": {
+        "x": 162.75555419921875,
+        "y": 2022.622314453125,
+        "width": 182.57778930664062,
+        "height": 54.25,
+        "top": 2022.622314453125,
+        "right": 345.3333435058594,
+        "bottom": 2076.872314453125,
+        "left": 162.75555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "BUTTON",
+      "rect": {
+        "x": 162.75555419921875,
+        "y": 2228.022216796875,
+        "width": 182.57778930664062,
+        "height": 54.25,
+        "top": 2228.022216796875,
+        "right": 345.3333435058594,
+        "bottom": 2282.272216796875,
+        "left": 162.75555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "BUTTON",
+      "rect": {
+        "x": 162.75555419921875,
+        "y": 2433.42236328125,
+        "width": 182.57778930664062,
+        "height": 54.25,
+        "top": 2433.42236328125,
+        "right": 345.3333435058594,
+        "bottom": 2487.67236328125,
+        "left": 162.75555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "BUTTON",
+      "rect": {
+        "x": 162.75555419921875,
+        "y": 2638.822265625,
+        "width": 182.57778930664062,
+        "height": 54.25,
+        "top": 2638.822265625,
+        "right": 345.3333435058594,
+        "bottom": 2693.072265625,
+        "left": 162.75555419921875
+      },
+      "nav": false
+    },
+    {
+      "label": "Message Shared observations 2",
+      "rect": {
+        "x": 16.711111068725586,
+        "y": 349.2889099121094,
+        "width": 350.5777893066406,
+        "height": 64,
+        "top": 349.2889099121094,
+        "right": 367.2889003753662,
+        "bottom": 413.2889099121094,
+        "left": 16.711111068725586
+      },
+      "nav": false
+    },
+    {
+      "label": "Attach a file",
+      "rect": {
+        "x": 16.711111068725586,
+        "y": 417.2889099121094,
+        "width": 44,
+        "height": 44,
+        "top": 417.2889099121094,
+        "right": 60.711111068725586,
+        "bottom": 461.2889099121094,
+        "left": 16.711111068725586
+      },
+      "nav": false
+    },
+    {
+      "label": "Choose a GIF",
+      "rect": {
+        "x": 66.71111297607422,
+        "y": 417.2889099121094,
+        "width": 44,
+        "height": 44,
+        "top": 417.2889099121094,
+        "right": 110.71111297607422,
+        "bottom": 461.2889099121094,
+        "left": 66.71111297607422
+      },
+      "nav": false
+    },
+    {
+      "label": "Send message",
+      "rect": {
+        "x": 323.2889099121094,
+        "y": 417.2889099121094,
+        "width": 44,
+        "height": 44,
+        "top": 417.2889099121094,
+        "right": 367.2889099121094,
+        "bottom": 461.2889099121094,
+        "left": 323.2889099121094
+      },
+      "nav": false
+    }
+  ],
+  "failures": [],
+  "contrast": {
+    "rows": [
+      {
+        "text": "Open Bench",
+        "tag": "SPAN",
+        "class": "ch-phone-title",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "40px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 16.148270434986056,
+        "chain": [
+          {
+            "class": "ch-phone-title",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "ch-phone-chrome",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Shared observations 2",
+        "tag": "H2",
+        "class": "sbw-stage-mast-name",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "40px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          240,
+          240,
+          237,
+          1
+        ],
+        "backgroundSamples": 2,
+        "ratio": 15.86301927702154,
+        "chain": [
+          {
+            "class": "sbw-stage-mast-name",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-mast-titles",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-mast-identity",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-mast",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "linear-gradient(rgb(240, 240, 237), rgb(242, 242, 239))",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "LE",
+        "tag": "SPAN",
+        "class": "sbw-avatar-glyph",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          220,
+          220,
+          217,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.783548345731968,
+        "chain": [
+          {
+            "class": "sbw-avatar-glyph",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-avatar sbw-avatar-lg",
+            "background": "rgb(220, 220, 217)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-gutter",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Lena",
+        "tag": "SPAN",
+        "class": "sbw-msg-author",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "28px",
+        "foreground": "rgb(20, 22, 26)",
+        "compositedForeground": [
+          20,
+          22,
+          26,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 16.148270434986056,
+        "chain": [
+          {
+            "class": "sbw-msg-author",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-meta",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Oct 21 · 12:00 UTC",
+        "tag": "TIME",
+        "class": "sbw-msg-time",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "24px",
+        "foreground": "rgb(92, 96, 105)",
+        "compositedForeground": [
+          92,
+          96,
+          105,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 5.6187291530462575,
+        "chain": [
+          {
+            "class": "sbw-msg-time",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-meta",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Observation 1. There is room for each idea and every voice.",
+        "tag": "SPAN",
+        "class": "sbw-msg-text",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.310650194101608,
+        "chain": [
+          {
+            "class": "sbw-msg-text",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Copy text",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "26.88px",
+        "foreground": "rgba(234, 241, 250, 0.9)",
+        "compositedForeground": [
+          211.05882352941177,
+          217.37254901960785,
+          224.58823529411765,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.817871135603157,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions-popover",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions is-compact",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Observation 2. There is room for each idea and every voice.",
+        "tag": "SPAN",
+        "class": "sbw-msg-text",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.310650194101608,
+        "chain": [
+          {
+            "class": "sbw-msg-text",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Copy text",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "26.88px",
+        "foreground": "rgba(234, 241, 250, 0.9)",
+        "compositedForeground": [
+          211.05882352941177,
+          217.37254901960785,
+          224.58823529411765,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.817871135603157,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions-popover",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions is-compact",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Observation 3. There is room for each idea and every voice.",
+        "tag": "SPAN",
+        "class": "sbw-msg-text",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.310650194101608,
+        "chain": [
+          {
+            "class": "sbw-msg-text",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Copy text",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "26.88px",
+        "foreground": "rgba(234, 241, 250, 0.9)",
+        "compositedForeground": [
+          211.05882352941177,
+          217.37254901960785,
+          224.58823529411765,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.817871135603157,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions-popover",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions is-compact",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Observation 4. There is room for each idea and every voice.",
+        "tag": "SPAN",
+        "class": "sbw-msg-text",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.310650194101608,
+        "chain": [
+          {
+            "class": "sbw-msg-text",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Copy text",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "26.88px",
+        "foreground": "rgba(234, 241, 250, 0.9)",
+        "compositedForeground": [
+          211.05882352941177,
+          217.37254901960785,
+          224.58823529411765,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.817871135603157,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions-popover",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions is-compact",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Observation 5. There is room for each idea and every voice.",
+        "tag": "SPAN",
+        "class": "sbw-msg-text",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.310650194101608,
+        "chain": [
+          {
+            "class": "sbw-msg-text",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Copy text",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "26.88px",
+        "foreground": "rgba(234, 241, 250, 0.9)",
+        "compositedForeground": [
+          211.05882352941177,
+          217.37254901960785,
+          224.58823529411765,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.817871135603157,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions-popover",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions is-compact",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Observation 6. There is room for each idea and every voice.",
+        "tag": "SPAN",
+        "class": "sbw-msg-text",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.310650194101608,
+        "chain": [
+          {
+            "class": "sbw-msg-text",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Copy text",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "26.88px",
+        "foreground": "rgba(234, 241, 250, 0.9)",
+        "compositedForeground": [
+          211.05882352941177,
+          217.37254901960785,
+          224.58823529411765,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.817871135603157,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions-popover",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions is-compact",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Observation 7. There is room for each idea and every voice.",
+        "tag": "SPAN",
+        "class": "sbw-msg-text",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.310650194101608,
+        "chain": [
+          {
+            "class": "sbw-msg-text",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Copy text",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "26.88px",
+        "foreground": "rgba(234, 241, 250, 0.9)",
+        "compositedForeground": [
+          211.05882352941177,
+          217.37254901960785,
+          224.58823529411765,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.817871135603157,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions-popover",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions is-compact",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Observation 8. There is room for each idea and every voice.",
+        "tag": "SPAN",
+        "class": "sbw-msg-text",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.310650194101608,
+        "chain": [
+          {
+            "class": "sbw-msg-text",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Copy text",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "26.88px",
+        "foreground": "rgba(234, 241, 250, 0.9)",
+        "compositedForeground": [
+          211.05882352941177,
+          217.37254901960785,
+          224.58823529411765,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.817871135603157,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions-popover",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions is-compact",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Observation 9. There is room for each idea and every voice.",
+        "tag": "SPAN",
+        "class": "sbw-msg-text",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.310650194101608,
+        "chain": [
+          {
+            "class": "sbw-msg-text",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Copy text",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "26.88px",
+        "foreground": "rgba(234, 241, 250, 0.9)",
+        "compositedForeground": [
+          211.05882352941177,
+          217.37254901960785,
+          224.58823529411765,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.817871135603157,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions-popover",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions is-compact",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Observation 10. There is room for each idea and every voice.",
+        "tag": "SPAN",
+        "class": "sbw-msg-text",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.310650194101608,
+        "chain": [
+          {
+            "class": "sbw-msg-text",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Copy text",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "26.88px",
+        "foreground": "rgba(234, 241, 250, 0.9)",
+        "compositedForeground": [
+          211.05882352941177,
+          217.37254901960785,
+          224.58823529411765,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.817871135603157,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions-popover",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions is-compact",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Observation 11. There is room for each idea and every voice.",
+        "tag": "SPAN",
+        "class": "sbw-msg-text",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.310650194101608,
+        "chain": [
+          {
+            "class": "sbw-msg-text",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Copy text",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "26.88px",
+        "foreground": "rgba(234, 241, 250, 0.9)",
+        "compositedForeground": [
+          211.05882352941177,
+          217.37254901960785,
+          224.58823529411765,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.817871135603157,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions-popover",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions is-compact",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Observation 12. There is room for each idea and every voice.",
+        "tag": "SPAN",
+        "class": "sbw-msg-text",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(67, 71, 79)",
+        "compositedForeground": [
+          67,
+          71,
+          79,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          239,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.310650194101608,
+        "chain": [
+          {
+            "class": "sbw-msg-text",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msg-body",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Copy text",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "26.88px",
+        "foreground": "rgba(234, 241, 250, 0.9)",
+        "compositedForeground": [
+          211.05882352941177,
+          217.37254901960785,
+          224.58823529411765,
+          1
+        ],
+        "compositedBackground": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 14.817871135603157,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions-popover",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-actions is-compact",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-msglist",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Message Shared observations 2…",
+        "tag": "TEXTAREA",
+        "class": "sbw-composer-input",
+        "placeholder": true,
+        "disabled": false,
+        "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "size": "32px",
+        "foreground": "rgb(92, 96, 105)",
+        "compositedForeground": [
+          92,
+          96,
+          105,
+          1
+        ],
+        "compositedBackground": [
+          230,
+          230,
+          227,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 5.0394816490658805,
+        "chain": [
+          {
+            "class": "sbw-composer-input",
+            "background": "rgb(230, 230, 227)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-composer-field",
+            "background": "rgb(230, 230, 227)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-composer-row",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-composer",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage-foot",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw-stage sbw-stage-channel",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "sbw ch-phone ch-phone-stage_forward_rail",
+            "background": "rgb(242, 242, 239)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(9, 9, 10)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "failures": []
+  }
+}

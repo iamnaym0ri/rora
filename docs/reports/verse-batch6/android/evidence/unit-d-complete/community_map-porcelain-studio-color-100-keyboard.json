@@ -1,0 +1,254 @@
+{
+  "route": "/verse/porcelain-community-map/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 155.42222595214844,
+      "y": 310.0389099121094,
+      "width": 187.2666778564453,
+      "height": 44,
+      "top": 310.0389099121094,
+      "right": 342.68890380859375,
+      "bottom": 354.0389099121094,
+      "left": 155.42222595214844
+    },
+    "value": "#F4F4F0"
+  },
+  "rows": [
+    {
+      "text": "Open design map",
+      "r": {
+        "x": 8,
+        "y": 44,
+        "width": 44,
+        "height": 44,
+        "top": 44,
+        "right": 52,
+        "bottom": 88,
+        "left": 8
+      }
+    },
+    {
+      "text": "Design Studio",
+      "r": {
+        "x": 8,
+        "y": 65.5,
+        "width": 1,
+        "height": 1,
+        "top": 65.5,
+        "right": 9,
+        "bottom": 66.5,
+        "left": 8
+      }
+    },
+    {
+      "text": "Close Design Studio",
+      "r": {
+        "x": 332,
+        "y": 44,
+        "width": 44,
+        "height": 44,
+        "top": 44,
+        "right": 376,
+        "bottom": 88,
+        "left": 332
+      }
+    },
+    {
+      "text": "Preview",
+      "r": {
+        "x": 8,
+        "y": 102.71111297607422,
+        "width": 182.5,
+        "height": 44,
+        "top": 102.71111297607422,
+        "right": 190.5,
+        "bottom": 146.71111297607422,
+        "left": 8
+      }
+    },
+    {
+      "text": "Edit",
+      "r": {
+        "x": 193.5,
+        "y": 102.71111297607422,
+        "width": 182.5,
+        "height": 44,
+        "top": 102.71111297607422,
+        "right": 376,
+        "bottom": 146.71111297607422,
+        "left": 193.5
+      }
+    },
+    {
+      "text": "Context islands",
+      "r": {
+        "x": 12,
+        "y": 163.42222595214844,
+        "width": 299.42779541015625,
+        "height": 21.75,
+        "top": 163.42222595214844,
+        "right": 311.42779541015625,
+        "bottom": 185.17222595214844,
+        "left": 12
+      }
+    },
+    {
+      "text": "#08090C",
+      "r": {
+        "x": 23.711111068725586,
+        "y": 259.3277893066406,
+        "width": 44,
+        "height": 44,
+        "top": 259.3277893066406,
+        "right": 67.71111106872559,
+        "bottom": 303.3277893066406,
+        "left": 23.711111068725586
+      }
+    },
+    {
+      "text": "#101218",
+      "r": {
+        "x": 73.71111297607422,
+        "y": 259.3277893066406,
+        "width": 44,
+        "height": 44,
+        "top": 259.3277893066406,
+        "right": 117.71111297607422,
+        "bottom": 303.3277893066406,
+        "left": 73.71111297607422
+      }
+    },
+    {
+      "text": "#1B2029",
+      "r": {
+        "x": 123.71111297607422,
+        "y": 259.3277893066406,
+        "width": 44,
+        "height": 44,
+        "top": 259.3277893066406,
+        "right": 167.71111297607422,
+        "bottom": 303.3277893066406,
+        "left": 123.71111297607422
+      }
+    },
+    {
+      "text": "#3A4150",
+      "r": {
+        "x": 173.71112060546875,
+        "y": 259.3277893066406,
+        "width": 44,
+        "height": 44,
+        "top": 259.3277893066406,
+        "right": 217.71112060546875,
+        "bottom": 303.3277893066406,
+        "left": 173.71112060546875
+      }
+    },
+    {
+      "text": "#6B7280",
+      "r": {
+        "x": 223.71112060546875,
+        "y": 259.3277893066406,
+        "width": 44,
+        "height": 44,
+        "top": 259.3277893066406,
+        "right": 267.71112060546875,
+        "bottom": 303.3277893066406,
+        "left": 223.71112060546875
+      }
+    },
+    {
+      "text": "#A3ABBA",
+      "r": {
+        "x": 273.71112060546875,
+        "y": 259.3277893066406,
+        "width": 44,
+        "height": 44,
+        "top": 259.3277893066406,
+        "right": 317.71112060546875,
+        "bottom": 303.3277893066406,
+        "left": 273.71112060546875
+      }
+    },
+    {
+      "text": "#E4E9F2",
+      "r": {
+        "x": 23.711111068725586,
+        "y": 310.0389099121094,
+        "width": 44,
+        "height": 44,
+        "top": 310.0389099121094,
+        "right": 67.71111106872559,
+        "bottom": 354.0389099121094,
+        "left": 23.711111068725586
+      }
+    },
+    {
+      "text": "#FFFFFF",
+      "r": {
+        "x": 73.71111297607422,
+        "y": 310.0389099121094,
+        "width": 44,
+        "height": 44,
+        "top": 310.0389099121094,
+        "right": 117.71111297607422,
+        "bottom": 354.0389099121094,
+        "left": 73.71111297607422
+      }
+    },
+    {
+      "text": "Hex value",
+      "r": {
+        "x": 155.42222595214844,
+        "y": 310.0389099121094,
+        "width": 187.2666778564453,
+        "height": 44,
+        "top": 310.0389099121094,
+        "right": 342.68890380859375,
+        "bottom": 354.0389099121094,
+        "left": 155.42222595214844
+      }
+    },
+    {
+      "text": "Review",
+      "r": {
+        "x": 299.1388854980469,
+        "y": 429.3555603027344,
+        "width": 72.86111450195312,
+        "height": 44,
+        "top": 429.3555603027344,
+        "right": 372,
+        "bottom": 473.3555603027344,
+        "left": 299.1388854980469
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [],
+  "inert": true,
+  "inputs": [
+    {
+      "label": "Hex value",
+      "placeholder": "",
+      "type": "text"
+    }
+  ],
+  "text": "Design Studio\nOpen Bench\nPreview\nEdit\nContext islands\n1 VALUE\nAPPLIES TO\nEntire Verse\n1 OF 1\n\nEvery page uses this setting unless it has its own. No individual items are available here.\n\nContext island colour\nINHERITED\nOne colour shared by the People/Material/Reference controls and the panel they open.\nRecipe default\nReview"
+}

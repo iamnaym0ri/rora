@@ -1,0 +1,24 @@
+{
+  "at": "2026-10-21T13:20:21.624Z",
+  "source": "read-only Network.getCookies, ordinary WebView",
+  "rows": [
+    {
+      "host": "api.rorasocial.com",
+      "name": "connect.sid",
+      "hash": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+      "session": false,
+      "expires": 1795180818.757726,
+      "secure": true,
+      "httpOnly": true
+    },
+    {
+      "host": "api.rorasocial.com",
+      "name": "XSRF-TOKEN",
+      "hash": "3a0e21e45f55653f6c6d3ccd7e200ec112c22b0915ca3622c9cc277153dddbdd",
+      "session": true,
+      "expires": -1,
+      "secure": true,
+      "httpOnly": false
+    }
+  ]
+}

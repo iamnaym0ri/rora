@@ -114,6 +114,13 @@ const mocks = vi.hoisted(() => {
       state.pins.delete(Number(pinId));
       return pin;
     }),
+    // VERSE-B6 C6-CH-GRANT: this harness is a database WITHOUT the grants
+    // migration: nobody holds a grant and approval is unavailable (typed 409).
+    hasActiveChannelGrant: vi.fn(async () => false),
+    approveChannelAccessRequest: vi.fn(async () => {
+      throw Object.assign(new Error("access approval unavailable"), { code: "ACCESS_APPROVAL_UNAVAILABLE" });
+    }),
+    revokeChannelGrant: vi.fn(async () => null),
     insertVerseChannelAccessRequest: vi.fn(async (row) => ({ id: 799, status: "pending", ...row })),
     getVerseChannelAccessRequest: vi.fn(async ({ requestId, verseId }) => {
       const row = state.requests.get(Number(requestId));

@@ -1,0 +1,1 @@
+{"name":"form","version":"Creator","palette":"main","scale":"100","outer":0,"failures":[],"contrast":[{"text":"/verse/","ratio":3.247397068376083},{"text":"Hero image","ratio":2.5782640463043314},{"text":"Enter Verse","ratio":2.5541560907378913},{"text":"Verse banner image or GIF","ratio":2.720312005078043}],"fieldBottom":350.905574798584,"visible":832}

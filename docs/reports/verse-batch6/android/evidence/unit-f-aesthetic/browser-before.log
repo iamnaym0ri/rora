@@ -1,0 +1,53 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-aesthetic-keyboard.config.ts --project chromium --grep clear restores
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:33648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:17072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › tests\visual\aesthetic-phone-phase7-keyboard-overflow.spec.ts:84:3 › aesthetic-phone-phase7-keyboard-overflow › keyboard inset clear restores the tabbar without a viewport resize (21.5s)
+
+
+  1) [chromium] › tests\visual\aesthetic-phone-phase7-keyboard-overflow.spec.ts:84:3 › aesthetic-phone-phase7-keyboard-overflow › keyboard inset clear restores the tabbar without a viewport resize 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('.rora-verse-runtime.is-phone[data-archetype="aesthetic"] [data-role="tabbar"]')
+    Expected: [32m"[7mtru[27me"[39m
+    Received: [31m"[7mfals[27me"[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype="aesthetic"] [data-role="tabbar"]')[22m
+    [2m    9 × locator resolved to <nav data-role="tabbar" data-hidden="false" class="av-phone-tabbar" aria-label="Aesthetic verse navigation">…</nav>[22m
+    [2m      - unexpected value "false"[22m
+
+
+      90 |
+      91 |     await raiseKeyboard(page);
+    > 92 |     await expect(tabbar).toHaveAttribute("data-hidden", "true");
+         |                          ^
+      93 |
+      94 |     // One final scroll signal; no later focus/resize to rescue stale state.
+      95 |     await page.evaluate(() => {
+        at C:\rw\main-b4\rora-frontend\tests\visual\aesthetic-phone-phase7-keyboard-overflow.spec.ts:92:26
+
+    Error Context: test-results\verse-b6-aesthetic-keyboard\aesthetic-phone-phase7-key-1bbe0-r-without-a-viewport-resize-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-aesthetic-keyboard\aesthetic-phone-phase7-key-1bbe0-r-without-a-viewport-resize-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-aesthetic-keyboard\aesthetic-phone-phase7-key-1bbe0-r-without-a-viewport-resize-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests\visual\aesthetic-phone-phase7-keyboard-overflow.spec.ts:84:3 › aesthetic-phone-phase7-keyboard-overflow › keyboard inset clear restores the tabbar without a viewport resize 

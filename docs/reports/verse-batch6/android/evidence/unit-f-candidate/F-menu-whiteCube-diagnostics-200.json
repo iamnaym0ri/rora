@@ -1,0 +1,83 @@
+{
+  "source": "6161355795f991d806c0ab012ada65c116c086ff",
+  "fixtureSha256": "af8313804b042e2dc01ffd8ba706feb77ce616d3fe37ed61c8b05461e4dd2311",
+  "route": "/verse/gallery-homerail-whitecube-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 84,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 84,
+        "right": 77.42222595214844,
+        "bottom": 128,
+        "left": 12
+      }
+    },
+    {
+      "label": "Refresh readings",
+      "text": "",
+      "rect": {
+        "x": 18,
+        "y": 546.04443359375,
+        "width": 44,
+        "height": 44,
+        "top": 546.04443359375,
+        "right": 62,
+        "bottom": 590.04443359375,
+        "left": 18
+      }
+    },
+    {
+      "label": "Try again",
+      "text": "",
+      "rect": {
+        "x": 170,
+        "y": 909.5556030273438,
+        "width": 44,
+        "height": 47.06666946411133,
+        "top": 909.5556030273438,
+        "right": 214,
+        "bottom": 956.6222724914551,
+        "left": 170
+      }
+    }
+  ],
+  "text": "White Cube homeRail V2\nDiagnostics\nSee what is working, what needs attention, and what has not been checked yet.\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nCouldn't load this\nThis information could not be loaded. Try again in a moment.",
+  "images": [],
+  "inert": true
+}

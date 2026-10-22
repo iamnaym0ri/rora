@@ -1,3 +1,7 @@
+import useCommandOperation from '../../../commands/pages/useCommandOperation.js';
+import { checkShowcaseMutation, showcaseDefiniteFailure } from './showcaseOperations.js';
+import { publicShowcaseShareUrl } from "./showcaseShare.js";
+import { trustedShareUrl } from "../../../platform/sharePolicy.js";
 // SHOWCASE — runtime hook (gallery_showcase.showcase_wall).
 //
 // The single place the wall talks to the server. It consumes the canonical
@@ -20,6 +24,7 @@ import {
 } from "./showcaseRuntimeModel.js";
 
 const PAGE_SIZE = 24;
+const LOCAL_OUTCOME = { roraLocalShowcaseOutcome: true };
 
 function uuid() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -59,12 +64,15 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     : `/verses/${encodeURIComponent(String(verseId ?? ""))}/showcase`;
   const ready = isPublic ? Boolean(publicSlug) : Boolean(verseId);
 
+  const operation = useCommandOperation(`showcase:${verseId}:work-management`);
+  const managementFlight = useRef(false);
   const [runtime, setRuntime] = useState(null);
   const [works, setWorks] = useState([]);
   const [cursor, setCursor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const [accessDenied, setAccessDenied] = useState(false);
   const collectionGenerationRef = useRef(0);
   const collectionAbortRef = useRef(null);
 
@@ -146,6 +154,9 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     return facet ? String(facet.series) : null;
   }, [seriesKey, runtime?.summary?.series]);
 
+  const clearDenied = useCallback(() => {
+    setAccessDenied(true); setRuntime(null); setWorks([]); setCursor(null); setActiveWork(null);
+  }, []);
   const load = useCallback(async () => {
     if (!ready) return;
     const request = beginCollectionRequest();
@@ -154,7 +165,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     try {
       if (isPublic) {
         const res = await axios.get(`${base}/wall`, {
-          params: { limit: PAGE_SIZE }, signal: request.controller.signal,
+          ...LOCAL_OUTCOME, params: { limit: PAGE_SIZE, ...(seriesLabel ? { series: seriesLabel } : {}) }, signal: request.controller.signal,
         });
         if (!isCurrentCollectionRequest(request)) return;
         const data = res.data || {};
@@ -163,29 +174,33 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
           capabilities: data.capabilities, viewer: data.viewer,
           presentation: data.presentation || null,
           layoutKey: data.layoutKey || null,
-          share: { slug: data.verseSlug, wallPath: `/showcase/${data.verseSlug}`, publiclyReadable: true },
+          share: data.share || null,
           setup: [],
         });
         setWorks(normalizeRuntimeWorks(data.works));
         setCursor(data.nextCursor || null);
       } else {
         const [runtimeRes, worksRes] = await Promise.all([
-          axios.get(`${base}/runtime`, { signal: request.controller.signal }),
-          axios.get(`${base}/works`, { params: { limit: PAGE_SIZE }, signal: request.controller.signal }),
+          axios.get(`${base}/runtime`, { ...LOCAL_OUTCOME, signal: request.controller.signal }),
+          axios.get(`${base}/works`, { ...LOCAL_OUTCOME, params: { limit: PAGE_SIZE, ...(seriesLabel ? { series: seriesLabel } : {}) }, signal: request.controller.signal }),
         ]);
         if (!isCurrentCollectionRequest(request)) return;
         setRuntime(runtimeRes.data?.runtime || null);
         setWorks(normalizeRuntimeWorks(worksRes.data?.works));
         setCursor(worksRes.data?.nextCursor || null);
       }
+      setAccessDenied(false);
     } catch (err) {
       if (isCurrentCollectionRequest(request) && !isCancelledRequest(err)) {
         setError(errorMessage(err, "Could not load this wall."));
+        if ([401, 403, 404].includes(err?.response?.status)) {
+          clearDenied();
+        }
       }
     } finally {
       if (isCurrentCollectionRequest(request)) setLoading(false);
     }
-  }, [ready, isPublic, base, beginCollectionRequest, isCurrentCollectionRequest]);
+  }, [ready, isPublic, base, beginCollectionRequest, isCurrentCollectionRequest, clearDenied, seriesLabel]);
 
   useEffect(() => {
     void load();
@@ -206,7 +221,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     try {
       const path = isPublic ? `${base}/wall` : `${base}/works`;
       const res = await axios.get(path, {
-        params: { limit: PAGE_SIZE, ...(nextKey && nextKey !== "all" && label ? { series: label } : {}) },
+        ...LOCAL_OUTCOME, params: { limit: PAGE_SIZE, ...(nextKey && nextKey !== "all" && label ? { series: label } : {}) },
         signal: request.controller.signal,
       });
       if (!isCurrentCollectionRequest(request)) return;
@@ -215,11 +230,13 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     } catch (err) {
       if (isCurrentCollectionRequest(request) && !isCancelledRequest(err)) {
         setError(errorMessage(err, "Could not load this set of works."));
+        setWorks([]); setCursor(null);
+        if ([401, 403, 404].includes(err?.response?.status)) clearDenied();
       }
     } finally {
       if (isCurrentCollectionRequest(request)) setLoading(false);
     }
-  }, [navigate, ready, isPublic, base, beginCollectionRequest, isCurrentCollectionRequest]);
+  }, [navigate, ready, isPublic, base, beginCollectionRequest, isCurrentCollectionRequest, clearDenied]);
 
   const loadMore = useCallback(async () => {
     if (!cursor || loadingMore) return;
@@ -228,7 +245,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     try {
       const path = isPublic ? `${base}/wall` : `${base}/works`;
       const res = await axios.get(path, {
-        params: { limit: PAGE_SIZE, cursor, ...(seriesLabel ? { series: seriesLabel } : {}) },
+        ...LOCAL_OUTCOME, params: { limit: PAGE_SIZE, cursor, ...(seriesLabel ? { series: seriesLabel } : {}) },
         signal: request.controller.signal,
       });
       if (!isCurrentCollectionRequest(request)) return;
@@ -237,18 +254,19 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     } catch (err) {
       if (isCurrentCollectionRequest(request) && !isCancelledRequest(err)) {
         setError(errorMessage(err, "Could not load more works."));
+        if ([401, 403, 404].includes(err?.response?.status)) clearDenied();
       }
     } finally {
       if (isCurrentCollectionRequest(request)) setLoadingMore(false);
     }
-  }, [cursor, loadingMore, isPublic, base, seriesLabel, beginCollectionRequest, isCurrentCollectionRequest]);
+  }, [cursor, loadingMore, isPublic, base, seriesLabel, beginCollectionRequest, isCurrentCollectionRequest, clearDenied]);
 
   // The open Work. It is fetched on demand when a deep link names a Work that is
   // not in the loaded page, so a reloaded share link resolves the same target.
   const [activeWork, setActiveWork] = useState(null);
   const [activeWorkError, setActiveWorkError] = useState("");
   useEffect(() => {
-    if (!workId) { setActiveWork(null); setActiveWorkError(""); return undefined; }
+    if (accessDenied || !workId) { setActiveWork(null); setActiveWorkError(""); return undefined; }
     const loaded = works.find((work) => String(work.id) === String(workId));
     if (loaded) { setActiveWork(loaded); setActiveWorkError(""); return undefined; }
     if (!ready) return undefined;
@@ -256,7 +274,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     (async () => {
       try {
         const res = await axios.get(`${base}/works/${encodeURIComponent(String(workId))}`, {
-          signal: controller.signal,
+          ...LOCAL_OUTCOME, signal: controller.signal,
         });
         if (controller.signal.aborted) return;
         setActiveWork(normalizeRuntimeWork(res.data?.work));
@@ -269,7 +287,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
       }
     })();
     return () => controller.abort();
-  }, [workId, works, ready, base]);
+  }, [workId, works, ready, base, accessDenied]);
 
   // ── Writes ────────────────────────────────────────────────────────────────
   const patchLocalWork = useCallback((updated) => {
@@ -278,18 +296,78 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     setActiveWork((prev) => (prev && String(prev.id) === String(updated.id) ? updated : prev));
   }, []);
 
+  const readWork = useCallback(async id => {
+    const res = await axios.get(`${base}/works/${encodeURIComponent(String(id))}`, LOCAL_OUTCOME);
+    return normalizeRuntimeWork(res.data?.work);
+  }, [base]);
+  const readRuntime = useCallback(async ({ fresh = false } = {}) => (await axios.get(`${base}/runtime`, {
+    ...LOCAL_OUTCOME,
+    ...(fresh ? { params: { recoveryRead: Date.now() }, headers: { 'Cache-Control': 'no-cache' } } : {}),
+  })).data?.runtime, [base]);
+  const checkWorks = useCallback(async () => (await axios.get(`${base}/works`, { ...LOCAL_OUTCOME, params: { limit: PAGE_SIZE } })).data, [base]);
+  const readCreateReceipt = useCallback(async key => {
+    try {
+      return (await axios.get(`/rora/main/actions/main_post/${encodeURIComponent(key)}`, { roraLocalShowcaseReceipt: true })).data;
+    } catch (error) {
+      if (error?.response?.status === 404 && error?.response?.data?.code === 'operation_not_found') return null;
+      throw error;
+    }
+  }, []);
+
+  const runManagement = async (kind, work, request, send) => {
+    if (managementFlight.current) throw new Error('A work change is already being checked.');
+    managementFlight.current = true;
+    try {
+      let pending = operation.current();
+      if (pending) {
+        if (String(pending.workId) !== String(work.id) || pending.kind !== kind) throw new Error('Check the previous work change before making another change.');
+        const result = await checkShowcaseMutation(readWork, pending);
+        if (!operation.live()) throw new Error('The account changed.');
+        if (!result.confirmed) throw new Error('The previous change is still unconfirmed. Your original request is kept; nothing was resent.');
+        if (!await operation.settle()) throw new Error('The result could not be preserved on this device.');
+        return { work: result.work, recovered: true };
+      }
+      pending = { kind, workId: String(work.id), request };
+      if (!await operation.begin(pending)) throw new Error('This device could not preserve the request. Nothing was sent.');
+      if (!operation.live()) throw new Error('The account changed.');
+      try {
+        const result = await send(request);
+        if (!operation.live()) throw new Error('The account changed.');
+        await operation.settle();
+        return result;
+      } catch (error) {
+        if (operation.live() && showcaseDefiniteFailure(error)) await operation.settle();
+        throw error;
+      }
+    } finally { managementFlight.current = false; }
+  };
+
+  const checkManagement = async () => {
+    if (managementFlight.current) return false;
+    const pending = operation.current();
+    if (!pending) return true;
+    managementFlight.current = true;
+    try {
+      const result = await checkShowcaseMutation(readWork, pending);
+      if (!operation.live() || !result.confirmed) return false;
+      if (!await operation.settle()) return false;
+      await load();
+      return true;
+    } finally { managementFlight.current = false; }
+  };
+
   const stageMedia = useCallback(async (file, idempotencyKey) => {
     const form = new FormData();
     form.append("file", file);
     form.append("idempotencyKey", idempotencyKey);
-    const res = await axios.post(`${base}/media`, form, { headers: { "Content-Type": "multipart/form-data" } });
+    const res = await axios.post(`${base}/media`, form, { ...LOCAL_OUTCOME, headers: { "Content-Type": "multipart/form-data" } });
     return res.data?.media || null;
   }, [base]);
 
   const discardMedia = useCallback(async (resourceId) => {
     if (!resourceId) return;
     try {
-      await axios.delete(`${base}/media/${encodeURIComponent(String(resourceId))}`);
+      await axios.delete(`${base}/media/${encodeURIComponent(String(resourceId))}`, LOCAL_OUTCOME);
     } catch {
       // A staged image that could not be discarded is retained server-side with
       // an explicit cleanup status; it is never authoritative Work state.
@@ -299,7 +377,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
   // Both answer with the work and, when it is held for review, `review`
   // (8B server checkpoint S): the composer tells the person which it was.
   const createWork = useCallback(async ({ showcase, visibility, idempotencyKey }) => {
-    const res = await axios.post(`${base}/works`, { showcase, visibility, idempotencyKey });
+    const res = await axios.post(`${base}/works`, { showcase, visibility, idempotencyKey }, LOCAL_OUTCOME);
     const work = normalizeRuntimeWork(res.data?.work);
     if (work) {
       setWorks((prev) => mergeShowcasePages([work], prev));
@@ -310,35 +388,24 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
   const editWork = useCallback(async ({ workId: id, expectedUpdatedAt, showcase, visibility, idempotencyKey }) => {
     const res = await axios.patch(`${base}/works/${encodeURIComponent(String(id))}`, {
       expectedUpdatedAt, idempotencyKey, changes: { showcase, visibility },
-    });
+    }, LOCAL_OUTCOME);
     const work = normalizeRuntimeWork(res.data?.work);
     if (work) patchLocalWork(work);
     return { work, review: res.data?.review || null };
   }, [base, patchLocalWork]);
 
-  const deleteWork = useCallback(async (work) => {
-    if (!work?.id || !work?.updatedAt) throw new Error("STALE");
+  const deleteWork = async (work) => {
+    if (!work?.id || !work?.updatedAt) throw new Error('Reopen this work before deleting it.');
     const id = String(work.id);
-    const res = await axios.delete(`${base}/works/${encodeURIComponent(id)}`, {
-      data: { expectedUpdatedAt: work.updatedAt },
+    const result = await runManagement('delete', work, { expectedUpdatedAt: work.updatedAt }, async request => {
+      const res = await axios.delete(`${base}/works/${encodeURIComponent(id)}`, { ...LOCAL_OUTCOME, data: request });
+      return res.data;
     });
-    setWorks((prev) => prev.filter((entry) => String(entry.id) !== id));
-    setActiveWork((prev) => (prev && String(prev.id) === id ? null : prev));
-    setRuntime((prev) => (prev ? {
-      ...prev,
-      summary: {
-        ...prev.summary,
-        workCount: Math.max(0, Number(prev.summary?.workCount || 0) - 1),
-        featuredWorkId: String(prev.summary?.featuredWorkId || "") === id
-          ? null
-          : prev.summary?.featuredWorkId,
-        featuredOverflow: String(prev.summary?.featuredWorkId || "") === id
-          ? 0
-          : prev.summary?.featuredOverflow,
-      },
-    } : prev));
-    return res.data || { deleted: true, workId: id };
-  }, [base]);
+    setWorks(prev => prev.filter(entry => String(entry.id) !== id));
+    setActiveWork(prev => String(prev?.id) === id ? null : prev);
+    void load();
+    return result;
+  };
 
   /**
    * Feature/unfeature.
@@ -349,29 +416,16 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
    * is refreshed so the hero and counts stay truthful even when the demoted
    * Work is on a page that is not loaded.
    */
-  const featureWork = useCallback(async (work, featured) => {
-    if (!work?.updatedAt) throw new Error("STALE");
-    const res = await axios.post(`${base}/works/${encodeURIComponent(String(work.id))}/feature`, {
-      expectedUpdatedAt: work.updatedAt, idempotencyKey: uuid(), featured,
+  const featureWork = async (work, featured) => {
+    if (!work?.updatedAt) throw new Error('Reopen this work before featuring it.');
+    const result = await runManagement('feature', work, { expectedUpdatedAt: work.updatedAt, idempotencyKey: uuid(), featured }, async request => {
+      const res = await axios.post(`${base}/works/${encodeURIComponent(String(work.id))}/feature`, request, LOCAL_OUTCOME);
+      return { ...res.data, work: normalizeRuntimeWork(res.data?.work) };
     });
-    const updated = normalizeRuntimeWork(res.data?.work);
-    const demoted = new Set((res.data?.demotedIds || []).map(String));
-    setWorks((prev) => prev.map((entry) => {
-      if (updated && String(entry.id) === String(updated.id)) return updated;
-      if (demoted.has(String(entry.id))) return { ...entry, featured: false };
-      return entry;
-    }));
-    if (updated) setActiveWork((prev) => (prev && String(prev.id) === String(updated.id) ? updated : prev));
-    setRuntime((prev) => (prev ? {
-      ...prev,
-      summary: {
-        ...prev.summary,
-        featuredWorkId: featured ? String(work.id) : null,
-        featuredOverflow: 0,
-      },
-    } : prev));
-    return updated;
-  }, [base]);
+    if (result.work) patchLocalWork(result.work);
+    void load();
+    return result;
+  };
 
   /**
    * Share.
@@ -383,18 +437,18 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
    */
   const share = useCallback(async (target = "wall", targetWorkId = null) => {
     if (isPublic) {
-      const path = `${window.location.origin}${window.location.pathname}${window.location.search}`;
-      return { url: path, publiclyReadable: true };
+      const url = publicShowcaseShareUrl(runtime?.share?.wallUrl, target, targetWorkId);
+      if (!url) throw new Error('The gallery link is unavailable.');
+      return { url, publiclyReadable: true };
     }
     const res = await axios.post(`${base}/share`, {
       target, ...(targetWorkId ? { workId: String(targetWorkId) } : {}),
-    });
+    }, LOCAL_OUTCOME);
     const data = res.data || {};
-    return {
-      url: `${window.location.origin}${data.path || ""}`,
-      publiclyReadable: data.publiclyReadable === true,
-    };
-  }, [base, isPublic]);
+    const url = trustedShareUrl(data.url);
+    if (!url) throw new Error('The gallery link is unavailable.');
+    return { url, publiclyReadable: data.publiclyReadable === true, setupPersisted: data.setupPersisted === true };
+  }, [base, isPublic, runtime?.share]);
 
   // ── Work views ────────────────────────────────────────────────────────────
   //
@@ -441,6 +495,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     loadingMore,
     hasMore: Boolean(cursor),
     error,
+    accessDenied,
     section,
     seriesKey,
     seriesLabel,
@@ -452,8 +507,9 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     loadMore,
     refresh,
     discussion,
-    actions: { stageMedia, discardMedia, createWork, editWork, deleteWork, featureWork, share },
+    actions: { checkManagement, readCreateReceipt, readWork, readRuntime, checkWorks, stageMedia, discardMedia, createWork, editWork, deleteWork, featureWork, share },
     newIdempotencyKey: uuid,
     errorCode,
+    pendingManagement: operation.pending,
   };
 }

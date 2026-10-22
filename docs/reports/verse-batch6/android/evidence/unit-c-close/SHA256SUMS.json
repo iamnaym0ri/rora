@@ -1,0 +1,61 @@
+{
+  "source": "ac59d5dc9749d25a0f6bdb27c0630ce565bb4f72",
+  "files": [
+    {
+      "path": "design-apply/measurements.ndjson",
+      "sha256": "16c9b9f9dfb56bfa357032127058e31c36faa3fd9fbd8dce9506a1f6d6ff13e5"
+    },
+    {
+      "path": "design-apply/V1-broad-after-apply.png",
+      "sha256": "983554d0e7fc2218da8267dccd77446f14590f097b0fc12e5e2ec0c499918111"
+    },
+    {
+      "path": "design-apply/V1-broad-before-apply.png",
+      "sha256": "09dad31ef016b829193fd3c1a114fc893d8acfffdd4b498342ae6a2246afdd1a"
+    },
+    {
+      "path": "design-apply/V1-ink-after-apply.png",
+      "sha256": "89b426d3adf2c45280952139165e9d089f33a6a13ad3e85acd3a9f28fca457ff"
+    },
+    {
+      "path": "design-apply/V1-ink-before-apply.png",
+      "sha256": "9c7a1d2489a30bab660d6f115c37cfb042817d21c59a1b3bc4e542279dd297c8"
+    },
+    {
+      "path": "design-apply/V1-room-after-apply.png",
+      "sha256": "22ce652905e52d95a106ad67be1b57c2bf6e547e2a5332355e4fd252021670e5"
+    },
+    {
+      "path": "design-apply/V1-room-before-apply.png",
+      "sha256": "1ed5f4e5ea2c188b71bf5d12fef76760a2b35371f7cda0de250ee01f8e3586b7"
+    },
+    {
+      "path": "freeze.txt",
+      "sha256": "b11a4cc9eeb91d5cc24368374bbbeb60b1c65e251893fffda17790cf4fbaed2b"
+    },
+    {
+      "path": "legacy-corrected.txt",
+      "sha256": "7ced75e42093f77a7d9a93a013e6be091260893f50d5f280035cd58c150cea7d"
+    },
+    {
+      "path": "legacy.txt",
+      "sha256": "0a2f16b96383649403faa79ff5da6a4f2665cf0c155da268994266d01f67453b"
+    },
+    {
+      "path": "legal.txt",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "de8121c926e5d8877503ab2a72a4df15fc59a05d3376d0b2ac7fdc6f6449737d"
+    },
+    {
+      "path": "v1.txt",
+      "sha256": "2fa3438717669276ded8064cd62091023d13a5566e0ce93ef05496bf21f92314"
+    },
+    {
+      "path": "verification.json",
+      "sha256": "acbf14913de768e4f0f2d5f39ba5cf9c36517f0b229d28a795e5099898c6e851"
+    }
+  ]
+}

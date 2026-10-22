@@ -53,6 +53,15 @@ export function buildCommands(ctx) {
     telemetryKey: "command.showcase.new_work",
   });
 
+  out.push({
+    id: "showcase:edit-statement", label: "Edit wall statement",
+    description: "Introduce this gallery without changing its official Verse name.",
+    group: GROUP_KEYS.RECIPE, keywords: ["statement", "identity", "about", "tagline"],
+    ...WALL("edit-statement"), enabled: true, requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE, source: COMMAND_SOURCE.RECIPE,
+    priority: 15, telemetryKey: "command.showcase.edit_statement",
+  });
+
   // ── Navigate the wall (everyone — visitor/member safe) ───────────────────
   out.push({
     id: "showcase:open-works",
@@ -136,7 +145,8 @@ export function buildCommands(ctx) {
       description: "Reveal the first-run steps for hanging your Showcase Wall.",
       group: GROUP_KEYS.SETUP,
       keywords: ["setup", "onboarding", "checklist", "tasks", "first run", "start", "hang"],
-      ...WALL("view-setup"),
+      intent: "OPEN_COMMAND_PANEL",
+      payload: { initialSection: "setup" },
       enabled: true,
       requiredRole: "owner",
       requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,

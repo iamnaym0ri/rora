@@ -1,3 +1,5 @@
+import useMobileViewport from '../../../../main/mobile/useMobileViewport.js';
+import ReaderPhoneLayout from './ReaderPhoneLayout.jsx';
 // READER LAYOUT — "Reading Room" (reader.layout.reading_room.v1).
 //
 // Thesis: orientation before consumption. A STANDING EDITORIAL INDEX owns the
@@ -45,7 +47,7 @@ const ROOM_LABEL = {
   archived: "Archived",
 };
 
-export default function ReaderReadingRoomRoot({
+function ReaderReadingRoomDesktopRoot({
   server, semantic, presentation, actions, derived, identity,
   paperMode, setPaperMode, resolvedDesignStyle, focusRefs, overlays, ui,
   setupOpen, onToggleSetupOpen, workRowCtx,
@@ -615,4 +617,10 @@ export default function ReaderReadingRoomRoot({
       {overlays}
     </section>
   );
+}
+
+export default function ReaderReadingRoomRoot(props) {
+  const { isPhone } = useMobileViewport();
+  const preview = useDraftPreview();
+  return isPhone && !preview ? <ReaderPhoneLayout {...props} layout="reading_room" /> : <ReaderReadingRoomDesktopRoot {...props} />;
 }

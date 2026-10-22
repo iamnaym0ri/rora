@@ -266,6 +266,10 @@ export function makeChannelHubContextService({
         rooms,
         channels,
         privateRoomMemberIds: privateRows.map((row) => Number(row.room_id)),
+        // VERSE-B6 C6-CH-GRANT: the member's owner grants, when readable.
+        grantedChannelIds: typeof model.listActiveChannelGrants === "function"
+          ? await model.listActiveChannelGrants({ verseId, userId: actorUserId })
+          : [],
       });
       const readableLanes = authority.readable.map(({ room, channel }) => canonicalChatChannelKey({
         verseId,

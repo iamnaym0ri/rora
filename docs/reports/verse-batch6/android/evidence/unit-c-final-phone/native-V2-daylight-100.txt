@@ -1,0 +1,10 @@
+{"name":"preview","version":"V2","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":147.71111297607422,"visible":832}
+{"name":"reader_shell","version":"V2","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":205.42222595214844,"visible":832}
+{"name":"top_mast","version":"V2","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":205.42222595214844,"visible":832}
+{"name":"keyboard","version":"V2","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":341.8611145019531,"visible":474}
+{"name":"archive_identity","version":"V2","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":205.42222595214844,"visible":832}
+{"name":"works","version":"V2","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":205.42222595214844,"visible":832}
+{"name":"featured_work","version":"V2","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":205.42222595214844,"visible":832}
+{"name":"topic_rail","version":"V2","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":205.42222595214844,"visible":832}
+{"name":"curator_card","version":"V2","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":205.42222595214844,"visible":832}
+{"name":"discussion","version":"V2","palette":"daylight","scale":"100","outer":0,"failures":[],"contrast":[],"fieldBottom":205.42222595214844,"visible":832}

@@ -1,0 +1,1 @@
+Incomplete cc028417/c8be35df attempts; source-binding and native event timestamps identify each stage. These include discovered GIF-height and Menu-search defects and harness corrections. Never use these as final Unit D acceptance.

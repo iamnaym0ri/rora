@@ -1,0 +1,35 @@
+{"prefix":"switchboard-foundry","name":"floor-100","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"floor-200","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"channel-search-100-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"channel-search-200-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"conversation-100","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"conversation-200","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"composer-100-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"composer-200-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"gif-search-100-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"gif-search-200-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"history-100","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"media-100","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"message-actions-100","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"inline-edit-100-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"inline-edit-200-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"context-people","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"context-material","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"context-references","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"menu-search-100-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"menu-search-200-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"immediate-back-100","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"immediate-back-200","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"access-200","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"access-100","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"report-note-100-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"report-note-200-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-complete/device.mjs:26
+  if(!g?.r.height)throw Error('Missing target '+expression);
+                        ^
+
+Error: Missing target document.querySelector("[data-role=command-panel-input]")
+    at tap (file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-complete/device.mjs:26:25)
+    at file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-complete/capture-hub.mjs:66:7
+
+Node.js v24.21.0

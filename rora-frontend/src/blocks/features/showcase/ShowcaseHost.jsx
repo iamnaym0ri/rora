@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { X } from "lucide-react";
+import useVerseFieldReveal from '../../../platform/useVerseFieldReveal.js';
+import useVerseSystemBars from '../../../platform/useVerseSystemBars.js';
+import useMobileViewport from "../../../main/mobile/useMobileViewport.js";
+import ShowcasePhoneFrame from "./presentation/ShowcasePhoneFrame.jsx";
+import useShowcasePosition from "./useShowcasePosition.js";
+import { X, RotateCcw } from "lucide-react";
 import axios from "../../../axios.jsx";
 import { useVerse, useVerseManifest, useVerseRuntime } from "../../../verseContext.js";
 import { createVerseResourcesClient } from "../../../api/verseResourcesCore.js";
-import { EDIT_OUTCOME } from "../../../main/contracts/editOutcome.js";
+import { confirmRora, failRora } from "../../../platform/confirmRora.js";
 import { sortWorks } from "./showcaseWork.js";
 import { draftForWork, resolveFeaturedWork, summarySeriesFacets } from "./showcaseRuntimeModel.js";
 import useShowcaseRuntime from "./useShowcaseRuntime.js";
@@ -16,6 +21,7 @@ import "../../../verse.css";
 import "../../../verse-showcase.css";
 import "../../../verse-showcase-promenade.css";
 import "../../../verse-showcase-cabinet.css";
+import "../../../verse-showcase-phone.css";
 import { acknowledgeRuntimeAction } from "../../../commands/runtimeEventBridge.js";
 
 function resourceType(resource) {
@@ -33,6 +39,7 @@ function visibleMatch(root, selector) {
 
 export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {}, publicSlug = null }) {
   const verse = useVerse();
+  const { isPhone: phone } = useMobileViewport();
   const { emitIntent } = verse;
   const manifest = useVerseManifest();
   const runtimeCtx = useVerseRuntime();
@@ -43,7 +50,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   const sc = useShowcaseRuntime({ verseId, publicSlug });
   const {
     runtime, works, activeWork, activeWorkError, loading, loadingMore, hasMore,
-    error: worksError, section, seriesKey, seriesLabel, workId, composer, setComposer,
+    error: worksError, accessDenied, section, seriesKey, seriesLabel, workId, composer, setComposer,
     navigate, applySeriesFilter, loadMore, refresh, actions, isPublic,
     discussion,
   } = sc;
@@ -161,9 +168,10 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   }, [artist?.displayName]);
 
   const resetScroll = useCallback(() => {
+    if (phone) return;
     rootRef.current?.querySelectorAll("[data-showcase-scroll-owner]").forEach((node) => { node.scrollTop = 0; });
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
+  }, [phone]);
 
   const invokerRef = useRef(null);
   const pendingFocusRef = useRef(null);
@@ -213,9 +221,14 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
 
   useEffect(() => {
     const previous = previousViewRef.current;
+    const frames = [];
     const focusVisible = (selector) => {
       const target = visibleMatch(rootRef.current, selector);
-      if (target?.focus) window.requestAnimationFrame(() => target.focus());
+      const active = document.activeElement;
+      if (target?.focus) frames.push(window.requestAnimationFrame(() => {
+        if (phone && document.activeElement !== active && document.activeElement !== document.body) return;
+        if (target.isConnected) target.focus({ preventScroll: phone });
+      }));
     };
 
     if (workId && activeWork && workHeadingFocusedRef.current !== String(workId)) {
@@ -231,7 +244,8 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
       focusVisible("[data-showcase-destination-heading]");
     }
     previousViewRef.current = { section, workId, composer: Boolean(composer) };
-  }, [activeWork, composer, section, workId]);
+    return () => frames.forEach(frame => window.cancelAnimationFrame(frame));
+  }, [activeWork, composer, section, workId, phone]);
 
   useEffect(() => {
     if (!setupOpen) return undefined;
@@ -263,18 +277,23 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
         : "Wall link copied — visitors will still need access to this Verse.";
       if (navigator?.clipboard?.writeText) {
         await navigator.clipboard.writeText(result.url);
-        showToast(message);
-      } else showToast(result.url);
+        confirmRora(message);
+      } else failRora("Copy is unavailable on this device.");
       void refresh();
     } catch (err) {
-      showToast(err?.response?.data?.error || "Could not create a wall link.");
+      failRora(err?.message === "The gallery link is unavailable." ? err.message : "Could not create a wall link.");
     }
-  }, [actions, refresh, showToast]);
+  }, [actions, refresh]);
 
   const shareWork = useCallback(async (work) => {
     if (!work) return;
     try {
       const result = await actions.share("work", work.id);
+      if (isPublic) {
+        if (navigator.share) await navigator.share({ title: work.title, url: result.url });
+        else { await navigator.clipboard.writeText(result.url); confirmRora("Link copied"); }
+        return;
+      }
       emitIntent?.({
         type: "SHARE_POST",
         from: "ShowcaseWallBlock",
@@ -290,21 +309,21 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
         },
       });
     } catch (err) {
-      showToast(err?.response?.data?.error || "Could not create a link for this work.");
+      if (err?.name !== "AbortError") failRora(err?.message === "The gallery link is unavailable." ? err.message : "Could not create a link for this work.");
     }
-  }, [actions, emitIntent, showToast, verse?.verseName, verse?.verseType]);
+  }, [actions, emitIntent, isPublic, verse?.verseName, verse?.verseType]);
 
   const toggleFeature = useCallback(async (work) => {
     if (!work || !canFeature) return;
     try {
       const next = !work.featured;
-      await actions.featureWork(work, next);
-      showToast(next ? "Work featured" : "Work unfeatured");
+      const result = await actions.featureWork(work, next);
+      confirmRora(result.recovered ? "Featured state confirmed" : next ? "Work featured" : "Work unfeatured");
     } catch (err) {
       if (err?.response?.data?.code === "SHOWCASE_STALE_WRITE") {
         showToast("This work changed elsewhere — refreshing.");
         void refresh();
-      } else showToast(err?.response?.data?.error || "Could not update the featured work.");
+      } else failRora(err?.response?.data?.error || err?.message || "Could not update the featured work.");
     }
   }, [actions, canFeature, refresh, showToast]);
 
@@ -331,19 +350,19 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
       deleteRestoreFocusRef.current = false;
       setDeleteTarget(null);
       backToWall();
-      showToast("Work permanently deleted");
+      confirmRora("Work permanently deleted");
       void refresh();
     } catch (err) {
       if (err?.response?.data?.code === "SHOWCASE_STALE_WRITE") {
         setDeleteError("This work changed elsewhere. Refresh it before deleting.");
         void refresh();
       } else {
-        setDeleteError(err?.response?.data?.error || "This work could not be deleted.");
+        setDeleteError(err?.response?.data?.error || err?.message || "This work could not be deleted.");
       }
     } finally {
       setDeleteBusy(false);
     }
-  }, [actions, backToWall, deleteBusy, deleteTarget, refresh, showToast]);
+  }, [actions, backToWall, deleteBusy, deleteTarget, refresh]);
 
   const openAddMaterial = useCallback(() => {
     if (!canManageMaterials) return;
@@ -379,14 +398,25 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     }
   }, [resourceClient, showToast, verseId]);
 
-  const onComposerSaved = useCallback(async (work, accepted = null) => {
+  const onComposerSaved = useCallback((work, accepted = null) => {
     setComposer(null);
-    await refresh();
     if (work?.id) navigate({ workId: String(work.id) });
     resetScroll();
+    void refresh();
     // A work held for review is saved but hidden from everyone else.
-    showToast(accepted?.outcome === EDIT_OUTCOME.HELD ? accepted.notice : "Work saved");
-  }, [navigate, refresh, resetScroll, setComposer, showToast]);
+    confirmRora(accepted?.notice || "Work saved");
+  }, [navigate, refresh, resetScroll, setComposer]);
+
+  const openStatement = useCallback(() => {
+    if (!canEditWallIdentity) return;
+    setComposer({ mode: 'statement' });
+    resetScroll();
+  }, [canEditWallIdentity, setComposer, resetScroll]);
+  const onStatementSaved = useCallback(() => {
+    setComposer(null);
+    void refresh();
+    void verse.refreshRecipeState?.({ quiet: true });
+  }, [setComposer, refresh, verse]);
 
   const onTaskClick = useCallback((task) => {
     if (!task?.key || task.done) return;
@@ -397,13 +427,12 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
       case "add-first-material": openAddMaterial(); break;
       case "create-first-series": openCompose(null); showToast("Add a Series name when composing a work to group pieces."); break;
       case "add-wall-statement":
-        goSection("about");
-        emitIntent({ type: "OPEN_COMMAND_PANEL", from: "ShowcaseWallBlock", payload: { initialSection: "verse" } });
+        openStatement();
         break;
       case "share-showcase": void shareWall(); break;
       default: break;
     }
-  }, [emitIntent, goSection, openAddMaterial, openCompose, shareWall, showToast]);
+  }, [goSection, openAddMaterial, openCompose, openStatement, shareWall, showToast]);
 
   // Command Panel V2 — Phase 0. The wall now ACKNOWLEDGES a command it takes.
   //
@@ -420,6 +449,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     const handler = (event) => {
       const claim = () => acknowledgeRuntimeAction(event, "ShowcaseHost");
       switch (event?.detail?.action) {
+        case "edit-statement": openStatement(); claim(); break;
         case "new-work": openCompose(null); claim(); break;
         case "open-works": goSection("works"); claim(); break;
         case "open-sets": goSection("series"); claim(); break;
@@ -432,7 +462,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     };
     window.addEventListener("rora:showcase-action", handler);
     return () => window.removeEventListener("rora:showcase-action", handler);
-  }, [goSection, openAddMaterial, openCompose, shareWall, setSetupDismissed]);
+  }, [goSection, openAddMaterial, openCompose, openStatement, shareWall, setSetupDismissed]);
 
   const attachedResources = useMemo(() => {
     if (!activeWork) return [];
@@ -466,10 +496,11 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   const layoutOwnsSetup = showcaseLayoutOwnsSetup(layoutId);
 
   const model = {
-    setup, verseName, verseId,
+    accessDenied, setup: phone ? { ...setup, visible: false } : setup, phone, verseName, verseId,
     activeSeriesFacet, activeWork, activeWorkError, artist, attachedResources,
     canEdit, canEditWallIdentity, canFeature, canManageMaterials, canPublish, canShare,
-    closeCompose, composer, discussion, draftForWork,
+    closeCompose, composer, discussion, draftForWork, onStatementSaved,
+    statementValue: verse.rawPayload?.verse?.builder_config?.tagline ?? verse.rawPayload?.builder_config?.tagline ?? '',
     featured, fetchResources, goSection, hasMore, isOwnerView, isPublic,
     loadMore, loading, loadingMore, materialsLabel, navigate, newIdempotencyKey: sc.newIdempotencyKey,
     onComposerSaved, openAddMaterial, openCompose, openResource, openSeries, openWork,
@@ -479,10 +510,17 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     works, worksError, worksOwnerLabel, section, backToWall,
   };
 
+  useShowcasePosition(rootRef, `${verseId || publicSlug}:${runtime?.viewer?.subaccountId || verse.userId || ''}:${layoutId}`,
+    composer ? `compose:${composer.mode}:${composer.seed?.id || 'new'}` : workId ? `work:${workId}` : `collection:${section}:${seriesKey}`, phone);
+  // Own the listener where this element's ref is attached. A child's layout
+  // effect runs before the parent host ref is attached on the first mount.
+  useVerseFieldReveal(rootRef, phone);
+  useVerseSystemBars(rootRef, phone, designStyle);
+
   // The canonical, host-POSITIONED onboarding bubble. Roots that place setup
   // themselves render `ShowcaseSetupRegion` from their own slot instead.
   const renderSetup = () => {
-    if (layoutOwnsSetup || !setupVisible) return null;
+    if (phone || layoutOwnsSetup || !setupVisible) return null;
     const completed = setupCompleted;
     return <div className={`sw-hang${setupOpen ? " open" : ""}`} data-role="showcase-setup">
       {setupOpen ? <div className="sw-hang-rail" id="sw-hang-rail" role="group" aria-label="Hang this wall">
@@ -503,11 +541,21 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     </div>;
   };
 
-  return <section className="sw" ref={rootRef} data-recipe="showcase_wall" data-showcase-surface="true"
+  return <section className={`sw${phone ? " sw-phone" : ""}`} ref={rootRef} data-recipe="showcase_wall" data-showcase-surface="true"
     data-showcase-mode={isPublic ? "public" : "member"} data-showcase-layout={layoutId}
     data-launcher-reserve={!isPublic ? "true" : undefined}
     data-design-bound={designStyle ? "true" : undefined} style={designStyle || undefined}
-    data-hang={setupVisible && !layoutOwnsSetup ? "true" : undefined}>
+    data-field-reveal={phone ? "contained" : undefined}
+    data-hang={!phone && setupVisible && !layoutOwnsSetup ? "true" : undefined}>
+    {phone && <ShowcasePhoneFrame model={model} emitIntent={emitIntent} />}
+    {sc.pendingManagement && <div className="sw-management-pending" role="status">
+      <span>A work change is awaiting confirmation.</span>
+      <button type="button" className="sw-iconbtn" aria-label="Check work change" onClick={async () => {
+        try { if (await actions.checkManagement()) confirmRora('Work state confirmed');
+          else failRora('The change is still unconfirmed. Nothing was resent.'); }
+        catch { failRora('The work could not be checked. Your request is kept.'); }
+      }}><RotateCcw size={20} /></button>
+    </div>}
     <LayoutRoot model={model} />
     {renderSetup()}
     {toast ? <div className="sw-toast" role="status">{toast}</div> : null}

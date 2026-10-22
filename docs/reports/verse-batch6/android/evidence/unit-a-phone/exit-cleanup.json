@@ -1,0 +1,14 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-21T00:20:36.351Z",
+  "ok": true,
+  "pid": "12814",
+  "value": {
+    "route": "/main/verses",
+    "search": "",
+    "reader": false,
+    "modals": 0,
+    "keyboard": 0,
+    "documentScroll": 0
+  }
+}

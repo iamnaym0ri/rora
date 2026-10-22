@@ -1,0 +1,52 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts tests/visual/verse-b6-showcase-operations.spec.ts tests/visual/verse-b6-showcase-inputs.spec.ts --grep leaving|SC-3|homeRail.*every composer --timeout=45000
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:4316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:34688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail whiteCube every composer input stays contained and retains its draft (45.4s)
+(node:32708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail mossAtelier every composer input stays contained and retains its draft (10.3s)
+  ok 3 tests\visual\verse-b6-showcase-operations.spec.ts:31:1 › SC-3 statement uses only tagline, keeps a dirty draft, retries the exact keyed request (7.0s)
+  ok 4 tests\visual\verse-b6-showcase-operations.spec.ts:77:1 › leaving during staging preserves newer draft text and never starts publication (7.1s)
+  ok 5 tests\visual\verse-b6-showcase-operations.spec.ts:96:1 › leaving an in-flight save retains its receipt without stealing the newer route (7.7s)
+
+
+  1) tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail whiteCube every composer input stays contained and retains its draft
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Target page, context or browser has been closed
+
+      16 |     await page.getByPlaceholder('Search commands').fill('Add a new work');
+      17 |     await page.getByRole('button', { name: /^Add a new work/ }).click();
+    > 18 |     await page.getByRole('button', { name: 'Advanced details' }).click();
+         |                                                                  ^
+      19 |     const editor = page.locator('[data-role="showcase-composer"]');
+      20 |     const inputs = editor.locator('input:not([type=file]):not([type=checkbox]), textarea');
+      21 |     expect(await inputs.count()).toBe(11);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-inputs.spec.ts:18:66
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-inputs-h-06635-ained-and-retains-its-draft\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-inputs-h-06635-ained-and-retains-its-draft\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-inputs-h-06635-ained-and-retains-its-draft\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail whiteCube every composer input stays contained and retains its draft
+  4 passed (1.5m)

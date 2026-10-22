@@ -1,0 +1,29 @@
+{
+  "evidence": "native",
+  "started": 1792628344594,
+  "tapped": 1792628344681,
+  "backFinished": 1792628344776,
+  "delayAfterTapMs": 0,
+  "locate": {
+    "evidence": "js-inspection",
+    "at": "2026-10-22T00:19:04.547Z",
+    "ok": true,
+    "pid": "22484",
+    "element": {
+      "x": 676,
+      "y": 1073,
+      "css": {
+        "x": 241,
+        "y": 382,
+        "w": 84,
+        "h": 44
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "input",
+      "label": "Stop 1 position value"
+    }
+  },
+  "source": "c1c0390257cb247ef3433fe02f9320f23784bddc",
+  "fixtureSha256": "956dd8212bceddf3191b458e9e781728d77f1fdebde157dd734df8739dd9fba1"
+}

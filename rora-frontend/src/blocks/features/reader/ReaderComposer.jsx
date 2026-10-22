@@ -123,6 +123,7 @@ export default function ReaderComposer({
     <div className="rd-compose" data-role="reader-composer">
       <h2 className="ct">{isEdit ? "Edit work" : "New work"}</h2>
 
+      <fieldset className="rd-compose-fields" disabled={busy || Boolean(draft.publishAttempt)}>
       <div className="rd-cfield">
         <label className="cl" htmlFor={field("title")}>Title</label>
         <input id={field("title")} className="rd-cinput title" value={draft.title} maxLength={200} required
@@ -239,6 +240,8 @@ export default function ReaderComposer({
         </fieldset>
       ) : null}
 
+      </fieldset>
+      {draft.publishAttempt ? <p className="rd-cmsg warn" role="status">Your original publication is kept while its outcome is checked. It will not be sent again.</p> : null}
       {offline ? (
         <p className="rd-cmsg warn" id={field("offline")} role="status">
           You are offline. Your draft is preserved here and can be saved once you reconnect.
@@ -248,12 +251,12 @@ export default function ReaderComposer({
 
       <div className="rd-cactions">
         <button type="button" className="rd-btn" onClick={onCancel} disabled={busy}>
-          <X size={15} strokeWidth={1.8} aria-hidden="true" /> Cancel
+          <X size={15} strokeWidth={1.8} aria-hidden="true" /><span className="rd-utility-label">Cancel</span>
         </button>
         <span className="sp" />
         <button type="button" className="rd-btn primary" onClick={onSubmit} disabled={!canSubmit} aria-busy={busy || undefined}>
           {busy ? <Loader2 size={15} className="rd-skel-spin" strokeWidth={2} aria-hidden="true" /> : <Check size={15} strokeWidth={2} aria-hidden="true" />}
-          {busy ? "Saving…" : isEdit ? "Save changes" : "Publish work"}
+          {busy ? "Saving…" : isEdit ? "Save changes" : draft.publishAttempt ? "Check publication" : "Publish work"}
         </button>
       </div>
     </div>

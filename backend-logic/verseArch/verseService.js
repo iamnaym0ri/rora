@@ -65,7 +65,16 @@ import {
 import {
   ReaderRuntimeError,
   resolveReaderRuntimeAuthority,
+  readerSetupProgress,
 } from "./recipes/readerRuntimeService.js";
+import {
+  readerCreateCommittedOutcome,
+  readerCreateFailureOutcome,
+  readerCreateOperation,
+  recoverReaderCreate,
+} from "./recipes/readerCreateReplay.js";
+import { verseDisplayName } from "../roraArch/contracts/verseDisplayName.js";
+import { nativeFontFamilyOf } from "../roraArch/contracts/verseNativeFont.js";
 import {
   projectShowcaseMetadata,
   isShowcaseManifest,
@@ -73,6 +82,7 @@ import {
 import {
   ShowcaseRuntimeError,
   resolveShowcaseRuntimeAuthority,
+  showcaseSetupProgress,
 } from "./recipes/showcaseRuntimeService.js";
 import {
   normalizeCollectionAtlasMetadata,
@@ -4801,6 +4811,16 @@ function projectMediaCollectionForResponse(value) {
   return value;
 }
 
+// VERSE-B6 C6-OP.1: one response shape for a recovered Reader create.
+function sendReaderCreateOutcome(res, outcome) {
+  for (const [name, value] of Object.entries(outcome.headers || {})) res.set?.(name, value);
+  if (outcome.row) {
+    return res.status(200).json({ ok: true, replayed: true, postId: outcome.row.id,
+      post: projectVersePostForResponse(outcome.row), ...(outcome.review ? { review: outcome.review } : {}) });
+  }
+  return res.status(outcome.status).json(outcome.body);
+}
+
 export function projectVersePostForResponse(post) {
   if (!post || typeof post !== "object") return post;
   const media = projectMediaCollectionForResponse(post.media);
@@ -5970,7 +5990,7 @@ async function ensureAestheticTrackerInitialized(userId, traceId, reqForLog) {
   }
 }
 
-async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder } = {}) {
+async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder, requestKey } = {}) {
   const safeMeta = Array.isArray(mediaMeta) ? mediaMeta : [];
   const out = [];
 
@@ -5992,7 +6012,10 @@ async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder }
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
     const meta = pendingMeta[i] || {};
-    const uploaded = await uploadToBucket({ file: f, folder });
+    // A keyed create (VERSE-B6 SR6-01) uploads to deterministic object keys,
+    // exactly as Main's keyed post does, so a racing retry overwrites rather
+    // than orphans.
+    const uploaded = await uploadToBucket({ file: f, folder, ...(requestKey ? { requestKey: `${requestKey}:${i}` } : {}) });
 
     out.push({
       id: meta.id || crypto.randomUUID(),
@@ -8514,7 +8537,15 @@ export async function resolveVerse(req, res) {
       if (await refuseIfContained(res, verseId, {
         blockAt: blockStatesFor(ACCESS_CLASS.DIRECT_ENTRY),
       })) return undefined;
-      return res.json({ verseId, traceId });
+      // VERSE-B6 C6-ID.F2 (U11): the earliest authorized source of a created
+      // Verse's official name and native font at cold entry, so the loading
+      // screen never shows the slug. Same gate as the preview, whose payload
+      // already carries both. Predefined Verses keep the client's fixed names
+      // ("Aesthetic Verse"), so they carry none here.
+      const identity = verse && verse.is_predefined !== true
+        ? { name: verseDisplayName(verse), nativeFontFamily: nativeFontFamilyOf(verse) }
+        : null;
+      return res.json({ verseId, ...(identity ? { identity } : {}), traceId });
     } catch (err) {
       logError({
         traceId,
@@ -10452,6 +10483,54 @@ function channelSlugFromChannelKey(channelKey) {
   return String(parts[parts.length - 1] || unscoped).trim().toLowerCase();
 }
 
+// VERSE-B6 CH-HIST-1: an opaque history position, bound to the room/channel it
+// came from. It only names a place in the list; every page re-runs the full
+// read authority.
+const CHAT_CURSOR_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CHAT_CURSOR_TIMESTAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,6})?(?:Z|([+-])(\d{2}):(\d{2}))$/;
+
+// SR6-08 (iMac #632): a real calendar instant, checked field by field on the
+// string itself, never through `Date` (which rolls Feb 30 into March and has
+// no microseconds). Year 1-9999, the month's actual days (Gregorian leap
+// years), hh:mm:ss without a leap second, and a real UTC offset (at most ±14:00).
+function isCursorTimestamp(text) {
+  const m = CHAT_CURSOR_TIMESTAMP.exec(text);
+  if (!m) return false;
+  const [year, month, day, hour, minute, second] = m.slice(1, 7).map(Number);
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (day > days || hour > 23 || minute > 59 || second > 59) return false;
+  if (m[8]) {
+    const offsetHours = Number(m[9]);
+    const offsetMinutes = Number(m[10]);
+    if (offsetMinutes > 59 || offsetHours > 14 || (offsetHours === 14 && offsetMinutes > 0)) return false;
+  }
+  return true;
+}
+
+function encodeChatHistoryCursor(row, { roomId, channelId }) {
+  return Buffer.from(JSON.stringify({ v: 1, t: String(row.created_at), i: String(row.id),
+    r: Number(roomId), c: channelId == null ? null : Number(channelId) })).toString("base64url");
+}
+
+function decodeChatHistoryCursor(raw, { roomId, channelId }) {
+  try {
+    const value = JSON.parse(Buffer.from(String(raw), "base64url").toString("utf8"));
+    if (value?.v !== 1 || Number(value.r) !== Number(roomId)
+        || (value.c == null ? channelId != null : Number(value.c) !== Number(channelId))) return null;
+    // SR6-08: only a canonical UUID and a strict ISO-8601 timestamptz
+    // (PostgREST's form, up to microseconds, kept as the exact string, never
+    // round-tripped through Date) may reach the keyset predicate.
+    const createdAt = String(value.t || "");
+    const id = String(value.i || "");
+    if (!isCursorTimestamp(createdAt) || !CHAT_CURSOR_UUID.test(id)) return null;
+    return { createdAt, id };
+  } catch {
+    return null;
+  }
+}
+
 export async function getChatMessages(req, res) {
   const traceId = getTraceId(req, res);
   try {
@@ -10462,6 +10541,8 @@ export async function getChatMessages(req, res) {
       channelKey: rawChannelKey,
       limit,
       before,
+      // VERSE-B6 CH-HIST-1: the opaque keyset cursor a previous page returned.
+      cursor: rawCursor,
       verseId: rawVerseId,
       // V2 — explicit room_id wins over the legacy (verseType, channelKey)
       // routing whenever the caller provides it.
@@ -10506,14 +10587,30 @@ export async function getChatMessages(req, res) {
       const senderSubaccountIds = await verseModel.listVerseSubAccountIds({ verseId: target.verseId });
       const senderSubaccountSet = new Set(senderSubaccountIds.map((id) => String(id)));
 
-      const messages = await verseModel.getRoomMessagesByRoomId({
+      // VERSE-B6 CH-HIST-1 (C6-CH-HIST): a keyset over (created_at, id), so
+      // no row is skipped at a page boundary, and `hasMore` from the raw fetch
+      // (one extra row), so a page the filters below thin out, or empty,
+      // never reads as the end of history. `before` (a timestamp) still works.
+      const pageSize = Math.max(1, Math.min(Number(limit || 50) || 50, 100));
+      const scope = { roomId: target.room.id, channelId: target.channel?.id ?? null };
+      let keyset = null;
+      if (rawCursor != null && rawCursor !== "") {
+        keyset = decodeChatHistoryCursor(rawCursor, scope);
+        if (!keyset) return res.status(400).json({ error: "Invalid history cursor", code: "CHAT_CURSOR_INVALID", traceId });
+      }
+      const fetched = await verseModel.getRoomMessagesByRoomId({
         roomId:    target.room.id,
         channelId: target.channel?.id ?? null,
         roomOnly:  !target.channel,
         senderSubaccountIds,
-        limit:     Math.min(Number(limit || 50), 100),
-        before:    before || null,
+        limit:     pageSize + 1,
+        before:    keyset ? null : (before || null),
+        keyset,
       });
+      const hasMore = fetched.length > pageSize;
+      const messages = fetched.slice(0, pageSize);
+      const oldest = messages[messages.length - 1];
+      const nextCursor = hasMore && oldest ? encodeChatHistoryCursor(oldest, scope) : null;
       const verseBoundMessages = messages.filter((message) => (
         message?.sender_subaccount_id == null
         || senderSubaccountSet.has(String(message.sender_subaccount_id))
@@ -10529,6 +10626,8 @@ export async function getChatMessages(req, res) {
           channel_id: target.channel?.id ?? null,
           source: target.channel ? "channel_id" : "room_id",
         },
+        nextCursor,
+        hasMore,
       });
     }
 
@@ -13617,6 +13716,9 @@ export async function deleteSearchHistory(req, res) {
 }
 
 export async function createAestheticPost(req, res) {
+  // A keyed Reader create (VERSE-B6 SR6-01) and its scope; read by the catch below.
+  let readerOperation = null;
+  let readerScope = null;
   try {
     const traceId = getTraceId(req);
     const meta = safeJsonParse(req.body?.meta, {});
@@ -13653,11 +13755,6 @@ export async function createAestheticPost(req, res) {
 
     const subAcc = await ensureSubaccount(ctx);
     if (!subAcc) throw new Error("No subaccount found for verseType");
-
-    const files = Array.isArray(req.files) ? req.files : [];
-    const media = await buildMediaFromMetaAndFiles(meta.mediaMeta, files, {
-      folder: `verse/${verseType}/posts/${userId}`,
-    });
 
     const caption = String(meta.caption || "").trim();
     const hashtags = normalizeHashtags(meta.hashtags);
@@ -13701,6 +13798,18 @@ export async function createAestheticPost(req, res) {
           fields: unsupportedReaderFields.slice(0, 12),
         });
       }
+      // VERSE-B6 C6-OP.1 (SR6-01..03): a keyed create is one durable B5
+      // operation. Recover a committed one FIRST, before any admission check
+      // that only a new create needs (references, body limits, the gate), so a
+      // retry learns the truth about its own earlier submission.
+      const keyed = await readerCreateOperation(req, meta, userId);
+      if (!keyed.ok) {
+        return res.status(400).json({ ok: false, error: "Invalid retry key.", code: keyed.code });
+      }
+      readerOperation = keyed.operation;
+      readerScope = { verseId: numericVerseId, userId };
+      const recovered = await recoverReaderCreate(readerOperation, readerScope);
+      if (recovered) return sendReaderCreateOutcome(res, recovered);
       const { reader, errors } = normalizeReaderMetadata(rawReaderCreate, { mode: "create" });
       if (errors.length) {
         return res
@@ -13725,6 +13834,13 @@ export async function createAestheticPost(req, res) {
         return res.status(400).json({ ok: false, error: "Reader work body is too long.", code: "READER_BODY_INVALID" });
       }
     }
+
+    const files = Array.isArray(req.files) ? req.files : [];
+    const media = await buildMediaFromMetaAndFiles(meta.mediaMeta, files, {
+      folder: `verse/${verseType}/posts/${userId}`,
+      // Keyed: a racing retry writes the same object keys, never orphans.
+      requestKey: readerOperation?.id,
+    });
 
     // Showcase Wall recipe (gallery_showcase.showcase_wall): Works are created
     // ONLY through the typed Showcase route, which owns publication authority,
@@ -13923,11 +14039,18 @@ export async function createAestheticPost(req, res) {
       ...v2,
       // Force the text-first archive semantics for Reader works.
       ...(readerMeta ? READER_FEED_V2 : {}),
+      // VERSE-B6 SR6-01: the durable receipt boundary for a keyed Reader create.
+      ...(readerMeta && readerOperation ? { operation: readerOperation } : {}),
       // Force the text_image/masonry/contextual semantics for Atlas entries.
       ...(collectionAtlasMeta ? COLLECTION_ATLAS_FEED_V2 : {}),
       // Force the image-dominant/masonry/gallery semantics for Discovery Loop.
       ...(discoveryLoopMeta ? DISCOVERY_LOOP_FEED_V2 : {}),
     });
+    // The other request carrying this key committed first (SR6-01): answer
+    // with that committed work's current truth; its side effects already ran.
+    if (post?.operationReplayed) {
+      return sendReaderCreateOutcome(res, await readerCreateCommittedOutcome(post, { verseId: numericVerseId, userId }));
+    }
     // Fence the bytes to match the post. Awaited rather than fired and
     // forgotten, unlike the embedding kick below: an unfenced object is
     // publicly cacheable from the moment the post exists, so the gap between
@@ -13977,6 +14100,10 @@ export async function createAestheticPost(req, res) {
       ...(gateBlock?.hold ? { review: { status: "in_review", reason: gateBlock.holdReason } } : {}) });
   } catch (e) {
     logger.error({ err: e, context: 'createAestheticPost' }, 'Create aesthetic post failed');
+    // A keyed Reader create never answers an ambiguous failure as definitive:
+    // a typed operation outcome, or "unknown — resend the same key", which the
+    // receipt boundary makes safe.
+    if (readerOperation) return sendReaderCreateOutcome(res, await readerCreateFailureOutcome(e, readerOperation, readerScope));
     res.status(400).json({ ok: false, error: e.message || "create failed" });
   }
 }
@@ -18543,6 +18670,15 @@ export async function updateVerseAdminConfig(req, res) {
         }
       }
     }
+    // Reader archive identity is public text like the Showcase wall's: the
+    // archive display name and (VERSE-B6 L8) the archive's own description.
+    if (incomingConfig.reader && typeof incomingConfig.reader === "object") {
+      for (const field of ["displayName", "description"]) {
+        if (Object.prototype.hasOwnProperty.call(incomingConfig.reader, field)) {
+          moderationFields.push(`reader.${field}`);
+        }
+      }
+    }
 
     if (moderationFields.length > 0) {
       const failingField = await findFailingVerseIdentityField({
@@ -19142,7 +19278,7 @@ export async function createVerseInvite(req, res) {
         if (!existingMembership) {
           const inboxMod = await import("../roraArch/services/inboxService.js");
           const inviter = req.user || {};
-          const verseName = verse.compiled_payload?.name || verse.slug || null;
+          const verseName = verseDisplayName(verse);
           const verseTagline = verse.builder_config?.tagline || null;
           const emitted = await inboxMod.emitVerseInviteReceived({
             inviterId: userId,
@@ -21017,9 +21153,11 @@ export async function getVerseRecipeStateHandler(req, res) {
     // the handler is already holding.
     let setupLiveChannels = [];
     let setupStarterTopics = new Map();
+    let setupRecipeKey = null;
     try {
       const instance = await getActiveRecipeInstanceForVerse(verseId);
       if (instance) {
+        setupRecipeKey = String(instance.recipe_key || "") || null;
         const verseRow = await verseModel.fetchVerseById(verseId);
         const compiledPayload = verseRow?.compiled_payload || null;
         const [{ data: liveRooms = [] } = {}, { data: liveChannels = [] } = {}] = await Promise.all([
@@ -21151,14 +21289,29 @@ export async function getVerseRecipeStateHandler(req, res) {
     // A key ABSENT from this array is not "not done" — it is "not observed",
     // and the reader falls back to the persisted record. `copy-invite` is the
     // one such key today: creating a link leaves no trace on the Verse.
+    //
+    // Reader and Showcase read their OWN Verse (VERSE-B6 L2, SC-1): the same
+    // derivation their surfaces show, with each row's Command Panel `commandId`.
+    // Every other recipe keeps the Channel Hub observer exactly as before.
     if (access.isOwner) {
-      out.setup_progress = deriveChannelHubSetupProgress({
-        liveChannels: setupLiveChannels,
-        generatedChannels: out.generated_resources?.channels || [],
-        starterTopicById: setupStarterTopics,
-        pins: out.pins,
-        messageCount: out.user_activity_summary?.messages_with_recipe_instance || 0,
-      });
+      if (setupRecipeKey === "reader" || setupRecipeKey === "showcase_wall") {
+        try {
+          out.setup_progress = setupRecipeKey === "reader"
+            ? await readerSetupProgress({ verseId, userId })
+            : await showcaseSetupProgress({ verseId, userId });
+        } catch (e) {
+          logger.warn({ err: e, verseId, where: "recipeState.setupProgress" }, "Recipe setup progress could not be read");
+          out.setup_progress = [];
+        }
+      } else {
+        out.setup_progress = deriveChannelHubSetupProgress({
+          liveChannels: setupLiveChannels,
+          generatedChannels: out.generated_resources?.channels || [],
+          starterTopicById: setupStarterTopics,
+          pins: out.pins,
+          messageCount: out.user_activity_summary?.messages_with_recipe_instance || 0,
+        });
+      }
     }
     if (typeof verseModel.listVerseDismissedSuggestions === "function") {
       try { out.dismissed_suggestions = await verseModel.listVerseDismissedSuggestions({ verseId, userId }); }
@@ -21171,6 +21324,42 @@ export async function getVerseRecipeStateHandler(req, res) {
           ? all
           : (all || []).filter((r) => Number(r.user_id) === Number(userId));
       } catch (e) { logger.warn({ err: e, verseId, where: "recipeState.access" }); }
+    }
+    // VERSE-B6 C6-CH-GRANT: the owner's active channel grants (who was admitted
+    // where), so the panel can show and revoke them. Owner only.
+    if (access.isOwner && typeof verseModel.listVerseChannelGrants === "function") {
+      try {
+        out.channel_grants = (await verseModel.listVerseChannelGrants({ verseId })).map((grant) => ({
+          id: String(grant.id),
+          channelId: Number(grant.channel_id),
+          userId: Number(grant.user_id),
+          accessRequestId: grant.access_request_id == null ? null : Number(grant.access_request_id),
+          grantedAt: grant.created_at,
+        }));
+      } catch (e) { logger.warn({ err: e, verseId, where: "recipeState.channelGrants" }); }
+    }
+    // VERSE-B6 S-GRANT-NAME: the owner's access lists name each member by their
+    // persona in THIS Verse (never the Main profile). Additive and owner-only:
+    // every row gains `member: { subaccountId, displayName }`, or `null` when the
+    // person has no active named seat here or the lookup failed.
+    if (access.isOwner && (out.access_requests?.length || out.channel_grants?.length)) {
+      let members = new Map();
+      try {
+        if (typeof verseModel.listChannelAccessMembers === "function") {
+          members = await verseModel.listChannelAccessMembers({
+            verseId,
+            userIds: [
+              ...(out.access_requests || []).map((request) => request.user_id),
+              ...(out.channel_grants || []).map((grant) => grant.userId),
+            ],
+          });
+        }
+      } catch (e) { logger.warn({ err: e, verseId, where: "recipeState.channelAccessMembers" }); }
+      const memberOf = (id) => members.get(Number(id)) || null;
+      out.access_requests = (out.access_requests || []).map((request) => ({ ...request, member: memberOf(request.user_id) }));
+      if (Array.isArray(out.channel_grants)) {
+        out.channel_grants = out.channel_grants.map((grant) => ({ ...grant, member: memberOf(grant.userId) }));
+      }
     }
     // parking2 §9 — moderation summary badge. Owner/mod only; the
     // moderation queue itself is fetched on sheet open. Quiet on
@@ -21284,6 +21473,12 @@ export async function createVerseChannelPinHandler(req, res) {
     });
     return res.status(201).json({ pin, traceId });
   } catch (err) {
+    // VERSE-B6 1.23: `verse_channel_pins (channel_id, message_id)` is unique,
+    // so a retry after a lost response (or a second tap) is "already pinned",
+    // a definitive answer the client confirms by reading the pins, never a 500.
+    if (err?.code === "23505") {
+      return res.status(409).json({ error: "That message is already pinned", code: "PIN_EXISTS", traceId });
+    }
     logError({ traceId, where: "createVerseChannelPinHandler", req, err });
     return sendError(res, traceId, 500, "Failed to create pin");
   }
@@ -21377,6 +21572,11 @@ export async function createVerseChannelAccessRequestHandler(req, res) {
     if (typeof verseModel.insertVerseChannelAccessRequest !== "function") {
       return sendError(res, traceId, 501, "Access request helper not present");
     }
+    // VERSE-B6 C6-CH-GRANT: a member the owner already admitted has nothing to ask.
+    if (typeof verseModel.hasActiveChannelGrant === "function"
+        && await verseModel.hasActiveChannelGrant({ channelId, userId })) {
+      return res.status(409).json({ error: "You already have access to this channel", code: "ACCESS_ALREADY_GRANTED", traceId });
+    }
     const note = typeof req.body?.note === "string" ? req.body.note.slice(0, 240) : null;
     const row = await verseModel.insertVerseChannelAccessRequest({
       verseId, channelId, userId, note,
@@ -21416,7 +21616,11 @@ export async function resolveVerseChannelAccessRequestHandler(req, res) {
     }
 
     const existing = await verseModel.getVerseChannelAccessRequest({ requestId, verseId });
-    if (!existing || String(existing.status || "").toLowerCase() !== "pending") {
+    const existingStatus = String(existing?.status || "").toLowerCase();
+    // A retried approval of a request this owner already approved reaches the
+    // approve function, which answers it from the committed grant (C6-CH-GRANT).
+    const approvalRetry = status === "approved" && existingStatus === "approved";
+    if (!existing || (existingStatus !== "pending" && !approvalRetry)) {
       return res.status(404).json({ error: "Access request unavailable", code: "ACCESS_REQUEST_UNAVAILABLE", traceId });
     }
     const channel = await verseModel.getVerseChannelById({ channelId: existing.channel_id });
@@ -21456,12 +21660,47 @@ export async function resolveVerseChannelAccessRequestHandler(req, res) {
       return res.status(404).json({ error: "Access request unavailable", code: "ACCESS_REQUEST_UNAVAILABLE", traceId });
     }
 
-    // No authoritative grant/capability row is defined for Channel Hub yet.
-    // Never claim approval when only a status field would change.
+    // VERSE-B6 owner Q6 (C6-CH-GRANT): approving writes the member's channel
+    // grant and marks the request approved in ONE transaction
+    // (`approve_channel_access_request_v1`), so an approval never reports
+    // success without admitting the member. Before the grants migration is
+    // applied the answer stays the typed 409 it has always been: a status flip
+    // alone grants nothing.
     if (status === "approved") {
-      return res.status(409).json({
-        error: "Access approval is unavailable until grant semantics are defined",
-        code: "ACCESS_APPROVAL_UNSUPPORTED",
+      let approval;
+      try {
+        if (typeof verseModel.approveChannelAccessRequest !== "function") {
+          throw Object.assign(new Error("access approval unavailable"), { code: "ACCESS_APPROVAL_UNAVAILABLE" });
+        }
+        approval = await verseModel.approveChannelAccessRequest({ verseId, requestId, ownerUserId: userId });
+      } catch (approvalError) {
+        if (approvalError?.code === "ACCESS_APPROVAL_UNAVAILABLE") {
+          return res.status(409).json({
+            error: "Access approval is unavailable until grant semantics are defined",
+            code: "ACCESS_APPROVAL_UNSUPPORTED",
+            traceId,
+          });
+        }
+        if (approvalError?.code === "ACCESS_REQUEST_UNAVAILABLE") {
+          return res.status(404).json({ error: "Access request unavailable", code: "ACCESS_REQUEST_UNAVAILABLE", traceId });
+        }
+        throw approvalError;
+      }
+      if (approval.outcome === "approved") {
+        await recordVerseAuditEvent({
+          verseId,
+          actorUserId: userId,
+          eventType: "access_request.resolved",
+          entityType: "verse_channel_access_request",
+          entityId: String(requestId),
+          summary: "Access request approved",
+          metadata: { status, channel_id: existing.channel_id, requester_id: existing.user_id, grant_id: approval.grantId },
+        });
+      }
+      return res.json({
+        request: { ...existing, status: "approved" },
+        grant: { id: approval.grantId, channelId: Number(existing.channel_id), userId: Number(existing.user_id), status: "active" },
+        ...(approval.outcome === "already_approved" ? { replayed: true } : {}),
         traceId,
       });
     }
@@ -21484,6 +21723,42 @@ export async function resolveVerseChannelAccessRequestHandler(req, res) {
   } catch (err) {
     logError({ traceId, where: "resolveVerseChannelAccessRequestHandler", req, err });
     return sendError(res, traceId, 500, "Failed to resolve access request");
+  }
+}
+
+// DELETE /verses/:id/channels/:channelId/grants/:userId   (VERSE-B6 C6-CH-GRANT)
+// The owner withdraws a member's channel grant. The row is kept as history;
+// the member's next read or write is decided by the channel policy alone.
+export async function revokeVerseChannelGrantHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    const verseId = Number(req.params.id);
+    const channelId = Number(req.params.channelId);
+    const memberUserId = Number(req.params.userId);
+    if (![verseId, channelId, memberUserId].every((value) => Number.isSafeInteger(value) && value > 0)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+    const revoked = typeof verseModel.revokeChannelGrant === "function"
+      ? await verseModel.revokeChannelGrant({ verseId, channelId, userId: memberUserId, revokerUserId: userId })
+      : null;
+    if (!revoked) return res.status(404).json({ error: "Channel grant not found", code: "CHANNEL_GRANT_NOT_FOUND", traceId });
+    await recordVerseAuditEvent({
+      verseId,
+      actorUserId: userId,
+      eventType: "channel_grant.revoked",
+      entityType: "verse_chat_channel_grant",
+      entityId: String(revoked.id),
+      summary: "Channel access withdrawn",
+      metadata: { channel_id: channelId, member_user_id: memberUserId },
+    });
+    return res.json({ revoked: true, grant: { id: String(revoked.id), channelId, userId: memberUserId, status: "revoked" }, traceId });
+  } catch (err) {
+    logError({ traceId, where: "revokeVerseChannelGrantHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to withdraw channel access");
   }
 }
 

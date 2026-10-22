@@ -1,0 +1,197 @@
+{
+  "route": "/verse/foundry-switchboard/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 12,
+      "y": 42,
+      "width": 44,
+      "height": 44,
+      "top": 42,
+      "right": 56,
+      "bottom": 86,
+      "left": 12
+    },
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Exit Verse",
+      "r": {
+        "x": 12,
+        "y": 42,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "right": 56,
+        "bottom": 86,
+        "left": 12
+      }
+    },
+    {
+      "text": "Open Verse menu",
+      "r": {
+        "x": 328,
+        "y": 42,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "right": 372,
+        "bottom": 86,
+        "left": 328
+      }
+    },
+    {
+      "text": "The Floor",
+      "r": {
+        "x": 20,
+        "y": 102,
+        "width": 245.45001220703125,
+        "height": 67.20000457763672,
+        "top": 102,
+        "right": 265.45001220703125,
+        "bottom": 169.20000457763672,
+        "left": 20
+      }
+    },
+    {
+      "text": "Search channels",
+      "r": {
+        "x": 320,
+        "y": 113.60000610351562,
+        "width": 44,
+        "height": 44,
+        "top": 113.60000610351562,
+        "right": 364,
+        "bottom": 157.60000610351562,
+        "left": 320
+      }
+    },
+    {
+      "text": "Open conversation\nWhat are you working on today?",
+      "r": {
+        "x": 20,
+        "y": 419.1444396972656,
+        "width": 334.0444641113281,
+        "height": 217.71112060546875,
+        "top": 419.1444396972656,
+        "right": 354.0444641113281,
+        "bottom": 636.8555603027344,
+        "left": 20
+      }
+    },
+    {
+      "text": "Shared observations 2\nWhat are you working on today?",
+      "r": {
+        "x": 20,
+        "y": 636.8555908203125,
+        "width": 334.0444641113281,
+        "height": 217.71112060546875,
+        "top": 636.8555908203125,
+        "right": 354.0444641113281,
+        "bottom": 854.5667114257812,
+        "left": 20
+      }
+    },
+    {
+      "text": "Shared observations 3\nWhat are you working on today?",
+      "r": {
+        "x": 20,
+        "y": 854.5667114257812,
+        "width": 334.0444641113281,
+        "height": 217.71112060546875,
+        "top": 854.5667114257812,
+        "right": 354.0444641113281,
+        "bottom": 1072.27783203125,
+        "left": 20
+      }
+    },
+    {
+      "text": "Shared observations 4\nWhat are you working on today?",
+      "r": {
+        "x": 20,
+        "y": 1072.27783203125,
+        "width": 334.0444641113281,
+        "height": 217.71112060546875,
+        "top": 1072.27783203125,
+        "right": 354.0444641113281,
+        "bottom": 1289.9889526367188,
+        "left": 20
+      }
+    },
+    {
+      "text": "Shared observations 5\nWhat are you working on today?",
+      "r": {
+        "x": 20,
+        "y": 1289.9888916015625,
+        "width": 334.0444641113281,
+        "height": 217.71112060546875,
+        "top": 1289.9888916015625,
+        "right": 354.0444641113281,
+        "bottom": 1507.7000122070312,
+        "left": 20
+      }
+    },
+    {
+      "text": "Shared observations 6\nWhat are you working on today?",
+      "r": {
+        "x": 20,
+        "y": 1507.7000732421875,
+        "width": 334.0444641113281,
+        "height": 217.71112060546875,
+        "top": 1507.7000732421875,
+        "right": 354.0444641113281,
+        "bottom": 1725.4111938476562,
+        "left": 20
+      }
+    },
+    {
+      "text": "Shared observations 7\nWhat are you working on today?",
+      "r": {
+        "x": 20,
+        "y": 1725.4111328125,
+        "width": 334.0444641113281,
+        "height": 217.71112060546875,
+        "top": 1725.4111328125,
+        "right": 354.0444641113281,
+        "bottom": 1943.1222534179688,
+        "left": 20
+      }
+    },
+    {
+      "text": "Shared observations 8\nWhat are you working on today?",
+      "r": {
+        "x": 20,
+        "y": 1943.122314453125,
+        "width": 334.0444641113281,
+        "height": 217.71112060546875,
+        "top": 1943.122314453125,
+        "right": 354.0444641113281,
+        "bottom": 2160.8334350585938,
+        "left": 20
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [],
+  "floor": 0,
+  "inert": false,
+  "inputs": [],
+  "text": "Kiln Assembly\nThe Floor\nWelcome\nCommunity\nMedia\n\nA community of makers, conversations and shared discoveries.\n\nOpen conversation\nWhat are you working on today?\nShared observations 2\nWhat are you working on today?\nShared observations 3\nWhat are you working on today?\nShared observations 4\nWhat are you working on today?\nShared observations 5\nWhat are you working on today?\nShared observations 6\nWhat are you working on today?\nShared observations 7\nWhat are you working on today?\nShared observations 8\nWhat are you working on today?"
+}

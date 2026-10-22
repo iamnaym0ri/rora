@@ -1,0 +1,19 @@
+/* An existing device sheet opened by a phone Verse carries its own scheme.
+   The unmarked Main sheet retains every existing rule in mobileExperience. */
+.rora-device-overlay[data-verse-device] { background: color-mix(in srgb, var(--vd-bg) 72%, transparent); }
+[data-verse-device] .rora-device-panel {
+  background: var(--vd-bg); color: var(--vd-fg); font-family: var(--vd-font);
+  border-color: color-mix(in srgb, var(--vd-fg) 24%, transparent);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-verse-device] .rora-device-panel :is(h2, p, strong, small) { color: inherit; }
+[data-verse-device] .rora-device-panel h2 { border-color: color-mix(in srgb, var(--vd-fg) 24%, transparent); }
+[data-verse-device] .rora-device-panel::before { background: color-mix(in srgb, var(--vd-fg) 40%, transparent); }
+[data-verse-device] .rora-device-panel button {
+  color: inherit; border-color: color-mix(in srgb, var(--vd-fg) 24%, transparent);
+  background: color-mix(in srgb, var(--vd-fg) 6%, var(--vd-bg));
+}
+[data-verse-device] .rora-device-panel button:active { background: color-mix(in srgb, var(--vd-fg) 14%, var(--vd-bg)); }
+[data-verse-device] .rora-device-panel button:focus-visible { outline-color: var(--vd-fg); }
+[data-verse-device] .rora-device-option-icon { background: color-mix(in srgb, var(--vd-fg) 10%, var(--vd-bg)); color: var(--vd-fg); }
+[data-verse-device] .rora-device-panel .rora-device-cancel { color: var(--vd-fg); background: transparent; display: grid; place-items: center; }

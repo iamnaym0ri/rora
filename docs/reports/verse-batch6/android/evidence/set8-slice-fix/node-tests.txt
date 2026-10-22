@@ -1,0 +1,12 @@
+✔ Retry-After seconds and dates are respected without granting resend (2.0257ms)
+✔ only definite typed noncommit permits correcting a rejected upload (0.899ms)
+✔ Verse writing depends on server access, and refresh keeps that decision (5.4632ms)
+✔ Q5 Main mute survives refresh; old and Main-native API responses stay writable (0.8985ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.094

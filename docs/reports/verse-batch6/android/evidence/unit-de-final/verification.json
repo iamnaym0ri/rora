@@ -1,0 +1,4034 @@
+{
+  "evidence": "Android component only; independent iPhone review pending",
+  "coverage": {
+    "D": 100,
+    "E": 194
+  },
+  "historicalHarnessFailures": [
+    "E-homeRail-whiteCube-V2-statement-200",
+    "E-nr1-reproduce-0"
+  ],
+  "checks": [
+    {
+      "name": "D-community_map-foundry-composer-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-foundry-composer-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-foundry-gif-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-foundry-gif-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-porcelain-composer-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-porcelain-composer-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-porcelain-gif-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-porcelain-gif-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-foundry-composer-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-foundry-composer-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-foundry-gif-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-foundry-gif-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-porcelain-composer-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-porcelain-composer-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-porcelain-gif-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-porcelain-gif-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-create-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-create-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-create-100-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-create-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-create-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-create-200-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-edit-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-edit-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-edit-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-edit-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-composer-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-composer-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-gif-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-gif-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-About-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-Identity-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-Profile-canvas-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-Profile-canvas-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-Profile-canvas-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-Profile-canvas-3-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-Profile-canvas-4-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-What-I-listen-to-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-What-I-listen-to-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-What-I-listen-to-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-About-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-Identity-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-Profile-canvas-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-Profile-canvas-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-Profile-canvas-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-Profile-canvas-3-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-Profile-canvas-4-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-What-I-listen-to-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-What-I-listen-to-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-What-I-listen-to-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-create-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-create-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-create-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-create-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-edit-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-edit-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-edit-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-edit-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-create-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-create-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-create-100-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-create-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-create-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-create-200-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-edit-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-edit-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-edit-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-edit-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-composer-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-composer-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-gif-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-gif-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-About-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-Identity-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-Profile-canvas-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-Profile-canvas-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-Profile-canvas-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-Profile-canvas-3-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-Profile-canvas-4-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-What-I-listen-to-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-What-I-listen-to-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-What-I-listen-to-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-About-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-Identity-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-Profile-canvas-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-Profile-canvas-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-Profile-canvas-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-Profile-canvas-3-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-Profile-canvas-4-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-What-I-listen-to-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-What-I-listen-to-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-What-I-listen-to-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-create-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-create-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-create-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-create-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-edit-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-edit-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-edit-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-edit-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-discussion-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-discussion-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-reply-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-reply-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-statement-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-statement-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-studio-color-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-studio-color-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-sw-compose-process-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-sw-compose-process-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-sw-compose-title-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-sw-compose-title-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-discussion-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-discussion-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-reply-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-reply-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-statement-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-statement-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-studio-color-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-studio-color-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-sw-compose-process-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-sw-compose-process-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-sw-compose-title-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-sw-compose-title-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-extra-mossAtelier-V1-field-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-extra-mossAtelier-V1-field-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-extra-whiteCube-V1-field-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-extra-whiteCube-V1-field-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-discussion-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-discussion-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-reply-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-reply-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-statement-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-statement-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-studio-color-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-studio-color-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-client-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-client-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-credits-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-credits-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-dimensions-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-dimensions-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-location-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-location-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-medium-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-medium-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-order-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-order-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-process-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-process-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-series-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-series-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-statement-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-statement-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-title-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-title-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-year-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-year-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-discussion-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-discussion-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-reply-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-reply-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-statement-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-statement-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-studio-color-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-studio-color-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-client-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-client-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-credits-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-credits-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-dimensions-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-dimensions-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-location-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-location-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-medium-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-medium-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-order-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-order-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-process-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-process-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-series-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-series-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-statement-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-statement-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-title-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-title-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-year-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-year-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-3-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-4-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-reproduce-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-discussion-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-discussion-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-reply-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-reply-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-statement-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-statement-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-studio-color-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-studio-color-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-sw-compose-process-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-sw-compose-process-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-sw-compose-title-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-sw-compose-title-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-discussion-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-discussion-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-reply-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-reply-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-statement-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-statement-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-studio-color-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-studio-color-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-sw-compose-process-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-sw-compose-process-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-sw-compose-title-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-sw-compose-title-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-edit-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-edit-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-menu-search-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-menu-search-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-edit-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-edit-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-menu-search-100-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-menu-search-200-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-diagnostics-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-diagnostics-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-insights-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-insights-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-logs-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-logs-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-members-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-members-input-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-members-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-members-input-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-overview-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-overview-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-recipe-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-recipe-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-file-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-file-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-file-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-file-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-100-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-200-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-text-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-text-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-text-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-text-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resources-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resources-input-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resources-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resources-input-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-setup-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-setup-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-diagnostics-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-diagnostics-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-insights-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-insights-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-logs-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-logs-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-members-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-members-input-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-members-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-members-input-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-overview-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-overview-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-recipe-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-recipe-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-file-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-file-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-file-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-file-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-100-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-200-2-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-text-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-text-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-text-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-text-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resources-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resources-input-100-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resources-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resources-input-200-1-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-setup-input-100-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-setup-input-200-0-keyboard.json",
+      "kind": "native keyboard geometry",
+      "pass": true
+    },
+    {
+      "name": "cleanup-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-foundry-composer-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-foundry-composer-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-foundry-gif-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-foundry-gif-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-porcelain-composer-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-porcelain-composer-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-porcelain-gif-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-porcelain-gif-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-foundry-composer-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-foundry-composer-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-foundry-gif-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-foundry-gif-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-porcelain-composer-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-porcelain-composer-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-porcelain-gif-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-porcelain-gif-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-create-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-create-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-create-100-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-create-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-create-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-create-200-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-edit-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-edit-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-edit-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-channel-edit-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-composer-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-composer-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-gif-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-gif-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-About-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-Identity-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-Profile-canvas-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-Profile-canvas-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-Profile-canvas-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-Profile-canvas-3-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-Profile-canvas-4-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-What-I-listen-to-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-What-I-listen-to-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-100-What-I-listen-to-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-About-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-Identity-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-Profile-canvas-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-Profile-canvas-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-Profile-canvas-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-Profile-canvas-3-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-Profile-canvas-4-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-What-I-listen-to-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-What-I-listen-to-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-profile-200-What-I-listen-to-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-create-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-create-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-create-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-create-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-edit-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-edit-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-edit-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-room-edit-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-create-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-create-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-create-100-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-create-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-create-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-create-200-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-edit-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-edit-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-edit-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-channel-edit-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-composer-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-composer-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-gif-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-gif-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-About-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-Identity-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-Profile-canvas-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-Profile-canvas-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-Profile-canvas-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-Profile-canvas-3-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-Profile-canvas-4-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-What-I-listen-to-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-What-I-listen-to-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-100-What-I-listen-to-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-About-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-Identity-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-Profile-canvas-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-Profile-canvas-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-Profile-canvas-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-Profile-canvas-3-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-Profile-canvas-4-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-What-I-listen-to-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-What-I-listen-to-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-profile-200-What-I-listen-to-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-create-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-create-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-create-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-create-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-edit-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-edit-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-edit-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-room-edit-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-discussion-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-discussion-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-reply-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-reply-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-statement-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-statement-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-studio-color-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-studio-color-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-sw-compose-process-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-sw-compose-process-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-sw-compose-title-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-sw-compose-title-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-discussion-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-discussion-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-reply-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-reply-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-statement-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-statement-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-studio-color-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-studio-color-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-sw-compose-process-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-sw-compose-process-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-sw-compose-title-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-sw-compose-title-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-extra-mossAtelier-V1-field-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-extra-mossAtelier-V1-field-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-extra-whiteCube-V1-field-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-extra-whiteCube-V1-field-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-discussion-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-discussion-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-reply-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-reply-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-statement-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-statement-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-studio-color-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-studio-color-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-client-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-client-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-credits-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-credits-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-dimensions-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-dimensions-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-location-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-location-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-medium-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-medium-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-order-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-order-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-process-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-process-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-series-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-series-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-statement-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-statement-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-title-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-title-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-year-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-year-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-discussion-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-discussion-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-reply-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-reply-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-statement-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-statement-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-studio-color-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-studio-color-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-client-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-client-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-credits-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-credits-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-dimensions-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-dimensions-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-location-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-location-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-medium-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-medium-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-order-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-order-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-process-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-process-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-series-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-series-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-statement-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-statement-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-title-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-title-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-year-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-sw-compose-year-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-3-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-4-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-reproduce-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-discussion-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-discussion-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-reply-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-reply-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-statement-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-statement-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-studio-color-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-studio-color-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-sw-compose-process-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-sw-compose-process-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-sw-compose-title-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-sw-compose-title-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-discussion-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-discussion-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-reply-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-reply-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-statement-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-statement-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-studio-color-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-studio-color-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-sw-compose-process-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-sw-compose-process-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-sw-compose-title-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-sw-compose-title-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-public-work-share-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-edit-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-edit-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-menu-search-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-menu-search-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-edit-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-edit-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-menu-search-100-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-menu-search-200-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-diagnostics-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-diagnostics-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-insights-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-insights-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-logs-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-logs-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-members-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-members-input-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-members-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-members-input-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-overview-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-overview-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-recipe-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-recipe-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-file-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-file-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-file-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-file-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-100-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-200-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-text-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-text-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-text-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-text-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resources-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resources-input-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resources-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resources-input-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-setup-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-setup-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-diagnostics-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-diagnostics-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-insights-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-insights-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-logs-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-logs-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-members-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-members-input-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-members-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-members-input-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-overview-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-overview-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-recipe-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-recipe-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-file-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-file-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-file-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-file-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-100-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-200-2-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-text-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-text-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-text-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-text-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resources-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resources-input-100-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resources-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resources-input-200-1-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-setup-input-100-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-setup-input-200-0-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "prerestore-status.json",
+      "kind": "native Back dismisses IME",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-foundry-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "D-community_map-porcelain-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "D-final-color-foundry-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "D-final-color-porcelain-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-foundry-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "D-stage_forward_rail-porcelain-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-foundry-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "D-switchboard-porcelain-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-gallery-return.json",
+      "kind": "gallery return",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-gallery-return.json",
+      "kind": "gallery return",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-chooser-baseline-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-chooser-final-mossAtelier-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-chooser-final-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-extra-mossAtelier-unbound-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-extra-mossAtelier-V1-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-extra-whiteCube-unbound-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-extra-whiteCube-V1-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-gallery-return.json",
+      "kind": "gallery return",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-gallery-return.json",
+      "kind": "gallery return",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-media-homeRail-mossAtelier-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-media-homeRail-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-media-promenade-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-gallery-return.json",
+      "kind": "gallery return",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-gallery-return.json",
+      "kind": "gallery return",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-role-member-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-role-visitor-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-discussion-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-discussion-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-reply-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-reply-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-statement-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-statement-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-studio-color-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-studio-color-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-sw-compose-process-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-sw-compose-process-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-sw-compose-title-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-mossAtelier-V2-sw-compose-title-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-discussion-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-discussion-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-reply-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-reply-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-statement-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-statement-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-studio-color-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-studio-color-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-sw-compose-process-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-sw-compose-process-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-sw-compose-title-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-cabinet-whiteCube-V2-sw-compose-title-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-extra-mossAtelier-V1-field-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-extra-mossAtelier-V1-field-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-extra-whiteCube-V1-field-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-extra-whiteCube-V1-field-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-discussion-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-discussion-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-reply-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-reply-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-statement-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-statement-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-studio-color-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-studio-color-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-client-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-client-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-credits-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-credits-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-dimensions-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-dimensions-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-location-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-location-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-medium-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-medium-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-order-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-order-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-process-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-process-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-series-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-series-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-statement-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-statement-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-title-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-title-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-year-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-mossAtelier-V2-sw-compose-year-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-studio-color-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-homeRail-whiteCube-V2-studio-color-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-2-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-3-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-nr1-corner-4-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-discussion-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-discussion-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-reply-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-reply-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-statement-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-statement-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-studio-color-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-studio-color-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-sw-compose-process-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-sw-compose-process-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-sw-compose-title-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-mossAtelier-V2-sw-compose-title-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-discussion-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-discussion-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-reply-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-reply-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-statement-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-statement-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-studio-color-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-studio-color-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-sw-compose-process-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-sw-compose-process-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-sw-compose-title-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-promenade-whiteCube-V2-sw-compose-title-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-edit-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-edit-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-menu-search-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-mossAtelier-menu-search-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-edit-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-edit-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-menu-search-100-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-secondary-whiteCube-menu-search-200-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-diagnostics-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-diagnostics-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-insights-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-insights-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-logs-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-logs-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-members-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-members-input-100-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-members-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-members-input-200-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-overview-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-overview-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-recipe-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-recipe-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-file-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-file-100-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-file-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-file-200-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-100-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-100-2-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-200-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-link-200-2-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-text-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-text-100-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-text-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resource-text-200-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resources-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resources-input-100-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resources-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-resources-input-200-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-setup-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-mossAtelier-setup-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-diagnostics-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-diagnostics-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-insights-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-insights-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-logs-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-logs-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-members-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-members-input-100-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-members-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-members-input-200-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-overview-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-overview-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-recipe-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-recipe-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-file-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-file-100-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-file-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-file-200-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-100-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-100-2-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-200-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-link-200-2-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-text-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-text-100-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-text-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resource-text-200-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resources-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resources-input-100-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resources-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-resources-input-200-1-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-setup-input-100-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-tasks-whiteCube-setup-input-200-0-retained.json",
+      "kind": "input destination retained after immediate Back",
+      "pass": true
+    },
+    {
+      "name": "E-media-homeRail-mossAtelier-loaded.json",
+      "kind": "synthetic authorized bytes through native blob loader",
+      "pass": true
+    },
+    {
+      "name": "E-media-homeRail-mossAtelier-portrait-loaded.json",
+      "kind": "synthetic authorized bytes through native blob loader",
+      "pass": true
+    },
+    {
+      "name": "E-media-homeRail-whiteCube-loaded.json",
+      "kind": "synthetic authorized bytes through native blob loader",
+      "pass": true
+    },
+    {
+      "name": "E-media-homeRail-whiteCube-portrait-loaded.json",
+      "kind": "synthetic authorized bytes through native blob loader",
+      "pass": true
+    },
+    {
+      "name": "E-media-promenade-whiteCube-loaded.json",
+      "kind": "synthetic authorized bytes through native blob loader",
+      "pass": true
+    },
+    {
+      "name": "E-chooser-final-mossAtelier-100-appearance.json",
+      "kind": "native chooser uses Verse palette and icon Cancel",
+      "pass": true
+    },
+    {
+      "name": "E-chooser-final-mossAtelier-200-appearance.json",
+      "kind": "native chooser uses Verse palette and icon Cancel",
+      "pass": true
+    },
+    {
+      "name": "E-chooser-final-whiteCube-100-appearance.json",
+      "kind": "native chooser uses Verse palette and icon Cancel",
+      "pass": true
+    },
+    {
+      "name": "E-chooser-final-whiteCube-200-appearance.json",
+      "kind": "native chooser uses Verse palette and icon Cancel",
+      "pass": true
+    },
+    {
+      "name": "preservation.json",
+      "kind": "exact ordinary installed bytes and owner data retained",
+      "pass": true
+    },
+    {
+      "name": "cleanup-status.json",
+      "kind": "launcher and no keyboard lock or forward",
+      "pass": true
+    },
+    {
+      "name": "final-artifact.json",
+      "kind": "ordinary artifact has no fixture hooks",
+      "pass": true
+    }
+  ],
+  "failed": []
+}

@@ -47,6 +47,8 @@ import "../../verse-reader.css";
 import "../../verse-reader-ink-archive.css";
 import "../../verse-reader-reading-room.css";
 import "../../verse-reader-broadsheet.css";
+import "../../verse-reader-phone.css";
+import "../../verse-reader-secondary-phone.css";
 
 export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data = {}, behavior = {} }) {
   const verse = useVerse();
@@ -105,8 +107,8 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
   const identity = useMemo(() => {
     const verseTitle = runtime?.identity?.verseTitle || ui.title || "Reader Archive";
     const archiveTitle = runtime?.identity?.title || ui.archiveDisplayName || verseTitle;
-    const archiveDescription = runtime?.identity?.description || ui.subtitle || ui.description
-      || "A quiet publishing archive for written work and references.";
+    const archiveDescription = runtime?.identity?.description ?? (ui.subtitle || ui.description
+      || "A quiet publishing archive for written work and references.");
     // Curator identity is the exact Verse owner's active subaccount. When the
     // server has not projected one yet it stays a stable role label — it never
     // degrades into the archive's own name.

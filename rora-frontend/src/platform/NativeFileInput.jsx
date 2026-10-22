@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router';
-import { Camera, FolderOpen, Images, Settings } from 'lucide-react';
+import { Camera, FolderOpen, Images, Settings, X } from 'lucide-react';
 import { isNativeIOS, isNativeTrial } from './native.js';
 import { acceptsJpeg, capturePhoto, captureRestore, openDeviceSettings } from './devicePicker.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { useDismissLayer } from './useDismissLayer.js';
 import { useSwipeDownToClose } from './useSwipeDownToClose.js';
 import useModalFocus from '../main/mobile/useModalFocus.js';
+import { verseDeviceAppearance } from './verseDeviceAppearance.js';
+import './verseDeviceAppearance.css';
 
 /** Drop-in File input: original validation, upload identities and progress own
  * the File objects. Browser/WebView native document pickers keep URI access in
@@ -28,6 +30,7 @@ export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, a
   // File menu, so Rora's chooser is not shown there; the selection still goes
   // through deliver() (account boundary, HEIC refusal). Android keeps it.
   const systemChooser = isNativeIOS();
+  const verseAppearance = state ? verseDeviceAppearance(input.current) : undefined;
   function close() { active.current?.abort(); active.current = null; generation.current = null; setState(null); }
   useDismissLayer(Boolean(state), close);
   useModalFocus({ active: Boolean(state), containerRef: panel, onEscape: close });
@@ -96,7 +99,7 @@ export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, a
         if (!disabled) { generation.current = nativeSessionBoundary.capture(); setState({}); }
       }}
       onChange={event => { if (!native) onChange?.(event); else deliver(event.target.files); }} />
-    {state && createPortal(<div className="rora-device-overlay" onClick={event => { if (event.target === event.currentTarget && !state.busy) close(); }}>
+    {state && createPortal(<div className="rora-device-overlay" data-verse-device={verseAppearance ? 'true' : undefined} style={verseAppearance} onClick={event => { if (event.target === event.currentTarget && !state.busy) close(); }}>
       <section ref={panel} role="dialog" aria-modal="true" aria-label="Choose attachment" className="rora-device-panel">
         <h2>Choose attachment</h2>
         {state.message && <p role="status">{state.message}</p>}
@@ -106,7 +109,7 @@ export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, a
           <ChooserOption icon={<FolderOpen size={19} />} label="Choose files" detail="Anything saved on your phone" onClick={() => chooseFiles(false)} />
           {state.settings && <ChooserOption icon={<Settings size={19} />} label="Open phone settings" detail="Allow Rora to use the camera" onClick={() => { void openDeviceSettings().catch(() => setState({ message: 'Open your phone settings and select Rora to change camera access.' })); }} />}
         </div>}
-        <button type="button" className="rora-device-cancel" onClick={close}>Cancel</button>
+        <button type="button" className="rora-device-cancel" aria-label={verseAppearance ? 'Cancel' : undefined} onClick={close}>{verseAppearance ? <X size={20} aria-hidden="true" /> : 'Cancel'}</button>
       </section>
     </div>, document.body)}
   </>;

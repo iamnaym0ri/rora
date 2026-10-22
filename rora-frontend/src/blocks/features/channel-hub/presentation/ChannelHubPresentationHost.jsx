@@ -16,6 +16,8 @@
 // The host itself holds no authority: it validates the layout id against the
 // static registry and otherwise passes its props straight through.
 
+import useMobileViewport from "../../../../main/mobile/useMobileViewport.js";
+import ChannelHubPhone from "./ChannelHubPhone.jsx";
 import { useMemo, useRef } from "react";
 
 import ChannelHubPresentationUnavailable from "../runtime/ChannelHubPresentationUnavailable.jsx";
@@ -28,6 +30,9 @@ import {
 } from "./channelHubLayoutRegistry.js";
 
 const DEFAULT_NETWORK = Object.freeze({ state: NETWORK_STATE.READY });
+// Focus the restored scroll owner, not its first channel: focusing a child
+// would scroll a later room back to the start after native Back.
+const PHONE_FOCUS_RECOVERY = Object.freeze({ stageSelector: '.sbw-stage', targets: ['.ch-phone-floor'] });
 
 export default function ChannelHubPresentationHost({
   /* The resolved semantic layout id. Production passes the canonical value;
@@ -64,8 +69,11 @@ export default function ChannelHubPresentationHost({
   onIntent,
   onMarkChannelRead,
   onOpenCommand,
+  onLoadRooms,
+  onRetryRooms,
 }) {
   const rootRef = useRef(null);
+  const { isPhone } = useMobileViewport();
   const resolved = resolveChannelHubLayout(layoutId);
   const entry = resolved.entry;
 
@@ -78,7 +86,7 @@ export default function ChannelHubPresentationHost({
     verseId: domain?.verseId,
     onIntent,
     rootRef,
-    focusRecovery: entry?.focusRecovery || null,
+    focusRecovery: isPhone ? PHONE_FOCUS_RECOVERY : entry?.focusRecovery || null,
   });
 
   const model = useMemo(
@@ -109,7 +117,7 @@ export default function ChannelHubPresentationHost({
     );
   }
 
-  const Root = entry.Root;
+  const Root = isPhone ? ChannelHubPhone : entry.Root;
   return (
     <Root
       rootRef={rootRef}
@@ -138,6 +146,8 @@ export default function ChannelHubPresentationHost({
       onIntent={onIntent}
       onMarkChannelRead={onMarkChannelRead}
       onOpenCommand={onOpenCommand}
+      onLoadRooms={onLoadRooms}
+      onRetryRooms={onRetryRooms}
     />
   );
 }

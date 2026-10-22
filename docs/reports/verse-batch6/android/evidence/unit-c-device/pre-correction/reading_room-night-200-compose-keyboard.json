@@ -1,0 +1,5012 @@
+{
+  "route": "https://b6-reader-fixture.local/verse/reading-room-1/feed?section=archive&topic=essays",
+  "outer": 0,
+  "viewport": {
+    "width": 384,
+    "height": 832,
+    "visible": 474,
+    "keyboardCover": 358
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "scroll": 0,
+  "focused": "INPUT",
+  "field": {
+    "x": 20,
+    "y": 204.35000610351562,
+    "width": 344,
+    "height": 66.17778015136719,
+    "top": 204.35000610351562,
+    "right": 364,
+    "bottom": 270.5277862548828,
+    "left": 20
+  },
+  "rows": [
+    {
+      "text": "Back",
+      "rect": {
+        "x": 12,
+        "y": 42.79999923706055,
+        "width": 44,
+        "height": 44,
+        "top": 42.79999923706055,
+        "right": 56,
+        "bottom": 86.79999923706055,
+        "left": 12
+      }
+    },
+    {
+      "text": "Open Verse menu",
+      "rect": {
+        "x": 328,
+        "y": 42.79999923706055,
+        "width": 44,
+        "height": 44,
+        "top": 42.79999923706055,
+        "right": 372,
+        "bottom": 86.79999923706055,
+        "left": 328
+      }
+    },
+    {
+      "text": "NEW WORK",
+      "rect": {
+        "x": 20,
+        "y": 113.60000610351562,
+        "width": 344,
+        "height": 26,
+        "top": 113.60000610351562,
+        "right": 364,
+        "bottom": 139.60000610351562,
+        "left": 20
+      }
+    },
+    {
+      "text": "INPUT",
+      "rect": {
+        "x": 20,
+        "y": 204.35000610351562,
+        "width": 344,
+        "height": 66.17778015136719,
+        "top": 204.35000610351562,
+        "right": 364,
+        "bottom": 270.5277862548828,
+        "left": 20
+      }
+    },
+    {
+      "text": "TEXTAREA",
+      "rect": {
+        "x": 20,
+        "y": 337.27777099609375,
+        "width": 344,
+        "height": 123.42222595214844,
+        "top": 337.27777099609375,
+        "right": 364,
+        "bottom": 460.6999969482422,
+        "left": 20
+      }
+    },
+    {
+      "text": "INPUT",
+      "rect": {
+        "x": 34.71111297607422,
+        "y": 670.5111083984375,
+        "width": 1,
+        "height": 1,
+        "top": 670.5111083984375,
+        "right": 35.71111297607422,
+        "bottom": 671.5111083984375,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "text": "TEXTAREA",
+      "rect": {
+        "x": 20,
+        "y": 1008.1000366210938,
+        "width": 344,
+        "height": 160,
+        "top": 1008.1000366210938,
+        "right": 364,
+        "bottom": 1168.1000366210938,
+        "left": 20
+      }
+    },
+    {
+      "text": "INPUT",
+      "rect": {
+        "x": 36.71111297607422,
+        "y": 1273.9888916015625,
+        "width": 18,
+        "height": 18,
+        "top": 1273.9888916015625,
+        "right": 54.71111297607422,
+        "bottom": 1291.9888916015625,
+        "left": 36.71111297607422
+      }
+    },
+    {
+      "text": "INPUT",
+      "rect": {
+        "x": 20,
+        "y": 1431.6500244140625,
+        "width": 344,
+        "height": 69.02222442626953,
+        "top": 1431.6500244140625,
+        "right": 364,
+        "bottom": 1500.672248840332,
+        "left": 20
+      }
+    },
+    {
+      "text": "Public",
+      "rect": {
+        "x": 23.711111068725586,
+        "y": 1585.1556396484375,
+        "width": 114.40555572509766,
+        "height": 44,
+        "top": 1585.1556396484375,
+        "right": 138.11666679382324,
+        "bottom": 1629.1556396484375,
+        "left": 23.711111068725586
+      }
+    },
+    {
+      "text": "Members",
+      "rect": {
+        "x": 141.11666870117188,
+        "y": 1585.1556396484375,
+        "width": 128.80555725097656,
+        "height": 44,
+        "top": 1585.1556396484375,
+        "right": 269.92222595214844,
+        "bottom": 1629.1556396484375,
+        "left": 141.11666870117188
+      }
+    },
+    {
+      "text": "Private",
+      "rect": {
+        "x": 272.9222412109375,
+        "y": 1585.1556396484375,
+        "width": 128.80555725097656,
+        "height": 44,
+        "top": 1585.1556396484375,
+        "right": 401.72779846191406,
+        "bottom": 1629.1556396484375,
+        "left": 272.9222412109375
+      }
+    },
+    {
+      "text": "INPUT",
+      "rect": {
+        "x": 20,
+        "y": 1699.61669921875,
+        "width": 344,
+        "height": 69.02222442626953,
+        "top": 1699.61669921875,
+        "right": 364,
+        "bottom": 1768.6389236450195,
+        "left": 20
+      }
+    },
+    {
+      "text": "INPUT",
+      "rect": {
+        "x": 36.71111297607422,
+        "y": 2039.6500244140625,
+        "width": 18,
+        "height": 18,
+        "top": 2039.6500244140625,
+        "right": 54.71111297607422,
+        "bottom": 2057.6500244140625,
+        "left": 36.71111297607422
+      }
+    },
+    {
+      "text": "INPUT",
+      "rect": {
+        "x": 36.71111297607422,
+        "y": 2250.072265625,
+        "width": 18,
+        "height": 18,
+        "top": 2250.072265625,
+        "right": 54.71111297607422,
+        "bottom": 2268.072265625,
+        "left": 36.71111297607422
+      }
+    },
+    {
+      "text": "INPUT",
+      "rect": {
+        "x": 36.71111297607422,
+        "y": 2314.89453125,
+        "width": 18,
+        "height": 18,
+        "top": 2314.89453125,
+        "right": 54.71111297607422,
+        "bottom": 2332.89453125,
+        "left": 36.71111297607422
+      }
+    },
+    {
+      "text": "INPUT",
+      "rect": {
+        "x": 36.71111297607422,
+        "y": 2416.11669921875,
+        "width": 18,
+        "height": 18,
+        "top": 2416.11669921875,
+        "right": 54.71111297607422,
+        "bottom": 2434.11669921875,
+        "left": 36.71111297607422
+      }
+    },
+    {
+      "text": "INPUT",
+      "rect": {
+        "x": 36.71111297607422,
+        "y": 2517.3388671875,
+        "width": 18,
+        "height": 18,
+        "top": 2517.3388671875,
+        "right": 54.71111297607422,
+        "bottom": 2535.3388671875,
+        "left": 36.71111297607422
+      }
+    },
+    {
+      "text": "Cancel",
+      "rect": {
+        "x": 20,
+        "y": 2588.25,
+        "width": 60.42222213745117,
+        "height": 44,
+        "top": 2588.25,
+        "right": 80.42222213745117,
+        "bottom": 2632.25,
+        "left": 20
+      }
+    },
+    {
+      "text": "Publish work",
+      "rect": {
+        "x": 20,
+        "y": 2642.25,
+        "width": 270.022216796875,
+        "height": 60.0444450378418,
+        "top": 2642.25,
+        "right": 290.022216796875,
+        "bottom": 2702.294445037842,
+        "left": 20
+      }
+    }
+  ],
+  "failures": [
+    {
+      "text": "Private",
+      "rect": {
+        "x": 272.9222412109375,
+        "y": 1585.1556396484375,
+        "width": 128.80555725097656,
+        "height": 44,
+        "top": 1585.1556396484375,
+        "right": 401.72779846191406,
+        "bottom": 1629.1556396484375,
+        "left": 272.9222412109375
+      }
+    }
+  ],
+  "contrast": {
+    "rows": [
+      {
+        "text": "Night Rooms",
+        "tag": "SPAN",
+        "class": "nm",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"Source Serif Pro\", Georgia, serif",
+        "size": "32px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          19,
+          24,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.907788342916575,
+        "chain": [
+          {
+            "class": "nm",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-chrome",
+            "background": "rgb(19, 24, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "New work",
+        "tag": "H2",
+        "class": "ct",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "20px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "ct",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Title",
+        "tag": "LABEL",
+        "class": "cl",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "The title of this work",
+        "tag": "INPUT",
+        "class": "rd-cinput title",
+        "placeholder": true,
+        "disabled": false,
+        "font": "\"Cormorant Garamond\", Georgia, serif",
+        "size": "32px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.6938454625376025,
+        "chain": [
+          {
+            "class": "rd-cinput title",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Abstract",
+        "tag": "LABEL",
+        "class": "cl",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "deck / summary",
+        "tag": "SPAN",
+        "class": "opt",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "19px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.83087975020102,
+        "chain": [
+          {
+            "class": "opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "A short abstract or deck that introduces the work.",
+        "tag": "TEXTAREA",
+        "class": "rd-cinput abstract",
+        "placeholder": true,
+        "disabled": false,
+        "font": "Spectral, Georgia, \"Times New Roman\", serif",
+        "size": "32px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.6938454625376025,
+        "chain": [
+          {
+            "class": "rd-cinput abstract",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Work file",
+        "tag": "SPAN",
+        "class": "cl",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "instead of pasting",
+        "tag": "SPAN",
+        "class": "opt",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "19px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.83087975020102,
+        "chain": [
+          {
+            "class": "opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Choose a PDF, text file, or image",
+        "tag": "SPAN",
+        "class": "t",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "27px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.271975918448973,
+        "chain": [
+          {
+            "class": "t",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "info",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-workfile-pick",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-workfile",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "PDF, TXT, Markdown, CSV, JSON, JPG, PNG, WebP, or GIF · 12 MB max",
+        "tag": "SPAN",
+        "class": "d",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "21px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.124807628176018,
+        "chain": [
+          {
+            "class": "d",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "info",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-workfile-pick",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-workfile",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Public work files use a permanent public link. Only publish files that are safe to share openly.",
+        "tag": "P",
+        "class": "hint",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "23px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.83087975020102,
+        "chain": [
+          {
+            "class": "hint",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Body",
+        "tag": "LABEL",
+        "class": "cl",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "optional with a file",
+        "tag": "SPAN",
+        "class": "opt",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "19px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.83087975020102,
+        "chain": [
+          {
+            "class": "opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Write here, paste the work, or upload a file above. Paragraph breaks become the reading rhythm.",
+        "tag": "TEXTAREA",
+        "class": "rd-cinput body",
+        "placeholder": true,
+        "disabled": false,
+        "font": "Spectral, Georgia, \"Times New Roman\", serif",
+        "size": "32px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.6938454625376025,
+        "chain": [
+          {
+            "class": "rd-cinput body",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Open a discussion for this work",
+        "tag": "SPAN",
+        "class": "t",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.271975918448973,
+        "chain": [
+          {
+            "class": "t",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "info",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-attach discussion-choice",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "This choice is fixed after publication in Reader v1.",
+        "tag": "SPAN",
+        "class": "d",
+        "placeholder": false,
+        "disabled": false,
+        "font": "Spectral, Georgia, \"Times New Roman\", serif",
+        "size": "24px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.124807628176018,
+        "chain": [
+          {
+            "class": "d",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "info",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-attach discussion-choice",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Topic",
+        "tag": "LABEL",
+        "class": "cl",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-crow",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Unfiled",
+        "tag": "INPUT",
+        "class": "rd-cinput",
+        "placeholder": true,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "32px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.6938454625376025,
+        "chain": [
+          {
+            "class": "rd-cinput",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-crow",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Visibility",
+        "tag": "SPAN",
+        "class": "cl",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-crow",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Public",
+        "tag": "BUTTON",
+        "class": "on",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "rgb(13, 16, 20)",
+        "compositedForeground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "compositedBackground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 17.032540020845968,
+        "chain": [
+          {
+            "class": "on",
+            "background": "rgb(242, 242, 242)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-seg",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-crow",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Members",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.6938454625376025,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-seg",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-crow",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Private",
+        "tag": "BUTTON",
+        "class": "",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "24px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.6938454625376025,
+        "chain": [
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-seg",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-crow",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Source label",
+        "tag": "LABEL",
+        "class": "cl",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "optional",
+        "tag": "SPAN",
+        "class": "opt",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "19px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.83087975020102,
+        "chain": [
+          {
+            "class": "opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "e.g. Journal of Field Notes, Vol. 2",
+        "tag": "INPUT",
+        "class": "rd-cinput",
+        "placeholder": true,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "32px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 7.6938454625376025,
+        "chain": [
+          {
+            "class": "rd-cinput",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Attach references",
+        "tag": "LEGEND",
+        "class": "cl",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "25px",
+        "foreground": "rgb(173, 174, 175)",
+        "compositedForeground": [
+          173,
+          174,
+          175,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 8.580797367324879,
+        "chain": [
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield rd-cattach",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "from the shelf",
+        "tag": "SPAN",
+        "class": "opt",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "19px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.83087975020102,
+        "chain": [
+          {
+            "class": "opt",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "cl",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield rd-cattach",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Primary Source Paper (1974 reprint, annotated by the Marginalia Working Group, second corrected impression)",
+        "tag": "SPAN",
+        "class": "t",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.271975918448973,
+        "chain": [
+          {
+            "class": "t",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "info",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-attach",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield rd-cattach",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "pdf",
+        "tag": "SPAN",
+        "class": "ty",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "18px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.124807628176018,
+        "chain": [
+          {
+            "class": "ty",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-attach",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield rd-cattach",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Source Link",
+        "tag": "SPAN",
+        "class": "t",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.271975918448973,
+        "chain": [
+          {
+            "class": "t",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "info",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-attach",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield rd-cattach",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "link",
+        "tag": "SPAN",
+        "class": "ty",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "18px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.124807628176018,
+        "chain": [
+          {
+            "class": "ty",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-attach",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield rd-cattach",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Member Note",
+        "tag": "SPAN",
+        "class": "t",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.271975918448973,
+        "chain": [
+          {
+            "class": "t",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "info",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-attach",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield rd-cattach",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "text",
+        "tag": "SPAN",
+        "class": "ty",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "18px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.124807628176018,
+        "chain": [
+          {
+            "class": "ty",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-attach",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield rd-cattach",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Field Recording Index",
+        "tag": "SPAN",
+        "class": "t",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.271975918448973,
+        "chain": [
+          {
+            "class": "t",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "info",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-attach",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield rd-cattach",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "file",
+        "tag": "SPAN",
+        "class": "ty",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "18px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.124807628176018,
+        "chain": [
+          {
+            "class": "ty",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-attach",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield rd-cattach",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Plate IV",
+        "tag": "SPAN",
+        "class": "t",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "26px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 15.271975918448973,
+        "chain": [
+          {
+            "class": "t",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "info",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-attach",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield rd-cattach",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "image",
+        "tag": "SPAN",
+        "class": "ty",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"JetBrains Mono\", ui-monospace, monospace",
+        "size": "18px",
+        "foreground": "rgb(153, 155, 156)",
+        "compositedForeground": [
+          153,
+          155,
+          156,
+          1
+        ],
+        "compositedBackground": [
+          25,
+          28,
+          32,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 6.124807628176018,
+        "chain": [
+          {
+            "class": "ty",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-attach",
+            "background": "rgb(25, 28, 32)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cfield rd-cattach",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose-fields",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Cancel",
+        "tag": "SPAN",
+        "class": "rd-utility-label",
+        "placeholder": false,
+        "disabled": false,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "rgb(242, 242, 242)",
+        "compositedForeground": [
+          242,
+          242,
+          242,
+          1
+        ],
+        "compositedBackground": [
+          13,
+          16,
+          20,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 17.032540020845968,
+        "chain": [
+          {
+            "class": "rd-utility-label",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-btn",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-cactions",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      },
+      {
+        "text": "Publish work",
+        "tag": "BUTTON",
+        "class": "rd-btn primary",
+        "placeholder": false,
+        "disabled": true,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "rgb(25, 20, 10)",
+        "compositedForeground": [
+          21.64,
+          18.88,
+          12.8,
+          1
+        ],
+        "compositedBackground": [
+          143.32,
+          121.84,
+          73.27999999999999,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 4.460655561795762,
+        "chain": [
+          {
+            "class": "rd-btn primary",
+            "background": "rgb(194, 163, 94)",
+            "image": "none",
+            "opacity": "0.72"
+          },
+          {
+            "class": "rd-cactions",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "failures": [
+      {
+        "text": "Publish work",
+        "tag": "BUTTON",
+        "class": "rd-btn primary",
+        "placeholder": false,
+        "disabled": true,
+        "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "size": "28px",
+        "foreground": "rgb(25, 20, 10)",
+        "compositedForeground": [
+          21.64,
+          18.88,
+          12.8,
+          1
+        ],
+        "compositedBackground": [
+          143.32,
+          121.84,
+          73.27999999999999,
+          1
+        ],
+        "backgroundSamples": 1,
+        "ratio": 4.460655561795762,
+        "chain": [
+          {
+            "class": "rd-btn primary",
+            "background": "rgb(194, 163, 94)",
+            "image": "none",
+            "opacity": "0.72"
+          },
+          {
+            "class": "rd-cactions",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-compose",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-phone-page",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd-scroll",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rd rd-reader-phone rd-phone-reading_room",
+            "background": "rgb(13, 16, 20)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "layout-stack",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "verse-surface",
+            "background": "rgb(10, 9, 8)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "rora-verse-runtime is-phone",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          },
+          {
+            "class": "",
+            "background": "rgb(0, 0, 0)",
+            "image": "none",
+            "opacity": "1"
+          }
+        ]
+      }
+    ]
+  }
+}

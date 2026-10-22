@@ -1,0 +1,2427 @@
+{
+  "product": "31d2dd6e5bf67067afd2cccc5ab553f78a8f3de6",
+  "hashBasis": "Git index blob bytes, normalized by repository attributes; excludes this manifest itself",
+  "files": [
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/README.md",
+      "sha256": "8558ece80282d76ae5486cf2b133872351b701bcfd998ba52b80f19b7961fe88",
+      "bytes": 1223
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/SHA256SUMS.json",
+      "sha256": "04a2a25fdcedec29be4edd7c4bfb9b50082ec2823595e689e9ff4a851f443750",
+      "bytes": 2003
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-archive_identity.json",
+      "sha256": "a7eb028149b99eb3a2991556fdc5c93fd283643a36f44c1502b929d669ef188b",
+      "bytes": 221813
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-archive_identity.png",
+      "sha256": "cf456d5b299337e0b3f0db7309a8c18aa787cc82c82dfcd35f5c539177d82e67",
+      "bytes": 265912
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-curator_card.json",
+      "sha256": "5748e4a376bfd21ad1559a4adcdeb4fe5fa2464dda01289f21f321cf1ea6a446",
+      "bytes": 199021
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-curator_card.png",
+      "sha256": "6a4b4d5741dac9a9e211db3ca79e9110a644ff4428fc6bdfa25633bfbeaccec8",
+      "bytes": 258716
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-discussion.json",
+      "sha256": "bc296fc8879dbbe169da6f89874ac687a5a33fcab95377d8a2625f0d8db33aaa",
+      "bytes": 62010
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-discussion.png",
+      "sha256": "89b5b84c6b4008d039b1c956d5ccdfa2dd09fe5cead03c0fe88b9945c7391469",
+      "bytes": 256810
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-featured_work.json",
+      "sha256": "703c22db0a3245c0ab7e0796e3a22c50bbcabc246ba5715930476094d1611fa3",
+      "bytes": 52343
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-featured_work.png",
+      "sha256": "d9a1524a985cbcc0108195aa883538f609a4e633100401007c0a88ffcc180677",
+      "bytes": 276773
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-keyboard.json",
+      "sha256": "4a542d84477e0064b97515b193c180f34cae4716772f7ae282d983596daf0dfb",
+      "bytes": 88745
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-keyboard.png",
+      "sha256": "8e0515b6b88d1a9284a2445447b6418d5a58b8f2a5cf7cb7d6003c88a98ef3a4",
+      "bytes": 229103
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-preview.json",
+      "sha256": "d19e3bd565586659f3ef741a89d3b6e22b977fb7fbf6479845999963697e46f3",
+      "bytes": 274897
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-preview.png",
+      "sha256": "ec79448489e780e21b31b0a87eee2fd407fb4c3bc4ab58fabced39b68eb3c680",
+      "bytes": 620656
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-reader_shell.json",
+      "sha256": "548e872040bfe3d5f8c84a36e7b98833aa27161774584360972b865707133a42",
+      "bytes": 164679
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-reader_shell.png",
+      "sha256": "c85b48a03ee138279902015a77537f4f0501161b35de14544f2d0a1e0934ac0a",
+      "bytes": 259512
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-receipt.json",
+      "sha256": "a6256151d3534d52f6054eb905943a30c759b56fdde7fb61588e49e052d81bad",
+      "bytes": 1587749
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-scale-100.json",
+      "sha256": "d5baa5e40f428397c8b554da71f219e5c29d36bffbdb0e64db785d73e85e4814",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-scale-restore.json",
+      "sha256": "53054c9f78831e8331ac0bf080e4894d1d2d9196dcd02d0813eb11522092a1fb",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-top_mast.json",
+      "sha256": "94f665682691c1cef58d116d90520e8be5281395b78c3229e4c29353d49107aa",
+      "bytes": 91015
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-top_mast.png",
+      "sha256": "7d60d3cf2bbdd644256dbdfcfd210a561fe1071f76059b6441038f23e1c3747a",
+      "bytes": 238962
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-topic_rail.json",
+      "sha256": "d5df7469a4d7b3f0f58bd8e6b6c216db6c595b706f34097a0a5894f047b29d9d",
+      "bytes": 61982
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-topic_rail.png",
+      "sha256": "0a6a5dbf28d42f18568269cd96fb0276b30826f2f1b732316e826c14f13892db",
+      "bytes": 247879
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-works.json",
+      "sha256": "81dcdc17ddfe95a52811cffeb2564346161465b39ed57559179e8f586a32a187",
+      "bytes": 136055
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-100-works.png",
+      "sha256": "6bc4ad75eae51b37563b03d880017f782f292316d174e634e378ac7cd43dd5ed",
+      "bytes": 263358
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-200-preview.json",
+      "sha256": "a890934b696ef1e1a16a2141837a04d0fc6c84a20d878a74b75f1a0f87cbad3d",
+      "bytes": 272027
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-200-preview.png",
+      "sha256": "3f1347118ae484189ff57f226ff86e22926be19e37b9c56a92a341f740a65195",
+      "bytes": 519737
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-200-scale-100.json",
+      "sha256": "58a0bf369d7d06ad2fe7cdd745967e98847c4b850c3197eb0704fba245d9bc30",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-daylight-200-scale-200.json",
+      "sha256": "303f133db51f613a9b1fa6e597ea9d5e3ec0d70b688d7703d97773606a3700ec",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-archive_identity.json",
+      "sha256": "93b556c0a60340970e960966df1177da86a64be8ccfa9554c9052d468a404796",
+      "bytes": 221256
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-archive_identity.png",
+      "sha256": "4f20f499c1288a8b14a938bff6423a120a8ad0408b8d4c3a2646d19bd955b3ed",
+      "bytes": 233602
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-curator_card.json",
+      "sha256": "adfe370c60c0db0300a537cf6be35e65c6bd1ccc3bf8539ed75bd0e80854017c",
+      "bytes": 198509
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-curator_card.png",
+      "sha256": "65dc141557cfac87d0a4f37b81340d35417d66b631280e41340154f68044b3d0",
+      "bytes": 234921
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-discussion.json",
+      "sha256": "084aeaf3d7ccc901fe598f2e17bf6b501bb5f3664128d6db53593189955390f9",
+      "bytes": 61783
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-discussion.png",
+      "sha256": "9cc3b5dc445c1fee6d058eee9c33c530db6464d9e298669cf5f91141b390cd08",
+      "bytes": 241443
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-featured_work.json",
+      "sha256": "520bd24294ea3b1bb904a4bf882463fff4eaaf33eb405d1fdb067702ea772cd1",
+      "bytes": 52147
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-featured_work.png",
+      "sha256": "a44e4d2e8ffa1346cd8142d0dcd2cd82c26229ca2b0b6588789b3fbace824c1f",
+      "bytes": 266893
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-keyboard.json",
+      "sha256": "773a7b06da34dee9dcdcfc5dd73b118dc3cbf312ff5cd950241604c668e1afdc",
+      "bytes": 88432
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-keyboard.png",
+      "sha256": "2202acba27307521e8f26d3e8306937e498303420bc0ae5e150291e10ab597d0",
+      "bytes": 218932
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-preview.json",
+      "sha256": "45a2d66f5e97e0ace48e0fe5ee43e0acdef27f6da839e592adc3a8ec387d8ad2",
+      "bytes": 274116
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-preview.png",
+      "sha256": "9152c491b5ed079fc9313af5ed69d1a7b779b39ba51763d9a7016724bb36b598",
+      "bytes": 435926
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-reader_shell.json",
+      "sha256": "c561d9cd463fd36a2bbeb026803281edca8d323d16dc26c8faa5ddcb00b87cfd",
+      "bytes": 164246
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-reader_shell.png",
+      "sha256": "700bbc7656edcafd64a31763887c7a091c6f94706dc7e3cd4cb13912e7dbc883",
+      "bytes": 239005
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-receipt.json",
+      "sha256": "400886f3b9a0da3a81e3f2c3bf7cffcbe8b3b06d33c538d6c6fe0a6f1f0e3127",
+      "bytes": 1584063
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-scale-100.json",
+      "sha256": "f17b4136d5f870b0d776f17ff2129c2b17e5327808f0bd75c5619a1b11d9cf70",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-scale-restore.json",
+      "sha256": "259f40a0be187ec655716af376d8ac50463ddf7cad5e3dbe7e2fae6be218b7d8",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-top_mast.json",
+      "sha256": "366c31d838c37e509f5bec40d1223c1601d4ba52e5bd42ea5d3bc91e4fc3e51d",
+      "bytes": 90707
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-top_mast.png",
+      "sha256": "9edced34589b30798d5eaa4f53021780cf80614f96e535dd3d51b4aa6c421e0b",
+      "bytes": 217388
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-topic_rail.json",
+      "sha256": "cfa3fd79d6c52572c9b244f0bdaa6077d0a1f8c3eeb7897f801fa01f36f5b24a",
+      "bytes": 61755
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-topic_rail.png",
+      "sha256": "77681cee64d710d5672850252e7d2c0a15d80beecf9cc20b42afc62133919e13",
+      "bytes": 227909
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-works.json",
+      "sha256": "593ac94f5ca2accee6dc4fbdfc6b796eccf2c011f4b312664a09f6ee48cf7ebd",
+      "bytes": 135702
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/V2-night-100-works.png",
+      "sha256": "ce98f016efa24c9d07f2321093c65be765e62e518ac7cea4fd80850127e98f8a",
+      "bytes": 235771
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/after-ordinary-install.json",
+      "sha256": "d8edcf12ee42a5589ae6f55e1e2799b56d491261ff84c672b0d1c90c66541565",
+      "bytes": 4626
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/before.json",
+      "sha256": "9a2b60ac41a0a3e647cb87ac00b233a124cc4e91a89645282532e83ca99a5d89",
+      "bytes": 4784
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/capture-studio.mjs",
+      "sha256": "4239652680814de51d4f99dde9ec6e22c398cf8762a0a8dac4f5b508c10ca731",
+      "bytes": 9122
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/chrome-canonical.txt",
+      "sha256": "68d60b5805e193260fd829f6b9b02c1539ba707b7a6160e0a6058280b3ed4c46",
+      "bytes": 1323
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/chrome-corrected.txt",
+      "sha256": "2d7ad96f457d4355e954668dfef5f0ae0ed66f39cfaf211abecbc9e4a677c0ac",
+      "bytes": 12559
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/chrome-final.txt",
+      "sha256": "4e096a325cfd0b1418d63c3842ec7aecefe6fe5aae764b577c5bb658777fdbdd",
+      "bytes": 1321
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/chrome-header.txt",
+      "sha256": "b145a47a67fb3550cf347dc98089165ca30ae51e3092dd956a49bd34d81c8d39",
+      "bytes": 1326
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/delivery-fixture-build.txt",
+      "sha256": "788bfdf365851da19db0c5b80faab4249395482fa802ce58c864660a2979211f",
+      "bytes": 31843
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/delivery-ordinary-build.txt",
+      "sha256": "ae6f64150a566c99ca4e16f1294414577c24017004964848f50bda5950fc2d6d",
+      "bytes": 32180
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/V1-broad-after-apply.png",
+      "sha256": "983554d0e7fc2218da8267dccd77446f14590f097b0fc12e5e2ec0c499918111",
+      "bytes": 164647
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/V1-broad-before-apply.png",
+      "sha256": "09dad31ef016b829193fd3c1a114fc893d8acfffdd4b498342ae6a2246afdd1a",
+      "bytes": 164538
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/V1-ink-after-apply.png",
+      "sha256": "89b426d3adf2c45280952139165e9d089f33a6a13ad3e85acd3a9f28fca457ff",
+      "bytes": 152809
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/V1-ink-before-apply.png",
+      "sha256": "9c7a1d2489a30bab660d6f115c37cfb042817d21c59a1b3bc4e542279dd297c8",
+      "bytes": 152585
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/V1-room-after-apply.png",
+      "sha256": "22ce652905e52d95a106ad67be1b57c2bf6e547e2a5332355e4fd252021670e5",
+      "bytes": 194987
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/V1-room-before-apply.png",
+      "sha256": "1ed5f4e5ea2c188b71bf5d12fef76760a2b35371f7cda0de250ee01f8e3586b7",
+      "bytes": 194708
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/V2-broad-after-apply.png",
+      "sha256": "983554d0e7fc2218da8267dccd77446f14590f097b0fc12e5e2ec0c499918111",
+      "bytes": 164647
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/V2-broad-before-apply.png",
+      "sha256": "09dad31ef016b829193fd3c1a114fc893d8acfffdd4b498342ae6a2246afdd1a",
+      "bytes": 164538
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/V2-ink-after-apply.png",
+      "sha256": "89b426d3adf2c45280952139165e9d089f33a6a13ad3e85acd3a9f28fca457ff",
+      "bytes": 152809
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/V2-ink-before-apply.png",
+      "sha256": "9c7a1d2489a30bab660d6f115c37cfb042817d21c59a1b3bc4e542279dd297c8",
+      "bytes": 152585
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/V2-room-after-apply.png",
+      "sha256": "22ce652905e52d95a106ad67be1b57c2bf6e547e2a5332355e4fd252021670e5",
+      "bytes": 194987
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/V2-room-before-apply.png",
+      "sha256": "1ed5f4e5ea2c188b71bf5d12fef76760a2b35371f7cda0de250ee01f8e3586b7",
+      "bytes": 194708
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/measurements.ndjson",
+      "sha256": "235f31539270515e8fd11a88c4932c8153d43a2337583c7285f5b4bd8e6be081",
+      "bytes": 5913
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/phone-0-100.json",
+      "sha256": "00aea1aa1477b80afe0f050819d8aca0193c4e32e2005ce26c0ca4d22c997b53",
+      "bytes": 944623
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/phone-0-100.png",
+      "sha256": "d2c7ce5bb0b79984ed997c3234464cdf8804bbaee54f63a201390c372f44711d",
+      "bytes": 39528
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/phone-0-200.json",
+      "sha256": "00f542b4d93c11eff66e25f7d97eac4b9af08fe330234ec29ee24148be7626f9",
+      "bytes": 945318
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/phone-0-200.png",
+      "sha256": "ce96d5a60f5319fec464910d412156345f6e4fe125e42303f33d1a0a102d28e7",
+      "bytes": 67224
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/phone-1-100.json",
+      "sha256": "9f17f5a7c69063750f2e576ee4b19dc6b1bd76bd6eaff72b42a3fa804a7512cf",
+      "bytes": 929026
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/phone-1-100.png",
+      "sha256": "a2ec38df609c4b7b580d2f67312b7f7338f57a6a06ac8dad93b35fa4f084e0aa",
+      "bytes": 32770
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/phone-1-200.json",
+      "sha256": "81891d40c2b31673da7d5bc6fd665843b53d57bf253a6345996f55c3bc37a740",
+      "bytes": 929787
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-apply/phone-1-200.png",
+      "sha256": "3c7b80a14ffe336506103f35be32da0167c221d18e167010e3ca887e7ff9279f",
+      "bytes": 58389
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/design-final.txt",
+      "sha256": "461d646a809358969eda54c1021fc2b0905346976d9e02ce4c64deae235914ff",
+      "bytes": 4279
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/final-fixture-build.txt",
+      "sha256": "4a6ddf1748dde45c7bd6c30bb62e2bbd77e7bd0ee06587138dc66c6becc16ff0",
+      "bytes": 31791
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/final-freeze.txt",
+      "sha256": "e3060be19452d8cf6cca3ef1177aa3d4b90fa566b3c197cd2a1a39b5b3335363",
+      "bytes": 1867
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/final-ordinary-build.txt",
+      "sha256": "1a6a73dfff9f827ad58b3bce22aa2c3be3bfcd66bd69b5beeae6372f60ac177d",
+      "bytes": 32127
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/fixture-build.txt",
+      "sha256": "051a2f1fc3d97c4b0ead1fdbbf599e1e1bc5470bfd9a0f778024d46656ec52c7",
+      "bytes": 31791
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/fixture-final-build.txt",
+      "sha256": "98b850ba5824dd90f1f53b73108581b52706822887397f2d53a72abdba5e88c4",
+      "bytes": 31790
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/fixture-text-scale.mjs",
+      "sha256": "14d9798d58cf40bca0006e2ea2aeed3abb3f6a260112f135edd789801d0fe899",
+      "bytes": 3920
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/freeze.txt",
+      "sha256": "b11a4cc9eeb91d5cc24368374bbbeb60b1c65e251893fffda17790cf4fbaed2b",
+      "bytes": 2726
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/legacy-chrome.txt",
+      "sha256": "fab5ceaab5ff54349a84e087a030571db19e56df9102b0666a4ecc3820f70078",
+      "bytes": 1346
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/legacy-corrected.txt",
+      "sha256": "7ced75e42093f77a7d9a93a013e6be091260893f50d5f280035cd58c150cea7d",
+      "bytes": 1292
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/legacy-preserved.txt",
+      "sha256": "c55604013962d1470fd0c7aceca0f5c3e9a732e3afbddeb365d1f3b8ca40db92",
+      "bytes": 9124
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/legacy-retained-final.txt",
+      "sha256": "397358772ab4f9e09e9a339ea2537aa2fb7cd92b9efe2081c10041a660bd3e1a",
+      "bytes": 1264
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/legacy-vertical.txt",
+      "sha256": "2a1589643c26e7d841d8c4193016cdad10db7bbeba4f68525cf3a6efd9a8f590",
+      "bytes": 1344
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/legacy.txt",
+      "sha256": "0a2f16b96383649403faa79ff5da6a4f2665cf0c155da268994266d01f67453b",
+      "bytes": 8627
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/legal-delivery.txt",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "bytes": 181
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/legal-final.txt",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "bytes": 181
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/legal.txt",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "bytes": 181
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/lifecycle-corrected.txt",
+      "sha256": "5f0031b576a689883c1cb244fd31238d23dcdf18ff0c6059e66b632c612c7cbb",
+      "bytes": 1268
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/lifecycle.txt",
+      "sha256": "07d0b0d7c29b2aa195d917c23d47ac1aad0915a4be66eb1d8289e0e84ced4f50",
+      "bytes": 8587
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/lint-delivery.txt",
+      "sha256": "675758281d0f1f9c30ea9906fc7de04d03ea2834b50a28517241a290d460989f",
+      "bytes": 141
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/lint.txt",
+      "sha256": "898bc0fd2aa7b57e070b6e08613b906550570f5f138078b8cba85425d121da9b",
+      "bytes": 1642
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/native-V2-daylight-100.txt",
+      "sha256": "a48b8a2260f274b4aed9663358623efa31ac1c4bb9ca2fcfc0715f62465331e1",
+      "bytes": 1556
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/native-V2-daylight-200.txt",
+      "sha256": "9de43c87507ddbc233dbf10dd88866dd0877e40d9a1607853c3e1a64648e1777",
+      "bytes": 644
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/native-V2-night-100.txt",
+      "sha256": "a98b7dcb887b92a7710cb3ca0ed44782406cd8c0efc91c1c83bf46f27642a74c",
+      "bytes": 1525
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/operations-canonical.txt",
+      "sha256": "5999a646644365f013cfe9e4bd5fc43da0fd0d36d5417427fb71d48569f9fd6c",
+      "bytes": 1425
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/operations-final.txt",
+      "sha256": "44fd856aad1e088f221389997dd062bb64e705113b0642b4b30109592896a54b",
+      "bytes": 3444
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/operations-roles.txt",
+      "sha256": "9d5b1a72e7f564f4915b8b253070f82070901008e07c6ce5445c28840df9f0d2",
+      "bytes": 2531
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/operations.txt",
+      "sha256": "0616596521432c577238328a1ffe1b38cec5107868c5fbd077eac1383f9b1100",
+      "bytes": 1287
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/ordinary-build.txt",
+      "sha256": "41c2098f0668802590db2f65072e5c777851b7681c4342c9c18e2a7ae5bdc80e",
+      "bytes": 32127
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/ordinary-final-build.txt",
+      "sha256": "f7d79972b3311fbf2283717adf0bf27a4a9a22aa60f20b1aff29cd1a99d4bfbf",
+      "bytes": 32127
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/phone-events.jsonl",
+      "sha256": "9ac3beb8e61cbe1e97cddaee9461195c9e5a44093a79e8e8eb0a1c715b3463c8",
+      "bytes": 3849813
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/preserve.mjs",
+      "sha256": "a8b03d2a12ce36be1306d94c9ff691f75e2dc2413099845464e66675a663beb9",
+      "bytes": 3407
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/ready-fixture-build.txt",
+      "sha256": "90dcf6fe5b6bf01210a8b22528ea1f516f4a401b4f7ffe9f25e1e0949d2c626f",
+      "bytes": 31787
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/ready-ordinary-build.txt",
+      "sha256": "d63c2d0062628ad755a88b953ce2c67364692f2a85092da8d6d7357798b1ae25",
+      "bytes": 32179
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/resource-freeze.txt",
+      "sha256": "e3060be19452d8cf6cca3ef1177aa3d4b90fa566b3c197cd2a1a39b5b3335363",
+      "bytes": 1867
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/resource-operations-corrected.txt",
+      "sha256": "a42823f42ca635c2c26081c40ddecbc04dac6b273f4b6a49d8110a4c4439229a",
+      "bytes": 13417
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/resource-operations.txt",
+      "sha256": "d47f81d6ecf69fbe131eab837bb6620d92941f696aeb21a994f34b5576cc05a1",
+      "bytes": 9339
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/resource-truthful.txt",
+      "sha256": "85b7f93fa0c4fede1a6504049dda90e71568ebe84be08283b116db7d036ee038",
+      "bytes": 1352
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/resume-build.txt",
+      "sha256": "e7f94629741768ad4b19d1c0f856e8ab3adef923240241ec1747fe1f02f6b0e5",
+      "bytes": 32126
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/resume-freeze.txt",
+      "sha256": "e3060be19452d8cf6cca3ef1177aa3d4b90fa566b3c197cd2a1a39b5b3335363",
+      "bytes": 1867
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/scope-copy-chrome.txt",
+      "sha256": "4598754355527316b1a1808e3f2d158bdc59faf66a27f6037349703b7e424017",
+      "bytes": 1323
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/studio-edit-final.txt",
+      "sha256": "83308eb0d2254bc06c95946677bc104bc4378cee3615ce4661ecf57ffd797b51",
+      "bytes": 1358
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/studio-edit-sweep.txt",
+      "sha256": "8181454ebcba493f50d03f1af64261dce6cc488afd9f2d4f70552b661356036d",
+      "bytes": 9457
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/studio-notices.txt",
+      "sha256": "4cdfd129a32ec7a8c98548cbfddbf06b6f65807a91204c20d892c2d79684d5fa",
+      "bytes": 1379
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/studio-sweep-initial.txt",
+      "sha256": "3e80c85a96480071a2ff0690b1f51987b163940eb81056b6ad66b2093d667a4a",
+      "bytes": 1297
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/studio-sweep.txt",
+      "sha256": "9c7bcafc573a844246502183eef3efd825d2ecbb3c2053ff65596902432f4bbe",
+      "bytes": 504372
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/v1.txt",
+      "sha256": "2fa3438717669276ded8064cd62091023d13a5566e0ce93ef05496bf21f92314",
+      "bytes": 1350
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-close/verification.json",
+      "sha256": "acbf14913de768e4f0f2d5f39ba5cf9c36517f0b229d28a795e5099898c6e851",
+      "bytes": 1539
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-100-description-keyboard.json",
+      "sha256": "03844b70d9ae947ed070073df955a2ff55b12882666bf3de822aba19b88b5f5f",
+      "bytes": 134233
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-100-description-keyboard.png",
+      "sha256": "9fee406a0ef2fcf522c153ec611eee5361d6aae6ffb964a807afa4cfd94238aa",
+      "bytes": 274965
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-100-form.json",
+      "sha256": "2c548f37201feb559f0c5e1564861aecb6df6b6e3848460b3cbfb6eea79f1de1",
+      "bytes": 134247
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-100-form.png",
+      "sha256": "24570897b56f44be4a075aa18f5bf25a73c8498ac4081a8d3e2d41c3142d3412",
+      "bytes": 191629
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-100-name-keyboard.json",
+      "sha256": "f7b161016de4a5d6ea12c190b04464b12cd004688c49a01c0776ce6761a8fbc5",
+      "bytes": 134249
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-100-name-keyboard.png",
+      "sha256": "aa99678704281a2de37d7a24058904990886126d35b1bfef39ae39ab1a0e997e",
+      "bytes": 204964
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-100-receipt.json",
+      "sha256": "0260d47bf35360f82478b222ec3bda231b99012f96f870f1950e3c8db4158016",
+      "bytes": 491781
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-100-scale-100.json",
+      "sha256": "46574f0957338242f0a1a5457d284357f1850b36269d5ee39835869c4fc28c20",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-100-scale-restore.json",
+      "sha256": "7389549222d0332f7c4ba8d0a165d095a60d901e540925d54e01d4fcecb11e44",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-200-description-keyboard.json",
+      "sha256": "57c96ceb8f553a5435e6ec0ad7ddc57d21db34b1c0fd2833bfc9880145b62797",
+      "bytes": 134214
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-200-description-keyboard.png",
+      "sha256": "01e8e7aa5042b58a57efb83561b380a144cb2fb0dcab050fbe0ec7602b36975b",
+      "bytes": 222929
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-200-form.json",
+      "sha256": "c9bc9527c4c778a533f2177181c08fe22bd667d57551682fc476a871179ef6b2",
+      "bytes": 134185
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-200-form.png",
+      "sha256": "30e504b61969e9f93520dc3d3154a4b02cfabdf1a60c3354fc7fbd8b6bfeafa2",
+      "bytes": 201629
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-200-name-keyboard.json",
+      "sha256": "5e738393ce37e9d1130d9bc82cee8fb18a669fe2aea2e44865d9d6670a6e2039",
+      "bytes": 134187
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-200-name-keyboard.png",
+      "sha256": "baf77e2a2d8c12ba082fe5f3b3dd8d2392a7935323c5a84e213c92c96d62bc53",
+      "bytes": 202849
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-200-receipt.json",
+      "sha256": "60137cbbfabb71a57aa912c7ec566696eeaa7b5125458ba58062ea209e489eb0",
+      "bytes": 491638
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-200-scale-100.json",
+      "sha256": "4765a10dc414237d4b6dcaa60df73862f1fc12f26d343b5cfaa486122328c345",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-200-scale-200.json",
+      "sha256": "d03afd4e3ea1fb58adffa6171a2d1f8fcbeb56616328379cb82377c9de921f17",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/Creator-main-200-scale-restore.json",
+      "sha256": "ce2e4aa65657b403218162107774044be2828830c736aadea59fd87d3e6a0ff4",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/README.md",
+      "sha256": "d182ebe8578ec317f1c523a9c7731f3db8c091aaf0896cfb23d5144f4c3dc5ee",
+      "bytes": 1747
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-100-keyboard.json",
+      "sha256": "d66b9ce08428a5b786462983c26994be01c926fc5a244761a27a236229aa57f8",
+      "bytes": 81477
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-100-keyboard.png",
+      "sha256": "4400013fac7db08425a0c80945dcd2abe3f8c0af84823bf78a197c55be553c36",
+      "bytes": 208621
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-100-preview.json",
+      "sha256": "e557f254e9cbcbb4320dea405567339ef86102026dd6670961908914b39155b1",
+      "bytes": 270555
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-100-preview.png",
+      "sha256": "524447f5871a6ab00703e484130bff83454a43ae71a77f40ac161e8eb17bac1d",
+      "bytes": 276566
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-100-receipt.json",
+      "sha256": "0decff17faccc02cd528668faf28b11b04b988ab19e7bc64ac219c92a7929aab",
+      "bytes": 536518
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-100-scale-100.json",
+      "sha256": "c3df5ecfd4914188448fcc26fe176febc2f9da04db827543a97ab2b770e3e4ea",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-100-scale-restore.json",
+      "sha256": "1a34719681d4a81d13ee761eab988a0e9bccead25705134fbabf2180a2991ebe",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-100-top_mast.json",
+      "sha256": "3190aa1e70b7024cba937734a857c3b35f391982853941b44ec46e49e3450415",
+      "bytes": 87326
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-100-top_mast.png",
+      "sha256": "7d241cb54ef689e42351b261303f9bcdc52febba1284e9a1ca5790e5d17026e2",
+      "bytes": 222603
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-200-keyboard.json",
+      "sha256": "bd568acab1b4328c47429cb8fe2bc6aecb53691a4f93823ea498313b00830d59",
+      "bytes": 81454
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-200-keyboard.png",
+      "sha256": "eacdfcfd146227ee299d9e3265e4d9e5d8b337e780075534546e803031e5ab0a",
+      "bytes": 238573
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-200-preview.json",
+      "sha256": "3428639701bf180383e33d4f94b1b7ab794b5a7cafd9ce998db6b97f462d9125",
+      "bytes": 267748
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-200-preview.png",
+      "sha256": "9ab845cf5bce92abc7bf9f5506287006fb03d9dc735360ef0fe1af1d52fcf1b2",
+      "bytes": 343797
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-200-receipt.json",
+      "sha256": "668d6b9eff5ad6043af9b83593283ae7584d2186f43b147d7a3ad32620bb7619",
+      "bytes": 533548
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-200-scale-100.json",
+      "sha256": "522d2319e34e9e59df866c1377a2b17aebe46ac8f5adbdfb2a2a1a06763254ac",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-200-scale-200.json",
+      "sha256": "de51df3f4723c26a6c74b3439d6435e56b6f83122af2ccaf6a42c2affad853de",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-200-scale-restore.json",
+      "sha256": "ac8a6d1e4593af89e0eacb3da4efbf3e2732259ecbb64fd0a297411a63f44d97",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-200-top_mast.json",
+      "sha256": "10f5f4d5fc23259e56b3a2f7448b1b971652bd019afb2a959545d6e9779aba49",
+      "bytes": 87562
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-daylight-200-top_mast.png",
+      "sha256": "fc09648db495ccb646474660e9921fb495f875fd319b97b85c848f519e62a6d6",
+      "bytes": 272101
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-100-keyboard.json",
+      "sha256": "2c9e46e5859fa9bbcf48cf17998fb820cc1ee7e5d294ef001f2d143fc6d0d94c",
+      "bytes": 81218
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-100-keyboard.png",
+      "sha256": "552aabdf9a33ef3d11af8223993c3377350fdfd58026787ae43393a897990731",
+      "bytes": 200747
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-100-preview.json",
+      "sha256": "80f3932c166b342dd3bb19dfe80df2408b2bd549c2f0ce9413de473699cf553b",
+      "bytes": 269524
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-100-preview.png",
+      "sha256": "05528ed5ae80a243683a5ffec8af795963ca33220e74736c2038e268a41fc38c",
+      "bytes": 246496
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-100-receipt.json",
+      "sha256": "6e89b1345e3b0133e9bfda6fddaec9fa1630f05b7c1496dcff7b15625cd83904",
+      "bytes": 535096
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-100-scale-100.json",
+      "sha256": "105f608dd78504d2c3212008f88ae98dca9c19fdda9d0851d0365a200e3b2460",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-100-scale-restore.json",
+      "sha256": "aa3de2d9c0d79320cc18326d841a0cb5cd24e4844b6579a886059eaee6b44b0e",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-100-top_mast.json",
+      "sha256": "ab9e28a36019972d84c5437206e62dd210da0da6983b78d00f714ffb4c3afb3b",
+      "bytes": 87041
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-100-top_mast.png",
+      "sha256": "5e8831555904808de6905c657638b8e9f23b691b4ae947115eaf3d25b81d7eec",
+      "bytes": 198637
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-200-keyboard.json",
+      "sha256": "81596bc9d2de7fffe24362a978c21b0746221ecb1c8b289494cad781e22b76cc",
+      "bytes": 81206
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-200-keyboard.png",
+      "sha256": "a78f271e1c80f486e45ada679fc0fd7a301f216a0c74eda185f4af0793d39b08",
+      "bytes": 229037
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-200-preview.json",
+      "sha256": "0090b403700f76e08559b336c2b1ed0807021a9b3f42efa4f5259c59c400080a",
+      "bytes": 266748
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-200-preview.png",
+      "sha256": "1a8d79fb15a082cf22767b40dce15480ae8d9d9735d8a4c246aee2eb4fdd5cb6",
+      "bytes": 313492
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-200-receipt.json",
+      "sha256": "ab56dc73f748df21e813e970d4c0a8ac6b3fda7ed5c46dab698b3bc1592290dc",
+      "bytes": 532182
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-200-scale-100.json",
+      "sha256": "a43706e5cc89658c8a3b3d326208051ba645c4aceeeba0a34369520a26572df5",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-200-scale-200.json",
+      "sha256": "ab3948ed748af1efbf8d1dbcee55dec692898932bd5edeac606db8f1acf067c8",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-200-scale-restore.json",
+      "sha256": "ac8ceb9861fc33d222a9474d3d11811bca08065559fbf6a0a5f984e81d45ac45",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-200-top_mast.json",
+      "sha256": "3ceb53f513f1b7e9dedeae40e330c82bca32fbde9f0d90a813e26cefd1d15166",
+      "bytes": 87306
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V1-night-200-top_mast.png",
+      "sha256": "6642486234cdb2e8c88f090e8caa117079e311d528ca2cea2568ac416418bf4c",
+      "bytes": 233948
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-archive_identity.json",
+      "sha256": "908a7d8e23d3bcbf731311e88fd47af43069df87231be4788084e241499af6cf",
+      "bytes": 217818
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-archive_identity.png",
+      "sha256": "685205391464099508061f595cd050e657c8ce916f9359f4fe5bad50d02f55aa",
+      "bytes": 242138
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-curator_card.json",
+      "sha256": "9d8aad6193d34a3000c7c809fd03b51d663a26a979fba07cc430678c16c0fd88",
+      "bytes": 195392
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-curator_card.png",
+      "sha256": "300fa77132eba8bc8e54fbac5114cc4ea4d2db53ae6e3ef6f094a4e27eec83c5",
+      "bytes": 235734
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-discussion.json",
+      "sha256": "0b577b7c0b3fc485a584a2b40eb4ede9881f81cb5276bff2367ed44ab9ac9548",
+      "bytes": 58381
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-discussion.png",
+      "sha256": "ee3fcc5ff88eff35bdfe3d8849db23e5ae7e9bcec63fe2c4123fbb6f7a503558",
+      "bytes": 233105
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-featured_work.json",
+      "sha256": "5ae8c295e7cb5c47d1b6e05ec8ac454cbc78bac54e1d0e835865bed012c73ff3",
+      "bytes": 48724
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-featured_work.png",
+      "sha256": "7b02f5d4f57075ef5b58caee02a63b1dc8f064d24e3ff6dd37607b797bb93550",
+      "bytes": 251094
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-keyboard.json",
+      "sha256": "1b9520f80a691f0f4a7ae69fda589b06fa2f313b8c8b77e2eda87f1ff9d7f60c",
+      "bytes": 81492
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-keyboard.png",
+      "sha256": "6a9a16a4225b7f7bb9462a39ea5887a078fe67039cabdd5840124bf5869b2cef",
+      "bytes": 211031
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-preview.json",
+      "sha256": "ab18eb786ad56b31ca855f73eb0789230db7d6006e2f4f54a42b34ea44995539",
+      "bytes": 270570
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-preview.png",
+      "sha256": "ba1e559885beba9f214a0b00a6574095e7c309770f192e42b8a71569cd7eb0c8",
+      "bytes": 278439
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-reader_shell.json",
+      "sha256": "0d15c100b6d09eabf256c0f0fccdf43b1305f8289cb5da35df9ff397690801cd",
+      "bytes": 161009
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-reader_shell.png",
+      "sha256": "21e18f31de60bfb49c92cfa5a39696780ab4903a424d16968e9ee350ca049629",
+      "bytes": 238048
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-receipt.json",
+      "sha256": "8cf707dda17b9bf653ca8141f8cdaa611ef8132e1863bc3e74fc0afaebf1817e",
+      "bytes": 1541578
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-scale-100.json",
+      "sha256": "bacbb233daf5b96bebdc4eeeb364d6b0176da49d0a4bcf838ee9f8e5f251b95b",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-scale-restore.json",
+      "sha256": "655d25ba33684375a33a3f2f62dd947e2718d3071ebda320d9a3dd0fa3019424",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-top_mast.json",
+      "sha256": "6d9d007b168ba96b9f948aeea8cc7f42218acf08920a8411b39998d343a070f9",
+      "bytes": 87341
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-top_mast.png",
+      "sha256": "74c74135a9e0868db43100f58782e966ee91e643a1088d87ca7e9e3fe7392463",
+      "bytes": 225842
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-topic_rail.json",
+      "sha256": "da4a89fcfe9bedc1b0d09f05b260786002815e5baecf64e24ad1be131805bdcd",
+      "bytes": 58374
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-topic_rail.png",
+      "sha256": "4f189cbaddd4d269dfc473d4ee692d33b3648f5066a4dc6965539e4181c1394f",
+      "bytes": 225286
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-works.json",
+      "sha256": "a92d27366f490278fc946379635e04d21679301ed4664ba7f9fdbb503965f142",
+      "bytes": 132432
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-100-works.png",
+      "sha256": "90d91eebb2ddb8b623b51e8508da28af7abf518372768c038e32a0167ccb4dbe",
+      "bytes": 243197
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-archive_identity.json",
+      "sha256": "53d612de63a5db731752171dadabad29f5170ae04a42df587141618595b6d96b",
+      "bytes": 218476
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-archive_identity.png",
+      "sha256": "c79ab7e5e008dc2080645f888a46beff3bf8468ba7f4b8d5970bcc3ebed18737",
+      "bytes": 278879
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-curator_card.json",
+      "sha256": "a67141f4de40ee77699f04e8714d32d3ec2683189ff86fbce76fa19bb901c2ca",
+      "bytes": 195698
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-curator_card.png",
+      "sha256": "30a928df1940c53177477347f3cf54778a96e03ab27487f45fc773aeea7b5b2a",
+      "bytes": 275941
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-discussion.json",
+      "sha256": "f0258e22c8a31f1621ac6b6891e418fb9383513aba1e7957a2fd3799aebd797d",
+      "bytes": 58502
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-discussion.png",
+      "sha256": "bdabceb7e728ed595d0a6c5ba14f3cbd0bcc2ddc1b7fc48ca1820545bd8ebe10",
+      "bytes": 287627
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-featured_work.json",
+      "sha256": "b145606729af31c5956f8366665e4e11fd7018a7f0cbf904268afac72389dd55",
+      "bytes": 48842
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-featured_work.png",
+      "sha256": "81ecdcc96b4b9a57b652a1c7428ce7833467b1cb6466ea230ea4bb56d32ef3d3",
+      "bytes": 264177
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-keyboard.json",
+      "sha256": "f1e0d4de383f32e65c928dae35d93b9484fe7bbfee877f49fa922c75b9dbed39",
+      "bytes": 81380
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-keyboard.png",
+      "sha256": "5425252c46f3615dc79a72ca37ec3f4345cee3b59b3bc1c7100a384bb18ce175",
+      "bytes": 235811
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-preview.json",
+      "sha256": "0622438be2751c474b9a074c255f1cde239ae2b080baad2e9dc75dbccdaedbe7",
+      "bytes": 267761
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-preview.png",
+      "sha256": "f25d143d3c96c2eb9e81f0c1cfa3d7251e85898d506fdd27dfa1eb23f1c26f14",
+      "bytes": 317720
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-reader_shell.json",
+      "sha256": "69241d1cbdf400bac216968d998621c9f5c241888a3e9feff326eb0462f533c3",
+      "bytes": 161435
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-reader_shell.png",
+      "sha256": "177acfa7d39601e002002e569d4e30c4121a4c82b9cdbbbe1fb0be6951290918",
+      "bytes": 277206
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-receipt.json",
+      "sha256": "266482526ac3e8dee3ee59693d2ccc430e7bb82e50877ba4db80a4a974bd77bb",
+      "bytes": 1540603
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-scale-100.json",
+      "sha256": "6d05e753add121c541c22e644716f093d31966474522c2e7eb4ee8719abf1ead",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-scale-200.json",
+      "sha256": "804cb53b4cdbb88fc499954a1819f85b9b93e8e33179e0855ab2b9f83c84093b",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-scale-restore.json",
+      "sha256": "ca69661ad20e2013ec0e4bccdf4c33f249041397edfe599ad4ad863d2f7e82b8",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-top_mast.json",
+      "sha256": "4276d949053e1fa5e38c8e7a3eeb06aa3767101c10b026f3c1d0c6c92bb538b3",
+      "bytes": 87658
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-top_mast.png",
+      "sha256": "89e6eaec1c500491f1d7f0f9273034aa6447a7a9e20adfd3e0b86b064f6e6183",
+      "bytes": 272264
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-topic_rail.json",
+      "sha256": "4072b67ced4d1dec693b7076aa3238ed2a7b30000e843c2390c7f1251630acb1",
+      "bytes": 58495
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-topic_rail.png",
+      "sha256": "33963161eee235d39ac96c471796b049854cd72175a5054f7f8d2926f7f72926",
+      "bytes": 281009
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-works.json",
+      "sha256": "95db00c0e439e970ad66e69f700624ed0665ada6ff202e99b73282c9114e38fc",
+      "bytes": 132686
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-daylight-200-works.png",
+      "sha256": "9bfff67a6fa4b98b116b88162f4d2cbbdf9ac64d8dade922a5570f98c263c8f1",
+      "bytes": 286853
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-archive_identity.json",
+      "sha256": "ac5fc203c4a0d062cd4c25a144365cff8311148b88d5f69d770518b753d1e973",
+      "bytes": 217281
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-archive_identity.png",
+      "sha256": "90da0b5d2fd9fe7791f91d4c8eac6d73c0c7fde213fc5e0d95ed3386b43ca144",
+      "bytes": 219322
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-curator_card.json",
+      "sha256": "9387ab7909162b7628749be6645646e94809fb137da2449316d2243efd91e76b",
+      "bytes": 194900
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-curator_card.png",
+      "sha256": "555f091a255e9ed80b0a8113afec20f33a5d28e0ba4f123f00ee3cc9a1b21084",
+      "bytes": 215669
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-discussion.json",
+      "sha256": "de7dc4ecf98e1e09136103b98d32f33719278db44ce0f4e1c8e2057c2ec8ec91",
+      "bytes": 58174
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-discussion.png",
+      "sha256": "78744c40f38b1b0f914b3daa7cb3258978aca3cc7969d24ce53f8f57035c4796",
+      "bytes": 212639
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-featured_work.json",
+      "sha256": "0c1dd655da59c86df314dcdf36d100a01a5190caf2ca6fdcf57efc073c1f2461",
+      "bytes": 48548
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-featured_work.png",
+      "sha256": "a440dd8ba0d3b86ee13e507732ccae82d69db977ba51a0dd76ae53431117fad4",
+      "bytes": 239362
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-keyboard.json",
+      "sha256": "5465fb49a0bf917196f8ae1bdb8de3398c72449f40110e2390278cf11df809af",
+      "bytes": 81230
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-keyboard.png",
+      "sha256": "41112c5b299c1e7c57925a3d79ceab74889592f007edfc8991efe058954488cb",
+      "bytes": 203570
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-preview.json",
+      "sha256": "43c99701351d11c7cc0b8730ce067005c9a491187b8260bbd4f344c05626dcb3",
+      "bytes": 269536
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-preview.png",
+      "sha256": "4d3c868548cb9f3981f71b6302450a48f5e8c2a6359525ff9dfd5c83a99407e7",
+      "bytes": 247980
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-reader_shell.json",
+      "sha256": "8f82ee19798be1951d363d3a600f53b3a570b599f4cb61528b7dc47ec792a650",
+      "bytes": 160596
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-reader_shell.png",
+      "sha256": "2b723d3671c801c2f7f65804dbf995f8308651e08f842113303a1fb1477e27fb",
+      "bytes": 219281
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-receipt.json",
+      "sha256": "85a7046ef1db5bcd5d1ece30da3fa664726fd393e1f6ead31a22b7343a95833b",
+      "bytes": 1537742
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-scale-100.json",
+      "sha256": "02be21d86322804d21df517e560368b1aa850738647727c81e2306acd491ec4d",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-scale-restore.json",
+      "sha256": "4dd0fb0686fa5717132abb2126861329643ffbdd87d9ed6aeef32b5476222abb",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-top_mast.json",
+      "sha256": "d58df9b57deb27dbb79e6c5ff019f4abccbd8014774f6207591425fa34767cd6",
+      "bytes": 87053
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-top_mast.png",
+      "sha256": "79b56f6bc887fd7872e704874a4e18d9d214af64342f17e9005a396b45a78bd3",
+      "bytes": 202233
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-topic_rail.json",
+      "sha256": "540bcfb806786afdd566af501357b9b4cb8811056690ffc62d54e97c203f5d77",
+      "bytes": 58167
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-topic_rail.png",
+      "sha256": "39c108f8929b3d327ad379262864ca2906bbafbbd3386e8b14447bb7e828c5df",
+      "bytes": 206137
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-works.json",
+      "sha256": "568a02e249307c1cece8f8ccb2458719e5b754413555e251ecadfbe903702bd0",
+      "bytes": 132099
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-100-works.png",
+      "sha256": "4f325fbf558d5ab2cec62379448206fff55ebcb25d4bde6aef728f65a8d54b27",
+      "bytes": 218285
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-archive_identity.json",
+      "sha256": "7d0e7b7b7b64295b02f0f968f7e67e9dd8c6a4cd1d32310b5d1c9f71910da950",
+      "bytes": 217995
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-archive_identity.png",
+      "sha256": "bdc2f28e1296adf8042604ca6e11c3665ee9f3d18621f61c02b73d3161c67cf6",
+      "bytes": 248820
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-curator_card.json",
+      "sha256": "68468376dc14d407a54c26c2f6b46762b84fc8b8c8da92461c14c67ea914d9d0",
+      "bytes": 195245
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-curator_card.png",
+      "sha256": "406a7ce69c6490615eb70e0e8c111ba550d9f37f0adb2ae9dc8ce4761be21aa4",
+      "bytes": 245095
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-discussion.json",
+      "sha256": "1432b851f5bef2db50354336e417eb7561070119a6957d992c9a151c1471d295",
+      "bytes": 58312
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-discussion.png",
+      "sha256": "4ebbf7af6e65b62911d49f43fe63419df8680a9d0b9cd418bfc5672d439f93d3",
+      "bytes": 247967
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-featured_work.json",
+      "sha256": "cfc46eed6baec2cd01113c63c36c2b58c739e820a374ebfd478db3e336fd2801",
+      "bytes": 48685
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-featured_work.png",
+      "sha256": "9da3e76f2e161f994c3ed420bcf9613622134ad3e472a3212792edb1019f43e5",
+      "bytes": 238384
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-keyboard.json",
+      "sha256": "f186b32a1161e4ca8b11d607c03d91d5bd4a9d81282e696216c1ece870cf6d73",
+      "bytes": 81218
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-keyboard.png",
+      "sha256": "4bc145b0b9a16b9991c97b3cc34e4982e5444f2e2058aa13af814860ab10940c",
+      "bytes": 237588
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-preview.json",
+      "sha256": "74884854b5c5bfef6082ae98c158ca78605f9b4bdb97307110d624e8f4b6eb4e",
+      "bytes": 266760
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-preview.png",
+      "sha256": "45f1860f2e56a24453c890eeaa1b3cb6f2f577cab4941036871e47c6ee1009fb",
+      "bytes": 321481
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-reader_shell.json",
+      "sha256": "e39c1787066842486ad95a9266a6d672ba091d57528bd86bfb15e255d311a033",
+      "bytes": 160978
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-reader_shell.png",
+      "sha256": "fafb06c914b942ac51d6299569480e673ae8de3aa50bd632972cc8859756faa2",
+      "bytes": 247138
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-receipt.json",
+      "sha256": "88b809eb41fe0cf08285d9391541f1598165af9ddebae7a920b2c8c74a7ced98",
+      "bytes": 1536763
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-scale-100.json",
+      "sha256": "be889262ac8f963aef1dcea9feee981994df14f880d566fd3ed633e3db0bdb8c",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-scale-200.json",
+      "sha256": "b2990a1205b15160cbafd49d336bfcc43c7f4095487852af155720077b97f4b5",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-scale-restore.json",
+      "sha256": "4c182cc73e12a8ce822a8441b2423668483c1b02d4f44095d011de239b2a1c43",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-top_mast.json",
+      "sha256": "c9379753edb99f372bfc976526d264a930f6c912bfddaf725b48b0621c847c5a",
+      "bytes": 87318
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-top_mast.png",
+      "sha256": "40fe1098dfbfd2a17f798053cb2fc3160962b957efd8fa84e0223de0f73721f9",
+      "bytes": 241841
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-topic_rail.json",
+      "sha256": "c964e5b09b251e1d127aa1995589fbc5dfe25408793d5fd7bfa81c1ec375310c",
+      "bytes": 58305
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-topic_rail.png",
+      "sha256": "699e9bdfea60ef50d9ed089027d5107056b83cece44a682e8c91c2f60aeed9f5",
+      "bytes": 241877
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-works.json",
+      "sha256": "d50b58064fd32e6e02b88e72b2a9230f0e1baf892a07ab945007cb53c115b3ba",
+      "bytes": 132349
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/V2-night-200-works.png",
+      "sha256": "6b2a8ad0aa9ac4593f0c34e1ffdf829aacb0dac8257949bd57f60aa22cc53fc0",
+      "bytes": 247199
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/after.json",
+      "sha256": "0e445e8cd5ffffe8957ea18eb9c21c98019bea43505df480be29940bb12a5d8b",
+      "bytes": 4626
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/capture-creator.mjs",
+      "sha256": "229bce7b9209de3c3eba95fef46f5250dd5f92e592cf83a46ad843792afae8bc",
+      "bytes": 7839
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/capture-studio.mjs",
+      "sha256": "1adc7764066820815c3f72cc6f1879bac37be7853bc14832e9c5acdbc3dfbd5e",
+      "bytes": 10707
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/cookie-live.json",
+      "sha256": "cac4db498a1b8029847a7ded0427c7a5f8903d33bf4895f7996af2e9a3f26421",
+      "bytes": 631
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/cookie-readback.mjs",
+      "sha256": "f9b892c4b6e75cb9d230dc59fe8f03bfc1a03c3aa384892cfad4c8a6c4ece2ec",
+      "bytes": 2127
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/creator-cleanup-observation.png",
+      "sha256": "e18c99f12dafe465ddf5477984ce4e52aed91ccab5df6ccabe2c147527bc6f42",
+      "bytes": 191235
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/final-status.json",
+      "sha256": "2f02074f71aca8277470745ebbe43bb24be75fcb6761383eebb1593dd9e664d8",
+      "bytes": 997
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/fixture-text-scale.mjs",
+      "sha256": "14d9798d58cf40bca0006e2ea2aeed3abb3f6a260112f135edd789801d0fe899",
+      "bytes": 3920
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-7fdf-legacy/native-unbound-daylight-100.txt",
+      "sha256": "63a6387e801bb59b5f9650337f6de1a7fcdd0ea7abfc0c2d88c8dda5cbe06e36",
+      "bytes": 610
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-7fdf-legacy/unbound-daylight-100-editor.json",
+      "sha256": "d98d764f68e00b2586edcaa397a5e2500883eceb7052aa7b48b56e516b0a4bf9",
+      "bytes": 23650
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-7fdf-legacy/unbound-daylight-100-editor.png",
+      "sha256": "d508840d9c45e20bd09e6a5d5ad0cd9ab578327f11d04e82fb209fda98e959ed",
+      "bytes": 123999
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-7fdf-legacy/unbound-daylight-100-failed-save.json",
+      "sha256": "9d772891f9a2d9493e89bd29705175626e2434d595b22d6d4a2591542e97baa8",
+      "bytes": 25967
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-7fdf-legacy/unbound-daylight-100-failed-save.png",
+      "sha256": "52ac122fd82efdd4c1ab792db6d1325e830db57af23653a8b66c77c74ed5bd92",
+      "bytes": 138578
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-7fdf-legacy/unbound-daylight-100-keyboard.json",
+      "sha256": "cf6f7175182a61c689b8d586d0fe4290403c5a87d2281cb3791e8d1f31b02a3e",
+      "bytes": 23693
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-7fdf-legacy/unbound-daylight-100-keyboard.png",
+      "sha256": "e6b7869c77474844903ec691727153f1a2474b3de89215f54f84fe0501ce67bc",
+      "bytes": 199893
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-7fdf-legacy/unbound-daylight-100-receipt.json",
+      "sha256": "db92c97e5a55f4bca91ff800c1913291220eeed8ba8855e5b8ef2e91238c214f",
+      "bytes": 114523
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-7fdf-legacy/unbound-daylight-100-scale-100.json",
+      "sha256": "fa79a72088471cc380e904e3cc10d717eedcd8f7650a0de4ddf8850b29fd0471",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-7fdf-legacy/unbound-daylight-100-scale-restore.json",
+      "sha256": "37ca38fbef8b483e2f4e35ae4ad2b6b59b0416b0bb9b7abc536ce06f4dcd0541",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/Creator-main-100-description-keyboard.json",
+      "sha256": "03844b70d9ae947ed070073df955a2ff55b12882666bf3de822aba19b88b5f5f",
+      "bytes": 134233
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/Creator-main-100-description-keyboard.png",
+      "sha256": "66c5f5616a375acdeb292cd40ea8a92f9e74dc0b2c4c370ef10ba82e820c0fd1",
+      "bytes": 275853
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/Creator-main-100-form.json",
+      "sha256": "f7b161016de4a5d6ea12c190b04464b12cd004688c49a01c0776ce6761a8fbc5",
+      "bytes": 134249
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/Creator-main-100-form.png",
+      "sha256": "938995d8dfc23a4184dca4a491064eea30bf27dfad52d209973d005acf526e65",
+      "bytes": 206231
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/Creator-main-100-name-keyboard.json",
+      "sha256": "f7b161016de4a5d6ea12c190b04464b12cd004688c49a01c0776ce6761a8fbc5",
+      "bytes": 134249
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/Creator-main-100-name-keyboard.png",
+      "sha256": "938995d8dfc23a4184dca4a491064eea30bf27dfad52d209973d005acf526e65",
+      "bytes": 206231
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/Creator-main-100-scale-100.json",
+      "sha256": "5a8dd5d71fa75e544ff6b4dd1e1e236e90c02aa3f63efc0a1f9156c76f7a0d3c",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/Creator-main-100-scale-restore.json",
+      "sha256": "d1c903d4b8c3c9ca30286fff824e367300cacc38cc3d2e080ab642496bd60f44",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/creator-cleanup-observation.png",
+      "sha256": "e18c99f12dafe465ddf5477984ce4e52aed91ccab5df6ccabe2c147527bc6f42",
+      "bytes": 191235
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-100-editor.json",
+      "sha256": "838b0f599800adc215c87eb45ea6bda9b0eebabb8f2c35a80107e4433e3b0c36",
+      "bytes": 20645
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-100-editor.png",
+      "sha256": "5912672cc8dce6962a0e1a68c9436c91ed69bfba1961bd1110926e0a6e088f92",
+      "bytes": 125405
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-100-failed-save.json",
+      "sha256": "c4c1c6576c897a07dd2fcc3debb892d41320fa168b3d3a7954d395a83f82e0b0",
+      "bytes": 22966
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-100-failed-save.png",
+      "sha256": "ffddbd72fb2e510ee8875332d3cab0fe95a8a8ba79ade2ab9ab6fc68112acf51",
+      "bytes": 141322
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-100-keyboard.json",
+      "sha256": "e1ecbf904fe83843185a2dcf5a272f2457a4998c0c6a286b3ecbe8226460fd15",
+      "bytes": 20642
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-100-keyboard.png",
+      "sha256": "1ae8e6edcb234e2a514d3ff43cbc419adf4f281c11b094b104afb4089567f08d",
+      "bytes": 201873
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-100-receipt.json",
+      "sha256": "039f602d06a4b00525f60610b4d19a31884cfc3745703afbc6ba3f9d4ed8d67d",
+      "bytes": 104140
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-100-scale-100.json",
+      "sha256": "b44a1e329dfccbe154c85bfd418e230612bf53d31006cc13e001ec4954fc686b",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-100-scale-restore.json",
+      "sha256": "06bf7d21a3b91d1672e762319a9587af4e67bc43844df5d5d2564d8522df4d43",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-200-editor.json",
+      "sha256": "c8a7bddb0c2f5a5311ae53d1c201164140c943e0c53ab78e43d6863d6de9858d",
+      "bytes": 20788
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-200-editor.png",
+      "sha256": "43915b021f33641083bd38fcb1942919a98e2573c798bcf9b014496330399386",
+      "bytes": 155032
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-200-failed-save.json",
+      "sha256": "59db308d4499c6e4d770939d63ac07f9e2eb8656b1851e8cd83e66bd7d09813e",
+      "bytes": 23023
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-200-failed-save.png",
+      "sha256": "9d6cb34886f49fc8b884b87ab9e7a8c3a3d4832044661999d27018227a63bc5e",
+      "bytes": 188345
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-200-keyboard.json",
+      "sha256": "2bec86ae23caf30067c8c6454e1a3c0ca919abb9e589b0193f6657a39d4a1d1c",
+      "bytes": 20757
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-200-keyboard.png",
+      "sha256": "b4ea2dc03c84f517af0369238ef1aa6d6579e84136adcab7b909ab2608af9bde",
+      "bytes": 222928
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-200-receipt.json",
+      "sha256": "a687f473bd114f31af200ae395c97849e2d53cff986c3c663242b35b5fe88557",
+      "bytes": 104455
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-200-scale-100.json",
+      "sha256": "10222398ac524e1255ce3ef3b5ff0c6fff77a1e8b10333511d890d10a573da0f",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-200-scale-200.json",
+      "sha256": "f2f81539aaac828a56228138b753760fb34d574bfdb92308ae53ac6b74367432",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-daylight-200-scale-restore.json",
+      "sha256": "3c32cc57e6869a11e3bbf387cb9963b5a28991f127b9170eb732a49706d222e7",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-100-editor.json",
+      "sha256": "84b5f71b08c89f7b10ffe14d7119e4028bff56cdbf3173699fb7bc450ba368eb",
+      "bytes": 20586
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-100-editor.png",
+      "sha256": "27aead6f064fc0c76173b4ce5648031357ab1f10e553bb8e1c8c12abb3556a58",
+      "bytes": 119520
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-100-failed-save.json",
+      "sha256": "ffa68cadba88fe27ec6fe76d626bba8dba04a150384e19ed942145401dfc8484",
+      "bytes": 22901
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-100-failed-save.png",
+      "sha256": "d38f7eda8935bbabd366df851384c96f0588e080757e8e26225ce0098be17fc4",
+      "bytes": 134475
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-100-keyboard.json",
+      "sha256": "49ba4fa7d8de08bb44a85850d78030a5e2ee7610b5109360fb481b1dd463538d",
+      "bytes": 20583
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-100-keyboard.png",
+      "sha256": "2c3cda48882d4c6aef4f3c781c2d7a6f777237aab8bbda443d891f83988eb640",
+      "bytes": 192612
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-100-receipt.json",
+      "sha256": "f57f0464de15c6c949ad4f839c15516c255cb40a82107a843d29d4f9fbee26a9",
+      "bytes": 104112
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-100-scale-100.json",
+      "sha256": "f08c757241db648bd40e965d92cef7dd792efd538f827a038a5b24d282fd873d",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-100-scale-restore.json",
+      "sha256": "d211f1fc41fb8149dd61e839242b931c41ad245055db57bc9ec5c946e6fe781a",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-200-editor.json",
+      "sha256": "1339c621b737b0ce5b0a65d4aba4b4db43fb978d79baf18d2f488b1c07fed2b1",
+      "bytes": 20729
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-200-editor.png",
+      "sha256": "24804ed4fa9b12db0ac3c8ba869a4b77d78f8bdda4f0973410cae605f29ca727",
+      "bytes": 149981
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-200-failed-save.json",
+      "sha256": "c1d4330d5beb867cd9eaa248c948735448dde6d1c756d28df5abe271df2a03e6",
+      "bytes": 22958
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-200-failed-save.png",
+      "sha256": "1d7d67a8a66ddca5d34dde82228c7eeb7f17d903658cd8d062d5ba5467a893f8",
+      "bytes": 181218
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-200-keyboard.json",
+      "sha256": "65968c8f16f344e0b67fd495dc55a84feb90e5f9915a07b0cda07de4209ca2f0",
+      "bytes": 20698
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-200-keyboard.png",
+      "sha256": "9cbc959cd88aed7882dfc5a47668541d4f16effa074d32953dcec2e0afaa8fbb",
+      "bytes": 218171
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-200-receipt.json",
+      "sha256": "ce20ab32643bee701811b224e0610ea94ed9c6810f0955d64f0626334e3452bb",
+      "bytes": 104427
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-200-scale-100.json",
+      "sha256": "b640757c3e4db884f84b2a12eabb3608d5f617f447d8493efcb43b35e6212a02",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-200-scale-200.json",
+      "sha256": "e96c3f45a0c42b270b86fb6095493aa94a88d02d52c6170576c0f841fee5658e",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-cdf8-legacy/unbound-night-200-scale-restore.json",
+      "sha256": "ec4ea31e5a10e7646c60547446562462a414ab91613eaee5005cdfb9894a46be",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-archive_identity.json",
+      "sha256": "70473e691fc8236b8bb79b58847f6d1a9162d4ae6ba105cf51ccebc03edcf13e",
+      "bytes": 223718
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-archive_identity.png",
+      "sha256": "f75af79a8334a03f8e6162af80ffa3dee21f84ce05ceec508cf63b51219f9b3f",
+      "bytes": 287848
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-curator_card.json",
+      "sha256": "ab0d212bf176f121f5cc72286f727b5b7f9229403704137a1ff1b92654d2d6d8",
+      "bytes": 200960
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-curator_card.png",
+      "sha256": "11cc7538cdf6f460ab00aa31ff7a78ff8e882a2e0c08b71b8ebd0075798d48f2",
+      "bytes": 281575
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-discussion.json",
+      "sha256": "e538f458a2d10b7810fcca501d4f4230707844efe55bf21b8c274fbd85041f8c",
+      "bytes": 63757
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-discussion.png",
+      "sha256": "75f2a4d0c3abccbf8925d2aa3c751a7eb29e8c1037b12937684a1b1d324ff91e",
+      "bytes": 279116
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-featured_work.json",
+      "sha256": "b332619b4b6a08402c794cac6ca4eca06e884d2883e413446e9fce7f2d13d194",
+      "bytes": 54088
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-featured_work.png",
+      "sha256": "a6fd12b6617264117c984e4ca7dd4a31851272c57505dcf50e0b1328e7485752",
+      "bytes": 276182
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-keyboard.json",
+      "sha256": "f1e0d4de383f32e65c928dae35d93b9484fe7bbfee877f49fa922c75b9dbed39",
+      "bytes": 81380
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-keyboard.png",
+      "sha256": "1b2c4f6aaaac1bb494ebbcd9a778f739a064d698a0243cdb393bd3586fd24edc",
+      "bytes": 236060
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-preview.json",
+      "sha256": "c59b871308ac2f63118a3ec528ade2987bde8118941ea435efc4d87e2a6a2e95",
+      "bytes": 270230
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-preview.png",
+      "sha256": "5689631ce3f6c176dd6f9c1f81b98e88d00892795abd97052f1591ccbd5680be",
+      "bytes": 311382
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-reader_shell.json",
+      "sha256": "baa9ed260d19bb391442b72fa4eced7e7cf6bbbc4de204bc7ce33826c59e6f75",
+      "bytes": 166671
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-reader_shell.png",
+      "sha256": "c9e3defc8f482dcd39e35df4be1d38dc08041e240df099781faa7bc00a3ddca9",
+      "bytes": 286205
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-receipt.json",
+      "sha256": "474cae1b00aa0b22b4872ce2a00731dc9ae6bd60ea69b3e76e327d2a141d2e22",
+      "bytes": 1591544
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-scale-100.json",
+      "sha256": "96085c9714753e2608ecce25747066358f5a39a85855350f9bbcb1d95463fccb",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-scale-200.json",
+      "sha256": "9d5e578bf6f1c0e83febfb664c87dfd3189febb6fcdb30a45c9e69769b7371d3",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-scale-restore.json",
+      "sha256": "6f4e589a254c33beebaf247aa7e2353f1fb4e8e904850f07bf0a6723d83586a1",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-top_mast.json",
+      "sha256": "a4a73503858fe10cd092eb011e8ca6bbeb2512a4b95faa6c40e9547b1a03c2d9",
+      "bytes": 92842
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-top_mast.png",
+      "sha256": "ccc2a0cf3f3d520b1698fb0e8d69df8ad9bcd06b6f4687b42a4d6032b790e87b",
+      "bytes": 280815
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-topic_rail.json",
+      "sha256": "54ada246cd7925d8d34d13f396a9b2f7dfbf50291725f3fed8029611e841fb3f",
+      "bytes": 63729
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-topic_rail.png",
+      "sha256": "a1560856fafd089a313636d02e8f4913492762f55c9f341fe1fbe9c3b47fa8d2",
+      "bytes": 276445
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-works.json",
+      "sha256": "593e4fb4c63f222e9ddf97d5809bd730d486957070f43d9995a2c2be4ad075a8",
+      "bytes": 137924
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/V2-daylight-200-works.png",
+      "sha256": "98b2b617304745924f2062f943d6a9b4f9b1bcfa5efa06476a4b21ce3e8eba40",
+      "bytes": 283436
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/native-V2-daylight-200.txt",
+      "sha256": "400f350894aa8f5b256709851ec9a907e4198f000da7da2286290cc14b5e7b2b",
+      "bytes": 1562
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/initial-f8a697e6/phone-events.jsonl",
+      "sha256": "2d53b5a15a9915808f1b76d20b1000de6f74de0d7cf81a1ea4f9561a10592ab0",
+      "bytes": 1598891
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/native-V1-daylight-100.txt",
+      "sha256": "6d571f2d2cb11c79abfb94b587d6b9e5227ae7b490452d6a358ce1492fed8485",
+      "bytes": 463
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/native-V1-daylight-200.txt",
+      "sha256": "cd4e294aa6792e7eaccc759c649efa0c07a17f1b846097bf03962cac529aced2",
+      "bytes": 462
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/native-V1-night-100.txt",
+      "sha256": "56aa2cec03a99765e693b81f1ee758cc5c5140d1a74fda873c04c7e6d06b2691",
+      "bytes": 454
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/native-V1-night-200.txt",
+      "sha256": "bc605c965c078aec63883297f950b0aacf611a7a596e0379ce20dd0b986308bb",
+      "bytes": 454
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/native-V2-daylight-100.txt",
+      "sha256": "cd8536873e3f1349169e5f2f88037a9bb6d250541d273d3e69f72f1a69bce7e8",
+      "bytes": 1570
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/native-V2-daylight-200.txt",
+      "sha256": "400f350894aa8f5b256709851ec9a907e4198f000da7da2286290cc14b5e7b2b",
+      "bytes": 1562
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/native-V2-night-100.txt",
+      "sha256": "66d53530829026d1287c9a6aad3b25c179eb0a19babd7619961c7597fa6d7b32",
+      "bytes": 1540
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/native-V2-night-200.txt",
+      "sha256": "faa820b49d7becb8bfd46fd99aa41556f14a76e53a289841b2d2a771b3af8334",
+      "bytes": 1533
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/ordinary-readback-raw.json",
+      "sha256": "233a1e2a27e693442db56c4ba3cf67cd85a3599c06b839fada62708f054106de",
+      "bytes": 214
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/ordinary-readback.json",
+      "sha256": "e862289656da8dcce0c7e27e2d4b72822b0e5fabd3a8dd0473377e5f6920a79e",
+      "bytes": 90
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/phone-events.jsonl",
+      "sha256": "d5e22f4e19032bf01623f48aca5e1fa14360742290a605b892fef974ea10716d",
+      "bytes": 13786681
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/pre-restore-status.json",
+      "sha256": "74e8b98de2e75840fb60337814586d1add5da83d8b04205bff4c5f7eeeaa010b",
+      "bytes": 1209
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/signer-fixture.txt",
+      "sha256": "5431a3052fbab26da742bc13d17fa0bc9611e63b53e22e899451b6e56826feac",
+      "bytes": 307
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/signer-ordinary.txt",
+      "sha256": "5431a3052fbab26da742bc13d17fa0bc9611e63b53e22e899451b6e56826feac",
+      "bytes": 307
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-100-editor.json",
+      "sha256": "999f64a72ebfd99250bf500b43460b5c4993750465071fc62761fbedc0faec6d",
+      "bytes": 21598
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-100-editor.png",
+      "sha256": "930f7f246dfee66abf7fa3c6d7ecfc139b08841a05837f3f24dda89dc7ec4e06",
+      "bytes": 107583
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-100-failed-save.json",
+      "sha256": "c5d1261d74e30fa1e3e7882b51f86922bc75c07a78311c0f7a5cea06f5a4db22",
+      "bytes": 23919
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-100-failed-save.png",
+      "sha256": "3d2f6422d886cb7ddb96d0aaf004dc9facb7be09d03d0455ecaf933a799d9558",
+      "bytes": 121889
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-100-keyboard.json",
+      "sha256": "6dd764b2771e18dc4c019eaa30d6ebac8a74a81de687e6709e5c085f8cbe1854",
+      "bytes": 21594
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-100-keyboard.png",
+      "sha256": "2d32ec7e87363d85450ba0028ed9c0e54bd9868d036794c4881dfcd8def3169b",
+      "bytes": 186543
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-100-receipt.json",
+      "sha256": "571e1b04c0205299aa643f7e7080ca144629725b8ac09a41cc8e4afb48e90a33",
+      "bytes": 107705
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-100-scale-100.json",
+      "sha256": "2e0bda4dc9d084212855d2486bc0cbec17909bfa31c77c642d71da0f3a6138d4",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-100-scale-restore.json",
+      "sha256": "9188c17e5cd18a3803235b2360430e8f1f33fdfb658fcbdf2d2930455c26625a",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-200-editor.json",
+      "sha256": "e48bc32cbb0dce050429d4551ff758e9ed5bbfdff19a719cd418a3a93f30cedd",
+      "bytes": 21789
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-200-editor.png",
+      "sha256": "69a090b1f89627857bb9f1977a9bf5df15b642508a93efaed6447e1cdc4299ab",
+      "bytes": 141216
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-200-failed-save.json",
+      "sha256": "6f7c2ff92b226c8f35a5676fd2e5d80647f92923d0714f08d1615c9c69957b39",
+      "bytes": 24010
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-200-failed-save.png",
+      "sha256": "b0feae6a3a9ac9d679704e78de649c88fc5e657a7ff3bbd04bb518fbe22071ab",
+      "bytes": 171745
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-200-keyboard.json",
+      "sha256": "901fb1539f387b9ae587a10a8fbd0d1570f526782c82ea563c6dfadc94f7d8b0",
+      "bytes": 21757
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-200-keyboard.png",
+      "sha256": "69ebdd13c64875b325d79ade7e587626af2ce40357f9f98ce3524924eb876c74",
+      "bytes": 218212
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-200-receipt.json",
+      "sha256": "685d30fe051d48e415c4d8cea358eb2cf5a227e9991b8b998ed5a846a850d47b",
+      "bytes": 108150
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-200-scale-100.json",
+      "sha256": "e5b73e7264e32ae0e34d7afefb93f62b9e30e0f574d933eaade3815748f35710",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-200-scale-200.json",
+      "sha256": "d36b74c2aff029ad7d03b6493c1a3bc86c95c293a3a0cc35635d44b81e29743e",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-daylight-200-scale-restore.json",
+      "sha256": "a2a1daaebc1f814d64878e6de0e66938f57dc694049307fddca688aa68c05af1",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-100-editor.json",
+      "sha256": "c832b71b9ef198557199d68929a614d53327dad30265a475dd750e583f96c39b",
+      "bytes": 21536
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-100-editor.png",
+      "sha256": "d5245a33578fb66195cd9a838be6c179cab51f39ee90f03aae4657894c58dbae",
+      "bytes": 115227
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-100-failed-save.json",
+      "sha256": "80e563f1419ce93d2a76804f5252611669e022795a82a81755483bba80f07948",
+      "bytes": 23851
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-100-failed-save.png",
+      "sha256": "65fedc77ddbfb0440606d56aa0fda36e7b02c6cc0ca09f070fc8a44815794600",
+      "bytes": 131255
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-100-keyboard.json",
+      "sha256": "651efebd4bd0bc0d89f9d5206628206e6f52a1a0a11283741cbfbcae8fd54a95",
+      "bytes": 21532
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-100-keyboard.png",
+      "sha256": "9161c7bf7b4719ad4d6391a68c3aa77315c083d75a57706269e8c84fa0ee5611",
+      "bytes": 193337
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-100-receipt.json",
+      "sha256": "ace352601c3da246c93e1e48430fe7d18d04eba8adf527fe2a6370a507a41a7b",
+      "bytes": 107581
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-100-scale-100.json",
+      "sha256": "79d4fbd7ab34a399965da6f69e7e38510b3760ed47079d9975dd9f5822107578",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-100-scale-restore.json",
+      "sha256": "5fab93827ff542f9a7a98fb699e73d1c44ade40a8b99c80bcd2a49741423e6cf",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-200-editor.json",
+      "sha256": "0ab632c0d66796e98dde761546e0f79898a66814a6198286aeb61c76ad65f0ed",
+      "bytes": 21727
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-200-editor.png",
+      "sha256": "572e4a38eebb9b787ceeb658742c8f9ffcce4a58592c8de491543c6ed4ede1f5",
+      "bytes": 148314
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-200-failed-save.json",
+      "sha256": "1a8ccba7c7c325f9119aecf3d66c05b063800753083f0f7655726dc652749a15",
+      "bytes": 23942
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-200-failed-save.png",
+      "sha256": "033e117a6321401d26d855a4d1b7509dd8233489f6af382694c3cd6bef08595f",
+      "bytes": 178356
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-200-keyboard.json",
+      "sha256": "05591c195d2964a4847bc63bb7a3ec96ce8d51a4a0f7797136932ce154da86f3",
+      "bytes": 21695
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-200-keyboard.png",
+      "sha256": "34702ae569a97aad811f3a3a5edcc3617ae941c23f2bab7743291605e73f2f15",
+      "bytes": 225494
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-200-receipt.json",
+      "sha256": "8027d462069663fd479ce754ff5623fa1fb7f772dea6f64377edac9eacb465ff",
+      "bytes": 108026
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-200-scale-100.json",
+      "sha256": "2b2c825ccc0daebfb24477cf4ad71d209e2f5cc2cca22ce0521b04ad05ea159a",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-200-scale-200.json",
+      "sha256": "ee944b776e6b8563b029688190d2094c60dbb62aba44cb6c9cc6b97d065c38a7",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/unbound-night-200-scale-restore.json",
+      "sha256": "f13e40488205bb61c0da7dcb442dc44f641e7051f04b3a5e83902db742132f37",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/verification.json",
+      "sha256": "10d5b5263e37e2679baa5dfcde26e8734709e199def97117f392f9b6a28f38ab",
+      "bytes": 97413
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-final-phone/verify.py",
+      "sha256": "7b1f0f13a25dc7d0a40dfe47c3c606b80420b0980499ee19870c6e95faa8c51e",
+      "bytes": 11189
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-curator-avatar.json",
+      "sha256": "60d7ca34593b80d0b8a60b4c5cc2691869143ebabac470a16978a09aa087a581",
+      "bytes": 120628
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-curator-avatar.png",
+      "sha256": "37c6a7428f8d3bff65ab7325c0db6bdc4158f9a0f54cf8742f05f28ca3929ed6",
+      "bytes": 202051
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-curator-keyboard.json",
+      "sha256": "d9cfdbcb1e543a1d92461225b86f9b00f2c55a74ab748f9f98cdca32533ec08f",
+      "bytes": 120630
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-curator-keyboard.png",
+      "sha256": "1073727a1eb4ecee6bbf95188c5d85dc40ec06ef9c9a65fde8025b4fccebc45f",
+      "bytes": 197550
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-keyboard.json",
+      "sha256": "ecbeb926e909eb8a64b5ee41a87e5b23a51fcec75f6b7a2a4a7e89e9a83ef3d4",
+      "bytes": 81442
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-keyboard.png",
+      "sha256": "79c691b93e135823d67755ade42aaf0561a7a7dfee154e538abaa52f856a91a9",
+      "bytes": 211197
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-preview.json",
+      "sha256": "ab18eb786ad56b31ca855f73eb0789230db7d6006e2f4f54a42b34ea44995539",
+      "bytes": 270570
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-preview.png",
+      "sha256": "a53167ac29cb202b014eeb483cb61cf5b51821d2c5ead09316e48c54c81b7b6d",
+      "bytes": 278924
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-receipt.json",
+      "sha256": "44677f63f55d1bb8b04e03507d9293493d0868d86dcb44055a46b9fe52aa2686",
+      "bytes": 815163
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-scale-100.json",
+      "sha256": "f9da0250aa9e4169ccfb09da780f93e47c05ed42300ee63001bdc3f20839cfaa",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-scale-restore.json",
+      "sha256": "aed9090b893aa1ced4c49e75cb29eed9244afcbbaeb1525b4baf89c64ad0a33a",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-top_mast.json",
+      "sha256": "fa3136b133ce87b660fbd6d553b9ee752cb6bbd660ca9a62ecb90c3df3516267",
+      "bytes": 87278
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-100-top_mast.png",
+      "sha256": "4567d5fe26cd5ef2c0e8a973dcd369fd4d6d353c63e2849fc1ba88bd9dcd7390",
+      "bytes": 219815
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-curator-avatar.json",
+      "sha256": "6fdf2c4dfbdbfbb2abc884f90faae950fc49c33317278f33bd24982718b0bb8f",
+      "bytes": 120530
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-curator-avatar.png",
+      "sha256": "7feee0e600332ca8fe45c4ba010b3aee9354c6d1b35f6f2d61a9e47625d9149c",
+      "bytes": 211254
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-curator-keyboard.json",
+      "sha256": "f949c2ae99b6a85dc62c5ed1a3eb297fbedcc1d5f36b431be24fff1144f15138",
+      "bytes": 120532
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-curator-keyboard.png",
+      "sha256": "0d2584f509597dab3ed2f9f5512bff352d7aa7f64ade8acf1af84419f0d2ff35",
+      "bytes": 217163
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-keyboard.json",
+      "sha256": "f6c56ee822153385f859eee1879ca9d0188a3fd4a0818399c6165493142d5280",
+      "bytes": 81575
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-keyboard.png",
+      "sha256": "d7ed487fa482b7833c931782e355cf3b7c51152c0053be99c81ec22c8889241a",
+      "bytes": 235689
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-preview.json",
+      "sha256": "0622438be2751c474b9a074c255f1cde239ae2b080baad2e9dc75dbccdaedbe7",
+      "bytes": 267761
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-preview.png",
+      "sha256": "0b9b7ec3af29ee30b3ed72a8c8af7f5f4b884d4aad60e41ac4258cdcec675fc7",
+      "bytes": 318691
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-receipt.json",
+      "sha256": "b88f5e41ef72db0ce6a7217a3f3bc3228fd7717f1c0de40453b087060ee51a67",
+      "bytes": 812174
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-scale-100.json",
+      "sha256": "e39adcb51ce0c7bc1cb6b688e5728d335e5d38b593bb88fe64cda71744bbd704",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-scale-200.json",
+      "sha256": "5278c6163bc9e37ee070a21240e4104924e0e3f1ced4a1fafa7a9f2c8af82b35",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-scale-restore.json",
+      "sha256": "ca540da664dd55c7cf8b6c04c68ec6d6cceb168a9fed9e792533fde28eb08884",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-top_mast.json",
+      "sha256": "36a591c19e669f9e934fa2399fc08f318481976a33d73da1e1976b1768cf84dd",
+      "bytes": 87601
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-daylight-200-top_mast.png",
+      "sha256": "7908eeaa11dc632982d439a314c0945b5f097eb03c34afda81a54d5923569a25",
+      "bytes": 246285
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-curator-avatar.json",
+      "sha256": "a1684e381e72c8dc3204894f01b6acdf9eaec0bb79a6cd398dc2082a95b08a3a",
+      "bytes": 120388
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-curator-avatar.png",
+      "sha256": "fe15eff7c0db90329ff9a6e7fdc92b153a1ff8f84e529517fe8b322453e3418c",
+      "bytes": 201877
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-curator-keyboard.json",
+      "sha256": "2f886062335cb75d50b5d48818bc040765211606a1652dcebf82bc68aaa4717d",
+      "bytes": 120390
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-curator-keyboard.png",
+      "sha256": "c885f9c39624f06fda131adad9751360c5d1d9c5c5c78c56197cf6f2cce18b61",
+      "bytes": 200879
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-keyboard.json",
+      "sha256": "767bde39ec7d2db6cb6ccb6f14918f993cb0d1b1bc70707c738a8700e91b38ee",
+      "bytes": 81180
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-keyboard.png",
+      "sha256": "77cc1707815cfaa73ee2c20cea9033421ebf3f78493d5de8560ad1d7ce9bad53",
+      "bytes": 203946
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-preview.json",
+      "sha256": "43c99701351d11c7cc0b8730ce067005c9a491187b8260bbd4f344c05626dcb3",
+      "bytes": 269536
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-preview.png",
+      "sha256": "c073406bf434f2520e69bff5e5db1b2d57c718f07fc374ea6b89467e710a02b0",
+      "bytes": 249972
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-receipt.json",
+      "sha256": "7e6feda89587e00e1605f467bae0bc2529b2601e15694dcb13439179d3120bc4",
+      "bytes": 813324
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-scale-100.json",
+      "sha256": "ea9f322d20ebd51a4fb34b9c456793865fc79b61ac532e1790b280d13482ebfb",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-scale-restore.json",
+      "sha256": "60c931458a6c547bc560fd0773019bf07148a7e9c29378aacfbd109d910fd6af",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-top_mast.json",
+      "sha256": "02be9f9df7bddf1db7cf517b0bdb11e16cfe868b52c63b8150b836c73c8ac130",
+      "bytes": 86990
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-100-top_mast.png",
+      "sha256": "0a012e2643b28e6f40ab8d6cd5d36d400796427c7b96777b851d535a93643f81",
+      "bytes": 196271
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-curator-avatar.json",
+      "sha256": "93231098df494bc0f4025bd154c330a90664fb8d67b967730d6356ddb2e887be",
+      "bytes": 120293
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-curator-avatar.png",
+      "sha256": "ac694a38e1ae369abf26ac131ac5806c4a1c8f32308382a1356940c283d8986a",
+      "bytes": 216339
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-curator-keyboard.json",
+      "sha256": "e0f67b428fd5d134578b924b7c1cc5eefd27ef097db218c369a868aec7d184ca",
+      "bytes": 120295
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-curator-keyboard.png",
+      "sha256": "e7a60f31142b1cbb546324ed1454681129d7f4875122db9dd3a0df81f5a74668",
+      "bytes": 222357
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-keyboard.json",
+      "sha256": "0e34f56c431f08726f7700909ad13cfb942ae6917709648afe9a6c35eb802ec7",
+      "bytes": 81179
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-keyboard.png",
+      "sha256": "6a7a00cf012d18b1447fcd71013f56820c29ac05c12fca6048746e1d4b68a1ee",
+      "bytes": 238048
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-preview.json",
+      "sha256": "74884854b5c5bfef6082ae98c158ca78605f9b4bdb97307110d624e8f4b6eb4e",
+      "bytes": 266760
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-preview.png",
+      "sha256": "95e392f58f2af986e7705557575dccc821c9c8ba5b0c0829b7ff260a8047141a",
+      "bytes": 321713
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-receipt.json",
+      "sha256": "87bbfca18862606b101b476be0fe87befa505a048714e5a4a47fbc106f49383a",
+      "bytes": 810188
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-scale-100.json",
+      "sha256": "d4fc6b75821016d8bad1912d45ea8c0f1cc03e0148bec3b3b7ef71575574c7b3",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-scale-200.json",
+      "sha256": "2f5d483435524e0dbaef2f9b3ab7f7e72484b32b9db37f4dfcc3d90b6e7b766b",
+      "bytes": 519
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-scale-restore.json",
+      "sha256": "04925fe387c18cd2e3ee611fad243fe896bf6eda45944dfa17a54e0510b04b6b",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-top_mast.json",
+      "sha256": "5d43817f2260871d59d86dbe5050d0d6e4459586bb908267ae0d1341f31ead2d",
+      "bytes": 87261
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/V2-night-200-top_mast.png",
+      "sha256": "61ef9c9ff9bdab568731ee3fbf7e4b26a2754a16e0873b6456f1ca6baf4e78fe",
+      "bytes": 232507
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/capture-studio.mjs",
+      "sha256": "3bee0d21a488e547defd7a894c9c82d756230f7db205d0eb651f7be5f3aa89fd",
+      "bytes": 10679
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/fixture-text-scale.mjs",
+      "sha256": "14d9798d58cf40bca0006e2ea2aeed3abb3f6a260112f135edd789801d0fe899",
+      "bytes": 3920
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-c-scope-copy/phone-events.jsonl",
+      "sha256": "72e898cfb52bebe8b10f0936b1a088fe85f0dfd7f8e2c1111c4e0885f7254414",
+      "bytes": 3144387
+    }
+  ],
+  "count": 484
+}

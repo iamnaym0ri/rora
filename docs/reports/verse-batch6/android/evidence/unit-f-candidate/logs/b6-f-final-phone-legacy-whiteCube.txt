@@ -1,0 +1,4 @@
+{"name":"F-legacy-whiteCube-home-100","cover":0,"outer":0,"field":null}
+{"name":"F-legacy-whiteCube-home-200","cover":0,"outer":0,"field":null}
+{"name":"F-legacy-whiteCube-held-100","cover":0,"outer":0,"field":null}
+{"name":"F-legacy-whiteCube-held-200","cover":0,"outer":0,"field":null}

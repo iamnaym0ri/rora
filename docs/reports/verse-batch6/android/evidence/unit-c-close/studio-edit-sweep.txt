@@ -1,0 +1,198 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6-design.config.ts reader-layout-design-studio-apply.spec.ts -g chrome
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:1524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:17908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 100 (16.8s)
+  x  2 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 200 (8.2s)
+(node:4664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 1 100 (7.1s)
+  ok 4 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 1 200 (6.8s)
+
+
+  1) tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 200 
+
+    Error: [{"text":"LINEAR","ratio":3.6257947710865115}]
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -   1[39m
+    [31m+ Received  + 142[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "backgroundSamples": 1,[39m
+    [31m+     "chain": Array [[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgba(0, 0, 0, 0)",[39m
+    [31m+         "class": "",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgba(0, 0, 0, 0)",[39m
+    [31m+         "class": "stc-seg",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgba(0, 0, 0, 0.24)",[39m
+    [31m+         "class": "stc-paint",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgba(0, 0, 0, 0)",[39m
+    [31m+         "class": "",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgba(0, 0, 0, 0)",[39m
+    [31m+         "class": "dsx-propbody",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgba(255, 255, 255, 0.016)",[39m
+    [31m+         "class": "dsx-prop",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgba(0, 0, 0, 0)",[39m
+    [31m+         "class": "dsx-propgroup",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgba(0, 0, 0, 0)",[39m
+    [31m+         "class": "dsx-inspscroll",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgb(232, 226, 214)",[39m
+    [31m+         "class": "dsx-insp",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgba(0, 0, 0, 0)",[39m
+    [31m+         "class": "dsx-work",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgba(0, 0, 0, 0)",[39m
+    [31m+         "class": "dsx-body",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgb(239, 233, 220)",[39m
+    [31m+         "class": "dsx",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgb(239, 233, 220)",[39m
+    [31m+         "class": "v-overlay-panel v-overlay-panel--design-studio",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgb(239, 233, 220)",[39m
+    [31m+         "class": "v-overlay-root variant-modal rd rd-studio-page",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgba(0, 0, 0, 0)",[39m
+    [31m+         "class": "rora-verse-runtime is-phone",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgba(0, 0, 0, 0)",[39m
+    [31m+         "class": "",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgb(0, 0, 0)",[39m
+    [31m+         "class": "",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgb(0, 0, 0)",[39m
+    [31m+         "class": "",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+       Object {[39m
+    [31m+         "background": "rgb(0, 0, 0)",[39m
+    [31m+         "class": "",[39m
+    [31m+         "image": "none",[39m
+    [31m+         "opacity": "1",[39m
+    [31m+       },[39m
+    [31m+     ],[39m
+    [31m+     "class": "",[39m
+    [31m+     "compositedBackground": Array [[39m
+    [31m+       176.77643983083428,[39m
+    [31m+       172.28333717800845,[39m
+    [31m+       163.29713187235677,[39m
+    [31m+       1,[39m
+    [31m+     ],[39m
+    [31m+     "compositedForeground": Array [[39m
+    [31m+       81,[39m
+    [31m+       79,[39m
+    [31m+       75,[39m
+    [31m+       1,[39m
+    [31m+     ],[39m
+    [31m+     "disabled": false,[39m
+    [31m+     "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",[39m
+    [31m+     "foreground": "rgb(81, 79, 75)",[39m
+    [31m+     "placeholder": false,[39m
+    [31m+     "ratio": 3.6257947710865115,[39m
+    [31m+     "size": "23px",[39m
+    [31m+     "tag": "BUTTON",[39m
+    [31m+     "text": "LINEAR",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      394 |       },commandTextContrast.toString());
+      395 |       measures.push({section,...result});
+    > 396 |       expect.soft(result.contrast.failures,JSON.stringify(result.contrast.failures.map(x=>({text:x.text,ratio:x.ratio})))).toEqual([]);
+          |                                                                                                                            ^
+      397 |       expect.soft(result.outside).toEqual([]);expect(result.outer).toBe(0);
+      398 |     }
+      399 |     fs.writeFileSync(path.join(EVIDENCE_DIR,`phone-${presetIndex}-${scale}.json`),JSON.stringify(measures,null,2));
+        at C:\rw\main-b4\rora-frontend\tests\visual\reader-layout-design-studio-apply.spec.ts:396:124
+
+    Error Context: test-results\verse-b6-design\reader-layout-design-studi-ea04d-io-phone-sweep-chrome-0-200\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\reader-layout-design-studi-ea04d-io-phone-sweep-chrome-0-200\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\reader-layout-design-studi-ea04d-io-phone-sweep-chrome-0-200\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 200 
+  3 passed (47.1s)

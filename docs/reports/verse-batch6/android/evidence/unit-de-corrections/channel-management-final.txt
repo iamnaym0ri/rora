@@ -1,0 +1,19 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-channel.config.ts tests/visual/verse-b6-channel-corrections.spec.ts --grep management --max-failures 1
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:29088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:30164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-channel-corrections.spec.ts:103:76 › management foundry 100 named utilities and labelled inputs (19.4s)
+  ok 2 tests\visual\verse-b6-channel-corrections.spec.ts:103:76 › management foundry 200 named utilities and labelled inputs (8.9s)
+  ok 3 tests\visual\verse-b6-channel-corrections.spec.ts:103:76 › management porcelain 100 named utilities and labelled inputs (9.2s)
+  ok 4 tests\visual\verse-b6-channel-corrections.spec.ts:103:76 › management porcelain 200 named utilities and labelled inputs (9.3s)
+
+  4 passed (51.5s)

@@ -1,0 +1,98 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-homerail-whitecube-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 184.73333740234375,
+    "width": 384,
+    "height": 647.2666625976562,
+    "top": 184.73333740234375,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgba(5, 5, 7, 0.92)",
+  "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+  "field": {
+    "tag": "BUTTON",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 12.711111068725586,
+      "y": 284.5555725097656,
+      "width": 358.5777893066406,
+      "height": 104.06111145019531,
+      "top": 284.5555725097656,
+      "right": 371.2889003753662,
+      "bottom": 388.61668395996094,
+      "left": 12.711111068725586
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": null,
+      "text": "Take photo\nUse the camera",
+      "rect": {
+        "x": 12.711111068725586,
+        "y": 284.5555725097656,
+        "width": 358.5777893066406,
+        "height": 104.06111145019531,
+        "top": 284.5555725097656,
+        "right": 371.2889003753662,
+        "bottom": 388.61668395996094,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Choose photos or videos\nFrom your gallery",
+      "rect": {
+        "x": 12.711111068725586,
+        "y": 396.6166687011719,
+        "width": 358.5777893066406,
+        "height": 148.2166748046875,
+        "top": 396.6166687011719,
+        "right": 371.2889003753662,
+        "bottom": 544.8333435058594,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Choose files\nAnything saved on your phone",
+      "rect": {
+        "x": 12.711111068725586,
+        "y": 552.8333740234375,
+        "width": 358.5777893066406,
+        "height": 140.54444885253906,
+        "top": 552.8333740234375,
+        "right": 371.2889003753662,
+        "bottom": 693.3778228759766,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Cancel",
+      "rect": {
+        "x": 12.711111068725586,
+        "y": 705.3778076171875,
+        "width": 358.5777893066406,
+        "height": 64.62222290039062,
+        "top": 705.3778076171875,
+        "right": 371.2889003753662,
+        "bottom": 770.0000305175781,
+        "left": 12.711111068725586
+      }
+    }
+  ],
+  "text": "Choose attachment\nTake photo\nUse the camera\nChoose photos or videos\nFrom your gallery\nChoose files\nAnything saved on your phone\nCancel",
+  "images": [],
+  "inert": false
+}

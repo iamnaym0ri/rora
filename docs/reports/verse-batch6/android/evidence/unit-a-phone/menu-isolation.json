@@ -1,0 +1,12 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-21T00:17:42.727Z",
+  "ok": true,
+  "pid": "12814",
+  "value": {
+    "surfaceInert": true,
+    "launcherInert": true,
+    "documentScroll": 0,
+    "keyboard": 0
+  }
+}

@@ -562,6 +562,8 @@ export default function SwitchboardRuntime({ payload }) {
       selfProfileControl={null}
       onIntent={onShellIntent}
       onMarkChannelRead={onMarkChannelRead}
+      onLoadRooms={() => controller.append()}
+      onRetryRooms={() => controller.refresh()}
       /* The Switchboard owns NO Command button and NO Exit button. The global
          SelfVerseCommandLauncher (Verse.jsx) is the only entry to the Command
          Panel, and Exit Verse lives inside that panel. This callback exists

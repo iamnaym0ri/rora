@@ -1,0 +1,258 @@
+{
+  "source": "112d405526a2ae0ebc02e531799927f0c3a31973",
+  "fixtureSha256": "7d257f7bffa91684a707f16805e0544bf30894f7b59608588b19b82ad6e8d1f9",
+  "route": "/verse/gallery-homerail-whitecube-owner-v2/feed?work=8102",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "",
+    "label": "Add to the discussion",
+    "rect": {
+      "x": 30.711111068725586,
+      "y": 258.8444519042969,
+      "width": 313.68890380859375,
+      "height": 92,
+      "top": 258.8444519042969,
+      "right": 344.40001487731934,
+      "bottom": 350.8444519042969,
+      "left": 30.711111068725586
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 67.82222366333008,
+        "bottom": 85,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 376.0000190734863,
+        "bottom": 85,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Share work",
+      "text": "",
+      "rect": {
+        "x": 231.4666748046875,
+        "y": -1842.844482421875,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": -1842.844482421875,
+        "right": 291.2888984680176,
+        "bottom": -1798.844482421875,
+        "left": 231.4666748046875
+      }
+    },
+    {
+      "label": "Manage work",
+      "text": "",
+      "rect": {
+        "x": 299.2889099121094,
+        "y": -1842.844482421875,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": -1842.844482421875,
+        "right": 359.11113357543945,
+        "bottom": -1798.844482421875,
+        "left": 299.2889099121094
+      }
+    },
+    {
+      "label": "Send discussion entry",
+      "text": "",
+      "rect": {
+        "x": 300.3999938964844,
+        "y": 358.8444519042969,
+        "width": 44,
+        "height": 44,
+        "top": 358.8444519042969,
+        "right": 344.3999938964844,
+        "bottom": 402.8444519042969,
+        "left": 300.3999938964844
+      }
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 526.7555541992188,
+        "width": 44,
+        "height": 44,
+        "top": 526.7555541992188,
+        "right": 60,
+        "bottom": 570.7555541992188,
+        "left": 16
+      }
+    },
+    {
+      "label": "Report",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 526.7555541992188,
+        "width": 44,
+        "height": 44,
+        "top": 526.7555541992188,
+        "right": 111,
+        "bottom": 570.7555541992188,
+        "left": 67
+      }
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 676.6666870117188,
+        "width": 44,
+        "height": 44,
+        "top": 676.6666870117188,
+        "right": 60,
+        "bottom": 720.6666870117188,
+        "left": 16
+      }
+    },
+    {
+      "label": "Edit",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 676.6666870117188,
+        "width": 44,
+        "height": 44,
+        "top": 676.6666870117188,
+        "right": 111,
+        "bottom": 720.6666870117188,
+        "left": 67
+      }
+    },
+    {
+      "label": "Delete",
+      "text": "",
+      "rect": {
+        "x": 118,
+        "y": 676.6666870117188,
+        "width": 44,
+        "height": 44,
+        "top": 676.6666870117188,
+        "right": 162,
+        "bottom": 720.6666870117188,
+        "left": 118
+      }
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 81.5999984741211,
+        "bottom": 780,
+        "left": 8
+      }
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 81.5999984741211,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 155.1999969482422,
+        "bottom": 780,
+        "left": 81.5999984741211
+      }
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 155.1999969482422,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 228.79999542236328,
+        "bottom": 780,
+        "left": 155.1999969482422
+      }
+    },
+    {
+      "label": "Studio Materials",
+      "text": "",
+      "rect": {
+        "x": 228.8000030517578,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 302.4000015258789,
+        "bottom": 780,
+        "left": 228.8000030517578
+      }
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 302.3999938964844,
+        "y": 736,
+        "width": 73.5999984741211,
+        "height": 44,
+        "top": 736,
+        "right": 375.99999237060547,
+        "bottom": 780,
+        "left": 302.3999938964844
+      }
+    }
+  ],
+  "text": "White Cube homeRail V2\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\n\nMara Vale\n\nMIXED MEDIA ON PANEL · 2025\nLONG HORIZONS\n17 VIEWS\nSTORY\n\nThis work began as a set of tidal rubbings taken on the north jetty over three winters. The surface was built up in thin glazes and then scraped back until only the salt line remained, which is the part of the story the picture keeps and the notebooks do not. It was finished in a borrowed studio during a week of storms, and the last mark was made with the flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed.\n\nCREDITS\nStudio Vey, with printing by North Atelier and framing by Coastline Editions\nCLIENT\nA commissioning body with a very long institutional name indeed\nLOCATION\nShown at the North Atelier project space, second floor east gallery\nDIMENSIONS\n220 × 180 cm (framed)\nPROCESS\nA long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note.\nPUBLISHED\nJul 31, 2026\nDiscussion\nG\nGallery member\nOct 21, 2026\n\nAnother perspective.\n\nM\nMara Vale\nOct 21, 2026\n\nA careful look at this work.",
+  "images": [
+    {
+      "src": "https://b6-reader-fixture.local/media-unavailable.svg",
+      "w": 640,
+      "h": 480
+    }
+  ],
+  "inert": false
+}

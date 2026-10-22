@@ -1,0 +1,224 @@
+{
+  "source": "446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49",
+  "fixtureSha256": "f1d675889d1b13123251866f20b983ec0a7dd8bc0de799e05100d4418980daf4",
+  "route": "/verse/gallery-homerail-whitecube-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 32.71111297607422,
+      "y": 378.24444580078125,
+      "width": 318.5777893066406,
+      "height": 87.57222747802734,
+      "top": 378.24444580078125,
+      "right": 351.28890228271484,
+      "bottom": 465.8166732788086,
+      "left": 32.71111297607422
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 44,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 44,
+        "right": 77.42222595214844,
+        "bottom": 88,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "LINK",
+      "rect": {
+        "x": 18,
+        "y": -148.1777801513672,
+        "width": 80.06666564941406,
+        "height": 44,
+        "top": -148.1777801513672,
+        "right": 98.06666564941406,
+        "bottom": -104.17778015136719,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "TEXT",
+      "rect": {
+        "x": 106.06666564941406,
+        "y": -148.1777801513672,
+        "width": 80.06666564941406,
+        "height": 44,
+        "top": -148.1777801513672,
+        "right": 186.13333129882812,
+        "bottom": -104.17778015136719,
+        "left": 106.06666564941406
+      }
+    },
+    {
+      "label": null,
+      "text": "FILE",
+      "rect": {
+        "x": 194.13333129882812,
+        "y": -148.1777801513672,
+        "width": 80.06666564941406,
+        "height": 44,
+        "top": -148.1777801513672,
+        "right": 274.1999969482422,
+        "bottom": -104.17778015136719,
+        "left": 194.13333129882812
+      }
+    },
+    {
+      "label": null,
+      "text": "IMPORT STARTER PACK",
+      "rect": {
+        "x": 18,
+        "y": -96.17778015136719,
+        "width": 202.4666748046875,
+        "height": 44,
+        "top": -96.17778015136719,
+        "right": 220.4666748046875,
+        "bottom": -52.17778015136719,
+        "left": 18
+      }
+    },
+    {
+      "label": "About resource storage",
+      "text": "",
+      "rect": {
+        "x": 228.4666748046875,
+        "y": -96.17778015136719,
+        "width": 44,
+        "height": 44,
+        "top": -96.17778015136719,
+        "right": 272.4666748046875,
+        "bottom": -52.17778015136719,
+        "left": 228.4666748046875
+      }
+    },
+    {
+      "label": "Close create form",
+      "text": "",
+      "rect": {
+        "x": 307.2889099121094,
+        "y": -25.46666717529297,
+        "width": 44,
+        "height": 44,
+        "top": -25.46666717529297,
+        "right": 351.2889099121094,
+        "bottom": 18.53333282470703,
+        "left": 307.2889099121094
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 32.71111297607422,
+        "y": 598.61669921875,
+        "width": 44,
+        "height": 44,
+        "top": 598.61669921875,
+        "right": 76.71111297607422,
+        "bottom": 642.61669921875,
+        "left": 32.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "UPLOAD RESOURCE",
+      "rect": {
+        "x": 84.71111297607422,
+        "y": 598.61669921875,
+        "width": 133.09445190429688,
+        "height": 44,
+        "top": 598.61669921875,
+        "right": 217.8055648803711,
+        "bottom": 642.61669921875,
+        "left": 84.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Wall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 669.3278198242188,
+        "width": 348,
+        "height": 100.51111602783203,
+        "top": 669.3278198242188,
+        "right": 366,
+        "bottom": 769.8389358520508,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Link\nexample.com\nLINK\nPUBLIC\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 777.8389282226562,
+        "width": 348,
+        "height": 100.51111602783203,
+        "top": 777.8389282226562,
+        "right": 366,
+        "bottom": 878.3500442504883,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 886.3500366210938,
+        "width": 348,
+        "height": 127.51111602783203,
+        "top": 886.3500366210938,
+        "right": 366,
+        "bottom": 1013.8611526489258,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Credits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 1021.8611450195312,
+        "width": 348,
+        "height": 127.51111602783203,
+        "top": 1021.8611450195312,
+        "right": 366,
+        "bottom": 1149.3722610473633,
+        "left": 18
+      }
+    }
+  ],
+  "text": "White Cube homeRail V1\nResources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nUpload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTITLE\nTYPE\nFile\nImage\nPDF\nFILE\nDESCRIPTION\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nUPLOAD RESOURCE\nWall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE\nPress Link\nexample.com\nLINK\nPUBLIC\nACTIVE\nPress Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE\nCredits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE\n\nPick something to see its details and what you can do with it.",
+  "images": [],
+  "inert": true
+}

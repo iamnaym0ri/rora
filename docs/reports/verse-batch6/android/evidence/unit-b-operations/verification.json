@@ -1,0 +1,77 @@
+{
+  "source": "3f124096e7328945c68c3eb247a4b269b071f8b1",
+  "parent": "6e5a0d72c0545706600f7ccc3fa2bee2c1d61bf4",
+  "inputs": {
+    "ios": "7ada720554bd217165782d52288ec754eae5fd40",
+    "server_set2": "9ef733b73dc00ec153b0e642eaaa6c3506fe0516",
+    "server_set3": "c0e456cd47c85d0069b63ed6ba9fe89369024d91",
+    "server_set4": "a8c3ee5a71935a628f619ef08967517e3d52c70c",
+    "ios_frame": "31456da52dbba75959a05b64ab4a3816ec3e7731"
+  },
+  "tests": {
+    "browser": "16 distinct cases pass: full run15/16, one new geometry assertion missed only by0.125CSSpx; documented1px rounding tolerance retains7px keyboard gap, affected case rerun1/1. Earlier final recovery module case1/1.",
+    "node": "14/14",
+    "eslint": "0 errors; 3 inherited verseNav hook warnings",
+    "legal": "4 inherited readiness issues only; verseNav binding refreshed, peer bindings preserved"
+  },
+  "build": {
+    "check_go": "android-build go=true",
+    "command": "npm run build:mobile",
+    "result": "blocked by mandatory command-panel freeze before compilation/APK",
+    "final_focused_freeze": "9516/9527: feature-work, view-setup, setup policy helper; EXIT_VERSE resolved",
+    "installed": false,
+    "operations": "18/18",
+    "isolation": "17 files pass"
+  },
+  "phone": {
+    "evidence": "physical Android baseline only; P2 incomplete",
+    "device": "SM-A166U Android16 R5GL54K932P",
+    "native_sequence": [
+      "Main Joined",
+      "freshly located Enter Aesthetic",
+      "freshly located Exit Aesthetic verse",
+      "Main Joined",
+      "HOME"
+    ],
+    "begin": "2026-10-21T01:09:35.980Z",
+    "end": "2026-10-21T01:10:21.546Z",
+    "account": 30,
+    "drafts_before": 12,
+    "drafts_after": 12,
+    "actions_before": 0,
+    "actions_after": 0,
+    "journal_sha256_before_and_after": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304",
+    "apk_sha256": "398947a5c55152d5ec8be237fe41629940cb0503f9632c52bc2e2c9cb7d1d909",
+    "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "safe_surface": "launcher",
+    "lock_released": true,
+    "forwards": null,
+    "local_screenshot": {
+      "path": "C:\\rw\\main-b4\\output\\b6-aesthetic-baseline.png",
+      "sha256": "62fe920f70d4c2884cc2aa5ac8d9e063ea34ee141d285b4c9befabd4c300b271",
+      "published": false
+    },
+    "resume_status": "01:44:55Z same baseline install/launcher/unlocked/no lock or forwards; background journal evaluation timed out, no fresh count claim"
+  },
+  "main_ui_touched": "none",
+  "new_system": "none",
+  "owner_accepted": false,
+  "independently_reviewed": false,
+  "resumed_execution": "android-mvhf0kfx-d9bin",
+  "recovered_source": "2698fa6a8eeec5e4518d7308dc83c1dfc5961e42",
+  "native_gate": "I6-NATIVE-02/C6-NATIVE-01 open pending physical proof; native1a00 not merged",
+  "trees": {
+    "rora-frontend": "33d267e42e90b37dd66fe9022956f3844930d711",
+    "rora-frontend/src": "831864c5676087d14523a8a3f752993df16b9ec3",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "87dbb203064dabd45dfc1b8d5ff3a0420cdd7a14",
+    "shared": "038f73488a724376c26348db900e0acf5ae22438"
+  },
+  "source_equality": {
+    "backend": "equals server a8c3ee5a exactly",
+    "ios_android": "equals base7e5e51fa; native1a00 not merged",
+    "main_ui_files": "no diff from6e5a0d72",
+    "dependencies_deploy_guards": "no diff from6e5a0d72"
+  }
+}

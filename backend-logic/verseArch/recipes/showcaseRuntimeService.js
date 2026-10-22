@@ -1,7 +1,7 @@
 import { projectMediaUrl } from "../../mediaArch/mediaProjection.js";
 import { toRosterMediaDescriptor, PROFILE_MEDIA_RENDITIONS } from "../channelHub/profile/profileMedia.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
-import { createNativeDiscussionRow } from "./discussionOperation.js";
+import { assertNativeDiscussionNotMuted, createNativeDiscussionRow, readNativeDiscussionMute } from "./discussionOperation.js";
 import { discussionReplyPreview, readDiscussionReplies } from "./nativeDiscussionReplies.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Showcase Wall canonical runtime boundary (gallery_showcase.showcase_wall).
@@ -51,6 +51,13 @@ import {
   validateProfileImageResources,
 } from "../resources/verseResourceService.js";
 import { evaluateSelfVersePostVisibility } from "../shared/selfVerseVisibilityPolicy.js";
+// VERSE-B6 owner Q4 (option B): the public wall follows B5's anonymous-author
+// rule, and Share hands out Rora's canonical /s link (U9).
+import { ANONYMOUS_AUTHOR_NAME, loadVerseCard } from "../../roraArch/services/verseEngagementService.js";
+import { readOperationResult, requestOperation } from "../../roraArch/reliability/operationIdentity.js";
+import { verseDisplayName } from "../../roraArch/contracts/verseDisplayName.js";
+import { publicSiteOrigin } from "../../shareArch/publicOrigin.js";
+import { SHARE_TYPES, buildSlug } from "../../shareArch/shareTypes.js";
 // Shared, canonical primitives — the Showcase discussion adapter reuses these
 // rather than growing a second moderation or block-list policy of its own.
 import { filterComments, moderateSharedContent } from "../../moderationArch/moderationHooks.js";
@@ -65,6 +72,7 @@ import {
   projectShowcaseMetadata,
   resolveShowcaseResourceIds,
 } from "./showcaseMetadata.js";
+import { CREATE_OPERATION_SIGNAL } from "./readerCreateReplay.js";
 
 export { SHOWCASE_WORK_IMAGE_AUTHORITY, SHOWCASE_WORK_IMAGE_RENDITION };
 
@@ -599,7 +607,32 @@ async function fetchWorkRow(context, workId, { forMutation = false } = {}) {
   return visible;
 }
 
+/**
+ * VERSE-B6 owner Q4 (option B): a signed-out visitor sees the artist under
+ * B5's anonymous-author rule (C5-2.09). When the owner's Verse is anonymous to
+ * an anonymous viewer (the same `loadVerseCard(verseId, null)` reading Main and
+ * shared links use), the wall names the anonymous author (the owner's chosen
+ * anonymous name, else the default) with no avatar, bio or links, because
+ * those come from the owner's persona. If that reading fails, the wall fails
+ * closed to the anonymous author.
+ */
+function projectAnonymousArtist(author) {
+  const name = author?.kind === "anonymous" && String(author.displayName || "").trim()
+    ? String(author.displayName).trim().slice(0, 200)
+    : ANONYMOUS_AUTHOR_NAME;
+  return { subaccountId: null, displayName: name, avatar: null, bio: null, links: [] };
+}
+
 async function loadArtist(context) {
+  if (context.isAnonymous) {
+    let card = null;
+    try {
+      card = await loadVerseCard(context.verseId, null);
+    } catch (err) {
+      logger.warn({ err, verseId: context.verseId, where: "showcase.public.artist" }, "Verse card unavailable; artist shown anonymously");
+    }
+    if (!card || card.anonymous || card.author?.kind !== "owner") return projectAnonymousArtist(card?.author);
+  }
   const subaccount = await fetchOwnerSubaccount(context);
   return projectArtist(subaccount, context.verse.compiled_payload?.name, {
     anonymous: context.isAnonymous,
@@ -693,6 +726,49 @@ export async function getShowcaseWork(context, workId) {
 
 const WORK_DETAIL_KEYS = ["statement", "medium", "year", "credits", "processNote", "client", "location", "dimensions"];
 
+function showcaseWorkHasDetails(showcase) {
+  if (!showcase || !String(showcase.title || "").trim()) return false;
+  return WORK_DETAIL_KEYS.some((key) => String(showcase[key] || "").trim() !== "");
+}
+
+const SETUP_SCAN_PAGE = 50;
+const SETUP_SCAN_MAX_PAGES = 20;
+
+/**
+ * VERSE-B6 SC-4 (the SR6-05 rule for Showcase): does ANY work on the wall
+ * carry a title and a detail? Read from qualifying rows (a titled work, in
+ * SQL), removed or quarantined works excluded per page (the wall's own
+ * publication read), paged until found or the rows run out. An answer the
+ * bound can't reach, or a read that fails, is `null` (not observed), never a
+ * definite "not done".
+ */
+async function showcaseWorkDetailsExist(context) {
+  try {
+    for (let page = 0; page < SETUP_SCAN_MAX_PAGES; page += 1) {
+      const from = page * SETUP_SCAN_PAGE;
+      const { data, error } = await supabase
+        .from("rora_posts")
+        .select(WORK_COLUMNS)
+        .eq("verse_id", String(context.verseId))
+        .contains("metadata", WORK_PREDICATE)
+        .ilike("metadata->showcase->>title", "_%")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(from, from + SETUP_SCAN_PAGE - 1);
+      if (error) throw error;
+      const rows = Array.isArray(data) ? data : [];
+      if (!rows.length) return false;
+      const readable = await filterRecipePublicationRows(rows, context.userId);
+      if (readable.some((row) => showcaseWorkHasDetails(projectShowcaseMetadata(row.metadata)))) return true;
+      if (rows.length < SETUP_SCAN_PAGE) return false;
+    }
+    return null;
+  } catch (err) {
+    logger.warn({ err, verseId: context.verseId, where: "showcase.setup.details" }, "Showcase work-details probe failed");
+    return null;
+  }
+}
+
 /**
  * Setup completion derived from canonical post-closure state.
  *
@@ -701,19 +777,35 @@ const WORK_DETAIL_KEYS = ["statement", "medium", "year", "credits", "processNote
  * share route AFTER the server has actually produced a canonical link — never
  * from an unrelated endpoint call and never from a click.
  */
-export function deriveShowcaseSetup({ tasks, statement, summary, works, resources, persistedKeys }) {
+// The Command Panel row each Showcase setup step opens (VERSE-B6 SC-1), the
+// same ids the compiler catalog declares for newly compiled Verses. Rows the
+// wall's own checklist resolves by key ignore it.
+export const SHOWCASE_SETUP_TASK_COMMANDS = Object.freeze({
+  "add-wall-statement": "showcase:edit-statement",
+  "publish-first-work": "showcase:new-work",
+  "add-work-details": "showcase:open-works",
+  "feature-first-work": "showcase:open-works",
+  "add-first-material": "showcase:add-material",
+  "create-first-series": "showcase:new-work",
+  "share-showcase": "showcase:share-wall",
+});
+
+export function deriveShowcaseSetup({ tasks, statement, summary, works, resources, persistedKeys, facts = null }) {
   const persisted = persistedKeys instanceof Set ? persistedKeys : new Set(persistedKeys || []);
+  // VERSE-B6 SC-4: `facts.hasWorkDetails` (true, false or null = not observed)
+  // is read from the whole wall; without it the loaded works answer, as before.
+  const fact = (name, derived) => (facts && Object.prototype.hasOwnProperty.call(facts, name) ? facts[name] : derived);
+  // Resource rows arrive as stored (`moderation_status`); the camelCase form is
+  // accepted too. Reading only `moderationStatus` meant "Add a material" could
+  // never complete from real rows (VERSE-B6 SC-2).
   const validResources = (resources || []).filter(
-    (resource) => resource && resource.status === "active" && resource.moderationStatus === "clean",
+    (resource) => resource && resource.status === "active"
+      && (resource.moderationStatus ?? resource.moderation_status) === "clean",
   );
   const done = {
     "add-wall-statement": Boolean(String(statement || "").trim()),
     "publish-first-work": (summary?.workCount ?? (works || []).length) > 0,
-    "add-work-details": (works || []).some((work) => {
-      const showcase = work?.showcase;
-      if (!showcase || !String(showcase.title || "").trim()) return false;
-      return WORK_DETAIL_KEYS.some((key) => String(showcase[key] || "").trim() !== "");
-    }),
+    "add-work-details": fact("hasWorkDetails", (works || []).some((work) => showcaseWorkHasDetails(work?.showcase))),
     "feature-first-work": Boolean(summary?.featuredWorkId)
       || (works || []).some((work) => work?.showcase?.featured === true),
     "add-first-material": validResources.length > 0,
@@ -723,22 +815,79 @@ export function deriveShowcaseSetup({ tasks, statement, summary, works, resource
   };
   return (Array.isArray(tasks) ? tasks : [])
     .filter((task) => SHOWCASE_SETUP_KEYS.includes(String(task?.key || "")))
-    .map((task) => ({ ...task, done: done[task.key] === true }));
+    .map((task) => ({ ...task, commandId: SHOWCASE_SETUP_TASK_COMMANDS[task.key], done: done[task.key] === null ? null : done[task.key] === true }));
+}
+
+/**
+ * Recipe-state `setup_progress` for a Showcase owner (VERSE-B6 SC-1): the same
+ * reading the wall's own checklist shows, as `{ key, done, commandId }` rows.
+ * Empty for anyone else.
+ */
+export async function showcaseSetupProgress({ verseId, userId }) {
+  const context = await resolveShowcaseRuntimeAuthority({ verseId, userId });
+  if (!context.isOwner) return [];
+  const tasks = Array.isArray(context.verse.compiled_payload?.manifest?.recipe?.firstRunTasks)
+    ? context.verse.compiled_payload.manifest.recipe.firstRunTasks
+    : [];
+  if (!tasks.length) return [];
+  const [summary, page, setupRows, resources, hasWorkDetails] = await Promise.all([
+    loadWallSummary(context),
+    listShowcaseWorks(context, { limit: PAGE_MIN }),
+    verseModel.listVerseSetupTasksForUser({ verseId: context.verseId, userId: context.userId }).catch(() => []),
+    verseResourceModel.listResourcesForVerse({
+      verseId: context.verseId, statuses: ["active"], includeRemoved: false, limit: 100,
+    }).catch((err) => {
+      logger.warn({ err, verseId: context.verseId, where: "showcase.setup.resources" }, "Showcase material probe failed");
+      return [];
+    }),
+    showcaseWorkDetailsExist(context),
+  ]);
+  const persistedKeys = new Set((setupRows || [])
+    .filter((row) => row?.completed_at != null)
+    .map((row) => String(row.task_key)));
+  return deriveShowcaseSetup({
+    tasks,
+    statement: projectWallIdentity(context.verse).statement,
+    summary,
+    works: page.works,
+    resources,
+    persistedKeys,
+    facts: { hasWorkDetails },
+  }).map((task) => ({ key: task.key, done: task.done === null ? null : task.done === true, commandId: task.commandId }));
 }
 
 // ── Runtime projection ───────────────────────────────────────────────────────
 
+const absoluteShareUrl = (path) => {
+  const origin = publicSiteOrigin();
+  return origin ? `${origin}${path}` : path;
+};
+
+// VERSE-B6 owner Q4 (option B, 21 Oct): Share hands out Rora's canonical link
+// for the Verse (`/s/verse/<id>/<slug>`, U9: it opens the app or the website,
+// with no signed-out content view), never the public wall's address. The wall
+// stays reachable only by its direct address. `publiclyReadable` still says
+// whether a non-member may read the target, so the surface never promises
+// access the Verse does not grant; a share never grants access.
 function shareTargets(context) {
   const slug = String(context.verse?.slug || "").trim().toLowerCase();
   const isPublic = isPubliclyVisibleVerse(context.verse);
+  const path = `/s/${encodeURIComponent(SHARE_TYPES.VERSE)}/${encodeURIComponent(String(context.verseId))}/${buildSlug(verseDisplayName(context.verse))}`;
   return {
     slug: slug || null,
-    // The canonical public wall route. It is only advertised as publicly
-    // readable when the Verse itself is public — a share action never grants
-    // access, and the surface must not promise one that does.
-    wallPath: slug ? `/showcase/${encodeURIComponent(slug)}` : null,
-    publiclyReadable: Boolean(slug) && isPublic,
+    path,
+    url: absoluteShareUrl(path),
+    publiclyReadable: isPublic,
   };
+}
+
+// VERSE-B6 E-PUBLIC-SHARE-01 (owner Q4 = B): the signed-out wall's Share hands
+// out the same canonical Verse link members share. Absolute only: without a
+// configured public origin there is no link to hand out, so it is null rather
+// than a relative path. It names the Verse already shown; it grants nothing.
+function publicWallShare(context) {
+  const { url } = shareTargets(context);
+  return { wallUrl: /^https?:\/\//i.test(String(url || "")) ? url : null };
 }
 
 async function loadShowcasePresentation(verseId) {
@@ -780,6 +929,7 @@ export async function getShowcaseRuntimeProjection({ verseId, userId }) {
   const persistedKeys = new Set((setupRows || [])
     .filter((row) => row?.completed_at != null)
     .map((row) => String(row.task_key)));
+  const hasWorkDetails = context.isOwner && tasks.length ? await showcaseWorkDetailsExist(context) : null;
 
   return {
     verseId: context.verseId,
@@ -810,6 +960,8 @@ export async function getShowcaseRuntimeProjection({ verseId, userId }) {
       subaccountId: context.actorSubaccount?.id ? String(context.actorSubaccount.id) : null,
     },
     share: shareTargets(context),
+    // E-CREATE-RECOVERY-01: this backend honours create keys (SC-OP).
+    operations: { ...CREATE_OPERATION_SIGNAL },
     setup: context.isOwner
       ? deriveShowcaseSetup({
           tasks,
@@ -818,6 +970,7 @@ export async function getShowcaseRuntimeProjection({ verseId, userId }) {
           works: page.works,
           resources,
           persistedKeys,
+          facts: { hasWorkDetails },
         })
       : [],
   };
@@ -1002,10 +1155,13 @@ async function requireResolvableResources(context, showcase) {
 /**
  * Publish a Work.
  *
- * Idempotency lives on the Work row itself (`metadata.showcaseIntake`), which
- * makes it atomic by construction: the INSERT either happened or it did not, and
- * a retry with the same key finds the durable row instead of creating a second
- * one. The key is scoped to actor + Verse + operation and never grants authority.
+ * VERSE-B6 SC-OP: a keyed create is one B5 operation (kind `main_post`). The
+ * live `record_client_operation` trigger writes its receipt in the inserting
+ * transaction under (user, kind, key), so overlapping submissions of one key
+ * can't both commit; the loser answers with the winner. (Before B6 the only
+ * record was `metadata.showcaseIntake`, read before the insert, which two
+ * overlapping requests could both pass; it is still written and still read,
+ * for works the deployed API created.) The key never grants authority.
  */
 export async function createShowcaseWork({ verseId, userId, body }) {
   const context = await resolveShowcaseRuntimeAuthority({ verseId, userId, requireOwner: true });
@@ -1020,23 +1176,23 @@ export async function createShowcaseWork({ verseId, userId, body }) {
     throw new ShowcaseRuntimeError("SHOWCASE_MEDIA_REQUIRED", "A work image is required.", 400);
   }
 
-  // Replay before write: a lost response must not publish the work twice. The
-  // durable Work row IS the idempotency record, so this is atomic by
-  // construction — the INSERT either happened or it did not.
+  // VERSE-B6 SC-OP: one durable operation per key, on the receipt boundary B5
+  // built for this table (kind `main_post`, as the Reader create, C6-OP.1).
+  // Status first, before any admission check only a NEW create needs.
+  const operation = await showcaseCreateOperation(context, idempotencyKey, body);
+  const recovered = await recoverShowcaseCreate(context, operation);
+  if (recovered) return recovered;
+  // A work the deployed (pre-B6) API created under this key carries only
+  // `metadata.showcaseIntake`; a retry that spans the release still replays it.
   const { data: priorRows, error: priorError } = await supabase
     .from("rora_posts")
     .select(WORK_COLUMNS)
     .eq("verse_id", String(context.verseId))
     .contains("metadata", { showcaseIntake: { key: idempotencyKey, actorUserId: context.userId } })
     .limit(1);
-  if (priorError) throw priorError;
+  if (priorError) throw showcaseCreateFailure(priorError);
   const prior = Array.isArray(priorRows) ? priorRows[0] : null;
-  if (prior) {
-    const [artist, images] = await Promise.all([loadArtist(context), loadWorkImages(context, [prior])]);
-    const review = await getRecipePublicationReview(prior.id);
-    return { replayed: true, work: projectShowcaseWork(context, prior, artist, images.get(String(prior.id))),
-      ...(review ? { review } : {}) };
-  }
+  if (prior) return showcaseCommittedOutcome(context, prior);
 
   // The image must be a staged Showcase-authority Resource this actor owns. A
   // guessed Material id, a foreign Verse id, or another member's upload all fail
@@ -1082,25 +1238,34 @@ export async function createShowcaseWork({ verseId, userId, body }) {
     throw new ShowcaseRuntimeError("content_refused", gate.safeReason, 422);
   }
   const block = gateBlockFor(gate);
-  const created = await verseModel.createVersePost({
-    userId: context.userId,
-    verseSubaccountId: context.actorSubaccount.id,
-    verseType,
-    verseId: String(context.verseId),
-    caption: "",
-    media: [],
-    hashtags: [],
-    visibility,
-    metadata: {
-      showcase,
-      ...(block ? { moderationGate: block } : {}),
-      showcaseIntake: { key: idempotencyKey, actorUserId: context.userId },
-    },
-    ...SHOWCASE_FEED_V2,
-  });
+  let created;
+  try {
+    created = await verseModel.createVersePost({
+      userId: context.userId,
+      verseSubaccountId: context.actorSubaccount.id,
+      verseType,
+      verseId: String(context.verseId),
+      caption: "",
+      media: [],
+      hashtags: [],
+      visibility,
+      metadata: {
+        showcase,
+        ...(block ? { moderationGate: block } : {}),
+        // Kept so a rollback to the pre-B6 API still recognises this work.
+        showcaseIntake: { key: idempotencyKey, actorUserId: context.userId },
+      },
+      ...SHOWCASE_FEED_V2,
+      operation,
+    });
+  } catch (err) {
+    throw showcaseCreateFailure(err);
+  }
   const row = Array.isArray(created) ? created[0] : created;
+  // The other request carrying this key committed first: its current truth.
+  if (row?.operationReplayed) return showcaseCommittedOutcome(context, row);
   if (!row?.id) {
-    throw new ShowcaseRuntimeError("SHOWCASE_CREATE_FAILED", "Could not publish this work.", 503);
+    throw new ShowcaseRuntimeError("SHOWCASE_CREATE_STATE_UNKNOWN", "We couldn't confirm this work was published. Retry with the same key to find out.", 503, { retryable: true });
   }
   await bindWorkImage(context, showcase.coverResourceId, null);
 
@@ -1125,6 +1290,74 @@ export async function createShowcaseWork({ verseId, userId, body }) {
   }
   if (!work) work = await getShowcaseWork(context, row.id);
   return { replayed: false, work, ...(block?.hold ? { review: { status: "in_review", reason: block.holdReason } } : {}) };
+}
+
+// ── VERSE-B6 SC-OP: the keyed create's operation and recovery ───────────────
+
+/** B5 operation for this create: the key, the exact request, this Verse. */
+async function showcaseCreateOperation(context, idempotencyKey, body) {
+  const { idempotencyKey: _key, ...request } = body && typeof body === "object" ? body : {};
+  try {
+    return await requestOperation({
+      headers: { "idempotency-key": idempotencyKey },
+      body: request,
+      params: { verseId: String(context.verseId) },
+      files: [],
+    }, context.userId, "main_post");
+  } catch (err) {
+    if (err?.code === "invalid_operation_identity") {
+      throw new ShowcaseRuntimeError("SHOWCASE_IDEMPOTENCY_KEY_INVALID", "A valid idempotency key is required.", 400);
+    }
+    throw err;
+  }
+}
+
+/** Any failure of the keyed create, typed. Unknown = resend the same key. */
+function showcaseCreateFailure(err) {
+  if (err instanceof ShowcaseRuntimeError) return err;
+  if (err?.code === "idempotency_conflict") {
+    return new ShowcaseRuntimeError("SHOWCASE_IDEMPOTENCY_MISMATCH", "This retry key was already used for a different work.", 409);
+  }
+  if (err?.code === "operation_expired") {
+    return new ShowcaseRuntimeError("SHOWCASE_CREATE_KEY_EXPIRED", "This retry key has expired.", 410);
+  }
+  if (err?.code === "operation_committed_unavailable") {
+    return new ShowcaseRuntimeError("SHOWCASE_CREATE_COMMITTED_UNAVAILABLE", "This work was published but is no longer available.", 410, { committed: true });
+  }
+  logger.warn({ err, where: "showcase.create.unknown" }, "Showcase create outcome unknown");
+  return new ShowcaseRuntimeError("SHOWCASE_CREATE_STATE_UNKNOWN", "We couldn't confirm this work was published. Retry with the same key to find out.", 503, { retryable: true });
+}
+
+async function recoverShowcaseCreate(context, operation) {
+  let row;
+  try {
+    row = await readOperationResult(operation);
+  } catch (err) {
+    throw showcaseCreateFailure(err);
+  }
+  return row ? showcaseCommittedOutcome(context, row) : null;
+}
+
+/** What a committed Showcase create answers NOW (the SR6-02 rule). */
+async function showcaseCommittedOutcome(context, row) {
+  if (Number(row?.user_id) !== Number(context.userId) || String(row?.verse_id) !== String(context.verseId)
+      || !projectShowcaseMetadata(row?.metadata)) {
+    throw new ShowcaseRuntimeError("SHOWCASE_IDEMPOTENCY_MISMATCH", "This retry key was already used for a different work.", 409);
+  }
+  const [readable] = await filterRecipePublicationRows([row], context.userId);
+  if (!readable) {
+    throw new ShowcaseRuntimeError("SHOWCASE_CREATE_COMMITTED_UNAVAILABLE", "This work was published but is no longer available.", 410,
+      { committed: true, workId: String(row.id) });
+  }
+  let review = null;
+  try {
+    review = await getRecipePublicationReview(row.id);
+  } catch {
+    review = { status: "unknown", reason: "publication_state_unavailable" };
+  }
+  const [artist, images] = await Promise.all([loadArtist(context), loadWorkImages(context, [readable])]);
+  return { replayed: true, work: projectShowcaseWork(context, readable, artist, images.get(String(readable.id))),
+    ...(review ? { review } : {}) };
 }
 
 function mapMutationOutcome(row) {
@@ -1320,15 +1553,14 @@ export async function deleteShowcaseWork({ verseId, userId, workId, expectedUpda
 export async function resolveShowcaseShare({ verseId, userId, target = "wall", workId = null }) {
   const context = await resolveShowcaseRuntimeAuthority({ verseId, userId });
   const share = shareTargets(context);
-  if (!share.wallPath) {
-    throw new ShowcaseRuntimeError("SHOWCASE_SHARE_UNAVAILABLE", "This wall has no shareable address yet.", 409);
-  }
-  let path = share.wallPath;
+  let path = share.path;
   let publiclyReadable = share.publiclyReadable;
   if (target === "work") {
     const work = await getShowcaseWork(context, workId);
     if (!work) throw new ShowcaseRuntimeError("SHOWCASE_WORK_NOT_FOUND", "Work not found.", 404);
-    path = `${share.wallPath}?work=${encodeURIComponent(work.id)}`;
+    // The canonical link for a Verse work (`/s/verse-post/<id>/<slug>`), which
+    // Main's share already resolves for Showcase works under B5's rules.
+    path = `/s/${encodeURIComponent(SHARE_TYPES.VERSE_POST)}/${encodeURIComponent(String(work.id))}/${buildSlug(work.showcase?.title || work.title || `showcase-work-${work.id}`)}`;
     // A share action never grants access. A Members/Private work keeps an
     // authorization-gated link the recipient must qualify for independently.
     publiclyReadable = publiclyReadable && String(work.visibility).toLowerCase() === "public";
@@ -1347,7 +1579,7 @@ export async function resolveShowcaseShare({ verseId, userId, target = "wall", w
       logger.warn({ err, verseId: context.verseId, where: "showcase.share.setup" }, "Showcase share task could not be persisted");
     }
   }
-  return { target, path, publiclyReadable, setupPersisted };
+  return { target, path, url: absoluteShareUrl(path), publiclyReadable, setupPersisted };
 }
 
 // ── Public projection ────────────────────────────────────────────────────────
@@ -1386,6 +1618,7 @@ export async function getPublicShowcaseWall({ slug, limit, cursor, series }) {
       canEditWallIdentity: false, canManageMaterials: false, canCompleteSetup: false, canShare: true,
     },
     viewer: { scope: "public", subaccountId: null },
+    share: publicWallShare(context),
     ...page,
   };
 }
@@ -1579,13 +1812,16 @@ export async function listShowcaseDiscussion({ verseId, userId, workId, limit = 
   if (countError) throw countError;
 
   const last = roots[roots.length - 1];
+  // VERSE-B6 SH-1: a muted member reads, but the composer is closed with a reason.
+  const mute = await readNativeDiscussionMute(context);
+  const canComment = work.metadata?.allowComments !== false && !mute.muted;
   return {
     workId: String(work.id),
     threads,
     total: Number(count) || 0,
     nextCursor: (rootRows || []).length > pageSize && last ? encodeDiscussionCursor(last) : null,
     // Server-issued, never inferred by the surface from a role label.
-    capabilities: { canComment: work.metadata?.allowComments !== false, canReply: work.metadata?.allowComments !== false },
+    capabilities: { canComment, canReply: canComment, ...(mute.muted ? { mutedUntil: mute.until } : {}) },
   };
 }
 
@@ -1639,6 +1875,8 @@ export async function mutateShowcaseDiscussionComment({ verseId, userId, workId,
   if (operation === "edit" && (!value || value.length > DISCUSSION_TEXT_MAX)) {
     throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_INVALID", "Write a shorter comment.", 400);
   }
+  // A muted member cannot rewrite what they said; removing it stays allowed.
+  if (operation === "edit") await assertNativeDiscussionNotMuted(context);
   const mutation = await mutateOwnedComment({
     commentId: id,
     postId: work.id,

@@ -1,0 +1,43 @@
+{
+  "same": false,
+  "fields": [
+    {
+      "key": "accountIds",
+      "equal": true
+    },
+    {
+      "key": "journalHash",
+      "equal": true
+    },
+    {
+      "key": "rows",
+      "equal": true
+    },
+    {
+      "key": "localStorage",
+      "equal": true
+    },
+    {
+      "key": "scripts",
+      "equal": true
+    },
+    {
+      "key": "cookieCount",
+      "equal": true
+    },
+    {
+      "key": "cookieValuesHash",
+      "equal": true
+    },
+    {
+      "key": "cookies",
+      "equal": true
+    },
+    {
+      "key": "cookieStoreHash",
+      "equal": false
+    }
+  ],
+  "drafts": 12,
+  "actions": 0
+}

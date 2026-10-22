@@ -1,0 +1,89 @@
+# B6 client source and scroll ownership map
+
+Inspected source: `dec33f2181d378b97cae4d62e7281a672d27692d`; executable code `7e5e51fa99dde20e50f9a0d1945720ea3e38c9da`. This publication changes documentation only. Paths beginning `src/`, `android/` or `ios/` are relative to `rora-frontend/`. All conclusions here are C (source evidence), not physical findings. Exact mapped-file Git blob IDs are in [verification.json](evidence/unit-a/verification.json).
+
+## Territory and mount path
+
+Android is the sole writer of shared React/CSS, frontend tests/scripts and Android native. iMac owns iOS native and design/physical review. Server owns backend/admin/shared contracts; frontend legal bindings are Android's exception. Rora Main UI is frozen. Necessary seam changes cannot change Main presentation without a separate owner decision.
+
+`src/main.jsx` routes `/verse/:verseName/*` outside Main. `src/verseNav.jsx` owns bootstrap, route state, runtime context, intents and origin restoration. `src/Verse.jsx` renders blocks/layouts and the common overlay host. `src/blocks/blockPayload.js` supplies block payload mapping. The runtime root is `.rora-verse-runtime.is-phone` below 600px. Aesthetic has its own branch, `src/verses/aestheticPhone/AestheticPhoneShell.jsx`; it is a behaviour reference, not a theme to copy. Unknown recipe/layout/presentation authority must keep the typed unavailable path.
+
+## Recipe hosts and all registered layouts
+
+| Recipe | Runtime/host before layout selection | Registry/catalog |
+|---|---|---|
+| Reader | `src/blocks/features/readerArchiveBlock.jsx` mounts `src/blocks/features/reader/useReaderRuntime.js` once; host resolves design/Paper/overlays | `src/blocks/features/reader/presentation/readerLayoutCatalog.js`, `src/blocks/features/reader/presentation/readerLayoutRegistry.js` |
+| Channel Hub | `src/Verse.jsx` selects canonical presentation from projected authority, then `src/blocks/features/channel-hub/runtime/SwitchboardRuntime.jsx` supplies `src/blocks/features/channel-hub/presentation/ChannelHubPresentationHost.jsx` | `src/blocks/features/channel-hub/presentation/channelHubLayoutCatalog.js`, `src/blocks/features/channel-hub/presentation/channelHubLayoutRegistry.js` |
+| Showcase | `src/blocks/features/showcaseWallBlock.jsx` re-exports `src/blocks/features/showcase/ShowcaseHost.jsx`; one `src/blocks/features/showcase/useShowcaseRuntime.js` | `src/blocks/features/showcase/presentation/showcaseLayoutCatalog.js`, `src/blocks/features/showcase/presentation/showcaseLayoutRegistry.js` |
+
+| Exact layout ID | Root | Principal layout CSS |
+|---|---|---|
+| `reader.layout.ink_archive.v1` (default) | `src/blocks/features/reader/roots/ReaderInkArchiveRoot.jsx` | `src/verse-reader-ink-archive.css` |
+| `reader.layout.reading_room.v1` | `src/blocks/features/reader/roots/ReaderReadingRoomRoot.jsx` | `src/verse-reader-reading-room.css` |
+| `reader.layout.broadsheet.v1` | `src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx` | `src/verse-reader-broadsheet.css` |
+| `channel_hub.layout.switchboard.v1` (default) | `src/blocks/features/channel-hub/switchboard/SwitchboardLayoutRoot.jsx` | `src/blocks/features/channel-hub/switchboard/switchboard.shell.css`, `src/blocks/features/channel-hub/switchboard/switchboard.responsive.css` and sibling region sheets |
+| `channel_hub.layout.stage_forward_rail.v1` | `src/blocks/features/channel-hub/presentation/layouts/stageRail/StageRailLayoutRoot.jsx` | `src/blocks/features/channel-hub/presentation/layouts/stageRail/stageRail.css` |
+| `channel_hub.layout.community_map.v1` | `src/blocks/features/channel-hub/presentation/layouts/communityMap/CommunityMapLayoutRoot.jsx` | `src/blocks/features/channel-hub/presentation/layouts/communityMap/communityMap.css` |
+| `showcase.layout.homeRail.v1` (default; case matters) | `src/blocks/features/showcase/roots/ShowcaseHomeRailRoot.jsx` | `src/verse-showcase.css` |
+| `showcase.layout.promenade.v1` | `src/blocks/features/showcase/roots/ShowcasePromenadeRoot.jsx` | `src/verse-showcase-promenade.css` |
+| `showcase.layout.cabinet.v1` | `src/blocks/features/showcase/roots/ShowcaseCabinetRoot.jsx` | `src/verse-showcase-cabinet.css` |
+
+Each catalog defaults only absent values (`undefined`, `null`, empty string). A present unknown value is passed through for rejection. Reader/Hub registries return a typed diagnostic; Showcase resolves an unavailable component. These layout IDs are not design preset IDs. Their server counterparts are `backend-logic/verseArch/reader/layoutSelection.js`, `backend-logic/verseArch/channelHub/layoutSelection.js`, `backend-logic/verseArch/showcase/layoutSelection.js` (read-only for Android).
+
+Reader secondary ownership: `src/blocks/features/reader/ReaderView.jsx` (work/Focus/discussion row export), `src/blocks/features/reader/ReaderComposer.jsx`, `src/blocks/features/reader/ReaderDialog.jsx`, `src/blocks/features/reader/parts/ReaderOverlays.jsx`, `src/blocks/features/reader/parts/ReaderParts.jsx`, `src/blocks/features/reader/ReaderReferenceShelf.jsx`, `src/blocks/features/reader/readerRuntimeModel.js`, `src/verse-reader.css`.
+
+Channel Hub keeps one runtime, transport and selection owner above all roots. The presentation session lives in `src/blocks/features/channel-hub/presentation/useChannelHubPresentationSession.js`. The shared message list and composer are `src/blocks/features/channel-hub/switchboard/SwitchboardMessageList.jsx` and `src/blocks/features/channel-hub/switchboard/SwitchboardComposerFrame.jsx`. Runtime controllers/transport/send modules remain under `src/blocks/features/channel-hub/runtime/`; the one profile host is `src/blocks/features/channel-hub/profile/ChannelHubProfileHost.jsx`. Layouts receive authorized control descriptors; they do not invent a parallel conversation store or resolve their own profile authority. The legacy block path (`src/blocks/features/channelStageBlock.jsx`, `src/verse-channel-hub.css`) must remain available where the presentation resolver permits it; it is not the canonical active Hub root.
+
+Showcase secondary ownership: `src/blocks/features/showcase/ShowcaseWorkView.jsx`, `src/blocks/features/showcase/ShowcaseWorkPlate.jsx`, `src/blocks/features/showcase/ShowcaseDiscussion.jsx`, `src/blocks/features/showcase/ShowcaseComposer.jsx`, `src/blocks/features/showcase/ShowcaseMaterialsShelf.jsx`, `src/blocks/features/showcase/presentation/ShowcaseDialog.jsx`, `src/blocks/features/showcase/showcaseImage.js`, `src/blocks/features/showcase/showcaseMedia.js`. `src/pages/ShowcasePublicPage.jsx` is a separate consumer of the host; do not broaden member authority when changing it.
+
+## Commands and creator/appearance
+
+| Concern | Current ownership and preservation boundary |
+|---|---|
+| Command entry and host | `src/blocks/features/selfVerseCommandLauncher.jsx`, `src/selfVerseCommandLauncher.css` provide the existing entry; `src/verseNav.jsx` dispatches its intent; `src/Verse.jsx` owns the overlay and native dismissal registration. Phone pages must change presentation while retaining those operation contracts. |
+| Panel shell/sections | `src/blocks/features/commandPanelBlock.jsx`; `src/blocks/features/commandPanelControlSurface.jsx`, `src/blocks/features/commandPanelDesignSection.jsx`, `src/blocks/features/commandPanelMembersSection.jsx`, `src/blocks/features/commandPanelResourcesSection.jsx`. Panel CSS also lives in `src/verse-channel-hub.css`. Operator search is currently focused on arrival (line 525); phone pages must stop forcing that keyboard. |
+| Command pipeline | `src/commandRegistry.js` compatibility entry; `src/commands/commandRegistry.js`, `src/commands/commandNormalize.js`, `src/commands/commandPanelContract.js`, `src/commands/commandHandlerRegistry.js`, `src/commands/commandResult.js`, `src/commands/commandResultReporter.jsx`, `src/commands/verseAuthority.js`. Keep live capability filtering and meaningful completion/partial/error outcomes. |
+| Recipe dispatch | `src/commands/providers/recipeProviderRegistry.js` selects Reader, Channel Hub and Showcase providers; `src/commands/providers/readerCommands.js`, `src/commands/providers/channelHubCommands.js`, `src/commands/providers/showcaseCommands.js`. `src/commands/recipeRuntimeActionRegistry.js` is scoped by recipe, Verse and mounted generation; its in-memory duplicate suppression is not a durable server receipt. |
+| B5 owner setting | `commandPanelBlock.jsx:963` renders `VerseCommentsSetting` only for operator Verse home and `actor.role === 'owner'`, with a Verse ID. The component is `src/main/engagement/VerseOwnerControls.jsx`. Preserve this members-only setting and server enforcement. |
+| Creator | `src/pages/VerseCreatorFlow.jsx` imports the three data-only catalogs, has a selector/review label for each, and keeps namespaces separate. Preserve the Main flow and creation-time structural locks. |
+| Studio host/client/state | `src/blocks/features/designStudioRuntimeHost.jsx`, `src/designStudio/DesignStudioOverlay.jsx`, `src/designStudio/runtime/DesignStudioRuntime.jsx`, `src/designStudio/designStudioClient.js`, `src/designStudio/designStudioClientCore.js`, `src/designStudio/state/designStudioDraftStore.js`, `src/designStudio/state/designStudioMaterializer.js`. |
+| Versioned contracts | `src/designStudio/core/recipes/reader/readerShapeContract.mjs`, `src/designStudio/core/recipes/reader/readerShapeContractV2.mjs`; corresponding Channel Hub and Showcase V1/V2 files. Preserve unbound/legacy paths, binding/revision/capability checks, dry-run/apply and locked fields. A comment in the Reader layout catalog describes the successor's 8/12 surface/coordinate count generally; it does not establish that every existing instance has that contract. |
+
+Other provider entries (Hearth, Open Hours, Collection Atlas, Discovery Loop), legacy/first-generation blocks and predefined Tech/Anime/Car are compatibility territory, not new B6 redesign scope. This map locates them without claiming an exhaustive dependency/activation audit. No layout counts in live production were queried.
+
+## Existing scroll, inset, focus and Back owners
+
+| Surface/layer | Source evidence | Unit B implication |
+|---|---|---|
+| Native window | `android/app/src/main/java/com/rorasocial/trial/MainActivity.java:137` consumes IME insets, passes system bars/cutout and reports keyboard cover in CSS pixels. `src/platform/nativeKeyboard.js` bridges the report. | Reuse the bridge; do not add a second resize/inset system without measurements. |
+| App document | `src/index.css:80` freezes html/body/root while the phone Verse marker exists. `src/verse.css:18314` supplies Verse safe-area variables; `src/verseNav.jsx:617` runs `useKeyboardInset`. | Safe-area and keyboard variables exist. Existence does not prove each surface consumes them correctly. |
+| Reader frame | `src/verse-reader.css:59` locks `.verse-surface:has(.rd)` and its stack; `.rd-scroll` at line 358 is the inner vertical scroll owner. All three roots use it. | Keep this owner. List/work contents swap in it; runtime has no scrollTop/scrollTo restoration. Associate future restoration with the route, account, Verse/layout and live element. |
+| Reader work/Focus | `ReaderView.jsx` measures horizontally paged content in normal and Focus modes. `verse-reader.css:1406` bounds the document; `.rd-readerview.focus` is its own overlay/scroll context. | Continuous phone reading and fitted optional Focus remain unimplemented. Stable reading anchors must be deliberate. |
+| Reader overlays | `ReaderDialog.jsx:63` registers native dismissal and inerts siblings under the Reader root, restoring focus on cleanup. `.rd-note-body` scrolls. The shell launcher is outside that Reader sibling set. | Test launcher hit isolation with the actual dialog; local inerting does not establish whole-Verse isolation. Focus uses dialog semantics/Escape but no direct `useDismissLayer` registration; existing native fallback matters. |
+| Hub | Switchboard wall, message list and context panes own separate region scrollers. Both alternatives reuse `SwitchboardMessageList`; their floor/navigation/context panes are distinct scrollers. | Do not wrap the entire Hub in a competing outer scroll container. Keep one message history owner and composer controller. Inventory physical layouts before D. |
+| Showcase | `.sw-scroll` for Home Rail; Promenade `.sp-stackscroll`/room canvas; Cabinet `.sc-canvas` plus index regions. Host line 164 resets marked scroll owners and window on navigation. | Existing reset is not return-position restoration. Inspect each route and gallery return before E; do not apply Reader findings as physical Showcase defects. |
+| Global overlay | `Verse.jsx:509` registers overlay dismissal and makes `.verse-surface` inert while modal. Panel itself currently declares dialog modality. | Full phone pages need nested Back and dirty-state handling while retaining desktop/tablet behaviour. |
+| Native Back | `src/platform/NativePlatformBridge.jsx:328`: fullscreen first, registered dismissals, then top-modal Escape, then history/minimize. `src/platform/backStack.js` and `src/platform/useDismissLayer.js` hold layer ownership. | Add a specific Verse navigation owner only where needed; avoid replacing Main's stack. |
+| Verse history/origin | `verseNav.jsx:991` parks the self-Verse guard; stamped Reader/Hub/Showcase history passes it. Unstamped Back returns to stored Main origin if available, otherwise re-parks. `EXIT_VERSE` consumes origin or replaces with `/main/verses`. `src/main/utils/deepLinkReturn.js` stores/normalizes the origin. | Preserve B5 origin handoffs; prove deep Back/root exit/re-entry physically. The guard comments predate the origin exception and must not be treated as the full current behaviour. |
+| Main overlay primitives | `src/main/mobile/MobileOverlayPrimitives.jsx`, `src/main/mobile/useKeyboardInset.js` | Keyboard hook already serves Verse; overlay portal/CSS scope is Main. Adapt explicitly before reuse. |
+| iPhone native hold | `ios/App/App/RoraMainScrollPolicy.swift` permits Main and top-level Profile; Verse routes remain excluded. | iMac must observe/adapt this boundary. Android never edits iOS native. A source gap is not proof of outer pan on the current phone. |
+
+## Main consumers: trace both directions, freeze presentation
+
+| Main boundary | Current client source and invariant |
+|---|---|
+| Entry/exit, loading | `src/main/MainShell.jsx`, `src/main/utils/deepLinkReturn.js`, `src/verseNav.jsx`; preserve Enter/Preview and origin restoration, names/fonts, query state and no re-entry loop. Created-slug loading is carried for B6-1.04/1.19, not fixed here. |
+| Joined Feed | `src/main/sections/FeedSection.jsx`, `src/main/feed/JoinedFeedPost.jsx`, `src/main/contracts/rendererRegistry.js`, `src/main/components/renderers/RecipePacketCards.jsx`; native work packets are rendered through ReaderWorkCard/ShowcaseWorkCard, not through the full Verse root. Preserve canonical IDs and renderer path. |
+| Shared discussion | `src/main/feed/MainCommentsSheet.jsx` imports **`ReaderDiscussionEntry` from ReaderView and `ShowcaseDiscussionComment` from ShowcaseDiscussion**. Preserve reply/edit/delete/report handler props, `timestamp`, `editedSuffix` and their current Main appearance. `src/components/discussion/NativeWorkDiscussion.jsx` is shared coordination/presentation, not a second store. |
+| Look Into | `src/main/messages/MessagesSection.jsx`, `src/main/messages/components/LookIntoWorkDiscussion.jsx`, `src/main/messages/components/LookIntoNativeConversation.jsx`, `src/main/messages/components/LookIntoWorkPreview.jsx`; preserve canonical work/conversation IDs, media authority and return context. Server matrix must distinguish native discussion recovery from Main receipts. |
+| Overview | `src/main/components/OverviewVerseBackground.jsx`, `src/main/feed/useVersePresentation.js`; authorized banner, then own hero, then black. Verse hero relocation must retain these assets. No stand-ins. |
+| Saved/Profile | `src/main/profileLibrary/ProfileVerseLibrary.jsx`, `src/main/profileLibrary/SavedContentFocusOverlay.jsx`; same native packet and discussion renderers, source IDs and save/remove semantics. Preserve B5 profile pull and single expanded discussion behaviour. |
+| Library/Joined/Owned | `src/main/sections/VersesSection.jsx`, `src/main/utils/verseCatalog.js`, `src/main/utils/verseDisplay.js`, `src/main/feed/NativeVerseTitle.jsx`; own names/native font, catalog order, allowed metadata vs private runtime, created-vs-Rora Aesthetic distinction. |
+| Preview/creation | `src/pages/VersePreviewPage.jsx`, `src/pages/VerseCreatorFlow.jsx`; permitted previews are separate from member runtime. Keep supported layout combinations and working external appearance editing. |
+| Sharing/external entry | `src/platform/contentLinks.js`, `src/platform/sharePolicy.js`, `src/platform/linkDelivery.js`; canonical `/s/verse/`, `/s/verse-post/`, `/s/post/`, `/s/profile/` links and unified sharing. Reader runtime's archive link construction remains an item for C6 contract reconciliation, not a new link grammar. |
+
+## Bounded next work
+
+No Unit B implementation is included. Preserve the established `.rd-scroll` and existing keyboard/back primitives; design one Ink Archive → work → discussion/command → Main journey when Android is connected and the server/iMac inputs are available. Limit new phone CSS to the appropriate Verse/layout scope, particularly where discussion exports are reused in Main. Keep Ink/Paper and per-Verse identity/configuration. Do not start all layouts in parallel.
+
+Source recheck of the historical investigation: Reader runtime and common CSS are unchanged since `ce477fc6`; ReaderView, parts and all three roots have B5 discussion/share deltas, and platform/verseNav have substantial B5 changes. Imported findings are leads only. The source snapshot makes later equality checks possible without rerunning whole historical suites.

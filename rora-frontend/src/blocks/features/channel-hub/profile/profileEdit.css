@@ -647,7 +647,7 @@
     margin: 16px -16px 0;
     padding: 12px 16px;
     /* Clears the on-screen keyboard rather than hiding behind it. */
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    padding-bottom: 12px;
   }
   .chpe-saved-strip { margin: 0 16px 16px; }
   /* Touch floor on phone and tablet. */
@@ -656,6 +656,15 @@
   .chpe-swatch { width: 44px; height: 44px; }
   .chpe-num input { min-height: 44px; }
   .chpe-input, .chpe-textarea { min-height: 44px; }
+  .chpe-segment-wide { flex-shrink: 0; }
+  .chpe-savebar { gap: 6px; margin-top: 6px; padding-top: 6px; padding-bottom: 6px; }
+  .chpe-savebar-status { flex: 1 1 100px; min-width: 0; }
+  .chpe-savebar-actions { flex-direction: row; flex-shrink: 0; }
+  .chpe-input, .chpe-textarea { font-size: 16px; min-width: 0; }
+  .chpe-list-row { grid-template-columns: 22px minmax(0, 1fr) auto; }
+  .chpe-list-row > button, .chpe-stop button { min-width: 44px; min-height: 44px; flex-shrink: 0; }
+  .chpe-locked, .chpe-media, .chpe-stop, .chpe-banner, .chpe-accordion-btn { background: var(--sbw-panel); }
+  .chpe-tab[data-active="true"], .chpe-segment-btn[data-active="true"] { background: var(--sbw-elevated); }
 }
 
 @media (max-width: 380px) {

@@ -1,0 +1,224 @@
+{
+  "source": "446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49",
+  "fixtureSha256": "f1d675889d1b13123251866f20b983ec0a7dd8bc0de799e05100d4418980daf4",
+  "route": "/verse/gallery-homerail-whitecube-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 32.71111297607422,
+      "y": 353.1333312988281,
+      "width": 318.5777893066406,
+      "height": 38,
+      "top": 353.1333312988281,
+      "right": 351.28890228271484,
+      "bottom": 391.1333312988281,
+      "left": 32.71111297607422
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 44,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 44,
+        "right": 77.42222595214844,
+        "bottom": 88,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "LINK",
+      "rect": {
+        "x": 18,
+        "y": 152.62222290039062,
+        "width": 80.06666564941406,
+        "height": 44,
+        "top": 152.62222290039062,
+        "right": 98.06666564941406,
+        "bottom": 196.62222290039062,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "TEXT",
+      "rect": {
+        "x": 106.06666564941406,
+        "y": 152.62222290039062,
+        "width": 80.06666564941406,
+        "height": 44,
+        "top": 152.62222290039062,
+        "right": 186.13333129882812,
+        "bottom": 196.62222290039062,
+        "left": 106.06666564941406
+      }
+    },
+    {
+      "label": null,
+      "text": "FILE",
+      "rect": {
+        "x": 194.13333129882812,
+        "y": 152.62222290039062,
+        "width": 80.06666564941406,
+        "height": 44,
+        "top": 152.62222290039062,
+        "right": 274.1999969482422,
+        "bottom": 196.62222290039062,
+        "left": 194.13333129882812
+      }
+    },
+    {
+      "label": null,
+      "text": "IMPORT STARTER PACK",
+      "rect": {
+        "x": 18,
+        "y": 204.62222290039062,
+        "width": 202.4666748046875,
+        "height": 44,
+        "top": 204.62222290039062,
+        "right": 220.4666748046875,
+        "bottom": 248.62222290039062,
+        "left": 18
+      }
+    },
+    {
+      "label": "About resource storage",
+      "text": "",
+      "rect": {
+        "x": 228.4666748046875,
+        "y": 204.62222290039062,
+        "width": 44,
+        "height": 44,
+        "top": 204.62222290039062,
+        "right": 272.4666748046875,
+        "bottom": 248.62222290039062,
+        "left": 228.4666748046875
+      }
+    },
+    {
+      "label": "Close create form",
+      "text": "",
+      "rect": {
+        "x": 307.2889099121094,
+        "y": 275.3333435058594,
+        "width": 44,
+        "height": 44,
+        "top": 275.3333435058594,
+        "right": 351.2889099121094,
+        "bottom": 319.3333435058594,
+        "left": 307.2889099121094
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 32.71111297607422,
+        "y": 717.1055908203125,
+        "width": 44,
+        "height": 44,
+        "top": 717.1055908203125,
+        "right": 76.71111297607422,
+        "bottom": 761.1055908203125,
+        "left": 32.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "CREATE RESOURCE",
+      "rect": {
+        "x": 84.71111297607422,
+        "y": 717.1055908203125,
+        "width": 133.09445190429688,
+        "height": 44,
+        "top": 717.1055908203125,
+        "right": 217.8055648803711,
+        "bottom": 761.1055908203125,
+        "left": 84.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Wall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 787.8167114257812,
+        "width": 348,
+        "height": 100.51111602783203,
+        "top": 787.8167114257812,
+        "right": 366,
+        "bottom": 888.3278274536133,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Link\nexample.com\nLINK\nPUBLIC\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 896.3278198242188,
+        "width": 348,
+        "height": 100.51111602783203,
+        "top": 896.3278198242188,
+        "right": 366,
+        "bottom": 996.8389358520508,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 1004.8389282226562,
+        "width": 348,
+        "height": 127.51111602783203,
+        "top": 1004.8389282226562,
+        "right": 366,
+        "bottom": 1132.3500442504883,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Credits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 1140.3499755859375,
+        "width": 348,
+        "height": 127.51111602783203,
+        "top": 1140.3499755859375,
+        "right": 366,
+        "bottom": 1267.8610916137695,
+        "left": 18
+      }
+    }
+  ],
+  "text": "White Cube homeRail V1\nResources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nAdd link\nTITLE\nURL\nDESCRIPTION\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nCREATE RESOURCE\nWall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE\nPress Link\nexample.com\nLINK\nPUBLIC\nACTIVE\nPress Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE\nCredits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE\n\nPick something to see its details and what you can do with it.",
+  "images": [],
+  "inert": true
+}

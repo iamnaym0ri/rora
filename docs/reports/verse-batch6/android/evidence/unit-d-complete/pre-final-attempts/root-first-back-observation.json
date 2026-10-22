@@ -1,0 +1,16 @@
+{
+  "source": "48830a20dc5783bb39158dea5f544d182b24d0ca",
+  "fixtureSha256": "b54ff5e40d13fe5065c28cf21c951bc933f3fa99d4666e11da2226e5782fbf4e",
+  "origin": {
+    "route": "/main/verses",
+    "scroll": 1773.155517578125
+  },
+  "floor": {
+    "view": "channel",
+    "outer": 0
+  },
+  "finish": {
+    "route": "/verse/foundry-switchboard/feed",
+    "outer": 0
+  }
+}

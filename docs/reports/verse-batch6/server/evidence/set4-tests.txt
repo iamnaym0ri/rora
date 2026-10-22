@@ -1,0 +1,15 @@
+# VERSE-B6 server set 4 evidence (backend 394d0d87d7270f326949c83bd64dcafaf8270398), 2026-10-21T01:09:37Z, rora-Server, inert env
+
+## B6-FRAME-01: combined tree = this backend-logic + android rora-frontend at f08d42f75c8e4ba4ed58f2f20406c5d7324df7b5 (src tree 76f54bb1)
+before reconciliation: commandPanelFreeze 9525/9526, only "[intents] EXIT_VERSE bodyHash 00e6b195c6899b75 -> 916f17fd37f68b53"
+a full regenerate on the combined tree changed only positional lines (verseNavLine/line, already stale at base, not compared) plus this hash; not used
+after hand reconciliation: npm run test:command-panel-phase2 -> operations 18/18, freeze 9526/9526, exit 0
+commandPanelPhase6 39/39; healthProbes 44/44; commandPanelExecution 148/149 (inherited "attention states do not auto-dismiss", same at base)
+this branch alone (base client): freeze 9525/9526, the mirror diff on EXIT_VERSE only (expected)
+
+## C6-ID.F2
+npx vitest tests/verseB6ColdEntryIdentity.test.mjs: 4/4 (base: 3 failed | 1 passed; the predefined no-identity case passes at base)
+verseService suites: verseB6ColdEntryIdentity, mainBatch4FirstGeneration, mainBatch5ShareAccess, publicationGateEdits, verseB6ReaderCreateReplay, verseB6ReaderSetupWiring, verseB6CommandPanelOps: 7 files, 139 tests passed
+
+## Legal
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}

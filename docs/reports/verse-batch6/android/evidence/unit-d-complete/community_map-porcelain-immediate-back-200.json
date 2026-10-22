@@ -1,0 +1,150 @@
+{
+  "route": "/verse/porcelain-community-map/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 44.96666717529297,
+      "y": 114.71111297607422,
+      "width": 316.3222351074219,
+      "height": 42.57777786254883,
+      "top": 114.71111297607422,
+      "right": 361.28890228271484,
+      "bottom": 157.28889083862305,
+      "left": 44.96666717529297
+    },
+    "value": "access"
+  },
+  "rows": [
+    {
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 53,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 53,
+        "right": 77.42222595214844,
+        "bottom": 97,
+        "left": 12
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 44.96666717529297,
+        "y": 114.71111297607422,
+        "width": 316.3222351074219,
+        "height": 42.57777786254883,
+        "top": 114.71111297607422,
+        "right": 361.28890228271484,
+        "bottom": 157.28889083862305,
+        "left": 44.96666717529297
+      }
+    },
+    {
+      "text": "R\nActive invite links\nSee every invite link this Verse has created, when it expires, and revoke any of them.",
+      "r": {
+        "x": 18,
+        "y": 371.8222351074219,
+        "width": 348,
+        "height": 194.60000610351562,
+        "top": 371.8222351074219,
+        "right": 366,
+        "bottom": 566.4222412109375,
+        "left": 18
+      }
+    },
+    {
+      "text": "G\nOpen resource library\nManage shared Verse materials: links, text notes, and files (private signed-access or public).",
+      "r": {
+        "x": 18,
+        "y": 656.822265625,
+        "width": 348,
+        "height": 261.977783203125,
+        "top": 656.822265625,
+        "right": 366,
+        "bottom": 918.800048828125,
+        "left": 18
+      }
+    },
+    {
+      "text": "G\nUpload file\nMOD\nUpload a file, image, or PDF. Members/owners-only files are stored privately with signed access; public files use a permanent URL.",
+      "r": {
+        "x": 18,
+        "y": 926.800048828125,
+        "width": 348,
+        "height": 269.0444641113281,
+        "top": 926.800048828125,
+        "right": 366,
+        "bottom": 1195.8445129394531,
+        "left": 18
+      }
+    },
+    {
+      "text": "G\nReview resource storage note\nHow file storage works: members/owners-only files are private signed-access; public files use a permanent URL.",
+      "r": {
+        "x": 18,
+        "y": 1203.844482421875,
+        "width": 348,
+        "height": 261.977783203125,
+        "top": 1203.844482421875,
+        "right": 366,
+        "bottom": 1465.822265625,
+        "left": 18
+      }
+    },
+    {
+      "text": "R\nOpen access requests (1 pending)\n1",
+      "r": {
+        "x": 18,
+        "y": 1620.622314453125,
+        "width": 348,
+        "height": 122.75556182861328,
+        "top": 1620.622314453125,
+        "right": 366,
+        "bottom": 1743.3778762817383,
+        "left": 18
+      }
+    },
+    {
+      "text": "G\nOpen resource status\nResource Library is API-backed, supports private signed-access file storage plus legacy public files, with runtime adapters in Channel Hub, Open Hours, and Hearth.",
+      "r": {
+        "x": 18,
+        "y": 1833.77783203125,
+        "width": 348,
+        "height": 362.7778015136719,
+        "top": 1833.77783203125,
+        "right": 366,
+        "bottom": 2196.555633544922,
+        "left": 18
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [],
+  "inert": true,
+  "inputs": [
+    {
+      "label": null,
+      "placeholder": "Search commands",
+      "type": "text"
+    }
+  ],
+  "text": "Open Bench\nResults for \"access\"\nCommunication\nR\nActive invite links\nSee every invite link this Verse has created, when it expires, and revoke any of them.\nResources\nG\nOpen resource library\nManage shared Verse materials: links, text notes, and files (private signed-access or public).\nG\nUpload file\nMOD\nUpload a file, image, or PDF. Members/owners-only files are stored privately with signed access; public files use a permanent URL.\nG\nReview resource storage note\nHow file storage works: members/owners-only files are private signed-access; public files use a permanent URL.\nOwner controls\nR\nOpen access requests (1 pending)\n1\nDiagnostics\nG\nOpen resource status\nResource Library is API-backed, supports private signed-access file storage plus legacy public files, with runtime adapters in Channel Hub, Open Hours, and Hearth."
+}

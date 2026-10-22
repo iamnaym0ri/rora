@@ -6,6 +6,7 @@ import {
   LayoutGrid, PencilLine, Plus, Send as Share2, Star, User, X,
 } from "lucide-react";
 import ShowcaseAbout from "../ShowcaseAbout.jsx";
+import ShowcaseStatementEditor from "../ShowcaseStatementEditor.jsx";
 import ShowcaseComposer from "../ShowcaseComposer.jsx";
 import ShowcaseMaterialsShelf from "../ShowcaseMaterialsShelf.jsx";
 import ShowcaseWorkView from "../ShowcaseWorkView.jsx";
@@ -339,6 +340,7 @@ export function ShowcaseAboutDestination({ model, headingLevel = 1 }) {
 // their own composition (the Promenade's in-place stage, the Cabinet's
 // inspection desk) without duplicating the gate's decision.
 export function showcaseStagePhase(model) {
+  if (model.accessDenied) return "error";
   if (model.composer) return "composer";
   if (model.workId) return "work";
   if (model.worksError) return "error";
@@ -407,6 +409,9 @@ export function ShowcaseSetupRegion({ setup, collapsed = false, className = "" }
 // Composer, Work detail, and fatal load state are shared semantic surfaces.
 // Each root supplies only the destination placement rendered as `children`.
 export function ShowcaseStageGate({ model, children, workHeadingLevel = 1 }) {
+  if (model.accessDenied) return <div className="sw-empty" role="status"><h2>This gallery is unavailable</h2><p>You no longer have access to this gallery.</p></div>;
+  if (model.composer?.mode === 'statement') return <ShowcaseStatementEditor verseId={model.verseId}
+    initialValue={model.statementValue} actions={model.runtimeActions} onClose={model.closeCompose} onSaved={model.onStatementSaved} />;
   if (model.composer) return <ShowcaseComposer
     verseId={model.verseId}
     mode={model.composer.mode}
@@ -425,6 +430,7 @@ export function ShowcaseStageGate({ model, children, workHeadingLevel = 1 }) {
     </div>;
     if (!model.activeWork) return <div className="sw-state">Opening work…</div>;
     return <ShowcaseWorkView
+      phone={model.phone}
       headingLevel={workHeadingLevel}
       work={model.activeWork}
       resources={model.attachedResources}

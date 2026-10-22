@@ -65,3 +65,9 @@ export function recipeUserFacingLabel(recipeKey) {
   if (!key) return "this Verse";
   return RECIPE_LABELS[key] || key;
 }
+
+// Completion authority is recipe policy, not panel presentation. The observed
+// setup projection includes durable share completion and live content checks.
+export function usesObservedSetupCompletion(recipeKey) {
+  return normalizeKey(recipeKey) === 'reader';
+}

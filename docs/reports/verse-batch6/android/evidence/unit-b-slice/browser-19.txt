@@ -1,0 +1,34 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:33592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 19 tests using 1 worker
+
+(node:34212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-frame.spec.ts:23:1 › continuous reading, fitted Focus and return to the same live list (30.1s)
+  ok  2 tests\visual\verse-b6-frame.spec.ts:60:1 › late Hub content restores its element and then yields to new movement (6.5s)
+  ok  3 tests\visual\verse-b6-frame.spec.ts:87:1 › phone menu is an isolated index, nested Back and simulated IME fit (7.5s)
+  ok  4 tests\visual\verse-b6-frame.spec.ts:111:3 › D5 configuration 1: home, work and menu retain projected tokens (7.7s)
+  ok  5 tests\visual\verse-b6-frame.spec.ts:111:3 › D5 configuration 2: home, work and menu retain projected tokens (7.7s)
+  ok  6 tests\visual\verse-b6-frame.spec.ts:130:1 › legacy and V1 presentation survive, desktop keeps its paging and floating entry (13.4s)
+  ok  7 tests\visual\verse-b6-frame.spec.ts:148:1 › archive identity partial save retains notes, dirty Back and exact retry (7.4s)
+  ok  8 tests\visual\verse-b6-frame.spec.ts:179:1 › lost publication response keeps UUID and exact payload; next click only reads (12.5s)
+  ok  9 tests\visual\verse-b6-frame.spec.ts:203:1 › muted discussion retains readable thread and delete but no composer or edit (6.4s)
+  ok 10 tests\visual\verse-b6-frame.spec.ts:218:1 › large text preserves reading start, Focus bounds and command access (6.0s)
+  ok 11 tests\visual\verse-b6-frame.spec.ts:231:1 › share uses canonical runtime address; cancellation never completes setup (11.5s)
+  ok 12 tests\visual\verse-b6-frame.spec.ts:248:1 › setup on an old compiled manifest resolves server command IDs to real work actions (6.3s)
+  ok 13 tests\visual\verse-b6-frame.spec.ts:262:1 › unknown setup completion is neutral and cannot be offered as the next task (6.8s)
+  ok 14 tests\visual\verse-b6-frame.spec.ts:274:1 › phone arrival puts a work ahead of statistics and owner tools (6.0s)
+  ok 15 tests\visual\verse-b6-frame.spec.ts:285:1 › confirmed create with unknown review state does not claim visible publication (7.2s)
+  ok 16 tests\visual\verse-b6-frame.spec.ts:295:1 › curator split failure retains choices and dirty close keeps the editor (6.9s)
+  ok 17 tests\visual\verse-b6-frame.spec.ts:309:1 › initial definitive denial wins over concurrently successful work reads (11.2s)
+  ok 18 tests\visual\verse-b6-frame.spec.ts:326:1 › native frame contract: discussion and command forms reveal inside visible scrollports (11.6s)
+  ok 19 tests\visual\verse-b6-frame.spec.ts:368:1 › cold entry consumes authorized resolve name and font only on the name (10.7s)
+
+  19 passed (3.2m)

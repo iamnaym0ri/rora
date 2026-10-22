@@ -84,8 +84,8 @@ export function describeTarget({ target, sectionLabel, isGlobalSurface, entityLa
     return {
       label: isGlobalSurface ? "Entire Verse" : `All ${sectionLabel.toLowerCase()} in this Verse`,
       consequence: isGlobalSurface
-        ? "Sets the Verse-wide layer — every surface inherits it unless something closer overrides it."
-        : `Sets the Verse layer for ${sectionLabel.toLowerCase()}. New ones inherit it.`,
+        ? "Every page uses this setting unless it has its own."
+        : `Applies to all ${sectionLabel.toLowerCase()}, including new ones.`,
     };
   }
   if (target.scopeKind === "surface") {

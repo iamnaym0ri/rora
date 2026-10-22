@@ -712,6 +712,45 @@ export async function createReport({
     severity,
   };
 
+  // VERSE-B6 1.23 / SR6-04 — a member's report is filed once.
+  //
+  // The durable boundary is the partial unique index
+  // `verse_moderation_reports_open_member_target_uniq` (migration
+  // VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql): one OPEN report per
+  // member and target. This read answers the ordinary repeat; the index answers
+  // two overlapping requests (the second insert fails with 23505 and is
+  // answered with the first report below). Scoped to the reporter: two members
+  // reporting one message are two reports. A resolved or dismissed report does
+  // not block a new one. If the prior-report check cannot be read, nothing is
+  // filed: an unknown answer is never turned into a second filing.
+  const findOpenPrior = async () => {
+    let prior = db
+      .from("verse_moderation_reports")
+      .select("*")
+      .eq("verse_id", Number(verseId))
+      .eq("reporter_user_id", Number(reporterUserId))
+      .eq("target_type", targetType)
+      .in("status", ["open", "reviewing", "escalated"]);
+    for (const column of ["channel_id", "room_id", "message_id", "reported_user_id"]) {
+      // Exactly the index's equality (NULLS NOT DISTINCT): null matches null.
+      prior = row[column] == null ? prior.is(column, null) : prior.eq(column, row[column]);
+    }
+    return prior.order("id", { ascending: false }).limit(1);
+  };
+  if (isUserReport) {
+    const { data: priorRows, error: priorError } = await findOpenPrior();
+    if (priorError) {
+      if (isMissingTable(priorError)) {
+        return { ok: false, code: 503, error: "moderation backend not available", available: false };
+      }
+      logger.warn({ err: priorError, verseId }, "report duplicate check failed; nothing filed");
+      return { ok: false, code: 503, error: "report_check_unavailable" };
+    }
+    if (Array.isArray(priorRows) && priorRows[0]) {
+      return { ok: true, report: priorRows[0], duplicate: true };
+    }
+  }
+
   const { data, error } = await db
     .from("verse_moderation_reports")
     .insert(row)
@@ -721,6 +760,15 @@ export async function createReport({
   if (error) {
     if (isMissingTable(error)) {
       return { ok: false, code: 503, error: "moderation backend not available", available: false };
+    }
+    // An overlapping filing of the same open report committed first (SR6-04).
+    if (isUserReport && String(error.code) === "23505") {
+      const { data: winnerRows, error: winnerError } = await findOpenPrior();
+      if (!winnerError && Array.isArray(winnerRows) && winnerRows[0]) {
+        return { ok: true, report: winnerRows[0], duplicate: true };
+      }
+      logger.warn({ err: winnerError || error, verseId }, "report conflict could not be resolved; nothing filed");
+      return { ok: false, code: 503, error: "report_state_unknown" };
     }
     logger.error({ err: error, verseId }, "createReport failed");
     return { ok: false, code: 500, error: "failed to create report" };
@@ -845,6 +893,84 @@ async function escalateReportToPlatformQueue({ report, targetType, severity }) {
   }, { onConflict: "subject_type,subject_id" });
 }
 
+/**
+ * What a Verse owner or moderator may see of a report in their queue
+ * (VERSE-B6 1.17/1.23, U10). An allowlist, not a redaction: the reporter's Main
+ * user id, the service reference's internal routing and the raw `metadata`
+ * structurally cannot travel through it. The queue needs to know WHAT was
+ * reported, WHY, its state and whether the viewer filed it; it never needs WHO
+ * filed it, and sending that to the reported community's owner would invite
+ * retaliation. The reported member's id stays: moderators act on members, and
+ * the members directory already shows them the same ids.
+ */
+export function projectVerseReportForQueue(row, viewerUserId = null) {
+  if (!row || typeof row !== "object") return null;
+  const reporterType = String(row.reporter_type || "user").toLowerCase();
+  const reporterId = row.reporter_user_id == null ? null : Number(row.reporter_user_id);
+  const viewer = viewerUserId == null ? null : Number(viewerUserId);
+  return {
+    id: row.id,
+    verse_id: row.verse_id,
+    target_type: row.target_type,
+    channel_id: row.channel_id ?? null,
+    room_id: row.room_id ?? null,
+    message_id: row.message_id ?? null,
+    reported_user_id: row.reported_user_id ?? null,
+    reason: row.reason ?? null,
+    details: row.details ?? null,
+    status: row.status,
+    severity: row.severity ?? null,
+    created_at: row.created_at ?? null,
+    updated_at: row.updated_at ?? null,
+    resolved_at: row.resolved_at ?? null,
+    resolved_by: row.resolved_by ?? null,
+    resolution_note: row.resolution_note ?? null,
+    // Always an attribution, never a blank: a member (identity withheld, except
+    // to the member who filed it) or the attached service that filed it.
+    reporter: reporterType === "user"
+      ? { kind: "member", isYou: viewer != null && reporterId === viewer }
+      : { kind: "service", service: row.reporter_ref ? String(row.reporter_ref).slice(0, 160) : null, isYou: false },
+    ...(row.resource_snapshot ? { resource_snapshot: row.resource_snapshot } : {}),
+  };
+}
+
+// Resource reports carry the snapshot recorded when they were filed.
+async function hydrateResourceSnapshots(rows, { db, verseId }) {
+  const resourceReportIds = (Array.isArray(rows) ? rows : [])
+    .filter((row) => String(row?.target_type || "").toLowerCase() === "resource")
+    .map((row) => Number(row.id))
+    .filter((id) => Number.isFinite(id));
+  if (resourceReportIds.length === 0) return rows;
+  try {
+    const { data, error } = await db
+      .from("verse_moderation_actions")
+      .select("id, report_id, metadata")
+      .in("report_id", resourceReportIds)
+      .eq("action", "created")
+      .order("id", { ascending: true });
+    if (error) {
+      if (isMissingTable(error)) return rows;
+      logger.warn({ err: error, verseId }, "resource report snapshot hydration failed");
+      return rows;
+    }
+    const byReport = new Map();
+    for (const action of Array.isArray(data) ? data : []) {
+      const reportId = Number(action?.report_id);
+      const snapshot = action?.metadata?.resource_snapshot;
+      if (!Number.isFinite(reportId) || !snapshot || typeof snapshot !== "object") continue;
+      if (!byReport.has(reportId)) byReport.set(reportId, snapshot);
+    }
+    if (byReport.size === 0) return rows;
+    return rows.map((row) => {
+      const snapshot = byReport.get(Number(row.id));
+      return snapshot ? { ...row, resource_snapshot: snapshot } : row;
+    });
+  } catch (err) {
+    logger.warn({ err, verseId }, "resource report snapshot hydration threw");
+    return rows;
+  }
+}
+
 export async function listReports({
   verseId,
   status = null,
@@ -856,41 +982,6 @@ export async function listReports({
 }) {
   if (!verseId) return { available: true, reports: [], nextCursor: null };
   const cap = clampNumber(limit, 100) || 50;
-  async function hydrateResourceSnapshots(rows) {
-    const resourceReportIds = (Array.isArray(rows) ? rows : [])
-      .filter((row) => String(row?.target_type || "").toLowerCase() === "resource")
-      .map((row) => Number(row.id))
-      .filter((id) => Number.isFinite(id));
-    if (resourceReportIds.length === 0) return rows;
-    try {
-      const { data, error } = await db
-        .from("verse_moderation_actions")
-        .select("id, report_id, metadata")
-        .in("report_id", resourceReportIds)
-        .eq("action", "created")
-        .order("id", { ascending: true });
-      if (error) {
-        if (isMissingTable(error)) return rows;
-        logger.warn({ err: error, verseId }, "resource report snapshot hydration failed");
-        return rows;
-      }
-      const byReport = new Map();
-      for (const action of Array.isArray(data) ? data : []) {
-        const reportId = Number(action?.report_id);
-        const snapshot = action?.metadata?.resource_snapshot;
-        if (!Number.isFinite(reportId) || !snapshot || typeof snapshot !== "object") continue;
-        if (!byReport.has(reportId)) byReport.set(reportId, snapshot);
-      }
-      if (byReport.size === 0) return rows;
-      return rows.map((row) => {
-        const snapshot = byReport.get(Number(row.id));
-        return snapshot ? { ...row, resource_snapshot: snapshot } : row;
-      });
-    } catch (err) {
-      logger.warn({ err, verseId }, "resource report snapshot hydration threw");
-      return rows;
-    }
-  }
   try {
     let q = db
       .from("verse_moderation_reports")
@@ -910,10 +1001,39 @@ export async function listReports({
     }
     const rows = Array.isArray(data) ? data : [];
     const nextCursor = rows.length === cap ? rows[rows.length - 1]?.id || null : null;
-    return { available: true, reports: await hydrateResourceSnapshots(rows), nextCursor };
+    return { available: true, reports: await hydrateResourceSnapshots(rows, { db, verseId }), nextCursor };
   } catch (err) {
     logger.error({ err, verseId }, "listReports threw");
     return { available: true, reports: [], nextCursor: null, error: "read_failed" };
+  }
+}
+
+/**
+ * One report of this Verse, by id (VERSE-B6 D-RECOVERY-01). A client that sent
+ * a decision and lost the answer reads the report's CURRENT state here instead
+ * of searching pages of the queue. Answers `{ available, report }`: `report` is
+ * null when no report with that id belongs to this Verse; a failed read is
+ * `{ error: "read_failed" }`, never an absent report.
+ */
+export async function getReport({ verseId, reportId, db = supabase }) {
+  try {
+    const { data, error } = await db
+      .from("verse_moderation_reports")
+      .select("*")
+      .eq("verse_id", Number(verseId))
+      .eq("id", Number(reportId))
+      .maybeSingle();
+    if (error) {
+      if (isMissingTable(error)) return { available: false, report: null };
+      logger.error({ err: error, verseId, reportId }, "getReport failed");
+      return { available: true, report: null, error: "read_failed" };
+    }
+    if (!data) return { available: true, report: null };
+    const [hydrated] = await hydrateResourceSnapshots([data], { db, verseId });
+    return { available: true, report: hydrated };
+  } catch (err) {
+    logger.error({ err, verseId, reportId }, "getReport threw");
+    return { available: true, report: null, error: "read_failed" };
   }
 }
 

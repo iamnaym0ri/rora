@@ -28,17 +28,20 @@
 
 import { expect, test, type Page, type Route } from "@playwright/test";
 import fs from "node:fs";
+import { commandTextContrast } from "../fixtures/verse-b6-contrast.mjs";
 import path from "node:path";
 
 import { mockAuthenticatedApi, waitForAppReady } from "./helpers";
 import { mockReaderApi, SLUG, VERSE_ID } from "./reader-stabilization.fixture";
-import { READER_DESIGN_STUDIO_BINDING_V2 } from "../../src/main/utils/channelHubDesignAuthority.js";
+import { READER_DESIGN_STUDIO_BINDING, READER_DESIGN_STUDIO_BINDING_V2 } from "../../src/main/utils/channelHubDesignAuthority.js";
 import { makeReaderV2ContractSnapshot } from "../../src/designStudio/core/recipes/reader/readerShapeContractV2.mjs";
 import {
   READER_PRESET_KEYS_V2,
   getReaderPresetV2,
   resolveReaderPresentationV2,
 } from "../../src/designStudio/core/recipes/reader/readerPresetCatalogV2.mjs";
+import { makeReaderContractSnapshot } from "../../src/designStudio/core/recipes/reader/readerShapeContract.mjs";
+import { READER_PRESETS, resolveReaderPresentation } from "../../src/designStudio/core/recipes/reader/readerPresetCatalog.mjs";
 import { createEmptyPresentationOverrides } from "../../src/designStudio/core/logic/presentationOverridesSchema.mjs";
 
 const LAYOUT = {
@@ -71,7 +74,7 @@ const DEEP_QUERY = "?section=archive&topic=papers&work=9001";
 
 const EVIDENCE_DIR = path.resolve(
   process.cwd(),
-  "../docs/reports/self-verse-variant-layer/layouts/reader-alternative-layouts-implementation-evidence/reader-layout-design-studio-apply",
+  process.env.RORA_EVIDENCE_DIR ? `${process.env.RORA_EVIDENCE_DIR}/design-apply` : "../docs/reports/self-verse-variant-layer/layouts/reader-alternative-layouts-implementation-evidence/reader-layout-design-studio-apply",
 );
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 const EVIDENCE_FILE = path.join(EVIDENCE_DIR, "measurements.ndjson");
@@ -97,12 +100,6 @@ function basePresentation() {
   return resolveReaderPresentationV2(getReaderPresetV2(READER_PRESET_KEYS_V2[1]));
 }
 
-/** What the server would project AFTER the Apply commits. */
-function appliedPresentation() {
-  const base = basePresentation();
-  return { ...base, top_mast: { ...base.top_mast, mastBackground: APPLIED_MAST } };
-}
-
 type ApplyHarness = {
   recipeStateRequests: () => number;
   applyRequests: () => number;
@@ -112,10 +109,15 @@ type ApplyHarness = {
   committed: () => boolean;
 };
 
-async function mountVerse(page: Page, layoutKey: string): Promise<ApplyHarness> {
-  await page.setViewportSize({ width: 1440, height: 900 });
+async function mountVerse(page: Page, layoutKey: string, version = "V2", width = 1440, presetIndex = 1): Promise<ApplyHarness> {
+  const binding = version === "V1" ? READER_DESIGN_STUDIO_BINDING : READER_DESIGN_STUDIO_BINDING_V2;
+  const descriptor = { ...STUDIO_DESCRIPTOR, binding };
+  const contract = version === "V1" ? makeReaderContractSnapshot() : makeReaderV2ContractSnapshot();
+  const initialPresentation = version === "V1" ? resolveReaderPresentation(READER_PRESETS[presetIndex]) : resolveReaderPresentationV2(getReaderPresetV2(READER_PRESET_KEYS_V2[presetIndex]));
+  const nextPresentation = { ...initialPresentation, top_mast: { ...initialPresentation.top_mast, mastBackground: APPLIED_MAST } };
+  await page.setViewportSize({ width, height: width < 600 ? 832 : 900 });
   await mockAuthenticatedApi(page);
-  await mockReaderApi(page, "owner", { layoutKey } as never);
+  await mockReaderApi(page, "owner", { layoutKey, ...(width < 600 ? {verseTitle:"Official Studio name"} : {}) } as never);
 
   let committed = false;
   let recipeStateRequests = 0;
@@ -151,23 +153,22 @@ async function mountVerse(page: Page, layoutKey: string): Promise<ApplyHarness> 
         // Design Studio never writes this coordinate, so the SAME value is
         // projected before and after the Apply.
         layoutKey,
-        presentation: { surfaces: committed ? appliedPresentation() : basePresentation() },
-        design_studio: STUDIO_DESCRIPTOR,
+        presentation: { surfaces: committed ? nextPresentation : initialPresentation },
+        design_studio: descriptor,
       },
     });
   });
 
-  const contract = makeReaderV2ContractSnapshot();
   await page.route(`**/verses/${VERSE_ID}/design-studio/bootstrap`, (route) => json(route, {
     version: "design_studio_bootstrap_v1",
     status: "available",
     verseId: VERSE_ID,
     recipeInstanceId: "reader-apply-fixture-instance",
     configRevision: committed ? 3 : 2,
-    binding: { ...READER_DESIGN_STUDIO_BINDING_V2 },
+    binding,
     contract,
     overrideDocument: createEmptyPresentationOverrides(contract),
-    command: STUDIO_DESCRIPTOR,
+    command: descriptor,
     registryCompatibility: { controlRegistryVersion: "1", previewRegistryVersion: "1" },
     targetAuthority: { version: "presentation_target_authority_v1", pageLimit: 50 },
     resourceAuthority: {
@@ -190,7 +191,7 @@ async function mountVerse(page: Page, layoutKey: string): Promise<ApplyHarness> 
     committed = true;
     return json(route, {
       status: "accepted", replayed: false, configRevision: 3,
-      overrideDocument: createEmptyPresentationOverrides(makeReaderV2ContractSnapshot()),
+      overrideDocument: createEmptyPresentationOverrides(contract),
     });
   });
 
@@ -222,9 +223,9 @@ async function measureAppearance(page: Page, target: string) {
   }, target);
 }
 
-for (const key of ["ink", "room", "broad"] as const) {
-  test(`Design Studio Apply auto-refreshes ${key} once and keeps layout, URL and runtime`, async ({ page }) => {
-    const harness = await mountVerse(page, LAYOUT[key]);
+for (const version of ["V1", "V2"]) for (const key of ["ink", "room", "broad"] as const) {
+  test(`Design Studio ${version} Apply auto-refreshes ${key} once and keeps layout, URL and runtime`, async ({ page }) => {
+    const harness = await mountVerse(page, LAYOUT[key], version);
 
     await page.goto(`/verse/${SLUG}/feed${DEEP_QUERY}`);
     await waitForAppReady(page, ".rd");
@@ -238,7 +239,7 @@ for (const key of ["ink", "room", "broad"] as const) {
     const runtimeRequestsBefore = harness.readerRuntimeRequests();
     expect(before.bound, `${key} must start bound`).toBe("true");
     expect(before.token, `${key} must start on the base preset`).not.toBe(APPLIED_MAST);
-    await shot(page, `${key}-before-apply`);
+    await shot(page, `${version}-${key}-before-apply`);
 
     /* ── the REAL Apply path ─────────────────────────────────────────── */
 
@@ -263,7 +264,7 @@ for (const key of ["ink", "room", "broad"] as const) {
         .filter((key) => !key.startsWith("__"))
         .sort());
     expect(sections, "the eight frozen surfaces, unchanged").toEqual([
-      "archive_identity", "curator_card", "discussion", "featured_work",
+      "archive_identity", "curator_card", ...(version === "V2" ? ["discussion"] : []), "featured_work",
       "reader_shell", "top_mast", "topic_rail", "works",
     ]);
     const properties = new Set<string>();
@@ -275,7 +276,7 @@ for (const key of ["ink", "room", "broad"] as const) {
       }
     }
     expect([...properties].sort(), "exactly the twelve editable coordinates").toEqual([
-      "cardBackground", "curatorNameFontFamily", "discussionBackground",
+      "cardBackground", "curatorNameFontFamily", ...(version === "V2" ? ["discussionBackground"] : []),
       "displayNameColor", "displayNameFontFamily", "displayNameScale",
       "interfaceFontFamily", "mastBackground", "railBackground",
       "readerBackground", "verseTitleColor", "workTitleFontFamily",
@@ -363,6 +364,133 @@ for (const key of ["ink", "room", "broad"] as const) {
     // Nothing about a layout was ever sent to Design Studio.
     expect(JSON.stringify(harness.applyPayloads()).includes("reader.layout.")).toBe(false);
 
-    await shot(page, `${key}-after-apply`);
+    await shot(page, `${version}-${key}-after-apply`);
   });
 }
+
+// Tool chrome is checked separately from recipe-owned draft specimens.
+test.describe('Reader Studio Preview readability', () => {
+  test.use({ isMobile: true, hasTouch: true });
+  for (const version of ['V1', 'V2']) for (const preset of [0, 1]) for (const scale of [100, 200]) {
+    test(`preview ${version} ${preset} ${scale}`, async ({ page }) => {
+      await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+      await mountVerse(page, LAYOUT.ink, version, 384, preset);
+      await page.goto(`/verse/${SLUG}/feed`); await waitForAppReady(page, '.rd');
+      await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
+      await page.locator('[data-role="command-panel-input"]').fill('Design Studio');
+      await page.locator('[data-command-id="design:studio"]').click();
+      const studio = page.locator('.rd-studio-page');
+      await expect(studio.locator('.dsx-stage')).toBeVisible();
+      await page.evaluate(s => document.documentElement.style.setProperty('-webkit-text-size-adjust', `${s}%`), scale);
+      const measure = () => studio.locator('.dsx-stage').evaluate(el => {
+        const frame = el.getBoundingClientRect();
+        const selectors = '.dsx-truth,.dsx-scope,.dsx-tools .dsx-tool';
+        return { outer: scrollY, boxes: [...el.querySelectorAll(selectors)].map(node => {
+          const rect = node.getBoundingClientRect();
+          const range = document.createRange(); range.selectNodeContents(node);
+          const text = range.getBoundingClientRect();
+          return { label: node.textContent, width: node.clientWidth, scrollWidth: node.scrollWidth,
+            outside: rect.left < frame.left - 1 || rect.right > frame.right + 1,
+            textOutside: text.left < rect.left - 1 || text.right > rect.right + 1,
+            height: rect.height };
+        }) };
+      });
+      const result = await measure();
+      record({ kind: 'preview-readability', version, preset, scale, ...result });
+      await shot(page, `preview-${version}-${preset}-${scale}`);
+      expect(result.outer).toBe(0);
+      for (const box of result.boxes) {
+        expect(box.outside, box.label).toBe(false);
+        expect(box.textOutside, box.label).toBe(false);
+        expect(box.scrollWidth, box.label).toBeLessThanOrEqual(box.width + 1);
+      }
+      await expect(studio.locator('.dsx-scope')).toContainText('Entire Verse');
+      const tools = studio.locator('.dsx-tools .dsx-tool');
+      const stateValue = tools.nth(1).locator('.cv');
+      expect(await stateValue.evaluate(el => { const r = document.createRange(); r.selectNodeContents(el); return r.getClientRects().length; })).toBe(1);
+      // Exercise the actual lists: responsive presentation must not remove a choice.
+      for (const [index, title] of [[0, 'Preview frame'], [1, 'Preview state'], [2, 'Specimen zoom']] as const) {
+        await tools.nth(index).click();
+        const list = studio.getByRole('listbox', { name: title });
+        await expect(list).toBeVisible();
+        const contrast = await list.evaluate((el, fn) => (0, eval)('('+fn+')')(el), commandTextContrast.toString());
+        expect(contrast.failures.filter(row => !row.disabled), title).toEqual([]);
+        const bounds = await list.evaluate(el => {
+          const box = el.getBoundingClientRect(), frame = el.closest('.rd-studio-page')!.getBoundingClientRect();
+          return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, frame: frame.toJSON() };
+        });
+        expect(bounds.left, title).toBeGreaterThanOrEqual(bounds.frame.left);
+        expect(bounds.right, title).toBeLessThanOrEqual(bounds.frame.right);
+        expect(bounds.top, title).toBeGreaterThanOrEqual(bounds.frame.top);
+        expect(bounds.bottom, title).toBeLessThanOrEqual(bounds.frame.bottom);
+        const options = list.getByRole('option');
+        expect(await options.count()).toBeGreaterThan(1);
+        await options.last().click();
+        await expect(list).toHaveCount(0);
+      }
+      await studio.getByRole('button', { name: 'Open design map', exact: true }).click();
+      await expect(studio.locator('button[data-section="top_mast"]')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await studio.getByRole('button', { name: 'Close Design Studio', exact: true }).click();
+      await expect(studio).toHaveCount(0);
+    });
+  }
+});
+
+test.describe('Reader Studio phone sweep', () => {
+  test.use({isMobile:true,hasTouch:true});
+  for (const presetIndex of [0,1]) for(const scale of [100,200]) test(`chrome ${presetIndex} ${scale}`, async({page})=>{
+    await mountVerse(page,LAYOUT.ink,'V2',384,presetIndex);
+    await page.goto(`/verse/${SLUG}/feed`);await waitForAppReady(page,'.rd');
+    await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();
+    await page.locator('[data-role="command-panel-input"]').fill('Design Studio');
+    await page.locator('[data-command-id="design:studio"]').click();
+    const root=page.locator('.rd-studio-page');await expect(root).toBeVisible();await expect(root.locator('.dsx-verse-name')).toHaveText('Official Studio name');
+    await page.evaluate(s=>document.documentElement.style.setProperty('-webkit-text-size-adjust',s+'%'),scale);
+    const headerBounds = async()=>root.locator('.dsx-head').evaluate(el=>{
+      const frame=el.getBoundingClientRect();return [...el.querySelectorAll('button,.dsx-verse-name')].filter(e=>e.getBoundingClientRect().height).map(e=>({label:e.textContent||e.getAttribute('aria-label'),rect:e.getBoundingClientRect().toJSON(),frame:frame.toJSON()}));
+    });
+    for(const height of [474,832]){
+      await page.setViewportSize({width:384,height});await page.waitForTimeout(300);
+      for(const box of await headerBounds()) {expect(box.rect.top).toBeGreaterThanOrEqual(box.frame.top);expect(box.rect.bottom).toBeLessThanOrEqual(box.frame.bottom+1);}
+    }
+    await page.getByRole('tab',{name:'Presets',exact:true}).click();
+    const measures=[];
+    for(const section of ['reader_shell','top_mast','archive_identity','works','featured_work','topic_rail','curator_card','discussion']){
+      await page.getByRole('button',{name:'Open design map'}).click();
+      await page.locator(`button[data-section="${section}"]`).click();
+      await page.getByRole('tab',{name:'Edit',exact:true}).click();
+      const result=await root.evaluate((el,fn)=>{
+        const contrast=(0,eval)('('+fn+')')(el);
+        contrast.failures=contrast.failures.filter(r=>!r.disabled&&!r.chain.some(a=>/dsx-preview|dsx-sr|dsx-specbox/.test(a.class)));
+        const frame=el.getBoundingClientRect();
+        const boxes=[...el.querySelectorAll('button,input,select,h1,h2,h3')].filter(e=>e.getBoundingClientRect().width>1&&!e.closest('.dsx-preview,.dsx-specbox')).map(e=>({label:e.getAttribute('aria-label')||e.textContent,rect:e.getBoundingClientRect().toJSON()}));
+        return {contrast,boxes,outside:boxes.filter(b=>b.rect.left<frame.left-1||b.rect.right>frame.right+1),outer:scrollY};
+      },commandTextContrast.toString());
+      measures.push({section,...result});
+      expect.soft(result.contrast.failures,JSON.stringify(result.contrast.failures.map(x=>({text:x.text,ratio:x.ratio})))).toEqual([]);
+      expect.soft(result.outside).toEqual([]);expect(result.outer).toBe(0);
+    }
+    fs.writeFileSync(path.join(EVIDENCE_DIR,`phone-${presetIndex}-${scale}.json`),JSON.stringify(measures,null,2));
+    await shot(page,`phone-${presetIndex}-${scale}`);
+  });
+});
+
+
+test.describe('Reader Studio pending and denied states',()=>{
+ test.use({isMobile:true,hasTouch:true});
+ for(const preset of [0,1])for(const scale of [100,200])test(`notice ${preset} ${scale}`,async({page})=>{
+  await mountVerse(page,LAYOUT.ink,'V2',384,preset);
+  let release;const ready=new Promise(r=>release=r);let attempts=0;
+  await page.route(`**/verses/${VERSE_ID}/design-studio/bootstrap`,async route=>{attempts++;await ready;return route.fulfill({status:403,json:{code:'FORBIDDEN',message:'You cannot edit this Verse.'}});});
+  await page.goto(`/verse/${SLUG}/feed`);await waitForAppReady(page,'.rd');
+  await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();await page.locator('[data-role="command-panel-input"]').fill('Design Studio');await page.locator('[data-command-id="design:studio"]').click();
+  await page.evaluate(s=>document.documentElement.style.setProperty('-webkit-text-size-adjust',s+'%'),scale);
+  const root=page.locator('.rd-studio-page');await expect(root.getByRole('heading')).toHaveText('Opening Design Studio');await expect(root.getByRole('button',{name:'Retry',exact:true})).toHaveCount(0);
+  release();await expect(root.getByRole('heading')).toHaveText('Design Studio is unavailable');await expect(root).toContainText('You cannot edit this Verse.');expect(attempts).toBe(1);
+  const measure=await root.evaluate((el,fn)=>{const contrast=(0,eval)('('+fn+')')(el),frame=el.getBoundingClientRect();return {contrast,outer:scrollY,overflow:[...el.querySelectorAll('h2,p,button')].filter(e=>e.getBoundingClientRect().right>frame.right+1||e.getBoundingClientRect().left<frame.left-1).map(e=>e.textContent)}} ,commandTextContrast.toString());
+  expect(measure.contrast.failures).toEqual([]);expect(measure.overflow).toEqual([]);expect(measure.outer).toBe(0);
+  fs.writeFileSync(path.join(EVIDENCE_DIR,`notice-${preset}-${scale}.json`),JSON.stringify(measure,null,2));await shot(page,`notice-${preset}-${scale}`);
+  await root.getByRole('button',{name:'Close',exact:true}).click();await expect(root).toHaveCount(0);
+ });
+});

@@ -1,0 +1,42 @@
+✔ Verse writing depends on server access, and refresh keeps that decision (8.1074ms)
+✔ Q5 Main mute survives refresh; old and Main-native API responses stay writable (0.9649ms)
+✔ an active visit returns its exact origin after 28 minutes, once, with a fresh restoration timestamp (6.9153ms)
+✔ ten-minute admission boundary remains exact; a new mount cannot revive a stale handoff (0.6217ms)
+✔ stale pending handoffs are removed even while a captured visit remains usable (2.5433ms)
+✔ capture retains path validation, strips recursive handoffs and cannot relabel the origin account (0.5946ms)
+✔ conversation state and focus target survive a long visit without changing pending-link semantics (0.4305ms)
+✔ actual bridge consumes fullscreen before its conversation/layer and history (27.379ms)
+✔ rapid Back stays consumed through asynchronous exit, including early element clearing (2.5108ms)
+✔ rejection is handled, reports failure, retains the layer and allows another exit attempt (5.3764ms)
+✔ synchronous failure or missing API does not navigate underneath fullscreen (6.4014ms)
+✔ ordinary layers, modal escape, history and root minimize retain their priorities (2.9148ms)
+✔ on-screen/browser fullscreen exit leaves a later Back available and remount state is independent (2.6497ms)
+✔ invalid_media_bytes: definite refusal, no same-file retry now or after recovery (3.8341ms)
+✔ unsupported_media_type: definite refusal, no same-file retry now or after recovery (0.6596ms)
+✔ file_too_large: definite refusal, no same-file retry now or after recovery (0.5702ms)
+✔ unknown/transient failures and whole-body size retain their separate policies (0.457ms)
+✔ C-8.1b whole-body rejection does not blame a single attachment (3.1455ms)
+✔ C-8.1b error copy matches only the published status/code/reason tuple (1.2504ms)
+✔ a first body refusal releases only its own failed operation and preserves the snapshot (6.3411ms)
+✔ later body refusal keeps unknown journal and truthful label even when a resumed queue starts at zero (3.2276ms)
+✔ capacity and body-timeout answers keep status-first recovery and bounded Retry-After (2.7333ms)
+✔ Hub staging classifies new transient answers as ambiguous without sending a message or retrying itself (1.2357ms)
+✔ a fitted Reader scrollport reveals its field without doubling keyboard space (8.1794ms)
+✔ Main and a not-yet-fitted scrollport retain the established reveal and cleanup (6.1252ms)
+✔ waits for a measurable list, then stops observing (8.2328ms)
+✔ a new gesture cancels restoration; late content cannot overwrite movement (0.9834ms)
+✔ cleanup of a detached route cannot restore onto a replacement element (2.059ms)
+✔ Main shell capture retains precise Hub offset and account scope through exit (1.2888ms)
+✔ Back between focus and the first IME report preserves search and consumes only the keyboard request (1.6736ms)
+✔ OS dismissal consumes no later Menu Back even though Android leaves the input focused (0.814ms)
+✔ an open keyboard delivered to the app precedes its underlying layer (0.2237ms)
+✔ Main, non-text inputs and other platforms retain their existing Back behavior (1.1411ms)
+✔ retired listeners and a field that left the Verse cannot consume Back (0.296ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 408.2622

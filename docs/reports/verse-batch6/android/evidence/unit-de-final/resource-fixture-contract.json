@@ -1,0 +1,11 @@
+{
+  "source": "backend-logic/verseArch/resources/verseResourceService.js:1269",
+  "variants": 12,
+  "roles": [
+    "owner",
+    "member",
+    "visitor"
+  ],
+  "pass": true,
+  "dataSha256": "f1459a72a53ecc8f4a2880cf3b55c61f4a217b58465376266bf38793d88116dc"
+}

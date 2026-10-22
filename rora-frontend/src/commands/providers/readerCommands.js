@@ -46,6 +46,14 @@ export function buildCommands(ctx) {
     telemetryKey: "command.reader.new_work",
   });
   out.push({
+    id: "reader:feature-work", label: "Choose a featured work",
+    description: "Open the works list and choose Feature on a work.",
+    group: GROUP_KEYS.RECIPE, keywords: ["feature", "work"],
+    ...ARCHIVE("feature-work"), enabled: true, requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.CONTENT_PUBLISH,
+    source: COMMAND_SOURCE.RECIPE, priority: 15,
+  });
+  out.push({
     id: "reader:open-references",
     label: "Open the Reference Shelf",
     description: "Jump to the archive's PDFs, source links, files, and notes.",
@@ -124,7 +132,8 @@ export function buildCommands(ctx) {
       description: "Walk the first-run steps for your Reader archive.",
       group: GROUP_KEYS.SETUP,
       keywords: ["setup", "onboarding", "checklist", "tasks", "first run", "start"],
-      ...ARCHIVE("view-setup"),
+      intent: "OPEN_COMMAND_PANEL",
+      payload: { initialSection: "setup" },
       enabled: true,
       requiredRole: "owner",
       requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
@@ -158,9 +167,9 @@ export function buildCommands(ctx) {
   //
   // The real Shape Contract now supersedes all eight for a BOUND archive, so
   // this legacy sheet is withdrawn exactly when the Studio becomes available —
-  // the same rule Channel Hub uses. An UNBOUND archive is untouched: it keeps
-  // the legacy route, `accent` keeps working through `--rora-accent`, and no
-  // behaviour changes until an operator binds the instance. Two design surfaces
+  // the same rule Channel Hub uses. An UNBOUND archive keeps its legacy route
+  // and working `accent` through `--rora-accent`. The command limits its editor
+  // to that painted coordinate; hidden stored values survive. Two design surfaces
   // are therefore never offered at once, and none is removed before its
   // replacement exists.
   const legacyDesignRetired = isLegacyRecipeDesignRetired({
@@ -175,7 +184,7 @@ export function buildCommands(ctx) {
       group: GROUP_KEYS.DESIGN,
       keywords: ["design", "theme", "palette", "accent", "appearance", "customize"],
       intent: "OPEN_DESIGN_CUSTOMIZE_SHEET",
-      payload: { recipe: "reader" },
+      payload: { recipe: "reader", designControls: ["accent"] },
       enabled: true,
       requiredRole: "owner",
       requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,

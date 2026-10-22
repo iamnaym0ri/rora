@@ -1,0 +1,707 @@
+{
+  "route": "/verse/foundry-stage-forward-rail/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 325.2889099121094,
+      "y": 52.71111297607422,
+      "width": 44,
+      "height": 44,
+      "top": 52.71111297607422,
+      "right": 369.2889099121094,
+      "bottom": 96.71111297607422,
+      "left": 325.2889099121094
+    },
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Reference",
+      "r": {
+        "x": 14.711111068725586,
+        "y": 48.71111297607422,
+        "width": 189.44444274902344,
+        "height": 52,
+        "top": 48.71111297607422,
+        "right": 204.15555381774902,
+        "bottom": 100.71111297607422,
+        "left": 14.711111068725586
+      }
+    },
+    {
+      "text": "Close Reference panel",
+      "r": {
+        "x": 325.2889099121094,
+        "y": 52.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 52.71111297607422,
+        "right": 369.2889099121094,
+        "bottom": 96.71111297607422,
+        "left": 325.2889099121094
+      }
+    },
+    {
+      "text": "Pin\nReference 41-2\nBounded pinned excerpt 2.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 257.3444519042969,
+        "width": 348.6222229003906,
+        "height": 79.31111145019531,
+        "top": 257.3444519042969,
+        "right": 361.3333339691162,
+        "bottom": 336.6555633544922,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-3\nBounded pinned excerpt 3.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 342.65557861328125,
+        "width": 348.6222229003906,
+        "height": 79.31111145019531,
+        "top": 342.65557861328125,
+        "right": 361.3333339691162,
+        "bottom": 421.96669006347656,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-4\nBounded pinned excerpt 4.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 427.9666748046875,
+        "width": 348.6222229003906,
+        "height": 79.31111145019531,
+        "top": 427.9666748046875,
+        "right": 361.3333339691162,
+        "bottom": 507.2777862548828,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-5\nBounded pinned excerpt 5.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 513.2777709960938,
+        "width": 348.6222229003906,
+        "height": 79.31111145019531,
+        "top": 513.2777709960938,
+        "right": 361.3333339691162,
+        "bottom": 592.5888824462891,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-6\nBounded pinned excerpt 6.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 598.5889282226562,
+        "width": 348.6222229003906,
+        "height": 79.31111145019531,
+        "top": 598.5889282226562,
+        "right": 361.3333339691162,
+        "bottom": 677.9000396728516,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-7\nBounded pinned excerpt 7.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 683.9000244140625,
+        "width": 348.6222229003906,
+        "height": 79.31111145019531,
+        "top": 683.9000244140625,
+        "right": 361.3333339691162,
+        "bottom": 763.2111358642578,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-8\nBounded pinned excerpt 8.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 769.2111206054688,
+        "width": 348.6222229003906,
+        "height": 79.31111145019531,
+        "top": 769.2111206054688,
+        "right": 361.3333339691162,
+        "bottom": 848.5222320556641,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-9\nBounded pinned excerpt 9.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 854.522216796875,
+        "width": 348.6222229003906,
+        "height": 79.31111145019531,
+        "top": 854.522216796875,
+        "right": 361.3333339691162,
+        "bottom": 933.8333282470703,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-10\nBounded pinned excerpt 10.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 939.8333740234375,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 939.8333740234375,
+        "right": 361.3333339691162,
+        "bottom": 1047.2333755493164,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-11\nBounded pinned excerpt 11.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1053.2333984375,
+        "width": 348.6222229003906,
+        "height": 79.31111145019531,
+        "top": 1053.2333984375,
+        "right": 361.3333339691162,
+        "bottom": 1132.5445098876953,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Rule\nReference 41-12\nBounded pinned excerpt 12.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1138.54443359375,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 1138.54443359375,
+        "right": 361.3333339691162,
+        "bottom": 1245.944435119629,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-13\nBounded pinned excerpt 13.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1251.9444580078125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 1251.9444580078125,
+        "right": 361.3333339691162,
+        "bottom": 1359.3444595336914,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-14\nBounded pinned excerpt 14.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1365.344482421875,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 1365.344482421875,
+        "right": 361.3333339691162,
+        "bottom": 1472.744483947754,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-15\nBounded pinned excerpt 15.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1478.7445068359375,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 1478.7445068359375,
+        "right": 361.3333339691162,
+        "bottom": 1586.1445083618164,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-16\nBounded pinned excerpt 16.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1592.14453125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 1592.14453125,
+        "right": 361.3333339691162,
+        "bottom": 1699.544532775879,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-17\nBounded pinned excerpt 17.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1705.54443359375,
+        "width": 348.6222229003906,
+        "height": 79.31111145019531,
+        "top": 1705.54443359375,
+        "right": 361.3333339691162,
+        "bottom": 1784.8555450439453,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-19\nBounded pinned excerpt 19.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 1922.77783203125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 1922.77783203125,
+        "right": 361.3333339691162,
+        "bottom": 2030.177833557129,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-20\nBounded pinned excerpt 20.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2036.1778564453125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 2036.1778564453125,
+        "right": 361.3333339691162,
+        "bottom": 2143.5778579711914,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-21\nBounded pinned excerpt 21.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2149.577880859375,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 2149.577880859375,
+        "right": 361.3333339691162,
+        "bottom": 2256.977882385254,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-22\nBounded pinned excerpt 22.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2262.977783203125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 2262.977783203125,
+        "right": 361.3333339691162,
+        "bottom": 2370.377784729004,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Rule\nReference 41-23\nBounded pinned excerpt 23.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2376.3779296875,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 2376.3779296875,
+        "right": 361.3333339691162,
+        "bottom": 2483.777931213379,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-24\nBounded pinned excerpt 24.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2489.77783203125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 2489.77783203125,
+        "right": 361.3333339691162,
+        "bottom": 2597.177833557129,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-25\nBounded pinned excerpt 25.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2603.177734375,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 2603.177734375,
+        "right": 361.3333339691162,
+        "bottom": 2710.577735900879,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-26\nBounded pinned excerpt 26.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2716.577880859375,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 2716.577880859375,
+        "right": 361.3333339691162,
+        "bottom": 2823.977882385254,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-27\nBounded pinned excerpt 27.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2829.977783203125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 2829.977783203125,
+        "right": 361.3333339691162,
+        "bottom": 2937.377784729004,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-28\nBounded pinned excerpt 28.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 2943.3779296875,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 2943.3779296875,
+        "right": 361.3333339691162,
+        "bottom": 3050.777931213379,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-29\nBounded pinned excerpt 29.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3056.77783203125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 3056.77783203125,
+        "right": 361.3333339691162,
+        "bottom": 3164.177833557129,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-30\nBounded pinned excerpt 30.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3170.177734375,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 3170.177734375,
+        "right": 361.3333339691162,
+        "bottom": 3277.577735900879,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-31\nBounded pinned excerpt 31.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3283.577880859375,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 3283.577880859375,
+        "right": 361.3333339691162,
+        "bottom": 3390.977882385254,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-32\nBounded pinned excerpt 32.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3396.977783203125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 3396.977783203125,
+        "right": 361.3333339691162,
+        "bottom": 3504.377784729004,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-33\nBounded pinned excerpt 33.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3510.3779296875,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 3510.3779296875,
+        "right": 361.3333339691162,
+        "bottom": 3617.777931213379,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Rule\nReference 41-34\nBounded pinned excerpt 34.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3623.77783203125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 3623.77783203125,
+        "right": 361.3333339691162,
+        "bottom": 3731.177833557129,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-36\nBounded pinned excerpt 36.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3869.10009765625,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 3869.10009765625,
+        "right": 361.3333339691162,
+        "bottom": 3976.500099182129,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-37\nBounded pinned excerpt 37.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 3982.5,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 3982.5,
+        "right": 361.3333339691162,
+        "bottom": 4089.900001525879,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-38\nBounded pinned excerpt 38.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 4095.900146484375,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 4095.900146484375,
+        "right": 361.3333339691162,
+        "bottom": 4203.300148010254,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-39\nBounded pinned excerpt 39.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 4209.30029296875,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 4209.30029296875,
+        "right": 361.3333339691162,
+        "bottom": 4316.700294494629,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-40\nBounded pinned excerpt 40.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 4322.7001953125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 4322.7001953125,
+        "right": 361.3333339691162,
+        "bottom": 4430.100196838379,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-41\nBounded pinned excerpt 41.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 4436.10009765625,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 4436.10009765625,
+        "right": 361.3333339691162,
+        "bottom": 4543.500099182129,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-42\nBounded pinned excerpt 42.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 4549.5,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 4549.5,
+        "right": 361.3333339691162,
+        "bottom": 4656.900001525879,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-43\nBounded pinned excerpt 43.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 4662.89990234375,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 4662.89990234375,
+        "right": 361.3333339691162,
+        "bottom": 4770.299903869629,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-44\nBounded pinned excerpt 44.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 4776.30029296875,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 4776.30029296875,
+        "right": 361.3333339691162,
+        "bottom": 4883.700294494629,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Rule\nReference 41-45\nBounded pinned excerpt 45.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 4889.7001953125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 4889.7001953125,
+        "right": 361.3333339691162,
+        "bottom": 4997.100196838379,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-46\nBounded pinned excerpt 46.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 5003.10009765625,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 5003.10009765625,
+        "right": 361.3333339691162,
+        "bottom": 5110.500099182129,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-47\nBounded pinned excerpt 47.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 5116.5,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 5116.5,
+        "right": 361.3333339691162,
+        "bottom": 5223.900001525879,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-48\nBounded pinned excerpt 48.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 5229.89990234375,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 5229.89990234375,
+        "right": 361.3333339691162,
+        "bottom": 5337.299903869629,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Pin\nReference 41-49\nBounded pinned excerpt 49.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 5343.30029296875,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 5343.30029296875,
+        "right": 361.3333339691162,
+        "bottom": 5450.700294494629,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Note\nReference 41-50\nBounded pinned excerpt 50.",
+      "r": {
+        "x": 12.711111068725586,
+        "y": 5456.7001953125,
+        "width": 348.6222229003906,
+        "height": 107.4000015258789,
+        "top": 5456.7001953125,
+        "right": 361.3333339691162,
+        "bottom": 5564.100196838379,
+        "left": 12.711111068725586
+      }
+    },
+    {
+      "text": "Load more references",
+      "r": {
+        "x": 49.31666946411133,
+        "y": 5584.10009765625,
+        "width": 275.4111328125,
+        "height": 44,
+        "top": 5584.10009765625,
+        "right": 324.7278022766113,
+        "bottom": 5628.10009765625,
+        "left": 49.31666946411133
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/9c83449e-21fd-41d7-bd4b-03d738dc9df8",
+      "naturalWidth": 512,
+      "naturalHeight": 512
+    }
+  ],
+  "inert": true,
+  "inputs": [
+    {
+      "label": "Message Shared observations 2",
+      "placeholder": "Message Shared observations 2…",
+      "type": "textarea"
+    },
+    {
+      "label": null,
+      "placeholder": "",
+      "type": "file"
+    }
+  ],
+  "text": "Kiln Assembly\nChannels\nPeople\nMaterial\nReferences\nShared observations 2\n\nA place for thoughtful conversation.\n\nLE\nLena\nOct 21 · 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 · 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 · 02:28 UTC\nMedia study: authorized\nMedia study: denied\nImage preview unavailable\nMedia study: withheld\nReference\nRestricted\nRestricted pin\nThis reference is no longer available.\nPin\nReference 41-2\nBounded pinned excerpt 2.\nPin\nReference 41-3\nBounded pinned excerpt 3.\nPin\nReference 41-4\nBounded pinned excerpt 4.\nPin\nReference 41-5\nBounded pinned excerpt 5.\nPin\nReference 41-6\nBounded pinned excerpt 6.\nPin\nReference 41-7\nBounded pinned excerpt 7.\nNote\nReference 41-8\nBounded pinned excerpt 8.\nPin\nReference 41-9\nBounded pinned excerpt 9.\nPin\nReference 41-10\nBounded pinned excerpt 10.\nPin\nReference 41-11\nBounded pinned excerpt 11.\nRule\nReference 41-12\nBounded pinned excerpt 12.\nPin\nReference 41-13\nBounded pinned excerpt 13.\nPin\nReference 41-14\nBounded pinned excerpt 14.\nNote\nReference 41-15\nBounded pinned excerpt 15.\nPin\nReference 41-16\nBounded pinned excerpt 16.\nPin\nReference 41-17\nBounded pinned excerpt 17.\nRestricted\nRestricted pin\nThis reference is no longer available.\nPin\nReference 41-19\nBounded pinned excerpt 19.\nPin\nReference 41-20\nBounded pinned excerpt 20.\nPin\nReference 41-21\nBounded pinned excerpt 21.\nNote\nReference 41-22\nBounded pinned excerpt 22.\nRule\nReference 41-23\nBounded pinned excerpt 23.\nPin\nReference 41-24\nBounded pinned excerpt 24.\nPin\nReference 41-25\nBounded pinned excerpt 25.\nPin\nReference 41-26\nBounded pinned excerpt 26.\nPin\nReference 41-27\nBounded pinned excerpt 27.\nPin\nReference 41-28\nBounded pinned excerpt 28.\nNote\nReference 41-29\nBounded pinned excerpt 29.\nPin\nReference 41-30\nBounded pinned excerpt 30.\nPin\nReference 41-31\nBounded pinned excerpt 31.\nPin\nReference 41-32\nBounded pinned excerpt 32.\nPin\nReference 41-33\nBounded pinned excerpt 33.\nRule\nReference 41-34\nBounded pinned excerpt 34.\nRestricted\nRestricted pin\nThis reference is no longer available.\nNote\nReference 41-36\nBounded pinned excerpt 36.\nPin\nReference 41-37\nBounded pinned excerpt 37.\nPin\nReference 41-38\nBounded pinned excerpt 38.\nPin\nReference 41-39\nBounded pinned excerpt 39.\nPin\nReference 41-40\nBounded pinned excerpt 40.\nPin\nReference 41-41\nBounded pinned excerpt 41.\nPin\nReference 41-42\nBounded pinned excerpt 42.\nNote\nReference 41-43\nBounded pinned excerpt 43.\nPin\nReference 41-44\nBounded pinned excerpt 44.\nRule\nReference 41-45\nBounded pinned excerpt 45.\nPin\nReference 41-46\nBounded pinned excerpt 46.\nPin\nReference 41-47\nBounded pinned excerpt 47.\nPin\nReference 41-48\nBounded pinned excerpt 48.\nPin\nReference 41-49\nBounded pinned excerpt 49.\nNote\nReference 41-50\nBounded pinned excerpt 50.\nLoad more references"
+}

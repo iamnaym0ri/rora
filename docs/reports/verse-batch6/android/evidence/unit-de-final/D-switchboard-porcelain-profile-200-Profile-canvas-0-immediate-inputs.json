@@ -1,0 +1,29 @@
+{
+  "evidence": "native",
+  "started": 1792628429350,
+  "tapped": 1792628429467,
+  "backFinished": 1792628429636,
+  "delayAfterTapMs": 0,
+  "locate": {
+    "evidence": "js-inspection",
+    "at": "2026-10-22T00:20:29.300Z",
+    "ok": true,
+    "pid": "22484",
+    "element": {
+      "x": 714,
+      "y": 842,
+      "css": {
+        "x": 254,
+        "y": 299,
+        "w": 84,
+        "h": 61
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "input",
+      "label": "Angle in degrees"
+    }
+  },
+  "source": "c1c0390257cb247ef3433fe02f9320f23784bddc",
+  "fixtureSha256": "956dd8212bceddf3191b458e9e781728d77f1fdebde157dd734df8739dd9fba1"
+}

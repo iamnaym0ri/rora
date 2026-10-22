@@ -1,0 +1,168 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 49.71111297607422,
+      "y": 96.71111297607422,
+      "width": 311.5777893066406,
+      "height": 42.57777786254883,
+      "top": 96.71111297607422,
+      "right": 361.28890228271484,
+      "bottom": 139.28889083862305,
+      "left": 49.71111297607422
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 44,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 44,
+        "right": 77.42222595214844,
+        "bottom": 88,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 374.3333435058594,
+        "width": 60.2833366394043,
+        "height": 36,
+        "top": 374.3333435058594,
+        "right": 105.70555877685547,
+        "bottom": 410.3333435058594,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 504.3555603027344,
+        "width": 60.2833366394043,
+        "height": 36,
+        "top": 504.3555603027344,
+        "right": 105.70555877685547,
+        "bottom": 540.3555603027344,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 634.3778076171875,
+        "width": 60.2833366394043,
+        "height": 36,
+        "top": 634.3778076171875,
+        "right": 105.70555877685547,
+        "bottom": 670.3778076171875,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 747.6000366210938,
+        "width": 60.2833366394043,
+        "height": 36,
+        "top": 747.6000366210938,
+        "right": 105.70555877685547,
+        "bottom": 783.6000366210938,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 860.822265625,
+        "width": 60.2833366394043,
+        "height": 36,
+        "top": 860.822265625,
+        "right": 105.70555877685547,
+        "bottom": 896.822265625,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 974.0444946289062,
+        "width": 60.2833366394043,
+        "height": 36,
+        "top": 974.0444946289062,
+        "right": 105.70555877685547,
+        "bottom": 1010.0444946289062,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 45.42222213745117,
+        "y": 1087.2667236328125,
+        "width": 60.2833366394043,
+        "height": 36,
+        "top": 1087.2667236328125,
+        "right": 105.70555877685547,
+        "bottom": 1123.2667236328125,
+        "left": 45.42222213745117
+      }
+    },
+    {
+      "label": null,
+      "text": "Open setup checklist\nReveal the first-run steps for hanging your Showcase Wall.",
+      "rect": {
+        "x": 34.71111297607422,
+        "y": 1148.977783203125,
+        "width": 314.5777893066406,
+        "height": 78.31111145019531,
+        "top": 1148.977783203125,
+        "right": 349.28890228271484,
+        "bottom": 1227.2888946533203,
+        "left": 34.71111297607422
+      }
+    }
+  ],
+  "text": "Moss Atelier homeRail V1\nSetup\nGetting set up\nSteps are checked off only after they are completed.\nTO DO\nAdd a wall statement\nTell visitors what this wall presents.\nOpen\nTO DO\nPublish your first work\nAdd an image work with a title and statement.\nOpen\nTO DO\nAdd work details\nAdd medium, year, credits, or process notes.\nOpen\nTO DO\nFeature one work\nChoose the piece visitors should open first.\nOpen\nTO DO\nAdd a material\nKeep a press note, file, or link near the wall.\nOpen\nTO DO\nCreate a series\nGroup related works under a series name.\nOpen\nTO DO\nShare the wall\nCopy a link to invite visitors into the wall.\nOpen\nOpen setup checklist\nReveal the first-run steps for hanging your Showcase Wall.\nPins\nWhere things are pinned in this Verse.\nNothing is pinned here yet.\nInvites\nInvitations cannot be managed here, and the invite list is unavailable.",
+  "images": [],
+  "inert": true
+}

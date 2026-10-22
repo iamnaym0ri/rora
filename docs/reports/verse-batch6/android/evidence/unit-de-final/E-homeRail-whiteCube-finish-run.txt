@@ -1,0 +1,6 @@
+{"name":"E-homeRail-whiteCube-V2-studio-100","cover":0,"outer":0,"field":null}
+{"name":"E-homeRail-whiteCube-V2-studio-200","cover":0,"outer":0,"field":null}
+{"name":"E-homeRail-whiteCube-V2-studio-color-100-keyboard","cover":358,"outer":0,"field":"Hex value"}
+{"name":"E-homeRail-whiteCube-V2-studio-color-100-dismissed","cover":0,"outer":0,"field":"Hex value"}
+{"name":"E-homeRail-whiteCube-V2-studio-color-200-keyboard","cover":358,"outer":0,"field":"Hex value"}
+{"name":"E-homeRail-whiteCube-V2-studio-color-200-dismissed","cover":0,"outer":0,"field":"Hex value"}

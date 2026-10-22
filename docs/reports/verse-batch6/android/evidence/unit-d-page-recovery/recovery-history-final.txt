@@ -1,0 +1,29 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6-channel.config.ts tests/visual/verse-b6-channel-history.spec.ts tests/visual/verse-b6-channel-recovery.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:35056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 1 worker
+
+(node:23988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-channel-history.spec.ts:18:36 › history prepend preserves the visible reading anchor (16.0s)
+  ok  2 tests\visual\verse-b6-channel-history.spec.ts:18:36 › history prepend preserves new user position during request (7.3s)
+  ok  3 tests\visual\verse-b6-channel-history.spec.ts:43:1 › late history response from the prior channel cannot enter the next channel (4.5s)
+  ok  4 tests\visual\verse-b6-channel-recovery.spec.ts:28:1 › access lists use only Verse persona names, neutral null and Verse font (4.5s)
+  ok  5 tests\visual\verse-b6-channel-recovery.spec.ts:41:1 › access decision survives ambiguous response and reopen, with no repeat PATCH (5.4s)
+  ok  6 tests\visual\verse-b6-channel-recovery.spec.ts:64:1 › pending access remains unresolved after a read that does not prove the requested grant (5.6s)
+  ok  7 tests\visual\verse-b6-channel-recovery.spec.ts:79:1 › access warm error retains names, Retry recovers and definitive denial removes rows (4.5s)
+  ok  8 tests\visual\verse-b6-channel-recovery.spec.ts:94:1 › report note survives nested Back and leave/reopen; background is isolated (4.8s)
+  ok  9 tests\visual\verse-b6-channel-recovery.spec.ts:111:1 › report unknown outcome stays locked across reopen until exact status and note readback (5.5s)
+  ok 10 tests\visual\verse-b6-channel-recovery.spec.ts:136:1 › activity quiet warm refresh preserves metrics during failure then removes them on denial (4.5s)
+  ok 11 tests\visual\verse-b6-channel-recovery.spec.ts:150:1 › journal storage refusal prevents an access write (4.2s)
+  ok 12 tests\visual\verse-b6-channel-recovery.spec.ts:166:1 › report read denial clears detail and closes an unsent decision while preserving its draft (4.5s)
+  ok 13 tests\visual\verse-b6-channel-recovery.spec.ts:181:1 › moderation pagination and scroll survive a quiet refresh (4.6s)
+  ok 14 tests\visual\verse-b6-channel-recovery.spec.ts:202:1 › Verse task read failure stays local; the opt-out cannot suppress a Main failure (4.6s)
+
+  14 passed (1.4m)

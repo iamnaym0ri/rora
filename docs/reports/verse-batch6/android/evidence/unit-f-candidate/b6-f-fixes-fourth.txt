@@ -1,0 +1,27 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts verse-b6-showcase-review-fixes.spec.ts --timeout=40000 --max-failures=1
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:31408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:28120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-showcase-review-fixes.spec.ts:26:80 › review profile foundry 100 canvas ink and remove targets (16.7s)
+  ok  2 tests\visual\verse-b6-showcase-review-fixes.spec.ts:26:80 › review profile foundry 200 canvas ink and remove targets (5.4s)
+  ok  3 tests\visual\verse-b6-showcase-review-fixes.spec.ts:26:80 › review profile porcelain 100 canvas ink and remove targets (7.0s)
+  ok  4 tests\visual\verse-b6-showcase-review-fixes.spec.ts:26:80 › review profile porcelain 200 canvas ink and remove targets (5.9s)
+  ok  5 tests\visual\verse-b6-showcase-review-fixes.spec.ts:75:80 › review showcase whiteCube 100 empty placeholders and record (6.0s)
+  ok  6 tests\visual\verse-b6-showcase-review-fixes.spec.ts:75:80 › review showcase whiteCube 200 empty placeholders and record (10.2s)
+  ok  7 tests\visual\verse-b6-showcase-review-fixes.spec.ts:75:80 › review showcase mossAtelier 100 empty placeholders and record (6.6s)
+  ok  8 tests\visual\verse-b6-showcase-review-fixes.spec.ts:75:80 › review showcase mossAtelier 200 empty placeholders and record (10.5s)
+  ok  9 tests\visual\verse-b6-showcase-review-fixes.spec.ts:98:80 › review menu whiteCube 100 utility and action targets (6.2s)
+  ok 10 tests\visual\verse-b6-showcase-review-fixes.spec.ts:98:80 › review menu whiteCube 200 utility and action targets (6.3s)
+  ok 11 tests\visual\verse-b6-showcase-review-fixes.spec.ts:98:80 › review menu mossAtelier 100 utility and action targets (6.6s)
+  ok 12 tests\visual\verse-b6-showcase-review-fixes.spec.ts:98:80 › review menu mossAtelier 200 utility and action targets (7.5s)
+
+  12 passed (1.7m)

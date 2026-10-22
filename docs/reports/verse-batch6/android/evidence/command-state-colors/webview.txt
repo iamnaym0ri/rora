@@ -1,0 +1,16 @@
+Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 155.0.8059.43)
+  Minimum targetSdkVersion: 33
+  Minimum WebView version code: 749919231
+  Number of relros started: 2
+  Number of relros finished: 2
+  WebView package dirty: false
+  Any WebView package installed: true
+  Preferred WebView package (name, version): (com.google.android.webview, 155.0.8059.43)
+  WebView packages:
+    Valid package com.google.android.webview (versionName: 155.0.8059.43, versionCode: 805904303, targetSdkVersion: 37) is  installed/enabled for all users
+    com.google.android.webview.beta is NOT installed.
+    Valid package com.google.android.webview.dev (versionName: 158.0.8106.0, versionCode: 810600003, targetSdkVersion: 37) is NOT installed/enabled for all users
+    com.google.android.webview.canary is NOT installed.
+    com.google.android.webview.debug is NOT installed.
+    com.android.webview is NOT installed.

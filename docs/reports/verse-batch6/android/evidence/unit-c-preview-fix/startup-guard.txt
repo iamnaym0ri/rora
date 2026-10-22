@@ -1,0 +1,11 @@
+file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-c-preview-fix/capture-preview.mjs:26
+if (inspect().origin !== 'https://b6-reader-fixture.local') throw new Error('Isolated fixture required');
+                                                                  ^
+
+Error: Isolated fixture required
+    at file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-c-preview-fix/capture-preview.mjs:26:67
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.21.0

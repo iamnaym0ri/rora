@@ -1,0 +1,240 @@
+{
+  "source": "157166a77a93549642dc7d6e9447f4f23538e6f9",
+  "fixtureSha256": "3eff12a2c1502ba3c797b67797d2371d429758039bdb503670197c320b562eeb",
+  "route": "/showcase/gallery-homerail-whitecube-visitor-v2",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(0, 0, 0)",
+  "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+  "field": {
+    "tag": "BUTTON",
+    "id": "",
+    "label": "Share wall",
+    "rect": {
+      "x": 316.17779541015625,
+      "y": 41,
+      "width": 59.82222366333008,
+      "height": 44,
+      "top": 41,
+      "right": 376.0000190734863,
+      "bottom": 85,
+      "left": 316.17779541015625
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Exit Verse",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 67.82222366333008,
+        "bottom": 85,
+        "left": 8
+      }
+    },
+    {
+      "label": "Share wall",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 376.0000190734863,
+        "bottom": 85,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Open Tidewrack No. 3",
+      "text": "Featured work\nTidewrack No. 3\nOil on linen · 2024\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 213.4888916015625,
+        "width": 343.1111145019531,
+        "height": 369.5333557128906,
+        "top": 213.4888916015625,
+        "right": 359.1111145019531,
+        "bottom": 583.0222473144531,
+        "left": 16
+      }
+    },
+    {
+      "label": "All works",
+      "text": "",
+      "rect": {
+        "x": 299.2889099121094,
+        "y": 597.022216796875,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 597.022216796875,
+        "right": 359.11113357543945,
+        "bottom": 641.022216796875,
+        "left": 299.2889099121094
+      }
+    },
+    {
+      "label": "Open An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+      "text": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel · 2025\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 651.022216796875,
+        "width": 165.55555725097656,
+        "height": 394.66668701171875,
+        "top": 651.022216796875,
+        "right": 181.55555725097656,
+        "bottom": 1045.6889038085938,
+        "left": 16
+      }
+    },
+    {
+      "label": "Open Untitled (Green Field)",
+      "text": "Untitled (Green Field)\nGouache · 2025\nMara Vale",
+      "rect": {
+        "x": 193.55555725097656,
+        "y": 651.022216796875,
+        "width": 165.55555725097656,
+        "height": 394.66668701171875,
+        "top": 651.022216796875,
+        "right": 359.1111145019531,
+        "bottom": 1045.6889038085938,
+        "left": 193.55555725097656
+      }
+    },
+    {
+      "label": "Open Winter Ledger",
+      "text": "This work's image is being moved to protected storage.\nWinter Ledger\nInk on paper · 2023\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 1057.68896484375,
+        "width": 165.55555725097656,
+        "height": 211.6666717529297,
+        "top": 1057.68896484375,
+        "right": 181.55555725097656,
+        "bottom": 1269.3556365966797,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Tidewrack\n2 works",
+      "rect": {
+        "x": 16,
+        "y": 1319.755615234375,
+        "width": 343.1111145019531,
+        "height": 44.977779388427734,
+        "top": 1319.755615234375,
+        "right": 359.1111145019531,
+        "bottom": 1364.7333946228027,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Long Horizons\n1 works",
+      "rect": {
+        "x": 16,
+        "y": 1364.7333984375,
+        "width": 343.1111145019531,
+        "height": 44.977779388427734,
+        "top": 1364.7333984375,
+        "right": 359.1111145019531,
+        "bottom": 1409.7111778259277,
+        "left": 16
+      }
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 736,
+        "width": 92,
+        "height": 44,
+        "top": 736,
+        "right": 100,
+        "bottom": 780,
+        "left": 8
+      }
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 100,
+        "y": 736,
+        "width": 92,
+        "height": 44,
+        "top": 736,
+        "right": 192,
+        "bottom": 780,
+        "left": 100
+      }
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 192,
+        "y": 736,
+        "width": 92,
+        "height": 44,
+        "top": 736,
+        "right": 284,
+        "bottom": 780,
+        "left": 192
+      }
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 284,
+        "y": 736,
+        "width": 92,
+        "height": 44,
+        "top": 736,
+        "right": 376,
+        "bottom": 780,
+        "left": 284
+      }
+    }
+  ],
+  "text": "White Cube homeRail visitor\nWhite Cube homeRail visitor\n\nPaintings and works on paper from a coastal studio.\n\nFeatured work\nTidewrack No. 3\nOil on linen · 2024\nMara Vale\nWorks\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel · 2025\nMara Vale\nUntitled (Green Field)\nGouache · 2025\nMara Vale\nThis work's image is being moved to protected storage.\nWinter Ledger\nInk on paper · 2023\nMara Vale\nSeries\nTidewrack\n2 works\nLong Horizons\n1 works\nWall link copied — anyone with the link can view it.",
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/cb10f50b-0fce-4248-ae06-20325ab6e817",
+      "w": 1600,
+      "h": 900
+    },
+    {
+      "src": "blob:https://b6-reader-fixture.local/a8294f2a-2867-4f6f-9e22-1c2ff00420a9",
+      "w": 900,
+      "h": 1400
+    },
+    {
+      "src": "blob:https://b6-reader-fixture.local/d7025ee8-77b8-4f66-8ba4-302c7e79488c",
+      "w": 1200,
+      "h": 1200
+    }
+  ],
+  "inert": false
+}

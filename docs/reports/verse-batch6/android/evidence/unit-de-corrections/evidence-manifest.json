@@ -1,0 +1,200 @@
+{
+  "productCommit": "dbd2bca882b0076da484282d434424b0ea32f600",
+  "files": [
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/channel/verse-b6-channel-correctio-3cb1c--host-every-field-dismissal/profile.png",
+      "sha256": "bd592330b1280ea03f5a0ed4f378c02d35af89fec78a3ba0a0fa3f3d17b76245",
+      "bytes": 32273
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/channel/verse-b6-channel-correctio-3cdd4--host-every-field-dismissal/profile.png",
+      "sha256": "7ae750c8c14fb034010aff79aa72f6df848d716937e4f726c820595973cb6a17",
+      "bytes": 32168
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/channel/verse-b6-channel-correctio-7fa05--host-every-field-dismissal/profile.png",
+      "sha256": "de5b5ed302a388554f52e4070e240dafdfe4e479dd070acabf4d281a38ec93da",
+      "bytes": 44602
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/channel/verse-b6-channel-correctio-cb006--host-every-field-dismissal/profile.png",
+      "sha256": "bbcb6f4a8cab3e3f83bd93bba37ecfe87a4cf3fc2ad61399347a08c037e17a6f",
+      "bytes": 45735
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/channel-corrections.txt",
+      "sha256": "b425fdefe9b34e00582e393a19d2885b52b6e49d3be13488936d0b2813aa46e0",
+      "bytes": 2726
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/channel-management-final.txt",
+      "sha256": "a33f5959ed1be432c7fda5b3b9a3ea817a73ac38d2cdf2f8b2ef4d0c0bfd775e",
+      "bytes": 1447
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/legacy/verse-b6-showcase-studio-l-64d58-d-upload-controls-contained/legacy.png",
+      "sha256": "247c96919b8755ddbfc89cf18dedc254be534bdf1ef069c0e778c17ea33abf86",
+      "bytes": 59955
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/legacy/verse-b6-showcase-studio-l-92ba3-d-upload-controls-contained/legacy.png",
+      "sha256": "b8a85556a2c246983fb05ef7cd4eccb4693871ad1c749124d1bfedf120fb436b",
+      "bytes": 61141
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/legacy/verse-b6-showcase-studio-l-dede9-d-upload-controls-contained/legacy.png",
+      "sha256": "34f81f4437c39af11370eb96b72595fa3cf24b8fd90011332625a7c895f12057",
+      "bytes": 62004
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/legacy/verse-b6-showcase-studio-l-f94dd-d-upload-controls-contained/legacy.png",
+      "sha256": "565232ed56b3e7ce06278338ac326b9295d40781a761d058b616977074594468",
+      "bytes": 67742
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/legacy-phone.txt",
+      "sha256": "d3336108d446e79b9520f43deb23d8059f37fe7160c0373f28c4fe6ddf9a80c1",
+      "bytes": 1518
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/legal.txt",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "bytes": 181
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/lint.txt",
+      "sha256": "25aa82a1d8c3c70ce2cce612de8036033b4d19ec406add1995519df8e23ed962",
+      "bytes": 2480
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/mandatory.txt",
+      "sha256": "43c997b837ecfbcc7c91697d55af29b4f846d637c3611046ddc6c91fcfb9bcd6",
+      "bytes": 3674
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/node-operations.txt",
+      "sha256": "225d8c434faa2465cea373ddd20c866475ddda525cd0451cf41ef8381cf44d9b",
+      "bytes": 1154
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/review-inputs.json",
+      "sha256": "a587d48ffb586bda75e5aef66788b59c50d2753b309427270b4392348728b46e",
+      "bytes": 611
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-81e56-erials-and-media-at-100-200/discussion-100.png",
+      "sha256": "6fee983f59f98ebc0d32b8c20dd833c64e813ceb1c6e3908da05d5af5e463b12",
+      "bytes": 38271
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-81e56-erials-and-media-at-100-200/discussion-200.png",
+      "sha256": "aefcfa7493f7e8b5f433109e1ec5dd9244565dbd97357a0ec5c2db61b371308e",
+      "bytes": 48429
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-81e56-erials-and-media-at-100-200/materials.png",
+      "sha256": "1baf31c996b1d575768e9c5e2fa746cbd914916ad60fab74dfc67b7e3569a858",
+      "bytes": 73349
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-82791-erials-and-media-at-100-200/discussion-100.png",
+      "sha256": "16b23efd99c0db15518853083646afa57e496cf9f40fc3679f7fb626225735ac",
+      "bytes": 37151
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-82791-erials-and-media-at-100-200/discussion-200.png",
+      "sha256": "277c703c5bfcb7b070f63a83063b6873c1d8404f0ebf0417b4eafdc9ae20cb3a",
+      "bytes": 47358
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-82791-erials-and-media-at-100-200/materials.png",
+      "sha256": "3b70c1c13fb82b46d95e2cb023e5aa4f8fcb8caad7ca5408631b147f6e7a303b",
+      "bytes": 45524
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-82a31-erials-and-media-at-100-200/discussion-100.png",
+      "sha256": "65aa4b9529cefe12139bdf21f37d0652f2b4e49f08de02cc2c412361abd72677",
+      "bytes": 38196
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-82a31-erials-and-media-at-100-200/discussion-200.png",
+      "sha256": "130d056f600c0f7ef9cfccddeeb5c26fc861a8da7595f19376547d9cea20a24e",
+      "bytes": 49268
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-82a31-erials-and-media-at-100-200/materials.png",
+      "sha256": "64574bdfe82b4f41743e1e620cdde71826caa67721285b6dc220f8b2b9681a1e",
+      "bytes": 70012
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-def74-erials-and-media-at-100-200/discussion-100.png",
+      "sha256": "8b581e90448184207430d0281a3c2afda21feb1cdea8dd6215be4542a0aab656",
+      "bytes": 37704
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-def74-erials-and-media-at-100-200/discussion-200.png",
+      "sha256": "41384a00f3a19d9b6cf25d84b00993712101e7c175a3fb21de3ff59a9ed00244",
+      "bytes": 48708
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-def74-erials-and-media-at-100-200/materials.png",
+      "sha256": "379003c4586091ff1bdafc3575fb698ce884e6852c62b66bbd1bff57862c89e5",
+      "bytes": 46330
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-e25c6-erials-and-media-at-100-200/discussion-100.png",
+      "sha256": "e9b9e23fa1027a7b5b561bb937527743dae8f7561e03dfdc8bff20e2eaf962d4",
+      "bytes": 38686
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-e25c6-erials-and-media-at-100-200/discussion-200.png",
+      "sha256": "160268ca0c94eb940ac0e770bb9a6b879b54e5bea05154850ff2ffec444358b7",
+      "bytes": 50052
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-e25c6-erials-and-media-at-100-200/materials.png",
+      "sha256": "08d7c910d72348b103ae43c8243c104b61e94db5d36951e3673d2fcefd1545c9",
+      "bytes": 43202
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-f1f4c-erials-and-media-at-100-200/discussion-100.png",
+      "sha256": "a2fc540d4818d46dc42f2d78fc92a015f9a0b11a57565fb157a8587fc72f0d48",
+      "bytes": 38254
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-f1f4c-erials-and-media-at-100-200/discussion-200.png",
+      "sha256": "0130f213fd8850a4e5e8c0589f60507b3e3c9bdc057bd541dc389adc33bf87d1",
+      "bytes": 48741
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase/verse-b6-showcase-secondar-f1f4c-erials-and-media-at-100-200/materials.png",
+      "sha256": "2bf53f8415d50233b6f6aae563f94987de2c4be8eebb618f044247d01804df63",
+      "bytes": 39754
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase-broad.txt",
+      "sha256": "0610939cf55490c9a648cb24f68ba2169ae8f3b799391549f78036accb654c25",
+      "bytes": 11793
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase-delta.txt",
+      "sha256": "6986a832bac1fba51b3fc9bdc11634f68ef56736c4d4c7a6614505d0cd6cec62",
+      "bytes": 1854
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/showcase-secondary-initial.txt",
+      "sha256": "c89fc8dd431ed2a0244754d09740725ec8cd9081693dd1c9de65ac5e81784a11",
+      "bytes": 6490
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/source-trees.json",
+      "sha256": "80684d9951be248fc4e286d0dc55a371e91668faba20ba8b3ee17b5322d04aba",
+      "bytes": 510
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-de-corrections/verification.json",
+      "sha256": "01e5edc0f0dfec84d030e0d125d7e70002c1f3b4d4b6db8c2f771c1d54503f06",
+      "bytes": 4795
+    }
+  ]
+}

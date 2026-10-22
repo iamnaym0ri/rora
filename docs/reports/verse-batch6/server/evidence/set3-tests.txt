@@ -1,0 +1,62 @@
+# VERSE-B6 server set 3 evidence (backend 2609c1c9 + db2626d1), run 2026-10-21T00:57:39Z on rora-Server, inert env
+
+## New/extended tests (head)
+      Tests  18 passed (18)
+
+## Negative control at base dec33f21 (verseB6CommandPanelOps, 17 tests before the pin check): 8 failed | 9 passed. Failing at base: R1 x4 (projection), R2 x2 (dedupe), SH-1 x2 (mute). Passing at base: the M1/L coverage guards and the non-muted/owner/expired cases.
+
+## Native discussion suites after the mute change (head)
+ Test Files  5 passed (5)
+      Tests  153 passed (153)
+(base: 153/153; head before mock/expectation updates: 25 failed - missing mock exports and the new verse_memberships read; updated, 153/153)
+
+## Moderation and panel contracts (head)
+tests/contentModerationServiceContract.mjs :: Content events + moderation service (Phase 5b) — 37/37 passed
+tests/moderationPlaneHardeningContract.mjs :: [17:57:43.242] WARN: open_hours_featured_response target lookup failed for report
+tests/commandPanelOperationsContract.mjs :: Command Panel operations contract — 18/18 checks passed
+tests/readerCanonicalRuntimeContract.mjs :: Reader canonical runtime contract — 16/16 passed
+tests/showcaseCanonicalRuntimeContract.mjs :: Showcase canonical runtime contract — 36/36 passed
+moderationPlaneHardeningContract 23/24 = base (inherited: asserts a removed client queue renderer)
+
+## Design Studio (1.18), head
+  designStudioApplyConvergence.mjs :: 7/7 passed 
+  designStudioBindingLifecycle.mjs :: 
+  designStudioConfigCoreRegion.mjs :: 6 passed, 0 failed 
+  designStudioCreativeFreedom.mjs ::   ✗ every declared font key maps to a real loaded face, in both contracts 44 passed, 1 failed 
+  designStudioDefaultBindingPolicy.mjs :: 
+  designStudioDisplayOrderSchema.mjs :: 5 passed, 0 failed 
+  designStudioLogicalFoundationIsolation.mjs :: 12 passed, 0 failed 
+  designStudioNamedPresetSchema.mjs :: 29 passed, 0 failed 
+  designStudioPaintFoundation.mjs :: 24 passed, 0 failed 
+  designStudioPresentationResolver.mjs :: 22 passed, 0 failed 
+  designStudioPresetExpansion.mjs :: 25 passed, 0 failed 
+  designStudioProductionIsolation.mjs ::   ✗ backend Studio endpoints are confined to the sanctioned DS-R4 boundary 9 passed, 3 failed 
+  designStudioR3ContractSnapshot.mjs :: 15 passed, 0 failed 
+  designStudioR4AuthorityApply.mjs ::   ✗ registration alone activates no Verse and issues no Studio command 11 passed, 1 failed 
+  designStudioR4HttpContract.mjs :: 5 passed, 0 failed 
+  designStudioR5ChannelHubContract.mjs :: 38 passed, 0 failed 
+  designStudioR5Closure.mjs :: 26 passed, 0 failed 
+  designStudioR5Ingestion.mjs :: 23 passed, 0 failed 
+  designStudioR5RuntimeProjection.mjs :: 28 passed, 0 failed 
+  designStudioRegistryAuthorities.mjs :: 9 passed, 0 failed 
+  designStudioRegistryIsolation.mjs ::   ✗ Config Core, Creator, Command, Channel Hub, and current recipe renderers stay isolated 10 passed, 2 failed 
+  designStudioShapeContractFoundation.mjs :: 27 passed, 0 failed 
+  designStudioSwitchboardPresetCatalog.mjs :: 17 passed, 0 failed 
+  readerDesignStudioCertification.mjs :: 16 passed, 0 failed 
+  readerShapeContract.mjs :: 60 passed, 0 failed 
+  readerShapeContractV2.mjs :: 10/10 passed 
+  showcaseDesignStudioContract.mjs :: 11/11 passed 
+  showcaseDesignStudioIngestion.mjs :: 8/8 passed 
+  showcaseShapeContractV2.mjs :: showcaseShapeContractV2: 10 passed, 0 failed 
+  after repointing two stale assertions: designStudioCreativeFreedom 45/45; designStudioProductionIsolation 10/12 (2 client-structure assertions, identical at base)
+  disposable embedded Postgres (LD_LIBRARY_PATH temp symlinks, node_modules untouched):
+  designStudioR4PgProof.mjs :: 8 passed, 0 failed
+  designStudioBindingLifecyclePgProof.mjs :: Design Studio binding PostgreSQL proof: 10 passed, 0 failed
+  designStudioDefaultBindingCreationPgProof.mjs :: Design Studio default binding creation PG proof: 8 passed, 0 failed
+  inherited, identical at base: designStudioR4AuthorityApply 11/12, designStudioRegistryIsolation 10/12, designStudioProductionIsolation 2 client-structure failures
+
+## Whole backend vitest, base vs head (before the pin commit)
+base 2235 tests / 6 failed; head 2345 tests / 6 failed; newly failing files: none; new failing tests: none; new files: the three B6 tests
+
+## Legal
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}

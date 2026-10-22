@@ -1,0 +1,22 @@
+VERSE-B6 set 7: command freeze reconciliation against android client 3f124096 (#596), 2026-10-21
+Combined tree /tmp/b6-cf = git archive server/verse-b6 (this commit's backend-logic) + git archive 3f124096 rora-frontend; node_modules symlinked. 736c1375 adds docs only over 3f124096.
+
+== before (frozen files at f74dc0b6) ==
+Command Panel freeze (Phase 0a) — 9516/9527 passed; 11 property failures = 3 deltas:
+  [inventory] command ADDED reader:feature-work; command count 200 -> 201
+  [inventory] reader:view-setup intent/payloadShape/embeddedSection/destinationShapes/destinationSheets/handlerBodyHash/destinationComponents/terminalAuthority
+  [destinations] embedded.setup http.viaImportedHelper += usesObservedSetupCompletion
+
+== after (hand reconciliation of exactly those entries) ==
+npm run -s test:command-panel-phase2 (isolation && operations && freeze): exit 0
+PASS schema rejects an unsafe declared attachment endpoint
+PASS declared attachment transports preserve both live routes
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9568/9568 passed
+
+== this branch alone (base client) ==
+Command Panel freeze (Phase 0a) — 9515/9527 passed
+(intended: the expectation describes the B6 client from 3f124096; see tests/commandPanelFreeze/README.md)
+
+== I6-CH-06 live catalog (read-only, 2026-10-21) ==
+verse_chat_messages.id uuid; created_at timestamptz default now(); idx_verse_chat_messages_channel (channel_id, created_at DESC); largest channel 6 rows; 0 (room, channel, created_at) tie groups

@@ -12,7 +12,7 @@ import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // It holds no authority: every capability flag and every mutation it calls comes
 // from the one Reader runtime mounted above layout resolution.
 
-import { ExternalLink, Loader2, PenLine, Plus, X } from "lucide-react";
+import { ExternalLink, Loader2, PenLine, Plus, X, Check } from "lucide-react";
 
 import ReaderDialog from "../ReaderDialog.jsx";
 import { READER_CURATOR_LIMITS } from "../useReaderRuntime.js";
@@ -38,7 +38,7 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
         <ReaderDialog title={confirmAction.title} role="alertdialog" onClose={actions.cancelConfirm}>
           <p>{confirmAction.message}</p>
           <div className="rd-cactions">
-            <button type="button" className="rd-btn" onClick={actions.cancelConfirm}>Cancel</button>
+            <button type="button" className="rd-btn" onClick={actions.cancelConfirm}><X className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">Cancel</span></button>
             <span className="sp" />
             <button type="button" className={`rd-btn ${confirmAction.danger ? "danger" : "primary"}`} data-reader-autofocus onClick={actions.acceptConfirm}>
               {confirmAction.confirmLabel}
@@ -48,7 +48,7 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
       ) : null}
 
       {identityEditor ? (
-        <ReaderDialog title="Edit archive identity" onClose={() => actions.setIdentityEditor(null)}
+        <ReaderDialog title="Edit archive identity" onClose={actions.closeIdentityEditor}
           closeDisabled={identityEditor.busy} describedById={identityEditor.error ? "rd-identity-error" : null}>
           {/* The separation is stated in the UI, not left for an owner to
               discover: this flow edits the archive, never the Verse. */}
@@ -81,7 +81,7 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
             {(identityEditor.notes || []).length < 7 ? (
               <button type="button" className="rd-ghostbtn" onClick={() => actions.setIdentityEditor({
                 ...identityEditor, notes: [...(identityEditor.notes || []), { id: null, text: "" }],
-              })}><Plus size={13} aria-hidden="true" /> Add note</button>
+              })}><Plus size={13} aria-hidden="true" /><span className="rd-utility-label">Add note</span></button>
             ) : null}
           </fieldset>
           <div className="rd-cfield">
@@ -93,12 +93,12 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
           {identityEditor.error ? <p className="rd-cmsg" id="rd-identity-error" role="alert">{identityEditor.error}</p> : null}
           <div className="rd-cactions">
             <button type="button" className="rd-btn" disabled={identityEditor.busy}
-              onClick={() => actions.setIdentityEditor(null)}>Cancel</button>
+              onClick={actions.closeIdentityEditor}><X className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">Cancel</span></button>
             <span className="sp" />
             <button type="button" className="rd-btn primary" disabled={identityEditor.busy}
               aria-busy={identityEditor.busy || undefined} onClick={actions.saveIdentity}>
               {identityEditor.busy ? <Loader2 size={15} className="rd-skel-spin" aria-hidden="true" /> : null}
-              {identityEditor.busy ? "Saving…" : "Save identity"}
+              <Check className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">{identityEditor.busy ? "Saving…" : "Save identity"}</span>
             </button>
           </div>
         </ReaderDialog>
@@ -196,12 +196,12 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
           {curatorEditor.error ? <p className="rd-cmsg" id="rd-curator-error" role="alert">{curatorEditor.error}</p> : null}
           <div className="rd-cactions">
             <button type="button" className="rd-btn" disabled={curatorEditor.busy || curatorEditor.avatarBusy}
-              onClick={actions.closeCuratorEditor}>Cancel</button>
+              onClick={actions.closeCuratorEditor}><X className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">Cancel</span></button>
             <span className="sp" />
             <button type="button" className="rd-btn primary" disabled={curatorEditor.busy || curatorEditor.avatarBusy}
               aria-busy={curatorEditor.busy || undefined} onClick={actions.saveCuratorProfile}>
               {curatorEditor.busy ? <Loader2 size={15} className="rd-skel-spin" aria-hidden="true" /> : null}
-              {curatorEditor.busy ? "Saving…" : "Save curator profile"}
+              <Check className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">{curatorEditor.busy ? "Saving…" : "Save curator profile"}</span>
             </button>
           </div>
         </ReaderDialog>
@@ -235,8 +235,8 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
                   </ol>
                 ) : <p>No saved works yet.</p>}
               </section>
-              {profileOverlay.canEdit ? <button type="button" className="rd-btn" onClick={actions.editOpenProfile}>
-                <PenLine size={13} aria-hidden="true" /> Edit profile
+              {profileOverlay.canEdit ? <button type="button" className="rd-btn" aria-label="Edit profile" onClick={actions.editOpenProfile}>
+                <PenLine size={18} aria-hidden="true" /><span className="rd-utility-label">Edit profile</span>
               </button> : null}
             </div>
           ) : null}
@@ -272,14 +272,14 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
                 {(profileOverlay.draft.links || []).length < 5 ? <button type="button" className="rd-ghostbtn"
                   onClick={() => actions.setProfileOverlay({ ...profileOverlay, draft: { ...profileOverlay.draft,
                     links: [...(profileOverlay.draft.links || []), { label: "", url: "" }],
-                  } })}><Plus size={13} aria-hidden="true" /> Add link</button> : null}
+                  } })}><Plus size={13} aria-hidden="true" /><span className="rd-utility-label">Add link</span></button> : null}
               </fieldset>
               <div className="rd-cactions">
                 <button type="button" className="rd-btn" disabled={profileOverlay.busy || profileOverlay.draft.avatarBusy}
-                  onClick={actions.cancelOpenProfileEdit}>Cancel</button>
+                  onClick={actions.cancelOpenProfileEdit}><X className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">Cancel</span></button>
                 <span className="sp" />
                 <button type="button" className="rd-btn primary" disabled={profileOverlay.busy || profileOverlay.draft.avatarBusy} onClick={actions.saveOpenProfile}>
-                  {profileOverlay.busy ? "Saving…" : "Save profile"}
+                  {profileOverlay.busy ? <Loader2 size={18} className="rd-skel-spin rd-phone-icon" aria-hidden="true" /> : <Check className="rd-phone-icon" size={18} aria-hidden="true" />}<span className="rd-utility-label">{profileOverlay.busy ? "Saving…" : "Save profile"}</span>
                 </button>
               </div>
             </div>

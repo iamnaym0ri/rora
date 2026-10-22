@@ -1,0 +1,4338 @@
+{
+  "source": "bd9b9c9e0d2a222de8ab7f28aa38e15823ef69b6",
+  "note": "Text evidence normalized to repository LF; log trailing whitespace removed before hashing. Binary artifacts unchanged. Raw failed attempts are excluded from acceptance by README and final verification.",
+  "count": 866,
+  "totalBytes": 91308232,
+  "files": [
+    {
+      "path": "after.json",
+      "sha256": "0903c3045ee2adbb713ed8e4fcc56aab04fcbff12a8285b16012e1f4376fcdf2",
+      "bytes": 4478
+    },
+    {
+      "path": "before.json",
+      "sha256": "97b7d57f386a81a969dfcf4a4f8fedb2187bee2b1b438b3fd7fc1cae6bf10ce2",
+      "bytes": 4636
+    },
+    {
+      "path": "before.png",
+      "sha256": "2dd2f7fa86625557d81c32f8101ec352823f2cfe342cd76debef805a625e498b",
+      "bytes": 667935
+    },
+    {
+      "path": "capture-creator.mjs",
+      "sha256": "8999b5535c8bef6b872b11f9d1bcf7737d852f45f382e529859897f1bff669f6",
+      "bytes": 7528
+    },
+    {
+      "path": "capture-current-tasks.mjs",
+      "sha256": "0fe482fe7278442146324b1e14aa0e11cc437ec82d90746aafac9faa5fbb2d72",
+      "bytes": 4461
+    },
+    {
+      "path": "capture-hub.mjs",
+      "sha256": "c3a7a023995681daed72958fbab348afe04cebf716f75180e5b7a8f935133d81",
+      "bytes": 9452
+    },
+    {
+      "path": "capture-preview.mjs",
+      "sha256": "fb4c2a24c7aa4e94581baf7f8ca81ca5b3c19cbff12aba721b390b891eb40f56",
+      "bytes": 9255
+    },
+    {
+      "path": "channel-browser.txt",
+      "sha256": "bb9ad7460cf159146258be52c3c040efade15f76a9e04c3679fe7db317578b4f",
+      "bytes": 18903
+    },
+    {
+      "path": "checkpoint-ordinary.json",
+      "sha256": "1498ef8f0e4ba7ce8f885340d4ea72504af81e008fa6c4a16ad097469228b2c4",
+      "bytes": 4342
+    },
+    {
+      "path": "cleanup-current-scale-100.json",
+      "sha256": "627f2cd84ec144bf0e955680ededb476d867e88168678ce1fe3bce3d4a1df615",
+      "bytes": 519
+    },
+    {
+      "path": "community_map-foundry-access-100.json",
+      "sha256": "d4e862de42fcff99a0a8df0108ce2c0962302bb72d424a67447bb5e4b043fc71",
+      "bytes": 2954
+    },
+    {
+      "path": "community_map-foundry-access-100.png",
+      "sha256": "bacd82bdfc4ff88ad8776ac86b2a022fc14efdf5808731013d3dd6cc05d1cfe4",
+      "bytes": 175011
+    },
+    {
+      "path": "community_map-foundry-access-200.json",
+      "sha256": "20cbd796e5e9f5dbed03dfbc3f60e8c07b1bca1cbe98fadc60cff10b003d08e1",
+      "bytes": 2958
+    },
+    {
+      "path": "community_map-foundry-access-200.png",
+      "sha256": "80d5962334716aaa8ef8d3dc482cb30bce33e231f76a404ccb9d63ecf76068cb",
+      "bytes": 224059
+    },
+    {
+      "path": "community_map-foundry-channel-search-100-keyboard.json",
+      "sha256": "43a60de29f01d1d2a27d8782bd1b5987e76f33f81e53184e5beb680747b5fc3f",
+      "bytes": 13561
+    },
+    {
+      "path": "community_map-foundry-channel-search-100-keyboard.png",
+      "sha256": "a1481ea64c735cf99afeb828e7bd5c3b259928bbd4a2b8976993a2ae4b2dc602",
+      "bytes": 196928
+    },
+    {
+      "path": "community_map-foundry-channel-search-200-keyboard.json",
+      "sha256": "989ad1240e0850e65833b404ea95c9f2459af509c7f33b9701d1211bf9df6a7c",
+      "bytes": 13645
+    },
+    {
+      "path": "community_map-foundry-channel-search-200-keyboard.png",
+      "sha256": "f496a1674f6ef8658c44180cfea1241a401ee65a075a7eac257ef8f34fd06c3b",
+      "bytes": 210175
+    },
+    {
+      "path": "community_map-foundry-composer-100-keyboard.json",
+      "sha256": "6db36b92b4e07f00f3f575fb9f0f85cc727e1a2c8f6c927f35842e7b50addff3",
+      "bytes": 25599
+    },
+    {
+      "path": "community_map-foundry-composer-100-keyboard.png",
+      "sha256": "8a984af25cfbc4ad318b07cc9ab66104c60c64a9f65e0cee53daa9807a4166e9",
+      "bytes": 247654
+    },
+    {
+      "path": "community_map-foundry-composer-200-keyboard.json",
+      "sha256": "3a9f708a9384a745c22fca18519bad8fb681ad789282fa5b42c0460c9c3a801e",
+      "bytes": 24702
+    },
+    {
+      "path": "community_map-foundry-composer-200-keyboard.png",
+      "sha256": "3d54483450a73e33cc61487ba0d545bb6f3bde95f3ec993bd116740e0b807167",
+      "bytes": 217629
+    },
+    {
+      "path": "community_map-foundry-context-material-200.json",
+      "sha256": "e780f98573f1cd783f16527e8cd66b8c900ac151bd09128627a997845f5103ab",
+      "bytes": 25875
+    },
+    {
+      "path": "community_map-foundry-context-material-200.png",
+      "sha256": "bb83caa9d974c6990821d6a3cb92338e5d4357826e011126b058be637b1161f1",
+      "bytes": 216667
+    },
+    {
+      "path": "community_map-foundry-context-material.json",
+      "sha256": "f1cd6075c60f7493213b78347f391dc3dccfdd4df663726999b2c75883553ba2",
+      "bytes": 25976
+    },
+    {
+      "path": "community_map-foundry-context-material.png",
+      "sha256": "915268fef809719c7b0fa83edf3615f79b3f67b12fee9b240bc54fe25c876c71",
+      "bytes": 195374
+    },
+    {
+      "path": "community_map-foundry-context-people-200.json",
+      "sha256": "941f56b2116fc56dee564898e25e4927e90c085ec2c25dda20cc39d1704642e4",
+      "bytes": 25689
+    },
+    {
+      "path": "community_map-foundry-context-people-200.png",
+      "sha256": "5bb00c316581c573de6f68eab1ae849688189e74dc00424bffe016152f008ecd",
+      "bytes": 266252
+    },
+    {
+      "path": "community_map-foundry-context-people.json",
+      "sha256": "e0ddf2a87cba74c13867426d056cabe0c63ea1044662e84ae1a636484779ab02",
+      "bytes": 24988
+    },
+    {
+      "path": "community_map-foundry-context-people.png",
+      "sha256": "961587c0cf4a235feecd5c8013eeba1036fd78c12b92762e9055cd0ec25f0f72",
+      "bytes": 225953
+    },
+    {
+      "path": "community_map-foundry-context-references-200.json",
+      "sha256": "986ce16316001f3bc689f9fd020a680f21e4f954dabcca2cf7c12cb60bc91c5e",
+      "bytes": 26280
+    },
+    {
+      "path": "community_map-foundry-context-references-200.png",
+      "sha256": "057fc6204e7e05a1616ef51397e172c88c3b3d9a6eb756ac1c3fac1ceee7230d",
+      "bytes": 270995
+    },
+    {
+      "path": "community_map-foundry-context-references.json",
+      "sha256": "1101fdbe685bc3635aac97e4a3371471ead32d25eaafaa90c793c6322ca1727f",
+      "bytes": 26387
+    },
+    {
+      "path": "community_map-foundry-context-references.png",
+      "sha256": "2a2093ee2f9e87ff72998f9625c649d988531cd73d6912b1cd186045ac7e7b62",
+      "bytes": 242051
+    },
+    {
+      "path": "community_map-foundry-conversation-100.json",
+      "sha256": "4a0fc66c93874a3882e18c43f52c32eab70370005cde3acb8865db7b6446c6d4",
+      "bytes": 25579
+    },
+    {
+      "path": "community_map-foundry-conversation-100.png",
+      "sha256": "a1507d0112dde280cf0815b161a44bd2152dff0d803482d0f9944497267f38de",
+      "bytes": 310037
+    },
+    {
+      "path": "community_map-foundry-conversation-200.json",
+      "sha256": "3f3ab0903aa745c28e79460ad59e056c6eeed0d1f13898761a05e2a25908f6e5",
+      "bytes": 25472
+    },
+    {
+      "path": "community_map-foundry-conversation-200.png",
+      "sha256": "8e625b790d32c00b71de00f456053806332d4c64f783de52de7e0023af349a3d",
+      "bytes": 239592
+    },
+    {
+      "path": "community_map-foundry-floor-100.json",
+      "sha256": "12f5dddfc68460a34257157b042d1beda031ff923cbd69f463173b2d90c9c779",
+      "bytes": 13213
+    },
+    {
+      "path": "community_map-foundry-floor-100.png",
+      "sha256": "34c8745daad9baf27e181811ae30697d5c142328e22c21be162b9ca35c5193de",
+      "bytes": 235092
+    },
+    {
+      "path": "community_map-foundry-floor-200.json",
+      "sha256": "9007246a9620af4e1c6e07b0e85e1793976e96b71345890069f4832e94387467",
+      "bytes": 13173
+    },
+    {
+      "path": "community_map-foundry-floor-200.png",
+      "sha256": "b2d8d79a5e320e0f6795d0567bfe8e064219698d7e546a2c4931683a36b3ddcc",
+      "bytes": 198604
+    },
+    {
+      "path": "community_map-foundry-gif-search-100-keyboard.json",
+      "sha256": "491e53a9c4e369b8aec565c499a0bf19a4fb808af788406e4858908b313f3676",
+      "bytes": 24436
+    },
+    {
+      "path": "community_map-foundry-gif-search-100-keyboard.png",
+      "sha256": "4665fd00ec21ceda158dd5c5b998afa6714bb4e5aa0707efd9e3e65ce01918ed",
+      "bytes": 161918
+    },
+    {
+      "path": "community_map-foundry-gif-search-200-keyboard.json",
+      "sha256": "de41e7a8ac8df2cc45b624836024d40f133a48c1bb353dcee97a01e617e574eb",
+      "bytes": 24562
+    },
+    {
+      "path": "community_map-foundry-gif-search-200-keyboard.png",
+      "sha256": "88ca72fc537bd2e60f83fc213b7f3bd907e5a106574ad7b0e4b7c40bd770cdef",
+      "bytes": 177974
+    },
+    {
+      "path": "community_map-foundry-history-100.json",
+      "sha256": "918eb52dbfeb5cb98024a9bb8ebb9a3c96a0c7f95b56600613b1b73cd0b520f9",
+      "bytes": 43594
+    },
+    {
+      "path": "community_map-foundry-history-100.png",
+      "sha256": "0ac4db06596742fdcf2e95a165af9898fc338ed0e67043f45618465c06f20509",
+      "bytes": 349159
+    },
+    {
+      "path": "community_map-foundry-history.json",
+      "sha256": "9ccd46b1d1fb715507bc8e976eac986d0b987ec03aa08b1c6e794092a1f979c2",
+      "bytes": 185
+    },
+    {
+      "path": "community_map-foundry-immediate-100-inputs.json",
+      "sha256": "2d2d567bc2323f5b22e5a6b096ba0abdae3d25d2e37ee41c8ecb2fa474b8fbf1",
+      "bytes": 641
+    },
+    {
+      "path": "community_map-foundry-immediate-100-locate.json",
+      "sha256": "af70f3aa22bfe8a31a495b33186ced20c83dbc96ce43d3d191c2c23fd9ea07be",
+      "bytes": 308
+    },
+    {
+      "path": "community_map-foundry-immediate-100-status.json",
+      "sha256": "dded8d44a96310d3a3c9536c7ab3496cd7427213fc0fa0e18b573048c53ec383",
+      "bytes": 1207
+    },
+    {
+      "path": "community_map-foundry-immediate-200-inputs.json",
+      "sha256": "33f218f625f639e9747bfd8fe4e6bd65a0673e3060a1ac128c2110b6e759e93f",
+      "bytes": 641
+    },
+    {
+      "path": "community_map-foundry-immediate-200-locate.json",
+      "sha256": "f183f4bd0d9ba495c4b7581fb0fce1ed635bc22684762330b556dc38e64576e2",
+      "bytes": 308
+    },
+    {
+      "path": "community_map-foundry-immediate-200-status.json",
+      "sha256": "3ea7d79387a17424fe23588ceddb0ae8a2e9300513c46c03da4aef177e51a373",
+      "bytes": 1207
+    },
+    {
+      "path": "community_map-foundry-immediate-back-100.json",
+      "sha256": "8216708a1f70f8e21f155ff4fc8cf86048f9aa9c5b6612ec6f17bd27ad5756e9",
+      "bytes": 4629
+    },
+    {
+      "path": "community_map-foundry-immediate-back-100.png",
+      "sha256": "e428277f9d02881a671305dbe69d36880873f9791b162d93aa59f5df83cb766a",
+      "bytes": 285125
+    },
+    {
+      "path": "community_map-foundry-immediate-back-200.json",
+      "sha256": "0fda3a220e7f179030f89ec65b04bbb25f902edd83786650807cb10c904a4884",
+      "bytes": 4668
+    },
+    {
+      "path": "community_map-foundry-immediate-back-200.png",
+      "sha256": "5ff598435d669ae3b058a0a0b7c785ab1c51f02c8d50551d16dc3ab440a109e3",
+      "bytes": 273313
+    },
+    {
+      "path": "community_map-foundry-inline-edit-100-keyboard.json",
+      "sha256": "333f3f43715962f4875cd32be55a1b19773987f75cf2b56be47f23f80859b529",
+      "bytes": 25337
+    },
+    {
+      "path": "community_map-foundry-inline-edit-100-keyboard.png",
+      "sha256": "9d2378c99e9e7cb2bc1070573b70ac9a30fd0f6a1aa473ddf395b6375797417d",
+      "bytes": 227081
+    },
+    {
+      "path": "community_map-foundry-inline-edit-200-keyboard.json",
+      "sha256": "f6a77f8e870e5a56c63655bef55a9eeb7eda6f32b9024ab6532334c40ca52678",
+      "bytes": 25336
+    },
+    {
+      "path": "community_map-foundry-inline-edit-200-keyboard.png",
+      "sha256": "901d5cba81fa3e74d170605fe67a5851c6860fb42b3e43a2197e79e669790d21",
+      "bytes": 218687
+    },
+    {
+      "path": "community_map-foundry-media-100.json",
+      "sha256": "fa268bf25a87295901e0d5c1956c5e65bf3d4830ee0632f28be7e1021583749c",
+      "bytes": 24918
+    },
+    {
+      "path": "community_map-foundry-media-100.png",
+      "sha256": "13d7d9f2ce4bf2ac4d5f01b7662378f2f30aff7b9b8a7a740a855d7e20d76e57",
+      "bytes": 165201
+    },
+    {
+      "path": "community_map-foundry-menu-search-100-keyboard.json",
+      "sha256": "14333322f0f8cd36dce85f8a383a1fd2f6b847ff326dbf5af58afb226bc9ae8b",
+      "bytes": 5193
+    },
+    {
+      "path": "community_map-foundry-menu-search-100-keyboard.png",
+      "sha256": "1806d57aac095dfe3daf90255827f54822f15155b6fd4f1e13ecb4660bf685fe",
+      "bytes": 206530
+    },
+    {
+      "path": "community_map-foundry-menu-search-200-keyboard.json",
+      "sha256": "ed1b5c0c04ee9bb2e7bc8bab53b1d4ad988c29fcb149d33783f759c2bdb88fa9",
+      "bytes": 5373
+    },
+    {
+      "path": "community_map-foundry-menu-search-200-keyboard.png",
+      "sha256": "c81825b7ba1942f6004638077678b99d04c1de6688c6da9c23c0054e62f304db",
+      "bytes": 232492
+    },
+    {
+      "path": "community_map-foundry-message-actions-100.json",
+      "sha256": "6c863e268e3364500ebcaa4edfad4bdc1f3a002f906353c5a13568f819cee58b",
+      "bytes": 25166
+    },
+    {
+      "path": "community_map-foundry-message-actions-100.png",
+      "sha256": "c5bb1ded1b508bbfeec6c7c2735a5625444ddb82fdf529810f16c97442d7cf48",
+      "bytes": 229918
+    },
+    {
+      "path": "community_map-foundry-receipt.json",
+      "sha256": "98b0e1cb2fef7e902e9404fc109e310bcd506a9ab44bca5c93b2a2872769dcff",
+      "bytes": 631785
+    },
+    {
+      "path": "community_map-foundry-report-note-100-keyboard.json",
+      "sha256": "006f01e705306068f3b8270216c8b0abafb9064d34297db1cd37c661c43f3e83",
+      "bytes": 2453
+    },
+    {
+      "path": "community_map-foundry-report-note-100-keyboard.png",
+      "sha256": "dde774825995e1c0b92a122731fc21a3b17d599b85d048ad7716c11c63ef4b1a",
+      "bytes": 234772
+    },
+    {
+      "path": "community_map-foundry-report-note-200-keyboard.json",
+      "sha256": "d2ccc181416d75d9c45c1dd537250d371f06b3bf94ba509773c9d7b999aa9658",
+      "bytes": 2435
+    },
+    {
+      "path": "community_map-foundry-report-note-200-keyboard.png",
+      "sha256": "8acea084de7ac1aa6116d8d761330a84dd5d6ac4583c0e5d7d465d57a9cef337",
+      "bytes": 225030
+    },
+    {
+      "path": "community_map-foundry-root-before-back.png",
+      "sha256": "125fb588b15d5889c5e907f26dce9cc94f2c020ba3d9dbb21d0f16363f3cd5a3",
+      "bytes": 235337
+    },
+    {
+      "path": "community_map-foundry-root-return.json",
+      "sha256": "17ceaaa785c56f4a122480cfdc373e63457e439b3fd913dd0fb2f85876ae4563",
+      "bytes": 387
+    },
+    {
+      "path": "community_map-foundry-root-run.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "community_map-foundry-run.txt",
+      "sha256": "6ef6ae46007efaa5bcec5eaf4ebfd56437a6e7b1d1b87409c104a60f9c0066e5",
+      "bytes": 3722
+    },
+    {
+      "path": "community_map-foundry-scale-100.json",
+      "sha256": "05da6cc21a22e2336a372af63da25f232ec0cf1144d458666eb11425fb06cb0d",
+      "bytes": 519
+    },
+    {
+      "path": "community_map-foundry-scale-200.json",
+      "sha256": "3dcd2732dba7317a93e6072e25484f81efe35247fad20fb89e07ba5224f7592a",
+      "bytes": 519
+    },
+    {
+      "path": "community_map-foundry-scale-restore.json",
+      "sha256": "9db592ae6d0fd55b5c3b23db8d197011a0e8c3c45ac21f92c706a9e8208d299f",
+      "bytes": 515
+    },
+    {
+      "path": "community_map-foundry-studio-color-100-keyboard.json",
+      "sha256": "64c9a8754c1b17758332db3fce48c1be54f8e4450ef2694e332db6e41fbdf723",
+      "bytes": 5816
+    },
+    {
+      "path": "community_map-foundry-studio-color-100-keyboard.png",
+      "sha256": "b2e792fa76ad4255184bc17e8ed55be5a4b37c9cdf1cfe6264e55427e0cc7e39",
+      "bytes": 221302
+    },
+    {
+      "path": "community_map-foundry-studio-color-200-keyboard.json",
+      "sha256": "d1ea25873f420411e03e15a4c64162a8a073ff273710f9aa0a1d3ab1a56a72d8",
+      "bytes": 5832
+    },
+    {
+      "path": "community_map-foundry-studio-color-200-keyboard.png",
+      "sha256": "1b3646964c35783de534ed013b9378c7e3cf8b41b58924f6af6777f70a78431a",
+      "bytes": 258083
+    },
+    {
+      "path": "community_map-foundry-studio-preview-100.json",
+      "sha256": "da530eeab73f43dec65b5ab3df1ee7750d19c149ea2132ec48cc7a445c0c7da9",
+      "bytes": 4866
+    },
+    {
+      "path": "community_map-foundry-studio-preview-100.png",
+      "sha256": "67a78c3f5d1c0396d912e221608db0a5ad50b2355154f8aaabe29ded789f3b0b",
+      "bytes": 261416
+    },
+    {
+      "path": "community_map-foundry-studio-preview-200.json",
+      "sha256": "3b93b74fe28c5e30fbe26a034b9159ac9faaacf050b9a75060ce962ca683f303",
+      "bytes": 4905
+    },
+    {
+      "path": "community_map-foundry-studio-preview-200.png",
+      "sha256": "4dd3264357abd759d552729f2e7f42141f29f303df5d279cb30e0f35ca103e46",
+      "bytes": 279318
+    },
+    {
+      "path": "community_map-porcelain-access-100.json",
+      "sha256": "1ad719837e2a8baa5ac8ea1fc5bd433168eba76e58135ee9b652a441f31a06b4",
+      "bytes": 2953
+    },
+    {
+      "path": "community_map-porcelain-access-100.png",
+      "sha256": "8a394568171a95c8a7e483c4c0e08e3be318c754bf12449c82b2988de2ec84c5",
+      "bytes": 169102
+    },
+    {
+      "path": "community_map-porcelain-access-200.json",
+      "sha256": "43626e223b3acef0bee3428a3d445320603299802ead3412d08bf016739572e2",
+      "bytes": 2911
+    },
+    {
+      "path": "community_map-porcelain-access-200.png",
+      "sha256": "06ae268a5346b789e3c3dae6a05c64b0e6be5c84e94dcb7ff5a92811c7436387",
+      "bytes": 210126
+    },
+    {
+      "path": "community_map-porcelain-channel-search-100-keyboard.json",
+      "sha256": "697b14eb59b8ec9011d4d7aa27eff7f527594a1fe161dd928723599449dd4885",
+      "bytes": 13562
+    },
+    {
+      "path": "community_map-porcelain-channel-search-100-keyboard.png",
+      "sha256": "f554cdb7f1c297e994d1d82f7b26d33b26529efda1714c710635b3fbac4cbc1a",
+      "bytes": 199496
+    },
+    {
+      "path": "community_map-porcelain-channel-search-200-keyboard.json",
+      "sha256": "571436c38a4d3e2a3fe6be1ebacbb66e1c1ee7196ba8d583482a1ae5627285d6",
+      "bytes": 13646
+    },
+    {
+      "path": "community_map-porcelain-channel-search-200-keyboard.png",
+      "sha256": "0a949100234cce43fc889cb9fbb789fc2f8a828f4528e76c12e250be2158c065",
+      "bytes": 202353
+    },
+    {
+      "path": "community_map-porcelain-composer-100-keyboard.json",
+      "sha256": "3cde8caf2254f10ece89be981515296ddefe297dbebb0dcd1ec4415046b6ba30",
+      "bytes": 24761
+    },
+    {
+      "path": "community_map-porcelain-composer-100-keyboard.png",
+      "sha256": "7b9b715f8b4aab16940b7818da00d4d5eb02dd924e73cbb1db4da73bb2cc9308",
+      "bytes": 246367
+    },
+    {
+      "path": "community_map-porcelain-composer-200-keyboard.json",
+      "sha256": "8b2fb3ae64802b7446fd72021d1ca60b5e6e68f0059c1aaf6a54ed812780bde3",
+      "bytes": 24701
+    },
+    {
+      "path": "community_map-porcelain-composer-200-keyboard.png",
+      "sha256": "b6c57b55cb39c300ebc681f698a8520dec92c2b2a8214589555d06c05121fda6",
+      "bytes": 217165
+    },
+    {
+      "path": "community_map-porcelain-context-material-200.json",
+      "sha256": "903dbc1a16eba23bf6c4eb68cdce2bf8795260fcdcf0039b2cb5a31df2dbacd4",
+      "bytes": 25875
+    },
+    {
+      "path": "community_map-porcelain-context-material-200.png",
+      "sha256": "776d84aaa9d7d83ac45e09614d864b06efa49abcd93e7ccc91137a98fd65da16",
+      "bytes": 214273
+    },
+    {
+      "path": "community_map-porcelain-context-material.json",
+      "sha256": "ff3e9baaf77351deb982fa90459c49aec984ccacd38aa86ebea860038d5d5a8f",
+      "bytes": 25975
+    },
+    {
+      "path": "community_map-porcelain-context-material.png",
+      "sha256": "b11cb103c9c923182ab1f8ddb72acd42a657670a1df1fe008ea478fa96dcd251",
+      "bytes": 191965
+    },
+    {
+      "path": "community_map-porcelain-context-people-200.json",
+      "sha256": "acb5771558c62d1132bae1c45d7d31a873cf203ec01f8a401bba9c681e3e4631",
+      "bytes": 25688
+    },
+    {
+      "path": "community_map-porcelain-context-people-200.png",
+      "sha256": "f21288e3557af033c8d67a40e42cfbf18878e2e30c7ca5fccc4db1afc1e02448",
+      "bytes": 268780
+    },
+    {
+      "path": "community_map-porcelain-context-people.json",
+      "sha256": "ec300573ae631d81a831e9fee40731be1510d3bd7739552b10d4ec35822d1aff",
+      "bytes": 24986
+    },
+    {
+      "path": "community_map-porcelain-context-people.png",
+      "sha256": "827d362645cfbf4ed57422aa599f659570fd945ce2bb167a54acf261cd6733f0",
+      "bytes": 226528
+    },
+    {
+      "path": "community_map-porcelain-context-references-200.json",
+      "sha256": "8dffe0403a92b4f4b601730cc14277212dddb30cc432126cd8bdb15682b4ecfc",
+      "bytes": 26279
+    },
+    {
+      "path": "community_map-porcelain-context-references-200.png",
+      "sha256": "2670409a9e9ee9e5c91ad54e87b19d72c792ec864ff9dbe16373e32db9f116a0",
+      "bytes": 270656
+    },
+    {
+      "path": "community_map-porcelain-context-references.json",
+      "sha256": "858664e3e28e71b09c6294c69be541482020d3b5f494c12d728c6a281a043b54",
+      "bytes": 26387
+    },
+    {
+      "path": "community_map-porcelain-context-references.png",
+      "sha256": "439bc7ea8b628e5cf3aed35f1f074574a1bddd41814186de9cb493629f3c5535",
+      "bytes": 239182
+    },
+    {
+      "path": "community_map-porcelain-conversation-100.json",
+      "sha256": "91e81f18c85ed9f66ee1d837e522e183af2a8b4b77a573dd2f1e242de53dcabc",
+      "bytes": 25578
+    },
+    {
+      "path": "community_map-porcelain-conversation-100.png",
+      "sha256": "b88254bc3825c0a6492894b60039724020ad8a7ba9a1d8b5c47f822f1ace4779",
+      "bytes": 307067
+    },
+    {
+      "path": "community_map-porcelain-conversation-200.json",
+      "sha256": "d7d4563d01e909e02c07d6f531d66c2441a02b4bc96d67489fedb2cae24f238a",
+      "bytes": 24486
+    },
+    {
+      "path": "community_map-porcelain-conversation-200.png",
+      "sha256": "691c51c4af9c697375281704e54d6d8688a0b003bf5bc528e45f35d6cc18966a",
+      "bytes": 242693
+    },
+    {
+      "path": "community_map-porcelain-floor-100.json",
+      "sha256": "37d81b18c8848890168ae9187332993c32b4645c114df7ae7b1f8b5274fc89f4",
+      "bytes": 13214
+    },
+    {
+      "path": "community_map-porcelain-floor-100.png",
+      "sha256": "48e304c5e795f0c41b46b636454b04384794d0128a64c54ce9424efb457c6731",
+      "bytes": 244665
+    },
+    {
+      "path": "community_map-porcelain-floor-200.json",
+      "sha256": "524e1ac2e2abe942e35cfea52becbdef85c06d866a73e09f08db5ff0c744a4ad",
+      "bytes": 13172
+    },
+    {
+      "path": "community_map-porcelain-floor-200.png",
+      "sha256": "f33ddeccee24ae4ed4a5ec7f5ceb7c34be7f32b68f34da85174343b9d751e5ad",
+      "bytes": 191802
+    },
+    {
+      "path": "community_map-porcelain-gif-search-100-keyboard.json",
+      "sha256": "07624a151a96ffc462777bd44083428ed7aaa7d95ad04c6122f238c252ae306b",
+      "bytes": 24435
+    },
+    {
+      "path": "community_map-porcelain-gif-search-100-keyboard.png",
+      "sha256": "dcb4306a2cde9a3cadf9dcb49173d8dc519e01e3fea938087500dc578bb12235",
+      "bytes": 166468
+    },
+    {
+      "path": "community_map-porcelain-gif-search-200-keyboard.json",
+      "sha256": "d5d0007a70850d6026a54d777570205d96c87a701c183ed37ee705de79f4120b",
+      "bytes": 24555
+    },
+    {
+      "path": "community_map-porcelain-gif-search-200-keyboard.png",
+      "sha256": "0db6fdb34b5b803d54e89b41b714f192fa9ba525bd6a8f4bb6509744aa1127cb",
+      "bytes": 184673
+    },
+    {
+      "path": "community_map-porcelain-history-100.json",
+      "sha256": "830e81832d5dd0cc9d8f44e9c1a81382a32864287d99acff41747f35ba57405e",
+      "bytes": 43593
+    },
+    {
+      "path": "community_map-porcelain-history-100.png",
+      "sha256": "30f14707cccc1edebc32418e2dfbfda6bf3a6256ae19cb032f107f51adba2fba",
+      "bytes": 342414
+    },
+    {
+      "path": "community_map-porcelain-history.json",
+      "sha256": "9ccd46b1d1fb715507bc8e976eac986d0b987ec03aa08b1c6e794092a1f979c2",
+      "bytes": 185
+    },
+    {
+      "path": "community_map-porcelain-immediate-100-inputs.json",
+      "sha256": "4f880ff3b58ce88648738d6bb5faa29c2e0cc2e8a392f16490a9bb698172b68a",
+      "bytes": 641
+    },
+    {
+      "path": "community_map-porcelain-immediate-100-locate.json",
+      "sha256": "1eb995aa1d91d745f7da04700d0a23c9fc6327c4886f53e4b38d33e256b0a5e2",
+      "bytes": 308
+    },
+    {
+      "path": "community_map-porcelain-immediate-100-status.json",
+      "sha256": "1500b86e4be11e34d8b4a1e30ef2b171f8be0ed3f7fbff9635361047e29eb9dc",
+      "bytes": 1207
+    },
+    {
+      "path": "community_map-porcelain-immediate-200-inputs.json",
+      "sha256": "ce17c820a3b2e48ce5d7ef03f36385024def389828e4d93907be1e9f3de0f0f7",
+      "bytes": 641
+    },
+    {
+      "path": "community_map-porcelain-immediate-200-locate.json",
+      "sha256": "61e2f8b15d369d95cdc3be129eae1a23cecea115dea2c373526af89f71b6b67f",
+      "bytes": 308
+    },
+    {
+      "path": "community_map-porcelain-immediate-200-status.json",
+      "sha256": "d3bce7722f06768aec0b99e37bedc8a7230642f7f9c517882e3445156921a74c",
+      "bytes": 1207
+    },
+    {
+      "path": "community_map-porcelain-immediate-back-100.json",
+      "sha256": "b8b2abc54221b79c5206f0e84b727b319aa5a835b92c62f86480c63c8c57e219",
+      "bytes": 4628
+    },
+    {
+      "path": "community_map-porcelain-immediate-back-100.png",
+      "sha256": "2fb3a9e8ea46bce9101e174518f5af218f7313cc7e7843b72adffb7da7ba0ce4",
+      "bytes": 288542
+    },
+    {
+      "path": "community_map-porcelain-immediate-back-200.json",
+      "sha256": "0173395f401030a8c6fc411e4da6ea54d3aa09d47052acde7983dad51a2d5c2d",
+      "bytes": 4670
+    },
+    {
+      "path": "community_map-porcelain-immediate-back-200.png",
+      "sha256": "d20610810f93958820aa394958871a239c375c6c965fd2e859853849160785a7",
+      "bytes": 266305
+    },
+    {
+      "path": "community_map-porcelain-inline-edit-100-keyboard.json",
+      "sha256": "de8d4ec75cd2a4394729fdd28ce1b2801f619511f24650e7bb50a6f349d10728",
+      "bytes": 25336
+    },
+    {
+      "path": "community_map-porcelain-inline-edit-100-keyboard.png",
+      "sha256": "efa64643f78e265f771e07aadc68a290b9dbc73aa2118fefaa8491b8a634ad24",
+      "bytes": 229762
+    },
+    {
+      "path": "community_map-porcelain-inline-edit-200-keyboard.json",
+      "sha256": "22f2306d85e3c7313dc8d249b005716de9f405e34c183785ffb6003f189d03bd",
+      "bytes": 25356
+    },
+    {
+      "path": "community_map-porcelain-inline-edit-200-keyboard.png",
+      "sha256": "5a3ef2785788dbd2ed7cd8065e2a560284ba9e2e61010f13da016414f2778de9",
+      "bytes": 218680
+    },
+    {
+      "path": "community_map-porcelain-media-100.json",
+      "sha256": "9fd915cb37a9a86976ce3b2406c736250d7ac705dc1d4ea8f529d339e9ad3887",
+      "bytes": 24917
+    },
+    {
+      "path": "community_map-porcelain-media-100.png",
+      "sha256": "dc8e4889cf15b2d00e043ce043caf8226efbe9e65910f806c8f6aa964d7fa03f",
+      "bytes": 166835
+    },
+    {
+      "path": "community_map-porcelain-menu-search-100-keyboard.json",
+      "sha256": "5af40c895736fa8b1b18ee8e400c35c3dedb33b2cca8792e26e688d23104518e",
+      "bytes": 5192
+    },
+    {
+      "path": "community_map-porcelain-menu-search-100-keyboard.png",
+      "sha256": "5c8c3222306e5f407f2f6619edd75f8d0bde0db58ac47a3bc477971ed36321d3",
+      "bytes": 202252
+    },
+    {
+      "path": "community_map-porcelain-menu-search-200-keyboard.json",
+      "sha256": "4106b89752e4464d177de0469260b8bddfb95cf550a84e00b2f365ce2101efc8",
+      "bytes": 5372
+    },
+    {
+      "path": "community_map-porcelain-menu-search-200-keyboard.png",
+      "sha256": "c5ffcc42ec08ac9b64267df7a2c47c25cac03fe56e333454182e900db236f27b",
+      "bytes": 226986
+    },
+    {
+      "path": "community_map-porcelain-message-actions-100.json",
+      "sha256": "451a08a5119d2345004e09a666bd1f81ce1a4aacbd7a3bd8acaca86c3060eae0",
+      "bytes": 25165
+    },
+    {
+      "path": "community_map-porcelain-message-actions-100.png",
+      "sha256": "0acd4de32e2989468a02910ef0d79a72bf898ea3b093515f9aee518a71040759",
+      "bytes": 241158
+    },
+    {
+      "path": "community_map-porcelain-receipt.json",
+      "sha256": "5d84d142c088d7b8a51d8f9b56df29073e5d2ed5bf98f913af986dfd50fbd61c",
+      "bytes": 629990
+    },
+    {
+      "path": "community_map-porcelain-report-note-100-keyboard.json",
+      "sha256": "d102db7b35c412b4331b0ced00fc81eebcce38e53988edc5438d88ee44546bc6",
+      "bytes": 2455
+    },
+    {
+      "path": "community_map-porcelain-report-note-100-keyboard.png",
+      "sha256": "6f52df29e20c6d08edffb7b32e032f646bec33bf7e05c0af83ef1a13d4fedc02",
+      "bytes": 229590
+    },
+    {
+      "path": "community_map-porcelain-report-note-200-keyboard.json",
+      "sha256": "d2ed20b4c54cb3854fd804cfe5de208508668affbef6a29aaf17db4ffdba46d1",
+      "bytes": 2431
+    },
+    {
+      "path": "community_map-porcelain-report-note-200-keyboard.png",
+      "sha256": "f8b319cca18e8e28ed618bff25a5382e1c53e1e564b8d8680cb4026d39d9c435",
+      "bytes": 218998
+    },
+    {
+      "path": "community_map-porcelain-root-before-back.png",
+      "sha256": "f95e1931d6536f680182262a808a8308a0f4ffa3360592e784e54d8884fd8135",
+      "bytes": 243745
+    },
+    {
+      "path": "community_map-porcelain-root-return.json",
+      "sha256": "e578fa730898234f7adfdf190f5b0a7f57b726529b830f7f0e19060ae92aaf3f",
+      "bytes": 389
+    },
+    {
+      "path": "community_map-porcelain-root-run.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "community_map-porcelain-run.txt",
+      "sha256": "2865ce33589ae63d7b2aee4dfd695b96f4836832fcadbb65d2cc88085fa86bd6",
+      "bytes": 3788
+    },
+    {
+      "path": "community_map-porcelain-scale-100.json",
+      "sha256": "5665cb5dd75329411ff7e5a6ff26a38b6656ac3c8dfeec055c260255f1dbc5bc",
+      "bytes": 519
+    },
+    {
+      "path": "community_map-porcelain-scale-200.json",
+      "sha256": "d7f0c2c6254d842714588f963960866582e45d883be42725b33e7d22068b96b7",
+      "bytes": 519
+    },
+    {
+      "path": "community_map-porcelain-scale-restore.json",
+      "sha256": "df00ba5c46d7354b2b836c28f0d41264664336b0885ccbee8f89faf3de3621ad",
+      "bytes": 515
+    },
+    {
+      "path": "community_map-porcelain-studio-color-100-keyboard.json",
+      "sha256": "2244acdf38a1d827aeda5c1f20b7e19bb5811f5070b7bf3ce3653f53134d798a",
+      "bytes": 5813
+    },
+    {
+      "path": "community_map-porcelain-studio-color-100-keyboard.png",
+      "sha256": "9bbd4c81462f3b093716299d68b1fd552340afde0c5f024cad2d6598d22b5a58",
+      "bytes": 232385
+    },
+    {
+      "path": "community_map-porcelain-studio-color-200-keyboard.json",
+      "sha256": "aaa5bfe12e91626cfe7641189b2742f4be59cda28638b765952e6286add7038f",
+      "bytes": 5847
+    },
+    {
+      "path": "community_map-porcelain-studio-color-200-keyboard.png",
+      "sha256": "9d06599de98551e44ed5c65ded81bbe67807af726993e6dd596743e27ee7ef77",
+      "bytes": 265670
+    },
+    {
+      "path": "community_map-porcelain-studio-preview-100.json",
+      "sha256": "9352b8a3f61ac40f6f62e4fc9a07964b592a218bca03979fed39f4e0a20990cb",
+      "bytes": 4859
+    },
+    {
+      "path": "community_map-porcelain-studio-preview-100.png",
+      "sha256": "b8a8a5bf7e9a06005953d562564f8f6f2b2ce9641583564e7a36b5a80c84535e",
+      "bytes": 297368
+    },
+    {
+      "path": "community_map-porcelain-studio-preview-200.json",
+      "sha256": "d4419f6f27fe08999c48d557d0037428435ebb6d03d8a86cb479f92e69eb8602",
+      "bytes": 4975
+    },
+    {
+      "path": "community_map-porcelain-studio-preview-200.png",
+      "sha256": "5f76ae8ec00beabcb15f6676f61b935c61519d290bb60cd08ef9698205de3bc2",
+      "bytes": 311552
+    },
+    {
+      "path": "context-palette-final.txt",
+      "sha256": "273573edeb6ce29803497ccb63d0ae513ca90d7bf728ab94904cce6fc60ac7b9",
+      "bytes": 1814
+    },
+    {
+      "path": "cookie-live.json",
+      "sha256": "22c6d06a5e6c9099c13d0c29bf370a448b38c19405d7ee8739c6c013718ce6ba",
+      "bytes": 631
+    },
+    {
+      "path": "cookie-readback.mjs",
+      "sha256": "f9b892c4b6e75cb9d230dc59fe8f03bfc1a03c3aa384892cfad4c8a6c4ece2ec",
+      "bytes": 2127
+    },
+    {
+      "path": "creator-100-final.txt",
+      "sha256": "7699c51901b9168d9a75adbedd8a81e82678f5097bdb8541dbd9a9431411c474",
+      "bytes": 356
+    },
+    {
+      "path": "creator-100-run.txt",
+      "sha256": "07a6b0a2793e70fe967ac4619740820824275cdf49e9519c906261b5027eb456",
+      "bytes": 1675
+    },
+    {
+      "path": "creator-200-final.txt",
+      "sha256": "0ed664813ae3fa0808f819cdb2c94e834eee349ce51ee1ec8b389b718543f7c7",
+      "bytes": 357
+    },
+    {
+      "path": "creator-200-run.txt",
+      "sha256": "0ed664813ae3fa0808f819cdb2c94e834eee349ce51ee1ec8b389b718543f7c7",
+      "bytes": 357
+    },
+    {
+      "path": "creator-contrast.txt",
+      "sha256": "7cca0d1de12e17b45ba4e364786424857a75a135b5854aa905296c7bfc25bc74",
+      "bytes": 207
+    },
+    {
+      "path": "Creator-main-100-description-keyboard.json",
+      "sha256": "2ac3f98c1fabc3069973264cc0a39d5fa2a4fac4e64e0a8d2af2be1b73b41c8c",
+      "bytes": 122728
+    },
+    {
+      "path": "Creator-main-100-description-keyboard.png",
+      "sha256": "7cc0312cc6290799275026bac2e66c4ff4de707751c94536743823e91f34d0c4",
+      "bytes": 398151
+    },
+    {
+      "path": "Creator-main-100-form.json",
+      "sha256": "ba718357fd1966ec653349d5289960cbcb830fe518067a2aebd5690f6d184b7b",
+      "bytes": 122689
+    },
+    {
+      "path": "Creator-main-100-form.png",
+      "sha256": "5d474402d706286129bfcfcb602ddee5e304a27422be2802bc77964f42050a12",
+      "bytes": 194673
+    },
+    {
+      "path": "Creator-main-100-name-keyboard.json",
+      "sha256": "449bf94f84e5c352401617a2f3b8aa9192d5942ed59076ad1763fa650cfec102",
+      "bytes": 122691
+    },
+    {
+      "path": "Creator-main-100-name-keyboard.png",
+      "sha256": "8b780a1c88ef6326fb27fbbd3333651f33e79548240cf2dc90bc38aa67cf16a3",
+      "bytes": 207324
+    },
+    {
+      "path": "Creator-main-100-receipt.json",
+      "sha256": "932e364b75fe1a365ba761ead3f8c37118902a7c83348b47b846b8bda927f97f",
+      "bytes": 184438
+    },
+    {
+      "path": "Creator-main-100-scale-100.json",
+      "sha256": "d3117eadb0cb044d832e276d5bd3fdcace519fc08afef17ec96d5daf502501fe",
+      "bytes": 519
+    },
+    {
+      "path": "Creator-main-100-scale-restore.json",
+      "sha256": "b9bbbf02d2e455c3d11db64d21ce394e6d526010a8ffd080fbc40e7cd9966b7e",
+      "bytes": 515
+    },
+    {
+      "path": "Creator-main-200-form.json",
+      "sha256": "6220a8bf6271291f9c3dd6c3e57197ea28c75249433dd1c8b451c070e772e8f9",
+      "bytes": 122627
+    },
+    {
+      "path": "Creator-main-200-form.png",
+      "sha256": "79109a0eba32d77c2f9daf64df01137c44947d0de209a5ae7dacf74af9363dc6",
+      "bytes": 205223
+    },
+    {
+      "path": "Creator-main-200-receipt.json",
+      "sha256": "b5b5fa2003c50558f6882ac0f4856e3117128308fe94303022177f80d0b35689",
+      "bytes": 184402
+    },
+    {
+      "path": "Creator-main-200-scale-100.json",
+      "sha256": "39486f0c59be9d8af3650e6c7b809027a185fd7e085607029cbd5f287d648c40",
+      "bytes": 519
+    },
+    {
+      "path": "Creator-main-200-scale-200.json",
+      "sha256": "9efa6695e0c6686ff67116296e9c37ae752ab4452dd07ecd68ea2489b6358743",
+      "bytes": 519
+    },
+    {
+      "path": "Creator-main-200-scale-restore.json",
+      "sha256": "df12f129b82618c3a1b158d88cbe4dacb92a10f06d8c7960a557e23c63b51938",
+      "bytes": 515
+    },
+    {
+      "path": "current-tasks-run.txt",
+      "sha256": "b053242b378c358bc67915c6ff47e530d9dce3a9e78c9166893339d6916425aa",
+      "bytes": 1195
+    },
+    {
+      "path": "device.mjs",
+      "sha256": "0ff56b2d6288740a3d1f33179b77e7e329d84f1f40210fa887dab0cd30531dc9",
+      "bytes": 4428
+    },
+    {
+      "path": "final-status.json",
+      "sha256": "91866409435de7c5d15c613631a32e077605cefa197401c752c0ee5a9bd0ff98",
+      "bytes": 996
+    },
+    {
+      "path": "fixture-build.txt",
+      "sha256": "ef9fda6328880caa98f104ec7721236d156a0ed35e720ea2612173dc63dd7ac5",
+      "bytes": 31787
+    },
+    {
+      "path": "fixture-final-build.txt",
+      "sha256": "14fa30b0c1fd7f9a50e8e4363eb2b6ee35d2e5e0e43c0696ef04c26e9a331409",
+      "bytes": 31860
+    },
+    {
+      "path": "fixture-final-install.txt",
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "bytes": 36
+    },
+    {
+      "path": "fixture-text-scale.mjs",
+      "sha256": "4b9215ee394dbdfb30be04cef2b91b008c924e7655fc046d1f7c69ba075655cf",
+      "bytes": 3920
+    },
+    {
+      "path": "gif-and-menu-check.txt",
+      "sha256": "93519c538f59b4cec96e7be9373e5a8bdc1144a19aa1c21ee52a5ccee6c9ca47",
+      "bytes": 1012
+    },
+    {
+      "path": "gif-height-before.txt",
+      "sha256": "3294bf15bf94ad8811c5d0306a545cc51c6501f76e3d9d8ba93696f33931c8db",
+      "bytes": 3277
+    },
+    {
+      "path": "gif-height-check.txt",
+      "sha256": "7b3d106fe6dae84d3ed871ba58d2534889d1ef1147c11be3126efe3d430d385b",
+      "bytes": 3277
+    },
+    {
+      "path": "gif-height-fixed.txt",
+      "sha256": "11ff0cd85b8b86b7303ee0a632de5bc1d20896ea54ee68c22319576539b70783",
+      "bytes": 16936
+    },
+    {
+      "path": "initial-restored-route/switchboard-foundry-floor-100.json",
+      "sha256": "247457ffb5cc365ad9709d6c043607a15bae6e9f4042d4b193cec5c6508bd53a",
+      "bytes": 159016
+    },
+    {
+      "path": "initial-restored-route/switchboard-foundry-floor-100.png",
+      "sha256": "cf773ae85f77f6b0c8b7c6d4436227be2f340f3f71b249922314c7bba1e5b198",
+      "bytes": 310689
+    },
+    {
+      "path": "initial-restored-route/switchboard-foundry-floor-200.json",
+      "sha256": "2c1544b93d1d2c187b34e6f540bf5d59b55f056a0d5fe19e6082d6ee37b1c630",
+      "bytes": 158893
+    },
+    {
+      "path": "initial-restored-route/switchboard-foundry-floor-200.png",
+      "sha256": "85e46ba4bbb8bb25aed1439661ad4316873309fbe7d4c0666ebbc2eb9a6f1e5c",
+      "bytes": 239858
+    },
+    {
+      "path": "initial-restored-route/switchboard-foundry-run.txt",
+      "sha256": "b97b79dfed11fd43793a4eb33567f50c06ebae081614bc7a93df4dfb10b1c915",
+      "bytes": 3804
+    },
+    {
+      "path": "keyboard-tests.txt",
+      "sha256": "653e07b9709892814588cede555ba9245cd4eb5dd4d39f78f9fce04767e863da",
+      "bytes": 1369
+    },
+    {
+      "path": "legal-final.txt",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "bytes": 181
+    },
+    {
+      "path": "lint-context-final.txt",
+      "sha256": "1256e9abe9217bcc7fcf6752b5551f7aaf733a19d7d1134b9c16971e5b2265ca",
+      "bytes": 301
+    },
+    {
+      "path": "lint-final.txt",
+      "sha256": "8423010ac53c485e19e686f9c0b7e0d1ce2c38f96b4e357c293c3dee2dcc5095",
+      "bytes": 174
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "16e9b38072a052877cf6bf6b571b7ce29e277273b385e9449a8ea3e3d148f6fb",
+      "bytes": 246
+    },
+    {
+      "path": "mandatory-complete-final.txt",
+      "sha256": "35e7ff4999adf5b21e8494f1b297981237411ad1ba26d0746b60a4d16a915e4e",
+      "bytes": 1867
+    },
+    {
+      "path": "mandatory-final.txt",
+      "sha256": "a69b88b48976b6a28708011f38c860eb972945cfcbc483a6d9fd70ed47203a09",
+      "bytes": 1649
+    },
+    {
+      "path": "mandatory.txt",
+      "sha256": "a69b88b48976b6a28708011f38c860eb972945cfcbc483a6d9fd70ed47203a09",
+      "bytes": 1649
+    },
+    {
+      "path": "nested-and-studio-final.txt",
+      "sha256": "bbb39ec63bcb18f51f5fea0c45d8c1044862cdad146c9b71ea3e25c81a3ad83b",
+      "bytes": 2750
+    },
+    {
+      "path": "nested-and-studio.txt",
+      "sha256": "007aa9b65139f9074087d37eec2b46d7a4c8e361d4e580a3e3f372c216ea24a1",
+      "bytes": 1314
+    },
+    {
+      "path": "nested-complete-final.txt",
+      "sha256": "d56fd20a92d76b91697da1da2f3d43abad51274510697e95181a36efe4afd543",
+      "bytes": 1764
+    },
+    {
+      "path": "nested-final-delta.txt",
+      "sha256": "69561dbb1c965c11834283334954066356415c3ed63238c6fe1db80bab7417ab",
+      "bytes": 1740
+    },
+    {
+      "path": "nested-final-verified.txt",
+      "sha256": "0722cfcfaedcd0729d62946867e7539e467d3e3e0fdfa4197b5b90ffb6922d30",
+      "bytes": 1621
+    },
+    {
+      "path": "nested-local-discard-final.txt",
+      "sha256": "5b6f37560a5d6573533f2b2090cce4501d79712966ed94168959395d88e3e84a",
+      "bytes": 326
+    },
+    {
+      "path": "nested-studio-verified.txt",
+      "sha256": "d4cd5b96eba5e935f0316ec52a16f44d744bf4971b372f66c92f6ed43b3b449f",
+      "bytes": 3712
+    },
+    {
+      "path": "ordinary-before-fixture-correction.txt",
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "bytes": 36
+    },
+    {
+      "path": "ordinary-checkpoint-install.txt",
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "bytes": 36
+    },
+    {
+      "path": "ordinary-final-build.txt",
+      "sha256": "c6d87f5145ccb4719e25c6072c7d6bed45dc9069b7925fc56d75f772fd39fa21",
+      "bytes": 32121
+    },
+    {
+      "path": "ordinary-final-install.txt",
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "bytes": 36
+    },
+    {
+      "path": "ordinary-installed-status.json",
+      "sha256": "17ea70f15e81da1a0fb51259b3e9d356320f6fa0b084070d12dbf8de07ca96c2",
+      "bytes": 1206
+    },
+    {
+      "path": "ordinary-pre-matrix-install.txt",
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "bytes": 36
+    },
+    {
+      "path": "ordinary-pre-palette-install.txt",
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "bytes": 36
+    },
+    {
+      "path": "ordinary-readback.json",
+      "sha256": "b5fdba28cdca8dbac3929aeb2a67fcc7c4f9f776bd525351f4b38c5895d832aa",
+      "bytes": 122
+    },
+    {
+      "path": "phone-events-provenance.json",
+      "sha256": "ba624c12e1fc17783f618aab289a720d36b0c3c26d24d928f3bb78b3feb458b4",
+      "bytes": 128
+    },
+    {
+      "path": "phone-events.jsonl.gz",
+      "sha256": "64762b28e01168c144870e59d4369924305c990a7db1b71dd9b2609329b7e840",
+      "bytes": 1632707
+    },
+    {
+      "path": "pre-corrected-fixture-preservation.json",
+      "sha256": "44f0518667f7f6d49372fad3d28ca7c8fb4616afdf0b4396e697bda4fda7e4d7",
+      "bytes": 4478
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-access-100.json",
+      "sha256": "ce9b46b4d24578eb42f8a2adc2707396f0400a8a5078ea9cba099c065dcb50ab",
+      "bytes": 2952
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-access-100.png",
+      "sha256": "ff7f1597175d92d76e22b08553a64f505b43671d2b1f1b847741a34378ab5d1f",
+      "bytes": 173979
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-access-200.json",
+      "sha256": "a10c1425c1b900c7bfe530247471e5979b3eefa02060bd767150c8faa15c8601",
+      "bytes": 2956
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-access-200.png",
+      "sha256": "cafb2185642a242737f815af2f4bb92640f12e7ba4b9e6bec08f325e981a4d02",
+      "bytes": 222834
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-channel-search-100-keyboard.json",
+      "sha256": "127f913aa488b6ecaeb886d46ebb42f43a4368f687588f7562918a46e952688d",
+      "bytes": 5329
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-channel-search-100-keyboard.png",
+      "sha256": "f11d25c94a9ce2695ab8fb40cc60e72ee0f1ec9050f01aed4d5d37fb610470fb",
+      "bytes": 204005
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-channel-search-200-keyboard.json",
+      "sha256": "9118e05149c59963f6df220428f3abdd96a5a399eb17b2cfa9a931c87e08a4f4",
+      "bytes": 5477
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-channel-search-200-keyboard.png",
+      "sha256": "fbbb88737b7d3242b18346674da011f8c8d9833d48198c1eb383a24b973af86f",
+      "bytes": 217146
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-composer-100-keyboard.json",
+      "sha256": "5abd37ccd1bc852df055274eaf8c89cacf63fcf067783ce818c72690093c8b86",
+      "bytes": 24760
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-composer-100-keyboard.png",
+      "sha256": "ff260daa8b09954208678a1236872c1de6aabb986bc7ba9bcc0e52b5b4a0d61a",
+      "bytes": 248068
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-composer-200-keyboard.json",
+      "sha256": "f7fb777ebd95440e7ae928b8b1e05d39ae6464e27a0cba9139b734ccd7f87e94",
+      "bytes": 24700
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-composer-200-keyboard.png",
+      "sha256": "dacef1f9ff30f024feb72dfe8b3eb969fe32ffa5071e66463c232ededb5e5956",
+      "bytes": 217980
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-context-material.json",
+      "sha256": "abb7a92b697b490db91e5324cc09962cd7113717b5705045ab9c93bc69aea3ed",
+      "bytes": 25974
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-context-material.png",
+      "sha256": "a93694c389408230fb49c6c78646029a047331ea3036384d8ed01586865dcb60",
+      "bytes": 194881
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-context-people.json",
+      "sha256": "1d1c49587a4cc75308ce6c841b6157d67eb652f3704fd5d1f3e11ff046398be9",
+      "bytes": 24986
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-context-people.png",
+      "sha256": "23f68303278891519a32eb48c20c8c74970df9ef75a32ed3e7cbe54b7afea672",
+      "bytes": 225318
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-context-references.json",
+      "sha256": "9c273efa9342f2ca03a506192123f002788a051ad4684efa6f7671bfeff01e26",
+      "bytes": 26385
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-context-references.png",
+      "sha256": "df0fe50103a0716e0255d2ad87a72ad80e6751ce51b04d65abb15da7ab162ac7",
+      "bytes": 241526
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-conversation-100.json",
+      "sha256": "b9a5285e3437e306c95e890ee0eedd805073df34e79d6a0747e1f3ed8e40c200",
+      "bytes": 25577
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-conversation-100.png",
+      "sha256": "38f9d95ab9487c6892c1a3ec9a8330160be10a4b67bff407595c6ead27b63092",
+      "bytes": 310907
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-conversation-200.json",
+      "sha256": "21ab2d87d138bef7bb6b0a74678d5a7824f6b96a2cec9a4ee1e0a482e98be932",
+      "bytes": 25470
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-conversation-200.png",
+      "sha256": "5705b4d0a797816f37571fdcc0ce597f9c80b6ac242b4a7b3181d5d94bdb1aa2",
+      "bytes": 240079
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-floor-100.json",
+      "sha256": "fad68c2127c5b6860bd4fce8823f62aa43407ddb4f00a82060afa4caa3fc0977",
+      "bytes": 4977
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-floor-100.png",
+      "sha256": "8d246a9a25e73522d2d968c2cacb19dc7df72a3b3e122825f65f7d3280c17620",
+      "bytes": 241356
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-floor-200.json",
+      "sha256": "257f1322c6daf8968ee0bbc1f56e46a448ab9318e8f4845f50fde86bc9faaaae",
+      "bytes": 5010
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-floor-200.png",
+      "sha256": "be45a6927051eab98a52ffcaefcb9e22bc767abcedbf74b4a2ca0ebe94764970",
+      "bytes": 222256
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-gif-search-100-keyboard.json",
+      "sha256": "c06dee4ae02b09b68629ceb32aafeec37bb6af58c171ba78d7f59f32887f2c92",
+      "bytes": 24434
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-gif-search-100-keyboard.png",
+      "sha256": "6a103bffc8e58732bec990a815c4288010d77d41377969d0c3141ee0223ba621",
+      "bytes": 162392
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-gif-search-200-keyboard.json",
+      "sha256": "08ace079c123e1765dd6927d29d90cf3cdc2db44e3c69f9bcb8566e7b16d3c7d",
+      "bytes": 24560
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-gif-search-200-keyboard.png",
+      "sha256": "772edf1b026ae025ba004505e03d9ba96879fe336c29a53dd8dd6d33043d522c",
+      "bytes": 177467
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-history-100.json",
+      "sha256": "4730f47047489c4027163c54d6264acd302ed2d3c302fd9e8b844d511d576bea",
+      "bytes": 43592
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-history-100.png",
+      "sha256": "ee5af3889ca5f53388ed24590de4cb06c6a56bd8fee6d4a36806199bdb4fc77a",
+      "bytes": 349020
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-history.json",
+      "sha256": "9ccd46b1d1fb715507bc8e976eac986d0b987ec03aa08b1c6e794092a1f979c2",
+      "bytes": 185
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-immediate-100-inputs.json",
+      "sha256": "e61d4cf25e6f333fb62f3c96d6457c754269780c72841a89b96fde5104bab4b9",
+      "bytes": 641
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-immediate-100-locate.json",
+      "sha256": "51ebc64232dab46d708a0603365cfc9915e596c4ca9e1859c22e1b2052d53aa3",
+      "bytes": 308
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-immediate-100-status.json",
+      "sha256": "19f3150c887d22fd1dd30a81ca72023f86cd89fe372ea5c3ba9ffe6feed615b6",
+      "bytes": 1207
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-immediate-200-inputs.json",
+      "sha256": "37ef0ac7af6bc6cf629109a536ca1165fb1b9e16b16f85dd8f994706a21adf04",
+      "bytes": 641
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-immediate-200-locate.json",
+      "sha256": "6fbaafa1d7143889c19c0347d72c0b0eebc689c99ae7b7de31054f69f993eccf",
+      "bytes": 308
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-immediate-200-status.json",
+      "sha256": "edde17fb8a90edbec095804d2486fe3db425d525c8de0366b3f0751e292334a6",
+      "bytes": 1207
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-immediate-back-100.json",
+      "sha256": "b557fe13bd6b8fb04751339e5b62ae240452b93f7cece0cef1b154da86d64737",
+      "bytes": 4627
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-immediate-back-100.png",
+      "sha256": "52da9a3249e647fae81bed7ccc10d7aae0ef8151b712369a002b206d56950c2b",
+      "bytes": 284922
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-immediate-back-200.json",
+      "sha256": "3c6053350a9e187a48d6f7a0869c527d055fdf4560e667c9aa69464909a13877",
+      "bytes": 4666
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-immediate-back-200.png",
+      "sha256": "41d2c9f21ca0d4c3559cb4a11f35d79567a7293ab14d74c55771d3262f55d023",
+      "bytes": 273218
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-inline-edit-100-keyboard.json",
+      "sha256": "04726250cae3a425f5f031bd89547b641f100ce907212e8d32840916702e0728",
+      "bytes": 25335
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-inline-edit-100-keyboard.png",
+      "sha256": "fb668ab53fb30e80599db9969fb08ecf8abb5674736be6d3e43ca5206c9c3f9d",
+      "bytes": 225902
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-inline-edit-200-keyboard.json",
+      "sha256": "3a6df6b9e7f37d3f3344afa39728ba51b21c910ca40c6889304fab8143fdb093",
+      "bytes": 25334
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-inline-edit-200-keyboard.png",
+      "sha256": "0eddda6f7b5079502760cd99cb23c7a84d00a0556602ac048141567cd8b8003d",
+      "bytes": 217560
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-media-100.json",
+      "sha256": "f8034c836077629ad628b344cafd6f7e23febd086cb28bb12ebe23645178fb57",
+      "bytes": 24916
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-media-100.png",
+      "sha256": "18134f89c505831b91828352b5f61ef781238d777fe544d3cafd396da8c0da3b",
+      "bytes": 165077
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-menu-search-100-keyboard.json",
+      "sha256": "1d3ddc268dde29807f3fec5d25b294419853adc9c74b034a65ac720fc9ab13ed",
+      "bytes": 5191
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-menu-search-100-keyboard.png",
+      "sha256": "e30de23510bd52ee5dabea425a5a19b0733f077804932461373b3104190e8542",
+      "bytes": 205990
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-menu-search-200-keyboard.json",
+      "sha256": "7efcafe3e2ea04a60962b7b0252ab819ae01ec26b253296f61c014ed390d48c2",
+      "bytes": 5371
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-menu-search-200-keyboard.png",
+      "sha256": "f4bf6f12b8e81a535524a3702b38d8beb30e5493e27f4c661c251d58d01cfd7f",
+      "bytes": 232532
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-message-actions-100.json",
+      "sha256": "87338c4549a4b453d78d37ea8ca0d1489d79f836494769eb2ebf2c94b3ba4739",
+      "bytes": 25164
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-message-actions-100.png",
+      "sha256": "20b8e038791b318c7d40d425b11da3547c3ec42150e0c6402792ad86b39bf41f",
+      "bytes": 228530
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-receipt.json",
+      "sha256": "5629b7109cf6f940898c06327633704e642e06418a7a99fcfee178e6449cf0be",
+      "bytes": 507396
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-report-note-100-keyboard.json",
+      "sha256": "3e15e805fbf207dacd771e8aa6a956c1546e3d852917bb67b3552fa0111a1545",
+      "bytes": 2451
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-report-note-100-keyboard.png",
+      "sha256": "59cc2f6988688da8ac7ff78b57e0d884c3d572fb792c26b219dc79ad557a4a5e",
+      "bytes": 234440
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-report-note-200-keyboard.json",
+      "sha256": "59b47f060745d9dd3f273e23b1caa1d982921cc0fb763b1f2f941daab92f9a2b",
+      "bytes": 2433
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-report-note-200-keyboard.png",
+      "sha256": "0e78392e9b9b4ab6fed58a53ac59ac393c92d45c408c5ed6a7caf7ad29b0d726",
+      "bytes": 224581
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-root-before-back.png",
+      "sha256": "0273a358c06875be84c56c16a37875e4a7b46cfa28e290b3ff14bd65a135cc22",
+      "bytes": 239563
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-root-retry.txt",
+      "sha256": "2f56e82576215a81eed3da53ae20510d153384159ac236d830bb198421a0fa90",
+      "bytes": 519
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-root-return.json",
+      "sha256": "58d91a356df31d1f96cec2b01d4980652cae32f7ac710df923ae4c294d585f72",
+      "bytes": 395
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-root-run.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-run.txt",
+      "sha256": "6eafed45c59a3874ae8b37ab09c290cdd61f7e07363e437e9827c4d330f107d8",
+      "bytes": 3323
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-scale-100.json",
+      "sha256": "58f3e47dc934f6918dc1865c934d26c47fc3d75e805708b21ededd1b01126278",
+      "bytes": 519
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-scale-200.json",
+      "sha256": "03262ac26f32e92a92cc1cc957f269c7dc6ce51d5f2505737e600ad6ea62c0d5",
+      "bytes": 519
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-scale-restore.json",
+      "sha256": "2adf45dd47f285bdd1def9654ee090cfcbb4bc64f13aaa9b1f7ceaa7886204fc",
+      "bytes": 515
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-studio-color-100-keyboard.json",
+      "sha256": "9c08bfd4fd0e652bb873a14697f40628a0efdaba72d730113beacdc6b8b7bd0b",
+      "bytes": 5814
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-studio-color-100-keyboard.png",
+      "sha256": "4317af5a6b2d626a4d50285aa3fdf8111bb6edd018c0e1ef3400482f81d9e6b6",
+      "bytes": 220415
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-studio-color-200-keyboard.json",
+      "sha256": "e2d1f81a7b88ea913c24ff029714eadee3ae423d258d152f90e925affeb00fb9",
+      "bytes": 5830
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-studio-color-200-keyboard.png",
+      "sha256": "ff8e384fa93e0bf14728978f011bc161555368c48ae04b41a3f7c434de3e93ed",
+      "bytes": 257048
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-studio-preview-100.json",
+      "sha256": "1943d364d826095dde830b77ae447e6f5bdae03a98fe2fd0ae06970a4304276f",
+      "bytes": 4864
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-studio-preview-100.png",
+      "sha256": "926cf0c8dceedade43246637e3ded1803c64453cb51be01f0d252dcfe26c8dfa",
+      "bytes": 260987
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-studio-preview-200.json",
+      "sha256": "2c6a9421bc37cb3067fe15e5e2077d01778fc8c5ccef4c2564801adfd20b2003",
+      "bytes": 4903
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-foundry-studio-preview-200.png",
+      "sha256": "8d3733bf6d70c505e578ca5945b73f20d498c4bb8131a1439c3c64045f5ca2ec",
+      "bytes": 279129
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-access-100.json",
+      "sha256": "c1dfa214cf66aeb7ce6c4364726b151e61e3c338195b21968ee08ed1873b66b5",
+      "bytes": 2951
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-access-100.png",
+      "sha256": "9e8489ce91c7c2c77b33fb6caf159f2d8d41bd00764c22820224ff90d885bcc6",
+      "bytes": 170228
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-access-200.json",
+      "sha256": "027b11afa3afdbf6f5909b6b7eeea7942d8685f59c9f3b94dcfd2cecb1b9040a",
+      "bytes": 2909
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-access-200.png",
+      "sha256": "afd28a94d3b901fe82403c8f96abbc77549ec8c04274bcaad561b40a6c679bb0",
+      "bytes": 211483
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-channel-search-100-keyboard.json",
+      "sha256": "e816da30499b78e68c1896ddef2e2038ef93280d5fd261e75e8241f552ec384b",
+      "bytes": 5332
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-channel-search-100-keyboard.png",
+      "sha256": "71eb0be49f0e0630040dc5ded8ab43e34854f4400bac79798d6e0d64acf2bd6d",
+      "bytes": 202305
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-channel-search-200-keyboard.json",
+      "sha256": "15dedc57713874dfd7ab82fe06f8296fe1e6301dd0efc2500cf0029e61ee36d6",
+      "bytes": 5470
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-channel-search-200-keyboard.png",
+      "sha256": "1066e1806da00fbe2b3d125ae040d6dc9e07f212990372c0f5536dd7b6345c53",
+      "bytes": 203102
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-composer-100-keyboard.json",
+      "sha256": "abb973cda15ea93284d0ef21cc1d99ff8deea5aba9b7ac15a25e866d71145e5d",
+      "bytes": 27473
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-composer-100-keyboard.png",
+      "sha256": "6359ebab4807b5657da0ff2334cef4bdc6d9295ca5fa08121071cd6e3ffe3241",
+      "bytes": 245611
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-composer-200-keyboard.json",
+      "sha256": "910fff3d1c020053dfe52b6ffdcec6cc13afe7dba72fdb560e1aa5d9ac44eaae",
+      "bytes": 27413
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-composer-200-keyboard.png",
+      "sha256": "2aabcd52bee5a969c87f5a90d6e5b5cd5be6be822b0343942a386a3134f4cf9d",
+      "bytes": 218188
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-context-material.json",
+      "sha256": "54b6733239892f6ecb02cad9d579f13c2d367db909df23f88340e899ae82371a",
+      "bytes": 184387
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-context-material.png",
+      "sha256": "8ebd1974822d9674a2a137735a635a0913c2b84e6d63595e5801c6817ea668bc",
+      "bytes": 186165
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-context-people.json",
+      "sha256": "9ce315290764420185f7105b6eb141d18c5b186fedefa782675acfe6287548c7",
+      "bytes": 144518
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-context-people.png",
+      "sha256": "a569faad0f02039d21216314d84b79f6d1a4691ba8d2662714289b8fc2500e4b",
+      "bytes": 226517
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-context-references.json",
+      "sha256": "14dd4985bf133081c670575e1122208af1f63126d4c3a0027933fa8379025e0c",
+      "bytes": 172460
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-context-references.png",
+      "sha256": "583a376600b41634c9a00db1966a00e4028c1c9182af2bfcc3413368834a0696",
+      "bytes": 239562
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-conversation-100.json",
+      "sha256": "970b2c145fe9e62f56014530f62f7230e1daecdc4417754a0832302309fecd86",
+      "bytes": 28290
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-conversation-100.png",
+      "sha256": "186c58b21966c0528a289a41ecc9efc90801440e9f5b932a2b99a5a1600e1ab6",
+      "bytes": 306275
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-conversation-200.json",
+      "sha256": "3a19fcd2a280bf6bd2326c14a274a7e3b240f42a25fe42b09c6375b7778547b6",
+      "bytes": 28197
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-conversation-200.png",
+      "sha256": "fc2767341ea695c35866aad105bcbeb2df61b030b43b1376b6166a3a886d1641",
+      "bytes": 242022
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-floor-100.json",
+      "sha256": "d86564ed7455e7dcecacc52d3b2907517142bc9a154e012c56bbf0378bb81721",
+      "bytes": 4980
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-floor-100.png",
+      "sha256": "a50bfd6f3551d6c4a417516287a60d58f94ee11df37822c6f43d91b2efb5cb3b",
+      "bytes": 242762
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-floor-200.json",
+      "sha256": "54f538c5c73a9ae2dd5d03ef666dd317a04f55225f17605b2d81969f5ae4e7a0",
+      "bytes": 5009
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-floor-200.png",
+      "sha256": "8c57c369758f4f08c0f3584558c7e66d5ae8d99919a41d8ca739df8198ffbfa9",
+      "bytes": 208995
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-gif-search-100-keyboard.json",
+      "sha256": "7c593c84353c3a590f8fba7487f966aab20a28737cae4f56e95eb2bd2af6add1",
+      "bytes": 27147
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-gif-search-100-keyboard.png",
+      "sha256": "551efcd0b507f9aa2d1cd9153fab4ed82113ffc3316d9422cceaa2d527b21798",
+      "bytes": 167273
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-gif-search-200-keyboard.json",
+      "sha256": "6564b33c889f56eba703fd098190195b48ae6b5376248bc60428008fd1d14ad2",
+      "bytes": 27267
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-gif-search-200-keyboard.png",
+      "sha256": "fe4faf5a533211bf4c1744b60dbec448598b6bbf34517cd52b81474313455272",
+      "bytes": 184527
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-history-100.json",
+      "sha256": "1896956872bebdcde5ef8300f415364dc0b90c22614874e25962c8ec778faf8f",
+      "bytes": 46305
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-history-100.png",
+      "sha256": "1ca3c33ea0fc9dcfc3a2c69e180e0d0ebfbd47b7439aeea37eca8fff23f8967b",
+      "bytes": 341515
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-history.json",
+      "sha256": "9ccd46b1d1fb715507bc8e976eac986d0b987ec03aa08b1c6e794092a1f979c2",
+      "bytes": 185
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-immediate-100-inputs.json",
+      "sha256": "cbb274d7e20acab046b20470e191873fbae78c3fcf9f1c468883aec36842af74",
+      "bytes": 641
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-immediate-100-locate.json",
+      "sha256": "0301b4e048518bd7152ca0d0ae858177d6f86f6ac536e4b23d1cae477a8e7dda",
+      "bytes": 308
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-immediate-100-status.json",
+      "sha256": "04070b7169728a6ac476344897fa755bd60760ec639c44003ad7fd125329586b",
+      "bytes": 1207
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-immediate-200-inputs.json",
+      "sha256": "14013acb32c9a370ca1080844245cdc83759648d4a6d1487a30b309cb849654c",
+      "bytes": 641
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-immediate-200-locate.json",
+      "sha256": "040b86597434d123096d3c033bc26843879af45fcb03d7880e2738a3e812d936",
+      "bytes": 308
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-immediate-200-status.json",
+      "sha256": "a7479038dc88331e6069b89c32122165775db20b03760fe5ffff1e26f79a54ac",
+      "bytes": 1207
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-immediate-back-100.json",
+      "sha256": "6f4fcda3bb18cfecf55b6bc8e9c2dc15677a8acfc0928843413d90bb9ba9b586",
+      "bytes": 4626
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-immediate-back-100.png",
+      "sha256": "fed91bb02e8951ef3a522f3c75ce28c290974591ef3aef10e2b72e400f3d58f6",
+      "bytes": 288450
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-immediate-back-200.json",
+      "sha256": "2d9376d9e5686ee229f2b96cff1a5f09ea24ef2ed98e0489fa8e146ac428eff8",
+      "bytes": 4668
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-immediate-back-200.png",
+      "sha256": "775dd8d68de70e0d881bd2376febdb9c3f77d45b6dc30c55bf578a2141bca879",
+      "bytes": 267287
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-inline-edit-100-keyboard.json",
+      "sha256": "b65e88e8903899203e7c69480ec9c475cf4475b72c709ab2d17a985b7973b1ba",
+      "bytes": 27706
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-inline-edit-100-keyboard.png",
+      "sha256": "43560612f147cd9e270a651814f39e2e50d5886099626874760deec6644c174e",
+      "bytes": 227412
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-inline-edit-200-keyboard.json",
+      "sha256": "974d513e0b7680355c31523874fc72c928ac8d7c0ab3b81194dbf97d3e875e2a",
+      "bytes": 28080
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-inline-edit-200-keyboard.png",
+      "sha256": "98f714e956137f8eaf9d23618c7d4fcfbdd49c80fb18a94be4ccf4f8b922de75",
+      "bytes": 218977
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-media-100.json",
+      "sha256": "b809aef60890e8779a8f3b00153d9b97bd24edf1f6e42b06b4b7928df0ac0102",
+      "bytes": 27629
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-media-100.png",
+      "sha256": "5f5e2f7b32e703caed6451a56673d8372dd8c9f31055111690f3abcbdf6da2d6",
+      "bytes": 166060
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-menu-search-100-keyboard.json",
+      "sha256": "85873ec6ca09d3a17d0399616664eb4c56671cd45e34593a995f22948e31747f",
+      "bytes": 5190
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-menu-search-100-keyboard.png",
+      "sha256": "69290e52541d6f8afc09c8269c64934f55fb24c59088f6649970e11867201b00",
+      "bytes": 201937
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-menu-search-200-keyboard.json",
+      "sha256": "f4788c832ae70fd5a571335acaf487c90403f537bb6664fbb956dd58405db3fa",
+      "bytes": 5370
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-menu-search-200-keyboard.png",
+      "sha256": "0fc0e9abaac94a3b0e044c511d04f9d2ec80e0cbdcf0ee00c06bde891f86bb92",
+      "bytes": 228861
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-message-actions-100.json",
+      "sha256": "53a618d51f28200d1072165ac6b084804282a8041645f99c2a158f4120338ab7",
+      "bytes": 27805
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-message-actions-100.png",
+      "sha256": "21e81dc09f4d7ad8731a8eae1867e1cf835668c2afe26bd10e4fe0d165745311",
+      "bytes": 238902
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-receipt.json",
+      "sha256": "681c404625b7019690447f7485f25192840f209fbb8905d97b5aa2ca116b6d6c",
+      "bytes": 1033098
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-report-note-100-keyboard.json",
+      "sha256": "4e727e9549eccca2d66b3716a639f44296c80b7d051bfadc37793bf960314ed7",
+      "bytes": 2453
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-report-note-100-keyboard.png",
+      "sha256": "938c9d8f08d80de47344a4146b4db5acebca987733afaea507f88a3f614530fe",
+      "bytes": 230248
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-report-note-200-keyboard.json",
+      "sha256": "cca5379cfd82fe3d0b352ef14fd0777149519bfbcdbf30f5bc9447a54039e95c",
+      "bytes": 2429
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-report-note-200-keyboard.png",
+      "sha256": "7de9980d7bcb130998403d711d54d7164b6e470605ca85297e9d966dc0f87674",
+      "bytes": 219462
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-run.txt",
+      "sha256": "9977f8385e810f4e5d6dee9860370ede32afacd546381dfc10e22069b3d8ccad",
+      "bytes": 9848
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-scale-100.json",
+      "sha256": "88d3e1a569a4f9fed6ad7269b75172ece13d087c4bf713ebefdd7dda41190ef4",
+      "bytes": 519
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-scale-200.json",
+      "sha256": "316715233c3fb16404dded10eb34b6daf3ebc49c7f0af5ee61b2447fbcf48c26",
+      "bytes": 519
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-scale-restore.json",
+      "sha256": "ff3c6132b4f828f0fba8f1c2960f44963d429342a631337aa0a25663aadce1bc",
+      "bytes": 515
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-studio-color-100-keyboard.json",
+      "sha256": "ee15fa39c6cb43d7546452084503e6c37ec6fd4dbdf1436a2061d335c924b3c4",
+      "bytes": 5811
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-studio-color-100-keyboard.png",
+      "sha256": "5f3400a2444f734845f6df8648ed430c6ab685b4d5690d9d67ba91f1f74c3b8b",
+      "bytes": 232887
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-studio-color-200-keyboard.json",
+      "sha256": "0fffe99135f738805b9ddcb8b1270877b4c47f800fe1167c5f027c1c1154e10a",
+      "bytes": 5845
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-studio-color-200-keyboard.png",
+      "sha256": "0542e9672e56862f22907ff7f9c1841daff53bd4e0d18c8a9257641b4cc72b02",
+      "bytes": 265535
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-studio-preview-100.json",
+      "sha256": "15f8bbae72803d17d80d80b7e528e48cba1a8f969ac31d59540c49c634d00b14",
+      "bytes": 4857
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-studio-preview-100.png",
+      "sha256": "2ec4bab48f0b7c0aad48d70c36c9f69ac329ddb9bafb01591fab0587deb19a4a",
+      "bytes": 298769
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-studio-preview-200.json",
+      "sha256": "b33368226295d2bd3a931304cbec070dc96a3b1fe991a86a32596d39a5ceb768",
+      "bytes": 4973
+    },
+    {
+      "path": "pre-final-attempts/palette-0dd/switchboard-porcelain-studio-preview-200.png",
+      "sha256": "f6e095568ef83a86bcd343424ad63ec16f4a18f4759b21c09c7d2f1742e0b825",
+      "bytes": 311265
+    },
+    {
+      "path": "pre-final-attempts/README.txt",
+      "sha256": "5bb014e58fd8111f243e04d48f8fe0751ed8408650958d407d7bf572cd73ce9e",
+      "bytes": 232
+    },
+    {
+      "path": "pre-final-attempts/root-first-back-observation.json",
+      "sha256": "7b4c030f7234c85a8f1cb432e3116bf5f6557fd4957ac961c30b7615c6afa80e",
+      "bytes": 364
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-access-100.json",
+      "sha256": "c67602329b1d25859c74e0a8c0df4e906f88452cfd2f5840ff2fcb9c68f5860a",
+      "bytes": 2934
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-access-100.png",
+      "sha256": "91e5aebe37261ab16339f4c794240ded6ef2259bd88e02c88d014b62396a1e39",
+      "bytes": 175097
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-access-200.json",
+      "sha256": "640e058339b544019b557f77d2d233642e61aeb0942452f2bc9985aadf57a3f1",
+      "bytes": 2938
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-access-200.png",
+      "sha256": "13c95b45d60fff4b9595762677d1b005b617bc666b4ab9a8674068fb15835b3f",
+      "bytes": 224043
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-channel-search-100-keyboard.json",
+      "sha256": "41b11658aa29ff99d71baa73b8e3b40172a7df7098bedea79ad162e7e6a5a0db",
+      "bytes": 5311
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-channel-search-100-keyboard.png",
+      "sha256": "c0743fa024e21c9e103ef8735cbc40f15dc68678707a769ca1d86555f3f4c23b",
+      "bytes": 203318
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-channel-search-200-keyboard.json",
+      "sha256": "486d96827a4577f1678db623b8af9210d20122424d3e0018dae0aeefe72ebdb9",
+      "bytes": 5459
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-channel-search-200-keyboard.png",
+      "sha256": "86fbf0c774e2f7986f874175482fd9f0fe7476281b5492ccde94df33ea0aeb23",
+      "bytes": 216600
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-composer-100-keyboard.json",
+      "sha256": "56e07ca3f7f2b877660b28d9a16232ef1db7582fc3b46be41d7dd3253355be76",
+      "bytes": 25579
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-composer-100-keyboard.png",
+      "sha256": "3db1f816c8ec3103933112098611e8d285630110fed39656c30085a7c05081af",
+      "bytes": 247327
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-composer-200-keyboard.json",
+      "sha256": "d7fa7012dbf3ff269a39c2208ad54ea5228f6b5aa4df4b6f7ad8dac10a81ea90",
+      "bytes": 24682
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-composer-200-keyboard.png",
+      "sha256": "e50a5449c959bbc8b6a1469b034a9640528fc998b9931f8eb130a668db675f87",
+      "bytes": 217576
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-context-material.json",
+      "sha256": "0270b1056d5e71ac17467d92982eaed3216283103a520f7ab9258346c4477a27",
+      "bytes": 6027
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-context-material.png",
+      "sha256": "921f7df200224aec7715c08aa0ebee6c1df5e7af18d7310788e45445bcd5f451",
+      "bytes": 66184
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-context-people.json",
+      "sha256": "3704980fde22324b9e8274b920899398b2bdb8c433c26846dcb4499360342586",
+      "bytes": 6021
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-context-people.png",
+      "sha256": "bdefd3e8c341aa83862adfc25f1fe35b37bd0120b82a0d020a08a68e04fe357d",
+      "bytes": 65931
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-context-references.json",
+      "sha256": "bb0f69b0ce6fd29a35c73a43536894b24fc0e6e448f2343c827414daf1060c2c",
+      "bytes": 6030
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-context-references.png",
+      "sha256": "4e35eeaef4db1a497e29040ebb17f7bc35e93086b65daaa2f4d687175c3a27a7",
+      "bytes": 67028
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-conversation-100.json",
+      "sha256": "4ead3dfc231f3e8a4ba431cf13ee8a38eed061704b7edeb2df656ca55374045a",
+      "bytes": 25559
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-conversation-100.png",
+      "sha256": "532cbf0672a959a089951b9b19649f13bb1ea99af8c1317767caa38f3d1451b9",
+      "bytes": 310279
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-conversation-200.json",
+      "sha256": "a96946764a8a70f1665719e2120059404d7bd1759f1493a32956c976238881de",
+      "bytes": 25452
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-conversation-200.png",
+      "sha256": "ffdcb8e5c3009bc9f88e3bea3d971b5ec6618018fa1fb796832dc06b0b7c3d70",
+      "bytes": 239504
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-floor-100.json",
+      "sha256": "c0c567caf917827d315c38ec04bf286c287354a27975eb876323377618900f27",
+      "bytes": 4959
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-floor-100.png",
+      "sha256": "206a54c766098ad3cabd4e52ea400ecea75e8c57b65dfa902f5a42b7c0b03eb1",
+      "bytes": 240768
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-floor-200.json",
+      "sha256": "9672de1521e669c3ef112a16f6c6edbaac8eaf93ead746e16548811efdf56f51",
+      "bytes": 4992
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-floor-200.png",
+      "sha256": "c643655a1ff2cdf53e0af042d4adcbc1ce36f97d674ea303a804616929ed617f",
+      "bytes": 221628
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-gif-search-100-keyboard.json",
+      "sha256": "eca4a357df06822ef5691efb86be5e935313af22292563b37d11d53a2c96eac7",
+      "bytes": 24138
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-gif-search-100-keyboard.png",
+      "sha256": "c5deeda062a3b03e99c6593a2bec2883d8f11ec7e13630577a337eca3cbe2cd4",
+      "bytes": 181920
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-gif-search-200-keyboard.json",
+      "sha256": "52dd26a6817e788f3c69b6be4a5042e0d432477d79e1a66ad9c4618c0fb1ee24",
+      "bytes": 24256
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-gif-search-200-keyboard.png",
+      "sha256": "9badcb377117600f2bcf318196353ef4445e07bb0d3ddcfa358e8fc4fbe2d44b",
+      "bytes": 198599
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-history-100.json",
+      "sha256": "395943b23e8a0f7bfbb82c5056c5e50417d9f432d2bf19e1f013d8a20af695d5",
+      "bytes": 43574
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-history-100.png",
+      "sha256": "d71b946ba9d305b52827572b50f5ab085046e8164db9a57a3b97bb7690fd4309",
+      "bytes": 348397
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-history.json",
+      "sha256": "9ccd46b1d1fb715507bc8e976eac986d0b987ec03aa08b1c6e794092a1f979c2",
+      "bytes": 185
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-immediate-100-inputs.json",
+      "sha256": "9e80368184c58d924d6045cb71c5e98e3245a3a320225c0c5b031317d5ddf81f",
+      "bytes": 641
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-immediate-100-locate.json",
+      "sha256": "beb7ca415bb57c4b3f804016e3f6919b63c653b55fd2cfe14e0ceff2dd207af5",
+      "bytes": 308
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-immediate-100-status.json",
+      "sha256": "f19f3ed5f798bca8e9010c1c9d1160058f5aa07fc511be537129c389d04f6adb",
+      "bytes": 1207
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-immediate-200-inputs.json",
+      "sha256": "ba648c0cefc8af49c6664c069e7c9b567fc612edaaa9841b050448303d7e2c64",
+      "bytes": 641
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-immediate-200-locate.json",
+      "sha256": "6a0c4d36f7220e968e2d5869df9d5eb5032713a825228e8e31719ca74ef2b715",
+      "bytes": 308
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-immediate-200-status.json",
+      "sha256": "5308fef7bade787f523b0bb7a7b7768f05e952d6402ef045013fe91d69f16e1f",
+      "bytes": 1207
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-immediate-back-100.json",
+      "sha256": "bcb3c2b287df05c5eb4a32b14e2a5927afd4afd09a05eafe3e36635073b77bb3",
+      "bytes": 4609
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-immediate-back-100.png",
+      "sha256": "29486060b9e43da22a4ffd58969c3fc9c0398323cbb9e1de95f50308a132c05c",
+      "bytes": 285398
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-immediate-back-200.json",
+      "sha256": "518a54c2e17e75874840a87e998ca5b84ee94560ee4a7be87cfb27cba00fa899",
+      "bytes": 4648
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-immediate-back-200.png",
+      "sha256": "3f47622b0e57eeee5045776c36143435e022c65c0adb75e0ce395ccd19b805ac",
+      "bytes": 273773
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-inline-edit-100-keyboard.json",
+      "sha256": "8726feae53e04475eb48fa72a1cd3ea79a869f2f0a55f4b8c1db566567ef7a2d",
+      "bytes": 25355
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-inline-edit-100-keyboard.png",
+      "sha256": "1b0f9243e595873cf7591c51252ec121f74df715fb7df69eb05189a295278ac4",
+      "bytes": 254241
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-inline-edit-200-keyboard.json",
+      "sha256": "7f1247918ba29477dd6e29981dcb07d2a6ea6e64949507263a40693ba0b969c8",
+      "bytes": 25316
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-inline-edit-200-keyboard.png",
+      "sha256": "0c1b2b308e2127b1328e3448c67c59db2b938b95e66d7c1d434954b224429912",
+      "bytes": 218110
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-media-100.json",
+      "sha256": "37a1d32e2fb858cc55d4e102d64902553a1fb6a9881ab1fb6ac3644deaec3a75",
+      "bytes": 24898
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-media-100.png",
+      "sha256": "0e7f527b5df418ce0055e1f48b44643055b913854709effa4a8bcd31ea7410a5",
+      "bytes": 164474
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-menu-search-100-keyboard.json",
+      "sha256": "13fadcc8b22b53255960f39c84568fbde597c55d98564878cfd0435b0cba4d3f",
+      "bytes": 5173
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-menu-search-100-keyboard.png",
+      "sha256": "2b6a210901a52ef7f3a5ba99c1845193e61665ca6cd7d34fa74deb2a2c6320c6",
+      "bytes": 206480
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-menu-search-200-keyboard.json",
+      "sha256": "89c8bfc1a9e7c9d55554a51f0eff78ae69be06739e4e7b85ceecdcd8799f640d",
+      "bytes": 5353
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-menu-search-200-keyboard.png",
+      "sha256": "351e687722a39156a65c6da4819e666fac00c01565645e6e400f1de1907dba0f",
+      "bytes": 232968
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-message-actions-100.json",
+      "sha256": "25d2596ab3f93bc80d2f9ab69936f8d7b05ee1a556b7274e17708329c15dcaf3",
+      "bytes": 25160
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-message-actions-100.png",
+      "sha256": "f80d54b97371971b5a0ff6d8a08b06d0f66704bcb18bc88df800fd7abadf1dad",
+      "bytes": 271978
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-report-note-100-keyboard.json",
+      "sha256": "07992ad7718534eebbe643e639753a04e72225738a500608f49771b4d9239c42",
+      "bytes": 2433
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-report-note-100-keyboard.png",
+      "sha256": "a61d688f8b188131bd3179e2bdab7c107a66c45f54f621305e0c025ba05ca0e9",
+      "bytes": 234604
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-report-note-200-keyboard.json",
+      "sha256": "44b75efd27e21a53f62de6263addee7ac3d45f191aa359dc85ce3f5e193ea2b0",
+      "bytes": 2415
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-report-note-200-keyboard.png",
+      "sha256": "1f5a63c8c65caabf04e7e9a3867cbbd11dfbe0ae74e6340488a1b67cb3b5d4c7",
+      "bytes": 224881
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-run.txt",
+      "sha256": "d5bc486ca53ab3d5e69b1084363b3791c681f03e042ec20250a0cf6057c18af8",
+      "bytes": 3370
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-scale-100.json",
+      "sha256": "75a234f0102f782b9e828f9affa06f2c6a525bb06c1830df215c2bc5c727d13b",
+      "bytes": 519
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-scale-200.json",
+      "sha256": "958aa6ac2586e150c4c644a7cb3b72113cce5a41065acc1e9161a013a668cdc7",
+      "bytes": 519
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-studio-color-100-keyboard.json",
+      "sha256": "223f2a33c8c72b71ebe1ecca02cda6f14d1c2d87a58be97cb726480e42e7ae75",
+      "bytes": 5796
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-studio-color-100-keyboard.png",
+      "sha256": "5b7ec40ee27557ef2d72c97f2e959400ccd324898cd37402dc4a4a86d2cfbbce",
+      "bytes": 221727
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-studio-color-200-keyboard.json",
+      "sha256": "19ab007f6034a65dc6b1c8c7312ad1cf4c073767f87bcaab9314078f78460a38",
+      "bytes": 5812
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-studio-color-200-keyboard.png",
+      "sha256": "8d57fbcdbece670f80107af069da7693fbb8aad419fa761c5f72b63669402cf1",
+      "bytes": 258422
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-studio-preview-100.json",
+      "sha256": "abbba05301f79f1fcaebd4c6807fa9b6f8df04271b56edb8eaf95d5b0380cdfb",
+      "bytes": 4846
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-studio-preview-100.png",
+      "sha256": "b5d53e260e9df51792cf5f8703b366ba24beada9627a55d954c6975ca41c88d1",
+      "bytes": 261498
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-studio-preview-200.json",
+      "sha256": "f322d35618337beef7ea8e6d4bf5309f751c185ca56a9b031db79f9e7aad6746",
+      "bytes": 4885
+    },
+    {
+      "path": "pre-final-attempts/switchboard-foundry-studio-preview-200.png",
+      "sha256": "b8308effb33e77e2beccffe9eb88627ff623b37444561dd5bdb2172476921370",
+      "bytes": 279692
+    },
+    {
+      "path": "pre-final-install-status.json",
+      "sha256": "6f51405f16e3bb24e37fadf9480b71a5686f317c4184e957210401446dd86e99",
+      "bytes": 1207
+    },
+    {
+      "path": "pre-matrix-preservation.json",
+      "sha256": "afb6679b152fc753ce1fb83a529ddde12cbb8311736b07096c8715a12dff7923",
+      "bytes": 4478
+    },
+    {
+      "path": "pre-ordinary-final-status.json",
+      "sha256": "573ecd6387a23711ba50330dab6206e543825bf02b7b4273c4c31cecf6868d50",
+      "bytes": 1246
+    },
+    {
+      "path": "pre-ordinary-status.json",
+      "sha256": "18d7d3099d6a37b795e7d9e6f2306ec8a830ea906bbb5b9d96decdcae6c4bad8",
+      "bytes": 1207
+    },
+    {
+      "path": "pre-palette-fixture-preservation.json",
+      "sha256": "cde8e3e9c072102aff5b7f9ca3c9682bc73ac20cb13b50e6cf1ca5eff3dc69f4",
+      "bytes": 4478
+    },
+    {
+      "path": "preinstall-status.json",
+      "sha256": "018eab75090d3bd92fdfdd5bc87134a0831fae41bc062e41cabeb932062c238f",
+      "bytes": 1246
+    },
+    {
+      "path": "preview-V1-daylight-run.txt",
+      "sha256": "f293a7c2cff55cec40cd836b840b7d1574637348cd69182b4ecdf577520ea610",
+      "bytes": 425
+    },
+    {
+      "path": "preview-V1-night-run.txt",
+      "sha256": "e4f76a0164667e9476d3bcfa9a995992a0b11ddfd0da32cde113e4498bad23b9",
+      "bytes": 413
+    },
+    {
+      "path": "preview-V2-daylight-run.txt",
+      "sha256": "ee69cc7586d0992b337d4cf8ff8f938c4ab96290d253a69687cfb3df11633b80",
+      "bytes": 425
+    },
+    {
+      "path": "preview-V2-night-run.txt",
+      "sha256": "7c91d87d7c83782aedc96bb05a237513f841fc71bdd5744d38af61783881df0c",
+      "bytes": 413
+    },
+    {
+      "path": "README.md",
+      "sha256": "25c85c0a6fcdaf99f90cfec7fb8eedcd2058edc0cb8db9c97bf9d6cac56e4f33",
+      "bytes": 2883
+    },
+    {
+      "path": "reset-scale-100.json",
+      "sha256": "2a8d9914ff91512cfb0b5b7f2a221753a314568c7af3dc643b99ba0126157aec",
+      "bytes": 519
+    },
+    {
+      "path": "root-entry-dialog.json",
+      "sha256": "c892153b63e10fda042ae1216a9991260aad86b0d7ef0bcf5ffeda6b58195eb3",
+      "bytes": 21407
+    },
+    {
+      "path": "root-exit.mjs",
+      "sha256": "1e9c46beb920544f13813e082a078cacc7d3b891200462f20ac8b6d6b1e74272",
+      "bytes": 1450
+    },
+    {
+      "path": "root-fixture-correction.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "signer-fixture-final.txt",
+      "sha256": "5431a3052fbab26da742bc13d17fa0bc9611e63b53e22e899451b6e56826feac",
+      "bytes": 307
+    },
+    {
+      "path": "signer-fixture.txt",
+      "sha256": "5431a3052fbab26da742bc13d17fa0bc9611e63b53e22e899451b6e56826feac",
+      "bytes": 307
+    },
+    {
+      "path": "signer-ordinary-final.txt",
+      "sha256": "5431a3052fbab26da742bc13d17fa0bc9611e63b53e22e899451b6e56826feac",
+      "bytes": 307
+    },
+    {
+      "path": "source-carry.json",
+      "sha256": "71b2821bb4c778dec264fc7b213d7970bb4c37abf4d653cf1ecd88ac754b6da7",
+      "bytes": 1201
+    },
+    {
+      "path": "source-trees.json",
+      "sha256": "c68a23e6d1f8a26b6747038d71eeb405cc705f723ad3e217e58ad9bdedfe613a",
+      "bytes": 2478
+    },
+    {
+      "path": "stage_forward_rail-foundry-access-100.json",
+      "sha256": "fdc587a09a5743bd9ea731010c512baf27fe4aeba69f921850f6a51d907f27b9",
+      "bytes": 2959
+    },
+    {
+      "path": "stage_forward_rail-foundry-access-100.png",
+      "sha256": "a16c85b5783a9183dabce6f3ef155692afd818ec1b737a64db160fbd345e92f3",
+      "bytes": 174522
+    },
+    {
+      "path": "stage_forward_rail-foundry-access-200.json",
+      "sha256": "88735360e7ad3056f7981ad123fc75cf6907d75e79225c78fac60871668dc0da",
+      "bytes": 2963
+    },
+    {
+      "path": "stage_forward_rail-foundry-access-200.png",
+      "sha256": "adf0402d6092290a6487f3e866ca9cb3f71e00eb84f3f1a4cfcfcbc088054f0d",
+      "bytes": 223497
+    },
+    {
+      "path": "stage_forward_rail-foundry-channel-search-100-keyboard.json",
+      "sha256": "50a34f81991b5d3a22aed74a4be8039b5ec092ce0e72e6b6bd0b63979f1297c3",
+      "bytes": 11991
+    },
+    {
+      "path": "stage_forward_rail-foundry-channel-search-100-keyboard.png",
+      "sha256": "76aef876e51824a6b6ed9cda260d40d903867d717a00acd05d9aeffc24d6e4d9",
+      "bytes": 206671
+    },
+    {
+      "path": "stage_forward_rail-foundry-channel-search-200-keyboard.json",
+      "sha256": "e99066126103f5ba3adac9713b8f40e5769f0fd76aa03a53770cb36fa69f0487",
+      "bytes": 12195
+    },
+    {
+      "path": "stage_forward_rail-foundry-channel-search-200-keyboard.png",
+      "sha256": "9ec6fce9dd6aa23a7666fda3418ad85b331aa9b65363389f0c5ded6bafcdcc35",
+      "bytes": 215639
+    },
+    {
+      "path": "stage_forward_rail-foundry-composer-100-keyboard.json",
+      "sha256": "60d4c532fbeb7d709d320fa275512998f31e2962aa9c5c393dd89bf122e04835",
+      "bytes": 24767
+    },
+    {
+      "path": "stage_forward_rail-foundry-composer-100-keyboard.png",
+      "sha256": "322b8ef840cbce044dbdec4b595517dfcf48596107fc32a8d774e5d51f8a8b0a",
+      "bytes": 246517
+    },
+    {
+      "path": "stage_forward_rail-foundry-composer-200-keyboard.json",
+      "sha256": "945f5b0118164fde80a2ea006fa67e22e36b077fe3a23d06356d961b63123822",
+      "bytes": 24707
+    },
+    {
+      "path": "stage_forward_rail-foundry-composer-200-keyboard.png",
+      "sha256": "b519b6993d1b8a37d093d57de7de5dc281fffd648a99c8c804642f3e09ee8212",
+      "bytes": 218011
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-material-200.json",
+      "sha256": "d671bd1ea69a9a28b50ba5e3386be27bee5faa6e588a76db2fd47f5b32af3fbe",
+      "bytes": 25880
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-material-200.png",
+      "sha256": "64cfd442a11d3c9a35157bed91ece1381c2574cad8de7010556830c5c78d317f",
+      "bytes": 217528
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-material.json",
+      "sha256": "fc5684a9700313f2f1ef103c27873e42bfc34a9e3ca60dcb3525d256af8fbff2",
+      "bytes": 25981
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-material.png",
+      "sha256": "2bad2f2e49f55bfb362ab600ea5b9f6fb93cc093d61a387d2f1ce52cf812b6b9",
+      "bytes": 196323
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-people-200.json",
+      "sha256": "98ebc29240deaedf4f5d768e7414a85cf513338e853863e46168784b2cd209aa",
+      "bytes": 25694
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-people-200.png",
+      "sha256": "6694ad6aed883f7313d626040d9c17d4d9c8477e418cff7004e5f6860de092a1",
+      "bytes": 266997
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-people.json",
+      "sha256": "160953f1d12d0b62a57d3876e0a0c9d3d422ed8c6d5cf09967eaac6d41053da9",
+      "bytes": 24993
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-people.png",
+      "sha256": "016497b096c4870340681e2c81f28c75712987f315cdc9faaac0e7bf3595b871",
+      "bytes": 225937
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-references-200.json",
+      "sha256": "867c2908850ad590d22bc1ba6b1b752b58d7c99159797ea34addf2304487d246",
+      "bytes": 26285
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-references-200.png",
+      "sha256": "58fe461f93cb0ade5e891591b38814fc6df1f2437ff44e9094cf76a3418c6199",
+      "bytes": 270991
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-references.json",
+      "sha256": "7a35d6eaf18cd05260f12ff596e6cc87cb68d01f26cde1833524a7c79433c405",
+      "bytes": 26392
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-references.png",
+      "sha256": "2910994b35807dc88dcb6b592246f2c5cd60e0fac2a96e11d40182f4650bb826",
+      "bytes": 242850
+    },
+    {
+      "path": "stage_forward_rail-foundry-conversation-100.json",
+      "sha256": "adf844ef9f36963a2c8cd4b3dc0f5877cc62ef89e8c5b95403f0f81ad00b1ef1",
+      "bytes": 25584
+    },
+    {
+      "path": "stage_forward_rail-foundry-conversation-100.png",
+      "sha256": "bae5948ce80c06a25a028fa99fd02f06bb58d1146d2eaf89c93ec57cc5489a99",
+      "bytes": 309662
+    },
+    {
+      "path": "stage_forward_rail-foundry-conversation-200.json",
+      "sha256": "fe90239d3818d35f5c04cb753a8196ea2c2426af47c7966932e55ea0a01bc2ec",
+      "bytes": 25477
+    },
+    {
+      "path": "stage_forward_rail-foundry-conversation-200.png",
+      "sha256": "f53698f798498fca2159140b3bcefe30a60a386f21cb58b3e23d5b4406c0f25b",
+      "bytes": 239897
+    },
+    {
+      "path": "stage_forward_rail-foundry-floor-100.json",
+      "sha256": "2bfbb3e1cb5293e602cadc7456f896f85c5b2b63f1046a99bec7ef8d3d9a8390",
+      "bytes": 11638
+    },
+    {
+      "path": "stage_forward_rail-foundry-floor-100.png",
+      "sha256": "00fa63d2a0048652de5373221ac5e6e05a72a1817c1959d80ccae79a4adc9ace",
+      "bytes": 229551
+    },
+    {
+      "path": "stage_forward_rail-foundry-floor-200.json",
+      "sha256": "2f963f3279bf2afe8c31f7d4a002df1fb42b205131375bfb3a4ac985251b3971",
+      "bytes": 11709
+    },
+    {
+      "path": "stage_forward_rail-foundry-floor-200.png",
+      "sha256": "4e14ef8721673fcbf2b9af47441417f6327ea881869898f8669bd6ff1820b34a",
+      "bytes": 195516
+    },
+    {
+      "path": "stage_forward_rail-foundry-gif-search-100-keyboard.json",
+      "sha256": "b64dcf7e7d6123eb56ff09308679972c59eb8ef561d2155fe27b38f604d503c6",
+      "bytes": 24441
+    },
+    {
+      "path": "stage_forward_rail-foundry-gif-search-100-keyboard.png",
+      "sha256": "e55b9049b65f1104de383e33ee60b566ce568838b4d75d46f0837677d509aa19",
+      "bytes": 162243
+    },
+    {
+      "path": "stage_forward_rail-foundry-gif-search-200-keyboard.json",
+      "sha256": "0b074129241c7851799e96e47cb3fa88e2c638c0a448cb93913c4054468765ed",
+      "bytes": 24567
+    },
+    {
+      "path": "stage_forward_rail-foundry-gif-search-200-keyboard.png",
+      "sha256": "f12a027eede0568542da7d7c11bff78bacfb21e9a741672607d9c25f5912fc63",
+      "bytes": 178337
+    },
+    {
+      "path": "stage_forward_rail-foundry-history-100.json",
+      "sha256": "963ba76a4d5f22b1f6fd5db78d47168ec676512859da7804c1233b269bd3e891",
+      "bytes": 43599
+    },
+    {
+      "path": "stage_forward_rail-foundry-history-100.png",
+      "sha256": "a675af07c1187dcc3a2b8965b071a4163922fa448ae20a5fe86fc2b35b3aa615",
+      "bytes": 349482
+    },
+    {
+      "path": "stage_forward_rail-foundry-history.json",
+      "sha256": "9ccd46b1d1fb715507bc8e976eac986d0b987ec03aa08b1c6e794092a1f979c2",
+      "bytes": 185
+    },
+    {
+      "path": "stage_forward_rail-foundry-immediate-100-inputs.json",
+      "sha256": "39ed4ff2e8b736359966ad705b7d4e5a69e6ee606fde3b321257d3cf6d3ca69e",
+      "bytes": 641
+    },
+    {
+      "path": "stage_forward_rail-foundry-immediate-100-locate.json",
+      "sha256": "67f4215b49d2844eb16881917be577562ce2a32a112653e317e8f8eb54ad94e8",
+      "bytes": 308
+    },
+    {
+      "path": "stage_forward_rail-foundry-immediate-100-status.json",
+      "sha256": "d7e7519508d33f8913c69280558f43652ed2b734e1b3b83ac1d813da7b4724b1",
+      "bytes": 1207
+    },
+    {
+      "path": "stage_forward_rail-foundry-immediate-200-inputs.json",
+      "sha256": "f8186d46af5dad35d51fde8a95c945df48da7601efce09ec11498fac089311b4",
+      "bytes": 641
+    },
+    {
+      "path": "stage_forward_rail-foundry-immediate-200-locate.json",
+      "sha256": "39f8ce0baa3c1a7a4eb2a36d28324b26bae060ec8af36a4721c2496d5b5f7abf",
+      "bytes": 308
+    },
+    {
+      "path": "stage_forward_rail-foundry-immediate-200-status.json",
+      "sha256": "bc63e52dc0e35e2e969227fb05952a38fce57ec3779c74e56cfa7b1b49fa8d53",
+      "bytes": 1207
+    },
+    {
+      "path": "stage_forward_rail-foundry-immediate-back-100.json",
+      "sha256": "101873f66cc835679c5b3aa0caa9be97fa362e7e8080f2d849cfa790e2ab2513",
+      "bytes": 4634
+    },
+    {
+      "path": "stage_forward_rail-foundry-immediate-back-100.png",
+      "sha256": "5dbe35cbc50896ffd9490e8cb3635674434c66698823976400d3ec22292faa6f",
+      "bytes": 284914
+    },
+    {
+      "path": "stage_forward_rail-foundry-immediate-back-200.json",
+      "sha256": "83ca32e38480222c7126b499f87745672cc2a6dd5504ebcf8983f5b06c8c631f",
+      "bytes": 4673
+    },
+    {
+      "path": "stage_forward_rail-foundry-immediate-back-200.png",
+      "sha256": "49e7b00fb596abbe58e01028847ca7840a436ce0bf86b46b3bccabcbedb3bad7",
+      "bytes": 272965
+    },
+    {
+      "path": "stage_forward_rail-foundry-inline-edit-100-keyboard.json",
+      "sha256": "b6e64f1cec837fb349f7d6c22e1cfe8f1b18a0772c0a0397e4015201ca0ffe96",
+      "bytes": 25403
+    },
+    {
+      "path": "stage_forward_rail-foundry-inline-edit-100-keyboard.png",
+      "sha256": "cf23be00f2ca5dab97c98110b9f6ab360f924f9de06eac8d3112d38666e12054",
+      "bytes": 225650
+    },
+    {
+      "path": "stage_forward_rail-foundry-inline-edit-200-keyboard.json",
+      "sha256": "eb075a2bad3dd1ac155ed1ba7834c1155ac69ca0560fab8d116abeec7404361c",
+      "bytes": 25341
+    },
+    {
+      "path": "stage_forward_rail-foundry-inline-edit-200-keyboard.png",
+      "sha256": "bbc5fa9972dffb2d1678817667ddfb564dd9a55856ab653a4bc6fa918486c494",
+      "bytes": 218953
+    },
+    {
+      "path": "stage_forward_rail-foundry-media-100.json",
+      "sha256": "73496f8f1ec14ddefcf54b6498a7ab18c924e0961a7530e58da6ec9fd1066bcf",
+      "bytes": 24923
+    },
+    {
+      "path": "stage_forward_rail-foundry-media-100.png",
+      "sha256": "93f1e1fe918a4981dece7168ec51eb448ec3ae3f65c08e3d704d80f9017aad74",
+      "bytes": 165563
+    },
+    {
+      "path": "stage_forward_rail-foundry-menu-search-100-keyboard.json",
+      "sha256": "487eb22233254fd86d7182eb71b38949216933eea35c7870d0b373f0172cb2b7",
+      "bytes": 5198
+    },
+    {
+      "path": "stage_forward_rail-foundry-menu-search-100-keyboard.png",
+      "sha256": "84f9d4eb3b69f1284cc86646910a82be8128a436d1fd59f2f1749c8ae5c1c997",
+      "bytes": 207383
+    },
+    {
+      "path": "stage_forward_rail-foundry-menu-search-200-keyboard.json",
+      "sha256": "ef6fc2525e3d6489d829606499ee0fad6d92c7d251190db8e0fcaef61ccf0962",
+      "bytes": 5378
+    },
+    {
+      "path": "stage_forward_rail-foundry-menu-search-200-keyboard.png",
+      "sha256": "87fb98e5eead819fb083dbe4331112e99202d6cf720979f1ddd0eb9ad59c5798",
+      "bytes": 233545
+    },
+    {
+      "path": "stage_forward_rail-foundry-message-actions-100.json",
+      "sha256": "736d1679ad0e9ded59d821f65e4307a34c066582eb2da2b88a22e19f842c14ff",
+      "bytes": 25107
+    },
+    {
+      "path": "stage_forward_rail-foundry-message-actions-100.png",
+      "sha256": "bed8423a38bc677f95a3ef4a80a6950248fce73230f00c67e663f7cec87622c7",
+      "bytes": 228293
+    },
+    {
+      "path": "stage_forward_rail-foundry-receipt.json",
+      "sha256": "6ae03f588fafef40955a61864f661dd7412d8d6dcb59bd72dc532afb5a200100",
+      "bytes": 625011
+    },
+    {
+      "path": "stage_forward_rail-foundry-report-note-100-keyboard.json",
+      "sha256": "b30c30f72721000ec35094de7661d390c83ea187f23a3ac2a846efeb94a0a434",
+      "bytes": 2458
+    },
+    {
+      "path": "stage_forward_rail-foundry-report-note-100-keyboard.png",
+      "sha256": "1e209411ee6b1f85c937dca023d9d8abb6d0df597199aa0220f5aa8a2ca8d98b",
+      "bytes": 233670
+    },
+    {
+      "path": "stage_forward_rail-foundry-report-note-200-keyboard.json",
+      "sha256": "0472fa385afbb65e5b9b45a05080e92c6f4e4c1a7b055fc443a684ecc93f3f49",
+      "bytes": 2440
+    },
+    {
+      "path": "stage_forward_rail-foundry-report-note-200-keyboard.png",
+      "sha256": "c124c83e13939dbf415059617d5aede034762d94cf797493f27d769aed477d05",
+      "bytes": 224457
+    },
+    {
+      "path": "stage_forward_rail-foundry-root-before-back.png",
+      "sha256": "234ccc6b5f6040b39632ca66bbd91cb9eb811cc758850e2d81de0f8cd08bc264",
+      "bytes": 229064
+    },
+    {
+      "path": "stage_forward_rail-foundry-root-return.json",
+      "sha256": "d9d51c9f1eccd7d3536ff3984e495c6bc57081288e816bb73b941b71d09bb2f6",
+      "bytes": 367
+    },
+    {
+      "path": "stage_forward_rail-foundry-root-run.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stage_forward_rail-foundry-run.txt",
+      "sha256": "a4f7dffebb3791b94fc4403e2079e7596106ac15961d86f65117a1e5c9cbc8fe",
+      "bytes": 3887
+    },
+    {
+      "path": "stage_forward_rail-foundry-scale-100.json",
+      "sha256": "09ce8d8c300023de84898bbc88586aa4232b7647517d2111ff3e9ce91d27e5ad",
+      "bytes": 519
+    },
+    {
+      "path": "stage_forward_rail-foundry-scale-200.json",
+      "sha256": "5616e4a53e435441016dd0effb4394ba4fa92dfbd81213b983fa3fbadc151128",
+      "bytes": 519
+    },
+    {
+      "path": "stage_forward_rail-foundry-scale-restore.json",
+      "sha256": "1a3398afc8fc6aff2436ee2eb83c00ce4812cc64ab53bc9aceedb167eaa0c83f",
+      "bytes": 515
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-color-100-keyboard.json",
+      "sha256": "92f7710d5c8b660a314abd9218d865cf9aac01a171b22c386980270864f5bc5e",
+      "bytes": 5821
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-color-100-keyboard.png",
+      "sha256": "d0e7ec921fcfcd2d50056bfc2a547cee1bb2b26d8690e41ace2ff8304a5078e5",
+      "bytes": 220800
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-color-200-keyboard.json",
+      "sha256": "4dbb020b636f249ff0667dc3675971457e46cffdec4557cac80c8eb005f9e475",
+      "bytes": 5837
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-color-200-keyboard.png",
+      "sha256": "b2ea1eb2bc3d92fea8b13ca0c639f6d300a5913e039f1ac48906a40c3eabc098",
+      "bytes": 257425
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-preview-100.json",
+      "sha256": "a5fcc630562f863ecb47af7a1d4c6239372560081ea79175b1df0b772e69c1bf",
+      "bytes": 4871
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-preview-100.png",
+      "sha256": "6f9e469a7b389d2c6c6873f337a6e8ed836ac0f00fbff0ad3b5978d332d444ac",
+      "bytes": 260865
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-preview-200.json",
+      "sha256": "9ecf12eaceb33660c6ece3ba951375f99315ecdafc462541ff42d5ce9afac6fd",
+      "bytes": 4910
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-preview-200.png",
+      "sha256": "4ed21582af0bbd31510df8bad2f45839f71a8131bad18ffc263a837716e0c407",
+      "bytes": 278755
+    },
+    {
+      "path": "stage_forward_rail-porcelain-access-100.json",
+      "sha256": "997f7b75899e223825b6fbd97fab26eabdc2dad124b2b20b5bc101c1b8808a43",
+      "bytes": 2958
+    },
+    {
+      "path": "stage_forward_rail-porcelain-access-100.png",
+      "sha256": "f2f632b8876a10b3005bdc9e08030c5b27f98af16f4ca58827577805057d54bc",
+      "bytes": 169834
+    },
+    {
+      "path": "stage_forward_rail-porcelain-access-200.json",
+      "sha256": "6c07702a7a12c74ddc36451e9be7ac1185bb45d13f1833ba04faf28c101e4822",
+      "bytes": 2916
+    },
+    {
+      "path": "stage_forward_rail-porcelain-access-200.png",
+      "sha256": "1b008efaef7df49ae13732e90f0392ce38b94e817b2147ec8f976fbcf372e0ec",
+      "bytes": 211070
+    },
+    {
+      "path": "stage_forward_rail-porcelain-channel-search-100-keyboard.json",
+      "sha256": "4d2d19f2e0d27ead3c4a852aeddb4caf27035377ef3618d370702321552b576b",
+      "bytes": 12018
+    },
+    {
+      "path": "stage_forward_rail-porcelain-channel-search-100-keyboard.png",
+      "sha256": "9444c069b0906afdab907d1bac0e054b307200faabf6228d86e04802c384145d",
+      "bytes": 209902
+    },
+    {
+      "path": "stage_forward_rail-porcelain-channel-search-200-keyboard.json",
+      "sha256": "3ba13ffece913bddd08daae98206170f60cb3a562c4e55347882edcbabdbaff8",
+      "bytes": 12127
+    },
+    {
+      "path": "stage_forward_rail-porcelain-channel-search-200-keyboard.png",
+      "sha256": "fc2a96081e45dbecc0b700b2847bc2df28122bc3c9d5a81ef7284a0e922e297f",
+      "bytes": 204972
+    },
+    {
+      "path": "stage_forward_rail-porcelain-composer-100-keyboard.json",
+      "sha256": "0f93d6a42f807fb64ec4e9292d916f6514d30bf0b14f66396a2e3fb1c6899df6",
+      "bytes": 25603
+    },
+    {
+      "path": "stage_forward_rail-porcelain-composer-100-keyboard.png",
+      "sha256": "f358dd41e406b0a1b5eb451823a79c90209513425304a944353372bbc3d73852",
+      "bytes": 246207
+    },
+    {
+      "path": "stage_forward_rail-porcelain-composer-200-keyboard.json",
+      "sha256": "2547e7bea40c3f22375904cc0ba5e8507bb319d3b08634491a0f1e5762b31844",
+      "bytes": 24706
+    },
+    {
+      "path": "stage_forward_rail-porcelain-composer-200-keyboard.png",
+      "sha256": "8d1ce335050b78030f5c7e639af22e7d85a998056202c366f89d210f56a46def",
+      "bytes": 218663
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-material-200.json",
+      "sha256": "7177a9bf4afbb43e8c63acfbce386a2ffd0c212629095b1c75325dbca06d1bff",
+      "bytes": 25880
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-material-200.png",
+      "sha256": "93cb1bdb171307dfee7ad823c5e96793deebe30c4c5c42f89dec15c9d3d26cd3",
+      "bytes": 215680
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-material.json",
+      "sha256": "a17cf4fc8a1bec6dc1b2a43499645ae96a3242f8163554a655ca8ae66c08321a",
+      "bytes": 25980
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-material.png",
+      "sha256": "91ddf9594f884a56415eda9501329ea3715eb236c823f5f3adcdd8272c5ed798",
+      "bytes": 193541
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-people-200.json",
+      "sha256": "b4caf1499b0980ea132f9025b64cf47522ad38806dc5cad749bd106863531115",
+      "bytes": 25693
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-people-200.png",
+      "sha256": "359973ba9d8bd7903a6344fd3d3ceeb4559fb451904a4eef041cea67f7ca770e",
+      "bytes": 270195
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-people.json",
+      "sha256": "6f29f55e8e7437d68a2f86caad29a7567bc200565f5b2bd85987456897a4ff1b",
+      "bytes": 24991
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-people.png",
+      "sha256": "09618e64dc7201b1d2b023600e76e214754759ecd91a58d75c0140771f5e3047",
+      "bytes": 228267
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-references-200.json",
+      "sha256": "2c903e7af4b5c135454316b72e8913c1567cd14ba6213dece3f40c2b71bde590",
+      "bytes": 26284
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-references-200.png",
+      "sha256": "e0c215103e2d58f62f529e2ba32dc768f139d364f354e710d16913ec4d3c75da",
+      "bytes": 272189
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-references.json",
+      "sha256": "aca13a905269cc79cd09ce7653880a6daa0134fbc2c178e62f483f544b449969",
+      "bytes": 26392
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-references.png",
+      "sha256": "de5f05fd446b74d66a2260979cabf2728ccc91184b325474a0b6f1ba295fa482",
+      "bytes": 241851
+    },
+    {
+      "path": "stage_forward_rail-porcelain-conversation-100.json",
+      "sha256": "f34d2cbed051eaad99d8b0d023718dfc5062f287214346b8cbbefc9d3eccae04",
+      "bytes": 25583
+    },
+    {
+      "path": "stage_forward_rail-porcelain-conversation-100.png",
+      "sha256": "d31289ab0feae2d4f3063ec870eb8abebe6c5bd7ec5c5653db44259efeddd321",
+      "bytes": 306857
+    },
+    {
+      "path": "stage_forward_rail-porcelain-conversation-200.json",
+      "sha256": "560edf7e691643e8de2b07c7af45d48ef8ccc9afd1403f76c9f3e0c79711f0ca",
+      "bytes": 25490
+    },
+    {
+      "path": "stage_forward_rail-porcelain-conversation-200.png",
+      "sha256": "d07db776791193dabd13de67573d660750d49aca7d31f06eb2f7f68713a0a5bd",
+      "bytes": 242535
+    },
+    {
+      "path": "stage_forward_rail-porcelain-floor-100.json",
+      "sha256": "7c0bb2f48d80576bd40e161c60e54e57e1d46fd000168d309146f7760e79d0c1",
+      "bytes": 11665
+    },
+    {
+      "path": "stage_forward_rail-porcelain-floor-100.png",
+      "sha256": "24337d0875a4dbede042e39cff214d19333035de78c6245e32a4e893b8d39996",
+      "bytes": 242690
+    },
+    {
+      "path": "stage_forward_rail-porcelain-floor-200.json",
+      "sha256": "eb67cf25ce11db54456e6e358d6d234ce0e12a275e4648199124c58c76f22955",
+      "bytes": 11685
+    },
+    {
+      "path": "stage_forward_rail-porcelain-floor-200.png",
+      "sha256": "5efe2f9960b731bf7e103114698e684cb6bea14fbb310006207e75c25bea0fd5",
+      "bytes": 199028
+    },
+    {
+      "path": "stage_forward_rail-porcelain-gif-search-100-keyboard.json",
+      "sha256": "f1a49f97aa0da9736eb33b46450c5b00603c0e9daaec6b27d8017cdce8b45f97",
+      "bytes": 24440
+    },
+    {
+      "path": "stage_forward_rail-porcelain-gif-search-100-keyboard.png",
+      "sha256": "698d4911313bed60dd955e5c8ee07aabc1c79275394fa0da2d3a9dfe0a8f1d18",
+      "bytes": 167563
+    },
+    {
+      "path": "stage_forward_rail-porcelain-gif-search-200-keyboard.json",
+      "sha256": "acbbc4210df84f08d30ceeb2d2500d83def599fcb4cc29a50b866e6150b675cb",
+      "bytes": 24560
+    },
+    {
+      "path": "stage_forward_rail-porcelain-gif-search-200-keyboard.png",
+      "sha256": "abf6efb3a6a05f615d696687a94a31ca0eec7552799e25af84c23241bdf8131d",
+      "bytes": 184921
+    },
+    {
+      "path": "stage_forward_rail-porcelain-history-100.json",
+      "sha256": "aa019496483270e4e7aa4713540d0991668572c8fe7c4bf19788d4d173a119ec",
+      "bytes": 43598
+    },
+    {
+      "path": "stage_forward_rail-porcelain-history-100.png",
+      "sha256": "417c15bede85e54e1d765f70bd20020e1d99bb457bc19d26e04eecfbf80b48c6",
+      "bytes": 342926
+    },
+    {
+      "path": "stage_forward_rail-porcelain-history.json",
+      "sha256": "9ccd46b1d1fb715507bc8e976eac986d0b987ec03aa08b1c6e794092a1f979c2",
+      "bytes": 185
+    },
+    {
+      "path": "stage_forward_rail-porcelain-immediate-100-inputs.json",
+      "sha256": "87f63d244d00654bcfceb5961199303a6cb6209b39d12feef6b1f2f500582e23",
+      "bytes": 641
+    },
+    {
+      "path": "stage_forward_rail-porcelain-immediate-100-locate.json",
+      "sha256": "b35b2e04a80b53ae57e67c804e6188e3f18ffe99456bbb258ad0599a9b0e1459",
+      "bytes": 308
+    },
+    {
+      "path": "stage_forward_rail-porcelain-immediate-100-status.json",
+      "sha256": "a3af5168b50144abe26c8e6c54654c6fa97aec145d152564572aa7c618ee3a17",
+      "bytes": 1207
+    },
+    {
+      "path": "stage_forward_rail-porcelain-immediate-200-inputs.json",
+      "sha256": "5d6ae2ea1f01fec52591ee991b76c54ae43da43a4f63bcc5edb35ad10c5e57e5",
+      "bytes": 641
+    },
+    {
+      "path": "stage_forward_rail-porcelain-immediate-200-locate.json",
+      "sha256": "3c9936773724257e01b9111bd347052c2ca049350d4272b5f420b5b6bcbae2cb",
+      "bytes": 308
+    },
+    {
+      "path": "stage_forward_rail-porcelain-immediate-200-status.json",
+      "sha256": "4675e048d621a579db86dce494ce3cc2849d839be1b82219d899425628d63ed6",
+      "bytes": 1207
+    },
+    {
+      "path": "stage_forward_rail-porcelain-immediate-back-100.json",
+      "sha256": "399dcc00e30a84617c00df94773af339d965cfac74a4890e8331fc8ff96a0601",
+      "bytes": 4633
+    },
+    {
+      "path": "stage_forward_rail-porcelain-immediate-back-100.png",
+      "sha256": "55dc4148b62f960707e229b9f444e23059ad15b821dab5689180f482b510fa99",
+      "bytes": 288961
+    },
+    {
+      "path": "stage_forward_rail-porcelain-immediate-back-200.json",
+      "sha256": "ea6931769cf40fd813c9210aa16645186a1940bfed8163833ead0d89c44be8d7",
+      "bytes": 4675
+    },
+    {
+      "path": "stage_forward_rail-porcelain-immediate-back-200.png",
+      "sha256": "c680a2ffcfd42635917f4bc3b691f08c411e2921cbd7b7a74df4eef14bfb6660",
+      "bytes": 265991
+    },
+    {
+      "path": "stage_forward_rail-porcelain-inline-edit-100-keyboard.json",
+      "sha256": "4373dd90af779d5c38d07453d44dc62b040a826c6441ed167ce9a0be70c02d4e",
+      "bytes": 24987
+    },
+    {
+      "path": "stage_forward_rail-porcelain-inline-edit-100-keyboard.png",
+      "sha256": "ad2075202af414e3e858745cf37e4393542d51bf105a1fb6d1599783bb89d78d",
+      "bytes": 229034
+    },
+    {
+      "path": "stage_forward_rail-porcelain-inline-edit-200-keyboard.json",
+      "sha256": "d088a11bde13ea61bb629b94786bec43a4fe90efe2534e5bcf614710363e7908",
+      "bytes": 25361
+    },
+    {
+      "path": "stage_forward_rail-porcelain-inline-edit-200-keyboard.png",
+      "sha256": "c83ff1a3489df63720665e1d751c533a5290568e2b00c77ea2c4f3c85ff498a4",
+      "bytes": 220464
+    },
+    {
+      "path": "stage_forward_rail-porcelain-media-100.json",
+      "sha256": "1c547183539df5fd59851e7cd421b24c09a9b4e304d69da5e00c1abe32719064",
+      "bytes": 24922
+    },
+    {
+      "path": "stage_forward_rail-porcelain-media-100.png",
+      "sha256": "e01a2ecac1f710cefc92fef73c8fc13cc3f22e3845c3e2465cfbf548de1a9bfa",
+      "bytes": 167406
+    },
+    {
+      "path": "stage_forward_rail-porcelain-menu-search-100-keyboard.json",
+      "sha256": "5214c1b54a448721007d07eb8072efd2db926f5c7452440125873e208059264f",
+      "bytes": 5197
+    },
+    {
+      "path": "stage_forward_rail-porcelain-menu-search-100-keyboard.png",
+      "sha256": "f3e75d340549321882bc50d7e020e612f678bcbd9a43a2a386d9b7343ec1f32a",
+      "bytes": 203050
+    },
+    {
+      "path": "stage_forward_rail-porcelain-menu-search-200-keyboard.json",
+      "sha256": "091788437be48da47fbdc95749de79697603865feb7ff5ef851ee112c5cebdce",
+      "bytes": 5377
+    },
+    {
+      "path": "stage_forward_rail-porcelain-menu-search-200-keyboard.png",
+      "sha256": "5c98d946d2fa486731703c33ecf4aa86fb07cab92debd5467890ee0c5e0e0d86",
+      "bytes": 229063
+    },
+    {
+      "path": "stage_forward_rail-porcelain-message-actions-100.json",
+      "sha256": "24b593c5d8723d49298b8d9809197b0d41fb52da0311dcd8444a3a85939143b8",
+      "bytes": 25086
+    },
+    {
+      "path": "stage_forward_rail-porcelain-message-actions-100.png",
+      "sha256": "4e56e31a80167de470c92feabfa230ad65c8fad888540726008fbb3696bf0330",
+      "bytes": 240344
+    },
+    {
+      "path": "stage_forward_rail-porcelain-receipt.json",
+      "sha256": "07b485f83e754dbe16882a50b94a45b3d19742049a0e0a98ef125a4578eec2e2",
+      "bytes": 625438
+    },
+    {
+      "path": "stage_forward_rail-porcelain-report-note-100-keyboard.json",
+      "sha256": "c6a4b9a068f63410b725b6a5304c14d9d1d7af9dc1d24a08e6db19dd7f5d2e39",
+      "bytes": 2460
+    },
+    {
+      "path": "stage_forward_rail-porcelain-report-note-100-keyboard.png",
+      "sha256": "b8e6bf1910f50a7b048c7eef80b5ec0033b5063c55b5b86fa9d7b9690c0b63fc",
+      "bytes": 228748
+    },
+    {
+      "path": "stage_forward_rail-porcelain-report-note-200-keyboard.json",
+      "sha256": "98af077afa5b94ddcc3c777d1021866c663efad9af376d51575f6ed1f7037db8",
+      "bytes": 2436
+    },
+    {
+      "path": "stage_forward_rail-porcelain-report-note-200-keyboard.png",
+      "sha256": "c11a8a36e1d98cca62e8dd2ac0871cfa33bb6b881f60b25ac1bb258fd726b563",
+      "bytes": 218264
+    },
+    {
+      "path": "stage_forward_rail-porcelain-root-before-back.png",
+      "sha256": "5960d63e05e60bf271e120f028dd90f5a008bbaac42530b91eba3ff68a4fd110",
+      "bytes": 244385
+    },
+    {
+      "path": "stage_forward_rail-porcelain-root-return.json",
+      "sha256": "758e1f891b386b8f7ef1ff849c15ff95381cdfd72fd5cfb43b0f1413a4baaccd",
+      "bytes": 393
+    },
+    {
+      "path": "stage_forward_rail-porcelain-root-run.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stage_forward_rail-porcelain-run.txt",
+      "sha256": "adaeb6861afcbbd09a2c2aee3742cc8626f19c24c9b73d5047bae671cecc536f",
+      "bytes": 3953
+    },
+    {
+      "path": "stage_forward_rail-porcelain-scale-100.json",
+      "sha256": "41a3bc28c1b0604edcdd9b46f403ac9d0236e71bd8cb74e5d038086a7bf765f4",
+      "bytes": 519
+    },
+    {
+      "path": "stage_forward_rail-porcelain-scale-200.json",
+      "sha256": "55eb086e7a144e63952ab7af312fdcef3815225c79303c6cb8299e92f4214730",
+      "bytes": 519
+    },
+    {
+      "path": "stage_forward_rail-porcelain-scale-restore.json",
+      "sha256": "6f27adb198d09db1e9a7a5e9065286fd76fc73e727431bf03cfbdd5ef2b37b9c",
+      "bytes": 515
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-color-100-keyboard.json",
+      "sha256": "edecea22a70058eb4985d964a9a15a3d2a7aaf9f486845726ad945b06504b4b3",
+      "bytes": 5818
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-color-100-keyboard.png",
+      "sha256": "e6f118c4dcaa96a254933646fbf7e296d4659091486df3d273ff934d83f37ab9",
+      "bytes": 232641
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-color-200-keyboard.json",
+      "sha256": "4388cf45862fe8cfd60da9144fb28bf198a9893088ed3fb51ad4b18383b352f9",
+      "bytes": 5852
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-color-200-keyboard.png",
+      "sha256": "67ccd5683e687f4742f0068f3daf523cfd76bafc844dbf38d50e9d159209c5dd",
+      "bytes": 265416
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-preview-100.json",
+      "sha256": "67891ce3fd37975eccb2fe531ccde52915e8f512bab5e34a9b4c284b7cc04e0c",
+      "bytes": 4864
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-preview-100.png",
+      "sha256": "e84f8b919bca24cdd69b9766b441df89fcae257f66cb8ad2ffc9612f7b60a0b7",
+      "bytes": 298539
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-preview-200.json",
+      "sha256": "bd85b9af7220b2e374d6fb5e5c9cd8868992217647aabad3c48225b1f7146968",
+      "bytes": 4980
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-preview-200.png",
+      "sha256": "14c790a56a35283b62b44eeb6ae3a7a114737af0245a387ac778b0c2827b8a73",
+      "bytes": 311808
+    },
+    {
+      "path": "studio-reload.txt",
+      "sha256": "62f67ceec59611595100dcc940e7211930692f3078984726c9be11b13e2bb58b",
+      "bytes": 2272
+    },
+    {
+      "path": "switchboard-foundry-access-100.json",
+      "sha256": "ce9b46b4d24578eb42f8a2adc2707396f0400a8a5078ea9cba099c065dcb50ab",
+      "bytes": 2952
+    },
+    {
+      "path": "switchboard-foundry-access-100.png",
+      "sha256": "f625864aa57fb3b2508bae796115b6e055488d8a27fe3c4dbcc8a1ed8099f083",
+      "bytes": 175061
+    },
+    {
+      "path": "switchboard-foundry-access-200.json",
+      "sha256": "a10c1425c1b900c7bfe530247471e5979b3eefa02060bd767150c8faa15c8601",
+      "bytes": 2956
+    },
+    {
+      "path": "switchboard-foundry-access-200.png",
+      "sha256": "c55e18000ef8fc6f562dbf0e651f2d70b807511dc7f32a062b09a9cc5ea59bff",
+      "bytes": 223299
+    },
+    {
+      "path": "switchboard-foundry-channel-search-100-keyboard.json",
+      "sha256": "127f913aa488b6ecaeb886d46ebb42f43a4368f687588f7562918a46e952688d",
+      "bytes": 5329
+    },
+    {
+      "path": "switchboard-foundry-channel-search-100-keyboard.png",
+      "sha256": "d86ab6dc719a418f1ced54b7af4b3d0dbb49778aea3fe143ca46a50151d3169e",
+      "bytes": 202779
+    },
+    {
+      "path": "switchboard-foundry-channel-search-200-keyboard.json",
+      "sha256": "9118e05149c59963f6df220428f3abdd96a5a399eb17b2cfa9a931c87e08a4f4",
+      "bytes": 5477
+    },
+    {
+      "path": "switchboard-foundry-channel-search-200-keyboard.png",
+      "sha256": "4211d255f04a62075de10e2a0dccd433f4759baaf171893a012ddf0572246e2b",
+      "bytes": 215990
+    },
+    {
+      "path": "switchboard-foundry-composer-100-keyboard.json",
+      "sha256": "463ccd8ed3f262d2c123c88b88258755f40f0394bcc9ea3d6d1c6b3c90cfccd7",
+      "bytes": 24760
+    },
+    {
+      "path": "switchboard-foundry-composer-100-keyboard.png",
+      "sha256": "46972eedd0baf89d972617c6f7680431e992a83cb3a34466476284b3a5c5a5c0",
+      "bytes": 247615
+    },
+    {
+      "path": "switchboard-foundry-composer-200-keyboard.json",
+      "sha256": "6a971a94ba156ffb426ee2336dc7666734f5a7b6d18ee851f7cbfba18512ec53",
+      "bytes": 24700
+    },
+    {
+      "path": "switchboard-foundry-composer-200-keyboard.png",
+      "sha256": "58f336f765b3ba2fd4bc382783673fc4880e01e20c33ea9aa3c3534fb319529f",
+      "bytes": 217899
+    },
+    {
+      "path": "switchboard-foundry-context-material-200.json",
+      "sha256": "e98ee2cf15b6ffb4ce7c82869e7956f833915968229a107b70649c3c65454b1b",
+      "bytes": 25873
+    },
+    {
+      "path": "switchboard-foundry-context-material-200.png",
+      "sha256": "079a6c227dc671b12fd21138272b09b5f415f4b0a1746a15d957e83bc61cb52f",
+      "bytes": 216860
+    },
+    {
+      "path": "switchboard-foundry-context-material.json",
+      "sha256": "09dd1b1cedff9408a8db4627b265891ab2e4a391115893e2851d8c6e3bcae0ec",
+      "bytes": 25974
+    },
+    {
+      "path": "switchboard-foundry-context-material.png",
+      "sha256": "3e00023fc09e71e19dfadc2721ab4ae8b6b99715dc0a29914534c39de7a39567",
+      "bytes": 194635
+    },
+    {
+      "path": "switchboard-foundry-context-people-200.json",
+      "sha256": "9fd5ff470e40bd27ca851228886ca01c4a2a0d70058c5100972ad523083cf9e9",
+      "bytes": 25687
+    },
+    {
+      "path": "switchboard-foundry-context-people-200.png",
+      "sha256": "7b02fa00db0a7d85f3dcf78d6df4dbc528f3afa06108863b0f78eb8fc87eedea",
+      "bytes": 266453
+    },
+    {
+      "path": "switchboard-foundry-context-people.json",
+      "sha256": "c929dcc9a6f7e0015eff663f435a35307c5fdeee42f204db959f45167399fdcb",
+      "bytes": 24986
+    },
+    {
+      "path": "switchboard-foundry-context-people.png",
+      "sha256": "06eb6a6f2b2101396ea16132dd9313baa611bf40feb2ffd424b42c074a39d029",
+      "bytes": 226117
+    },
+    {
+      "path": "switchboard-foundry-context-references-200.json",
+      "sha256": "7b5384d08a207794fa17649a9f6311724a8aff7a679dacf93eb71463542625f4",
+      "bytes": 26278
+    },
+    {
+      "path": "switchboard-foundry-context-references-200.png",
+      "sha256": "dc0a3154b86ace9941aeb43d7cd699086556faa605e06fee9b46b00f849008ea",
+      "bytes": 270250
+    },
+    {
+      "path": "switchboard-foundry-context-references.json",
+      "sha256": "68c8b0b9d866a2e364216fa399cde0e3c06e5ebf14d10df0ba08a12f6d5d2b87",
+      "bytes": 26385
+    },
+    {
+      "path": "switchboard-foundry-context-references.png",
+      "sha256": "cb8ccd4b935b8f76818b554b7a04cca0cabe4a2c53cb0ecfe0f3df25c299ea72",
+      "bytes": 242258
+    },
+    {
+      "path": "switchboard-foundry-conversation-100.json",
+      "sha256": "924e9e799a18a682d37ff3fcc31703376214e26663de93c597af541c2ddc7223",
+      "bytes": 25577
+    },
+    {
+      "path": "switchboard-foundry-conversation-100.png",
+      "sha256": "40674153cff14b784c9ca4919586167fda11e02ed572572359015476a44538bf",
+      "bytes": 309392
+    },
+    {
+      "path": "switchboard-foundry-conversation-200.json",
+      "sha256": "02ea65406f42822065c52c1704e2345af92ad0c8fc36118f0976ac21ecb0071c",
+      "bytes": 25470
+    },
+    {
+      "path": "switchboard-foundry-conversation-200.png",
+      "sha256": "7da7a0275dc408b8b75ebcf5171133902386845cd6b3efaa742ea63be4aa472a",
+      "bytes": 239749
+    },
+    {
+      "path": "switchboard-foundry-floor-100.json",
+      "sha256": "fad68c2127c5b6860bd4fce8823f62aa43407ddb4f00a82060afa4caa3fc0977",
+      "bytes": 4977
+    },
+    {
+      "path": "switchboard-foundry-floor-100.png",
+      "sha256": "1ab30e4ef07fed71ed465e3ca6ea7f8116c7d1a0ccf2aba9fcc5fbdec42eb588",
+      "bytes": 240040
+    },
+    {
+      "path": "switchboard-foundry-floor-200.json",
+      "sha256": "257f1322c6daf8968ee0bbc1f56e46a448ab9318e8f4845f50fde86bc9faaaae",
+      "bytes": 5010
+    },
+    {
+      "path": "switchboard-foundry-floor-200.png",
+      "sha256": "aec491b74642366a9ef129a8055f94d4f9cc9dc6540ea20fff678f4c011e9b3e",
+      "bytes": 220689
+    },
+    {
+      "path": "switchboard-foundry-gif-search-100-keyboard.json",
+      "sha256": "05b41c0ed88061710ddf3839557b38ef6233784a034449e629aa7e6db7b60a4c",
+      "bytes": 24434
+    },
+    {
+      "path": "switchboard-foundry-gif-search-100-keyboard.png",
+      "sha256": "b9450471a0adc4f5eacd9594f568caccf8e295e969c21d66e4959b8a96554322",
+      "bytes": 161348
+    },
+    {
+      "path": "switchboard-foundry-gif-search-200-keyboard.json",
+      "sha256": "63ff51293160548d39d385a29c38d5f2faf4162f3efa66f058a0b6d467c1d6aa",
+      "bytes": 24560
+    },
+    {
+      "path": "switchboard-foundry-gif-search-200-keyboard.png",
+      "sha256": "bb2a68e8d2499a9565fd26a6050be82e072492c724a931ca534f1d8484e9f936",
+      "bytes": 178120
+    },
+    {
+      "path": "switchboard-foundry-history-100.json",
+      "sha256": "893f9063d1ec9458ce907729c12fe620a753b2a5f64499b724c6cd82a92fe3c3",
+      "bytes": 43592
+    },
+    {
+      "path": "switchboard-foundry-history-100.png",
+      "sha256": "0a2efb75d5e91753d0ed4b00a1372b986d672b18db310c40848382ec3c54b056",
+      "bytes": 348710
+    },
+    {
+      "path": "switchboard-foundry-history.json",
+      "sha256": "9ccd46b1d1fb715507bc8e976eac986d0b987ec03aa08b1c6e794092a1f979c2",
+      "bytes": 185
+    },
+    {
+      "path": "switchboard-foundry-immediate-100-inputs.json",
+      "sha256": "88c3b9aac231730a85c1a4eea94282c660a2a7760310536580dd4aeefc83a23e",
+      "bytes": 641
+    },
+    {
+      "path": "switchboard-foundry-immediate-100-locate.json",
+      "sha256": "d2d31349dd6e3dea4b4cf2130820d284efc5f30033aba59019d8d9573d2f4c9f",
+      "bytes": 308
+    },
+    {
+      "path": "switchboard-foundry-immediate-100-status.json",
+      "sha256": "902a9a7c4e4931edee83009bde7f45480d0c2856db1b3d43b61886818a4b9c14",
+      "bytes": 1207
+    },
+    {
+      "path": "switchboard-foundry-immediate-200-inputs.json",
+      "sha256": "da5d886c4d2563b9849c57dba5f625b1b4937d6924f7729237e6a6bef6219b81",
+      "bytes": 641
+    },
+    {
+      "path": "switchboard-foundry-immediate-200-locate.json",
+      "sha256": "56bce9deeefbe4f252bcf29bd65117cc80a43eef5cbdee05565aff6a12a1f047",
+      "bytes": 308
+    },
+    {
+      "path": "switchboard-foundry-immediate-200-status.json",
+      "sha256": "e8aeddd9c1e9f1c4ef47cd0d9c2f85bf6a911ee47d1de3f2f05b4ea1cc363fca",
+      "bytes": 1207
+    },
+    {
+      "path": "switchboard-foundry-immediate-back-100.json",
+      "sha256": "b557fe13bd6b8fb04751339e5b62ae240452b93f7cece0cef1b154da86d64737",
+      "bytes": 4627
+    },
+    {
+      "path": "switchboard-foundry-immediate-back-100.png",
+      "sha256": "3a6eaee52647758b6c8868903523bcf0a1c2c91e43c889ddc9d24de29aa09754",
+      "bytes": 285451
+    },
+    {
+      "path": "switchboard-foundry-immediate-back-200.json",
+      "sha256": "3c6053350a9e187a48d6f7a0869c527d055fdf4560e667c9aa69464909a13877",
+      "bytes": 4666
+    },
+    {
+      "path": "switchboard-foundry-immediate-back-200.png",
+      "sha256": "fd29ec01824c61dab2f7c163e567556d3d505f7e522d7e9d519ba653d07db199",
+      "bytes": 273950
+    },
+    {
+      "path": "switchboard-foundry-inline-edit-100-keyboard.json",
+      "sha256": "ec0fda170bd73d98fd969a12b9ca7e7a44f23519e9dd1ae180b847d68e60b4f5",
+      "bytes": 25358
+    },
+    {
+      "path": "switchboard-foundry-inline-edit-100-keyboard.png",
+      "sha256": "181aff31a876683a005c9b11a0731b54c1e91735d8bd8c76cbb0963f7b3503ab",
+      "bytes": 223389
+    },
+    {
+      "path": "switchboard-foundry-inline-edit-200-keyboard.json",
+      "sha256": "379c765d5c0fd3606d57a219d0ef35f28d7a130790e4bbd64c953d67540dfe34",
+      "bytes": 25334
+    },
+    {
+      "path": "switchboard-foundry-inline-edit-200-keyboard.png",
+      "sha256": "537bcdba8dad1897956654590bad1571bb1a66ed55e71053934c6235c1e65117",
+      "bytes": 218364
+    },
+    {
+      "path": "switchboard-foundry-media-100.json",
+      "sha256": "09cdf9185624e1dfe002b663376607c5e7c9ba106c91eba46bf9e0366c2e5ea1",
+      "bytes": 24916
+    },
+    {
+      "path": "switchboard-foundry-media-100.png",
+      "sha256": "4e951dd3cfb4f579c9cb27c45d472102207f508e25321a4f92cb68d9e60e85d9",
+      "bytes": 164756
+    },
+    {
+      "path": "switchboard-foundry-menu-search-100-keyboard.json",
+      "sha256": "1d3ddc268dde29807f3fec5d25b294419853adc9c74b034a65ac720fc9ab13ed",
+      "bytes": 5191
+    },
+    {
+      "path": "switchboard-foundry-menu-search-100-keyboard.png",
+      "sha256": "2cbc7addd6b5c036ada5982363ccb4f56e5e1742b4b23ec486132957a464e020",
+      "bytes": 207123
+    },
+    {
+      "path": "switchboard-foundry-menu-search-200-keyboard.json",
+      "sha256": "7efcafe3e2ea04a60962b7b0252ab819ae01ec26b253296f61c014ed390d48c2",
+      "bytes": 5371
+    },
+    {
+      "path": "switchboard-foundry-menu-search-200-keyboard.png",
+      "sha256": "0268f80da3c3befae15c30f7165972a8f24411bbeebf4c9156c667c5e7826c5b",
+      "bytes": 233079
+    },
+    {
+      "path": "switchboard-foundry-message-actions-100.json",
+      "sha256": "2d1e235270ed93becb599fe1ea54c4b79a690f7e61ed00841f7111007e3dfc1b",
+      "bytes": 25194
+    },
+    {
+      "path": "switchboard-foundry-message-actions-100.png",
+      "sha256": "d4bf256851ed0270df4dc2392814571e3ae8603794135b5d085479fbdaeed111",
+      "bytes": 227061
+    },
+    {
+      "path": "switchboard-foundry-receipt.json",
+      "sha256": "214f1cc5949422196b7ba94c14f3cd86fcceef78316df8500005ccdc420ba07a",
+      "bytes": 594198
+    },
+    {
+      "path": "switchboard-foundry-report-note-100-keyboard.json",
+      "sha256": "3e15e805fbf207dacd771e8aa6a956c1546e3d852917bb67b3552fa0111a1545",
+      "bytes": 2451
+    },
+    {
+      "path": "switchboard-foundry-report-note-100-keyboard.png",
+      "sha256": "4239dd8731ecbc90cc711c468de73f65d44bfa49b22cc7c84a2a8732b4d16b0c",
+      "bytes": 234965
+    },
+    {
+      "path": "switchboard-foundry-report-note-200-keyboard.json",
+      "sha256": "59b47f060745d9dd3f273e23b1caa1d982921cc0fb763b1f2f941daab92f9a2b",
+      "bytes": 2433
+    },
+    {
+      "path": "switchboard-foundry-report-note-200-keyboard.png",
+      "sha256": "d1da9d3bc4501c82c6071c26547ece6338be775de795456f79134250d1e46c2f",
+      "bytes": 224995
+    },
+    {
+      "path": "switchboard-foundry-root-before-back.png",
+      "sha256": "f098325f49754680331e6382d3a1a6e794b2456752a9b13a7215e8ef399c26a1",
+      "bytes": 241123
+    },
+    {
+      "path": "switchboard-foundry-root-retry.txt",
+      "sha256": "2f56e82576215a81eed3da53ae20510d153384159ac236d830bb198421a0fa90",
+      "bytes": 519
+    },
+    {
+      "path": "switchboard-foundry-root-return.json",
+      "sha256": "9b35d741ad8e50857597f632a8a39c6c00934bb9e2e6a107797a3ec8c7d093d2",
+      "bytes": 393
+    },
+    {
+      "path": "switchboard-foundry-root-run.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "switchboard-foundry-run.txt",
+      "sha256": "8ee31d1ba88435e8ef8cc8d99148e6d14faf9d0ece86545f1b63d3fb0b06c052",
+      "bytes": 3656
+    },
+    {
+      "path": "switchboard-foundry-scale-100.json",
+      "sha256": "56de75ec1655afe40a284795ea37270e8263c3842121771beb6e100d11065c29",
+      "bytes": 519
+    },
+    {
+      "path": "switchboard-foundry-scale-200.json",
+      "sha256": "140601d88841b5536a5b6be6e994c0de6b9e72ff1ef259809d4758e3077b0d65",
+      "bytes": 519
+    },
+    {
+      "path": "switchboard-foundry-scale-restore.json",
+      "sha256": "239af8373ac632a2b98bf2de5b27f322349ff245bf1c6bdbec0bfdfae363b223",
+      "bytes": 515
+    },
+    {
+      "path": "switchboard-foundry-studio-color-100-keyboard.json",
+      "sha256": "9c08bfd4fd0e652bb873a14697f40628a0efdaba72d730113beacdc6b8b7bd0b",
+      "bytes": 5814
+    },
+    {
+      "path": "switchboard-foundry-studio-color-100-keyboard.png",
+      "sha256": "47a535c79b392498c68be56d1ac0624e7b67813cdf2367cd07d2ddca6a78f5a5",
+      "bytes": 221837
+    },
+    {
+      "path": "switchboard-foundry-studio-color-200-keyboard.json",
+      "sha256": "e2d1f81a7b88ea913c24ff029714eadee3ae423d258d152f90e925affeb00fb9",
+      "bytes": 5830
+    },
+    {
+      "path": "switchboard-foundry-studio-color-200-keyboard.png",
+      "sha256": "0ad644aeb45668dad66eef8b2f0d2e3272bc21eed10af5f58110b4c5007c837d",
+      "bytes": 258574
+    },
+    {
+      "path": "switchboard-foundry-studio-preview-100.json",
+      "sha256": "1943d364d826095dde830b77ae447e6f5bdae03a98fe2fd0ae06970a4304276f",
+      "bytes": 4864
+    },
+    {
+      "path": "switchboard-foundry-studio-preview-100.png",
+      "sha256": "5d7e7556c0363c0dd73df45393095852c591024bec0bb1ed661036c492080b3e",
+      "bytes": 261406
+    },
+    {
+      "path": "switchboard-foundry-studio-preview-200.json",
+      "sha256": "2c6a9421bc37cb3067fe15e5e2077d01778fc8c5ccef4c2564801adfd20b2003",
+      "bytes": 4903
+    },
+    {
+      "path": "switchboard-foundry-studio-preview-200.png",
+      "sha256": "af112b63f93d7c1165f2a9acec26b808e7a6a1809ae6f1a4f1d84c5cac8e5f95",
+      "bytes": 279606
+    },
+    {
+      "path": "switchboard-porcelain-access-100.json",
+      "sha256": "c1dfa214cf66aeb7ce6c4364726b151e61e3c338195b21968ee08ed1873b66b5",
+      "bytes": 2951
+    },
+    {
+      "path": "switchboard-porcelain-access-100.png",
+      "sha256": "bdf18e99c407632450e4829c1d54595ba1906daba53659ac97b16083d4595d26",
+      "bytes": 170910
+    },
+    {
+      "path": "switchboard-porcelain-access-200.json",
+      "sha256": "027b11afa3afdbf6f5909b6b7eeea7942d8685f59c9f3b94dcfd2cecb1b9040a",
+      "bytes": 2909
+    },
+    {
+      "path": "switchboard-porcelain-access-200.png",
+      "sha256": "485cad28414d32cc32344600fb50a00ebc65059636095e31b070821a082e573a",
+      "bytes": 211918
+    },
+    {
+      "path": "switchboard-porcelain-channel-search-100-keyboard.json",
+      "sha256": "e816da30499b78e68c1896ddef2e2038ef93280d5fd261e75e8241f552ec384b",
+      "bytes": 5332
+    },
+    {
+      "path": "switchboard-porcelain-channel-search-100-keyboard.png",
+      "sha256": "89594600be77057ce4aaeba17ab1909ae59968f6e7b182d901dd619f8ff4894f",
+      "bytes": 203775
+    },
+    {
+      "path": "switchboard-porcelain-channel-search-200-keyboard.json",
+      "sha256": "15dedc57713874dfd7ab82fe06f8296fe1e6301dd0efc2500cf0029e61ee36d6",
+      "bytes": 5470
+    },
+    {
+      "path": "switchboard-porcelain-channel-search-200-keyboard.png",
+      "sha256": "39e76224c58416f2ad2948e25ecfe4757cb622e713f9082c87f73a93043f2500",
+      "bytes": 204913
+    },
+    {
+      "path": "switchboard-porcelain-composer-100-keyboard.json",
+      "sha256": "3e3d4d5da3cbae1aa407961045938077f0945d28f0d448b39affda43daa55d7b",
+      "bytes": 24759
+    },
+    {
+      "path": "switchboard-porcelain-composer-100-keyboard.png",
+      "sha256": "f726e3ff5acaa6b9268fd43ee7336f2555f7a71e1cd917431580602ee0e53d0d",
+      "bytes": 246234
+    },
+    {
+      "path": "switchboard-porcelain-composer-200-keyboard.json",
+      "sha256": "2948f94420e6b99f1be5a6d955d2eb0e9da218f7d7a3c4564d5e4f3b909a22f8",
+      "bytes": 24699
+    },
+    {
+      "path": "switchboard-porcelain-composer-200-keyboard.png",
+      "sha256": "1a3c13c6eb51fed7c94ce523ece113d3e08fc6c771397cb021e8a667842f8cb1",
+      "bytes": 217769
+    },
+    {
+      "path": "switchboard-porcelain-context-material-200.json",
+      "sha256": "96178e5abce4438f12c32a6646a66366f23a98510856f1e7ab4ac8910690d64f",
+      "bytes": 25873
+    },
+    {
+      "path": "switchboard-porcelain-context-material-200.png",
+      "sha256": "c1da0ff444a58ce8f8e22d9a97a76ee0c8ff0855fe9aa54664173732830e5c38",
+      "bytes": 215258
+    },
+    {
+      "path": "switchboard-porcelain-context-material.json",
+      "sha256": "f3dd685aba0b9bca61ecd29eb9dae1fe872520259d759ea6df43e477f2a8b521",
+      "bytes": 25973
+    },
+    {
+      "path": "switchboard-porcelain-context-material.png",
+      "sha256": "b7ca8e9fe6fe543e9e1113e87c9a6d5fe59e09a77ad9c1b6a670e8dacd46be57",
+      "bytes": 191954
+    },
+    {
+      "path": "switchboard-porcelain-context-people-200.json",
+      "sha256": "47967669b8ed19b97abd5d1a807714d868f36c685b55c5275d30fc89b8b7a1bf",
+      "bytes": 25686
+    },
+    {
+      "path": "switchboard-porcelain-context-people-200.png",
+      "sha256": "c48a3f10a43b5b36bc020238dfc6c03f0e68580d771a54331c93eb110331a026",
+      "bytes": 269668
+    },
+    {
+      "path": "switchboard-porcelain-context-people.json",
+      "sha256": "160012e1bf3f034c3aef1d44c6fed5ef4a455e40bcdf8b3752597e24207695fd",
+      "bytes": 24984
+    },
+    {
+      "path": "switchboard-porcelain-context-people.png",
+      "sha256": "b8ddccb30f1d93ba5aa5b1c9bb12803d4b6373389e52a53182203b10098e1e13",
+      "bytes": 227753
+    },
+    {
+      "path": "switchboard-porcelain-context-references-200.json",
+      "sha256": "59951f939e2123d48159c6c1d9125318746f35055d758851f35bb66bc875e68a",
+      "bytes": 26277
+    },
+    {
+      "path": "switchboard-porcelain-context-references-200.png",
+      "sha256": "dd127200adbc74fbd5170126a8dfb59f3f23d265d436ee7e019eea93c3159444",
+      "bytes": 270667
+    },
+    {
+      "path": "switchboard-porcelain-context-references.json",
+      "sha256": "bb5149b2c19992a3b031838e18b0bb9f3d052d3530adce8a9fc32c9231be6b11",
+      "bytes": 26385
+    },
+    {
+      "path": "switchboard-porcelain-context-references.png",
+      "sha256": "04ef64ce01b0d32b930e6080d3bf10e5d4908c7d3a2defc12dd6dcc55676a7b4",
+      "bytes": 240182
+    },
+    {
+      "path": "switchboard-porcelain-conversation-100.json",
+      "sha256": "757269e66381900a6cdfbde6215c9c88a15eb79ae0794b2f9bd391afabd35b59",
+      "bytes": 25576
+    },
+    {
+      "path": "switchboard-porcelain-conversation-100.png",
+      "sha256": "e79e65e71b436410e1e2224ea0fadb5244c167666e20203b56e0a90723226409",
+      "bytes": 306857
+    },
+    {
+      "path": "switchboard-porcelain-conversation-200.json",
+      "sha256": "35f6a9a838587578588d63225a358e345d7b6aa8c3f76fd31f2ae7af5ddbebe8",
+      "bytes": 25483
+    },
+    {
+      "path": "switchboard-porcelain-conversation-200.png",
+      "sha256": "460ccd68a6d875af72fe0aa58b1d6a7c436bbbd3321c938f53d8dd25540004f8",
+      "bytes": 241539
+    },
+    {
+      "path": "switchboard-porcelain-floor-100.json",
+      "sha256": "d86564ed7455e7dcecacc52d3b2907517142bc9a154e012c56bbf0378bb81721",
+      "bytes": 4980
+    },
+    {
+      "path": "switchboard-porcelain-floor-100.png",
+      "sha256": "df548c474a934297b36bd5b8f17b8d64817ddd8885b2754fd1d1956288d156c5",
+      "bytes": 243276
+    },
+    {
+      "path": "switchboard-porcelain-floor-200.json",
+      "sha256": "54f538c5c73a9ae2dd5d03ef666dd317a04f55225f17605b2d81969f5ae4e7a0",
+      "bytes": 5009
+    },
+    {
+      "path": "switchboard-porcelain-floor-200.png",
+      "sha256": "efb560d9bd78bce7e31d31894296dd0623df8b28792e1ec53d007dc5ac14107e",
+      "bytes": 210407
+    },
+    {
+      "path": "switchboard-porcelain-gif-search-100-keyboard.json",
+      "sha256": "e72a32d4a91011c8bc513789f120c80987944a35b68ef2ae41e6d3bb0dd4a428",
+      "bytes": 24433
+    },
+    {
+      "path": "switchboard-porcelain-gif-search-100-keyboard.png",
+      "sha256": "5ba6711e85458b139c5f428eb76b91d232464e44a0c333a4a70537607391189a",
+      "bytes": 167663
+    },
+    {
+      "path": "switchboard-porcelain-gif-search-200-keyboard.json",
+      "sha256": "56154c86cb5b6454d0877aa73765bb4702d198a862fec37d3d5d50e9284b211e",
+      "bytes": 24553
+    },
+    {
+      "path": "switchboard-porcelain-gif-search-200-keyboard.png",
+      "sha256": "774914b5a9e41f6e7deddde797fe6f7a7859c7fde8965c5d0e97100f0ad182c5",
+      "bytes": 185051
+    },
+    {
+      "path": "switchboard-porcelain-history-100.json",
+      "sha256": "d11f5e93c70356f6cabb2dfd773b5a1c4a6d753f5675f7bf07f3a1dc457cecb2",
+      "bytes": 43591
+    },
+    {
+      "path": "switchboard-porcelain-history-100.png",
+      "sha256": "28b0badcce7b697f48d9107629b4a4c5cf3c47787a1bed35263e71cb88e683a0",
+      "bytes": 342858
+    },
+    {
+      "path": "switchboard-porcelain-history.json",
+      "sha256": "9ccd46b1d1fb715507bc8e976eac986d0b987ec03aa08b1c6e794092a1f979c2",
+      "bytes": 185
+    },
+    {
+      "path": "switchboard-porcelain-immediate-100-inputs.json",
+      "sha256": "623333295f344c5c4c3f62a5ff3faa58675369e65741569327a20eff19087e95",
+      "bytes": 641
+    },
+    {
+      "path": "switchboard-porcelain-immediate-100-locate.json",
+      "sha256": "38689f0e68e756fc98d6ced941aa993be37da15d12299f0c4ed12f325ca08f47",
+      "bytes": 308
+    },
+    {
+      "path": "switchboard-porcelain-immediate-100-status.json",
+      "sha256": "564cded5a3308eee1b775baadd191493e3d0f0d73c8db1124a9c917b2bd487d0",
+      "bytes": 1207
+    },
+    {
+      "path": "switchboard-porcelain-immediate-200-inputs.json",
+      "sha256": "d8678e69f7372f4b25589e2014dcfb648b4caa38d204c0d650465f9fff3fd97d",
+      "bytes": 641
+    },
+    {
+      "path": "switchboard-porcelain-immediate-200-locate.json",
+      "sha256": "9cd6c244b2df4c2cee1a544d9b10e1a8ea44b354e58ab66b2b7dc127f27c68a3",
+      "bytes": 308
+    },
+    {
+      "path": "switchboard-porcelain-immediate-200-status.json",
+      "sha256": "ff11327bf564033b6be0b32fa65b7b5df2c58c91406e47b78bd411742228118e",
+      "bytes": 1207
+    },
+    {
+      "path": "switchboard-porcelain-immediate-back-100.json",
+      "sha256": "6f4fcda3bb18cfecf55b6bc8e9c2dc15677a8acfc0928843413d90bb9ba9b586",
+      "bytes": 4626
+    },
+    {
+      "path": "switchboard-porcelain-immediate-back-100.png",
+      "sha256": "8d19fc376f5d59948abdc0a648f37ac5fe74469857b0f4cf4277db7e194bf272",
+      "bytes": 289118
+    },
+    {
+      "path": "switchboard-porcelain-immediate-back-200.json",
+      "sha256": "2d9376d9e5686ee229f2b96cff1a5f09ea24ef2ed98e0489fa8e146ac428eff8",
+      "bytes": 4668
+    },
+    {
+      "path": "switchboard-porcelain-immediate-back-200.png",
+      "sha256": "a3635c435d95879005b2a51c0f6467fa09fb12a81677099a8d6c6cc88d7304fb",
+      "bytes": 266922
+    },
+    {
+      "path": "switchboard-porcelain-inline-edit-100-keyboard.json",
+      "sha256": "f985c11006172b75437ee66620fd0adea6847fab8d84b9303590dfba516a8de8",
+      "bytes": 25367
+    },
+    {
+      "path": "switchboard-porcelain-inline-edit-100-keyboard.png",
+      "sha256": "4c3e286df47a41ad47801a7c8299b947b183d0792aa0597ff82c75e8425397aa",
+      "bytes": 227101
+    },
+    {
+      "path": "switchboard-porcelain-inline-edit-200-keyboard.json",
+      "sha256": "626e3f97bf38ba8b49d8feb59f720fb1eb2392da0ec0815d7514e92cf10c4dcc",
+      "bytes": 25354
+    },
+    {
+      "path": "switchboard-porcelain-inline-edit-200-keyboard.png",
+      "sha256": "b9575123e7e6683a4388c7016d2819d015b1042c2f2efe03c81945d88d58bd93",
+      "bytes": 218995
+    },
+    {
+      "path": "switchboard-porcelain-media-100.json",
+      "sha256": "02117ff7f6fe6dae597218c9c82122e55ad85d4cc0808ca591f9a984a3998e19",
+      "bytes": 24915
+    },
+    {
+      "path": "switchboard-porcelain-media-100.png",
+      "sha256": "1a596dab98a554ff189798a8abcde07015a22fe2645f0c5546651f60b7d22331",
+      "bytes": 167122
+    },
+    {
+      "path": "switchboard-porcelain-menu-search-100-keyboard.json",
+      "sha256": "85873ec6ca09d3a17d0399616664eb4c56671cd45e34593a995f22948e31747f",
+      "bytes": 5190
+    },
+    {
+      "path": "switchboard-porcelain-menu-search-100-keyboard.png",
+      "sha256": "f904b6de2ebe55e1e42d18b3f9af41219322dc1cebc713dd3e1c1b3a335bcc61",
+      "bytes": 202166
+    },
+    {
+      "path": "switchboard-porcelain-menu-search-200-keyboard.json",
+      "sha256": "f4788c832ae70fd5a571335acaf487c90403f537bb6664fbb956dd58405db3fa",
+      "bytes": 5370
+    },
+    {
+      "path": "switchboard-porcelain-menu-search-200-keyboard.png",
+      "sha256": "6be9105ffd12e2f6652479545577e087d7663a802c930c5ffaaef1230d637746",
+      "bytes": 229485
+    },
+    {
+      "path": "switchboard-porcelain-message-actions-100.json",
+      "sha256": "67177e007c6a5502d47968f69cd75b49fc20d434dd15773696b62f9277b53832",
+      "bytes": 24776
+    },
+    {
+      "path": "switchboard-porcelain-message-actions-100.png",
+      "sha256": "542058dc5cfa2dadbe113f903992aa94dc63dd19ec2ac0b8900f3fbe5585470c",
+      "bytes": 238459
+    },
+    {
+      "path": "switchboard-porcelain-receipt.json",
+      "sha256": "af42230457886f4611cbb3b17a9d140bc17f9e94bb25d4bbcf6fec96be422c5d",
+      "bytes": 593800
+    },
+    {
+      "path": "switchboard-porcelain-report-note-100-keyboard.json",
+      "sha256": "4e727e9549eccca2d66b3716a639f44296c80b7d051bfadc37793bf960314ed7",
+      "bytes": 2453
+    },
+    {
+      "path": "switchboard-porcelain-report-note-100-keyboard.png",
+      "sha256": "6a108858ff4dc15eb5d9b88e2097b05a82f27e3b1c5902b751e8c804fa9cefd8",
+      "bytes": 230616
+    },
+    {
+      "path": "switchboard-porcelain-report-note-200-keyboard.json",
+      "sha256": "cca5379cfd82fe3d0b352ef14fd0777149519bfbcdbf30f5bc9447a54039e95c",
+      "bytes": 2429
+    },
+    {
+      "path": "switchboard-porcelain-report-note-200-keyboard.png",
+      "sha256": "41ed7c7ec983262d337d812e37936647cdd2ae8deccb0ff5a256dbb5bb5e4d07",
+      "bytes": 219933
+    },
+    {
+      "path": "switchboard-porcelain-root-before-back.png",
+      "sha256": "e67604b414424bd91ca017a7c91db72fac1e819f54ea1f1eddf3ca3e3ec9b39f",
+      "bytes": 244174
+    },
+    {
+      "path": "switchboard-porcelain-root-return.json",
+      "sha256": "c28c9230ff90e05f9ef1e9abd563a01fa0fd0a2c3cb5920830bed4ece2bd4e0d",
+      "bytes": 367
+    },
+    {
+      "path": "switchboard-porcelain-root-run.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "switchboard-porcelain-run.txt",
+      "sha256": "256618a6b2fb68d9ce815e993b8187cf3310a8580ca2ba2a5283dda857959e0a",
+      "bytes": 3722
+    },
+    {
+      "path": "switchboard-porcelain-scale-100.json",
+      "sha256": "ad53329cb352f115e26fe8161a64432a7718fa9dd2ef85c4b049f68423b73af0",
+      "bytes": 519
+    },
+    {
+      "path": "switchboard-porcelain-scale-200.json",
+      "sha256": "2588aea4fd48ca6407d2c5f83aa9094207337d0c0fdb869ecc06fa2c6be3d170",
+      "bytes": 519
+    },
+    {
+      "path": "switchboard-porcelain-scale-restore.json",
+      "sha256": "b1979f6554c1c087375489f5864a96dd3f593bd81e5751456731b4c79da5c2b1",
+      "bytes": 515
+    },
+    {
+      "path": "switchboard-porcelain-studio-color-100-keyboard.json",
+      "sha256": "ee15fa39c6cb43d7546452084503e6c37ec6fd4dbdf1436a2061d335c924b3c4",
+      "bytes": 5811
+    },
+    {
+      "path": "switchboard-porcelain-studio-color-100-keyboard.png",
+      "sha256": "061020ea314e5af6705c989013aee76a5a0927f13579eb1aa807e02dda1e5ed4",
+      "bytes": 232640
+    },
+    {
+      "path": "switchboard-porcelain-studio-color-200-keyboard.json",
+      "sha256": "0fffe99135f738805b9ddcb8b1270877b4c47f800fe1167c5f027c1c1154e10a",
+      "bytes": 5845
+    },
+    {
+      "path": "switchboard-porcelain-studio-color-200-keyboard.png",
+      "sha256": "2c7751b49bd4ede99605fcfccd1b934010f113cbf7e78cf0ba23f3d554eaf1d5",
+      "bytes": 266207
+    },
+    {
+      "path": "switchboard-porcelain-studio-preview-100.json",
+      "sha256": "15f8bbae72803d17d80d80b7e528e48cba1a8f969ac31d59540c49c634d00b14",
+      "bytes": 4857
+    },
+    {
+      "path": "switchboard-porcelain-studio-preview-100.png",
+      "sha256": "a86dd28510b0de960d1b7eca11e292fbe37a1561720ddd8d8e907c7cd56c74c4",
+      "bytes": 298702
+    },
+    {
+      "path": "switchboard-porcelain-studio-preview-200.json",
+      "sha256": "b33368226295d2bd3a931304cbec070dc96a3b1fe991a86a32596d39a5ceb768",
+      "bytes": 4973
+    },
+    {
+      "path": "switchboard-porcelain-studio-preview-200.png",
+      "sha256": "ee00c2ec65a449cc27b46fd764b86f8b724ff40432564ee7ba35245a22a563df",
+      "bytes": 312098
+    },
+    {
+      "path": "V1-daylight-100-frame-popover.json",
+      "sha256": "93fdff64d9ffe552de861ae9fce215335197c9cf773dad0cc28f3b8896cd8f58",
+      "bytes": 356
+    },
+    {
+      "path": "V1-daylight-100-frame.json",
+      "sha256": "841c92e523df53ca8d29012e8a77903cf4dfbcbc849d99fd37554ae55ae58c05",
+      "bytes": 95462
+    },
+    {
+      "path": "V1-daylight-100-frame.png",
+      "sha256": "4b693004508ca5c3fa59e5756bf23797e666bc5641af1bb81b00d20ac89ade9d",
+      "bytes": 285341
+    },
+    {
+      "path": "V1-daylight-100-preview-popover.json",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "bytes": 4
+    },
+    {
+      "path": "V1-daylight-100-preview.json",
+      "sha256": "8081eafa4907a698e1edb56670f8de0547e514e6e8e78303a9dd201f2f057340",
+      "bytes": 31649
+    },
+    {
+      "path": "V1-daylight-100-preview.png",
+      "sha256": "63b74e5301dc35823644638b6b45ee2a5a5d6dd718ecc19781ff99fff49880f0",
+      "bytes": 276770
+    },
+    {
+      "path": "V1-daylight-100-receipt.json",
+      "sha256": "f923edebfda02a5f8880973a69ecf0d19f4959928348d181dafd3fca9df74642",
+      "bytes": 403134
+    },
+    {
+      "path": "V1-daylight-100-scale-100.json",
+      "sha256": "ce76f55ba961faaf2fd796cd93f3e42a909cca6db489ed55feacee1536fd790d",
+      "bytes": 519
+    },
+    {
+      "path": "V1-daylight-100-scale-restore.json",
+      "sha256": "d990b84a4a9fc68d9e9425b8a689318c07c1b65158882ceb6807031ba6ed3236",
+      "bytes": 515
+    },
+    {
+      "path": "V1-daylight-100-state-popover.json",
+      "sha256": "93fdff64d9ffe552de861ae9fce215335197c9cf773dad0cc28f3b8896cd8f58",
+      "bytes": 356
+    },
+    {
+      "path": "V1-daylight-100-state.json",
+      "sha256": "70d3fbcb48d50e32db7c885ed9085a20013d97af5b868a9494d3ce85a84b26a8",
+      "bytes": 127514
+    },
+    {
+      "path": "V1-daylight-100-state.png",
+      "sha256": "05b180c974e546448bd790bc2d370baf2709d24e8669567ac5bc78812b22ce54",
+      "bytes": 261831
+    },
+    {
+      "path": "V1-daylight-100-view-popover.json",
+      "sha256": "93fdff64d9ffe552de861ae9fce215335197c9cf773dad0cc28f3b8896cd8f58",
+      "bytes": 356
+    },
+    {
+      "path": "V1-daylight-100-view.json",
+      "sha256": "60ed3530eeacc4457a6ad70cc6d2da0396d8c09c8c8c7a96eab75cb065f16e68",
+      "bytes": 57228
+    },
+    {
+      "path": "V1-daylight-100-view.png",
+      "sha256": "1fd6e9c1aa15f5beb56de477371644914c3d38519d31e1ebe31fce27f27086fe",
+      "bytes": 270954
+    },
+    {
+      "path": "V1-night-100-frame-popover.json",
+      "sha256": "93fdff64d9ffe552de861ae9fce215335197c9cf773dad0cc28f3b8896cd8f58",
+      "bytes": 356
+    },
+    {
+      "path": "V1-night-100-frame.json",
+      "sha256": "282e9117eeb866b12cb8777833de3d0b47970ab415a0467bf36051eaacdf375e",
+      "bytes": 95065
+    },
+    {
+      "path": "V1-night-100-frame.png",
+      "sha256": "870e43079492dd65cb0e1b74f0ab695699c053c6d90e55ab8d4873d5e0cf45b1",
+      "bytes": 224134
+    },
+    {
+      "path": "V1-night-100-preview-popover.json",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "bytes": 4
+    },
+    {
+      "path": "V1-night-100-preview.json",
+      "sha256": "758788c49da9c18a0bee3b7f4373bd1b9b730f3ad4f9154e35c91c873b6be5a3",
+      "bytes": 31541
+    },
+    {
+      "path": "V1-night-100-preview.png",
+      "sha256": "9e303dd44afacb8fee801928952d75919dada6118b5237a7acf0262cf5960691",
+      "bytes": 245784
+    },
+    {
+      "path": "V1-night-100-receipt.json",
+      "sha256": "80767584465a1ac92ae37f3b482a08d091231b7bd891ae0f5221f6d4b05361f2",
+      "bytes": 401952
+    },
+    {
+      "path": "V1-night-100-scale-100.json",
+      "sha256": "2c048ca65a30f784c504a2a9b8197eb788d9ddc149c5df5e1a5f0ae48e96022d",
+      "bytes": 519
+    },
+    {
+      "path": "V1-night-100-scale-restore.json",
+      "sha256": "a41395e069501b78db07b26bbec129f28f111bce3e9b0eaf361b005222f5c113",
+      "bytes": 515
+    },
+    {
+      "path": "V1-night-100-state-popover.json",
+      "sha256": "93fdff64d9ffe552de861ae9fce215335197c9cf773dad0cc28f3b8896cd8f58",
+      "bytes": 356
+    },
+    {
+      "path": "V1-night-100-state.json",
+      "sha256": "4f944de6f1bbc26268c52bc62efb194459e1ce6c219721c70c7d3282312679e6",
+      "bytes": 126935
+    },
+    {
+      "path": "V1-night-100-state.png",
+      "sha256": "08bdd8d2ccb4ab4ade8fbd7e696fde29671a4d9a6872097a0d9846725abdd07b",
+      "bytes": 199689
+    },
+    {
+      "path": "V1-night-100-view-popover.json",
+      "sha256": "93fdff64d9ffe552de861ae9fce215335197c9cf773dad0cc28f3b8896cd8f58",
+      "bytes": 356
+    },
+    {
+      "path": "V1-night-100-view.json",
+      "sha256": "8c5d6547b2121bf1fa487e4b06d89f3440ffa829065903a9b52e2542de52c4ac",
+      "bytes": 56985
+    },
+    {
+      "path": "V1-night-100-view.png",
+      "sha256": "2b9d3ac23607ef106a2e2a2af3602dbf672ee3c3e357e95c6b17a5c963a72181",
+      "bytes": 207618
+    },
+    {
+      "path": "V2-daylight-100-frame-popover.json",
+      "sha256": "93fdff64d9ffe552de861ae9fce215335197c9cf773dad0cc28f3b8896cd8f58",
+      "bytes": 356
+    },
+    {
+      "path": "V2-daylight-100-frame.json",
+      "sha256": "d9805806c0579976b0c8b438b18c82aad01d462350465de76aefb162f55f4d87",
+      "bytes": 95467
+    },
+    {
+      "path": "V2-daylight-100-frame.png",
+      "sha256": "7d7567d7143b1e0b2db4e544cbbb99207916bc70265f9e5b22b6312dcf94b6b0",
+      "bytes": 287922
+    },
+    {
+      "path": "V2-daylight-100-preview-popover.json",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "bytes": 4
+    },
+    {
+      "path": "V2-daylight-100-preview.json",
+      "sha256": "537c6258c7ebca64cd509139e9b3300b74ecd132b538463c71330fea5447d008",
+      "bytes": 31654
+    },
+    {
+      "path": "V2-daylight-100-preview.png",
+      "sha256": "0a000f1e273b4da29bfb9d33787cee7e4362cd14856dd0ea3be3c78655d1672b",
+      "bytes": 278217
+    },
+    {
+      "path": "V2-daylight-100-receipt.json",
+      "sha256": "af8977849b819f13dd733bf834e9bc95e65dd7e53d092f367b3b67cc50ffe025",
+      "bytes": 403063
+    },
+    {
+      "path": "V2-daylight-100-scale-100.json",
+      "sha256": "255ab60319aca9abc2a8be4527ab7155dcca3fe7b3ea939707af24ff1d6f7b82",
+      "bytes": 519
+    },
+    {
+      "path": "V2-daylight-100-scale-restore.json",
+      "sha256": "5ca54649ab89c7f0b41b5d6723f5da3096cd7cf75e238b692bd8fd03fea4cc77",
+      "bytes": 515
+    },
+    {
+      "path": "V2-daylight-100-state-popover.json",
+      "sha256": "93fdff64d9ffe552de861ae9fce215335197c9cf773dad0cc28f3b8896cd8f58",
+      "bytes": 356
+    },
+    {
+      "path": "V2-daylight-100-state.json",
+      "sha256": "6179e8ddd081ee381c85491ef662f9613cbdece822e8890a189e320691a705be",
+      "bytes": 127519
+    },
+    {
+      "path": "V2-daylight-100-state.png",
+      "sha256": "8fc090bba315b96942d37e76d42a089ec0c20eb26ff7b14f8c3a3f8373bcec6a",
+      "bytes": 263888
+    },
+    {
+      "path": "V2-daylight-100-view-popover.json",
+      "sha256": "93fdff64d9ffe552de861ae9fce215335197c9cf773dad0cc28f3b8896cd8f58",
+      "bytes": 356
+    },
+    {
+      "path": "V2-daylight-100-view.json",
+      "sha256": "43576ac643fc72456ab91830c04bf7973677ec37effa75cd39c235756fa24595",
+      "bytes": 57233
+    },
+    {
+      "path": "V2-daylight-100-view.png",
+      "sha256": "a0b829270fb41ce8c68d8d985efd7704202138c6261cc00dc072ddc9e7ae5087",
+      "bytes": 272469
+    },
+    {
+      "path": "V2-night-100-frame-popover.json",
+      "sha256": "93fdff64d9ffe552de861ae9fce215335197c9cf773dad0cc28f3b8896cd8f58",
+      "bytes": 356
+    },
+    {
+      "path": "V2-night-100-frame.json",
+      "sha256": "bdc69c4c43c5b3eda1f217a02f3d97cb4837a8e73f9bc2086f5da8109f92ec59",
+      "bytes": 95067
+    },
+    {
+      "path": "V2-night-100-frame.png",
+      "sha256": "52ee45f10212c8581ed25de304fd5698b8ea3efe2709a8750d41efb4e0dd57ef",
+      "bytes": 227896
+    },
+    {
+      "path": "V2-night-100-preview-popover.json",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "bytes": 4
+    },
+    {
+      "path": "V2-night-100-preview.json",
+      "sha256": "87b5a106a631a00818ff7b1388494747a0b1c7c23a74f2fad2158b26b50990d3",
+      "bytes": 31543
+    },
+    {
+      "path": "V2-night-100-preview.png",
+      "sha256": "0f42c7fb810368d62551c042a9a0bfe4a7d76b160b0a07937611db346fba626c",
+      "bytes": 247978
+    },
+    {
+      "path": "V2-night-100-receipt.json",
+      "sha256": "4699ffb949bae8342f0e8e6e5d1d32a8ebe4e350757e9c882abee0fb9e951e46",
+      "bytes": 401832
+    },
+    {
+      "path": "V2-night-100-scale-100.json",
+      "sha256": "9f6dcf154d1f93986fe004e58f776c0f718a3fc09b8e5c45773f66ef13a2fda5",
+      "bytes": 519
+    },
+    {
+      "path": "V2-night-100-scale-restore.json",
+      "sha256": "7d168291a4411309ebfdabbc47f7877656a1f2af00903e45d787a1896ad15ee6",
+      "bytes": 515
+    },
+    {
+      "path": "V2-night-100-state-popover.json",
+      "sha256": "93fdff64d9ffe552de861ae9fce215335197c9cf773dad0cc28f3b8896cd8f58",
+      "bytes": 356
+    },
+    {
+      "path": "V2-night-100-state.json",
+      "sha256": "eb8aa8955ebb0db1795da8ce21860aec78fcfbed6662ef8b210f055bc043761e",
+      "bytes": 126937
+    },
+    {
+      "path": "V2-night-100-state.png",
+      "sha256": "08c6271c29c31931053bac96beff0ab8826e77140172d9624fefecbb5c10ba32",
+      "bytes": 202202
+    },
+    {
+      "path": "V2-night-100-view-popover.json",
+      "sha256": "93fdff64d9ffe552de861ae9fce215335197c9cf773dad0cc28f3b8896cd8f58",
+      "bytes": 356
+    },
+    {
+      "path": "V2-night-100-view.json",
+      "sha256": "cd650b3b4aa01bca00a111e09dd28393b69373ccaddc99a65b17ca4f216e6355",
+      "bytes": 56987
+    },
+    {
+      "path": "V2-night-100-view.png",
+      "sha256": "397ccd9d6a1c7a7d2b6ed075ace4f318893a2e9c073caad03b21c0ebc7320444",
+      "bytes": 211352
+    },
+    {
+      "path": "verification-before-cookie-scope.json",
+      "sha256": "9fade5d1dc9be83d8e6859106321c14c4306d84bfd71e4deaddde6d5a9b99c9a",
+      "bytes": 127532
+    },
+    {
+      "path": "verification.json",
+      "sha256": "42bcee2397a19f4e824d939e74556abd9424d3bb3894afc9beb00884458b3987",
+      "bytes": 127443
+    },
+    {
+      "path": "verify.py",
+      "sha256": "632bd98a065cc047476b6a326cb5526943723f43d1e65c2348642b26afb01736",
+      "bytes": 7614
+    }
+  ]
+}

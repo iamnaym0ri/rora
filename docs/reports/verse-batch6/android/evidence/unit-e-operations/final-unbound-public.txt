@@ -1,0 +1,20 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts tests/visual/verse-b6-showcase-studio.spec.ts tests/visual/verse-b6-showcase-operations.spec.ts --grep unbound|signed-out --timeout=45000
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:35388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:26520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-showcase-operations.spec.ts:153:40 › signed-out Share canonical projection available=true (13.5s)
+  ok 2 tests\visual\verse-b6-showcase-operations.spec.ts:153:40 › signed-out Share canonical projection available=false (3.8s)
+  ok 3 tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › homeRail unbound image Apply, reload and reopen preserve the layout and existing configuration (8.1s)
+  ok 4 tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › promenade unbound image Apply, reload and reopen preserve the layout and existing configuration (10.7s)
+  ok 5 tests\visual\verse-b6-showcase-studio.spec.ts:83:39 › cabinet unbound image Apply, reload and reopen preserve the layout and existing configuration (8.6s)
+
+  5 passed (50.0s)

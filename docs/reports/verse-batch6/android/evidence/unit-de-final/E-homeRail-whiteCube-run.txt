@@ -1,0 +1,11 @@
+file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-de-final/capture-e.mjs:3
+if(!existsSync(new URL('./after-color-install.json',import.meta.url)))throw Error('Pause before Showcase for the scheduled colour/fixture build');
+                                                                            ^
+
+Error: Pause before Showcase for the scheduled colour/fixture build
+    at file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-de-final/capture-e.mjs:3:77
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.21.0

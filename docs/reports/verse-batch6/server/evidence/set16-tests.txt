@@ -1,0 +1,17 @@
+VERSE-B6 server set 16 (S-GRANT-NAME), rora-Server, 2026-10-21T18:01:43Z
+
+== npx vitest run tests/verseB6ChannelAccessMembers.test.mjs (head) ==
+      Tests  7 passed (7)
+
+== negative control: the same file with verseService/verseModel/channelGrants at 9cbeab7f ==
+6 failed | 1 passed (the non-owner case is unchanged by design)
+
+== freeze: this backend-logic + android af417060 ==
+Command Panel operations contract — 18/18; Command Panel freeze (Phase 0a) — 9561/9561; exit 0
+
+== whole backend vitest vs dec33f21 (placeholder env) ==
+head: files 237, failed files 58 (all inherited), tests 2474, passed 2468; base: 226/59; failing at head but not base: []; tests failing at head but not base: 0
+
+== legal ==
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+verseService.js and verseModel.js re-bound; channelGrants.js unbound; activationAllowed=false

@@ -1,4 +1,6 @@
+import { usesObservedSetupCompletion } from "../../commands/providers/recipeProviderRegistry.js";
 import { useMemo } from "react";
+import { ChevronRight } from "lucide-react";
 import { CommandPanelControlSurface } from "./commandPanelControlSurface.jsx";
 
 function CommandButton({ command, onRunCommand }) {
@@ -47,6 +49,7 @@ export function CommandPanelRecipeControlsSection({
   optionSources = [],
   onSurfaceResult = null,
   onRefresh = null,
+  phonePage = false,
 }) {
   const commandById = useMemo(
     () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.id, command])),
@@ -62,7 +65,7 @@ export function CommandPanelRecipeControlsSection({
   return (
     <div className="v-command-panel-controls" data-role="command-panel-recipe-controls" data-section={section}>
       <div className="v-command-panel-insights-note">
-        Controls are declared by this Verse&apos;s recipe. Content authoring stays in the recipe surface; these rows open or focus it.
+        {phonePage ? 'Manage the content and identity of your Verse.' : "Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it."}
       </div>
       {sectionControls.length === 0 ? (
         <div className="v-command-panel-empty">This kind of Verse doesn’t add any extra controls here.</div>
@@ -147,13 +150,12 @@ function commandForSetupTask(task, commandsByIntent, commandsById) {
  * the panel is not allowed to know what a step MEANS, only whether some
  * authority said it was done.
  *
- * A key present in `setup_progress` with `done: false` still counts as done if
- * the click record says so — an observer exists to catch work the record
- * missed, never to un-finish something the owner already ticked.
+ * The provider policy can make the observed projection authoritative. Other
+ * recipes retain their existing union with click records.
  */
-function completedTaskKeys(recipeState) {
+function completedTaskKeys(recipeState, serverOnly = false) {
   const keys = new Set();
-  for (const row of Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks : []) {
+  for (const row of !serverOnly && Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks : []) {
     const key = row?.task_key || row?.taskKey || row?.key;
     if (key && (row?.completed_at != null || row?.completedAt != null || row?.done === true)) keys.add(key);
   }
@@ -174,8 +176,11 @@ export function CommandPanelSetupSection({
   commands = [],
   onRunCommand = null,
 }) {
-  const tasks = useMemo(() => setupTasks(rawPayload, verseManifest), [rawPayload, verseManifest]);
-  const done = useMemo(() => completedTaskKeys(recipeState), [recipeState]);
+  const tasks = useMemo(() => {
+    const progress = new Map((recipeState?.setup_progress || []).map(row => [row.key, row]));
+    return setupTasks(rawPayload, verseManifest).map(task => ({ ...task, ...progress.get(task.key) }));
+  }, [rawPayload, verseManifest, recipeState?.setup_progress]);
+  const done = useMemo(() => completedTaskKeys(recipeState, usesObservedSetupCompletion(verseManifest?.recipe?.key)), [recipeState, verseManifest?.recipe?.key]);
   const commandByIntent = useMemo(
     () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.intent, command])),
     [commands],
@@ -209,12 +214,13 @@ export function CommandPanelSetupSection({
         ) : (
           <ul className="v-command-panel-setup-tasks">
             {tasks.map((task) => {
-              const isDone = task?.done === true || done.has(task?.key);
+              const isUnknown = task?.done === null;
+              const isDone = !isUnknown && (task?.done === true || done.has(task?.key));
               const taskCommand = commandForSetupTask(task, commandByIntent, commandById);
               return (
-                <li key={task.key} data-task-state={isDone ? "done" : "not_done"}>
-                  <span className={`v-command-panel-setup-state is-${isDone ? "done" : "pending"}`}>
-                    {isDone ? "Done" : "To do"}
+                <li key={task.key} data-task-state={isUnknown ? "unknown" : isDone ? "done" : "not_done"}>
+                  <span className={`v-command-panel-setup-state is-${isUnknown ? "unknown" : isDone ? "done" : "pending"}`}>
+                    {isUnknown ? "Not checked" : isDone ? "Done" : "To do"}
                   </span>
                   <span className="v-command-panel-setup-task-copy">
                     <strong>{task.label || task.title || task.key}</strong>
@@ -225,16 +231,19 @@ export function CommandPanelSetupSection({
                       cannot run (`Pick a channel first`) spends a click to
                       learn something the row already knows — the reason moves
                       into the title so the operator reads it before clicking. */}
-                  {!isDone && taskCommand && (
+                  {!isDone && !isUnknown && taskCommand && (
                     <button
                       type="button"
+                      className="v-command-panel-utility"
+                      aria-label={`Open ${task.label || task.title || taskCommand.label}`}
                       data-role="command-panel-setup-open"
                       data-command-id={taskCommand.id}
                       disabled={taskCommand.enabled === false}
                       title={taskCommand.disabledReason || taskCommand.description || taskCommand.label}
                       onClick={() => { void onRunCommand?.(taskCommand); }}
                     >
-                      Open
+                      <ChevronRight className="v-command-panel-phone-icon" size={18} aria-hidden="true" />
+                      <span className="v-command-panel-utility-label">Open</span>
                     </button>
                   )}
                 </li>

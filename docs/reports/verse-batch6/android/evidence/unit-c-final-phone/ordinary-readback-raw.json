@@ -1,0 +1,12 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-21T13:20:21.964Z",
+  "ok": true,
+  "pid": "21421",
+  "value": {
+    "origin": "https://localhost",
+    "fixture": false,
+    "scale": 1,
+    "textAdjust": ""
+  }
+}

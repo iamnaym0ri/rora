@@ -1,0 +1,49 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts -g ancillary command telemetry
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:19264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:16208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16208) TimeoutNegativeWarning: -0.1290000000008149 is a negative number.
+Timeout duration was set to 1.
+  x  1 tests\visual\verse-b6-frame.spec.ts:10:1 › ancillary command telemetry cannot raise a connection dialog over a successful editor handoff (21.9s)
+
+
+  1) tests\visual\verse-b6-frame.spec.ts:10:1 › ancillary command telemetry cannot raise a connection dialog over a successful editor handoff 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m0[39m
+    Received: [31m1[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      18 |   await expect(page.getByRole('dialog', { name: 'Edit archive identity', exact: true })).toBeVisible();
+      19 |   await expect.poll(() => calls).toBe(1);
+    > 20 |   await expect.poll(() => page.evaluate(async () => {
+         |   ^
+      21 |     const { serviceNotices } = await import('/src/api/serviceNoticeStore.js');
+      22 |     return serviceNotices.getSnapshot().failures.filter(row => row.ticket.path.endsWith('/command-results')).length;
+      23 |   })).toBe(0);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:20:3
+
+    Error Context: test-results\verse-b6\verse-b6-frame-ancillary-c-c230a-a-successful-editor-handoff\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-frame-ancillary-c-c230a-a-successful-editor-handoff\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-frame-ancillary-c-c230a-a-successful-editor-handoff\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\verse-b6-frame.spec.ts:10:1 › ancillary command telemetry cannot raise a connection dialog over a successful editor handoff 

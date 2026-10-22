@@ -1,0 +1,138 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-design.config.ts -g real legacy edit
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:25244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:7908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound ink_archive: real legacy edit, persistence and locked layout (39.7s)
+(node:5076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound reading_room: real legacy edit, persistence and locked layout (8.2s)
+(node:29892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound broadsheet: real legacy edit, persistence and locked layout (8.3s)
+
+
+  1) tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound ink_archive: real legacy edit, persistence and locked layout 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 0[39m
+    [31m+ Received  + 4[39m
+
+    [2m  Object {[22m
+    [2m    "accent": "#469bca",[22m
+    [2m    "density": "comfortable",[22m
+    [31m+   "emptyState": "minimal",[39m
+    [31m+   "navigationSkin": "lobby",[39m
+    [31m+   "palette": "mono",[39m
+    [31m+   "surface": "dark",[39m
+    [2m    "typography": "serif",[22m
+    [2m  }[22m
+
+      78 |   await page.locator('[data-role="sheet-submit"]').click();
+      79 |   await expect(page.getByText('Design updated.',{exact:true})).toBeVisible();
+    > 80 |   expect(writes).toHaveLength(1);expect(writes[0].builder_config.designProfile).toEqual({density:'comfortable',typography:'serif',accent:'#469bca'});
+         |                                                                                 ^
+      81 |   expect(JSON.stringify(writes)).not.toContain('reader.layout.');
+      82 |   await page.reload();
+      83 |   const root=page.locator(layout==='ink_archive'?'.rd-ink':`.rd-phone-${layout}`);await expect(root).toBeVisible();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-design-projection.spec.ts:80:81
+
+    Error Context: test-results\verse-b6-design\verse-b6-design-projection-c5297-rsistence-and-locked-layout\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\verse-b6-design-projection-c5297-rsistence-and-locked-layout\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\verse-b6-design-projection-c5297-rsistence-and-locked-layout\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound reading_room: real legacy edit, persistence and locked layout 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 0[39m
+    [31m+ Received  + 4[39m
+
+    [2m  Object {[22m
+    [2m    "accent": "#469bca",[22m
+    [2m    "density": "comfortable",[22m
+    [31m+   "emptyState": "minimal",[39m
+    [31m+   "navigationSkin": "lobby",[39m
+    [31m+   "palette": "mono",[39m
+    [31m+   "surface": "dark",[39m
+    [2m    "typography": "serif",[22m
+    [2m  }[22m
+
+      78 |   await page.locator('[data-role="sheet-submit"]').click();
+      79 |   await expect(page.getByText('Design updated.',{exact:true})).toBeVisible();
+    > 80 |   expect(writes).toHaveLength(1);expect(writes[0].builder_config.designProfile).toEqual({density:'comfortable',typography:'serif',accent:'#469bca'});
+         |                                                                                 ^
+      81 |   expect(JSON.stringify(writes)).not.toContain('reader.layout.');
+      82 |   await page.reload();
+      83 |   const root=page.locator(layout==='ink_archive'?'.rd-ink':`.rd-phone-${layout}`);await expect(root).toBeVisible();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-design-projection.spec.ts:80:81
+
+    Error Context: test-results\verse-b6-design\verse-b6-design-projection-1767e-rsistence-and-locked-layout\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\verse-b6-design-projection-1767e-rsistence-and-locked-layout\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\verse-b6-design-projection-1767e-rsistence-and-locked-layout\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound broadsheet: real legacy edit, persistence and locked layout 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 0[39m
+    [31m+ Received  + 4[39m
+
+    [2m  Object {[22m
+    [2m    "accent": "#469bca",[22m
+    [2m    "density": "comfortable",[22m
+    [31m+   "emptyState": "minimal",[39m
+    [31m+   "navigationSkin": "lobby",[39m
+    [31m+   "palette": "mono",[39m
+    [31m+   "surface": "dark",[39m
+    [2m    "typography": "serif",[22m
+    [2m  }[22m
+
+      78 |   await page.locator('[data-role="sheet-submit"]').click();
+      79 |   await expect(page.getByText('Design updated.',{exact:true})).toBeVisible();
+    > 80 |   expect(writes).toHaveLength(1);expect(writes[0].builder_config.designProfile).toEqual({density:'comfortable',typography:'serif',accent:'#469bca'});
+         |                                                                                 ^
+      81 |   expect(JSON.stringify(writes)).not.toContain('reader.layout.');
+      82 |   await page.reload();
+      83 |   const root=page.locator(layout==='ink_archive'?'.rd-ink':`.rd-phone-${layout}`);await expect(root).toBeVisible();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-design-projection.spec.ts:80:81
+
+    Error Context: test-results\verse-b6-design\verse-b6-design-projection-917bc-rsistence-and-locked-layout\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\verse-b6-design-projection-917bc-rsistence-and-locked-layout\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\verse-b6-design-projection-917bc-rsistence-and-locked-layout\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound ink_archive: real legacy edit, persistence and locked layout 
+    tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound reading_room: real legacy edit, persistence and locked layout 
+    tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound broadsheet: real legacy edit, persistence and locked layout 

@@ -1,0 +1,390 @@
+{
+  "generatedAt": "2026-10-21T07:24:08.687Z",
+  "requirementIds": [
+    "B6-1.16",
+    "B6-1.24"
+  ],
+  "finding": "I6-SLICE-03",
+  "productSource": "de6ddf4ac4fc68603678289a747a4f399f29a4e8",
+  "executableBuild": "9e024f68bca1e37ec993038e94343d72c63cd94e",
+  "trees": {
+    "rora-frontend": "e48479149c5582e4def27eebbe8f1e156ed1b618",
+    "rora-frontend/src": "aa828120be575fff22455dcd67cad65fd947dbae",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "531a72a7569ee33a07e92eb770fb3a400d9c6396",
+    "shared": "2085d9d06945939de40b2b2005f0ec8b1937a4cf"
+  },
+  "reviewSource": "66fa593f9f8c7335181ec927c642ec937bfc265d",
+  "productChanged": false,
+  "artifacts": {
+    "ordinary": {
+      "path": "output/b6-unit-b-ordinary.apk",
+      "sha256": "bb10c37a5b6ec8056a1321c876ed85e024f8fa145587cb19bf053bbdcd3d132b"
+    },
+    "fixture": {
+      "path": "output/b6-unit-b-fixture.apk",
+      "sha256": "fbb8f731a525c54cddf5c755ae9394a3e3b85e9bfaf6e7e6b7cf58dacc62e18a"
+    },
+    "installed": {
+      "path": "output/b6-large-text-installed.apk",
+      "sha256": "bb10c37a5b6ec8056a1321c876ed85e024f8fa145587cb19bf053bbdcd3d132b"
+    }
+  },
+  "carriedSignerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "carriedOrdinaryArtifactScan": {
+    "textAssets": 67,
+    "fixtureMarkers": [],
+    "hostname": "localhost"
+  },
+  "preservation": {
+    "before": {
+      "at": "2026-10-21T07:14:41.925Z",
+      "accountIds": [
+        "30"
+      ],
+      "drafts": 12,
+      "actions": 0,
+      "journalHash": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304"
+    },
+    "after": {
+      "at": "2026-10-21T07:20:33.890Z",
+      "accountIds": [
+        "30"
+      ],
+      "drafts": 12,
+      "actions": 0,
+      "journalHash": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304"
+    },
+    "rowsEqual": true,
+    "durableStorageEqual": true,
+    "cookieHashEqualityClaimed": false
+  },
+  "device": {
+    "model": "SM-A166U",
+    "serial": "R5GL54K932P",
+    "android": "16",
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "dpr": 2.8125
+    },
+    "finalSurface": "com.sec.android.app.launcher/.activities.LauncherActivity",
+    "lock": null,
+    "forwards": null
+  },
+  "method": "Physical A16 native taps/swipes/keyboard with isolated fixture CSS text-size-adjust 100%/200%; 16px probe measured 16px/32px; page zoom 1; no system settings changed.",
+  "results": [
+    {
+      "palette": "daylight",
+      "scale": 100,
+      "childMinContrast": 6.827410457437896,
+      "editorMinContrast": 6.335254920229143,
+      "fieldBottom": 284.4388999938965,
+      "usableHeight": 474,
+      "outer": 0
+    },
+    {
+      "palette": "daylight",
+      "scale": 200,
+      "childMinContrast": 6.827410457437896,
+      "editorMinContrast": 6.335254920229143,
+      "fieldBottom": 466.0500259399414,
+      "usableHeight": 474,
+      "outer": 0
+    },
+    {
+      "palette": "night",
+      "scale": 100,
+      "childMinContrast": 7.611909649549964,
+      "editorMinContrast": 8.090112042931558,
+      "fieldBottom": 284.4388999938965,
+      "usableHeight": 474,
+      "outer": 0
+    },
+    {
+      "palette": "night",
+      "scale": 200,
+      "childMinContrast": 7.611909649549964,
+      "editorMinContrast": 8.090112042931558,
+      "fieldBottom": 466.17224884033203,
+      "usableHeight": 474,
+      "outer": 0
+    }
+  ],
+  "checks": {
+    "passed": 69,
+    "names": [
+      "review artifact matches validated input",
+      "rora-frontend product tree equals build",
+      "rora-frontend HEAD tree unchanged",
+      "rora-frontend/src product tree equals build",
+      "rora-frontend/src HEAD tree unchanged",
+      "rora-frontend/android product tree equals build",
+      "rora-frontend/android HEAD tree unchanged",
+      "rora-frontend/ios product tree equals build",
+      "rora-frontend/ios HEAD tree unchanged",
+      "backend-logic product tree equals build",
+      "backend-logic HEAD tree unchanged",
+      "shared product tree equals build",
+      "shared HEAD tree unchanged",
+      "working product files unchanged",
+      "ordinary APK unchanged",
+      "fixture APK unchanged",
+      "pulled installed APK equals ordinary",
+      "account 30 before and after",
+      "12 drafts and zero actions before and after",
+      "journal and all row hashes preserved",
+      "durable local storage preserved",
+      "daylight 100% measured text probe",
+      "daylight 100% viewport unchanged",
+      "daylight 100% child contrast",
+      "daylight 100% child outer scroll and zoom",
+      "daylight 100% child measured scale marker",
+      "daylight 100% editor contrast",
+      "daylight 100% editor outer scroll and zoom",
+      "daylight 100% editor measured scale marker",
+      "daylight 100% focused field above keyboard",
+      "daylight 200% measured text probe",
+      "daylight 200% viewport unchanged",
+      "daylight 200% child contrast",
+      "daylight 200% child outer scroll and zoom",
+      "daylight 200% child measured scale marker",
+      "daylight 200% editor contrast",
+      "daylight 200% editor outer scroll and zoom",
+      "daylight 200% editor measured scale marker",
+      "daylight 200% focused field above keyboard",
+      "daylight child title and body fonts double",
+      "daylight 200% notice scroller at start",
+      "daylight 200% notice palette and outer scroll",
+      "night 100% measured text probe",
+      "night 100% viewport unchanged",
+      "night 100% child contrast",
+      "night 100% child outer scroll and zoom",
+      "night 100% child measured scale marker",
+      "night 100% editor contrast",
+      "night 100% editor outer scroll and zoom",
+      "night 100% editor measured scale marker",
+      "night 100% focused field above keyboard",
+      "night 200% measured text probe",
+      "night 200% viewport unchanged",
+      "night 200% child contrast",
+      "night 200% child outer scroll and zoom",
+      "night 200% child measured scale marker",
+      "night 200% editor contrast",
+      "night 200% editor outer scroll and zoom",
+      "night 200% editor measured scale marker",
+      "night 200% focused field above keyboard",
+      "night child title and body fonts double",
+      "night 200% notice scroller at start",
+      "night 200% notice palette and outer scroll",
+      "cream native visible-region supplement",
+      "isolated scale restored",
+      "scale observer cleared",
+      "ordinary app has no fixture or scale override",
+      "safe launcher, keyboard hidden, no lock or forwards",
+      "normal and 200% child, notice and keyboard screenshots for both palettes"
+    ]
+  },
+  "captureCount": 16,
+  "files": [
+    {
+      "name": "after.json",
+      "sha256": "e0eb9bba7afe977028ac0b0a2e6e5c5dfebb5b3b708d61e1ee40517da78a485c"
+    },
+    {
+      "name": "before.json",
+      "sha256": "adefdd85d25c4cba32b035e7cb9829f5e0d5d5865d861c48c982308fdec154a8"
+    },
+    {
+      "name": "daylight-content-100.json",
+      "sha256": "e4d0030374d05645d11cac45020a624fa40c90e5f76889a4bf0a6fdd2fad072e"
+    },
+    {
+      "name": "daylight-content-100.png",
+      "sha256": "f0dde8e9c340680b6e380340097e9cc20030d7301402bef107eef29b2fe847fd"
+    },
+    {
+      "name": "daylight-content-200-identity-reached.png",
+      "sha256": "cb155133b4023a3632ff64ef5791b67d05505bf6aaae57e974a7e48975b5b485"
+    },
+    {
+      "name": "daylight-content-200-identity.png",
+      "sha256": "69d54c63596ef0df45053130f0bff912b26a331922fea8ea557eb76543be9a7c"
+    },
+    {
+      "name": "daylight-content-200-top.png",
+      "sha256": "8126cc3a8399c236727916796cd7f80796a74b927dda562c67c5155aff8ba103"
+    },
+    {
+      "name": "daylight-content-200.json",
+      "sha256": "58f475897b3015986f525ca035ae60dc9e1579a3ca4f45991c1e53f7a9723937"
+    },
+    {
+      "name": "daylight-editor-100-keyboard.json",
+      "sha256": "cf862b9df49a85a9d1bad3f56d8c99f0acf9e096f36e0e3b5fac3d8813ff7843"
+    },
+    {
+      "name": "daylight-editor-100-keyboard.png",
+      "sha256": "61333fe4bec378156ffa373abb27f6df9484928e67209eb2a97f0e756f35ec7c"
+    },
+    {
+      "name": "daylight-editor-100-notice.png",
+      "sha256": "e8f684e9c36876a029c9e763e37a761e636647964f7f06a863d5cf148e1eab1e"
+    },
+    {
+      "name": "daylight-editor-200-frame.json",
+      "sha256": "3bb273321cfa4c0757c839544370d22aded39bd4768caaacc390ceb8900712ce"
+    },
+    {
+      "name": "daylight-editor-200-keyboard.json",
+      "sha256": "0795ebcab7666eafddaecfb2aeccc73e0e8b93033b62bb95a257df55dc613a91"
+    },
+    {
+      "name": "daylight-editor-200-keyboard.png",
+      "sha256": "053783085f0ffd03c315e30d602e9cb0b9ec72d5d92126d5a68efa56724320dc"
+    },
+    {
+      "name": "daylight-editor-200-notice-top.json",
+      "sha256": "edbc7f7ed58e8e0565f22eeca6c1d9fd22459c01245c78e888c920cc0a0a678e"
+    },
+    {
+      "name": "daylight-editor-200-notice-top.png",
+      "sha256": "68d4193b327be2e0bddbe3210f4c6450c3c4d39e492763aa41deec15226a83e1"
+    },
+    {
+      "name": "daylight-editor-200-notice.json",
+      "sha256": "91786590819f388ffeadc68d518ba0f80221abad0c78e18e2ca31ab3b3cdc0ed"
+    },
+    {
+      "name": "daylight-editor-200-notice.png",
+      "sha256": "572effaf1c267a07ff351ea0b590aa38c7d29856dab302750f2a07b500c8f61f"
+    },
+    {
+      "name": "daylight-notice-scale-200.json",
+      "sha256": "bfa72a987ddb25d96bb57852520fde803e7f8ca9ab58ea6ff1dde41f85c9bdec"
+    },
+    {
+      "name": "daylight-return-100.json",
+      "sha256": "7aba4ab98538fe476d7cbe0f44c6f80abc4439d054d3f278da3ce5e3b03b65e5"
+    },
+    {
+      "name": "daylight-scale-100.json",
+      "sha256": "54962ad4099c0db3712950d33631f2423a4e3564678e197a2d30115c40957103"
+    },
+    {
+      "name": "daylight-scale-200.json",
+      "sha256": "99462939b119c059db1a8c58a552172d52fc08958849a9c921b57e2f9ccd21f2"
+    },
+    {
+      "name": "final-status.json",
+      "sha256": "aeca251c6058bee446cf3043fb82f06b3cba0983da9760523b8a646dee1719b4"
+    },
+    {
+      "name": "fixture-text-scale.mjs",
+      "sha256": "09bbf16cf259894b991a232d490f44536050f59d8f269cbef8680f884ab395ee"
+    },
+    {
+      "name": "night-content-100.json",
+      "sha256": "5d82749557d7c668666816ea1134a0446bb6e74afacd71295e78356e3d084ae4"
+    },
+    {
+      "name": "night-content-100.png",
+      "sha256": "70da24232c7f0fed6d3917077f4d915158e610e27ddbb1ef1d83adc8b8c4e80f"
+    },
+    {
+      "name": "night-content-200-identity.png",
+      "sha256": "4a07ac64953362e1353682e5828c853e6f13860c40069565166dd3ac7f69d050"
+    },
+    {
+      "name": "night-content-200-top.png",
+      "sha256": "f947e1af199e5b61d10de1d35f7d5bc9878c5d550fabaa661318adb06369fadf"
+    },
+    {
+      "name": "night-content-200.json",
+      "sha256": "d54cb1c14fc635e8d340e1b668b2bc195439b2c4e4712f529d8267621de3fa49"
+    },
+    {
+      "name": "night-editor-100-keyboard.json",
+      "sha256": "6464e7f7ea6491999668478db304090d00dc00008519d3c5e74315332bcf1cb2"
+    },
+    {
+      "name": "night-editor-100-keyboard.png",
+      "sha256": "4a7346ccb38a2d72d7127ca7212f3848ea6eb920d74ee2dffe938331c3a63086"
+    },
+    {
+      "name": "night-editor-100-notice.png",
+      "sha256": "acdda73fb6660d30af9d4422ad1106381d07ed30f3984ac2d4205b7b7e6ed964"
+    },
+    {
+      "name": "night-editor-200-keyboard.json",
+      "sha256": "ca43633b501a46c681296beba524ce5ad4bebdf950083d2b303d72c02ca96008"
+    },
+    {
+      "name": "night-editor-200-keyboard.png",
+      "sha256": "d5bdabaad49c5847a81802333dbe5e14569e55a6554236277af966cd7b4267af"
+    },
+    {
+      "name": "night-editor-200-notice-top.json",
+      "sha256": "9d9feda8ce5a7a471908d830435709f331fe23d446d5410ec800a050d4d8fcf2"
+    },
+    {
+      "name": "night-editor-200-notice-top.png",
+      "sha256": "2dc8c004f3006b2e7e9b496bd90172ff257dd4c6b1bb9f926bd26d27629594c3"
+    },
+    {
+      "name": "night-return-100.json",
+      "sha256": "6e04c155c4e2748c0988c2b1d1f4ab35425992af8321ddb599fcc5e4142d8f73"
+    },
+    {
+      "name": "night-scale-100.json",
+      "sha256": "98e41f5f26ce51adf6ca72d1396ec4c4fb64f6f4f6056389d951bd73f3ad4357"
+    },
+    {
+      "name": "night-scale-200.json",
+      "sha256": "58cfca8f29128212613c785fb6bd9cde36091e4a94acf1770c3cd353789cefa6"
+    },
+    {
+      "name": "ordinary-readback.json",
+      "sha256": "27d4b363e09b488bf81f7a6d29fa08486413cd9bf3419de1076732c8382736a3"
+    },
+    {
+      "name": "phone-events.jsonl",
+      "sha256": "112fbd6750d3c712b2be8871e7e80717fc5a3a4840d88217ccf47a4e9ba9678a"
+    },
+    {
+      "name": "pre-install-status.json",
+      "sha256": "cd6f83f29ca19dbdb0260a39aa93308fa703b6887da16cc7a823b19d6add88ce"
+    },
+    {
+      "name": "pre-restore-status.json",
+      "sha256": "636599d7df95d8c864a85974b5ad248c715a68a7b7b2289de0e3a8e678a922c7"
+    },
+    {
+      "name": "scale-restored-readback.json",
+      "sha256": "070d0fbee0a490a82322c2c2e92082e4ce6beb0f8fc478a16cad11a009595103"
+    },
+    {
+      "name": "scale-restored.json",
+      "sha256": "9ce9c5056d5266468aadc1530f16bc13c8a859c8c88c5da8ef2cec6f92163deb"
+    },
+    {
+      "name": "verify.mjs",
+      "sha256": "46f3b1465da12befc975d483c3b3274e2ea1aa15aaf6b352d28da4d1b5f7d14a"
+    }
+  ],
+  "carriedTests": {
+    "node": 13,
+    "browser": 2,
+    "mandatoryOperations": 18,
+    "mandatoryFreeze": 9568,
+    "isolationFiles": 17
+  },
+  "limitations": [
+    "Isolated text scaling, not Android system font-setting coverage.",
+    "No fresh iPhone run: unchanged product proof and scoped iPhone 200% evidence carried from review 66fa593f.",
+    "Independent acceptance of I6-SLICE-03 remains pending.",
+    "No new operation, lifecycle, full Command Panel, other layout, or owner acceptance claim."
+  ],
+  "ownerAccepted": false
+}

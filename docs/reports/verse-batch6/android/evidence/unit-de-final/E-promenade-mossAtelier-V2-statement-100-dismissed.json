@@ -1,0 +1,112 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-promenade-mossatelier-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "sw-wall-statement",
+    "label": null,
+    "rect": {
+      "x": 16,
+      "y": 253.7888946533203,
+      "width": 352,
+      "height": 96,
+      "top": 253.7888946533203,
+      "right": 368,
+      "bottom": 349.7888946533203,
+      "left": 16
+    },
+    "value": "Paintings and works on paper from a coastal studio."
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 67.82222366333008,
+        "bottom": 85,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 376.0000190734863,
+        "bottom": 85,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Close statement and keep draft",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 405.9666748046875,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 405.9666748046875,
+        "right": 81.42222595214844,
+        "bottom": 449.9666748046875,
+        "left": 16
+      }
+    },
+    {
+      "label": "Save statement",
+      "text": "",
+      "rect": {
+        "x": 91.42222595214844,
+        "y": 405.9666748046875,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 405.9666748046875,
+        "right": 156.84445190429688,
+        "bottom": 449.9666748046875,
+        "left": 91.42222595214844
+      }
+    },
+    {
+      "label": "Rooms",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 736,
+        "width": 44,
+        "height": 44,
+        "top": 736,
+        "right": 56,
+        "bottom": 780,
+        "left": 12
+      }
+    }
+  ],
+  "text": "Moss Atelier promenade V2\nWall statement\n\nIntroduce this gallery. Leaving this blank uses your Verse description.\n\nStatement\n\n51/100 · Closing keeps your draft.\n\nNow showing\nTidewrack No. 3",
+  "images": [],
+  "inert": false
+}

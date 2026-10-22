@@ -1,0 +1,1 @@
+{"name":"filters","layout":"broadsheet","palette":"daylight","scale":"200","outer":0,"failures":[],"contrastFailures":[]}

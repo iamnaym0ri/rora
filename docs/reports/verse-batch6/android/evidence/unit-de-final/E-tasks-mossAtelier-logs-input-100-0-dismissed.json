@@ -1,0 +1,56 @@
+{
+  "source": "446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49",
+  "fixtureSha256": "f1d675889d1b13123251866f20b983ec0a7dd8bc0de799e05100d4418980daf4",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 49.71111297607422,
+      "y": 96.71111297607422,
+      "width": 311.5777893066406,
+      "height": 42.57777786254883,
+      "top": 96.71111297607422,
+      "right": 361.28890228271484,
+      "bottom": 139.28889083862305,
+      "left": 49.71111297607422
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 44,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 44,
+        "right": 77.42222595214844,
+        "bottom": 88,
+        "left": 12
+      }
+    }
+  ],
+  "text": "Moss Atelier homeRail V1\nVerse Logs\nWhat you and your moderators have done\nRecorded control audit entries for this Verse. Runtime errors, ordinary member activity, and events that were not written to this audit stream are not included.\nNothing yet. Actions you take in this panel are recorded here.",
+  "images": [],
+  "inert": true
+}

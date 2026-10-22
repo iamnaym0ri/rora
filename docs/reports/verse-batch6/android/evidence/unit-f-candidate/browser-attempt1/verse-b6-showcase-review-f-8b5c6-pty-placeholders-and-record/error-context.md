@@ -1,0 +1,92 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e7]:
+  - generic [ref=e8]:
+    - button "Back" [ref=e9] [cursor=pointer]:
+      - img [ref=e10]
+    - generic [ref=e12]: Atelier North
+    - button "Open Verse menu" [ref=e13] [cursor=pointer]:
+      - img [ref=e14]
+  - generic [ref=e15]:
+    - navigation "Catalogue destinations" [ref=e16]:
+      - button "Wall" [ref=e17] [cursor=pointer]:
+        - img [ref=e19]
+      - button "Works" [ref=e21] [cursor=pointer]:
+        - img [ref=e23]
+      - button "Series" [ref=e28] [cursor=pointer]:
+        - img [ref=e30]
+      - button "Studio Materials" [ref=e34] [cursor=pointer]:
+        - img [ref=e36]
+      - button "Artist" [ref=e38] [cursor=pointer]:
+        - img [ref=e40]
+      - button "Index and filters" [ref=e43] [cursor=pointer]:
+        - img [ref=e44]
+    - main [ref=e47]:
+      - generic [ref=e48]:
+        - generic [ref=e49]:
+          - generic [ref=e50]: Inspection desk
+          - generic [ref=e51]: record 8101
+          - generic [ref=e52]: within the catalogue
+        - generic [ref=e54]:
+          - generic [ref=e55]:
+            - button "Share work" [ref=e56] [cursor=pointer]:
+              - img [ref=e57]
+            - button "Manage work" [ref=e60] [cursor=pointer]:
+              - img [ref=e61]
+          - generic [ref=e65]:
+            - img "Tidewrack No. 3" [ref=e70]
+            - generic [ref=e71]:
+              - generic [ref=e73]: Featured work
+              - heading "Tidewrack No. 3" [level=2] [ref=e75]
+              - paragraph [ref=e76]: Mara Vale
+              - generic [ref=e77]:
+                - generic [ref=e78]: Oil on linen · 2024
+                - generic [ref=e80]: Tidewrack
+                - generic [ref=e82]:
+                  - img [ref=e83]
+                  - text: 42 views
+              - region "Story" [ref=e86]:
+                - generic [ref=e87]: Story
+                - paragraph [ref=e89]: A study of salt and erosion along the north jetty, made across three winters.
+              - generic [ref=e90]:
+                - generic [ref=e91]:
+                  - term [ref=e92]: Credits
+                  - definition [ref=e93]: Studio Vey
+                - generic [ref=e94]:
+                  - term [ref=e95]: Published
+                  - definition [ref=e96]: Jul 31, 2026
+              - generic [ref=e97]:
+                - generic [ref=e98]: Studio Materials
+                - list [ref=e99]:
+                  - listitem [ref=e100]:
+                    - button "Press Link link" [ref=e101] [cursor=pointer]:
+                      - img [ref=e103]
+                      - generic [ref=e106]:
+                        - generic [ref=e107]: Press Link
+                        - generic [ref=e108]: link
+                      - img [ref=e109]
+          - region "Discussion" [ref=e113]:
+            - heading "Discussion" [level=2] [ref=e115]
+            - generic [ref=e116]:
+              - textbox "Add to the discussion" [ref=e117]:
+                - /placeholder: Say something about this work…
+              - button "Send discussion entry" [disabled] [ref=e118]:
+                - img [ref=e119]
+            - status [ref=e121]
+            - list [ref=e125]:
+              - listitem [ref=e126]:
+                - generic [ref=e127]:
+                  - generic [ref=e128]:
+                    - generic [ref=e129]: M
+                    - generic [ref=e130]: Mara Vale
+                  - generic [ref=e131]: Oct 21, 2026
+                - paragraph [ref=e132]: A careful look.
+                - generic [ref=e133]:
+                  - button "Reply" [ref=e134] [cursor=pointer]:
+                    - img [ref=e135]
+                  - button "Edit" [ref=e138] [cursor=pointer]:
+                    - img [ref=e139]
+                  - button "Delete" [ref=e142] [cursor=pointer]:
+                    - img [ref=e143]
+```

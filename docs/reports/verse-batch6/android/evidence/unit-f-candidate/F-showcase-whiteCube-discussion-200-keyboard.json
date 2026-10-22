@@ -1,0 +1,202 @@
+{
+  "source": "6161355795f991d806c0ab012ada65c116c086ff",
+  "fixtureSha256": "af8313804b042e2dc01ffd8ba706feb77ce616d3fe37ed61c8b05461e4dd2311",
+  "route": "/verse/gallery-cabinet-whitecube-owner-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "",
+    "label": "Add to the discussion",
+    "rect": {
+      "x": 30.711111068725586,
+      "y": 224.22222900390625,
+      "width": 322.5777893066406,
+      "height": 126.62222290039062,
+      "top": 224.22222900390625,
+      "right": 353.2889003753662,
+      "bottom": 350.8444519042969,
+      "left": 30.711111068725586
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 43,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 43,
+        "right": 67.82222366333008,
+        "bottom": 87,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 43,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 43,
+        "right": 376.0000190734863,
+        "bottom": 87,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Share work",
+      "text": "",
+      "rect": {
+        "x": 240.35556030273438,
+        "y": -1316.9888916015625,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": -1316.9888916015625,
+        "right": 300.17778396606445,
+        "bottom": -1272.9888916015625,
+        "left": 240.35556030273438
+      }
+    },
+    {
+      "label": "Manage work",
+      "text": "",
+      "rect": {
+        "x": 308.17779541015625,
+        "y": -1316.9888916015625,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": -1316.9888916015625,
+        "right": 368.0000190734863,
+        "bottom": -1272.9888916015625,
+        "left": 308.17779541015625
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Link\nLINK",
+      "rect": {
+        "x": 16,
+        "y": -52.650001525878906,
+        "width": 352,
+        "height": 95.46111297607422,
+        "top": -52.650001525878906,
+        "right": 368,
+        "bottom": 42.81111145019531,
+        "left": 16
+      }
+    },
+    {
+      "label": "Send discussion entry",
+      "text": "",
+      "rect": {
+        "x": 309.2889099121094,
+        "y": 358.8444519042969,
+        "width": 44,
+        "height": 44,
+        "top": 358.8444519042969,
+        "right": 353.2889099121094,
+        "bottom": 402.8444519042969,
+        "left": 309.2889099121094
+      }
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 604.2555541992188,
+        "width": 44,
+        "height": 44,
+        "top": 604.2555541992188,
+        "right": 60,
+        "bottom": 648.2555541992188,
+        "left": 16
+      }
+    },
+    {
+      "label": "Report",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 604.2555541992188,
+        "width": 44,
+        "height": 44,
+        "top": 604.2555541992188,
+        "right": 111,
+        "bottom": 648.2555541992188,
+        "left": 67
+      }
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 793.2166748046875,
+        "width": 44,
+        "height": 44,
+        "top": 793.2166748046875,
+        "right": 60,
+        "bottom": 837.2166748046875,
+        "left": 16
+      }
+    },
+    {
+      "label": "Edit",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 793.2166748046875,
+        "width": 44,
+        "height": 44,
+        "top": 793.2166748046875,
+        "right": 111,
+        "bottom": 837.2166748046875,
+        "left": 67
+      }
+    },
+    {
+      "label": "Delete",
+      "text": "",
+      "rect": {
+        "x": 118,
+        "y": 793.2166748046875,
+        "width": 44,
+        "height": 44,
+        "top": 793.2166748046875,
+        "right": 162,
+        "bottom": 837.2166748046875,
+        "left": 118
+      }
+    }
+  ],
+  "text": "White Cube cabinet V2\nINSPECTION DESK\nRECORD 8101\nWITHIN THE CATALOGUE\nFEATURED WORK\nTidewrack No. 3\n\nMara Vale\n\nOIL ON LINEN · 2024\nTIDEWRACK\n17 VIEWS\nSTORY\n\nA study of salt and erosion along the north jetty, made across three winters.\n\nCREDITS\nStudio Vey\nPUBLISHED\nJul 31, 2026\nSTUDIO MATERIALS\nPress Link\nLINK\nDiscussion\nG\nGallery member\nOct 21, 2026\n\nAnother perspective.\n\nM\nMara Vale\nOct 21, 2026\n\nA careful look at this work.",
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/4d489fdd-d4ac-4acb-a94c-9ddfb55de87b",
+      "w": 1600,
+      "h": 900
+    }
+  ],
+  "inert": false
+}

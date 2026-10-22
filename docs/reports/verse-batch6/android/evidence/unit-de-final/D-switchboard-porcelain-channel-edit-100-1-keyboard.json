@@ -1,0 +1,98 @@
+{
+  "source": "c1c0390257cb247ef3433fe02f9320f23784bddc",
+  "fixtureSha256": "956dd8212bceddf3191b458e9e781728d77f1fdebde157dd734df8739dd9fba1",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 36,
+    "width": 384,
+    "height": 438,
+    "top": 36,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "background": "rgb(242, 242, 239)",
+  "font": "system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "_r_45_-topic",
+    "label": null,
+    "rect": {
+      "x": 20,
+      "y": 279.5444641113281,
+      "width": 344,
+      "height": 44,
+      "top": 279.5444641113281,
+      "right": 364,
+      "bottom": 323.5444641113281,
+      "left": 20
+    },
+    "value": "Get oriented."
+  },
+  "buttons": [
+    {
+      "label": "Close",
+      "text": "×",
+      "rect": {
+        "x": 324,
+        "y": 42,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "right": 368,
+        "bottom": 86,
+        "left": 324
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive channel",
+      "rect": {
+        "x": 96.85556030273438,
+        "y": 516.2555541992188,
+        "width": 147.1444549560547,
+        "height": 44,
+        "top": 516.2555541992188,
+        "right": 244.00001525878906,
+        "bottom": 560.2555541992188,
+        "left": 96.85556030273438
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 252,
+        "y": 516.2555541992188,
+        "width": 44,
+        "height": 44,
+        "top": 516.2555541992188,
+        "right": 296,
+        "bottom": 560.2555541992188,
+        "left": 252
+      }
+    },
+    {
+      "label": "Save",
+      "text": "",
+      "rect": {
+        "x": 304,
+        "y": 516.2555541992188,
+        "width": 44,
+        "height": 44,
+        "top": 516.2555541992188,
+        "right": 348,
+        "bottom": 560.2555541992188,
+        "left": 304
+      }
+    }
+  ],
+  "text": "Edit channel\n×\nEditing\n#start-here\nNAME\nTOPIC\nWHO CAN POST\nmembers\nmods only\nowner only\nWHO CAN READ\nmembers\nmods only\nowner only\nPOSTING MODE\nfree\nslow\nannouncements\nArchive channel",
+  "images": [],
+  "inert": true
+}

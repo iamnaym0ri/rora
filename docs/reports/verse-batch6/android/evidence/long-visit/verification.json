@@ -1,0 +1,165 @@
+{
+  "buildCommit": "9e024f68bca1e37ec993038e94343d72c63cd94e",
+  "trees": {
+    "rora-frontend": "e48479149c5582e4def27eebbe8f1e156ed1b618",
+    "rora-frontend/src": "aa828120be575fff22455dcd67cad65fd947dbae",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "531a72a7569ee33a07e92eb770fb3a400d9c6396",
+    "shared": "2085d9d06945939de40b2b2005f0ec8b1937a4cf"
+  },
+  "artifacts": {
+    "ordinary": "bb10c37a5b6ec8056a1321c876ed85e024f8fa145587cb19bf053bbdcd3d132b",
+    "fixture": "fbb8f731a525c54cddf5c755ae9394a3e3b85e9bfaf6e7e6b7cf58dacc62e18a"
+  },
+  "installedSha256": "bb10c37a5b6ec8056a1321c876ed85e024f8fa145587cb19bf053bbdcd3d132b",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "previousInstalledSha256": "4ac93ad266a6cd7ef3ad09e5cda827382653b9dee6d03d3a8cf32f32e3a8b69b",
+  "before": {
+    "at": "2026-10-21T06:37:11.671Z",
+    "accountIds": [
+      "30"
+    ],
+    "drafts": 12,
+    "actions": 0,
+    "journalHash": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304",
+    "cookieValuesHash": "e925b18a1c46b8bdad4cb1667898235696bab860f142d796067956fae48a7d25"
+  },
+  "after": {
+    "at": "2026-10-21T06:41:06.214Z",
+    "accountIds": [
+      "30"
+    ],
+    "drafts": 12,
+    "actions": 0,
+    "journalHash": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304",
+    "cookieValuesHash": "03fb64ec98661c2e87b8d17861aa6b8430fa1d327f36feed6358106790d13d7d"
+  },
+  "artifactScan": {
+    "textAssets": 67,
+    "fixtureMarkers": [],
+    "hostname": "localhost"
+  },
+  "tests": {
+    "node": 13,
+    "browser": 2,
+    "mandatoryOperations": 18,
+    "mandatoryFreeze": 9568,
+    "isolationFiles": 17
+  },
+  "phone": {
+    "device": "SM-A166U/R5GL54K932P",
+    "android": 16,
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "dpr": 2.8125
+    },
+    "fixtureAccount": "1001",
+    "clockLimit": "Date.now advanced 28 minutes per visit; timers not advanced; no real elapsed/lifecycle or paired P2 claim",
+    "clocks": {
+      "root-clock": {
+        "clock": {
+          "advancedMs": 1680000,
+          "route": "/verse/daylight-letters/feed",
+          "realTime": 1792564731419,
+          "fixtureTime": 1792566411419
+        },
+        "pending": {
+          "path": "/main/verses",
+          "state": null,
+          "focusId": null,
+          "scrollY": 220.44444274902344,
+          "createdAt": 1792564691407,
+          "scrollOwner": "verseHub",
+          "accountId": "1001"
+        },
+        "now": 1792566412268
+      },
+      "menu-clock": {
+        "clock": {
+          "advancedMs": 3360000,
+          "route": "/verse/night-margins/feed",
+          "realTime": 1792564750496,
+          "fixtureTime": 1792568110496
+        },
+        "pending": {
+          "path": "/main/verses",
+          "state": null,
+          "focusId": null,
+          "scrollY": 283.73333740234375,
+          "createdAt": 1792566414362,
+          "scrollOwner": "verseHub",
+          "accountId": "1001"
+        },
+        "now": 1792568111319
+      },
+      "native-back-clock": {
+        "clock": {
+          "advancedMs": 5040000,
+          "route": "/verse/night-margins/feed",
+          "realTime": 1792564778842,
+          "fixtureTime": 1792569818842
+        },
+        "pending": {
+          "path": "/main/verses",
+          "state": null,
+          "focusId": null,
+          "scrollY": 283.022216796875,
+          "createdAt": 1792568123727,
+          "scrollOwner": "verseHub",
+          "accountId": "1001"
+        },
+        "now": 1792569819652
+      },
+      "menu-settled-clock": {
+        "clock": {
+          "advancedMs": 6720000,
+          "route": "/verse/night-margins/feed",
+          "realTime": 1792564798896,
+          "fixtureTime": 1792571518896
+        },
+        "pending": {
+          "path": "/main/verses",
+          "state": null,
+          "focusId": null,
+          "scrollY": 283.022216796875,
+          "createdAt": 1792569820484,
+          "scrollOwner": "verseHub",
+          "accountId": "1001"
+        },
+        "now": 1792571519779
+      }
+    },
+    "returns": {
+      "rootArrow": {
+        "captured": 220.44444274902344,
+        "restored": 220.44444274902344
+      },
+      "firstMenu": {
+        "captured": 283.73333740234375,
+        "restored": 283.022216796875,
+        "limit": "bottom clamp under one CSS pixel"
+      },
+      "nativeBack": {
+        "captured": 283.022216796875,
+        "restored": 283.022216796875
+      },
+      "settledMenu": {
+        "captured": 283.022216796875,
+        "restored": 283.022216796875
+      }
+    },
+    "finalSurface": "com.sec.android.app.launcher/.activities.LauncherActivity",
+    "lock": null,
+    "forwards": null
+  },
+  "codeDelta": [
+    "rora-frontend/src/main/utils/deepLinkReturn.js",
+    "rora-frontend/src/main/utils/deepLinkReturn.test.mjs",
+    "rora-frontend/src/verseNav.jsx"
+  ],
+  "carriedSource": "fb9d6aac8439aa30fdde2c6fedd9897d25f3140d",
+  "pairedDeltaReview": "pending",
+  "ownerAccepted": false
+}

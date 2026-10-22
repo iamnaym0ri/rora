@@ -1,0 +1,43 @@
+{
+  "candidateProduct": "6416aa4e47820ed51d6bfc86aa70f6529ca07bd0",
+  "reviewedClient": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "reviewReportCommit": "499333509fc32a66d8d922e94a4323ded158e0e0",
+  "reviewReportSha256": "302c26f7d8b4d50380f55464aa6d6e3f883a5695da461df05c041bef93746aa5",
+  "integratedServer": "8a35c21636cc57000b6c6449eec06c7c839ed00c",
+  "separateIosContribution": "1a00eb448dc2ff5ff0695c1a3799c8689ed527c8",
+  "trees": {
+    "rora-frontend/src": {
+      "candidate": "dada31bf23da2962eb8e4e59df14b640b8734c2f",
+      "reviewed": "6436d83fef6dea55903d69acfdfd4afa3b692d28"
+    },
+    "rora-frontend/android": {
+      "candidate": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "reviewed": "406850ec8e4d3f0f1789c454b279e5499e0f20ea"
+    },
+    "rora-frontend/ios": {
+      "candidate": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "reviewed": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+    },
+    "backend-logic": {
+      "candidate": "b461fb63e163939dc40b3198433ea65573ebd460",
+      "reviewed": "b461fb63e163939dc40b3198433ea65573ebd460"
+    },
+    "shared": {
+      "candidate": "5511a59ea48b1902afaf71cabc6110ce87c023ae",
+      "reviewed": "5511a59ea48b1902afaf71cabc6110ce87c023ae"
+    }
+  },
+  "delta": [
+    "rora-frontend/src/blocks/features/channel-hub/profile/profile.css",
+    "rora-frontend/src/blocks/features/channel-hub/profile/profileEdit.css",
+    "rora-frontend/src/blocks/features/commandPanelInsightsSection.jsx",
+    "rora-frontend/src/blocks/features/commandPanelMembersSection.jsx",
+    "rora-frontend/src/blocks/features/commandPanelOperationalSections.jsx",
+    "rora-frontend/src/blocks/features/commandPanelWindowPicker.jsx",
+    "rora-frontend/src/verse-channel-hub.css",
+    "rora-frontend/src/verse-showcase-phone.css"
+  ],
+  "physical616ToCandidateDelta": [
+    "rora-frontend/src/blocks/features/commandPanelOperationalSections.jsx"
+  ]
+}

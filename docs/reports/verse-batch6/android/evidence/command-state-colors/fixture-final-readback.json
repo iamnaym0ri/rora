@@ -1,0 +1,7 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-21T09:41:59.940Z",
+  "ok": true,
+  "pid": "8829",
+  "value": "{\"origin\":\"https://b6-reader-fixture.local\",\"route\":\"/main/verses\",\"fixture\":true,\"adjust\":\"\",\"scale\":null,\"zoom\":1}"
+}

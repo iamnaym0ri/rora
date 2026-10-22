@@ -1,0 +1,140 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-homerail-whitecube-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 44.96666717529297,
+      "y": 176.71112060546875,
+      "width": 316.3222351074219,
+      "height": 42.57777786254883,
+      "top": 176.71112060546875,
+      "right": 361.28890228271484,
+      "bottom": 219.28889846801758,
+      "left": 44.96666717529297
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 84,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 84,
+        "right": 77.42222595214844,
+        "bottom": 128,
+        "left": 12
+      }
+    },
+    {
+      "label": "Try again",
+      "text": "",
+      "rect": {
+        "x": 170.2888946533203,
+        "y": 618.933349609375,
+        "width": 43.42222213745117,
+        "height": 47.06666946411133,
+        "top": 618.933349609375,
+        "right": 213.71111679077148,
+        "bottom": 666.0000190734863,
+        "left": 170.2888946533203
+      }
+    },
+    {
+      "label": null,
+      "text": "Open resource library\nManage shared Verse materials: links, text notes, and files (private signed-access or public).",
+      "rect": {
+        "x": 34.71111297607422,
+        "y": 776.6222534179688,
+        "width": 314.5777893066406,
+        "height": 196.40000915527344,
+        "top": 776.6222534179688,
+        "right": 349.28890228271484,
+        "bottom": 973.0222625732422,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Add a new work\nOpen the work composer to hang a new piece — image, title, and statement.",
+      "rect": {
+        "x": 34.71111297607422,
+        "y": 983.022216796875,
+        "width": 314.5777893066406,
+        "height": 162.8000030517578,
+        "top": 983.022216796875,
+        "right": 349.28890228271484,
+        "bottom": 1145.8222198486328,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Open Design Studio\nPreview and apply this Verse’s authorized visual contract.",
+      "rect": {
+        "x": 34.71111297607422,
+        "y": 1155.822265625,
+        "width": 314.5777893066406,
+        "height": 162.8000030517578,
+        "top": 1155.822265625,
+        "right": 349.28890228271484,
+        "bottom": 1318.6222686767578,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Open setup checklist\nReveal the first-run steps for hanging your Showcase Wall.",
+      "rect": {
+        "x": 34.71111297607422,
+        "y": 1328.622314453125,
+        "width": 314.5777893066406,
+        "height": 162.8000030517578,
+        "top": 1328.622314453125,
+        "right": 349.28890228271484,
+        "bottom": 1491.4223175048828,
+        "left": 34.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "View Verse info\nverse",
+      "rect": {
+        "x": 34.71111297607422,
+        "y": 1501.4222412109375,
+        "width": 314.5777893066406,
+        "height": 95.60000610351562,
+        "top": 1501.4222412109375,
+        "right": 349.28890228271484,
+        "bottom": 1597.0222473144531,
+        "left": 34.71111297607422
+      }
+    }
+  ],
+  "text": "White Cube homeRail V1\nVerse Home\nCouldn't load this\nThis information could not be loaded. Try again in a moment.\nQuick Access\nOpen resource library\nManage shared Verse materials: links, text notes, and files (private signed-access or public).\nAdd a new work\nOpen the work composer to hang a new piece — image, title, and statement.\nOpen Design Studio\nPreview and apply this Verse’s authorized visual contract.\nOpen setup checklist\nReveal the first-run steps for hanging your Showcase Wall.\nView Verse info\nverse\nComments: members only",
+  "images": [],
+  "inert": true
+}

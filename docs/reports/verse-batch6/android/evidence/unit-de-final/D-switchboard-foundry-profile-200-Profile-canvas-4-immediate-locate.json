@@ -1,0 +1,20 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T00:12:16.216Z",
+  "ok": true,
+  "pid": "22484",
+  "element": {
+    "x": 655,
+    "y": 1049,
+    "css": {
+      "x": 233,
+      "y": 373,
+      "w": 84,
+      "h": 61
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "input",
+    "label": "Stop 2 position value"
+  }
+}

@@ -1,0 +1,85 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts --grep arrival, work return and Menu
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:32184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:20000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail whiteCube arrival, work return and Menu (16.9s)
+  ok 2 tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail mossAtelier arrival, work return and Menu (4.4s)
+  x  3 tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade whiteCube arrival, work return and Menu (3.6s)
+(node:18420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  4 tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade mossAtelier arrival, work return and Menu (3.4s)
+(node:32672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 5 tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet whiteCube arrival, work return and Menu (4.5s)
+  ok 6 tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet mossAtelier arrival, work return and Menu (4.5s)
+
+
+  1) tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade whiteCube arrival, work return and Menu
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: > [32m100[39m
+    Received:   [31m69[39m
+
+      40 |     const scroller = root.locator('[data-showcase-scroll-owner]');
+      41 |     const top = await scroller.evaluate(el => el.scrollTop);
+    > 42 |     expect(top).toBeGreaterThan(100);
+         |                 ^
+      43 |     await target.click();
+      44 |     await expect(root.locator('[data-role="showcase-workview"]')).toBeVisible();
+      45 |     await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBe(0);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase.spec.ts:42:17
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-promenad-78677-rrival-work-return-and-Menu\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-promenad-78677-rrival-work-return-and-Menu\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-promenad-78677-rrival-work-return-and-Menu\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade mossAtelier arrival, work return and Menu
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: > [32m100[39m
+    Received:   [31m69[39m
+
+      40 |     const scroller = root.locator('[data-showcase-scroll-owner]');
+      41 |     const top = await scroller.evaluate(el => el.scrollTop);
+    > 42 |     expect(top).toBeGreaterThan(100);
+         |                 ^
+      43 |     await target.click();
+      44 |     await expect(root.locator('[data-role="showcase-workview"]')).toBeVisible();
+      45 |     await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBe(0);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase.spec.ts:42:17
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-promenad-9e257-rrival-work-return-and-Menu\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-promenad-9e257-rrival-work-return-and-Menu\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-promenad-9e257-rrival-work-return-and-Menu\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade whiteCube arrival, work return and Menu
+    tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade mossAtelier arrival, work return and Menu
+  4 passed (47.2s)

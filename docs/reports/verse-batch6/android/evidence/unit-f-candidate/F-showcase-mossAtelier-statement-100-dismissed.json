@@ -1,0 +1,182 @@
+{
+  "source": "6161355795f991d806c0ab012ada65c116c086ff",
+  "fixtureSha256": "af8313804b042e2dc01ffd8ba706feb77ce616d3fe37ed61c8b05461e4dd2311",
+  "route": "/verse/gallery-cabinet-mossatelier-owner-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "sw-wall-statement",
+    "label": null,
+    "rect": {
+      "x": 16,
+      "y": 306.5,
+      "width": 352,
+      "height": 96,
+      "top": 306.5,
+      "right": 368,
+      "bottom": 402.5,
+      "left": 16
+    },
+    "value": "Paintings and works on paper from a coastal studio."
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 67.82222366333008,
+        "bottom": 85,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 376.0000190734863,
+        "bottom": 85,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 70.4000015258789,
+        "bottom": 138.71111297607422,
+        "left": 8
+      }
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 72.4000015258789,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 134.8000030517578,
+        "bottom": 138.71111297607422,
+        "left": 72.4000015258789
+      }
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 136.8000030517578,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 199.20000457763672,
+        "bottom": 138.71111297607422,
+        "left": 136.8000030517578
+      }
+    },
+    {
+      "label": "Studio Materials",
+      "text": "",
+      "rect": {
+        "x": 201.20001220703125,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 263.60001373291016,
+        "bottom": 138.71111297607422,
+        "left": 201.20001220703125
+      }
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 265.6000061035156,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 328.00000762939453,
+        "bottom": 138.71111297607422,
+        "left": 265.6000061035156
+      }
+    },
+    {
+      "label": "Index and filters",
+      "text": "",
+      "rect": {
+        "x": 332,
+        "y": 94.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 376,
+        "bottom": 138.71111297607422,
+        "left": 332
+      }
+    },
+    {
+      "label": "Close statement and keep draft",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 458.67779541015625,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 458.67779541015625,
+        "right": 81.42222595214844,
+        "bottom": 502.67779541015625,
+        "left": 16
+      }
+    },
+    {
+      "label": "Save statement",
+      "text": "",
+      "rect": {
+        "x": 91.42222595214844,
+        "y": 458.67779541015625,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 458.67779541015625,
+        "right": 156.84445190429688,
+        "bottom": 502.67779541015625,
+        "left": 91.42222595214844
+      }
+    }
+  ],
+  "text": "Moss Atelier cabinet V2\nWall statement\n\nIntroduce this gallery. Leaving this blank uses your Verse description.\n\nStatement\n\n51/100 · Closing keeps your draft.",
+  "images": [],
+  "inert": false
+}

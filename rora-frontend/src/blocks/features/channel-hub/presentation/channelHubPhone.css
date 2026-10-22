@@ -1,0 +1,147 @@
+/* Recipe-only phone composition. Geometry comes from the existing native
+ * viewport owner; the compact Studio projection owns the palette. */
+.ch-phone.sbw {
+  --sbw-bg: var(--chdz-c-bg, #0c0c0d);
+  --sbw-wall: var(--chdz-c-wall, #0e0e0f);
+  --sbw-stage: var(--chdz-c-bg, #101011);
+  --sbw-panel: var(--chdz-c-panel, #151516);
+  --sbw-elevated: var(--chdz-c-elevated, #1a1a1c);
+  --sbw-sunken: var(--chdz-c-sunken, #080809);
+  --sbw-text: var(--chdz-c-text, #eaedf3);
+  --sbw-text-dim: var(--chdz-c-text-dim, #a3abba);
+  --sbw-text-mute: var(--chdz-c-text-mute, #9298ab);
+  --sbw-text-faint: var(--chdz-c-text-faint, #878ea1);
+  --sbw-line: var(--chdz-c-line, #252527);
+  --sbw-line-soft: var(--chdz-c-line-soft, #1c1c1e);
+  --sbw-line-strong: var(--chdz-c-line-strong, #333336);
+  --sbw-ember: var(--chdz-c-accent, var(--sbw-runtime-accent, #f07a4b));
+  --sbw-ember-dim: var(--chdz-c-accent-dim, #7a4433);
+  --sbw-ember-wash: var(--chdz-c-accent-wash, rgba(240, 122, 75, 0.12));
+  /* Use the existing Studio contrast projection for semantic text as well as
+     surfaces; fixed dark-theme hues disappear on a configured light bed. */
+  --sbw-live: var(--chdz-c-live, #84d6a4);
+  --sbw-gold: var(--chdz-c-gold, #dcab5e);
+  --sbw-rose: var(--chdz-c-rose, #d0708a);
+  --sbw-iris: var(--chdz-c-iris, #9aa0ec);
+  --sbw-danger: var(--chdz-c-danger, #e0616e);
+  --sbw-font-ui: var(--chdz-ui-font, var(--sbw-font-body));
+  position: relative; top: var(--mobile-visible-top, 0px);
+  height: var(--mobile-visible-height, 100dvh); max-height: var(--mobile-visible-height, 100dvh);
+  min-height: 0; width: 100%; min-width: 0; box-sizing: border-box;
+  padding-top: var(--verse-safe-top, env(safe-area-inset-top, 0px));
+  padding-bottom: max(0px, calc(var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)) - var(--mobile-keyboard-inset, 0px)));
+  display: flex; flex-direction: column; overflow: hidden;
+  container: ch-phone / size;
+  color: var(--sbw-text); background: var(--sbw-bg); font-family: var(--sbw-font-ui);
+}
+.ch-phone *, .ch-phone *::before, .ch-phone *::after { box-sizing: border-box; }
+.ch-phone :is(button, input, textarea) { font-family: inherit; }
+.ch-phone button { min-width: 44px; min-height: 44px; color: inherit; background: transparent; border: 0; cursor: pointer; }
+.ch-phone button:focus-visible, .ch-phone input:focus-visible { outline: 2px solid var(--sbw-ember); outline-offset: -2px; }
+.ch-phone svg { flex-shrink: 0; }
+.ch-phone :is(h1, h2, strong, p, span, small) { min-width: 0; overflow-wrap: anywhere; }
+.ch-phone-chrome { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 4px 12px; flex: none; gap: 4px; }
+.ch-phone-chrome button, .ch-phone-floor-head > button { display: grid; place-items: center; width: 44px; padding: 0; flex: 0 0 44px; }
+.ch-phone-title { text-align: center; font-family: var(--chdz-verse-title-font, var(--sbw-font-domain)); color: var(--chdz-verse-title-color, var(--sbw-text)); font-size: 20px; line-height: 1.2; }
+.ch-phone-floor-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px 4px; gap: 8px; }
+.ch-phone-floor-head h1 { margin: 0; font: 600 28px/1.2 var(--sbw-font-ui); }
+.ch-phone-floor { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px 20px 24px; background: var(--sbw-wall); }
+.ch-phone-description { margin: 8px 0 22px; color: var(--sbw-text-dim); font-size: 15px; line-height: 1.55; }
+.ch-phone-room-tabs, .ch-phone-context-nav { display: flex; overflow-x: auto; flex: none; gap: 4px; padding: 4px 12px; border-bottom: 1px solid var(--sbw-line); }
+.ch-phone-room-tabs button, .ch-phone-context-nav button { flex: 0 0 auto; padding: 8px 12px; font-size: 14px; }
+.ch-phone-room-tabs [aria-current=page] { box-shadow: inset 0 -2px var(--sbw-ember); }
+.ch-phone-room { min-width: 0; }
+.ch-phone-room > header { display: flex; align-items: baseline; gap: 12px; margin: 20px 0 8px; }
+.ch-phone-room h2 { font-size: 20px; margin: 0; }
+.ch-phone-room > header > span { color: var(--sbw-text-mute); font-size: 13px; }
+.ch-phone .ch-phone-channel { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 18px 4px; text-align: left; border-bottom: 1px solid var(--sbw-line); }
+.ch-phone-channel-copy { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+.ch-phone-channel-copy strong { font-family: var(--chdz-channel-title-font, var(--sbw-font-identity)); font-size: 18px; line-height: 1.25; }
+.ch-phone-channel-copy > span { font-size: 14px; line-height: 1.5; color: var(--sbw-text-dim); }
+.ch-phone-channel-copy small, .ch-phone-channel-end small { font-size: 12px; color: var(--sbw-text-mute); }
+.ch-phone-channel-end { display: flex; align-items: center; gap: 3px; }
+.ch-phone .ch-phone-destination { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 16px 0; text-align: left; }
+.ch-phone-search { flex: none; padding: 8px 20px; }
+.ch-phone-search input { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--sbw-line); background: var(--sbw-panel); color: var(--sbw-text); font-size: 16px; }
+.ch-phone-search input::placeholder { color: var(--sbw-text-mute); opacity: 1; }
+/* Room terraces: distinct grouped cards, not the Switchboard's tabbed list. */
+.ch-phone-community_map .ch-phone-room { padding: 0 14px 10px; margin-bottom: 22px; border: 1px solid var(--sbw-line); border-radius: 16px; background: var(--sbw-panel); }
+.ch-phone-community_map .ch-phone-room header { border-bottom: 2px solid var(--sbw-ember); padding-bottom: 14px; }
+.ch-phone-community_map .ch-phone-channel { padding-block: 14px; }
+/* Stage Rail: a compact room index, then uninterrupted conversation. */
+.ch-phone-stage_forward_rail .ch-phone-room { border-left: 2px solid var(--sbw-ember); padding-left: 14px; margin-bottom: 24px; }
+.ch-phone-stage_forward_rail .ch-phone-channel-copy > span { display: none; }
+.ch-phone-stage_forward_rail .ch-phone-channel { padding-block: 12px; }
+.ch-phone .sbw-stage { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--sbw-stage); }
+.ch-phone .sbw-stage-mast { flex: none; padding: 12px 20px; background: var(--chdz-c-stage-mast, var(--sbw-panel)); }
+.ch-phone .sbw-stage-mast-name { font-family: var(--chdz-channel-title-font, var(--sbw-font-identity)); color: var(--chdz-channel-title-color, var(--sbw-text)); font-size: 20px; white-space: normal; }
+.ch-phone .sbw-stage-mast-topic { white-space: normal; color: var(--sbw-text-dim); }
+.ch-phone .sbw-stage-mast-meta { display: none; }
+.ch-phone .sbw-stage-scroll { overscroll-behavior: contain; }
+.ch-phone .sbw-history-button { display: grid; place-items: center; margin: 8px auto; border: 1px solid var(--sbw-line); border-radius: 50%; }
+.ch-phone .sbw-stage-scroll > :is(p,.sbw-history-label) { padding-inline: 16px; color: var(--sbw-text-dim); font-size: 14px; }
+.ch-phone .sbw-msg-meta { flex-wrap: wrap; gap: 4px 8px; }
+.ch-phone .sbw-msg-text { font-size: 16px; }
+.ch-phone .sbw-msg-author { font-family: var(--sbw-font-ui); font-size: 14px; }
+.ch-phone .sbw-msg-time { font-family: var(--sbw-font-ui); font-size: 12px; }
+.ch-phone .sbw-msglist { padding-inline: 16px; }
+.ch-phone .sbw-stage-foot { flex: none; max-height: 52%; overflow: auto; padding: 8px 12px; background: var(--sbw-stage); }
+.ch-phone .sbw-composer { min-width: 0; }
+.ch-phone .sbw-composer-field { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 4px; padding: 4px; border: 1px solid var(--sbw-line); border-radius: 16px; background: var(--sbw-panel); }
+.ch-phone .sbw-composer-input { grid-column: 1 / -1; font-size: 16px; min-height: 44px; max-height: 100px; padding: 8px; border: 0; border-radius: 10px; }
+.ch-phone .sbw-composer-tools { position: static; transform: none; justify-content: flex-start; }
+.ch-phone .sbw-composer-field .sbw-composer-send { position: static; transform: none; width: 44px; height: 44px; }
+.ch-phone :is(.sbw-composer-send, .sbw-composer-attach-btn, .sbw-composer-gif-btn, .sbw-history-button) {
+  width: 44px; height: 44px; padding: 0; flex: 0 0 44px;
+  display: grid; place-items: center;
+}
+.ch-phone .sbw-composer-row { min-width: 0; }
+.ch-phone .sbw-composer-note { color: var(--sbw-text-dim); font-size: 12px; }
+.ch-phone .sbw-msg-media-image img { object-fit: contain; max-width: 100%; }
+.ch-phone .sbw-context { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; z-index: 3; padding-top: var(--verse-safe-top, 0px); background: var(--chdz-island, var(--sbw-panel)); color: var(--sbw-text); border-radius: 0; display: flex; }
+.ch-phone .sbw-context-close { min-width: 44px; min-height: 44px; }
+.ch-phone .sbw-context-title { font: 600 20px/1.3 var(--sbw-font-ui); letter-spacing: normal; text-transform: none; }
+.ch-phone .sbw-msg-edit { display: flex; flex-wrap: wrap; min-width: 0; width: 100%; }
+.ch-phone .sbw-msg-edit-discard { display: flex; flex-wrap: wrap; gap: 8px; }
+.ch-phone .sbw-msg-edit-discard > span { flex-basis: 100%; }
+.ch-phone .sbw-msg-edit-discard button { padding: 8px 12px; border: 1px solid var(--sbw-line-strong); border-radius: 8px; }
+.ch-phone .sbw-msg-edit input { flex: 1 1 100%; width: 100%; min-height: 44px; padding: 8px; font-size: 16px; }
+.ch-phone .rora-msg-actions {
+  --rora-tone-000000-a1: var(--sbw-panel);
+  --rora-tonetype-eaf1fa-a90: var(--sbw-text);
+  --rora-tonetype-e9f0fa-a90: var(--sbw-text);
+  --rora-tonetype-ffffff-a1: var(--sbw-text);
+  --rora-edge-a32: var(--sbw-line-strong);
+  --rora-edge-a12: var(--sbw-line-strong);
+  --rora-ink-a09: var(--sbw-elevated);
+  --rora-ink-a12: var(--sbw-elevated);
+  --rora-hue-ff929c-a95: var(--sbw-danger);
+}
+.ch-phone .rora-msg-actions > summary.rora-msg-actions-trigger,
+.ch-phone .rora-msg-actions.is-compact > summary.rora-msg-actions-trigger { width: 44px; height: 44px; min-width: 44px; }
+.ch-phone .sbw-composer .main-gif-modal { position: fixed; top: var(--mobile-visible-top, 0px); bottom: auto; height: var(--mobile-visible-height, 100dvh); padding: max(8px, var(--verse-safe-top, 0px)) 12px 8px; align-items: center; }
+.ch-phone .sbw-composer .main-gif-modal-card { max-height: 100%; overflow: auto; background: var(--sbw-panel); color: var(--sbw-text); border-color: var(--sbw-line-strong); }
+.ch-phone .sbw-composer .main-gif-modal-card input { background: var(--sbw-sunken); color: var(--sbw-text); border-color: var(--sbw-line-strong); font-size: 16px; min-height: 44px; }
+.ch-phone .sbw-composer .main-gif-modal-card input::placeholder { color: var(--sbw-text-dim); }
+.ch-phone .sbw-composer .main-gif-modal-card header button { min-width: 44px; min-height: 44px; color: var(--sbw-text); background: var(--sbw-elevated); border-color: var(--sbw-line-strong); }
+.ch-phone .sbw-composer .main-gif-modal-card header button svg { color: inherit; stroke: currentColor; }
+.ch-phone .sbw-composer .main-gif-modal-foot small,
+.ch-phone .sbw-composer .main-gif-modal-card .main-empty-state { color: var(--sbw-text-dim); }
+.ch-phone .sbw-composer .main-gif-grid { min-height: 0; }
+.ch-phone .sbw-ctx-retry { min-width: 44px; min-height: 44px; padding: 6px; }
+@container ch-phone (max-height: 560px) {
+  .ch-phone-context-nav, .sbw-stage-mast-topic { display: none; }
+  .ch-phone .sbw-stage-mast { max-height: 35%; overflow: auto; padding-block: 4px; }
+}
+@media (max-width: 599.98px) {
+  .verse-surface:has(.ch-phone) { overflow: hidden; }
+  .verse-surface:has(.ch-phone) > .rora-cmd-launcher { display: none; }
+  .verse-surface:has(.ch-phone) .layout-stack { min-height: 0; height: 100%; padding: 0; gap: 0; }
+  .verse-surface:has(.ch-phone) .chsetup { display: none; }
+}
+
+/* Only Hub management forms; Main's sheets retain their existing presentation. */
+.rora-verse-runtime:has(.ch-phone) .v-sheet .v-sheet-btn[aria-label] {
+  display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0;
+}
+.rora-verse-runtime:has(.ch-phone) .v-sheet-checkbox { min-height: 44px; display: flex; align-items: center; }

@@ -1,0 +1,29 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:3116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 1 worker
+
+(node:32584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail whiteCube arrival, work return and Menu (15.9s)
+  ok  2 tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail mossAtelier arrival, work return and Menu (4.1s)
+  ok  3 tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade whiteCube arrival, work return and Menu (4.0s)
+  ok  4 tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade mossAtelier arrival, work return and Menu (4.0s)
+  ok  5 tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet whiteCube arrival, work return and Menu (4.0s)
+  ok  6 tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet mossAtelier arrival, work return and Menu (4.3s)
+  ok  7 tests\visual\verse-b6-showcase.spec.ts:64:31 › homeRail public wall has no member controls or discussion (2.8s)
+  ok  8 tests\visual\verse-b6-showcase.spec.ts:64:31 › promenade public wall has no member controls or discussion (3.0s)
+  ok  9 tests\visual\verse-b6-showcase.spec.ts:64:31 › cabinet public wall has no member controls or discussion (2.7s)
+  ok 10 tests\visual\verse-b6-showcase.spec.ts:76:31 › homeRail large text, horizontal return and native Back owner (3.2s)
+  ok 11 tests\visual\verse-b6-showcase.spec.ts:76:31 › promenade large text, horizontal return and native Back owner (3.2s)
+  ok 12 tests\visual\verse-b6-showcase.spec.ts:76:31 › cabinet large text, horizontal return and native Back owner (3.0s)
+  ok 13 tests\visual\verse-b6-showcase.spec.ts:94:1 › member shares use the server canonical URL, never the WebView origin (2.7s)
+  ok 14 tests\visual\verse-b6-showcase.spec.ts:102:1 › a definitive runtime denial removes an already open work (3.1s)
+
+  14 passed (1.1m)

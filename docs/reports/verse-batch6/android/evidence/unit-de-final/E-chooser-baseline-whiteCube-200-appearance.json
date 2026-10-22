@@ -1,0 +1,12 @@
+{
+  "expected": {
+    "background": "rgb(234, 238, 242)",
+    "color": "rgb(14, 14, 15)"
+  },
+  "appearance": {
+    "background": "rgba(5, 5, 7, 0.92)",
+    "color": "rgba(255, 255, 255, 0.94)",
+    "marked": false,
+    "cancel": "Cancel"
+  }
+}

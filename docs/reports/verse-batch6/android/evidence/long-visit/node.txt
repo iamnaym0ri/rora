@@ -1,0 +1,21 @@
+✔ one snapshot step, shared by every way out of a conversation (1.1625ms)
+✔ a shared Verse post: the Verse's Main deep-link origin carries the conversation's snapshot (1.9236ms)
+✔ a shared Verse: the preview returns to this conversation with its snapshot (1.4796ms)
+✔ a shared Main post: the owner's profile returns to this conversation (0.5463ms)
+✔ an active visit returns its exact origin after 28 minutes, once, with a fresh restoration timestamp (3.5577ms)
+✔ ten-minute admission boundary remains exact; a new mount cannot revive a stale handoff (0.5569ms)
+✔ stale pending handoffs are removed even while a captured visit remains usable (1.2797ms)
+✔ capture retains path validation, strips recursive handoffs and cannot relabel the origin account (0.2946ms)
+✔ conversation state and focus target survive a long visit without changing pending-link semantics (0.2374ms)
+✔ waits for a measurable list, then stops observing (1.9937ms)
+✔ a new gesture cancels restoration; late content cannot overwrite movement (0.3234ms)
+✔ cleanup of a detached route cannot restore onto a replacement element (1.0708ms)
+✔ Main shell capture retains precise Hub offset and account scope through exit (0.6363ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.6016

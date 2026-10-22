@@ -20,6 +20,29 @@
 
 @import "../switchboard/switchboard.tokens.css";
 
+/* Consume the host's existing compact projection; the member canvas remains
+   separate. No new Studio coordinate or personal-profile override. */
+.chp-root.sbw {
+  --sbw-bg: var(--chdz-c-bg, #0c0c0d);
+  --sbw-wall: var(--chdz-c-wall, #0e0e0f);
+  --sbw-panel: var(--chdz-c-panel, #151516);
+  --sbw-elevated: var(--chdz-c-elevated, #1a1a1c);
+  --sbw-sunken: var(--chdz-c-sunken, #080809);
+  --sbw-text: var(--chdz-c-text, #eaedf3);
+  --sbw-text-dim: var(--chdz-c-text-dim, #a3abba);
+  --sbw-text-mute: var(--chdz-c-text-mute, #9298ab);
+  --sbw-text-faint: var(--chdz-c-text-faint, #878ea1);
+  --sbw-line: var(--chdz-c-line, #252527);
+  --sbw-line-strong: var(--chdz-c-line-strong, #333336);
+  --sbw-ember: var(--chdz-c-accent, #f07a4b);
+  --sbw-live: var(--chdz-c-live, #84d6a4);
+  --sbw-danger: var(--chdz-c-danger, #e0616e);
+  --sbw-gold: var(--chdz-c-gold, #dcab5e);
+  --sbw-font-body: var(--chdz-ui-font, "IBM Plex Sans", sans-serif);
+}
+.chp-root, .chp-root *, .chp-root *::before, .chp-root *::after { box-sizing: border-box; }
+.chp-root .chp-utility { display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0; }
+
 .chp-root {
   position: fixed;
   inset: 0;
@@ -187,6 +210,16 @@
    with before running the analytic contrast bound, so what is judged is what
    renders. */
 .chp-canvas-scrim { background: rgba(12, 12, 13, 0.72); }
+
+/* Text on the fixed dark scrim needs on-canvas ink, independently of the
+   surrounding Verse chrome. These are brighter than the server's validated
+   body/dim foregrounds, including when no member paint covers a light panel.
+   Keep the recipe tokens on buttons, avatars and the editor's own surfaces. */
+.chp-root .chp-plate-body :is(.chp-name, .chp-music-artist) { color: #eaedf3; }
+.chp-root .chp-plate-body :is(.chp-bio, .chp-music-note, .chp-section-label, .chp-identifier,
+  .chp-meta, .chp-meta-sep, .chp-meta-fact, .chp-fact, .chp-ordinal, .chp-shelf,
+  .chp-strip-word, .chp-strip-text, .chp-quiet, .chp-rail-coord) { color: #d0d5df; }
+.chp-root .chp-plate-body .chp-inline-btn { color: color-mix(in srgb, var(--sbw-ember) 25%, #eaedf3); }
 
 .chp-plate-body {
   position: relative;
@@ -655,19 +688,32 @@
 
 /* 767 and below — a full-height sheet with identity above the fold. */
 @media (max-width: 767px) {
-  .chp-root { place-items: end stretch; }
+  .chp-root {
+    place-items: stretch;
+    top: var(--mobile-visible-top, 0px); bottom: auto;
+    height: var(--mobile-visible-height, 100dvh);
+    padding-top: var(--verse-safe-top, env(safe-area-inset-top, 0px));
+    padding-bottom: max(0px, calc(var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)) - var(--mobile-keyboard-inset, 0px)));
+    background: var(--sbw-panel);
+  }
   .chp-panel {
     width: 100%;
     max-width: none;
-    height: 100dvh;
-    max-height: 100dvh;
+    height: 100%;
+    max-height: 100%;
     border: 0;
-    border-radius: 20px 20px 0 0;
+    border-radius: 0;
   }
+  .chp-close, .chp-close:hover { background: var(--sbw-elevated); }
   .chp-banner { height: 146px; }
   .chp-plate-body { padding: 0 18px 24px; }
   .chp-identity { grid-template-columns: auto 1fr; gap: 15px; margin-top: -38px; }
   .chp-avatar { width: 86px; height: 86px; }
+  /* Only the avatar crosses the banner seam. The name must stay on the
+     scrimmed canvas whose contrast is validated, including at large text. */
+  .chp-root[data-mode="view"] .chp-identity { margin-top: 0; align-items: start; }
+  .chp-root[data-mode="view"] .chp-identity .chp-avatar { margin-top: -38px; }
+  .chp-root[data-mode="view"] .chp-identity-text { padding-top: 10px; }
   .chp-avatar-letter { font-size: 32px; }
   .chp-presence { width: 17px; height: 17px; border-width: 2.5px; }
   .chp-name { font-size: 27px; }
@@ -699,6 +745,12 @@
 /* ── Reduced motion ────────────────────────────────────────────────────── */
 
 .chp-root[data-reduced-motion="true"] .chp-panel { transition: none; }
+
+/* The phone profile is a page. Its safe areas belong to the same Verse;
+   a dark modal scrim would obscure Android's dark status icons in light schemes. */
+@media (max-width: 767px) {
+  .chp-backdrop { background: var(--sbw-panel, #151516); backdrop-filter: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .chp-root * {

@@ -1,0 +1,19 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6-design.config.ts reader-layout-design-studio-apply.spec.ts -g chrome
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:2820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:27420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 100 (17.9s)
+  ok 2 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 200 (6.9s)
+  ok 3 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 1 100 (8.0s)
+  ok 4 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 1 200 (7.7s)
+
+  4 passed (45.2s)

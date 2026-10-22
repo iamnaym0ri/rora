@@ -863,8 +863,8 @@ export function DesignStudioOverlay({
           : selectedTarget?.label || null}
       short={plate.short}
       truthLabel={persistence
-        ? "Authorized preview · local until applied"
-        : "Fixture preview · local only · nothing is saved"}
+        ? "Preview · not applied"
+        : "Preview · not saved"}
     />
   ) : null;
 

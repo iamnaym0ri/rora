@@ -1,0 +1,7 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-21T19:31:07.666Z",
+  "ok": true,
+  "pid": "9062",
+  "value": "{\"route\":\"/verse/foundry-switchboard/feed?room=1000&channel=2001\",\"outer\":0,\"hubView\":\"channel\",\"labels\":[\"Back\",\"Open Verse menu\",\"Attach a file\",\"Choose a GIF\",\"Send message\"]}"
+}

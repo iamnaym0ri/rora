@@ -1,0 +1,3838 @@
+{
+  "source": "31d2dd6e5bf67067afd2cccc5ab553f78a8f3de6",
+  "fixtureSha256": "a08f2733a869a60edd04d70a3ca9438306383c30dd81926119b10137a2f366a7",
+  "results": [
+    {
+      "name": "editor",
+      "route": "https://b6-reader-fixture.local/verse/studio-unbound-0/feed",
+      "outer": 0,
+      "viewport": {
+        "width": 384,
+        "height": 832,
+        "keyboardCover": 0,
+        "visible": 832,
+        "scale": 1
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 384,
+        "height": 832,
+        "top": 0,
+        "right": 384,
+        "bottom": 832,
+        "left": 0
+      },
+      "focused": "BUTTON",
+      "field": {
+        "x": 20,
+        "y": 275.93890380859375,
+        "width": 146.07777404785156,
+        "height": 53.68888854980469,
+        "top": 275.93890380859375,
+        "right": 166.07777404785156,
+        "bottom": 329.62779235839844,
+        "left": 20
+      },
+      "header": [],
+      "legacy": {
+        "panel": {
+          "x": 0,
+          "y": 36,
+          "width": 384,
+          "height": 748,
+          "top": 36,
+          "right": 384,
+          "bottom": 784,
+          "left": 0
+        },
+        "sheet": {
+          "x": 0,
+          "y": 36,
+          "width": 384,
+          "height": 748,
+          "top": 36,
+          "right": 384,
+          "bottom": 784,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 36,
+          "width": 384,
+          "height": 70.95000457763672,
+          "top": 36,
+          "right": 384,
+          "bottom": 106.95000457763672,
+          "left": 0
+        },
+        "close": {
+          "x": 324,
+          "y": 42,
+          "width": 44,
+          "height": 58.2388916015625,
+          "top": 42,
+          "right": 368,
+          "bottom": 100.2388916015625,
+          "left": 324
+        },
+        "glyph": {
+          "x": 332.7388916015625,
+          "y": 42.71111297607422,
+          "width": 26.522216796875,
+          "height": 56.53333282470703,
+          "top": 42.71111297607422,
+          "right": 359.2611083984375,
+          "bottom": 99.24444580078125,
+          "left": 332.7388916015625
+        },
+        "safeBottom": 48
+      },
+      "rows": [
+        {
+          "label": "×",
+          "rect": {
+            "x": 324,
+            "y": 42,
+            "width": 44,
+            "height": 58.2388916015625,
+            "top": 42,
+            "right": 368,
+            "bottom": 100.2388916015625,
+            "left": 324
+          }
+        },
+        {
+          "label": "Amber",
+          "rect": {
+            "x": 20,
+            "y": 223.9388885498047,
+            "width": 44,
+            "height": 44,
+            "top": 223.9388885498047,
+            "right": 64,
+            "bottom": 267.9388885498047,
+            "left": 20
+          }
+        },
+        {
+          "label": "Blue",
+          "rect": {
+            "x": 72,
+            "y": 223.9388885498047,
+            "width": 44,
+            "height": 44,
+            "top": 223.9388885498047,
+            "right": 116,
+            "bottom": 267.9388885498047,
+            "left": 72
+          }
+        },
+        {
+          "label": "Rose",
+          "rect": {
+            "x": 124,
+            "y": 223.9388885498047,
+            "width": 44,
+            "height": 44,
+            "top": 223.9388885498047,
+            "right": 168,
+            "bottom": 267.9388885498047,
+            "left": 124
+          }
+        },
+        {
+          "label": "White",
+          "rect": {
+            "x": 176,
+            "y": 223.9388885498047,
+            "width": 44,
+            "height": 44,
+            "top": 223.9388885498047,
+            "right": 220,
+            "bottom": 267.9388885498047,
+            "left": 176
+          }
+        },
+        {
+          "label": "Custom",
+          "rect": {
+            "x": 20,
+            "y": 275.93890380859375,
+            "width": 146.07777404785156,
+            "height": 53.68888854980469,
+            "top": 275.93890380859375,
+            "right": 166.07777404785156,
+            "bottom": 329.62779235839844,
+            "left": 20
+          }
+        },
+        {
+          "label": "INPUT",
+          "rect": {
+            "x": 20,
+            "y": 335.6277770996094,
+            "width": 344,
+            "height": 56.755558013916016,
+            "top": 335.6277770996094,
+            "right": 364,
+            "bottom": 392.3833351135254,
+            "left": 20
+          }
+        },
+        {
+          "label": "Reset accent",
+          "rect": {
+            "x": 121.21666717529297,
+            "y": 421.93890380859375,
+            "width": 47.42222213745117,
+            "height": 44,
+            "top": 421.93890380859375,
+            "right": 168.63888931274414,
+            "bottom": 465.93890380859375,
+            "left": 121.21666717529297
+          }
+        },
+        {
+          "label": "Cancel",
+          "rect": {
+            "x": 176.63890075683594,
+            "y": 421.93890380859375,
+            "width": 47.42222213745117,
+            "height": 44,
+            "top": 421.93890380859375,
+            "right": 224.0611228942871,
+            "bottom": 465.93890380859375,
+            "left": 176.63890075683594
+          }
+        },
+        {
+          "label": "Apply",
+          "rect": {
+            "x": 232.0611114501953,
+            "y": 417.0944519042969,
+            "width": 115.93888854980469,
+            "height": 53.68888854980469,
+            "top": 417.0944519042969,
+            "right": 348,
+            "bottom": 470.78334045410156,
+            "left": 232.0611114501953
+          }
+        }
+      ],
+      "failures": [],
+      "contrast": {
+        "rows": [
+          {
+            "text": "Customize design",
+            "tag": "DIV",
+            "class": "v-sheet-title",
+            "placeholder": false,
+            "disabled": false,
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "size": "26px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              230,
+              221,
+              203,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 14.41635273995107,
+            "chain": [
+              {
+                "class": "v-sheet-title",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-head",
+                "background": "rgb(230, 221, 203)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "×",
+            "tag": "BUTTON",
+            "class": "v-sheet-close",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "44.8px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              232,
+              226,
+              214,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 15.074851096189906,
+            "chain": [
+              {
+                "class": "v-sheet-close",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-head",
+                "background": "rgb(230, 221, 203)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Theme",
+            "tag": "DIV",
+            "class": "v-design-section-title",
+            "placeholder": false,
+            "disabled": false,
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "size": "26px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              239,
+              233,
+              220,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 16.073432841185582,
+            "chain": [
+              {
+                "class": "v-design-section-title",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-section",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Accent override",
+            "tag": "LABEL",
+            "class": "v-sheet-label",
+            "placeholder": false,
+            "disabled": false,
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "size": "24.96px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              239,
+              233,
+              220,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 16.073432841185582,
+            "chain": [
+              {
+                "class": "v-sheet-label",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-section",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Custom",
+            "tag": "BUTTON",
+            "class": "v-sheet-btn secondary v-design-custom-accent",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "28.8px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              227,
+              221,
+              209,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 14.379232392616274,
+            "chain": [
+              {
+                "class": "v-sheet-btn secondary v-design-custom-accent",
+                "background": "rgb(227, 221, 209)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-swatches",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-section",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "#c2a35e",
+            "tag": "INPUT",
+            "class": "v-sheet-input",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Arial",
+            "size": "32px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              232,
+              226,
+              214,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 15.074851096189906,
+            "chain": [
+              {
+                "class": "v-sheet-input",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-section",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Apply",
+            "tag": "BUTTON",
+            "class": "v-sheet-btn primary",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "28.8px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              232,
+              226,
+              214,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 15.074851096189906,
+            "chain": [
+              {
+                "class": "v-sheet-btn primary",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-foot",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          }
+        ],
+        "unsupported": [],
+        "failures": []
+      }
+    },
+    {
+      "name": "keyboard",
+      "route": "https://b6-reader-fixture.local/verse/studio-unbound-0/feed",
+      "outer": 0,
+      "viewport": {
+        "width": 384,
+        "height": 832,
+        "keyboardCover": 358,
+        "visible": 474,
+        "scale": 1
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 384,
+        "height": 474,
+        "top": 0,
+        "right": 384,
+        "bottom": 474,
+        "left": 0
+      },
+      "focused": "INPUT",
+      "field": {
+        "x": 20,
+        "y": 335.6277770996094,
+        "width": 344,
+        "height": 56.755558013916016,
+        "top": 335.6277770996094,
+        "right": 364,
+        "bottom": 392.3833351135254,
+        "left": 20
+      },
+      "header": [],
+      "legacy": {
+        "panel": {
+          "x": 0,
+          "y": 36,
+          "width": 384,
+          "height": 438,
+          "top": 36,
+          "right": 384,
+          "bottom": 474,
+          "left": 0
+        },
+        "sheet": {
+          "x": 0,
+          "y": 36,
+          "width": 384,
+          "height": 438,
+          "top": 36,
+          "right": 384,
+          "bottom": 474,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 36,
+          "width": 384,
+          "height": 70.95000457763672,
+          "top": 36,
+          "right": 384,
+          "bottom": 106.95000457763672,
+          "left": 0
+        },
+        "close": {
+          "x": 324,
+          "y": 42,
+          "width": 44,
+          "height": 58.2388916015625,
+          "top": 42,
+          "right": 368,
+          "bottom": 100.2388916015625,
+          "left": 324
+        },
+        "glyph": {
+          "x": 332.7388916015625,
+          "y": 42.71111297607422,
+          "width": 26.522216796875,
+          "height": 56.53333282470703,
+          "top": 42.71111297607422,
+          "right": 359.2611083984375,
+          "bottom": 99.24444580078125,
+          "left": 332.7388916015625
+        },
+        "safeBottom": 0
+      },
+      "rows": [
+        {
+          "label": "×",
+          "rect": {
+            "x": 324,
+            "y": 42,
+            "width": 44,
+            "height": 58.2388916015625,
+            "top": 42,
+            "right": 368,
+            "bottom": 100.2388916015625,
+            "left": 324
+          }
+        },
+        {
+          "label": "Amber",
+          "rect": {
+            "x": 20,
+            "y": 223.9388885498047,
+            "width": 44,
+            "height": 44,
+            "top": 223.9388885498047,
+            "right": 64,
+            "bottom": 267.9388885498047,
+            "left": 20
+          }
+        },
+        {
+          "label": "Blue",
+          "rect": {
+            "x": 72,
+            "y": 223.9388885498047,
+            "width": 44,
+            "height": 44,
+            "top": 223.9388885498047,
+            "right": 116,
+            "bottom": 267.9388885498047,
+            "left": 72
+          }
+        },
+        {
+          "label": "Rose",
+          "rect": {
+            "x": 124,
+            "y": 223.9388885498047,
+            "width": 44,
+            "height": 44,
+            "top": 223.9388885498047,
+            "right": 168,
+            "bottom": 267.9388885498047,
+            "left": 124
+          }
+        },
+        {
+          "label": "White",
+          "rect": {
+            "x": 176,
+            "y": 223.9388885498047,
+            "width": 44,
+            "height": 44,
+            "top": 223.9388885498047,
+            "right": 220,
+            "bottom": 267.9388885498047,
+            "left": 176
+          }
+        },
+        {
+          "label": "Custom",
+          "rect": {
+            "x": 20,
+            "y": 275.93890380859375,
+            "width": 146.07777404785156,
+            "height": 53.68888854980469,
+            "top": 275.93890380859375,
+            "right": 166.07777404785156,
+            "bottom": 329.62779235839844,
+            "left": 20
+          }
+        },
+        {
+          "label": "INPUT",
+          "rect": {
+            "x": 20,
+            "y": 335.6277770996094,
+            "width": 344,
+            "height": 56.755558013916016,
+            "top": 335.6277770996094,
+            "right": 364,
+            "bottom": 392.3833351135254,
+            "left": 20
+          }
+        },
+        {
+          "label": "Reset accent",
+          "rect": {
+            "x": 121.21666717529297,
+            "y": 421.93890380859375,
+            "width": 47.42222213745117,
+            "height": 44,
+            "top": 421.93890380859375,
+            "right": 168.63888931274414,
+            "bottom": 465.93890380859375,
+            "left": 121.21666717529297
+          }
+        },
+        {
+          "label": "Cancel",
+          "rect": {
+            "x": 176.63890075683594,
+            "y": 421.93890380859375,
+            "width": 47.42222213745117,
+            "height": 44,
+            "top": 421.93890380859375,
+            "right": 224.0611228942871,
+            "bottom": 465.93890380859375,
+            "left": 176.63890075683594
+          }
+        },
+        {
+          "label": "Apply",
+          "rect": {
+            "x": 232.0611114501953,
+            "y": 417.0944519042969,
+            "width": 115.93888854980469,
+            "height": 53.68888854980469,
+            "top": 417.0944519042969,
+            "right": 348,
+            "bottom": 470.78334045410156,
+            "left": 232.0611114501953
+          }
+        }
+      ],
+      "failures": [],
+      "contrast": {
+        "rows": [
+          {
+            "text": "Customize design",
+            "tag": "DIV",
+            "class": "v-sheet-title",
+            "placeholder": false,
+            "disabled": false,
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "size": "26px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              230,
+              221,
+              203,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 14.41635273995107,
+            "chain": [
+              {
+                "class": "v-sheet-title",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-head",
+                "background": "rgb(230, 221, 203)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "×",
+            "tag": "BUTTON",
+            "class": "v-sheet-close",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "44.8px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              232,
+              226,
+              214,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 15.074851096189906,
+            "chain": [
+              {
+                "class": "v-sheet-close",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-head",
+                "background": "rgb(230, 221, 203)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Theme",
+            "tag": "DIV",
+            "class": "v-design-section-title",
+            "placeholder": false,
+            "disabled": false,
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "size": "26px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              239,
+              233,
+              220,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 16.073432841185582,
+            "chain": [
+              {
+                "class": "v-design-section-title",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-section",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Accent override",
+            "tag": "LABEL",
+            "class": "v-sheet-label",
+            "placeholder": false,
+            "disabled": false,
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "size": "24.96px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              239,
+              233,
+              220,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 16.073432841185582,
+            "chain": [
+              {
+                "class": "v-sheet-label",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-section",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Custom",
+            "tag": "BUTTON",
+            "class": "v-sheet-btn secondary v-design-custom-accent",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "28.8px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              232,
+              226,
+              214,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 15.074851096189906,
+            "chain": [
+              {
+                "class": "v-sheet-btn secondary v-design-custom-accent",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-swatches",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-section",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "#c2a35e",
+            "tag": "INPUT",
+            "class": "v-sheet-input",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Arial",
+            "size": "32px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              232,
+              226,
+              214,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 15.074851096189906,
+            "chain": [
+              {
+                "class": "v-sheet-input",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-section",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Apply",
+            "tag": "BUTTON",
+            "class": "v-sheet-btn primary",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "28.8px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              232,
+              226,
+              214,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 15.074851096189906,
+            "chain": [
+              {
+                "class": "v-sheet-btn primary",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-foot",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          }
+        ],
+        "unsupported": [],
+        "failures": []
+      }
+    },
+    {
+      "name": "failed-save",
+      "route": "https://b6-reader-fixture.local/verse/studio-unbound-0/feed",
+      "outer": 0,
+      "viewport": {
+        "width": 384,
+        "height": 832,
+        "keyboardCover": 0,
+        "visible": 832,
+        "scale": 1
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 384,
+        "height": 832,
+        "top": 0,
+        "right": 384,
+        "bottom": 832,
+        "left": 0
+      },
+      "focused": "BUTTON",
+      "field": {
+        "x": 232.0611114501953,
+        "y": 528.29443359375,
+        "width": 115.93888854980469,
+        "height": 53.68888854980469,
+        "top": 528.29443359375,
+        "right": 348,
+        "bottom": 581.9833221435547,
+        "left": 232.0611114501953
+      },
+      "header": [],
+      "legacy": {
+        "panel": {
+          "x": 0,
+          "y": 36,
+          "width": 384,
+          "height": 748,
+          "top": 36,
+          "right": 384,
+          "bottom": 784,
+          "left": 0
+        },
+        "sheet": {
+          "x": 0,
+          "y": 36,
+          "width": 384,
+          "height": 748,
+          "top": 36,
+          "right": 384,
+          "bottom": 784,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 36,
+          "width": 384,
+          "height": 70.95000457763672,
+          "top": 36,
+          "right": 384,
+          "bottom": 106.95000457763672,
+          "left": 0
+        },
+        "close": {
+          "x": 324,
+          "y": 42,
+          "width": 44,
+          "height": 58.2388916015625,
+          "top": 42,
+          "right": 368,
+          "bottom": 100.2388916015625,
+          "left": 324
+        },
+        "glyph": {
+          "x": 332.7388916015625,
+          "y": 42.71111297607422,
+          "width": 26.522216796875,
+          "height": 56.53333282470703,
+          "top": 42.71111297607422,
+          "right": 359.2611083984375,
+          "bottom": 99.24444580078125,
+          "left": 332.7388916015625
+        },
+        "safeBottom": 48
+      },
+      "rows": [
+        {
+          "label": "×",
+          "rect": {
+            "x": 324,
+            "y": 42,
+            "width": 44,
+            "height": 58.2388916015625,
+            "top": 42,
+            "right": 368,
+            "bottom": 100.2388916015625,
+            "left": 324
+          }
+        },
+        {
+          "label": "Amber",
+          "rect": {
+            "x": 20,
+            "y": 223.9388885498047,
+            "width": 44,
+            "height": 44,
+            "top": 223.9388885498047,
+            "right": 64,
+            "bottom": 267.9388885498047,
+            "left": 20
+          }
+        },
+        {
+          "label": "Blue",
+          "rect": {
+            "x": 72,
+            "y": 223.9388885498047,
+            "width": 44,
+            "height": 44,
+            "top": 223.9388885498047,
+            "right": 116,
+            "bottom": 267.9388885498047,
+            "left": 72
+          }
+        },
+        {
+          "label": "Rose",
+          "rect": {
+            "x": 124,
+            "y": 223.9388885498047,
+            "width": 44,
+            "height": 44,
+            "top": 223.9388885498047,
+            "right": 168,
+            "bottom": 267.9388885498047,
+            "left": 124
+          }
+        },
+        {
+          "label": "White",
+          "rect": {
+            "x": 176,
+            "y": 223.9388885498047,
+            "width": 44,
+            "height": 44,
+            "top": 223.9388885498047,
+            "right": 220,
+            "bottom": 267.9388885498047,
+            "left": 176
+          }
+        },
+        {
+          "label": "Custom",
+          "rect": {
+            "x": 20,
+            "y": 275.93890380859375,
+            "width": 146.07777404785156,
+            "height": 53.68888854980469,
+            "top": 275.93890380859375,
+            "right": 166.07777404785156,
+            "bottom": 329.62779235839844,
+            "left": 20
+          }
+        },
+        {
+          "label": "INPUT",
+          "rect": {
+            "x": 20,
+            "y": 335.6277770996094,
+            "width": 344,
+            "height": 56.755558013916016,
+            "top": 335.6277770996094,
+            "right": 364,
+            "bottom": 392.3833351135254,
+            "left": 20
+          }
+        },
+        {
+          "label": "Reset accent",
+          "rect": {
+            "x": 121.21666717529297,
+            "y": 533.138916015625,
+            "width": 47.42222213745117,
+            "height": 44,
+            "top": 533.138916015625,
+            "right": 168.63888931274414,
+            "bottom": 577.138916015625,
+            "left": 121.21666717529297
+          }
+        },
+        {
+          "label": "Cancel",
+          "rect": {
+            "x": 176.63890075683594,
+            "y": 533.138916015625,
+            "width": 47.42222213745117,
+            "height": 44,
+            "top": 533.138916015625,
+            "right": 224.0611228942871,
+            "bottom": 577.138916015625,
+            "left": 176.63890075683594
+          }
+        },
+        {
+          "label": "Apply",
+          "rect": {
+            "x": 232.0611114501953,
+            "y": 528.29443359375,
+            "width": 115.93888854980469,
+            "height": 53.68888854980469,
+            "top": 528.29443359375,
+            "right": 348,
+            "bottom": 581.9833221435547,
+            "left": 232.0611114501953
+          }
+        }
+      ],
+      "failures": [],
+      "contrast": {
+        "rows": [
+          {
+            "text": "Customize design",
+            "tag": "DIV",
+            "class": "v-sheet-title",
+            "placeholder": false,
+            "disabled": false,
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "size": "26px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              230,
+              221,
+              203,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 14.41635273995107,
+            "chain": [
+              {
+                "class": "v-sheet-title",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-head",
+                "background": "rgb(230, 221, 203)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "×",
+            "tag": "BUTTON",
+            "class": "v-sheet-close",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "44.8px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              232,
+              226,
+              214,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 15.074851096189906,
+            "chain": [
+              {
+                "class": "v-sheet-close",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-head",
+                "background": "rgb(230, 221, 203)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Theme",
+            "tag": "DIV",
+            "class": "v-design-section-title",
+            "placeholder": false,
+            "disabled": false,
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "size": "26px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              239,
+              233,
+              220,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 16.073432841185582,
+            "chain": [
+              {
+                "class": "v-design-section-title",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-section",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Accent override",
+            "tag": "LABEL",
+            "class": "v-sheet-label",
+            "placeholder": false,
+            "disabled": false,
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "size": "24.96px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              239,
+              233,
+              220,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 16.073432841185582,
+            "chain": [
+              {
+                "class": "v-sheet-label",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-section",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Custom",
+            "tag": "BUTTON",
+            "class": "v-sheet-btn secondary v-design-custom-accent",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "28.8px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              232,
+              226,
+              214,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 15.074851096189906,
+            "chain": [
+              {
+                "class": "v-sheet-btn secondary v-design-custom-accent",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-swatches",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-section",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "#c2a35e",
+            "tag": "INPUT",
+            "class": "v-sheet-input",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Arial",
+            "size": "32px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              232,
+              226,
+              214,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 15.074851096189906,
+            "chain": [
+              {
+                "class": "v-sheet-input",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-design-section",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Rora is temporarily unavailable",
+            "tag": "DIV",
+            "class": "v-sheet-row",
+            "placeholder": false,
+            "disabled": false,
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "size": "32px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              239,
+              233,
+              220,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 16.073432841185582,
+            "chain": [
+              {
+                "class": "v-sheet-row",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          },
+          {
+            "text": "Apply",
+            "tag": "BUTTON",
+            "class": "v-sheet-btn primary",
+            "placeholder": false,
+            "disabled": false,
+            "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+            "size": "28.8px",
+            "foreground": "rgb(13, 13, 12)",
+            "compositedForeground": [
+              13,
+              13,
+              12,
+              1
+            ],
+            "compositedBackground": [
+              227,
+              221,
+              209,
+              1
+            ],
+            "backgroundSamples": 1,
+            "ratio": 14.379232392616274,
+            "chain": [
+              {
+                "class": "v-sheet-btn primary",
+                "background": "rgb(227, 221, 209)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-foot",
+                "background": "rgb(232, 226, 214)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet-body",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-sheet",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-panel",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "v-overlay-root variant-modal rd rd-design-page",
+                "background": "rgb(239, 233, 220)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "rora-verse-runtime is-phone",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgba(0, 0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              },
+              {
+                "class": "",
+                "background": "rgb(0, 0, 0)",
+                "image": "none",
+                "opacity": "1"
+              }
+            ]
+          }
+        ],
+        "unsupported": [],
+        "failures": []
+      }
+    }
+  ],
+  "finish": {
+    "origin": "https://b6-reader-fixture.local",
+    "route": "/main/verses",
+    "focus": "BODY",
+    "buttons": [
+      {
+        "text": "",
+        "label": "Open Search your joined verses",
+        "rect": {
+          "x": 244,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "top": 44,
+          "right": 284,
+          "bottom": 84,
+          "left": 244
+        }
+      },
+      {
+        "text": "",
+        "label": "Open inbox",
+        "rect": {
+          "x": 289,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "top": 44,
+          "right": 329,
+          "bottom": 84,
+          "left": 289
+        }
+      },
+      {
+        "text": "",
+        "label": "Open menu",
+        "rect": {
+          "x": 334,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "top": 44,
+          "right": 374,
+          "bottom": 84,
+          "left": 334
+        }
+      },
+      {
+        "text": "Joined",
+        "label": null,
+        "rect": {
+          "x": 14.711111068725586,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "right": 103.35555839538574,
+          "bottom": 142.71111297607422,
+          "left": 14.711111068725586
+        }
+      },
+      {
+        "text": "Library",
+        "label": null,
+        "rect": {
+          "x": 103.35556030273438,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "right": 192.00000762939453,
+          "bottom": 142.71111297607422,
+          "left": 103.35556030273438
+        }
+      },
+      {
+        "text": "Owned",
+        "label": null,
+        "rect": {
+          "x": 192,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "right": 280.64444732666016,
+          "bottom": 142.71111297607422,
+          "left": 192
+        }
+      },
+      {
+        "text": "Create",
+        "label": null,
+        "rect": {
+          "x": 280.6444396972656,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "right": 369.2888870239258,
+          "bottom": 142.71111297607422,
+          "left": 280.6444396972656
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Daylight Edition",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -410.4888916015625,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -410.4888916015625,
+          "right": 363.3333339691162,
+          "bottom": -208.4888916015625,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -404.4888916015625,
+          "width": 44,
+          "height": 44,
+          "top": -404.4888916015625,
+          "right": 357.3333435058594,
+          "bottom": -360.4888916015625,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": -195.4888916015625,
+          "width": 104,
+          "height": 34,
+          "top": -195.4888916015625,
+          "right": 128.7111110687256,
+          "bottom": -161.4888916015625,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": -198.4888916015625,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -198.4888916015625,
+          "right": 253.04445266723633,
+          "bottom": -158.4888916015625,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": -198.4888916015625,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -198.4888916015625,
+          "right": 301.188907623291,
+          "bottom": -158.4888916015625,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": -198.4888916015625,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": -198.4888916015625,
+          "right": 349.33334732055664,
+          "bottom": -158.4888916015625,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Daylight Letters",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": -135.06666564941406,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": -135.06666564941406,
+          "right": 363.3333339691162,
+          "bottom": 66.93333435058594,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": -129.06666564941406,
+          "width": 44,
+          "height": 44,
+          "top": -129.06666564941406,
+          "right": 357.3333435058594,
+          "bottom": -85.06666564941406,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 79.93333435058594,
+          "width": 104,
+          "height": 34,
+          "top": 79.93333435058594,
+          "right": 128.7111110687256,
+          "bottom": 113.93333435058594,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 76.93333435058594,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 76.93333435058594,
+          "right": 253.04445266723633,
+          "bottom": 116.93333435058594,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 76.93333435058594,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 76.93333435058594,
+          "right": 301.188907623291,
+          "bottom": 116.93333435058594,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 76.93333435058594,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 76.93333435058594,
+          "right": 349.33334732055664,
+          "bottom": 116.93333435058594,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Daylight Rooms",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 140.35556030273438,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": 140.35556030273438,
+          "right": 363.3333339691162,
+          "bottom": 342.3555603027344,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 146.35556030273438,
+          "width": 44,
+          "height": 44,
+          "top": 146.35556030273438,
+          "right": 357.3333435058594,
+          "bottom": 190.35556030273438,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 355.3555603027344,
+          "width": 104,
+          "height": 34,
+          "top": 355.3555603027344,
+          "right": 128.7111110687256,
+          "bottom": 389.3555603027344,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 352.3555603027344,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 352.3555603027344,
+          "right": 253.04445266723633,
+          "bottom": 392.3555603027344,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 352.3555603027344,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 352.3555603027344,
+          "right": 301.188907623291,
+          "bottom": 392.3555603027344,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 352.3555603027344,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 352.3555603027344,
+          "right": 349.33334732055664,
+          "bottom": 392.3555603027344,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Daylight unbound",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 415.7778015136719,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": 415.7778015136719,
+          "right": 363.3333339691162,
+          "bottom": 617.7778015136719,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 421.7778015136719,
+          "width": 44,
+          "height": 44,
+          "top": 421.7778015136719,
+          "right": 357.3333435058594,
+          "bottom": 465.7778015136719,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 630.7777709960938,
+          "width": 104,
+          "height": 34,
+          "top": 630.7777709960938,
+          "right": 128.7111110687256,
+          "bottom": 664.7777709960938,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 627.7777709960938,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 627.7777709960938,
+          "right": 253.04445266723633,
+          "bottom": 667.7777709960938,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 627.7777709960938,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 627.7777709960938,
+          "right": 301.188907623291,
+          "bottom": 667.7777709960938,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 627.7777709960938,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 627.7777709960938,
+          "right": 349.33334732055664,
+          "bottom": 667.7777709960938,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Daylight V1",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 691.2000122070312,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": 691.2000122070312,
+          "right": 363.3333339691162,
+          "bottom": 893.2000122070312,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 697.2000122070312,
+          "width": 44,
+          "height": 44,
+          "top": 697.2000122070312,
+          "right": 357.3333435058594,
+          "bottom": 741.2000122070312,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 906.2000122070312,
+          "width": 104,
+          "height": 34,
+          "top": 906.2000122070312,
+          "right": 128.7111110687256,
+          "bottom": 940.2000122070312,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 903.2000122070312,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 903.2000122070312,
+          "right": 253.04445266723633,
+          "bottom": 943.2000122070312,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 903.2000122070312,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 903.2000122070312,
+          "right": 301.188907623291,
+          "bottom": 943.2000122070312,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 903.2000122070312,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 903.2000122070312,
+          "right": 349.33334732055664,
+          "bottom": 943.2000122070312,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Field Notebook",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 966.6222534179688,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": 966.6222534179688,
+          "right": 363.3333339691162,
+          "bottom": 1168.6222534179688,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 972.6222534179688,
+          "width": 44,
+          "height": 44,
+          "top": 972.6222534179688,
+          "right": 357.3333435058594,
+          "bottom": 1016.6222534179688,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 1181.6221923828125,
+          "width": 104,
+          "height": 34,
+          "top": 1181.6221923828125,
+          "right": 128.7111110687256,
+          "bottom": 1215.6221923828125,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 1178.6221923828125,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1178.6221923828125,
+          "right": 253.04445266723633,
+          "bottom": 1218.6221923828125,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 1178.6221923828125,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1178.6221923828125,
+          "right": 301.188907623291,
+          "bottom": 1218.6221923828125,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 1178.6221923828125,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1178.6221923828125,
+          "right": 349.33334732055664,
+          "bottom": 1218.6221923828125,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Night Edition",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 1242.04443359375,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": 1242.04443359375,
+          "right": 363.3333339691162,
+          "bottom": 1444.04443359375,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 1248.04443359375,
+          "width": 44,
+          "height": 44,
+          "top": 1248.04443359375,
+          "right": 357.3333435058594,
+          "bottom": 1292.04443359375,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 1457.04443359375,
+          "width": 104,
+          "height": 34,
+          "top": 1457.04443359375,
+          "right": 128.7111110687256,
+          "bottom": 1491.04443359375,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 1454.04443359375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1454.04443359375,
+          "right": 253.04445266723633,
+          "bottom": 1494.04443359375,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 1454.04443359375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1454.04443359375,
+          "right": 301.188907623291,
+          "bottom": 1494.04443359375,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 1454.04443359375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1454.04443359375,
+          "right": 349.33334732055664,
+          "bottom": 1494.04443359375,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Night Margins",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 1517.4666748046875,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": 1517.4666748046875,
+          "right": 363.3333339691162,
+          "bottom": 1719.4666748046875,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 1523.4666748046875,
+          "width": 44,
+          "height": 44,
+          "top": 1523.4666748046875,
+          "right": 357.3333435058594,
+          "bottom": 1567.4666748046875,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 1732.4666748046875,
+          "width": 104,
+          "height": 34,
+          "top": 1732.4666748046875,
+          "right": 128.7111110687256,
+          "bottom": 1766.4666748046875,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 1729.4666748046875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1729.4666748046875,
+          "right": 253.04445266723633,
+          "bottom": 1769.4666748046875,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 1729.4666748046875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1729.4666748046875,
+          "right": 301.188907623291,
+          "bottom": 1769.4666748046875,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 1729.4666748046875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1729.4666748046875,
+          "right": 349.33334732055664,
+          "bottom": 1769.4666748046875,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Night Rooms",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 1792.888916015625,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": 1792.888916015625,
+          "right": 363.3333339691162,
+          "bottom": 1994.888916015625,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 1798.888916015625,
+          "width": 44,
+          "height": 44,
+          "top": 1798.888916015625,
+          "right": 357.3333435058594,
+          "bottom": 1842.888916015625,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 2007.888916015625,
+          "width": 104,
+          "height": 34,
+          "top": 2007.888916015625,
+          "right": 128.7111110687256,
+          "bottom": 2041.888916015625,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 2004.888916015625,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 2004.888916015625,
+          "right": 253.04445266723633,
+          "bottom": 2044.888916015625,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 2004.888916015625,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 2004.888916015625,
+          "right": 301.188907623291,
+          "bottom": 2044.888916015625,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 2004.888916015625,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 2004.888916015625,
+          "right": 349.33334732055664,
+          "bottom": 2044.888916015625,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Night unbound",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 2068.311279296875,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": 2068.311279296875,
+          "right": 363.3333339691162,
+          "bottom": 2270.311279296875,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 2074.311279296875,
+          "width": 44,
+          "height": 44,
+          "top": 2074.311279296875,
+          "right": 357.3333435058594,
+          "bottom": 2118.311279296875,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 2283.311279296875,
+          "width": 104,
+          "height": 34,
+          "top": 2283.311279296875,
+          "right": 128.7111110687256,
+          "bottom": 2317.311279296875,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 2280.311279296875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 2280.311279296875,
+          "right": 253.04445266723633,
+          "bottom": 2320.311279296875,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 2280.311279296875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 2280.311279296875,
+          "right": 301.188907623291,
+          "bottom": 2320.311279296875,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 2280.311279296875,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 2280.311279296875,
+          "right": 349.33334732055664,
+          "bottom": 2320.311279296875,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Open details for Night V1",
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 2343.7333984375,
+          "width": 352.6222229003906,
+          "height": 202,
+          "top": 2343.7333984375,
+          "right": 363.3333339691162,
+          "bottom": 2545.7333984375,
+          "left": 10.711111068725586
+        }
+      },
+      {
+        "text": "",
+        "label": "Favourite verse",
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 2349.7333984375,
+          "width": 44,
+          "height": 44,
+          "top": 2349.7333984375,
+          "right": 357.3333435058594,
+          "bottom": 2393.7333984375,
+          "left": 313.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "label": null,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 2558.7333984375,
+          "width": 104,
+          "height": 34,
+          "top": 2558.7333984375,
+          "right": 128.7111110687256,
+          "bottom": 2592.7333984375,
+          "left": 24.711111068725586
+        }
+      },
+      {
+        "text": "–",
+        "label": "Like Verse, – likes",
+        "rect": {
+          "x": 217.90000915527344,
+          "y": 2555.7333984375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 2555.7333984375,
+          "right": 253.04445266723633,
+          "bottom": 2595.7333984375,
+          "left": 217.90000915527344
+        }
+      },
+      {
+        "text": "–",
+        "label": "– comments, open Verse comments",
+        "rect": {
+          "x": 266.0444641113281,
+          "y": 2555.7333984375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 2555.7333984375,
+          "right": 301.188907623291,
+          "bottom": 2595.7333984375,
+          "left": 266.0444641113281
+        }
+      },
+      {
+        "text": "–",
+        "label": "Share Verse, – shares",
+        "rect": {
+          "x": 314.18890380859375,
+          "y": 2555.7333984375,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 2555.7333984375,
+          "right": 349.33334732055664,
+          "bottom": 2595.7333984375,
+          "left": 314.18890380859375
+        }
+      },
+      {
+        "text": "",
+        "label": "Feed",
+        "rect": {
+          "x": 33.71111297607422,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "top": 728,
+          "right": 75.71111297607422,
+          "bottom": 770,
+          "left": 33.71111297607422
+        }
+      },
+      {
+        "text": "",
+        "label": "Messages",
+        "rect": {
+          "x": 101.35556030273438,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "top": 728,
+          "right": 143.35556030273438,
+          "bottom": 770,
+          "left": 101.35556030273438
+        }
+      },
+      {
+        "text": "",
+        "label": "Verse Hub",
+        "rect": {
+          "x": 169,
+          "y": 726,
+          "width": 46,
+          "height": 46,
+          "top": 726,
+          "right": 215,
+          "bottom": 772,
+          "left": 169
+        }
+      },
+      {
+        "text": "",
+        "label": "Overview",
+        "rect": {
+          "x": 240.6444549560547,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "top": 728,
+          "right": 282.6444549560547,
+          "bottom": 770,
+          "left": 240.6444549560547
+        }
+      },
+      {
+        "text": "",
+        "label": "Profile",
+        "rect": {
+          "x": 308.2889099121094,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "top": 728,
+          "right": 350.2889099121094,
+          "bottom": 770,
+          "left": 308.2889099121094
+        }
+      }
+    ],
+    "outer": 0
+  }
+}

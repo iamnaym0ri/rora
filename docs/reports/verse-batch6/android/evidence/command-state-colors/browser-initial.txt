@@ -1,0 +1,1591 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts --grep Command containment sweep
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:33552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:34220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\visual\verse-b6-frame.spec.ts:17:7 › Command containment sweep › night 100% index, every child and identity editor (25.1s)
+(node:17676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\visual\verse-b6-frame.spec.ts:17:7 › Command containment sweep › night 200% index, every child and identity editor (1.0m)
+(node:31812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\visual\verse-b6-frame.spec.ts:17:7 › Command containment sweep › daylight 100% index, every child and identity editor (13.6s)
+(node:19016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  4 tests\visual\verse-b6-frame.spec.ts:17:7 › Command containment sweep › daylight 200% index, every child and identity editor (45.0s)
+
+
+  1) tests\visual\verse-b6-frame.spec.ts:17:7 › Command containment sweep › night 100% index, every child and identity editor 
+
+    Error: resource 
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource The complete scanned paper with the working group's annotations, including the corrected appendix tables.
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.1625246457370704[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource PDF
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Public
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource active
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource public file
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource 
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource example.com
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.1625246457370704[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Link
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Public
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource active
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource 
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource A members-only note used for the text-note overlay.
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.1625246457370704[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Text note
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Members
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource active
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource 
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource A supporting file.
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.1625246457370704[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource File
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Public
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource active
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource public file
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource 
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource A scanned plate.
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.1625246457370704[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Image
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Public
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource active
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource public file
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: moderation every text role >= 4.5
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 7[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "class": "",[39m
+    [31m+     "ratio": 3.9017668743367517,[39m
+    [31m+     "text": "Add context for the moderator (optional)",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      27 |           results.push({ name, ...result, contrast });
+      28 |           expect.soft(contrast.unsupported, `${name} composited backgrounds`).toEqual([]);
+    > 29 |           expect.soft(contrast.failures.map(r => ({ text: r.text, class: r.class, ratio: r.ratio })), `${name} every text role >= 4.5`).toEqual([]);
+         |                                                                                                                                         ^
+      30 |           await page.screenshot({ path: info.outputPath(`${name}.png`) });
+      31 |           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+      32 |           if (name === 'resources') {
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:29:137)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: design composited backgrounds
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 97[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Verse search image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The image or GIF shown in navbar and Verse Library search results.",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "v-command-panel-design-state",[39m
+    [31m+     "text": "Optional",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Choose image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "v-command-panel-design-save",[39m
+    [31m+     "text": "Add image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Live edit preview",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Drag hero or background artwork to set its focal point",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "v-command-panel-design-empty",[39m
+    [31m+     "text": "Hero image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(20, 23, 27), rgb(20, 23, 27))",[39m
+    [31m+     "class": "v-command-panel-design-empty",[39m
+    [31m+     "text": "Hero image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "v-command-panel-design-empty",[39m
+    [31m+     "text": "Hero image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(20, 23, 27), rgb(20, 23, 27))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Verse search preview",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Navbar + Verse Library",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(135deg, rgb(20, 23, 27), rgb(20, 23, 27) 70%)",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Search image or GIF",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Search image or GIF",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(135deg, rgb(20, 23, 27), rgb(20, 23, 27) 70%)",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      26 |           const contrast = await page.locator(selector).evaluate(commandTextContrast);
+      27 |           results.push({ name, ...result, contrast });
+    > 28 |           expect.soft(contrast.unsupported, `${name} composited backgrounds`).toEqual([]);
+         |                                                                               ^
+      29 |           expect.soft(contrast.failures.map(r => ({ text: r.text, class: r.class, ratio: r.ratio })), `${name} every text role >= 4.5`).toEqual([]);
+      30 |           await page.screenshot({ path: info.outputPath(`${name}.png`) });
+      31 |           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:28:79)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error Context: test-results\verse-b6\verse-b6-frame-Command-con-6e40d-y-child-and-identity-editor\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-frame-Command-con-6e40d-y-child-and-identity-editor\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-frame-Command-con-6e40d-y-child-and-identity-editor\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-frame.spec.ts:17:7 › Command containment sweep › night 200% index, every child and identity editor 
+
+    Error: resource 
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource The complete scanned paper with the working group's annotations, including the corrected appendix tables.
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.1625246457370704[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource PDF
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Public
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource active
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource public file
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource 
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource example.com
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.1625246457370704[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Link
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Public
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource active
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource 
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource A members-only note used for the text-note overlay.
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.1625246457370704[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Text note
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Members
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource active
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource 
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource A supporting file.
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.1625246457370704[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource File
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Public
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource active
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource public file
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource 
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource A scanned plate.
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.1625246457370704[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Image
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource Public
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource active
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: resource public file
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4.5[39m
+    Received:    [31m1.222399732679353[39m
+
+      32 |           if (name === 'resources') {
+      33 |             expect(result.resourceContrast.length).toBeGreaterThan(0);
+    > 34 |             for (const role of result.resourceContrast) expect.soft(role.contrast, `resource ${role.text}`).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                             ^
+      35 |           }
+      36 |         };
+      37 |         await sample('index', '.rd-command-page .v-command-panel');
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:109)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: moderation every text role >= 4.5
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 7[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "class": "",[39m
+    [31m+     "ratio": 3.9017668743367517,[39m
+    [31m+     "text": "Add context for the moderator (optional)",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      27 |           results.push({ name, ...result, contrast });
+      28 |           expect.soft(contrast.unsupported, `${name} composited backgrounds`).toEqual([]);
+    > 29 |           expect.soft(contrast.failures.map(r => ({ text: r.text, class: r.class, ratio: r.ratio })), `${name} every text role >= 4.5`).toEqual([]);
+         |                                                                                                                                         ^
+      30 |           await page.screenshot({ path: info.outputPath(`${name}.png`) });
+      31 |           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+      32 |           if (name === 'resources') {
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:29:137)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error: design composited backgrounds
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 97[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Verse search image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The image or GIF shown in navbar and Verse Library search results.",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "v-command-panel-design-state",[39m
+    [31m+     "text": "Optional",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Choose image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "v-command-panel-design-save",[39m
+    [31m+     "text": "Add image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Live edit preview",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Drag hero or background artwork to set its focal point",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "v-command-panel-design-empty",[39m
+    [31m+     "text": "Hero image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(20, 23, 27), rgb(20, 23, 27))",[39m
+    [31m+     "class": "v-command-panel-design-empty",[39m
+    [31m+     "text": "Hero image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "v-command-panel-design-empty",[39m
+    [31m+     "text": "Hero image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(25, 28, 32), rgb(20, 23, 27))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(20, 23, 27), rgb(20, 23, 27))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Verse search preview",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Navbar + Verse Library",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(135deg, rgb(20, 23, 27), rgb(20, 23, 27) 70%)",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Search image or GIF",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Search image or GIF",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(135deg, rgb(20, 23, 27), rgb(20, 23, 27) 70%)",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(25, 28, 32), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      26 |           const contrast = await page.locator(selector).evaluate(commandTextContrast);
+      27 |           results.push({ name, ...result, contrast });
+    > 28 |           expect.soft(contrast.unsupported, `${name} composited backgrounds`).toEqual([]);
+         |                                                                               ^
+      29 |           expect.soft(contrast.failures.map(r => ({ text: r.text, class: r.class, ratio: r.ratio })), `${name} every text role >= 4.5`).toEqual([]);
+      30 |           await page.screenshot({ path: info.outputPath(`${name}.png`) });
+      31 |           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:28:79)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.click: Test ended.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Open Verse menu', exact: true })[22m
+    [2m    - locator resolved to <button type="button" class="rd-phone-menu" aria-label="Open Verse menu" data-role="verse-command-launcher">…</button>[22m
+    [2m  - attempting click action[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="go2072408551 v-command-result v-command-result--accepted">…</div> from <div id="_rht_toaster">…</div> subtree intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m    - waiting 20ms[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="go2072408551 v-command-result v-command-result--accepted">…</div> from <div id="_rht_toaster">…</div> subtree intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m      - waiting 100ms[22m
+    [2m    96 × waiting for element to be visible, enabled and stable[22m
+    [2m       - element is visible, enabled and stable[22m
+    [2m       - scrolling into view if needed[22m
+    [2m       - done scrolling[22m
+    [2m       - <div class="go2072408551 v-command-result v-command-result--accepted">…</div> from <div id="_rht_toaster">…</div> subtree intercepts pointer events[22m
+    [2m     - retrying click action[22m
+    [2m       - waiting 500ms[22m
+
+
+      49 |         await sample('identity-editor', '.rd-note');
+      50 |         await page.getByRole('button', { name: 'Close Edit archive identity' }).click();
+    > 51 |         await page.getByRole('button', { name: 'Open Verse menu', exact: true }).click();
+         |                                                                                  ^
+      52 |         await page.evaluate(async () => { const { mountCommandStates } = await import('/tests/fixtures/verse-b6-state-samples.jsx'); mountCommandStates(); });
+      53 |         await expect(page.locator('[data-b6-state-samples]')).toContainText('No timestamp');
+      54 |         await sample('state-samples', '[data-b6-state-samples]');
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:51:82
+
+    Error Context: test-results\verse-b6\verse-b6-frame-Command-con-5de9e-y-child-and-identity-editor\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-frame-Command-con-5de9e-y-child-and-identity-editor\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-frame-Command-con-5de9e-y-child-and-identity-editor\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\verse-b6-frame.spec.ts:17:7 › Command containment sweep › daylight 100% index, every child and identity editor 
+
+    Error: design composited backgrounds
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 97[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Verse search image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The image or GIF shown in navbar and Verse Library search results.",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "v-command-panel-design-state",[39m
+    [31m+     "text": "Optional",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Choose image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "v-command-panel-design-save",[39m
+    [31m+     "text": "Add image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Live edit preview",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Drag hero or background artwork to set its focal point",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "v-command-panel-design-empty",[39m
+    [31m+     "text": "Hero image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(232, 226, 214), rgb(232, 226, 214))",[39m
+    [31m+     "class": "v-command-panel-design-empty",[39m
+    [31m+     "text": "Hero image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "v-command-panel-design-empty",[39m
+    [31m+     "text": "Hero image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(232, 226, 214), rgb(232, 226, 214))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Verse search preview",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Navbar + Verse Library",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(135deg, rgb(232, 226, 214), rgb(232, 226, 214) 70%)",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Search image or GIF",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Search image or GIF",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(135deg, rgb(232, 226, 214), rgb(232, 226, 214) 70%)",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      26 |           const contrast = await page.locator(selector).evaluate(commandTextContrast);
+      27 |           results.push({ name, ...result, contrast });
+    > 28 |           expect.soft(contrast.unsupported, `${name} composited backgrounds`).toEqual([]);
+         |                                                                               ^
+      29 |           expect.soft(contrast.failures.map(r => ({ text: r.text, class: r.class, ratio: r.ratio })), `${name} every text role >= 4.5`).toEqual([]);
+      30 |           await page.screenshot({ path: info.outputPath(`${name}.png`) });
+      31 |           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:28:79)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error Context: test-results\verse-b6\verse-b6-frame-Command-con-eb47d-y-child-and-identity-editor\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-frame-Command-con-eb47d-y-child-and-identity-editor\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-frame-Command-con-eb47d-y-child-and-identity-editor\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests\visual\verse-b6-frame.spec.ts:17:7 › Command containment sweep › daylight 200% index, every child and identity editor 
+
+    Error: design composited backgrounds
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 97[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Verse search image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The image or GIF shown in navbar and Verse Library search results.",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "v-command-panel-design-state",[39m
+    [31m+     "text": "Optional",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Choose image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "v-command-panel-design-save",[39m
+    [31m+     "text": "Add image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Live edit preview",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Drag hero or background artwork to set its focal point",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "v-command-panel-design-empty",[39m
+    [31m+     "text": "Hero image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(232, 226, 214), rgb(232, 226, 214))",[39m
+    [31m+     "class": "v-command-panel-design-empty",[39m
+    [31m+     "text": "Hero image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "v-command-panel-design-empty",[39m
+    [31m+     "text": "Hero image",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(227, 221, 209), rgb(232, 226, 214))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(145deg, rgb(232, 226, 214), rgb(232, 226, 214))",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Verse search preview",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Navbar + Verse Library",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(135deg, rgb(232, 226, 214), rgb(232, 226, 214) 70%)",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Search image or GIF",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "Search image or GIF",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "linear-gradient(135deg, rgb(232, 226, 214), rgb(232, 226, 214) 70%)",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "background": "radial-gradient(circle at 82% 8%, rgb(227, 221, 209), rgba(0, 0, 0, 0) 34%), none",[39m
+    [31m+     "class": "",[39m
+    [31m+     "text": "The Ink Archive",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      26 |           const contrast = await page.locator(selector).evaluate(commandTextContrast);
+      27 |           results.push({ name, ...result, contrast });
+    > 28 |           expect.soft(contrast.unsupported, `${name} composited backgrounds`).toEqual([]);
+         |                                                                               ^
+      29 |           expect.soft(contrast.failures.map(r => ({ text: r.text, class: r.class, ratio: r.ratio })), `${name} every text role >= 4.5`).toEqual([]);
+      30 |           await page.screenshot({ path: info.outputPath(`${name}.png`) });
+      31 |           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:28:79)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:43:11
+
+    Error Context: test-results\verse-b6\verse-b6-frame-Command-con-7c50b-y-child-and-identity-editor\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-frame-Command-con-7c50b-y-child-and-identity-editor\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-frame-Command-con-7c50b-y-child-and-identity-editor\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    tests\visual\verse-b6-frame.spec.ts:17:7 › Command containment sweep › night 100% index, every child and identity editor 
+    tests\visual\verse-b6-frame.spec.ts:17:7 › Command containment sweep › night 200% index, every child and identity editor 
+    tests\visual\verse-b6-frame.spec.ts:17:7 › Command containment sweep › daylight 100% index, every child and identity editor 
+    tests\visual\verse-b6-frame.spec.ts:17:7 › Command containment sweep › daylight 200% index, every child and identity editor 

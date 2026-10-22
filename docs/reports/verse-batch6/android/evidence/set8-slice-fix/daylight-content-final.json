@@ -1,0 +1,101 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-21T06:20:57.311Z",
+  "roles": [
+    {
+      "text": "Content and identity",
+      "color": "rgb(13, 13, 12)",
+      "background": [
+        239,
+        233,
+        220
+      ],
+      "contrast": 16.073432841185582
+    },
+    {
+      "text": "Publish a new work",
+      "color": "rgb(13, 13, 12)",
+      "background": [
+        239.8688,
+        234.1946,
+        221.9005
+      ],
+      "contrast": 16.2459438987695
+    },
+    {
+      "text": "Open the work composer to publish an essay, paper, note, or archive record.",
+      "color": "rgb(81, 79, 75)",
+      "background": [
+        239.8688,
+        234.1946,
+        221.9005
+      ],
+      "contrast": 6.827410457437896
+    },
+    {
+      "text": "Edit archive identity",
+      "color": "rgb(13, 13, 12)",
+      "background": [
+        239.8688,
+        234.1946,
+        221.9005
+      ],
+      "contrast": 16.2459438987695
+    },
+    {
+      "text": "Edit the archive display name and description. The Verse keeps its own name.",
+      "color": "rgb(81, 79, 75)",
+      "background": [
+        239.8688,
+        234.1946,
+        221.9005
+      ],
+      "contrast": 6.827410457437896
+    },
+    {
+      "text": "Edit curator profile",
+      "color": "rgb(13, 13, 12)",
+      "background": [
+        239.8688,
+        234.1946,
+        221.9005
+      ],
+      "contrast": 16.2459438987695
+    },
+    {
+      "text": "Write the curator biography and links shown on the Curator page.",
+      "color": "rgb(81, 79, 75)",
+      "background": [
+        239.8688,
+        234.1946,
+        221.9005
+      ],
+      "contrast": 6.827410457437896
+    }
+  ],
+  "minContrast": 6.827410457437896,
+  "active": "BODY",
+  "activeRect": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "visibleHeight": "",
+  "keyboardInset": "",
+  "frameRect": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "outer": 0
+}

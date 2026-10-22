@@ -1,0 +1,45 @@
+
+> rora-frontend@0.0.0 build:mobile
+> node scripts/mobile/build.mjs
+
+
+> backend-logic@1.0.0 test:command-panel-phase2
+> node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs
+
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Sheet elimination census — 13 registered, 8 removed, 0 still to move (none), 10 retained for the Verse runtime
+PASS all seven catalog recipes satisfy declared section and control supply
+PASS every recipe declares the four Phase 2 structured value kinds
+PASS declared-but-unsupplied sections fail the build gate
+PASS a hypothetical eighth recipe configures a working panel without panel edits
+PASS a synthetic eighth recipe declares a working control surface with no panel edits
+PASS the frontend preserves request filters and scopes each surface to referenced sources
+PASS Channel Hub declares selectable room and nested channel targets
+PASS Channel Hub editor commands remain selectable without a route target
+PASS a control declaring a section makes that section embedded for that recipe only
+PASS a control surface naming something that does not exist fails the build
+PASS the declared confirmation vocabulary matches the panel's catalogue exactly
+PASS pre-v2 manifests keep platform scopes and their declared account adapter
+PASS section resolution fails closed without actor and insider facts
+PASS the full certification matrix remains 3,024 generated / 1,008 mountable
+PASS retired recipes remain covered by the same supply gate
+PASS the frozen role-gated capability worklist is empty
+PASS schema rejects an unsafe declared attachment endpoint
+PASS declared attachment transports preserve both live routes
+Command Panel operations contract — 18/18 checks passed
+✗ [inventory] command ADDED: reader / reader:feature-work — not present in the frozen baseline
+✗ [inventory] reader / reader:view-setup — `intent` changed from READER_RUNTIME_ACTION to OPEN_COMMAND_PANEL
+✗ [inventory] reader / reader:view-setup — `payloadShape` changed from {"action":"string","recipe":"string"} to {"initialSection":"string"}
+✗ [inventory] reader / reader:view-setup — `embeddedSection` changed from null to setup
+✗ [inventory] reader / reader:view-setup — `destinationShapes` removed runtime-dispatch; added embedded
+✗ [inventory] reader / reader:view-setup — `destinationSheets` added commandPanel
+✗ [inventory] reader / reader:view-setup — `handlerBodyHash` changed from e77ceb17a960d789 to edfb6d6c3198855c
+✗ [inventory] reader / reader:view-setup — `destinationComponents` added {"component":"CommandPanelSetupSection","source":"blocks/features/commandPanelOperationalSections.jsx"}
+✗ [inventory] reader / reader:view-setup — `terminalAuthority` changed from {"service":"readerRuntimeService (on the later submit, not on dispatch)","enforces":"dispatch returns {handled, reason} and toasts when the runtime is absent; the write itself derives canonical owner / active membership"} to {"service":"client-only","enforces":"none — reopens the panel on an embedded section; the section's own API calls carry the authority"}
+✗ [inventory] command count is 200
+✗ [destinations] embedded.setup — `http` changed from {"direct":[],"viaClient":[],"viaImportedHelper":["useMemo"]} to {"direct":[],"viaClient":[],"viaImportedHelper":["useMemo","usesObservedSetupCompletion"]}
+
+The frozen baseline and the live panel disagree. If this change was
+intended, say so in the phase report and regenerate deliberately:
+  node tests/commandPanelFreeze/regenerate.mjs
+Command Panel freeze (Phase 0a) — 9516/9527 passed

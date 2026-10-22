@@ -1,0 +1,7 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint tests/visual/verse-b6-channel-continuity.spec.ts
+
+C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts
+  0:0  warning  File ignored because no matching configuration was supplied
+
+✖ 1 problem (0 errors, 1 warning)

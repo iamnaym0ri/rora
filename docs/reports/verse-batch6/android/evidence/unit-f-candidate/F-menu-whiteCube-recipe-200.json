@@ -1,0 +1,83 @@
+{
+  "source": "6161355795f991d806c0ab012ada65c116c086ff",
+  "fixtureSha256": "af8313804b042e2dc01ffd8ba706feb77ce616d3fe37ed61c8b05461e4dd2311",
+  "route": "/verse/gallery-homerail-whitecube-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 84,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 84,
+        "right": 77.42222595214844,
+        "bottom": 128,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive Verse",
+      "rect": {
+        "x": 32.71111297607422,
+        "y": 663.3333740234375,
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 663.3333740234375,
+        "right": 351.28890228271484,
+        "bottom": 707.3333740234375,
+        "left": 32.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Add a new work\nOpen the work composer to hang a new piece — image, title, and statement.",
+      "rect": {
+        "x": 34.71111297607422,
+        "y": 897.1555786132812,
+        "width": 314.5777893066406,
+        "height": 160.8000030517578,
+        "top": 897.1555786132812,
+        "right": 349.28890228271484,
+        "bottom": 1057.955581665039,
+        "left": 34.71111297607422
+      }
+    }
+  ],
+  "text": "White Cube homeRail V2\nContent and identity\nVerse lifecycle\nArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.\nArchive Verse\nManage the content and identity of your Verse.\nPublishing controls\nAdd a new work\nOpen the work composer to hang a new piece — image, title, and statement.",
+  "images": [],
+  "inert": true
+}

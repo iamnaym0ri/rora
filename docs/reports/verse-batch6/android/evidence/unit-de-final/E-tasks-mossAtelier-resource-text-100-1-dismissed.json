@@ -1,0 +1,224 @@
+{
+  "source": "446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49",
+  "fixtureSha256": "f1d675889d1b13123251866f20b983ec0a7dd8bc0de799e05100d4418980daf4",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 32.71111297607422,
+      "y": 332.8444519042969,
+      "width": 318.5777893066406,
+      "height": 133.00555419921875,
+      "top": 332.8444519042969,
+      "right": 351.28890228271484,
+      "bottom": 465.8500061035156,
+      "left": 32.71111297607422
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 44,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 44,
+        "right": 77.42222595214844,
+        "bottom": 88,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "LINK",
+      "rect": {
+        "x": 18,
+        "y": 60.5333366394043,
+        "width": 80.06666564941406,
+        "height": 44,
+        "top": 60.5333366394043,
+        "right": 98.06666564941406,
+        "bottom": 104.5333366394043,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "TEXT",
+      "rect": {
+        "x": 106.06666564941406,
+        "y": 60.5333366394043,
+        "width": 80.06666564941406,
+        "height": 44,
+        "top": 60.5333366394043,
+        "right": 186.13333129882812,
+        "bottom": 104.5333366394043,
+        "left": 106.06666564941406
+      }
+    },
+    {
+      "label": null,
+      "text": "FILE",
+      "rect": {
+        "x": 194.13333129882812,
+        "y": 60.5333366394043,
+        "width": 80.06666564941406,
+        "height": 44,
+        "top": 60.5333366394043,
+        "right": 274.1999969482422,
+        "bottom": 104.5333366394043,
+        "left": 194.13333129882812
+      }
+    },
+    {
+      "label": null,
+      "text": "IMPORT STARTER PACK",
+      "rect": {
+        "x": 18,
+        "y": 112.53333282470703,
+        "width": 202.4666748046875,
+        "height": 44,
+        "top": 112.53333282470703,
+        "right": 220.4666748046875,
+        "bottom": 156.53333282470703,
+        "left": 18
+      }
+    },
+    {
+      "label": "About resource storage",
+      "text": "",
+      "rect": {
+        "x": 228.4666748046875,
+        "y": 112.53333282470703,
+        "width": 44,
+        "height": 44,
+        "top": 112.53333282470703,
+        "right": 272.4666748046875,
+        "bottom": 156.53333282470703,
+        "left": 228.4666748046875
+      }
+    },
+    {
+      "label": "Close create form",
+      "text": "",
+      "rect": {
+        "x": 307.2889099121094,
+        "y": 183.24444580078125,
+        "width": 44,
+        "height": 44,
+        "top": 183.24444580078125,
+        "right": 351.2889099121094,
+        "bottom": 227.24444580078125,
+        "left": 307.2889099121094
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 32.71111297607422,
+        "y": 598.6500244140625,
+        "width": 44,
+        "height": 44,
+        "top": 598.6500244140625,
+        "right": 76.71111297607422,
+        "bottom": 642.6500244140625,
+        "left": 32.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "CREATE RESOURCE",
+      "rect": {
+        "x": 84.71111297607422,
+        "y": 598.6500244140625,
+        "width": 133.09445190429688,
+        "height": 44,
+        "top": 598.6500244140625,
+        "right": 217.8055648803711,
+        "bottom": 642.6500244140625,
+        "left": 84.71111297607422
+      }
+    },
+    {
+      "label": null,
+      "text": "Wall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 669.3611450195312,
+        "width": 348,
+        "height": 100.51111602783203,
+        "top": 669.3611450195312,
+        "right": 366,
+        "bottom": 769.8722610473633,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Link\nexample.com\nLINK\nPUBLIC\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 777.8722534179688,
+        "width": 348,
+        "height": 100.51111602783203,
+        "top": 777.8722534179688,
+        "right": 366,
+        "bottom": 878.3833694458008,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 886.3833618164062,
+        "width": 348,
+        "height": 127.51111602783203,
+        "top": 886.3833618164062,
+        "right": 366,
+        "bottom": 1013.8944778442383,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Credits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 1021.8944702148438,
+        "width": 348,
+        "height": 127.51111602783203,
+        "top": 1021.8944702148438,
+        "right": 366,
+        "bottom": 1149.4055862426758,
+        "left": 18
+      }
+    }
+  ],
+  "text": "Moss Atelier homeRail V1\nResources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nAdd text note\nTITLE\nBODY\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nCREATE RESOURCE\nWall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE\nPress Link\nexample.com\nLINK\nPUBLIC\nACTIVE\nPress Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE\nCredits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE\n\nPick something to see its details and what you can do with it.",
+  "images": [],
+  "inert": true
+}

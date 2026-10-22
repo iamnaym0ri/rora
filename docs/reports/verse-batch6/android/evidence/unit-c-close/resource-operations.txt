@@ -1,0 +1,129 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts verse-b6-reader-operations.spec.ts -g resource creation
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:3000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:32908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\visual\verse-b6-reader-operations.spec.ts:88:66 › ink_archive: resource creation partial outcome, edit failure and removal remain truthful (23.9s)
+(node:26536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\visual\verse-b6-reader-operations.spec.ts:88:66 › reading_room: resource creation partial outcome, edit failure and removal remain truthful (11.3s)
+(node:4672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\visual\verse-b6-reader-operations.spec.ts:88:66 › broadsheet: resource creation partial outcome, edit failure and removal remain truthful (11.9s)
+
+
+  1) tests\visual\verse-b6-reader-operations.spec.ts:88:66 › ink_archive: resource creation partial outcome, edit failure and removal remain truthful 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('[data-role="resource-library"]')
+    Expected substring: [32m"Created in the library; placement could not be attached."[39m
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('[data-role="resource-library"]')[22m
+
+
+      102 |   await page.locator('[data-role="resource-url-input"]').fill('https://example.test/source');
+      103 |   await page.locator('[data-role="resource-form-submit"]').click();
+    > 104 |   await expect(page.locator('.v-command-panel-resources')).toContainText('Created in the library; placement could not be attached.');
+          |                                                                ^
+      105 |   await page.getByRole('button',{name:'Edit resource',exact:true}).click();
+      106 |   await page.locator('[data-role="resource-edit-form"]').getByLabel('Title',{exact:true}).fill('Retained local edit');
+      107 |   await page.getByRole('button',{name:'Save resource',exact:true}).click();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-operations.spec.ts:104:64
+
+    Error Context: test-results\verse-b6\verse-b6-reader-operations-549bc-and-removal-remain-truthful\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-operations-549bc-and-removal-remain-truthful\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-operations-549bc-and-removal-remain-truthful\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-reader-operations.spec.ts:88:66 › reading_room: resource creation partial outcome, edit failure and removal remain truthful 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('[data-role="resource-library"]')
+    Expected substring: [32m"Created in the library; placement could not be attached."[39m
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('[data-role="resource-library"]')[22m
+
+
+      102 |   await page.locator('[data-role="resource-url-input"]').fill('https://example.test/source');
+      103 |   await page.locator('[data-role="resource-form-submit"]').click();
+    > 104 |   await expect(page.locator('.v-command-panel-resources')).toContainText('Created in the library; placement could not be attached.');
+          |                                                                ^
+      105 |   await page.getByRole('button',{name:'Edit resource',exact:true}).click();
+      106 |   await page.locator('[data-role="resource-edit-form"]').getByLabel('Title',{exact:true}).fill('Retained local edit');
+      107 |   await page.getByRole('button',{name:'Save resource',exact:true}).click();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-operations.spec.ts:104:64
+
+    Error Context: test-results\verse-b6\verse-b6-reader-operations-03cf6-and-removal-remain-truthful\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-operations-03cf6-and-removal-remain-truthful\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-operations-03cf6-and-removal-remain-truthful\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\verse-b6-reader-operations.spec.ts:88:66 › broadsheet: resource creation partial outcome, edit failure and removal remain truthful 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('[data-role="resource-library"]')
+    Expected substring: [32m"Created in the library; placement could not be attached."[39m
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('[data-role="resource-library"]')[22m
+
+
+      102 |   await page.locator('[data-role="resource-url-input"]').fill('https://example.test/source');
+      103 |   await page.locator('[data-role="resource-form-submit"]').click();
+    > 104 |   await expect(page.locator('.v-command-panel-resources')).toContainText('Created in the library; placement could not be attached.');
+          |                                                                ^
+      105 |   await page.getByRole('button',{name:'Edit resource',exact:true}).click();
+      106 |   await page.locator('[data-role="resource-edit-form"]').getByLabel('Title',{exact:true}).fill('Retained local edit');
+      107 |   await page.getByRole('button',{name:'Save resource',exact:true}).click();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-operations.spec.ts:104:64
+
+    Error Context: test-results\verse-b6\verse-b6-reader-operations-8f941-and-removal-remain-truthful\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-operations-8f941-and-removal-remain-truthful\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-operations-8f941-and-removal-remain-truthful\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests\visual\verse-b6-reader-operations.spec.ts:88:66 › ink_archive: resource creation partial outcome, edit failure and removal remain truthful 
+    tests\visual\verse-b6-reader-operations.spec.ts:88:66 › reading_room: resource creation partial outcome, edit failure and removal remain truthful 
+    tests\visual\verse-b6-reader-operations.spec.ts:88:66 › broadsheet: resource creation partial outcome, edit failure and removal remain truthful 

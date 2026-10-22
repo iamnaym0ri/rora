@@ -121,3 +121,33 @@ test('native scrub and fullscreen controls remain usable after pinch', async ({ 
   await expect(page.locator('#zoom-video')).not.toHaveClass(/main-feed-zoom-media/);
   expect(await page.locator('#zoom-video').evaluate(v => v.controls && v.paused)).toBe(true);
 });
+
+for (const kind of ['standard', 'reader', 'showcase_wall']) {
+  test(`Q5 ${kind}: muted refresh closes composer, keeps draft and delete, fresh permission restores it`, async ({ page }) => {
+    await page.goto(`/tests/fixtures/batch5-comments.html?kind=${kind}`);
+    const composer = page.locator('.main-comments-compose textarea');
+    await composer.fill('Kept through the mute');
+    await page.evaluate(async () => { window.mutedUntil = '2027-01-01T12:00:00Z'; await window.fixtureModel.refresh(); });
+    await expect(page.getByText(/^Muted in this Verse until/)).toBeVisible();
+    await expect(composer).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^(Edit|Edit comment)$/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^(Delete|Delete comment)$/ })).toBeVisible();
+    expect(await page.evaluate(() => window.fixtureModel.draft)).toBe('Kept through the mute');
+    expect(await page.evaluate(() => window.calls.filter(c => ['post', 'patch', 'delete'].includes(c.method)))).toHaveLength(0);
+    await page.evaluate(async () => { window.mutedUntil = null; await window.fixtureModel.refresh(); });
+    await expect(composer).toHaveValue('Kept through the mute');
+  });
+  for (const editing of [false, true]) test(`Q5 ${kind}: 403 during ${editing ? 'edit' : 'send'} retains operation and forbids blind replay`, async ({ page }) => {
+    await page.goto(`/tests/fixtures/batch5-comments.html?kind=${kind}`);
+    if (editing) await page.getByRole('button', { name: /^(Edit|Edit comment)$/ }).click();
+    await page.locator('.main-comments-compose textarea').fill('The original operation text');
+    await page.evaluate(() => { window.mode = 'muted'; });
+    await page.locator('.main-comments-compose button[type=submit]').click();
+    await expect(page.getByText(/^Muted in this Verse until/).first()).toBeVisible();
+    await expect(page.locator('.main-comments-compose')).toHaveCount(0);
+    await page.evaluate(async editing => { if (editing) await window.fixtureModel.retryMutation('1'); else await window.fixtureModel.retry(); }, editing);
+    const evidence = await page.evaluate(editing => ({ writes: window.calls.filter(c => ['post', 'patch'].includes(c.method)), kept: editing ? window.fixtureModel.localMutations['1']?.text : window.fixtureModel.action.pending?.snapshot?.fields?.text }), editing);
+    expect(evidence.writes).toHaveLength(1);
+    expect(evidence.kept).toBe('The original operation text');
+  });
+}

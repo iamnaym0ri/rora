@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useRef } from 'react';
-import { Loader2, ArrowUp } from 'lucide-react';
+import { Loader2, ArrowUp, X, RotateCcw, ChevronDown } from 'lucide-react';
 import { AuthContext } from '../../authContext.js';
 import { canReplyToComment, commentResource, shouldSendComment } from '../../main/feed/commentModel.js';
 import ReplyGroup from './ReplyGroup.jsx';
@@ -11,16 +11,16 @@ import './discussion.css';
 import { useUserModeration } from '../../main/moderation/userModerationContext.js';
 import { commentReportSubject } from '../../main/moderation/reportSubmission.js';
 
-export default function NativeWorkDiscussion({ coordinate, renderComment, notice = '' }) {
+export default function NativeWorkDiscussion({ coordinate, renderComment, notice = '', iconButtons = false }) {
   const accountId = useContext(AuthContext)?.user?.id;
   const packet = useMemo(() => ({ verse: { verseId: coordinate?.verseId, recipeKey: coordinate?.recipeKey },
     content: { contentId: coordinate?.workId } }), [coordinate?.verseId, coordinate?.recipeKey, coordinate?.workId]);
   const resource = useMemo(() => commentResource(packet), [packet]);
   if (!resource?.native || !accountId) return null;
-  return <WorkDiscussion key={`${accountId}:${resource.key}`} {...{ resource, accountId, renderComment, notice }} />;
+  return <WorkDiscussion key={`${accountId}:${resource.key}`} {...{ resource, accountId, renderComment, notice, iconButtons }} />;
 }
 
-function WorkDiscussion({ resource, accountId, renderComment, notice }) {
+function WorkDiscussion({ resource, accountId, renderComment, notice, iconButtons }) {
   const { openReport } = useUserModeration();
   const reportTarget = row => commentReportSubject(row, { viewerId: accountId, verseType: 'self', verseOwned: true });
   const model = useCommentController({ resource, accountId, open: true });
@@ -44,7 +44,7 @@ function WorkDiscussion({ resource, accountId, renderComment, notice }) {
     || (edit ? !canEdit || editBlocked : !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment));
   const rowView = row => <div key={row.id} className={row.pending ? 'rora-native-pending' : undefined}>
     {renderComment({ ...row, localMutation: localMutations?.[row.id] }, row.pending ? {} : {
-      busy, editing: edit?.id === row.id, onBeginEdit: beginEdit,
+      busy, editing: edit?.id === row.id, onBeginEdit: beginEdit, canEdit: capabilities.canComment,
       onReport: reportTarget(row) ? target => openReport(reportTarget(target)) : undefined,
       onReply: !row.parentId && capabilities.canReply && canReplyToComment(row) ? replyTo : undefined,
       onDelete: id => mutate(id),
@@ -52,7 +52,7 @@ function WorkDiscussion({ resource, accountId, renderComment, notice }) {
     {row.pending ? <div className="rora-native-delivery" role="status">
       <span>{model.deliveryPending ? 'Submission pending' : model.deliveryError || model.disposition?.label}</span>
       {!model.deliveryPending && model.disposition?.retry ? <button type="button" onClick={model.retry}>Tap to retry sending</button> : null}
-      {!model.deliveryPending && !model.action.pending?.stopped ? <button type="button" onClick={model.cancel}>Cancel</button> : null}
+      {!model.deliveryPending && !model.action.pending?.stopped ? <button type="button" aria-label="Cancel" onClick={model.cancel}>{iconButtons ? <X size={18} aria-hidden="true" /> : "Cancel"}</button> : null}
     </div> : null}
   </div>;
   return <section className={`${reader ? 'rd-discussion' : 'sw-disc'} rora-native-discussion`} data-role={`${reader ? 'reader' : 'showcase'}-discussion`} aria-label="Discussion">
@@ -60,7 +60,7 @@ function WorkDiscussion({ resource, accountId, renderComment, notice }) {
     {writable ? <form ref={form} className={reader ? 'rd-comment-compose rora-native-compose' : 'sw-disc-compose rora-native-compose'} onSubmit={event => { event.preventDefault(); void submit(); }}>
       {edit || reply ? <div className={reader ? 'rd-replying' : 'rt'}>
         <span>{edit ? 'Editing your comment.' : `Replying to ${replyTarget?.author?.displayName || 'a member'}`}</span>
-        <button type="button" className={`${prefix}-alink`} onClick={() => { model.setEdit(null); model.setReply(false); model.setMutationError(''); }}>{edit ? 'Cancel edit' : 'Cancel reply'}</button>
+        <button type="button" className={`${prefix}-alink`} aria-label={edit ? "Cancel edit" : "Cancel reply"} onClick={() => { model.setEdit(null); model.setReply(false); model.setMutationError(''); }}>{iconButtons ? <X size={18} aria-hidden="true" /> : edit ? 'Cancel edit' : 'Cancel reply'}</button>
       </div> : null}
       {edit && !canEdit ? <small role="status">This comment is no longer available to edit.</small> : null}
       {editBlocked ? <p role="status">This edit may already be saved. Check previous changes below before trying again.</p> : null}
@@ -73,12 +73,12 @@ function WorkDiscussion({ resource, accountId, renderComment, notice }) {
         onKeyDown={event => { if (shouldSendComment(event, composing.current, compositionEnded.current)) { event.preventDefault(); void submit(); } }} />
       <button type="submit" className={`${prefix}-btn primary${reader ? '' : ' sm'}`} aria-label={edit ? 'Update comment' : 'Send discussion entry'} disabled={disabled}>
         {busy ? <Loader2 size={14} className={`${prefix}-spin`} aria-hidden="true" /> : <ArrowUp size={14} aria-hidden="true" />}
-        {busy ? 'Sending…' : edit ? 'Update comment' : reply ? 'Post reply' : 'Post comment'}
+        {!iconButtons && (busy ? 'Sending…' : edit ? 'Update comment' : reply ? 'Post reply' : 'Post comment')}
       </button>
-    </form> : notice ? <p className={`${prefix}-disc-notice`}>{notice}</p> : null}
+    </form> : loaded ? <p className={`${prefix}-disc-notice`}>{notice || 'Discussion is read-only for you right now.'}</p> : null}
     <span className="rora-sr-only" role="status">{model.announcement}</span>
     {error ? <div className={`rora-native-read-error${!threads.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>
-      {!readRetryBlocked ? <button type="button" disabled={loading || busy} onClick={() => load(failedPage.current)}>Try again</button> : null}</div> : null}
+      {!readRetryBlocked ? <button type="button" aria-label="Try again" disabled={loading || busy} onClick={() => load(failedPage.current)}>{iconButtons ? <RotateCcw size={18} aria-hidden="true" /> : "Try again"}</button> : null}</div> : null}
     {model.mutationError ? <p role="alert">{model.mutationError}</p> : null}
     {Object.keys(localMutations || {}).length ? <div className="rora-native-delivery" role="status"><p>A previous change is still unconfirmed. Its original details are kept.</p><button type="button" disabled={busy || loading || readRetryBlocked} onClick={() => load()}>Check previous changes</button></div> : null}
     {loading && !threads.length && !pendingRow ? <p role="status">Loading discussion…</p> : null}
@@ -93,7 +93,7 @@ function WorkDiscussion({ resource, accountId, renderComment, notice }) {
       {model.unavailableParentRows.length ? <div><small>Replies whose original message is unavailable in this view</small>{model.unavailableParentRows.map(rowView)}</div> : null}
       {model.orphanPending ? <div><small>Saved reply</small>{rowView(model.orphanPending)}</div> : null}
     </div>
-    {cursor ? <button type="button" className={`${prefix}-btn`} disabled={loading} onClick={() => load(cursor)}>{loading ? 'Loading…' : 'Load earlier discussion'}</button> : null}
+    {cursor ? <button type="button" className={`${prefix}-btn`} aria-label="Load earlier discussion" disabled={loading} onClick={() => load(cursor)}>{iconButtons ? <ChevronDown size={18} aria-hidden="true" /> : loading ? 'Loading…' : 'Load earlier discussion'}</button> : null}
     {model.draftState.notice ? <p role="status">{model.draftState.notice}</p> : null}
     {model.replyState.notice ? <p role="status">{model.replyState.notice}</p> : null}
   </section>;

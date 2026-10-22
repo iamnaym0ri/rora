@@ -129,7 +129,7 @@ function clearPhoneProfileStack(state = {}) {
   return next;
 }
 
-export default function AestheticPhoneShell({ verseName }) {
+export default function AestheticPhoneShell({ verseName, keyboardOpen = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { routeState, setRouteState, emitIntent } = useVerse();
@@ -282,43 +282,9 @@ export default function AestheticPhoneShell({ verseName }) {
     });
   }, [onPostFocusUrl, urlPostId, statePostId, emitIntent, verseName]);
 
-  // Keyboard-aware tab bar hide. `useKeyboardInset` on verseNav.jsx writes
-  // `--mobile-keyboard-inset` onto the runtime root; keep this mirror fresh
-  // across every viewport/focus signal mobile browsers use while the keyboard
-  // rises or clears.
-  const [keyboardOpen, setKeyboardOpen] = useState(false);
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.visualViewport) return undefined;
-    const sync = () => {
-      const root = document.querySelector(
-        '.rora-verse-runtime.is-phone[data-archetype="aesthetic"]'
-      );
-      if (!root) {
-        setKeyboardOpen(false);
-        return;
-      }
-      const raw = getComputedStyle(root).getPropertyValue("--mobile-keyboard-inset");
-      const inset = Number.parseInt(String(raw || "").trim(), 10) || 0;
-      setKeyboardOpen(inset > 80);
-    };
-    sync();
-    window.visualViewport.addEventListener("resize", sync);
-    window.visualViewport.addEventListener("scroll", sync);
-    window.addEventListener("resize", sync);
-    window.addEventListener("orientationchange", sync);
-    window.addEventListener("focusin", sync);
-    window.addEventListener("focusout", sync);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      window.visualViewport.removeEventListener("resize", sync);
-      window.visualViewport.removeEventListener("scroll", sync);
-      window.removeEventListener("resize", sync);
-      window.removeEventListener("orientationchange", sync);
-      window.removeEventListener("focusin", sync);
-      window.removeEventListener("focusout", sync);
-      document.removeEventListener("visibilitychange", sync);
-    };
-  }, []);
+  // The runtime passes the same inset state it publishes to CSS. Reading CSS
+  // during viewport/focus events races that publisher's animation frame and
+  // misses Android's native-only reports, leaving navigation hidden on dismiss.
 
   const handleSelect = useCallback(
     (nextTab, statePatch = {}) => {

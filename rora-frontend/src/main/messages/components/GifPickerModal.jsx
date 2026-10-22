@@ -1,7 +1,7 @@
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import useModalFocus from "../../mobile/useModalFocus.js";
-import { X as XIcon } from "lucide-react";
+import { X as XIcon, ChevronDown } from "lucide-react";
 import { fetchGifSearch, fetchGifTrending, mapGifProviderError } from "../lib/gifProviderClient.js";
 import LoadingState from "../../../components/LoadingState.jsx";
 
@@ -15,6 +15,7 @@ export default function GifPickerModal({
   unavailableMessage = "",
   cooldownUntil = 0,
   onSelect,
+  iconUtilities = false,
 }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
@@ -201,10 +202,11 @@ export default function GifPickerModal({
               <button
                 type="button"
                 className="main-inline-btn"
+                aria-label={iconUtilities ? (loadingMore ? 'Loading GIFs' : 'Load more GIFs') : undefined}
                 onClick={() => void loadResults({ append: true, pos: nextPos })}
                 disabled={!nextPos || loading || loadingMore}
               >
-                {loadingMore ? "Loading..." : "Load more"}
+                {iconUtilities ? <ChevronDown size={20} aria-hidden="true" /> : loadingMore ? "Loading..." : "Load more"}
               </button>
               <small>Powered by GIPHY</small>
             </footer>

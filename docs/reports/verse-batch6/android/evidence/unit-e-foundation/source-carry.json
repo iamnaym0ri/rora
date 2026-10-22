@@ -1,0 +1,30 @@
+{
+  "rora-frontend/src/main": {
+    "baseTree": "b0a943f35fcbed0ed00b84d16bfb7c84ad0fc80f",
+    "worktreeUnchanged": true
+  },
+  "rora-frontend/src/components/discussion": {
+    "baseTree": "86cd3d9c0ede698374b5c6ea14b92f1734bfaa88",
+    "worktreeUnchanged": true
+  },
+  "rora-frontend/src/draftPreview": {
+    "baseTree": "ca01b04aba5c50b7fdba9e1169c1f4e9d4e01b8f",
+    "worktreeUnchanged": true
+  },
+  "rora-frontend/src/blocks/features/reader": {
+    "baseTree": "ba24fa49393161a7ed7036732f9b4cba5ba745a8",
+    "worktreeUnchanged": true
+  },
+  "rora-frontend/src/blocks/features/channel-hub": {
+    "baseTree": "97fe9d73ebaa44c7959cc51eb1e178d03ea318fe",
+    "worktreeUnchanged": true
+  },
+  "backend-logic": {
+    "baseTree": "64665a1fc248b07af8212c527647b3694a814da8",
+    "worktreeUnchanged": true
+  },
+  "rora-frontend/ios": {
+    "baseTree": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "worktreeUnchanged": true
+  }
+}

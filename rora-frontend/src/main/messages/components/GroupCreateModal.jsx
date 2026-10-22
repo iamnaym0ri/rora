@@ -1,3 +1,5 @@
+import toast from 'react-hot-toast';
+import { unusableFileError, unusableFileCode, UNUSABLE_FILE_MESSAGE } from '../../../platform/mediaRefusal.js';
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -100,9 +102,14 @@ export default function GroupCreateModal({ open, contacts = [], onClose, onCreat
       const res = await axios.post("/rora/main/messages/group", form, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+      if (unusableFileCode(res.data?.avatar?.admission?.reasonCode)) toast.error(UNUSABLE_FILE_MESSAGE);
       await onCreated?.(res.data?.threadId || res.data?.thread?.id || null);
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not create the group.");
+      if (unusableFileError(err)) {
+        setAvatarFile(null);
+        setAvatarPreview(current => { if (current) URL.revokeObjectURL(current); return ''; });
+        setError(UNUSABLE_FILE_MESSAGE);
+      } else setError(err?.response?.data?.message || "Could not create the group.");
     } finally {
       setBusy(false);
     }

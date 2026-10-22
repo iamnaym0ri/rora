@@ -1,0 +1,9 @@
+{
+  "backend-logic": [],
+  "rora-admin-portal": [],
+  "rora-frontend/ios": [],
+  "mainDirectoryDelta": [
+    "rora-frontend/src/main/utils/channelHubDesignAuthority.js"
+  ],
+  "sharedDiscussionDelta": []
+}

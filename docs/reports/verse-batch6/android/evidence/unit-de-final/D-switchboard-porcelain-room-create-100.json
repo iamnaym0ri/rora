@@ -1,0 +1,84 @@
+{
+  "source": "c1c0390257cb247ef3433fe02f9320f23784bddc",
+  "fixtureSha256": "956dd8212bceddf3191b458e9e781728d77f1fdebde157dd734df8739dd9fba1",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "frame": {
+    "x": 0,
+    "y": 36,
+    "width": 384,
+    "height": 438,
+    "top": 36,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "background": "rgb(242, 242, 239)",
+  "font": "system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "_r_42_-name",
+    "label": null,
+    "rect": {
+      "x": 20,
+      "y": 138.0500030517578,
+      "width": 344,
+      "height": 44,
+      "top": 138.0500030517578,
+      "right": 364,
+      "bottom": 182.0500030517578,
+      "left": 20
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Close",
+      "text": "×",
+      "rect": {
+        "x": 324,
+        "y": 42,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "right": 368,
+        "bottom": 86,
+        "left": 324
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 174.35000610351562,
+        "y": 344.1000061035156,
+        "width": 44,
+        "height": 44,
+        "top": 344.1000061035156,
+        "right": 218.35000610351562,
+        "bottom": 388.1000061035156,
+        "left": 174.35000610351562
+      }
+    },
+    {
+      "label": null,
+      "text": "Create room",
+      "rect": {
+        "x": 226.35000610351562,
+        "y": 344.1000061035156,
+        "width": 121.6500015258789,
+        "height": 44,
+        "top": 344.1000061035156,
+        "right": 348.00000762939453,
+        "bottom": 388.1000061035156,
+        "left": 226.35000610351562
+      }
+    }
+  ],
+  "text": "New chatroom\n×\nNAME\nTOPIC\nPrivate (invite-only)\nCreate room",
+  "images": [],
+  "inert": true
+}

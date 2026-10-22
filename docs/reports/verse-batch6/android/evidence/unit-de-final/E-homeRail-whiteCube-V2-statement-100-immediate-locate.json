@@ -1,0 +1,20 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T00:39:26.996Z",
+  "ok": true,
+  "pid": "13489",
+  "element": {
+    "x": 540,
+    "y": 849,
+    "css": {
+      "x": 192,
+      "y": 302,
+      "w": 352,
+      "h": 96
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "textarea",
+    "label": "Paintings and works on paper from a coastal studio."
+  }
+}

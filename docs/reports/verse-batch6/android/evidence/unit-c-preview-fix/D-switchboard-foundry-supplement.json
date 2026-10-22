@@ -1,0 +1,30 @@
+{
+  "source": "b879a2265b4825e4fab0ced511cbd25a63213c29",
+  "fixtureSha256": "17d1dbbd254c12ab487d00d08278a0e92a7662dc228b833328179005edb03fc7",
+  "origin": {
+    "path": "/main/verses",
+    "state": null,
+    "focusId": null,
+    "scrollY": 1492.2667236328125,
+    "createdAt": 1792624363454,
+    "scrollOwner": "verseHub",
+    "accountId": "1001"
+  },
+  "finish": {
+    "route": "/main/verses",
+    "scroll": 1492.2667236328125,
+    "outer": 0
+  },
+  "captures": [
+    "D-switchboard-foundry-access-100.png",
+    "D-switchboard-foundry-access-200.png",
+    "D-switchboard-foundry-menu-100.png",
+    "D-switchboard-foundry-note-100-keyboard.png",
+    "D-switchboard-foundry-note-200-keyboard.png",
+    "D-switchboard-foundry-reports-100.png",
+    "D-switchboard-foundry-search-100-keyboard.png",
+    "D-switchboard-foundry-search-200-keyboard.png"
+  ],
+  "harnessLimit": "Runner expected floor after Menu close; restored channel context needed one additional native Back. Fresh inspection and native root Exit restored the exact Main offset.",
+  "claim": "Foundry Switchboard only; no mutation or complete NR-1 matrix"
+}

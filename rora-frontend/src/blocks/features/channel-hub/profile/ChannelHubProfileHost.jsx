@@ -12,6 +12,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import axios from "../../../../axios.jsx";
+import { useVerse } from "../../../../verseContext.js";
+import { channelHubPresentationStyle } from "../runtime/channelHubPresentationTokens.js";
 import ChannelHubProfileOverlay from "./ChannelHubProfileOverlay.jsx";
 import { ACTION_ID, EDITABLE_FIELD } from "./profileContract.js";
 import { createProfileController, PROFILE_STATE } from "./profileController.js";
@@ -81,7 +83,9 @@ function fileAttemptSignature(file) {
  * @param {function} [onRosterInvalidate]  called exactly once after a member
  *                              action changes the target's truth
  */
-export default function ChannelHubProfileHost({ target, onClose, onRosterInvalidate }) {
+export default function ChannelHubProfileHost({ target, onClose, onRosterInvalidate, runtimeRef }) {
+  const { recipeState } = useVerse();
+  const presentationStyle = useMemo(() => channelHubPresentationStyle(recipeState?.presentation?.surfaces), [recipeState?.presentation?.surfaces]);
   const transport = useMemo(() => createProfileTransport(axios), []);
   const controller = useMemo(() => createProfileController({ transport }), [transport]);
 
@@ -309,6 +313,8 @@ export default function ChannelHubProfileHost({ target, onClose, onRosterInvalid
 
   return (
     <ChannelHubProfileOverlay
+      portalHost={runtimeRef?.current}
+      presentationStyle={presentationStyle}
       snapshot={hasSubaccount ? snapshot : NO_MEMBER_SNAPSHOT}
       onClose={close}
       onAction={runAction}

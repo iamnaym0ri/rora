@@ -1,0 +1,84 @@
+{
+  "source": "c1c0390257cb247ef3433fe02f9320f23784bddc",
+  "fixtureSha256": "956dd8212bceddf3191b458e9e781728d77f1fdebde157dd734df8739dd9fba1",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 36,
+    "width": 384,
+    "height": 748,
+    "top": 36,
+    "right": 384,
+    "bottom": 784,
+    "left": 0
+  },
+  "background": "rgb(20, 18, 15)",
+  "font": "system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "_r_23_-slug",
+    "label": null,
+    "rect": {
+      "x": 20,
+      "y": 279.5444641113281,
+      "width": 344,
+      "height": 44,
+      "top": 279.5444641113281,
+      "right": 364,
+      "bottom": 323.5444641113281,
+      "left": 20
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Close",
+      "text": "×",
+      "rect": {
+        "x": 324,
+        "y": 42,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "right": 368,
+        "bottom": 86,
+        "left": 324
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 155.6999969482422,
+        "y": 653.594482421875,
+        "width": 44,
+        "height": 44,
+        "top": 653.594482421875,
+        "right": 199.6999969482422,
+        "bottom": 697.594482421875,
+        "left": 155.6999969482422
+      }
+    },
+    {
+      "label": null,
+      "text": "Create channel",
+      "rect": {
+        "x": 207.70001220703125,
+        "y": 653.594482421875,
+        "width": 140.3000030517578,
+        "height": 44,
+        "top": 653.594482421875,
+        "right": 348.00001525878906,
+        "bottom": 697.594482421875,
+        "left": 207.70001220703125
+      }
+    }
+  ],
+  "text": "New channel\n×\nIn room:\n#Welcome\nNAME\nSLUG\nTOPIC\nKIND\ntext\nannouncements\nrules\nmedia\nWHO CAN POST\nmembers\nmods only\nowner only\nWHO CAN READ\nmembers\nmods only\nowner only\nPOSTING MODE\nfree\nslow\nannouncements\nCreate channel",
+  "images": [],
+  "inert": true
+}

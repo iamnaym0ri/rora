@@ -1,0 +1,71 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:30848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 21 tests using 1 worker
+
+(node:25928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail whiteCube arrival, work return and Menu (14.9s)
+  ok  2 tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail mossAtelier arrival, work return and Menu (4.0s)
+  ok  3 tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade whiteCube arrival, work return and Menu (4.1s)
+  ok  4 tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade mossAtelier arrival, work return and Menu (4.0s)
+  ok  5 tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet whiteCube arrival, work return and Menu (3.8s)
+  ok  6 tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet mossAtelier arrival, work return and Menu (3.9s)
+  ok  7 tests\visual\verse-b6-showcase.spec.ts:64:31 › homeRail public wall has no member controls or discussion (2.8s)
+  ok  8 tests\visual\verse-b6-showcase.spec.ts:64:31 › promenade public wall has no member controls or discussion (2.7s)
+  ok  9 tests\visual\verse-b6-showcase.spec.ts:64:31 › cabinet public wall has no member controls or discussion (3.0s)
+  ok 10 tests\visual\verse-b6-showcase.spec.ts:76:31 › homeRail large text, horizontal return and native Back owner (3.1s)
+  ok 11 tests\visual\verse-b6-showcase.spec.ts:76:31 › promenade large text, horizontal return and native Back owner (3.1s)
+  ok 12 tests\visual\verse-b6-showcase.spec.ts:76:31 › cabinet large text, horizontal return and native Back owner (3.1s)
+  ok 13 tests\visual\verse-b6-showcase.spec.ts:97:1 › member shares use the server canonical URL, never the WebView origin (2.7s)
+  ok 14 tests\visual\verse-b6-showcase.spec.ts:105:1 › a definitive runtime denial removes an already open work (3.2s)
+  x  15 tests\visual\verse-b6-showcase.spec.ts:120:1 › Showcase setup command opens the nested task page (46.4s)
+(node:35140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 16 tests\visual\verse-b6-showcase.spec.ts:130:64 › homeRail existing layout retained at 900 (6.7s)
+  ok 17 tests\visual\verse-b6-showcase.spec.ts:130:64 › homeRail existing layout retained at 1440 (9.8s)
+  ok 18 tests\visual\verse-b6-showcase.spec.ts:130:64 › promenade existing layout retained at 900 (7.5s)
+  ok 19 tests\visual\verse-b6-showcase.spec.ts:130:64 › promenade existing layout retained at 1440 (7.6s)
+  ok 20 tests\visual\verse-b6-showcase.spec.ts:130:64 › cabinet existing layout retained at 900 (8.0s)
+  ok 21 tests\visual\verse-b6-showcase.spec.ts:130:64 › cabinet existing layout retained at 1440 (8.7s)
+
+
+  1) tests\visual\verse-b6-showcase.spec.ts:120:1 › Showcase setup command opens the nested task page
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('option').filter({ hasText: 'Open setup checklist' })[22m
+
+
+      122 |   await page.getByRole('button', { name: 'Open Verse menu' }).click();
+      123 |   await page.getByPlaceholder('Search commands').fill('Open setup checklist');
+    > 124 |   await page.getByRole('option').filter({ hasText: 'Open setup checklist' }).click();
+          |                                                                              ^
+      125 |   await expect(page.locator('[data-role="command-panel-setup"]')).toBeVisible();
+      126 |   await page.getByRole('button', { name: 'Back to Verse menu' }).click();
+      127 |   await expect(page.getByRole('button', { name: 'Exit Verse', exact: true })).toBeVisible();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase.spec.ts:124:78
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-Showcase-2583e--opens-the-nested-task-page\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-Showcase-2583e--opens-the-nested-task-page\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-Showcase-2583e--opens-the-nested-task-page\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\verse-b6-showcase.spec.ts:120:1 › Showcase setup command opens the nested task page
+  20 passed (2.7m)

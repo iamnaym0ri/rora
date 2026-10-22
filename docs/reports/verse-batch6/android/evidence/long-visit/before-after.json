@@ -1,0 +1,26 @@
+{
+  "base": "31a7b2f3cc27b0d4e2c753d8d82aa286717763b8",
+  "elapsedMs": 1680000,
+  "atAdmission": {
+    "roraDeepLinkRestore": {
+      "focusId": null,
+      "scrollY": 220,
+      "scrollOwner": "verseHub",
+      "accountId": "30",
+      "createdAt": 1792540800000
+    }
+  },
+  "before": null,
+  "after": {
+    "path": "/main/verses",
+    "state": {
+      "roraDeepLinkRestore": {
+        "focusId": null,
+        "scrollY": 220,
+        "scrollOwner": "verseHub",
+        "accountId": "30",
+        "createdAt": 1792542480000
+      }
+    }
+  }
+}

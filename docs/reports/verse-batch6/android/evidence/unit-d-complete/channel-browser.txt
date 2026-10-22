@@ -1,0 +1,188 @@
+
+Running 79 tests using 1 worker
+
+  ok  1 rora-frontend\tests\visual\verse-b6-channel-context-denial.spec.ts:9:4 › switchboard people drops loaded private context after denial (13.4s)
+  ok  2 rora-frontend\tests\visual\verse-b6-channel-context-denial.spec.ts:9:4 › switchboard material drops loaded private context after denial (4.7s)
+  ok  3 rora-frontend\tests\visual\verse-b6-channel-context-denial.spec.ts:9:4 › switchboard references drops loaded private context after denial (4.5s)
+  ok  4 rora-frontend\tests\visual\verse-b6-channel-context-denial.spec.ts:9:4 › stage_forward_rail people drops loaded private context after denial (4.4s)
+  ok  5 rora-frontend\tests\visual\verse-b6-channel-context-denial.spec.ts:9:4 › stage_forward_rail material drops loaded private context after denial (4.5s)
+  ok  6 rora-frontend\tests\visual\verse-b6-channel-context-denial.spec.ts:9:4 › stage_forward_rail references drops loaded private context after denial (4.6s)
+  ok  7 rora-frontend\tests\visual\verse-b6-channel-context-denial.spec.ts:9:4 › community_map people drops loaded private context after denial (4.3s)
+  ok  8 rora-frontend\tests\visual\verse-b6-channel-context-denial.spec.ts:9:4 › community_map material drops loaded private context after denial (4.5s)
+  ok  9 rora-frontend\tests\visual\verse-b6-channel-context-denial.spec.ts:9:4 › community_map references drops loaded private context after denial (4.2s)
+  ok 10 rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › switchboard successful People, Material and References context loads (5.4s)
+  ok 11 rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › switchboard composer draft survives direct root exit and re-entry (9.0s)
+  ok 12 rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › stage_forward_rail successful People, Material and References context loads (7.6s)
+  ok 13 rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › stage_forward_rail composer draft survives direct root exit and re-entry (10.6s)
+  ok 14 rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › community_map successful People, Material and References context loads (7.0s)
+  ok 15 rora-frontend\tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › community_map composer draft survives direct root exit and re-entry (8.7s)
+  ok 16 rora-frontend\tests\visual\verse-b6-channel-history.spec.ts:18:36 › history prepend preserves the visible reading anchor (4.7s)
+  ok 17 rora-frontend\tests\visual\verse-b6-channel-history.spec.ts:18:36 › history prepend preserves new user position during request (4.3s)
+  ok 18 rora-frontend\tests\visual\verse-b6-channel-history.spec.ts:43:1 › late history response from the prior channel cannot enter the next channel (5.0s)
+  ok 19 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 100% Menu reports, restricted and access pages (5.6s)
+  ok 20 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 200% Menu reports, restricted and access pages (5.5s)
+  ok 21 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 100% Menu reports, restricted and access pages (5.3s)
+  ok 22 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 200% Menu reports, restricted and access pages (5.1s)
+  ok 23 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:62:1 › long history: empty filtered page, >100, newest refresh, latest, denial (4.9s)
+  ok 24 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:96:1 › grants approve, unavailable, withdrawal and reload are truthful (5.3s)
+  ok 25 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:123:37 › Channel Hub root exit retains the active Main origin after 28 minutes (3.8s)
+  ok 26 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:123:37 › Channel Hub menu exit retains the active Main origin after 28 minutes (4.0s)
+  ok 27 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:141:53 › member Reports and owner-only destinations match authority (3.7s)
+  ok 28 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:141:53 › reviewer Reports and owner-only destinations match authority (4.2s)
+  ok 29 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:141:53 › owner Reports and owner-only destinations match authority (3.9s)
+  ok 30 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:181:1 › channel activity requests the selected channel and preserves unavailable metrics (4.1s)
+  ok 31 rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:194:1 › unbound Channel Hub edits only accent and retains the full stored profile (4.7s)
+  ok 32 rora-frontend\tests\visual\verse-b6-channel-media.spec.ts:10:3 › switchboard image authorized: scoped receipt and bytes (5.4s)
+  ok 33 rora-frontend\tests\visual\verse-b6-channel-media.spec.ts:10:3 › switchboard image denied: scoped receipt and bytes (4.9s)
+  ok 34 rora-frontend\tests\visual\verse-b6-channel-media.spec.ts:10:3 › switchboard image withheld: scoped receipt and bytes (4.8s)
+  ok 35 rora-frontend\tests\visual\verse-b6-channel-media.spec.ts:10:3 › stage_forward_rail image authorized: scoped receipt and bytes (5.8s)
+  ok 36 rora-frontend\tests\visual\verse-b6-channel-media.spec.ts:10:3 › stage_forward_rail image denied: scoped receipt and bytes (5.0s)
+  ok 37 rora-frontend\tests\visual\verse-b6-channel-media.spec.ts:10:3 › stage_forward_rail image withheld: scoped receipt and bytes (6.0s)
+  ok 38 rora-frontend\tests\visual\verse-b6-channel-media.spec.ts:10:3 › community_map image authorized: scoped receipt and bytes (6.8s)
+  ok 39 rora-frontend\tests\visual\verse-b6-channel-media.spec.ts:10:3 › community_map image denied: scoped receipt and bytes (7.8s)
+  ok 40 rora-frontend\tests\visual\verse-b6-channel-media.spec.ts:10:3 › community_map image withheld: scoped receipt and bytes (7.6s)
+  ok 41 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:28:1 › access lists use only Verse persona names, neutral null and Verse font (5.1s)
+  ok 42 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:41:1 › access decision survives ambiguous response and reopen, with no repeat PATCH (7.0s)
+  ok 43 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:64:1 › pending access remains unresolved after a read that does not prove the requested grant (6.4s)
+  ok 44 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:79:1 › access warm error retains names, Retry recovers and definitive denial removes rows (6.1s)
+  ok 45 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:94:1 › report note survives nested Back and leave/reopen; background is isolated (5.9s)
+  ok 46 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery confirmed never replays a write (6.7s)
+  ok 47 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery unchanged never replays a write (6.8s)
+  ok 48 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery different-note never replays a write (6.7s)
+  ok 49 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery missing never replays a write (6.8s)
+  ok 50 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery not-ready never replays a write (6.3s)
+  ok 51 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:150:1 › activity quiet warm refresh preserves metrics during failure then removes them on denial (5.8s)
+  ok 52 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:164:1 › journal storage refusal prevents an access write (5.3s)
+  ok 53 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:180:1 › report read denial clears detail and closes an unsent decision while preserving its draft (5.4s)
+  ok 54 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:195:1 › moderation pagination and scroll survive a quiet refresh (5.7s)
+  ok 55 rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:216:1 › Verse task read failure stays local; the opt-out cannot suppress a Main failure (6.6s)
+  ok 56 rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:20:70 › switchboard V1 Studio Apply, reload and reopen retain binding and locked layout (21.7s)
+  x  57 rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:20:70 › switchboard V2 Studio Apply, reload and reopen retain binding and locked layout (14.5s)
+  ok 58 rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:20:70 › stage_forward_rail V1 Studio Apply, reload and reopen retain binding and locked layout (20.9s)
+  x  59 rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:20:70 › stage_forward_rail V2 Studio Apply, reload and reopen retain binding and locked layout (14.0s)
+  ok 60 rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:20:70 › community_map V1 Studio Apply, reload and reopen retain binding and locked layout (20.2s)
+  x  61 rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:20:70 › community_map V2 Studio Apply, reload and reopen retain binding and locked layout (14.2s)
+  ok 62 rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:62:34 › switchboard unbound design Apply and reopen preserve stored controls (11.6s)
+  ok 63 rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:62:34 › stage_forward_rail unbound design Apply and reopen preserve stored controls (13.5s)
+  ok 64 rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:62:34 › community_map unbound design Apply and reopen preserve stored controls (14.7s)
+  ok 65 rora-frontend\tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard foundry 100% room, conversation, Back and containment (5.3s)
+  ok 66 rora-frontend\tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard foundry 200% room, conversation, Back and containment (5.7s)
+  ok 67 rora-frontend\tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard porcelain 100% room, conversation, Back and containment (5.4s)
+  ok 68 rora-frontend\tests\visual\verse-b6-channel.spec.ts:4:3 › switchboard porcelain 200% room, conversation, Back and containment (5.6s)
+  ok 69 rora-frontend\tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail foundry 100% room, conversation, Back and containment (5.9s)
+  ok 70 rora-frontend\tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail foundry 200% room, conversation, Back and containment (6.2s)
+  ok 71 rora-frontend\tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail porcelain 100% room, conversation, Back and containment (5.9s)
+  ok 72 rora-frontend\tests\visual\verse-b6-channel.spec.ts:4:3 › stage_forward_rail porcelain 200% room, conversation, Back and containment (5.7s)
+  ok 73 rora-frontend\tests\visual\verse-b6-channel.spec.ts:4:3 › community_map foundry 100% room, conversation, Back and containment (5.8s)
+  ok 74 rora-frontend\tests\visual\verse-b6-channel.spec.ts:4:3 › community_map foundry 200% room, conversation, Back and containment (5.7s)
+  ok 75 rora-frontend\tests\visual\verse-b6-channel.spec.ts:4:3 › community_map porcelain 100% room, conversation, Back and containment (6.0s)
+  ok 76 rora-frontend\tests\visual\verse-b6-channel.spec.ts:4:3 › community_map porcelain 200% room, conversation, Back and containment (5.9s)
+  ok 77 rora-frontend\tests\visual\verse-b6-channel.spec.ts:35:3 › switchboard native dismissal keeps a later channel's Floor position (5.1s)
+  ok 78 rora-frontend\tests\visual\verse-b6-channel.spec.ts:35:3 › stage_forward_rail native dismissal keeps a later channel's Floor position (5.1s)
+  ok 79 rora-frontend\tests\visual\verse-b6-channel.spec.ts:35:3 › community_map native dismissal keeps a later channel's Floor position (5.4s)
+
+
+  1) rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:20:70 › switchboard V2 Studio Apply, reload and reopen retain binding and locked layout
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.ch-phone')
+    Expected: [32m"switchboard"[39m
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('.ch-phone')[22m
+
+
+      50 |   await page.getByRole('button', { name: 'Confirm and apply', exact: true }).click();
+      51 |   await expect.poll(() => writes.length).toBe(1);
+    > 52 |   await expect(page.locator('.ch-phone')).toHaveAttribute('data-phone-layout', layout);
+         |                                           ^
+      53 |   await page.reload(); await expect(page.locator('.ch-phone')).toHaveAttribute('data-phone-layout', layout);
+      54 |   await menuTask(page, 'Design Studio'); await selectSurface(page);
+      55 |   await expect(color).toHaveValue(/#1e1e24/i);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:52:43
+
+    Error Context: rora-frontend\test-results\verse-b6-channel\verse-b6-channel-studio-sw-421b3-n-binding-and-locked-layout\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    rora-frontend\test-results\verse-b6-channel\verse-b6-channel-studio-sw-421b3-n-binding-and-locked-layout\trace.zip
+    Usage:
+
+        npx playwright show-trace rora-frontend\test-results\verse-b6-channel\verse-b6-channel-studio-sw-421b3-n-binding-and-locked-layout\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:20:70 › stage_forward_rail V2 Studio Apply, reload and reopen retain binding and locked layout
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.ch-phone')
+    Expected: [32m"stage_forward_rail"[39m
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('.ch-phone')[22m
+
+
+      50 |   await page.getByRole('button', { name: 'Confirm and apply', exact: true }).click();
+      51 |   await expect.poll(() => writes.length).toBe(1);
+    > 52 |   await expect(page.locator('.ch-phone')).toHaveAttribute('data-phone-layout', layout);
+         |                                           ^
+      53 |   await page.reload(); await expect(page.locator('.ch-phone')).toHaveAttribute('data-phone-layout', layout);
+      54 |   await menuTask(page, 'Design Studio'); await selectSurface(page);
+      55 |   await expect(color).toHaveValue(/#1e1e24/i);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:52:43
+
+    Error Context: rora-frontend\test-results\verse-b6-channel\verse-b6-channel-studio-st-e5205-n-binding-and-locked-layout\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    rora-frontend\test-results\verse-b6-channel\verse-b6-channel-studio-st-e5205-n-binding-and-locked-layout\trace.zip
+    Usage:
+
+        npx playwright show-trace rora-frontend\test-results\verse-b6-channel\verse-b6-channel-studio-st-e5205-n-binding-and-locked-layout\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:20:70 › community_map V2 Studio Apply, reload and reopen retain binding and locked layout
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.ch-phone')
+    Expected: [32m"community_map"[39m
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('.ch-phone')[22m
+
+
+      50 |   await page.getByRole('button', { name: 'Confirm and apply', exact: true }).click();
+      51 |   await expect.poll(() => writes.length).toBe(1);
+    > 52 |   await expect(page.locator('.ch-phone')).toHaveAttribute('data-phone-layout', layout);
+         |                                           ^
+      53 |   await page.reload(); await expect(page.locator('.ch-phone')).toHaveAttribute('data-phone-layout', layout);
+      54 |   await menuTask(page, 'Design Studio'); await selectSurface(page);
+      55 |   await expect(color).toHaveValue(/#1e1e24/i);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:52:43
+
+    Error Context: rora-frontend\test-results\verse-b6-channel\verse-b6-channel-studio-co-7ce25-n-binding-and-locked-layout\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    rora-frontend\test-results\verse-b6-channel\verse-b6-channel-studio-co-7ce25-n-binding-and-locked-layout\trace.zip
+    Usage:
+
+        npx playwright show-trace rora-frontend\test-results\verse-b6-channel\verse-b6-channel-studio-co-7ce25-n-binding-and-locked-layout\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:20:70 › switchboard V2 Studio Apply, reload and reopen retain binding and locked layout
+    rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:20:70 › stage_forward_rail V2 Studio Apply, reload and reopen retain binding and locked layout
+    rora-frontend\tests\visual\verse-b6-channel-studio.spec.ts:20:70 › community_map V2 Studio Apply, reload and reopen retain binding and locked layout
+  76 passed (9.4m)

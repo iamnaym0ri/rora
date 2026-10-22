@@ -1,0 +1,21 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-channel.config.ts tests/visual/verse-b6-channel-continuity.spec.ts --grep successful People
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:20256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:34872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-channel-continuity.spec.ts:9:51 › switchboard foundry successful People, Material and References context loads (17.2s)
+  ok 2 tests\visual\verse-b6-channel-continuity.spec.ts:9:51 › switchboard porcelain successful People, Material and References context loads (6.3s)
+  ok 3 tests\visual\verse-b6-channel-continuity.spec.ts:9:51 › stage_forward_rail foundry successful People, Material and References context loads (6.0s)
+  ok 4 tests\visual\verse-b6-channel-continuity.spec.ts:9:51 › stage_forward_rail porcelain successful People, Material and References context loads (6.2s)
+  ok 5 tests\visual\verse-b6-channel-continuity.spec.ts:9:51 › community_map foundry successful People, Material and References context loads (6.2s)
+  ok 6 tests\visual\verse-b6-channel-continuity.spec.ts:9:51 › community_map porcelain successful People, Material and References context loads (6.3s)
+
+  6 passed (52.8s)

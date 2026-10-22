@@ -1,0 +1,2639 @@
+{
+  "palette": "daylight",
+  "scale": 200,
+  "sections": [
+    "overview",
+    "insights",
+    "logs",
+    "resources",
+    "recipe",
+    "analytics",
+    "members",
+    "moderation",
+    "design",
+    "setup",
+    "diagnostics"
+  ],
+  "results": [
+    {
+      "name": "index",
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Back to Verse",
+          "left": 12,
+          "right": 78,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "text": "",
+          "left": 46.734375,
+          "right": 361,
+          "allowedLeft": 23,
+          "allowedRight": 361,
+          "parent": "v-command-panel-search",
+          "font": "Arial",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-section-btn is-active",
+          "text": "Verse Home",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-section-nav",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-section-btn ",
+          "text": "Insights",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-section-nav",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-section-btn ",
+          "text": "Verse Logs",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-section-nav",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-section-btn ",
+          "text": "Resources",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-section-nav",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-section-btn ",
+          "text": "Content and identity",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-section-nav",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-section-btn ",
+          "text": "Analytics",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-section-nav",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-section-btn ",
+          "text": "Members",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-section-nav",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-section-btn ",
+          "text": "Moderation",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-section-nav",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-section-btn ",
+          "text": "Design",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-section-nav",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-section-btn ",
+          "text": "Setup",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-section-nav",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-section-btn ",
+          "text": "Diagnostics",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-section-nav",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-section-btn v-command-panel-index-exit",
+          "text": "Exit Verse",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-section-nav",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [],
+      "outer": 0,
+      "scale": "2"
+    },
+    {
+      "name": "overview",
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Back to Verse menu",
+          "left": 12,
+          "right": 78,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "text": "",
+          "left": 46.734375,
+          "right": 361,
+          "allowedLeft": 23,
+          "allowedRight": 361,
+          "parent": "v-command-panel-search",
+          "font": "Arial",
+          "size": "32px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-headline",
+          "text": "Verse Home",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-content",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "40px"
+        },
+        {
+          "tag": "STRONG",
+          "class": "",
+          "text": "Couldn't load this",
+          "left": 33,
+          "right": 351,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "56px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-insights-retry",
+          "text": "Try again",
+          "left": 108.796875,
+          "right": 275.203125,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        },
+        {
+          "tag": "SECTION",
+          "class": "v-command-panel-home-actions v-command-panel-section-card",
+          "text": "Quick AccessOpen resource libraryManage shared Verse materials: links, text notes, and fil",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-insights",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-insights-subhead",
+          "text": "Quick Access",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-home-actions v-command-panel-section-card",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-home-action",
+          "text": "Open resource libraryManage shared Verse materials: links, text notes, and files (private ",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-home-actions v-command-panel-section-card",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-home-action",
+          "text": "Publish a new workOpen the work composer to publish an essay, paper, note, or archive reco",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-home-actions v-command-panel-section-card",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-home-action",
+          "text": "Report this archivemoderation",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-home-actions v-command-panel-section-card",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-home-action",
+          "text": "Customize designdesign",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-home-actions v-command-panel-section-card",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-home-action",
+          "text": "Open setup checklistWalk the first-run steps for your Reader archive.",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-home-actions v-command-panel-section-card",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "",
+          "text": "Comments: members only",
+          "left": 33,
+          "right": 351,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "main-verse-settings-control",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "",
+          "text": "",
+          "left": 332.5625,
+          "right": 348,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "",
+          "font": "Arial",
+          "size": "32px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [],
+      "outer": 0,
+      "scale": "2"
+    },
+    {
+      "name": "insights",
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Back to Verse menu",
+          "left": 12,
+          "right": 78,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "text": "",
+          "left": 46.734375,
+          "right": 361,
+          "allowedLeft": 23,
+          "allowedRight": 361,
+          "parent": "v-command-panel-search",
+          "font": "Arial",
+          "size": "32px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-headline",
+          "text": "Insights",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-content",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "40px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-actions",
+          "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefresh",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-insights",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-window-select",
+          "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-section-actions",
+          "font": "\"JetBrains Mono\", ui-monospace, monospace",
+          "size": "24px"
+        },
+        {
+          "tag": "SELECT",
+          "class": "",
+          "text": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-window-select",
+          "font": "\"JetBrains Mono\", ui-monospace, monospace",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-insights-refresh",
+          "text": "Refresh",
+          "left": 18,
+          "right": 153.203125,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-section-actions",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        },
+        {
+          "tag": "STRONG",
+          "class": "",
+          "text": "Couldn't load this",
+          "left": 33,
+          "right": 351,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "56px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-insights-retry",
+          "text": "Try again",
+          "left": 108.796875,
+          "right": 275.203125,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [],
+      "outer": 0,
+      "scale": "2"
+    },
+    {
+      "name": "logs",
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Back to Verse menu",
+          "left": 12,
+          "right": 78,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "text": "",
+          "left": 46.734375,
+          "right": 361,
+          "allowedLeft": 23,
+          "allowedRight": 361,
+          "parent": "v-command-panel-search",
+          "font": "Arial",
+          "size": "32px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-headline",
+          "text": "Verse Logs",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-content",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "40px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-insights-subhead",
+          "text": "What you and your moderators have done",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-insights-auditwrap",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [],
+      "outer": 0,
+      "scale": "2"
+    },
+    {
+      "name": "resources",
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Back to Verse menu",
+          "left": 12,
+          "right": 78,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "text": "",
+          "left": 46.734375,
+          "right": 361,
+          "allowedLeft": 23,
+          "allowedRight": 361,
+          "parent": "v-command-panel-search",
+          "font": "Arial",
+          "size": "32px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-headline",
+          "text": "Resources",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-content",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "40px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-resource-search",
+          "text": "",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-resources-toolbar",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "",
+          "text": "",
+          "left": 52.9375,
+          "right": 354,
+          "allowedLeft": 30,
+          "allowedRight": 354,
+          "parent": "v-command-panel-resource-search",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "SELECT",
+          "class": "",
+          "text": "All typesLinkText noteFileImagePDF",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-resources-toolbar",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "SELECT",
+          "class": "",
+          "text": "All visibilityOwner onlyMembersPublic",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-resources-toolbar",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "SELECT",
+          "class": "",
+          "text": "ActiveArchived",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-resources-toolbar",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-resource-iconbtn",
+          "text": "Refresh",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-resources-toolbar",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "ghost",
+          "text": "Storage note",
+          "left": 18,
+          "right": 228.328125,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-resource-createbar",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-resource-row ",
+          "text": "Primary Source Paper (1974 reprint, annotated by the Marginalia Working Group, second corr",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-resource-list",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "SPAN",
+          "class": "v-command-panel-resource-row-main",
+          "text": "Primary Source Paper (1974 reprint, annotated by the Marginalia Working Group, second corr",
+          "left": 72,
+          "right": 355,
+          "allowedLeft": 29,
+          "allowedRight": 355,
+          "parent": "v-command-panel-resource-row ",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-resource-row ",
+          "text": "Source Linkexample.comLinkPublicactive",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-resource-list",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "SPAN",
+          "class": "v-command-panel-resource-row-main",
+          "text": "Source Linkexample.com",
+          "left": 72,
+          "right": 355,
+          "allowedLeft": 29,
+          "allowedRight": 355,
+          "parent": "v-command-panel-resource-row ",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-resource-row ",
+          "text": "Member NoteA members-only note used for the text-note overlay.Text noteMembersactive",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-resource-list",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "SPAN",
+          "class": "v-command-panel-resource-row-main",
+          "text": "Member NoteA members-only note used for the text-note overlay.",
+          "left": 72,
+          "right": 355,
+          "allowedLeft": 29,
+          "allowedRight": 355,
+          "parent": "v-command-panel-resource-row ",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-resource-row ",
+          "text": "Field Recording IndexA supporting file.FilePublicactivepublic file",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-resource-list",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "SPAN",
+          "class": "v-command-panel-resource-row-main",
+          "text": "Field Recording IndexA supporting file.",
+          "left": 72,
+          "right": 355,
+          "allowedLeft": 29,
+          "allowedRight": 355,
+          "parent": "v-command-panel-resource-row ",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-resource-row ",
+          "text": "Plate IVA scanned plate.ImagePublicactivepublic file",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-resource-list",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "SPAN",
+          "class": "v-command-panel-resource-row-main",
+          "text": "Plate IVA scanned plate.",
+          "left": 72,
+          "right": 355,
+          "allowedLeft": 29,
+          "allowedRight": 355,
+          "parent": "v-command-panel-resource-row ",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [
+        {
+          "text": "",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.805,
+            227.01500000000001,
+            215.435
+          ],
+          "contrast": 6.394584735021972
+        },
+        {
+          "text": "Primary Source Paper (1974 reprint, annotated by the Marginalia Working Group, second corrected impression)",
+          "foreground": [
+            13,
+            13,
+            12
+          ],
+          "background": [
+            232,
+            226,
+            214
+          ],
+          "contrast": 15.074851096189906
+        },
+        {
+          "text": "The complete scanned paper with the working group's annotations, including the corrected appendix tables.",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232,
+            226,
+            214
+          ],
+          "contrast": 6.335254920229143
+        },
+        {
+          "text": "PDF",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "Public",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "active",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "public file",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.805,
+            227.01500000000001,
+            215.435
+          ],
+          "contrast": 6.394584735021972
+        },
+        {
+          "text": "Source Link",
+          "foreground": [
+            13,
+            13,
+            12
+          ],
+          "background": [
+            232,
+            226,
+            214
+          ],
+          "contrast": 15.074851096189906
+        },
+        {
+          "text": "example.com",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232,
+            226,
+            214
+          ],
+          "contrast": 6.335254920229143
+        },
+        {
+          "text": "Link",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "Public",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "active",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.805,
+            227.01500000000001,
+            215.435
+          ],
+          "contrast": 6.394584735021972
+        },
+        {
+          "text": "Member Note",
+          "foreground": [
+            13,
+            13,
+            12
+          ],
+          "background": [
+            232,
+            226,
+            214
+          ],
+          "contrast": 15.074851096189906
+        },
+        {
+          "text": "A members-only note used for the text-note overlay.",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232,
+            226,
+            214
+          ],
+          "contrast": 6.335254920229143
+        },
+        {
+          "text": "Text note",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "Members",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "active",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.805,
+            227.01500000000001,
+            215.435
+          ],
+          "contrast": 6.394584735021972
+        },
+        {
+          "text": "Field Recording Index",
+          "foreground": [
+            13,
+            13,
+            12
+          ],
+          "background": [
+            232,
+            226,
+            214
+          ],
+          "contrast": 15.074851096189906
+        },
+        {
+          "text": "A supporting file.",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232,
+            226,
+            214
+          ],
+          "contrast": 6.335254920229143
+        },
+        {
+          "text": "File",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "Public",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "active",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "public file",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.805,
+            227.01500000000001,
+            215.435
+          ],
+          "contrast": 6.394584735021972
+        },
+        {
+          "text": "Plate IV",
+          "foreground": [
+            13,
+            13,
+            12
+          ],
+          "background": [
+            232,
+            226,
+            214
+          ],
+          "contrast": 15.074851096189906
+        },
+        {
+          "text": "A scanned plate.",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232,
+            226,
+            214
+          ],
+          "contrast": 6.335254920229143
+        },
+        {
+          "text": "Image",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "Public",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "active",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        },
+        {
+          "text": "public file",
+          "foreground": [
+            81,
+            79,
+            75
+          ],
+          "background": [
+            232.552,
+            226.696,
+            214.984
+          ],
+          "contrast": 6.375900184295994
+        }
+      ],
+      "outer": 0,
+      "scale": "2"
+    },
+    {
+      "name": "recipe",
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Back to Verse menu",
+          "left": 12,
+          "right": 78,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "text": "",
+          "left": 46.734375,
+          "right": 361,
+          "allowedLeft": 23,
+          "allowedRight": 361,
+          "parent": "v-command-panel-search",
+          "font": "Arial",
+          "size": "32px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-headline",
+          "text": "Content and identity",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-content",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "40px"
+        },
+        {
+          "tag": "SECTION",
+          "class": "v-command-panel-control-group",
+          "text": "Publishing controlsPublish a new workOpen the work composer to publish an essay, paper, no",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-controls",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-insights-subhead",
+          "text": "Publishing controls",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-group",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-control-commands",
+          "text": "Publish a new workOpen the work composer to publish an essay, paper, note, or archive reco",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-group",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-control-command",
+          "text": "Publish a new workOpen the work composer to publish an essay, paper, note, or archive reco",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-commands",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "SECTION",
+          "class": "v-command-panel-control-group",
+          "text": "Archive identityEdit archive identityEdit the archive display name and description. The Ve",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-controls",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-insights-subhead",
+          "text": "Archive identity",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-group",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-control-commands",
+          "text": "Edit archive identityEdit the archive display name and description. The Verse keeps its ow",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-group",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-control-command",
+          "text": "Edit archive identityEdit the archive display name and description. The Verse keeps its ow",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-commands",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-control-command",
+          "text": "Edit curator profileWrite the curator biography and links shown on the Curator page.",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-commands",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [],
+      "outer": 0,
+      "scale": "2"
+    },
+    {
+      "name": "analytics",
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Back to Verse menu",
+          "left": 12,
+          "right": 78,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "text": "",
+          "left": 46.734375,
+          "right": 361,
+          "allowedLeft": 23,
+          "allowedRight": 361,
+          "parent": "v-command-panel-search",
+          "font": "Arial",
+          "size": "32px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-headline",
+          "text": "Analytics",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-content",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "40px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-actions",
+          "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefresh",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-insights",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-window-select",
+          "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-section-actions",
+          "font": "\"JetBrains Mono\", ui-monospace, monospace",
+          "size": "24px"
+        },
+        {
+          "tag": "SELECT",
+          "class": "",
+          "text": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-window-select",
+          "font": "\"JetBrains Mono\", ui-monospace, monospace",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-insights-refresh",
+          "text": "Refresh",
+          "left": 18,
+          "right": 153.203125,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-section-actions",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        },
+        {
+          "tag": "STRONG",
+          "class": "",
+          "text": "Couldn't load this",
+          "left": 33,
+          "right": 351,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "56px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-insights-retry",
+          "text": "Try again",
+          "left": 108.796875,
+          "right": 275.203125,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-control-group",
+          "text": "Add-onsCouldn't load thisThe service read returned an invalid response.Try again",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-insights",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-insights-subhead",
+          "text": "Add-ons",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-group",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "STRONG",
+          "class": "",
+          "text": "Couldn't load this",
+          "left": 50,
+          "right": 334,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "56px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-insights-retry",
+          "text": "Try again",
+          "left": 108.796875,
+          "right": 275.203125,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [],
+      "outer": 0,
+      "scale": "2"
+    },
+    {
+      "name": "members",
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Back to Verse menu",
+          "left": 12,
+          "right": 78,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "text": "",
+          "left": 46.734375,
+          "right": 361,
+          "allowedLeft": 23,
+          "allowedRight": 361,
+          "parent": "v-command-panel-search",
+          "font": "Arial",
+          "size": "32px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-headline",
+          "text": "Members",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-content",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "40px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-members-search",
+          "text": "Search people in this Verse",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-members-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-members-refresh",
+          "text": "Refresh",
+          "left": 18,
+          "right": 149.53125,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-members-head",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-members-refresh",
+          "text": "Roles",
+          "left": 159.53125,
+          "right": 260.34375,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-members-head",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [],
+      "outer": 0,
+      "scale": "2"
+    },
+    {
+      "name": "moderation",
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Back to Verse menu",
+          "left": 12,
+          "right": 78,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "text": "",
+          "left": 46.734375,
+          "right": 361,
+          "allowedLeft": 23,
+          "allowedRight": 361,
+          "parent": "v-command-panel-search",
+          "font": "Arial",
+          "size": "32px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-headline",
+          "text": "Moderation",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-content",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "40px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-control-group",
+          "text": "Add-onsCouldn't load thisThe service read returned an invalid response.Try again",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-content",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-insights-subhead",
+          "text": "Add-ons",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-group",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "STRONG",
+          "class": "",
+          "text": "Couldn't load this",
+          "left": 50,
+          "right": 334,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "56px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-insights-retry",
+          "text": "Try again",
+          "left": 108.796875,
+          "right": 275.203125,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        },
+        {
+          "tag": "SECTION",
+          "class": "v-command-panel-control-group",
+          "text": "ReportReport this archiveA verse moderator will review this.ReasonSpamHarassmentHateSexual",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-controls",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-insights-subhead",
+          "text": "Report",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-group",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-control-surface",
+          "text": "Report this archiveA verse moderator will review this.ReasonSpamHarassmentHateSexual conte",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-group",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-insights-subhead",
+          "text": "Report this archive",
+          "left": 50,
+          "right": 334,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-control-surface",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-resource-field",
+          "text": "ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOther",
+          "left": 50,
+          "right": 334,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-control-surface",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "SELECT",
+          "class": "",
+          "text": "SpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOther",
+          "left": 50,
+          "right": 334,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-resource-field",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-resource-field",
+          "text": "Details (optional)",
+          "left": 50,
+          "right": 334,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-control-surface",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "class": "",
+          "text": "",
+          "left": 50,
+          "right": 334,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-resource-field",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-control-surface-foot",
+          "text": "Send report",
+          "left": 50,
+          "right": 334,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-control-surface",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-control-submit",
+          "text": "Send report",
+          "left": 50,
+          "right": 227.234375,
+          "allowedLeft": 50,
+          "allowedRight": 334,
+          "parent": "v-command-panel-control-surface-foot",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [],
+      "outer": 0,
+      "scale": "2"
+    },
+    {
+      "name": "design",
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Back to Verse menu",
+          "left": 12,
+          "right": 78,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "text": "",
+          "left": 46.734375,
+          "right": 361,
+          "allowedLeft": 23,
+          "allowedRight": 361,
+          "parent": "v-command-panel-search",
+          "font": "Arial",
+          "size": "32px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-headline",
+          "text": "Design",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-content",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "40px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-design-file",
+          "text": "Choose image",
+          "left": 41,
+          "right": 343,
+          "allowedLeft": 41,
+          "allowedRight": 343,
+          "parent": "v-command-panel-design-form-actions",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "21.12px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-design-save",
+          "text": "Add image",
+          "left": 41,
+          "right": 343,
+          "allowedLeft": 41,
+          "allowedRight": 343,
+          "parent": "v-command-panel-design-form-actions",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "21.12px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-design-file",
+          "text": "Choose image",
+          "left": 41,
+          "right": 343,
+          "allowedLeft": 41,
+          "allowedRight": 343,
+          "parent": "v-command-panel-design-form-actions",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "21.12px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-design-save",
+          "text": "Add image",
+          "left": 41,
+          "right": 343,
+          "allowedLeft": 41,
+          "allowedRight": 343,
+          "parent": "v-command-panel-design-form-actions",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "21.12px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-design-file",
+          "text": "Choose image",
+          "left": 41,
+          "right": 343,
+          "allowedLeft": 41,
+          "allowedRight": 343,
+          "parent": "v-command-panel-design-form-actions",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "21.12px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-design-save",
+          "text": "Add image",
+          "left": 41,
+          "right": 343,
+          "allowedLeft": 41,
+          "allowedRight": 343,
+          "parent": "v-command-panel-design-form-actions",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "21.12px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "text": "Customize design",
+          "left": 41,
+          "right": 343,
+          "allowedLeft": 41,
+          "allowedRight": 343,
+          "parent": "v-command-panel-design-tools-list",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "28px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [],
+      "outer": 0,
+      "scale": "2"
+    },
+    {
+      "name": "setup",
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Back to Verse menu",
+          "left": 12,
+          "right": 78,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "text": "",
+          "left": 46.734375,
+          "right": 361,
+          "allowedLeft": 23,
+          "allowedRight": 361,
+          "parent": "v-command-panel-search",
+          "font": "Arial",
+          "size": "32px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-headline",
+          "text": "Setup",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-content",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "40px"
+        },
+        {
+          "tag": "SECTION",
+          "class": "v-command-panel-control-group",
+          "text": "Getting set upSteps are checked off only after they are completed.To doAdd archive descrip",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-setup",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-insights-subhead",
+          "text": "Getting set up",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-group",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "text": "Open",
+          "left": 46,
+          "right": 140.265625,
+          "allowedLeft": 46,
+          "allowedRight": 338,
+          "parent": "",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "text": "Open",
+          "left": 46,
+          "right": 140.265625,
+          "allowedLeft": 46,
+          "allowedRight": 338,
+          "parent": "",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "text": "Open",
+          "left": 46,
+          "right": 140.265625,
+          "allowedLeft": 46,
+          "allowedRight": 338,
+          "parent": "",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "text": "Open",
+          "left": 46,
+          "right": 140.265625,
+          "allowedLeft": 46,
+          "allowedRight": 338,
+          "parent": "",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "text": "Open",
+          "left": 46,
+          "right": 140.265625,
+          "allowedLeft": 46,
+          "allowedRight": 338,
+          "parent": "",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "text": "Open",
+          "left": 46,
+          "right": 140.265625,
+          "allowedLeft": 46,
+          "allowedRight": 338,
+          "parent": "",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-control-command",
+          "text": "Open setup checklistWalk the first-run steps for your Reader archive.",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-group",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "SECTION",
+          "class": "v-command-panel-control-group",
+          "text": "PinsWhere things are pinned in this Verse.Nothing is pinned here yet.",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-setup",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-insights-subhead",
+          "text": "Pins",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-group",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "SECTION",
+          "class": "v-command-panel-control-group",
+          "text": "InvitesInvitations cannot be managed here, and the invite list is unavailable.",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-setup",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-insights-subhead",
+          "text": "Invites",
+          "left": 35,
+          "right": 349,
+          "allowedLeft": 35,
+          "allowedRight": 349,
+          "parent": "v-command-panel-control-group",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [],
+      "outer": 0,
+      "scale": "2"
+    },
+    {
+      "name": "diagnostics",
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Back to Verse menu",
+          "left": 12,
+          "right": 78,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "text": "Search or run commands",
+          "left": 12,
+          "right": 372,
+          "allowedLeft": 12,
+          "allowedRight": 372,
+          "parent": "v-command-panel-head",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "text": "",
+          "left": 46.734375,
+          "right": 361,
+          "allowedLeft": 23,
+          "allowedRight": 361,
+          "parent": "v-command-panel-search",
+          "font": "Arial",
+          "size": "32px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-headline",
+          "text": "Diagnostics",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-content",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "40px"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-section-actions",
+          "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefresh",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-insights",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-window-select",
+          "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-section-actions",
+          "font": "\"JetBrains Mono\", ui-monospace, monospace",
+          "size": "24px"
+        },
+        {
+          "tag": "SELECT",
+          "class": "",
+          "text": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
+          "left": 18,
+          "right": 366,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-window-select",
+          "font": "\"JetBrains Mono\", ui-monospace, monospace",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-insights-refresh",
+          "text": "Refresh",
+          "left": 18,
+          "right": 153.203125,
+          "allowedLeft": 18,
+          "allowedRight": 366,
+          "parent": "v-command-panel-section-actions",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        },
+        {
+          "tag": "STRONG",
+          "class": "",
+          "text": "Couldn't load this",
+          "left": 33,
+          "right": 351,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "56px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "v-command-panel-insights-retry",
+          "text": "Try again",
+          "left": 108.796875,
+          "right": 275.203125,
+          "allowedLeft": 33,
+          "allowedRight": 351,
+          "parent": "v-command-panel-insights-state is-unavailable is-tone-failed",
+          "font": "ui-monospace, \"JetBrains Mono\", monospace",
+          "size": "24px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [],
+      "outer": 0,
+      "scale": "2"
+    },
+    {
+      "name": "identity-editor",
+      "rows": [
+        {
+          "tag": "H2",
+          "class": "",
+          "text": "Edit archive identity",
+          "left": 19,
+          "right": 311,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-note-head",
+          "font": "\"Cormorant Garamond\", Georgia, serif",
+          "size": "38px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "rd-iconbtn",
+          "text": "Close Edit archive identity",
+          "left": 321,
+          "right": 365,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-note-head",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "P",
+          "class": "rd-cmsg warn",
+          "text": "This changes how the archive presents itself. The Verse is still called \u201cThe Ink Archive\u201d ",
+          "left": 19,
+          "right": 365,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-note-body",
+          "font": "Spectral, Georgia, \"Times New Roman\", serif",
+          "size": "26px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "cl",
+          "text": "Archive display name",
+          "left": 19,
+          "right": 365,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-cfield",
+          "font": "Spectral, Georgia, \"Times New Roman\", serif",
+          "size": "25px"
+        },
+        {
+          "tag": "INPUT",
+          "class": "rd-cinput",
+          "text": "",
+          "left": 19,
+          "right": 365,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-cfield",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "class": "rd-cinput",
+          "text": "Note 1",
+          "left": 19,
+          "right": 311,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-clinkrow",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "rd-iconbtn",
+          "text": "Remove note 1",
+          "left": 321,
+          "right": 365,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-clinkrow",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "31px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "class": "rd-cinput",
+          "text": "Note 2",
+          "left": 19,
+          "right": 311,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-clinkrow",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "rd-iconbtn",
+          "text": "Remove note 2",
+          "left": 321,
+          "right": 365,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-clinkrow",
+          "font": "Sora, \"Space Grotesk\", system-ui, sans-serif",
+          "size": "31px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "rd-ghostbtn",
+          "text": "Add note",
+          "left": 19,
+          "right": 63,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-cattach",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "25px"
+        },
+        {
+          "tag": "LABEL",
+          "class": "cl",
+          "text": "Archive description",
+          "left": 19,
+          "right": 365,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-cfield",
+          "font": "Spectral, Georgia, \"Times New Roman\", serif",
+          "size": "25px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "class": "rd-cinput abstract",
+          "text": "A quiet archive of essays, papers and the sources behind them.",
+          "left": 19,
+          "right": 365,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-cfield",
+          "font": "Spectral, Georgia, \"Times New Roman\", serif",
+          "size": "32px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn",
+          "text": "Cancel",
+          "left": 19,
+          "right": 83,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-cactions",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        },
+        {
+          "tag": "BUTTON",
+          "class": "rd-btn primary",
+          "text": "Save identity",
+          "left": 301,
+          "right": 365,
+          "allowedLeft": 19,
+          "allowedRight": 365,
+          "parent": "rd-cactions",
+          "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "size": "28px"
+        }
+      ],
+      "failures": [],
+      "resourceContrast": [],
+      "outer": 0,
+      "scale": "2"
+    }
+  ]
+}

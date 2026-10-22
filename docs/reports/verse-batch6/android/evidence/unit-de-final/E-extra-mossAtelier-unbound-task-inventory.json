@@ -1,0 +1,38 @@
+[
+  {
+    "section": "overview",
+    "label": "Verse Home"
+  },
+  {
+    "section": "insights",
+    "label": "Insights"
+  },
+  {
+    "section": "logs",
+    "label": "Verse Logs"
+  },
+  {
+    "section": "resources",
+    "label": "Resources"
+  },
+  {
+    "section": "recipe",
+    "label": "Content and identity"
+  },
+  {
+    "section": "members",
+    "label": "Members"
+  },
+  {
+    "section": "design",
+    "label": "Design"
+  },
+  {
+    "section": "setup",
+    "label": "Setup"
+  },
+  {
+    "section": "diagnostics",
+    "label": "Diagnostics"
+  }
+]

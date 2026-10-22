@@ -106,9 +106,17 @@ function mapAuthorityError(error) {
 // PHASE 7.2 §5.3 — and it now returns the REASON beside the state. See the
 // identical note in `wallSummaryService`: same call, same zero reads, one more
 // field, and a fourth restriction added at the write path arrives here for free.
-function buildPostingState(channel, role, { membership = null, isOwner = false, verse = null } = {}) {
-  return resolveChannelPostingRestriction({ channel, role, isOwner, membership, verse });
+function buildPostingState(channel, role, { membership = null, isOwner = false, verse = null, granted = false } = {}) {
+  return resolveChannelPostingRestriction({ channel, role, isOwner, membership, verse, granted });
 }
+// VERSE-B6 C6-CH-GRANT: the member's owner grants in this Verse, when the
+// model can read them (production does; isolated test models may not).
+async function loadGrantedChannelIds(model, { verseId, userId }) {
+  return typeof model.listActiveChannelGrants === "function"
+    ? model.listActiveChannelGrants({ verseId, userId })
+    : [];
+}
+
 
 /** The composer fields. Optional members are omitted, never nulled — see the wall service. */
 function posting(channel, authority) {
@@ -116,6 +124,8 @@ function posting(channel, authority) {
     membership: authority.membership,
     isOwner: authority.isOwner,
     verse: authority.verse,
+    // VERSE-B6 C6-CH-GRANT: the owner's grant for this member and channel.
+    granted: authority.grantedChannels?.has(Number(channel?.id)) === true,
   });
   return {
     postingState: state.postingState,
@@ -310,6 +320,7 @@ export function makeChannelHubDockService({
         rooms: room ? [room] : [],
         channels: channel ? [channel] : [],
         privateRoomMemberIds: privateRows.map((row) => Number(row.room_id)),
+        grantedChannelIds: await loadGrantedChannelIds(model, { verseId, userId: actorUserId }),
       });
       if (authority.readable.length !== 1) {
         // One non-enumerating result for missing, archived, cross-Verse,

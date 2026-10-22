@@ -1,0 +1,105 @@
+{
+  "evidence": "Android physical inputs plus read-only preservation/geometry; P2 incomplete",
+  "at": "2026-10-21T00:25:47.282Z",
+  "executableSource": "7e5e51fa99dde20e50f9a0d1945720ea3e38c9da",
+  "baseline": "dec33f2181d378b97cae4d62e7281a672d27692d",
+  "installedApkSha256": "398947a5c55152d5ec8be237fe41629940cb0503f9632c52bc2e2c9cb7d1d909",
+  "installedApkEvidence": "adb shell sha256sum over pm path com.rorasocial.app base.apk; observed 2026-10-21T00:15Z",
+  "account": 30,
+  "drafts": 12,
+  "actions": 0,
+  "journalHash": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304",
+  "journalAndRowsEqual": true,
+  "localStorageEqual": true,
+  "sessionCookiesEqual": true,
+  "phoneReturnedToLauncher": true,
+  "lockAndForwardsReleased": true,
+  "productDiff": [],
+  "ledgerRowCount": 26,
+  "artifacts": {
+    "after.json": {
+      "bytes": 4782,
+      "sha256": "74452c5315fa616e2e142a2a192654fcd3cf511fadfcb27c437b6567b877dad1"
+    },
+    "back-after-return.json": {
+      "bytes": 428,
+      "sha256": "8e6562e96454e1d2a3ddbc67feba036a4653a543f2cc10a9c418b99df12793cd"
+    },
+    "back-from-menu.json": {
+      "bytes": 428,
+      "sha256": "55c8373fc9f936f9c5dcc2ce9bb92b6af18a7df819c1323fb2e8b17f28b2a565"
+    },
+    "back-from-root.json": {
+      "bytes": 428,
+      "sha256": "975cb3aa4b7ee256ff63618f204fbadcaba1ebcf7c574d69670dd5b4576abd9e"
+    },
+    "before.json": {
+      "bytes": 4626,
+      "sha256": "73e34489c0d499a78a31cfd5204294c37395fb6493cebb5c9685836fa93c5b75"
+    },
+    "dismiss-keyboard.json": {
+      "bytes": 428,
+      "sha256": "96831bc8b60ca2aacb6a7c8fd80a64bc64cbc4e0824fefeeef2cf71495be8b91"
+    },
+    "enter-reader.json": {
+      "bytes": 392,
+      "sha256": "9a2744ffa03597ca32c50cb54fca9c413bf9249ba429cabb399596f0dd081edf"
+    },
+    "exit-cleanup.json": {
+      "bytes": 248,
+      "sha256": "087c37dfa34297bbc0aa3180c442cf9df5834bffd95d0f22aa7a1426d1744871"
+    },
+    "explicit-exit.json": {
+      "bytes": 396,
+      "sha256": "e7224f3f13a9a1f3234124aced8494c1cf3f0b68f9d17902e015192a8914135c"
+    },
+    "final-device.json": {
+      "bytes": 997,
+      "sha256": "f079aaca6587849c0dc12032ca211825bf2e969b7c0d83edba592754cc2f7a4e"
+    },
+    "focus-member-search.json": {
+      "bytes": 413,
+      "sha256": "169c867798c91141c1a9eb3467673dc6e9f271ec90694ce4a5bebb24b7d07151"
+    },
+    "member-menu-keyboard.png": {
+      "bytes": 212489,
+      "sha256": "64259890286356d5dd2d73e5cb9fc121148356b2d9fb891beafa1be9cb59c089"
+    },
+    "member-menu.png": {
+      "bytes": 261832,
+      "sha256": "b968b6e28efd043c5d36920aaffef6db9cee0469353ccbdb780757a6df221f10"
+    },
+    "menu-isolation.json": {
+      "bytes": 216,
+      "sha256": "8b9335c5f35a310c3e900cf98a34c90585c8cf37fbfd8ae20b4e433c397b51c9"
+    },
+    "menu-keyboard-geometry.json": {
+      "bytes": 943,
+      "sha256": "708eb4164fca68a5cf4dea4bf0167952d6dc2b98dba4d87933ed58f53ada285b"
+    },
+    "open-menu.json": {
+      "bytes": 401,
+      "sha256": "249d8494c2fbc64a43f45668ceabd6712e70448a4f0ff483d568f4e2f2e39ac1"
+    },
+    "reader-root-geometry.json": {
+      "bytes": 2753,
+      "sha256": "3c31aeead4e9c77b54a0607d510b59b14a9beb50916b19fd469c14f81efa945d"
+    },
+    "reader-root.png": {
+      "bytes": 408042,
+      "sha256": "8ef2a4f33d3cb03ccc07af0c9f08c550e2e4e1ec819c7d8b0f2e03873dc1c5c0"
+    },
+    "reentry-check.json": {
+      "bytes": 302,
+      "sha256": "036cf99213d4bf658066f411b0cc2ae46aa469785aeba2df65f1d704d1143c44"
+    },
+    "root-return.json": {
+      "bytes": 224,
+      "sha256": "b0329aff841215c989abcc87c0396682f52b74fa9e8dd85685f0f7c6c0f8ebd9"
+    },
+    "verify.mjs": {
+      "bytes": 3302,
+      "sha256": "eaf6e22732b44f66421d36759d2ef1b9535c915a02a693c8dbe732899f830c4c"
+    }
+  }
+}

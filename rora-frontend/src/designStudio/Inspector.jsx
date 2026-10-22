@@ -220,7 +220,7 @@ export function TargetAuthorityRow({
   }
 
   const emptyNote = status === TARGET_AUTHORITY_STATUS.EMPTY
-    ? (authorityState?.message || "The server returned no narrower targets.")
+    ? (authorityState?.message || "No individual items are available here.")
     : null;
 
   return (
@@ -232,7 +232,7 @@ export function TargetAuthorityRow({
       </span>
       <p>
         {only.consequence}
-        {emptyNote ? ` ${emptyNote}` : " This contract declares no narrower target."}
+        {emptyNote ? ` ${emptyNote}` : " No individual items are available here."}
       </p>
     </div>
   );

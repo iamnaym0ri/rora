@@ -1,0 +1,61 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6-channel.config.ts tests/visual/verse-b6-channel-integration.spec.ts tests/visual/verse-b6-channel-recovery.spec.ts tests/visual/verse-b6-channel-continuity.spec.ts tests/visual/verse-b6-channel-studio.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:33228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 38 tests using 1 worker
+
+(node:27308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › switchboard successful People, Material and References context loads (17.0s)
+  x   2 tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › switchboard composer draft survives direct root exit and re-entry (45.5s)
+(node:13860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  3 tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › stage_forward_rail successful People, Material and References context loads (5.7s)
+  x   4 tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › stage_forward_rail composer draft survives direct root exit and re-entry (45.5s)
+(node:28816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  5 tests\visual\verse-b6-channel-continuity.spec.ts:8:3 › community_map successful People, Material and References context loads (5.5s)
+  ok  6 tests\visual\verse-b6-channel-continuity.spec.ts:32:3 › community_map composer draft survives direct root exit and re-entry (8.4s)
+  ok  7 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 100% Menu reports, restricted and access pages (5.7s)
+  ok  8 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 200% Menu reports, restricted and access pages (5.6s)
+  ok  9 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 100% Menu reports, restricted and access pages (5.3s)
+  ok 10 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 200% Menu reports, restricted and access pages (5.3s)
+  ok 11 tests\visual\verse-b6-channel-integration.spec.ts:60:1 › long history: empty filtered page, >100, newest refresh, latest, denial (5.1s)
+  ok 12 tests\visual\verse-b6-channel-integration.spec.ts:94:1 › grants approve, unavailable, withdrawal and reload are truthful (4.7s)
+  ok 13 tests\visual\verse-b6-channel-integration.spec.ts:121:37 › Channel Hub root exit retains the active Main origin after 28 minutes (4.2s)
+  ok 14 tests\visual\verse-b6-channel-integration.spec.ts:121:37 › Channel Hub menu exit retains the active Main origin after 28 minutes (4.2s)
+  ok 15 tests\visual\verse-b6-channel-integration.spec.ts:139:53 › member Reports and owner-only destinations match authority (4.2s)
+  ok 16 tests\visual\verse-b6-channel-integration.spec.ts:139:53 › reviewer Reports and owner-only destinations match authority (4.4s)
+  ok 17 tests\visual\verse-b6-channel-integration.spec.ts:139:53 › owner Reports and owner-only destinations match authority (4.5s)
+  ok 18 tests\visual\verse-b6-channel-integration.spec.ts:179:1 › channel activity requests the selected channel and preserves unavailable metrics (4.6s)
+  ok 19 tests\visual\verse-b6-channel-integration.spec.ts:192:1 › unbound Channel Hub edits only accent and retains the full stored profile (4.5s)
+  ok 20 tests\visual\verse-b6-channel-recovery.spec.ts:28:1 › access lists use only Verse persona names, neutral null and Verse font (4.3s)
+  ok 21 tests\visual\verse-b6-channel-recovery.spec.ts:41:1 › access decision survives ambiguous response and reopen, with no repeat PATCH (5.5s)
+  ok 22 tests\visual\verse-b6-channel-recovery.spec.ts:64:1 › pending access remains unresolved after a read that does not prove the requested grant (6.0s)
+  ok 23 tests\visual\verse-b6-channel-recovery.spec.ts:79:1 › access warm error retains names, Retry recovers and definitive denial removes rows (4.6s)
+  ok 24 tests\visual\verse-b6-channel-recovery.spec.ts:94:1 › report note survives nested Back and leave/reopen; background is isolated (4.6s)
+  ok 25 tests\visual\verse-b6-channel-recovery.spec.ts:111:1 › report unknown outcome stays locked across reopen until exact status and note readback (5.5s)
+  ok 26 tests\visual\verse-b6-channel-recovery.spec.ts:136:1 › activity quiet warm refresh preserves metrics during failure then removes them on denial (4.4s)
+  ok 27 tests\visual\verse-b6-channel-recovery.spec.ts:150:1 › journal storage refusal prevents an access write (4.3s)
+  ok 28 tests\visual\verse-b6-channel-recovery.spec.ts:166:1 › report read denial clears detail and closes an unsent decision while preserving its draft (4.3s)
+  ok 29 tests\visual\verse-b6-channel-recovery.spec.ts:181:1 › moderation pagination and scroll survive a quiet refresh (4.6s)
+  ok 30 tests\visual\verse-b6-channel-studio.spec.ts:20:70 › switchboard V1 Studio Apply, reload and reopen retain binding and locked layout (16.0s)
+  ok 31 tests\visual\verse-b6-channel-studio.spec.ts:20:70 › switchboard V2 Studio Apply, reload and reopen retain binding and locked layout (15.9s)
+  ok 32 tests\visual\verse-b6-channel-studio.spec.ts:20:70 › stage_forward_rail V1 Studio Apply, reload and reopen retain binding and locked layout (15.4s)
+  ok 33 tests\visual\verse-b6-channel-studio.spec.ts:20:70 › stage_forward_rail V2 Studio Apply, reload and reopen retain binding and locked layout (15.3s)
+  ok 34 tests\visual\verse-b6-channel-studio.spec.ts:20:70 › community_map V1 Studio Apply, reload and reopen retain binding and locked layout (15.7s)
+  ok 35 tests\visual\verse-b6-channel-studio.spec.ts:20:70 › community_map V2 Studio Apply, reload and reopen retain binding and locked layout (15.4s)
+  x  36 tests\visual\verse-b6-channel-studio.spec.ts:62:34 › switchboard unbound design Apply and reopen preserve stored controls (45.4s)
+(node:34084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

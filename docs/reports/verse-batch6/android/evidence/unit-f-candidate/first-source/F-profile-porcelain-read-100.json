@@ -1,0 +1,69 @@
+{
+  "source": "f17667e665034f41ef556013d6e6d22c20ba940d",
+  "fixtureSha256": "d25bc00daf197c8050a62d17d1a35a84054db5c748962ae7b338c51732ba316a",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 36,
+    "width": 384,
+    "height": 748,
+    "top": 36,
+    "right": 384,
+    "bottom": 784,
+    "left": 0
+  },
+  "background": "rgb(230, 230, 227)",
+  "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "field": {
+    "tag": "DIV",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 748,
+      "top": 36,
+      "right": 384,
+      "bottom": 784,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": null,
+      "text": "Close profile",
+      "rect": {
+        "x": 328,
+        "y": 48,
+        "width": 44,
+        "height": 44,
+        "top": 48,
+        "right": 372,
+        "bottom": 92,
+        "left": 328
+      }
+    },
+    {
+      "label": null,
+      "text": "Edit profile",
+      "rect": {
+        "x": 18,
+        "y": 716,
+        "width": 100.26111602783203,
+        "height": 44,
+        "top": 716,
+        "right": 118.26111602783203,
+        "bottom": 760,
+        "left": 18
+      }
+    }
+  ],
+  "text": "Close profile\nF\nFixture Curator\n\nOwner\n·You\n\nAbout\n\nA careful observer.\n\nListening to\n\nQuiet tunes\n\n01\nArtist\nJazz\nEdit profile",
+  "images": [],
+  "inert": true
+}

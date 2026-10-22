@@ -1,7 +1,9 @@
 import useDismissLayer from "../../../../platform/useDismissLayer.js";
+import useVerseFieldReveal from "../../../../platform/useVerseFieldReveal.js";
+import { X } from "lucide-react";
 // Channel Hub Profile Overlay — the canonical recipe-owned profile surface.
 //
-// Mounted as its own portal above the Channel Hub surface. It is NOT a route,
+// Mounted as its own portal inside the Channel Hub runtime. It is NOT a route,
 // NOT a second component, and NOT behind a flag: Channel Hub renders member
 // profiles through this renderer unconditionally, and reverting is an ordinary
 // reviewed source rollback.
@@ -67,9 +69,14 @@ function useInertBackground(active, dialogRootRef) {
     const host = dialogRootRef.current;
     if (!host) return undefined;
 
-    const prior = Array.from(document.body.children)
-      .filter((element) => element !== host && !element.contains(host))
-      .map((element) => ({
+    const siblings = [];
+    let branch = host;
+    while (branch?.parentElement) {
+      siblings.push(...Array.from(branch.parentElement.children).filter(element => element !== branch));
+      branch = branch.parentElement;
+      if (branch === document.body) break;
+    }
+    const prior = siblings.map((element) => ({
         element,
         inert: element.hasAttribute("inert"),
         ariaHidden: element.getAttribute("aria-hidden"),
@@ -102,6 +109,8 @@ export default function ChannelHubProfileOverlay({
   actionNotice = null,
   triggerElement = null,
   edit = null,
+  portalHost = null,
+  presentationStyle = null,
 }) {
   const { state, view, notice, stale, isEditing, isDirty, dirtyGroups } = snapshot;
   const headingId = useId();
@@ -114,6 +123,7 @@ export default function ChannelHubProfileOverlay({
 
   const open = state !== PROFILE_STATE.CLOSED;
   useInertBackground(open, dialogRootRef);
+  useVerseFieldReveal(dialogRootRef, open);
 
   /**
    * The one place that decides whether leaving is safe.
@@ -135,7 +145,12 @@ export default function ChannelHubProfileOverlay({
   }, [isEditing, isDirty, edit, onClose]);
   // Hardware back leaves the overlay with the same unsaved-change protection
   // as every other exit.
-  useDismissLayer(true, () => requestLeave());
+  useDismissLayer(open, () => {
+    if (confirming) { setConfirming(null); return; }
+    if (discarding) { setDiscarding(false); return; }
+    if (actionPending || state === PROFILE_STATE.SAVE_PENDING) return;
+    requestLeave();
+  });
 
   const confirmDiscard = useCallback(() => {
     const target = discarding;
@@ -270,6 +285,7 @@ export default function ChannelHubProfileOverlay({
     <div
       ref={dialogRootRef}
       className="chp-root sbw"
+      style={presentationStyle}
       data-mode={mode}
       data-reduced-motion={reducedMotion ? "true" : "false"}
     >
@@ -306,7 +322,7 @@ export default function ChannelHubProfileOverlay({
           }}
         >
           <span className="chp-sr">Close profile</span>
-          <span aria-hidden="true">×</span>
+          <X size={20} aria-hidden="true" />
         </button>
 
         {/* Two live regions, one per politeness level — a single region cannot
@@ -502,7 +518,7 @@ export default function ChannelHubProfileOverlay({
     </div>
   );
 
-  return createPortal(body, document.body);
+  return createPortal(body, portalHost || document.body);
 }
 
 export { AVAILABILITY };

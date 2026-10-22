@@ -1,0 +1,68 @@
+{
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "rd-btn",
+      "text": "Back to Verse menu",
+      "left": 12,
+      "right": 77.42222595214844,
+      "allowedLeft": 12,
+      "allowedRight": 372,
+      "parent": "v-command-panel-head",
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px"
+    },
+    {
+      "tag": "LABEL",
+      "class": "v-command-panel-search",
+      "text": "Search or run commands",
+      "left": 12,
+      "right": 372,
+      "allowedLeft": 12,
+      "allowedRight": 372,
+      "parent": "v-command-panel-head",
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "32px"
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-command-panel-input",
+      "text": "",
+      "left": 44.96666717529297,
+      "right": 361.28890228271484,
+      "allowedLeft": 22.711111000000002,
+      "allowedRight": 361.288889,
+      "parent": "v-command-panel-search",
+      "font": "Arial",
+      "size": "32px"
+    },
+    {
+      "tag": "DIV",
+      "class": "v-command-panel-section-headline",
+      "text": "Verse Logs",
+      "left": 18,
+      "right": 366,
+      "allowedLeft": 18,
+      "allowedRight": 366,
+      "parent": "v-command-panel-content",
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "40px"
+    },
+    {
+      "tag": "DIV",
+      "class": "v-command-panel-insights-subhead",
+      "text": "What you and your moderators have done",
+      "left": 34.71111297607422,
+      "right": 349.28890228271484,
+      "allowedLeft": 34.711111,
+      "allowedRight": 349.288889,
+      "parent": "v-command-panel-insights-auditwrap",
+      "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "28px"
+    }
+  ],
+  "failures": [],
+  "resourceContrast": [],
+  "outer": 0,
+  "scale": "2"
+}

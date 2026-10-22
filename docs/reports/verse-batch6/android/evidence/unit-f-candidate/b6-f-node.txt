@@ -1,0 +1,36 @@
+✔ access approved requires a matching receipt (10.6793ms)
+✔ access denied requires a matching receipt (0.4948ms)
+✔ approval cannot report a grant from a status-only response (0.4418ms)
+✔ approval 409 is explicit and never resent (0.5309ms)
+✔ approval 404 is explicit and never resent (0.2997ms)
+✔ approval 403 is explicit and never resent (0.2723ms)
+✔ approval 503 is explicit and never resent (0.3833ms)
+✔ withdraw requires the revoked grant receipt (0.6532ms)
+✔ filtered empty pages retain the opaque server cursor (0.3111ms)
+✔ history moves beyond 100 with bounded deduped windows and stable head refreshes (1.0912ms)
+✔ V1 exact registered Channel Hub binding launches and retires only its legacy controls (1.2244ms)
+✔ V2 exact registered Channel Hub binding launches and retires only its legacy controls (0.229ms)
+✔ Main and desktop callers retain the unmarked existing device sheet (2.5608ms)
+✔ a phone Verse inherits its nearest painted surface without crossing its runtime boundary (2.3835ms)
+✔ held and unreadable review never become plain saved/live (10.2406ms)
+✔ definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original (0.7168ms)
+✔ create recovery reads, never republishes or infers a receipt from a title (0.658ms)
+✔ edit recovery matches canonical id, every field, visibility and resource identities (0.7897ms)
+✔ feature and delete recover by resource state; denied reads do not claim deletion (1.834ms)
+✔ local outcome ownership is opt-in and cannot suppress Main notices (2.8214ms)
+✔ registered Showcase V2 launches only for its exact server descriptor; V1 stays the default (100.2797ms)
+✔ create receipt resolves only its canonical native work and marks review unknown (1.87ms)
+✔ absent, malformed, foreign-key receipts and denied native work never authorize replay (1.0769ms)
+✔ receipt-local errors require a separate explicit caller flag; Main defaults never change (1.2232ms)
+✔ legacy Verse image outcomes require opt-in and an exact read/upload path (0.7361ms)
+✔ create replay needs a typed absent receipt, fresh exact capability and live durable owner (0.8453ms)
+✔ each ambiguous create replay rechecks the backend; rollback or failed read cannot resend (0.2837ms)
+✔ anonymous share uses a server-resolved canonical Verse identity and work id (2.0928ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 443.3202

@@ -1,0 +1,10 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/verseNav.jsx src/verses/aestheticPhone/AestheticPhoneShell.jsx
+
+C:\rw\main-b4\rora-frontend\src\verseNav.jsx
+   352:40  warning  The ref value 'triggerRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'triggerRef.current' to a variable inside the effect, and use that variable in the cleanup function                                                                                                                                                                                                      react-hooks/exhaustive-deps
+  5604:6   warning  React Hook useCallback has missing dependencies: 'defaultSurface', 'refreshVerseRooms', 'resolveRoomPayload', 'routeState?.activeDmThreadId', 'routeState?.activeDmThreadLabel', 'routeState?.activeRoom', 'routeState?.activeRoomId', 'routeState?.activeRoomKey', 'routeState?.activeRoomLabel', 'routeState?.chatMode', 'routeState?.overlayOverride?.type', and 'verseManifest?.runtime?.commandPanel?.enabled'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  5754:6   warning  React Hook useEffect has a missing dependency: 'canonicalVerseType'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                    react-hooks/exhaustive-deps
+
+✖ 3 problems (0 errors, 3 warnings)
+

@@ -1,4 +1,5 @@
 import { supabase } from "../../../shared/db.js";
+import { listActiveChannelGrantIds } from "../access/channelGrants.js";
 import { CHANNEL_HUB_WALL_LIMITS } from "./wallSummaryLimits.js";
 import { openMessageRows } from "../../../roraArch/contracts/protectedConversations.js";
 
@@ -68,6 +69,11 @@ export function createChannelHubWallSummaryModel(client = supabase) {
         .order("sort_index", { ascending: true })
         .order("id", { ascending: true })
         .range(0, CHANNEL_HUB_WALL_LIMITS.MAX_CANDIDATE_CHANNELS));
+    },
+
+    // VERSE-B6 C6-CH-GRANT: channel ids this member holds an owner grant for.
+    async listActiveChannelGrants({ verseId, userId }) {
+      return listActiveChannelGrantIds({ verseId, userId }, client);
     },
 
     async listPrivateRoomMemberships({ userId, roomIds }) {

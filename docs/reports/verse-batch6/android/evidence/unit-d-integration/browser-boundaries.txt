@@ -1,0 +1,123 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-channel.config.ts verse-b6-channel-integration.spec.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:30748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 13 tests using 1 worker
+
+(node:30940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 100% Menu reports, restricted and access pages (15.6s)
+  ok  2 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › foundry 200% Menu reports, restricted and access pages (5.3s)
+  ok  3 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 100% Menu reports, restricted and access pages (5.6s)
+  ok  4 tests\visual\verse-b6-channel-integration.spec.ts:13:3 › porcelain 200% Menu reports, restricted and access pages (5.6s)
+  ok  5 tests\visual\verse-b6-channel-integration.spec.ts:60:1 › long history: empty filtered page, >100, newest refresh, latest, denial (5.2s)
+  ok  6 tests\visual\verse-b6-channel-integration.spec.ts:94:1 › grants approve, unavailable, withdrawal and reload are truthful (4.8s)
+  ok  7 tests\visual\verse-b6-channel-integration.spec.ts:121:37 › Channel Hub root exit retains the active Main origin after 28 minutes (4.1s)
+  ok  8 tests\visual\verse-b6-channel-integration.spec.ts:121:37 › Channel Hub menu exit retains the active Main origin after 28 minutes (4.2s)
+  x   9 tests\visual\verse-b6-channel-integration.spec.ts:139:53 › member Reports and owner-only destinations match authority (45.2s)
+(node:23436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  10 tests\visual\verse-b6-channel-integration.spec.ts:139:53 › reviewer Reports and owner-only destinations match authority (4.5s)
+(node:35192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 11 tests\visual\verse-b6-channel-integration.spec.ts:139:53 › owner Reports and owner-only destinations match authority (4.6s)
+  ok 12 tests\visual\verse-b6-channel-integration.spec.ts:174:1 › channel activity requests the selected channel and preserves unavailable metrics (4.4s)
+  x  13 tests\visual\verse-b6-channel-integration.spec.ts:187:1 › unbound Channel Hub edits only accent and retains the full stored profile (45.4s)
+
+
+  1) tests\visual\verse-b6-channel-integration.spec.ts:139:53 › member Reports and owner-only destinations match authority
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.fill: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for getByPlaceholder('Search commands')[22m
+
+
+      157 |   });
+      158 |   await page.goto(`/verse/${fixture.slug}/messages`); await menu(page);
+    > 159 |   await page.getByPlaceholder('Search commands').fill('Open access requests');
+          |                                                  ^
+      160 |   expect(await page.locator('[data-role="command-panel-item"]').filter({ hasText: 'Open access requests' }).count()).toBe(role === 'owner' ? 1 : 0);
+      161 |   await page.getByPlaceholder('Search commands').fill('Open moderation queue');
+      162 |   const queue = page.locator('[data-role="command-panel-item"]').filter({ hasText: 'Open moderation queue' });
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:159:50
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-integrati-bf7bb-estinations-match-authority\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-integrati-bf7bb-estinations-match-authority\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-integrati-bf7bb-estinations-match-authority\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-channel-integration.spec.ts:139:53 › reviewer Reports and owner-only destinations match authority
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m0[39m
+    Received: [31m1[39m
+
+      158 |   await page.goto(`/verse/${fixture.slug}/messages`); await menu(page);
+      159 |   await page.getByPlaceholder('Search commands').fill('Open access requests');
+    > 160 |   expect(await page.locator('[data-role="command-panel-item"]').filter({ hasText: 'Open access requests' }).count()).toBe(role === 'owner' ? 1 : 0);
+          |                                                                                                                      ^
+      161 |   await page.getByPlaceholder('Search commands').fill('Open moderation queue');
+      162 |   const queue = page.locator('[data-role="command-panel-item"]').filter({ hasText: 'Open moderation queue' });
+      163 |   if (role === 'member') { await expect(queue).toHaveCount(0); return; }
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:160:118
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-integrati-7a7a5-estinations-match-authority\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-integrati-7a7a5-estinations-match-authority\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-integrati-7a7a5-estinations-match-authority\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\verse-b6-channel-integration.spec.ts:187:1 › unbound Channel Hub edits only accent and retains the full stored profile
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('[data-role="design-submit"]')[22m
+
+
+      201 |   await page.getByRole('button', { name: 'Custom accent', exact: true }).click();
+      202 |   await page.locator('[data-role="design-accent"]').fill('#225577');
+    > 203 |   await page.locator('[data-role="design-submit"]').click();
+          |                                                     ^
+      204 |   await expect(page.getByText('Design updated.', { exact: true })).toBeVisible();
+      205 |   expect(writes).toEqual([{ builder_config: { designProfile: { ...stored, accent: '#225577' } } }]);
+      206 | });
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-integration.spec.ts:203:53
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-integrati-e1036-ins-the-full-stored-profile\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-integrati-e1036-ins-the-full-stored-profile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-integrati-e1036-ins-the-full-stored-profile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests\visual\verse-b6-channel-integration.spec.ts:139:53 › member Reports and owner-only destinations match authority
+    tests\visual\verse-b6-channel-integration.spec.ts:139:53 › reviewer Reports and owner-only destinations match authority
+    tests\visual\verse-b6-channel-integration.spec.ts:187:1 › unbound Channel Hub edits only accent and retains the full stored profile
+  10 passed (2.7m)

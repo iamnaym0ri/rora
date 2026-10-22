@@ -1,0 +1,34 @@
+{
+  "testTimeoutMs": 45000,
+  "events": [
+    {
+      "startTime": 24851.732,
+      "method": "goto",
+      "params": {
+        "url": "/verse/showcase-owner-polish-r1/feed",
+        "timeout": 0,
+        "waitUntil": "load"
+      }
+    },
+    {
+      "startTime": 68954.044,
+      "method": "click",
+      "params": {
+        "selector": "internal:role=button[name=\"Open Verse menu\"i]",
+        "strict": true,
+        "timeout": 0
+      }
+    },
+    {
+      "startTime": 69625.553,
+      "method": "fill",
+      "params": {
+        "selector": "internal:attr=[placeholder=\"Search commands\"i]",
+        "strict": true,
+        "value": "Add a new work",
+        "timeout": 0
+      }
+    }
+  ],
+  "disposition": "Cold dev navigation consumed approximately 44 seconds before the first click. No field-containment assertion ran. Recheck at the established 120-second config timeout."
+}

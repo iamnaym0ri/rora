@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { RotateCcw } from "lucide-react";
 
 import axios from "../../axios.jsx";
 import { useOperationalTelemetry } from "../../commands/useOperationalTelemetry.js";
@@ -197,8 +198,8 @@ export default function CommandPanelOverviewSection({ commands = [], onRunComman
       <section className="v-command-panel-metric-family" data-family="overview">
         <div className="v-command-panel-insights-head">
           <span className="v-command-panel-insights-count">How your Verse is doing right now</span>
-          <button type="button" className="v-command-panel-insights-refresh" onClick={telemetryState.reload}>
-            Refresh
+          <button type="button" className="v-command-panel-insights-refresh v-command-panel-utility" onClick={telemetryState.reload} aria-label="Refresh overview">
+            <RotateCcw className="v-command-panel-phone-icon" size={18} aria-hidden="true" /><span className="v-command-panel-utility-label">Refresh</span>
           </button>
         </div>
         <div

@@ -154,9 +154,14 @@ export const RESOURCES = [
   },
 ];
 
-export type ReaderRole = "owner" | "member" | "visitor";
+export type ReaderRole = "owner" | "member" | "custom" | "visitor";
 
 export type ReaderMockOptions = {
+  getLegacyDesignProfile?: () => Record<string, unknown>;
+  runtimeSetup?: Array<{ key: string; label: string; commandId: string; done: boolean }>;
+  setupProgress?: Array<{ key: string; commandId: string; done: boolean | null }>;
+  recordedSetup?: Array<{ task_key: string; completed_at: string }>;
+  archiveUrl?: string;
   longIdentity?: boolean;
   /** Archive display name, deliberately distinct from the official Verse name. */
   archiveDisplayName?: string;
@@ -227,11 +232,12 @@ export type ReaderMockOptions = {
 const never = new Promise<void>(() => {});
 
 export async function mockReaderApi(page: Page, role: ReaderRole = "owner", options: ReaderMockOptions = {}) {
-  const payload = options.longIdentity ? PAYLOAD_LONG : PAYLOAD;
+  const originalPayload = options.longIdentity ? PAYLOAD_LONG : PAYLOAD;
+  const payload = options.verseTitle ? { ...originalPayload, name: options.verseTitle } : originalPayload;
   const CATALOG = (options.worksOverride || WORKS) as typeof WORKS;
   const visible = role === "owner"
     ? CATALOG
-    : role === "member"
+    : (role === "member" || role === "custom")
       ? CATALOG.filter((w) => w.visibility !== "private")
       : CATALOG.filter((w) => w.visibility === "public");
   const works = options.emptyWorks ? [] : visible;
@@ -250,16 +256,18 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
   await page.route("**/verses/resolve/**", (route: Route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ verseId: VERSE_ID }) }));
 
-  await page.route("**/verses/enter/**", (route: Route) =>
-    route.fulfill({
+  await page.route("**/verses/enter/**", (route: Route) => {
+    const entered = options.getLegacyDesignProfile
+      ? compileFixture({ designProfile: options.getLegacyDesignProfile() }) : payload;
+    return route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
         verse: {
-          ...payload, id: VERSE_ID, verse_id: VERSE_ID, slug: SLUG,
+          ...entered, id: VERSE_ID, verse_id: VERSE_ID, slug: SLUG,
           owner_user_id: 1001, member_count: 4, rooms: [], members: [],
         },
-        manifest: payload.manifest,
+        manifest: entered.manifest,
         subAcc: role === "visitor" ? null : {
           id: role === "owner" ? 9001 : 9002,
           versetype: "self_verse",
@@ -271,14 +279,16 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
           },
         },
       }),
-    }));
+    });
+  });
 
   await page.route(`**/verses/${VERSE_ID}/recipeState`, (route: Route) =>
     route.fulfill({
       status: 200, contentType: "application/json",
       body: JSON.stringify({
         recipe_state: {
-          setup_tasks: [], reads: [], latest_message_at: [], pins: [], dismissed_suggestions: [],
+          setup_tasks: options.recordedSetup ?? [], reads: [], latest_message_at: [], pins: [], dismissed_suggestions: [],
+          setup_progress: options.setupProgress ?? [],
           // Omitted unless the scenario asks for one — an absent coordinate is
           // exactly what a pre-existing Reader Verse projects.
           ...(options.layoutKey === undefined ? {} : { layoutKey: options.layoutKey }),
@@ -303,6 +313,8 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
       body: JSON.stringify({
         ok: true,
         runtime: {
+          setup: options.runtimeSetup ?? [],
+          share: { archiveUrl: options.archiveUrl ?? `https://rorasocial.com/s/verse/${VERSE_ID}`, archivePath: `/s/verse/${VERSE_ID}` },
           verseId: VERSE_ID,
           recipeInstanceId: "reader-stabilization-instance",
           identity: {
@@ -342,7 +354,7 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
             canEditFavourites: role === "owner",
             // Owners edit this same document through the curator editor. The
             // member-only mast Profile control must not duplicate that path.
-            canEditOwnProfile: role === "member",
+            canEditOwnProfile: (role === "member" || role === "custom"),
             canShare: true,
           },
         },
@@ -610,7 +622,7 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
         ok: true, resources: pageResources,
         nextCursor: cursored ? null : (options.resourcesNextCursor || null),
         meta: { countKind: "loaded", count: pageResources.length },
-        viewer: { canManage: role === "owner" },
+        viewer: { canManage: role === "owner", canCreate: role === "owner" },
       }),
     });
   });

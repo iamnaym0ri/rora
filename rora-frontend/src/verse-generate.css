@@ -15,6 +15,18 @@
   --vg-primary-accent: #ff4f73;
 }
 
+/* Owner Q12: Creator placeholder/hint foregrounds only. The opaque token
+   also keeps the existing .55/.72 hint opacity treatments above 4.5:1. */
+[data-testid="verse-generate"] {
+  --vg-readable-hint: #f6f8fc;
+}
+
+[data-testid="verse-generate"] .vg-field input::placeholder,
+[data-testid="verse-generate"] .vg-field textarea::placeholder,
+[data-testid="verse-generate"] .vg-hint {
+  color: var(--vg-readable-hint);
+}
+
 .vg-root > .vc-backdrop.vs-backdrop {
   background: rgba(1, 2, 3, 0.9);
 }

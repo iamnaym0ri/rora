@@ -1,0 +1,87 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts tests/visual/verse-b6-showcase-secondary.spec.ts --max-failures 2 --timeout 60000
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:26208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:11348) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11348) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › homeRail whiteCube secondary discussion inputs, materials and media at 100/200 (16.7s)
+  ok 2 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › homeRail mossAtelier secondary discussion inputs, materials and media at 100/200 (6.5s)
+  ok 3 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › promenade whiteCube secondary discussion inputs, materials and media at 100/200 (6.0s)
+  ok 4 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › promenade mossAtelier secondary discussion inputs, materials and media at 100/200 (6.4s)
+  ok 5 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › cabinet whiteCube secondary discussion inputs, materials and media at 100/200 (6.1s)
+  ok 6 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › cabinet mossAtelier secondary discussion inputs, materials and media at 100/200 (6.2s)
+  x  7 tests\visual\verse-b6-showcase-secondary.spec.ts:52:40 › member does not get owner operations (1.0m)
+(node:29916) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29916) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  8 tests\visual\verse-b6-showcase-secondary.spec.ts:52:40 › visitor does not get owner operations (1.0m)
+[31mTesting stopped early after 2 maximum allowed failures.[39m
+
+
+  1) tests\visual\verse-b6-showcase-secondary.spec.ts:52:40 › member does not get owner operations ─
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.fill: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for getByPlaceholder('Search commands')[22m
+
+
+      54 |  await expect(page.getByRole('button',{name:'Manage work',exact:true})).toHaveCount(0);
+      55 |  await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();
+    > 56 |  for(const text of ['Add a new work','Edit wall statement','Design Studio']) {await page.getByPlaceholder('Search commands').fill(text);await expect(page.locator('[data-role=command-panel-item]').filter({hasText:text})).toHaveCount(0);}
+         |                                                                                                                              ^
+      57 | });
+      58 |
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-secondary.spec.ts:56:126
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-secondar-1b2df-es-not-get-owner-operations\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-secondar-1b2df-es-not-get-owner-operations\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-secondar-1b2df-es-not-get-owner-operations\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-showcase-secondary.spec.ts:52:40 › visitor does not get owner operations
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.fill: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for getByPlaceholder('Search commands')[22m
+
+
+      54 |  await expect(page.getByRole('button',{name:'Manage work',exact:true})).toHaveCount(0);
+      55 |  await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();
+    > 56 |  for(const text of ['Add a new work','Edit wall statement','Design Studio']) {await page.getByPlaceholder('Search commands').fill(text);await expect(page.locator('[data-role=command-panel-item]').filter({hasText:text})).toHaveCount(0);}
+         |                                                                                                                              ^
+      57 | });
+      58 |
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase-secondary.spec.ts:56:126
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-secondar-d53b7-es-not-get-owner-operations\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-secondar-d53b7-es-not-get-owner-operations\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-secondar-d53b7-es-not-get-owner-operations\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\visual\verse-b6-showcase-secondary.spec.ts:52:40 › member does not get owner operations ──
+    tests\visual\verse-b6-showcase-secondary.spec.ts:52:40 › visitor does not get owner operations ─
+  6 passed (2.9m)
+  1 error was not a part of any test, see above for details

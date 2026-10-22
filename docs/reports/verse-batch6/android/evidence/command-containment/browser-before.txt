@@ -1,0 +1,153 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts -g Command containment sweep
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:17700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:33704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-frame.spec.ts:15:7 › Command containment sweep › night 100% index, every child and identity editor (19.1s)
+  x  2 tests\visual\verse-b6-frame.spec.ts:15:7 › Command containment sweep › night 200% index, every child and identity editor (8.7s)
+(node:22124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 tests\visual\verse-b6-frame.spec.ts:15:7 › Command containment sweep › daylight 100% index, every child and identity editor (8.1s)
+  ok 4 tests\visual\verse-b6-frame.spec.ts:15:7 › Command containment sweep › daylight 200% index, every child and identity editor (7.9s)
+
+
+  1) tests\visual\verse-b6-frame.spec.ts:15:7 › Command containment sweep › night 200% index, every child and identity editor 
+
+    Error: logs inset containment
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 15[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 35,[39m
+    [31m+     "allowedRight": 349,[39m
+    [31m+     "class": "v-command-panel-insights-subhead",[39m
+    [31m+     "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",[39m
+    [31m+     "kind": "box",[39m
+    [31m+     "left": 35,[39m
+    [31m+     "parent": "v-command-panel-insights-auditwrap",[39m
+    [31m+     "right": 366.796875,[39m
+    [31m+     "size": "56px",[39m
+    [31m+     "tag": "DIV",[39m
+    [31m+     "text": "What you and your moderators have done",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      24 |           results.push({ name, ...result });
+      25 |           await page.screenshot({ path: info.outputPath(`${name}.png`) });
+    > 26 |           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+         |                                                                     ^
+      27 |         };
+      28 |         await sample('index', '.rd-command-page .v-command-panel');
+      29 |         const sections = await page.locator('.v-command-panel-section-btn[data-section]').evaluateAll(elements => elements.map(e => e.getAttribute('data-section')));
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:26:69)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:11
+
+    Error: recipe inset containment
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 28[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 35,[39m
+    [31m+     "allowedRight": 349,[39m
+    [31m+     "class": "v-command-panel-insights-subhead",[39m
+    [31m+     "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",[39m
+    [31m+     "kind": "box",[39m
+    [31m+     "left": 35,[39m
+    [31m+     "parent": "v-command-panel-control-group",[39m
+    [31m+     "right": 366.8125,[39m
+    [31m+     "size": "56px",[39m
+    [31m+     "tag": "DIV",[39m
+    [31m+     "text": "Publishing controls",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 35,[39m
+    [31m+     "allowedRight": 349,[39m
+    [31m+     "class": "v-command-panel-control-commands",[39m
+    [31m+     "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",[39m
+    [31m+     "kind": "box",[39m
+    [31m+     "left": 35,[39m
+    [31m+     "parent": "v-command-panel-control-group",[39m
+    [31m+     "right": 366.8125,[39m
+    [31m+     "size": "28px",[39m
+    [31m+     "tag": "DIV",[39m
+    [31m+     "text": "Publish a new workOpen the work composer to publish an essay, paper, note, or archive reco",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      24 |           results.push({ name, ...result });
+      25 |           await page.screenshot({ path: info.outputPath(`${name}.png`) });
+    > 26 |           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+         |                                                                     ^
+      27 |         };
+      28 |         await sample('index', '.rd-command-page .v-command-panel');
+      29 |         const sections = await page.locator('.v-command-panel-section-btn[data-section]').evaluateAll(elements => elements.map(e => e.getAttribute('data-section')));
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:26:69)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:11
+
+    Error: moderation inset containment
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 15[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 50,[39m
+    [31m+     "allowedRight": 334,[39m
+    [31m+     "class": "",[39m
+    [31m+     "font": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",[39m
+    [31m+     "kind": "box",[39m
+    [31m+     "left": 50,[39m
+    [31m+     "parent": "v-command-panel-resource-field",[39m
+    [31m+     "right": 341,[39m
+    [31m+     "size": "32px",[39m
+    [31m+     "tag": "SELECT",[39m
+    [31m+     "text": "SpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOther",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      24 |           results.push({ name, ...result });
+      25 |           await page.screenshot({ path: info.outputPath(`${name}.png`) });
+    > 26 |           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+         |                                                                     ^
+      27 |         };
+      28 |         await sample('index', '.rd-command-page .v-command-panel');
+      29 |         const sections = await page.locator('.v-command-panel-section-btn[data-section]').evaluateAll(elements => elements.map(e => e.getAttribute('data-section')));
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:26:69)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:34:11
+
+    Error Context: test-results\verse-b6\verse-b6-frame-Command-con-5de9e-y-child-and-identity-editor\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-frame-Command-con-5de9e-y-child-and-identity-editor\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-frame-Command-con-5de9e-y-child-and-identity-editor\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\verse-b6-frame.spec.ts:15:7 › Command containment sweep › night 200% index, every child and identity editor 
+  3 passed (51.2s)

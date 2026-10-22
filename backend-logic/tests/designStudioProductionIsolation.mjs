@@ -257,9 +257,14 @@ test("backend Studio endpoints are confined to the sanctioned DS-R4 boundary", (
   const pattern = /(?:DesignStudioOverlay|designStudioHarness|\/design-studio)/i;
   const matches = files.filter((path) => pattern.test(read(path))).map(rel);
   assert.ok(matches.length > 0);
+  // The recipe-compatibility gate names the Studio write path only to REFUSE a
+  // stale build's writes to it (`RECIPE_WRITE_PATHS`); it mounts nothing.
   assert.ok(matches.every((path) =>
     path.startsWith("backend-logic/verseArch/designStudio/")
-    || path === "backend-logic/verseArch/verseController.js"), matches.join(", "));
+    || path === "backend-logic/verseArch/verseController.js"
+    || path === "backend-logic/verseArch/shared/recipeCompatibilityGate.js"), matches.join(", "));
+  const gate = read(resolve(backendRoot, "verseArch/shared/recipeCompatibilityGate.js"));
+  assert.doesNotMatch(gate, /router\.(get|post|put|patch|delete|use)\(/, "the gate must not mount routes");
 });
 
 test("the harness page exists and is not a Vite production input", () => {

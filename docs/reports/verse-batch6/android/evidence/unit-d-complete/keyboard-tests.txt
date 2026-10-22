@@ -1,0 +1,21 @@
+✔ actual bridge consumes fullscreen before its conversation/layer and history (13.121ms)
+✔ rapid Back stays consumed through asynchronous exit, including early element clearing (2.732ms)
+✔ rejection is handled, reports failure, retains the layer and allows another exit attempt (6.3684ms)
+✔ synchronous failure or missing API does not navigate underneath fullscreen (2.0378ms)
+✔ ordinary layers, modal escape, history and root minimize retain their priorities (1.82ms)
+✔ on-screen/browser fullscreen exit leaves a later Back available and remount state is independent (2.0258ms)
+✔ a fitted Reader scrollport reveals its field without doubling keyboard space (4.8788ms)
+✔ Main and a not-yet-fitted scrollport retain the established reveal and cleanup (6.3661ms)
+✔ Back between focus and the first IME report preserves search and consumes only the keyboard request (2.9825ms)
+✔ OS dismissal consumes no later Menu Back even though Android leaves the input focused (0.7958ms)
+✔ an open keyboard delivered to the app precedes its underlying layer (1.1058ms)
+✔ Main, non-text inputs and other platforms retain their existing Back behavior (2.6479ms)
+✔ retired listeners and a field that left the Verse cannot consume Back (0.8845ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 227.1712

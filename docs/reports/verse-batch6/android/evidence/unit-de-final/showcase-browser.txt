@@ -1,0 +1,144 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:30156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 65 tests using 1 worker
+
+(node:24424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-showcase-creator.spec.ts:5:3 › current Creator returns Home Rail and enters its locked projection (19.4s)
+  ok  2 tests\visual\verse-b6-showcase-creator.spec.ts:5:3 › current Creator returns Promenade and enters its locked projection (9.4s)
+  ok  3 tests\visual\verse-b6-showcase-creator.spec.ts:5:3 › current Creator returns Cabinet and enters its locked projection (9.5s)
+  ok  4 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail whiteCube every composer input stays contained and retains its draft (7.2s)
+  ok  5 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › homeRail mossAtelier every composer input stays contained and retains its draft (7.0s)
+  ok  6 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › promenade whiteCube every composer input stays contained and retains its draft (6.9s)
+  ok  7 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › promenade mossAtelier every composer input stays contained and retains its draft (6.8s)
+  ok  8 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › cabinet whiteCube every composer input stays contained and retains its draft (6.8s)
+  ok  9 tests\visual\verse-b6-showcase-inputs.spec.ts:8:3 › cabinet mossAtelier every composer input stays contained and retains its draft (7.5s)
+  ok 10 tests\visual\verse-b6-showcase-operations.spec.ts:32:1 › SC-3 statement uses only tagline, keeps a dirty draft, retries the exact keyed request (5.9s)
+  ok 11 tests\visual\verse-b6-showcase-operations.spec.ts:58:1 › unconfirmed create locks exact payload and staged image across close and reload; Check never resends (9.5s)
+  ok 12 tests\visual\verse-b6-showcase-operations.spec.ts:78:1 › leaving during staging preserves newer draft text and never starts publication (5.7s)
+  ok 13 tests\visual\verse-b6-showcase-operations.spec.ts:97:1 › leaving an in-flight save retains its receipt without stealing the newer route (5.3s)
+  ok 14 tests\visual\verse-b6-showcase-operations.spec.ts:119:48 › create in_review is kept distinct from plain success (4.6s)
+  ok 15 tests\visual\verse-b6-showcase-operations.spec.ts:119:48 › create unknown is kept distinct from plain success (4.5s)
+  ok 16 tests\visual\verse-b6-showcase-operations.spec.ts:128:1 › edit with a lost response is confirmed by exact canonical read without another PATCH (4.9s)
+  ok 17 tests\visual\verse-b6-showcase-operations.spec.ts:147:43 › feature lost response keeps a durable decision and recovers by read (5.3s)
+  ok 18 tests\visual\verse-b6-showcase-operations.spec.ts:147:43 › delete lost response keeps a durable decision and recovers by read (5.6s)
+  ok 19 tests\visual\verse-b6-showcase-operations.spec.ts:173:40 › signed-out Share canonical projection available=true (5.6s)
+  ok 20 tests\visual\verse-b6-showcase-operations.spec.ts:173:40 › signed-out Share canonical projection available=false (4.9s)
+  ok 21 tests\visual\verse-b6-showcase-operations.spec.ts:191:1 › create interrupted response recovers by receipt then native work read without another POST (6.1s)
+  ok 22 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › homeRail whiteCube secondary discussion inputs, materials and media at 100/200 (7.8s)
+  ok 23 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › homeRail mossAtelier secondary discussion inputs, materials and media at 100/200 (9.1s)
+  ok 24 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › promenade whiteCube secondary discussion inputs, materials and media at 100/200 (7.7s)
+  ok 25 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › promenade mossAtelier secondary discussion inputs, materials and media at 100/200 (7.0s)
+  ok 26 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › cabinet whiteCube secondary discussion inputs, materials and media at 100/200 (6.9s)
+  ok 27 tests\visual\verse-b6-showcase-secondary.spec.ts:19:105 › cabinet mossAtelier secondary discussion inputs, materials and media at 100/200 (6.9s)
+  ok 28 tests\visual\verse-b6-showcase-secondary.spec.ts:58:40 › member does not get owner operations (5.0s)
+  ok 29 tests\visual\verse-b6-showcase-secondary.spec.ts:58:40 › visitor does not get owner operations (4.8s)
+  ok 30 tests\visual\verse-b6-showcase-studio.spec.ts:36:75 › homeRail V1 Studio Apply, reload and reopen retain binding and locked layout (18.8s)
+  ok 31 tests\visual\verse-b6-showcase-studio.spec.ts:36:75 › homeRail V2 Studio Apply, reload and reopen retain binding and locked layout (18.7s)
+  ok 32 tests\visual\verse-b6-showcase-studio.spec.ts:36:75 › promenade V1 Studio Apply, reload and reopen retain binding and locked layout (19.3s)
+  ok 33 tests\visual\verse-b6-showcase-studio.spec.ts:36:75 › promenade V2 Studio Apply, reload and reopen retain binding and locked layout (17.6s)
+  ok 34 tests\visual\verse-b6-showcase-studio.spec.ts:36:75 › cabinet V1 Studio Apply, reload and reopen retain binding and locked layout (20.6s)
+  ok 35 tests\visual\verse-b6-showcase-studio.spec.ts:36:75 › cabinet V2 Studio Apply, reload and reopen retain binding and locked layout (23.0s)
+  ok 36 tests\visual\verse-b6-showcase-studio.spec.ts:84:39 › homeRail unbound image Apply, reload and reopen preserve the layout and existing configuration (11.5s)
+  ok 37 tests\visual\verse-b6-showcase-studio.spec.ts:84:39 › promenade unbound image Apply, reload and reopen preserve the layout and existing configuration (13.7s)
+  ok 38 tests\visual\verse-b6-showcase-studio.spec.ts:84:39 › cabinet unbound image Apply, reload and reopen preserve the layout and existing configuration (13.9s)
+  ok 39 tests\visual\verse-b6-showcase-studio.spec.ts:131:46 › unbound image ambiguous preserves truthful status and never blindly resends (6.3s)
+  ok 40 tests\visual\verse-b6-showcase-studio.spec.ts:131:46 › unbound image held preserves truthful status and never blindly resends (6.2s)
+  ok 41 tests\visual\verse-b6-showcase-studio.spec.ts:168:78 › legacy phone whiteCube 100 keeps configured chrome and upload controls contained (7.5s)
+  ok 42 tests\visual\verse-b6-showcase-studio.spec.ts:168:78 › legacy phone whiteCube 200 keeps configured chrome and upload controls contained (7.4s)
+  ok 43 tests\visual\verse-b6-showcase-studio.spec.ts:168:78 › legacy phone mossAtelier 100 keeps configured chrome and upload controls contained (7.8s)
+  ok 44 tests\visual\verse-b6-showcase-studio.spec.ts:168:78 › legacy phone mossAtelier 200 keeps configured chrome and upload controls contained (8.2s)
+  ok 45 tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail whiteCube arrival, work return and Menu (7.7s)
+  ok 46 tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail mossAtelier arrival, work return and Menu (8.7s)
+  x  47 tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade whiteCube arrival, work return and Menu (10.9s)
+(node:17212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  48 tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade mossAtelier arrival, work return and Menu (7.0s)
+(node:30192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 49 tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet whiteCube arrival, work return and Menu (6.8s)
+  ok 50 tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet mossAtelier arrival, work return and Menu (8.1s)
+  ok 51 tests\visual\verse-b6-showcase.spec.ts:65:31 › homeRail public wall has no member controls or discussion (6.3s)
+  ok 52 tests\visual\verse-b6-showcase.spec.ts:65:31 › promenade public wall has no member controls or discussion (6.0s)
+  ok 53 tests\visual\verse-b6-showcase.spec.ts:65:31 › cabinet public wall has no member controls or discussion (6.0s)
+  ok 54 tests\visual\verse-b6-showcase.spec.ts:77:31 › homeRail large text, horizontal return and native Back owner (6.2s)
+  ok 55 tests\visual\verse-b6-showcase.spec.ts:77:31 › promenade large text, horizontal return and native Back owner (7.4s)
+  ok 56 tests\visual\verse-b6-showcase.spec.ts:77:31 › cabinet large text, horizontal return and native Back owner (10.9s)
+  ok 57 tests\visual\verse-b6-showcase.spec.ts:98:1 › member shares use the server canonical URL, never the WebView origin (7.9s)
+  ok 58 tests\visual\verse-b6-showcase.spec.ts:106:1 › a definitive runtime denial removes an already open work (5.7s)
+  ok 59 tests\visual\verse-b6-showcase.spec.ts:121:1 › Showcase setup command opens the nested task page (6.3s)
+  ok 60 tests\visual\verse-b6-showcase.spec.ts:131:64 › homeRail existing layout retained at 900 (5.5s)
+  ok 61 tests\visual\verse-b6-showcase.spec.ts:131:64 › homeRail existing layout retained at 1440 (5.8s)
+  ok 62 tests\visual\verse-b6-showcase.spec.ts:131:64 › promenade existing layout retained at 900 (5.0s)
+  ok 63 tests\visual\verse-b6-showcase.spec.ts:131:64 › promenade existing layout retained at 1440 (5.5s)
+  ok 64 tests\visual\verse-b6-showcase.spec.ts:131:64 › cabinet existing layout retained at 900 (5.6s)
+  ok 65 tests\visual\verse-b6-showcase.spec.ts:131:64 › cabinet existing layout retained at 1440 (6.1s)
+
+
+  1) tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade whiteCube arrival, work return and Menu
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: > [32m100[39m
+    Received:   [31m69[39m
+
+      38 |     const scroller = root.locator('[data-showcase-scroll-owner]');
+      39 |     const top = await scroller.evaluate(el => el.scrollTop);
+    > 40 |     expect(top).toBeGreaterThan(100);
+         |                 ^
+      41 |     await target.click();
+      42 |     await expect(root.locator('[data-role="showcase-workview"]')).toBeVisible();
+      43 |     await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBe(0);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase.spec.ts:40:17
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-promenad-78677-rrival-work-return-and-Menu\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-promenad-78677-rrival-work-return-and-Menu\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-promenad-78677-rrival-work-return-and-Menu\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade mossAtelier arrival, work return and Menu
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: > [32m100[39m
+    Received:   [31m69[39m
+
+      38 |     const scroller = root.locator('[data-showcase-scroll-owner]');
+      39 |     const top = await scroller.evaluate(el => el.scrollTop);
+    > 40 |     expect(top).toBeGreaterThan(100);
+         |                 ^
+      41 |     await target.click();
+      42 |     await expect(root.locator('[data-role="showcase-workview"]')).toBeVisible();
+      43 |     await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBe(0);
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase.spec.ts:40:17
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-promenad-9e257-rrival-work-return-and-Menu\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-promenad-9e257-rrival-work-return-and-Menu\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-promenad-9e257-rrival-work-return-and-Menu\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade whiteCube arrival, work return and Menu
+    tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade mossAtelier arrival, work return and Menu
+  63 passed (9.4m)

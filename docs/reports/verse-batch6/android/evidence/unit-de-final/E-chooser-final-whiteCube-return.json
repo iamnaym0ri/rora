@@ -1,0 +1,13 @@
+{
+  "origin": {
+    "route": "/main/verses",
+    "scroll": 6900.6220703125
+  },
+  "finish": {
+    "route": "/main/verses",
+    "scroll": 6900.6220703125,
+    "outer": 0
+  },
+  "source": "157166a77a93549642dc7d6e9447f4f23538e6f9",
+  "fixtureSha256": "3eff12a2c1502ba3c797b67797d2371d429758039bdb503670197c320b562eeb"
+}

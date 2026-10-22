@@ -1,0 +1,15 @@
+{"prefix":"switchboard-foundry","name":"report-note-100-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"report-note-200-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"studio-preview-100","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"studio-preview-200","outer":0,"cover":0,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"studio-color-100-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+{"prefix":"switchboard-foundry","name":"studio-color-200-keyboard","outer":0,"cover":358,"overflow":[],"contrast":[]}
+file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-complete/device.mjs:26
+  if(!g?.r.height)throw Error('Missing target '+expression);
+                        ^
+
+Error: Missing target document.querySelector('.v-command-panel-index-exit')
+    at tap (file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-complete/device.mjs:26:25)
+    at file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-complete/capture-current-tasks.mjs:29:7
+
+Node.js v24.21.0

@@ -1,3 +1,4 @@
+import { X, Save, RotateCcw } from "lucide-react";
 import NativeFileInput from "../../../../platform/NativeFileInput.jsx";
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // Channel Hub Profile Overlay — the editor.
@@ -667,14 +668,14 @@ export function ProfileSaveBar({ dirtyCount, canSave, saving, saveError, onReset
         {saveError ? <span className="chpe-savebar-error"><span aria-hidden="true">!</span> {saveError.message}</span> : null}
       </p>
       <div className="chpe-savebar-actions">
-        <button type="button" className="chp-btn" data-severity="neutral" disabled={saving || dirtyCount === 0} onClick={onReset}>
-          Reset all
+        <button type="button" className="chp-btn chp-utility" aria-label="Reset all" data-severity="neutral" disabled={saving || dirtyCount === 0} onClick={onReset}>
+          <RotateCcw size={20} aria-hidden="true" />
         </button>
-        <button type="button" className="chp-btn" data-severity="neutral" disabled={saving} onClick={onCancel}>
-          Cancel
+        <button type="button" className="chp-btn chp-utility" aria-label="Cancel editing" data-severity="neutral" disabled={saving} onClick={onCancel}>
+          <X size={20} aria-hidden="true" />
         </button>
-        <button type="button" className="chp-btn" data-severity="primary" disabled={!canSave} aria-busy={saving || undefined} onClick={onSave}>
-          {saving ? "Saving…" : "Save"}
+        <button type="button" className="chp-btn chp-utility" aria-label={saving ? "Saving profile" : "Save profile"} data-severity="primary" disabled={!canSave} aria-busy={saving || undefined} onClick={onSave}>
+          <Save size={20} aria-hidden="true" />
         </button>
       </div>
     </div>

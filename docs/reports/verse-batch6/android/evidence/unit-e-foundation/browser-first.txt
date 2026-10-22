@@ -1,0 +1,88 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-showcase.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:32928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:15736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail whiteCube arrival, work return and Menu (15.7s)
+  ok 2 tests\visual\verse-b6-showcase.spec.ts:25:3 › homeRail mossAtelier arrival, work return and Menu (4.3s)
+  ok 3 tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade whiteCube arrival, work return and Menu (4.1s)
+  ok 4 tests\visual\verse-b6-showcase.spec.ts:25:3 › promenade mossAtelier arrival, work return and Menu (4.0s)
+  x  5 tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet whiteCube arrival, work return and Menu (2.8s)
+(node:26876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  6 tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet mossAtelier arrival, work return and Menu (3.7s)
+(node:30124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 7 tests\visual\verse-b6-showcase.spec.ts:63:31 › homeRail public wall has no member controls or discussion (3.3s)
+  ok 8 tests\visual\verse-b6-showcase.spec.ts:63:31 › promenade public wall has no member controls or discussion (2.7s)
+  ok 9 tests\visual\verse-b6-showcase.spec.ts:63:31 › cabinet public wall has no member controls or discussion (2.9s)
+
+
+  1) tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet whiteCube arrival, work return and Menu ─
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: < [32m260[39m
+    Received:   [31m463.296875[39m
+
+      32 |     await expect(root.getByText('No lead work', { exact: true })).toHaveCount(0);
+      33 |     const art = root.locator('.sw-phone-piece').first();
+    > 34 |     expect((await art.boundingBox())!.y).toBeLessThan(260);
+         |                                          ^
+      35 |     await page.screenshot({ path: info.outputPath('arrival.png') });
+      36 |     const target = root.locator('.sw-phone-piece').last();
+      37 |     await target.scrollIntoViewIfNeeded();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase.spec.ts:34:42
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-cabinet--85ad2-rrival-work-return-and-Menu\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-cabinet--85ad2-rrival-work-return-and-Menu\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-cabinet--85ad2-rrival-work-return-and-Menu\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet mossAtelier arrival, work return and Menu
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: < [32m260[39m
+    Received:   [31m463.296875[39m
+
+      32 |     await expect(root.getByText('No lead work', { exact: true })).toHaveCount(0);
+      33 |     const art = root.locator('.sw-phone-piece').first();
+    > 34 |     expect((await art.boundingBox())!.y).toBeLessThan(260);
+         |                                          ^
+      35 |     await page.screenshot({ path: info.outputPath('arrival.png') });
+      36 |     const target = root.locator('.sw-phone-piece').last();
+      37 |     await target.scrollIntoViewIfNeeded();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-showcase.spec.ts:34:42
+
+    Error Context: test-results\verse-b6-showcase\verse-b6-showcase-cabinet--2ad9c-rrival-work-return-and-Menu\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-showcase\verse-b6-showcase-cabinet--2ad9c-rrival-work-return-and-Menu\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-showcase\verse-b6-showcase-cabinet--2ad9c-rrival-work-return-and-Menu\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet whiteCube arrival, work return and Menu ──
+    tests\visual\verse-b6-showcase.spec.ts:25:3 › cabinet mossAtelier arrival, work return and Menu
+  7 passed (53.3s)

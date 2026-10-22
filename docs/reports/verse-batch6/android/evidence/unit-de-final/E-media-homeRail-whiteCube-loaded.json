@@ -1,0 +1,32 @@
+[
+  {
+    "src": "blob:https://b6-reader-fixture.local/e784d1c1-db4f-4e6d-b3b1-e1b25877c4cb",
+    "state": "ready",
+    "w": 1600,
+    "h": 900
+  },
+  {
+    "src": "blob:https://b6-reader-fixture.local/6036a2ce-cd4d-42b0-9928-64c6d21b0abb",
+    "state": "ready",
+    "w": 900,
+    "h": 1400
+  },
+  {
+    "src": "blob:https://b6-reader-fixture.local/e3e9ad76-4223-4ea7-9f5a-292da1839c6f",
+    "state": "ready",
+    "w": 1200,
+    "h": 1200
+  },
+  {
+    "src": "blob:https://b6-reader-fixture.local/6f088f50-25c7-4f3a-9470-9712b46725b0",
+    "state": "ready",
+    "w": 1400,
+    "h": 1000
+  },
+  {
+    "src": "blob:https://b6-reader-fixture.local/b6c1fbec-4d9b-47e4-b42e-619d45787b30",
+    "state": "ready",
+    "w": 1000,
+    "h": 1250
+  }
+]

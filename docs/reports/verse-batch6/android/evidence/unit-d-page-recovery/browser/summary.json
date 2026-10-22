@@ -1,0 +1,50 @@
+[
+  {
+    "case": "foundry-100",
+    "sourceFolder": "verse-b6-channel-integrati-235e4-restricted-and-access-pages",
+    "minimumContrast": 8.882329721710603,
+    "surfaces": [
+      "menu",
+      "report-note",
+      "restricted",
+      "access"
+    ],
+    "failures": 0
+  },
+  {
+    "case": "porcelain-200",
+    "sourceFolder": "verse-b6-channel-integrati-69126-restricted-and-access-pages",
+    "minimumContrast": 8.150356565728687,
+    "surfaces": [
+      "menu",
+      "report-note",
+      "restricted",
+      "access"
+    ],
+    "failures": 0
+  },
+  {
+    "case": "porcelain-100",
+    "sourceFolder": "verse-b6-channel-integrati-b761f-restricted-and-access-pages",
+    "minimumContrast": 8.150356565728687,
+    "surfaces": [
+      "menu",
+      "report-note",
+      "restricted",
+      "access"
+    ],
+    "failures": 0
+  },
+  {
+    "case": "foundry-200",
+    "sourceFolder": "verse-b6-channel-integrati-e5ca2-restricted-and-access-pages",
+    "minimumContrast": 8.882329721710603,
+    "surfaces": [
+      "menu",
+      "report-note",
+      "restricted",
+      "access"
+    ],
+    "failures": 0
+  }
+]

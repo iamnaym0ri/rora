@@ -16,14 +16,14 @@ import {
 } from "./aestheticPhonePhase7Mock";
 
 async function raiseKeyboard(page: Page, inset = 320) {
-  await page.evaluate(({ rootSel, inset }) => {
-    const root = document.querySelector(rootSel) as HTMLElement | null;
-    if (root) root.style.setProperty("--mobile-keyboard-inset", `${inset}px`);
-    window.dispatchEvent(new Event("resize"));
-    if (window.visualViewport) {
-      window.visualViewport.dispatchEvent(new Event("resize"));
-    }
-  }, { rootSel: PHONE_ROOT_SELECTOR, inset });
+  // Exercise the real rAF publisher. Writing its CSS output first concealed
+  // the shell's synchronous read of the previous inset (I6-F-AESTHETIC-01).
+  await page.evaluate((inset) => {
+    Object.defineProperty(window.visualViewport, "height", {
+      configurable: true, value: document.documentElement.clientHeight - inset,
+    });
+    window.visualViewport!.dispatchEvent(new Event("resize"));
+  }, inset);
 }
 
 async function expectNoHorizontalOverflow(page: Page) {
@@ -89,17 +89,25 @@ test.describe("aesthetic-phone-phase7-keyboard-overflow", () => {
     await expect(tabbar).toHaveAttribute("data-hidden", "false");
 
     await raiseKeyboard(page);
+    await expect(page.locator(PHONE_ROOT_SELECTOR)).toHaveCSS("--mobile-keyboard-inset", "320px");
+    // Seed the already-open state even on the old mirror, so this case
+    // isolates the final dismissal rather than the opening race.
+    await page.evaluate(() => window.dispatchEvent(new Event("focusin")));
     await expect(tabbar).toHaveAttribute("data-hidden", "true");
 
-    await page.evaluate((rootSel) => {
-      const root = document.querySelector(rootSel) as HTMLElement | null;
-      root?.style.setProperty("--mobile-keyboard-inset", "0px");
-      if (window.visualViewport) {
-        window.visualViewport.dispatchEvent(new Event("scroll"));
-      }
-      window.dispatchEvent(new Event("focusout"));
-    }, PHONE_ROOT_SELECTOR);
+    // One final scroll signal; no later focus/resize to rescue stale state.
+    await page.evaluate(() => {
+      Object.defineProperty(window.visualViewport, "height", {
+        configurable: true, value: document.documentElement.clientHeight,
+      });
+      window.visualViewport!.dispatchEvent(new Event("scroll"));
+    });
     await expect(tabbar).toHaveAttribute("data-hidden", "false");
+    await page.getByRole("tab", { name: "Explore", exact: true }).click();
+    await expect(page).toHaveURL(/\/explore$/);
+    await page.getByRole("tab", { name: "Compose", exact: true }).click();
+    await expect(page).toHaveURL(/\/compose$/);
+    await expect(tabbar).toHaveAttribute("data-hidden", "true");
   });
 
   test("keyboard inset hides tabbar while the post-focus comments composer is open", async ({ page }) => {

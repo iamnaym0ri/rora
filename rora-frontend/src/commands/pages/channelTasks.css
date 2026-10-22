@@ -1,0 +1,16 @@
+.ch-tasks { color: var(--cmd-body-color, var(--rd-tx, inherit)); font-family: var(--cmd-font-body, var(--rd-ui, inherit)); min-width: 0; }
+.ch-tasks *, .ch-tasks *::before { box-sizing: border-box; }
+.ch-tasks :is(h2,h3,h4,p,span,label) { min-width: 0; overflow-wrap: anywhere; }
+.ch-tasks :is(h3,h4) { font: 600 18px/1.4 var(--cmd-font-body, var(--rd-ui, inherit)); }
+.ch-tasks p { font-size: 15px; line-height: 1.55; }
+.ch-tasks article, .ch-task-confirm { padding: 16px; margin-block: 12px; border: 1px solid var(--cmd-line, var(--rd-line)); border-radius: 12px; background: var(--cmd-panel, var(--rd-panel)); min-width: 0; }
+.ch-tasks button, .ch-tasks select, .ch-tasks textarea { min-width: 44px; min-height: 44px; max-width: 100%; color: inherit; background: var(--cmd-panel, var(--rd-panel)); border: 1px solid var(--cmd-line, var(--rd-line)); border-radius: 8px; font: inherit; padding: 10px; }
+.ch-tasks button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: normal; overflow-wrap: anywhere; }
+.ch-tasks button:disabled { cursor: default; border-style: dashed; }
+.ch-tasks :is(button,textarea,select):focus-visible { outline: 2px solid var(--rd-focus, currentColor); outline-offset: -2px; }
+.ch-tasks textarea { width: 100%; font-size: 16px; }
+.ch-tasks svg { flex: none; }
+.ch-task-actions, .ch-task-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.ch-task-confirm { border-width: 2px; }
+
+.ch-tasks .ch-task-member { font-family: var(--chdz-verse-title-font, var(--rora-font-display, inherit)); }

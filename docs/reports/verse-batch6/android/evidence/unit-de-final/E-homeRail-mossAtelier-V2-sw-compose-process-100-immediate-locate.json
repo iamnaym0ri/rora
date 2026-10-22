@@ -1,0 +1,17 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T00:47:50.785Z",
+  "element": {
+    "x": 90,
+    "y": 1209,
+    "css": {
+      "x": 32,
+      "y": 429.9111328125,
+      "w": 343.1111145019531,
+      "h": 96
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "TEXTAREA"
+  }
+}

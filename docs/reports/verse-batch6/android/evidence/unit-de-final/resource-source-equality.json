@@ -1,0 +1,19 @@
+{
+  "priorProduct": "a9e5dc264a62e95700ff1a14bea9088b53a8b088",
+  "finalProduct": "446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49",
+  "changedProductPaths": [
+    "rora-frontend/src/verse-reader-phone.css"
+  ],
+  "sourceEqual": {
+    "rora-frontend/src/blocks": "bd542832e2e65ac135d924b0b15c0d3395e79043",
+    "rora-frontend/src/commands": "2a0ed72c2835eda4052052a29c1328975461b661",
+    "rora-frontend/src/designStudio": "6d894dd735736adade7edad8680642ec9d0d499e",
+    "rora-frontend/src/main": "3cb4798b1feedd70f621f5c5dce0c65e96f1b4d9",
+    "rora-frontend/src/pages": "06b2c427e7d362d875aeec74272dc1aaa4c91be5",
+    "rora-frontend/src/platform": "81015ea6969df58737dd520e82fc74f0d6977084",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "b461fb63e163939dc40b3198433ea65573ebd460",
+    "shared": "5511a59ea48b1902afaf71cabc6110ce87c023ae"
+  }
+}

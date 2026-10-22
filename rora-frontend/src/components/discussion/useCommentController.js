@@ -1,4 +1,4 @@
-import { commentCapabilities } from './commentCapabilities.js';
+import { commentCapabilities, commentMuteFailure, commentMuteNotice } from './commentCapabilities.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from '../../axios.jsx';
 import useServiceReadRecovery from '../../platform/useServiceReadRecovery.js';
@@ -351,12 +351,20 @@ export default function useCommentController({ resource, open, onClose, onCountC
     try {
       const response = await action.submit(resource.createBody && action === reliableAction ? resource.createBody(text, reply?.id) : { text, ...(reply?.id ? { [resource.native ? 'parentId' : 'parentCommentId']: reply.id } : {}) });
       if (current()) acknowledge(response.data, response.reconciled === true);
-    } catch {
-      if (current()) { if (action.saved()) setOptimistic(null); else setDeliveryError('This device could not save the submission. Your draft is kept.'); }
+    } catch (failure) {
+      if (current()) {
+        const muted = commentMuteFailure(failure);
+        if (muted) {
+          setCapabilities(muted);
+          setDeliveryError(`${commentMuteNotice(muted.mutedUntil)} Your draft is kept.`);
+        }
+        if (action.saved()) setOptimistic(null); else setDeliveryError('This device could not save the submission. Your draft is kept.');
+      }
     } finally { flight.current = false; if (current()) setBusy(false); }
   };
 
   const mutate = async (id, text, retryIntent = null) => {
+    if (text != null && (capabilities.muted || resource.native && !mainSurface && !capabilities.canComment)) return false;
     if (flight.current || (localMutationsRef.current[String(id)] && !retryIntent) || text != null && (!text.trim() || text.trim().length > 2000)) return false;
     const current = currentOwner();
     if (!current()) return false;
@@ -398,6 +406,8 @@ export default function useCommentController({ resource, open, onClose, onCountC
       return true;
     } catch (failure) {
       if (current()) {
+        const muted = commentMuteFailure(failure);
+        if (muted) setCapabilities(muted);
         if (keyed) {
           const saved = editAction.get();
           setLocalMutations(previous => ({ ...previous, [id]: { ...intent, failed: true, state: saved?.state, failureStatus: saved?.failureStatus, failureCode: saved?.failureCode, attempts: saved?.attempts, message: "Could not confirm this edit. Your change is kept." } }));
@@ -427,19 +437,19 @@ export default function useCommentController({ resource, open, onClose, onCountC
     } finally { flight.current = false; if (current()) setBusy(false); }
   };
   const replyTo = (row) => {
-    if (busy) return;
+    if (busy || !capabilities.canReply) return;
     setEdit(null); setReply({ id: row.id, text: '', separateDraft: true }); setMutationError('');
     input.current?.focus({ preventScroll: true });
   };
   const beginEdit = row => {
-    if (busy) return;
+    if (busy || capabilities.muted) return;
     if (reply) setReply(false);
     setMutationError('');
     setEdit({ id: row.id, text: row.localMutation?.text ?? row.text, previousEditedAt: row.editedAt, visit: crypto.randomUUID() });
     input.current?.focus({ preventScroll: true });
   };
   const editTarget = edit && rows.find(row => row.id === edit.id);
-  const canEdit = Boolean(editTarget) && (typeof editTarget.canManage === 'boolean' ? editTarget.canManage : !resource.native && Number(editTarget.userId) === Number(user?.id));
+  const canEdit = !capabilities.muted && Boolean(editTarget) && (!resource.native || mainSurface || capabilities.canComment) && (typeof editTarget.canManage === 'boolean' ? editTarget.canManage : !resource.native && Number(editTarget.userId) === Number(user?.id));
   const editBlocked = Boolean(edit && localMutations?.[edit.id]);
   // Resolve the excerpt from this visit's authorized rows. Persist only the
   // identity in the draft, never a cached copy of possibly withdrawn content.
@@ -464,7 +474,11 @@ export default function useCommentController({ resource, open, onClose, onCountC
     try {
       const result = await action.retry();
       if (result?.data && current()) acknowledge(result.data, result.reconciled === true);
-    } catch { /* The durable journal supplies the safe retry disposition. */ }
+    } catch (failure) {
+      const muted = commentMuteFailure(failure);
+      if (current() && muted) setCapabilities(muted);
+      // The durable journal supplies the safe retry disposition.
+    }
     finally { flight.current = false; if (current()) setBusy(false); }
   };
   const cancel = async () => {

@@ -1,0 +1,28 @@
+{
+  "product": "112d405526a2ae0ebc02e531799927f0c3a31973",
+  "fixture": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "trees": {
+    "rora-frontend/src": {
+      "product": "45647a92ca22ee9e568d3e7d594a4a9246436d12",
+      "fixture": "45647a92ca22ee9e568d3e7d594a4a9246436d12"
+    },
+    "rora-frontend/android": {
+      "product": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "fixture": "406850ec8e4d3f0f1789c454b279e5499e0f20ea"
+    },
+    "rora-frontend/ios": {
+      "product": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "fixture": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+    },
+    "backend-logic": {
+      "product": "b461fb63e163939dc40b3198433ea65573ebd460",
+      "fixture": "b461fb63e163939dc40b3198433ea65573ebd460"
+    },
+    "shared": {
+      "product": "5511a59ea48b1902afaf71cabc6110ce87c023ae",
+      "fixture": "5511a59ea48b1902afaf71cabc6110ce87c023ae"
+    }
+  },
+  "equal": true,
+  "mainDelta": ""
+}

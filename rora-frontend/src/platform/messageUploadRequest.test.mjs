@@ -23,7 +23,7 @@ function setup(http) {
 test('C-8.1b whole-body rejection does not blame a single attachment', () => {
   const result = policy.sendFailureDecision(bodyTooLarge(), 0, { operationState: 'failed' });
   assert.deepEqual(result, { action: 'stop', outcome: 'refused', reason: 'This message is too large to send.' });
-  assert.equal(policy.sendFailureDecision(answered(400, { code: 'file_too_large' }), 0).reason, 'An attachment is over the 12 MB limit.');
+  assert.equal(policy.sendFailureDecision(answered(400, { code: 'file_too_large' }), 0).reason, "this file can't be used");
 });
 
 test('C-8.1b error copy matches only the published status/code/reason tuple', () => {

@@ -1,0 +1,4 @@
+{"name":"preview","version":"V1","palette":"daylight","scale":"100","outer":0,"failures":[],"stateLines":1}
+{"name":"frame","version":"V1","palette":"daylight","scale":"100","outer":0,"failures":[],"stateLines":1}
+{"name":"state","version":"V1","palette":"daylight","scale":"100","outer":0,"failures":[],"stateLines":1}
+{"name":"view","version":"V1","palette":"daylight","scale":"100","outer":0,"failures":[],"stateLines":1}

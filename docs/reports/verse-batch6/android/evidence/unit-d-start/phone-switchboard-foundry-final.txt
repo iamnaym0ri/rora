@@ -1,0 +1,11 @@
+{"name":"floor-100","layout":"switchboard","palette":"foundry","outer":0,"failures":[],"contrast":[{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1}],"fieldBottom":537.4277763366699,"send":771.2888793945312,"visible":832}
+{"name":"floor-200","layout":"switchboard","palette":"foundry","outer":0,"failures":[],"contrast":[{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1},{"text":"Copy text","ratio":1}],"fieldBottom":693.6666717529297,"send":771.2888793945312,"visible":832}
+file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-start/capture-channel.mjs:32
+    if (!geometry || !geometry.rect.height) throw new Error('Target missing: ' + expression);
+                                                  ^
+
+Error: Target missing: document.querySelector('button[aria-label="Search channels"]')
+    at tap (file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-start/capture-channel.mjs:32:51)
+    at file:///C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-d-start/capture-channel.mjs:67:7
+
+Node.js v24.21.0

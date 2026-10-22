@@ -1,0 +1,97 @@
+{
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 474,
+    "top": 0,
+    "right": 384,
+    "bottom": 474,
+    "left": 0
+  },
+  "rows": [
+    {
+      "label": "Back to Verse menu",
+      "box": {
+        "x": 12,
+        "y": 44,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 44,
+        "right": 77.42222595214844,
+        "bottom": 88,
+        "left": 12
+      }
+    },
+    {
+      "label": "Review report? The reported content will stay unchanged.",
+      "box": {
+        "x": 35.77777862548828,
+        "y": 328.8500061035156,
+        "width": 312.4444580078125,
+        "height": 46.5,
+        "top": 328.8500061035156,
+        "right": 348.2222366333008,
+        "bottom": 375.3500061035156,
+        "left": 35.77777862548828
+      }
+    },
+    {
+      "label": "Report decision note",
+      "box": {
+        "x": 35.77777862548828,
+        "y": 396.3500061035156,
+        "width": 312.4444580078125,
+        "height": 69.42222595214844,
+        "top": 396.3500061035156,
+        "right": 348.2222366333008,
+        "bottom": 465.77223205566406,
+        "left": 35.77777862548828
+      }
+    },
+    {
+      "label": "Review report",
+      "box": {
+        "x": 35.77777862548828,
+        "y": 477.40557861328125,
+        "width": 106.93333435058594,
+        "height": 44,
+        "top": 477.40557861328125,
+        "right": 142.71111297607422,
+        "bottom": 521.4055786132812,
+        "left": 35.77777862548828
+      }
+    },
+    {
+      "label": "Cancel report decision",
+      "box": {
+        "x": 142.71112060546875,
+        "y": 471.8388977050781,
+        "width": 44,
+        "height": 44,
+        "top": 471.8388977050781,
+        "right": 186.71112060546875,
+        "bottom": 515.8388977050781,
+        "left": 142.71112060546875
+      }
+    }
+  ],
+  "overflow": [],
+  "outer": 0,
+  "scale": 1,
+  "cover": 358,
+  "visible": 474,
+  "focused": "TEXTAREA",
+  "field": {
+    "x": 35.77777862548828,
+    "y": 396.3500061035156,
+    "width": 312.4444580078125,
+    "height": 69.42222595214844,
+    "top": 396.3500061035156,
+    "right": 348.2222366333008,
+    "bottom": 465.77223205566406,
+    "left": 35.77777862548828
+  },
+  "inert": true,
+  "text": "Kiln Assembly\nModeration\n$\nACCEPTED\nCLEAR\n› access\nThe requested panel section is ready.\nAdd-ons\nCouldn't load this\nThis information could not be loaded. Try again in a moment.\nReports\nRestricted channels\nReports\nStatus \nopen\nreviewing\nescalated\nresolved\ndismissed\nAll\nSynthetic report · message\n\nReported by a member · open\n\nIsolated review context. No live report was created.\n\nReview report? The reported content will stay unchanged.\n\nOptional noteReview report\nModeration\nR\nOpen moderation queue\n0\nMOD\nLive queue: review, resolve, dismiss, escalate.\nR\nReview restricted channels\nOWNER\nChannels whose reading or posting is limited to owners or moderators.\nR\nReport this channel\nR\nReport this verse"
+}

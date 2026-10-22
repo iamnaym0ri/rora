@@ -1,0 +1,114 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6-design.config.ts verse-b6-design-projection.spec.ts --grep real legacy
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:29908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:25652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound ink_archive: real legacy edit, persistence and locked layout (1.0m)
+(node:17700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound reading_room: real legacy edit, persistence and locked layout (1.0m)
+(node:17888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound broadsheet: real legacy edit, persistence and locked layout (1.0m)
+
+
+  1) tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound ink_archive: real legacy edit, persistence and locked layout
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Open Verse menu', exact: true })[22m
+
+
+      83 |   const root=page.locator(layout==='ink_archive'?'.rd-ink':`.rd-phone-${layout}`);await expect(root).toBeVisible();
+      84 |   await expect.poll(()=>root.evaluate(el=>getComputedStyle(el).getPropertyValue('--rora-accent').trim())).toBe('#469bca');
+    > 85 |   await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();
+         |                                                                      ^
+      86 |   await page.getByRole('textbox',{name:/Search/i}).fill('Customize design');await page.locator('[data-command-id="reader:design"]').first().click();
+      87 |   await page.getByRole('button',{name:'Custom',exact:true}).click();await expect(page.locator('[data-role="design-accent"]')).toHaveValue('#469bca');
+      88 | });
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-design-projection.spec.ts:85:70
+
+    Error Context: test-results\verse-b6-design\verse-b6-design-projection-c5297-rsistence-and-locked-layout\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\verse-b6-design-projection-c5297-rsistence-and-locked-layout\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\verse-b6-design-projection-c5297-rsistence-and-locked-layout\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound reading_room: real legacy edit, persistence and locked layout
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Open Verse menu', exact: true })[22m
+
+
+      83 |   const root=page.locator(layout==='ink_archive'?'.rd-ink':`.rd-phone-${layout}`);await expect(root).toBeVisible();
+      84 |   await expect.poll(()=>root.evaluate(el=>getComputedStyle(el).getPropertyValue('--rora-accent').trim())).toBe('#469bca');
+    > 85 |   await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();
+         |                                                                      ^
+      86 |   await page.getByRole('textbox',{name:/Search/i}).fill('Customize design');await page.locator('[data-command-id="reader:design"]').first().click();
+      87 |   await page.getByRole('button',{name:'Custom',exact:true}).click();await expect(page.locator('[data-role="design-accent"]')).toHaveValue('#469bca');
+      88 | });
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-design-projection.spec.ts:85:70
+
+    Error Context: test-results\verse-b6-design\verse-b6-design-projection-1767e-rsistence-and-locked-layout\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\verse-b6-design-projection-1767e-rsistence-and-locked-layout\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\verse-b6-design-projection-1767e-rsistence-and-locked-layout\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound broadsheet: real legacy edit, persistence and locked layout
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Open Verse menu', exact: true })[22m
+
+
+      83 |   const root=page.locator(layout==='ink_archive'?'.rd-ink':`.rd-phone-${layout}`);await expect(root).toBeVisible();
+      84 |   await expect.poll(()=>root.evaluate(el=>getComputedStyle(el).getPropertyValue('--rora-accent').trim())).toBe('#469bca');
+    > 85 |   await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();
+         |                                                                      ^
+      86 |   await page.getByRole('textbox',{name:/Search/i}).fill('Customize design');await page.locator('[data-command-id="reader:design"]').first().click();
+      87 |   await page.getByRole('button',{name:'Custom',exact:true}).click();await expect(page.locator('[data-role="design-accent"]')).toHaveValue('#469bca');
+      88 | });
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-design-projection.spec.ts:85:70
+
+    Error Context: test-results\verse-b6-design\verse-b6-design-projection-917bc-rsistence-and-locked-layout\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\verse-b6-design-projection-917bc-rsistence-and-locked-layout\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\verse-b6-design-projection-917bc-rsistence-and-locked-layout\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound ink_archive: real legacy edit, persistence and locked layout
+    tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound reading_room: real legacy edit, persistence and locked layout
+    tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound broadsheet: real legacy edit, persistence and locked layout

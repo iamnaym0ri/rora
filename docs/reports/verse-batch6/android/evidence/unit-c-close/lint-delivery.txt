@@ -1,0 +1,2 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/designStudio/Inspector.jsx src/designStudio/state/designStudioProvenance.js

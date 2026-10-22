@@ -1,0 +1,156 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts verse-b6-reader-c.spec.ts -g Q10|reader:add-reference
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:29436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:13816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-reader-c.spec.ts:68:13 › Reader task destination reader:add-reference (14.9s)
+  x  2 tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar invalid_media_bytes: definite refusal clears only local file (1.0m)
+(node:33900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar unsupported_media_type: definite refusal clears only local file (1.0m)
+(node:17704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  4 tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar file_too_large: definite refusal clears only local file (1.0m)
+(node:32368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  5 tests\visual\verse-b6-reader-c.spec.ts:108:1 › Q10 profile media: refused selection cleared, existing profile retained (6.7s)
+
+
+  1) tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar invalid_media_bytes: definite refusal clears only local file
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.setInputFiles: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('.main-group-modal input[type="file"]')[22m
+
+
+       96 |   });
+       97 |   await page.getByRole('button',{name:'Edit group details'}).click();
+    >  98 |   await page.locator('.main-group-modal input[type="file"]').setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('invalid fixture bytes')});
+          |   ^
+       99 |   await page.getByRole('button',{name:'Save changes',exact:true}).click();
+      100 |   await expect(page.getByText("this file can't be used",{exact:true})).toBeVisible();
+      101 |   await expect(page.getByLabel('Group name')).toHaveValue('Fixture group');
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-c.spec.ts:98:3
+
+    Error Context: test-results\verse-b6\verse-b6-reader-c-Q10-grou-43c73-usal-clears-only-local-file\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-c-Q10-grou-43c73-usal-clears-only-local-file\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-c-Q10-grou-43c73-usal-clears-only-local-file\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar unsupported_media_type: definite refusal clears only local file
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.setInputFiles: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('.main-group-modal input[type="file"]')[22m
+
+
+       96 |     createRoot(document.body.appendChild(document.createElement('div'))).render(React.createElement(MemoryRouter,null,React.createElement(Group,{open:true,threadId:'fixture-group',viewerId:1001,onClose:()=>{}})));
+       97 |   });
+    >  98 |   await page.getByRole('button',{name:'Edit group details'}).click();
+          |   ^
+       99 |   await page.locator('.main-group-modal input[type="file"]').setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('invalid fixture bytes')});
+      100 |   await page.getByRole('button',{name:'Save changes',exact:true}).click();
+      101 |   await expect(page.getByText("this file can't be used",{exact:true})).toBeVisible();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-c.spec.ts:98:3
+
+    Error Context: test-results\verse-b6\verse-b6-reader-c-Q10-grou-5fa2f-usal-clears-only-local-file\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-c-Q10-grou-5fa2f-usal-clears-only-local-file\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-c-Q10-grou-5fa2f-usal-clears-only-local-file\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar file_too_large: definite refusal clears only local file
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.setInputFiles: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('.main-group-modal input[type="file"]')[22m
+
+
+       96 |     createRoot(document.body.appendChild(document.createElement('div'))).render(React.createElement(MemoryRouter,null,React.createElement(Group,{open:true,threadId:'fixture-group',viewerId:1001,onClose:()=>{}})));
+       97 |   });
+    >  98 |   await page.getByRole('button',{name:'Edit group details'}).click();
+          |   ^
+       99 |   await page.locator('.main-group-modal input[type="file"]').setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('invalid fixture bytes')});
+      100 |   await page.getByRole('button',{name:'Save changes',exact:true}).click();
+      101 |   await expect(page.getByText("this file can't be used",{exact:true})).toBeVisible();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-c.spec.ts:98:3
+
+    Error Context: test-results\verse-b6\verse-b6-reader-c-Q10-grou-2ab3b-usal-clears-only-local-file\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-c-Q10-grou-2ab3b-usal-clears-only-local-file\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-c-Q10-grou-2ab3b-usal-clears-only-local-file\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests\visual\verse-b6-reader-c.spec.ts:108:1 › Q10 profile media: refused selection cleared, existing profile retained
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeAttached[2m([22m[2m)[22m failed
+
+    Locator: getByText('Retained biography', { exact: true })
+    Expected: attached
+    Error: strict mode violation: getByText('Retained biography', { exact: true }) resolved to 2 elements:
+        1) <p>Retained biography</p> aka getByRole('main').getByText('Retained biography')
+        2) <p>Retained biography</p> aka getByLabel('Edit profile visuals').getByText('Retained biography')
+
+    Call log:
+    [2m  - Expect "toBeAttached" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Retained biography', { exact: true })[22m
+
+
+      124 |   await expect(page.getByText("this file can't be used",{exact:true})).toBeVisible();
+      125 |   await expect(dialog.getByRole('button',{name:'Save changes',exact:true})).toBeDisabled();
+    > 126 |   expect(writes).toBe(1);
+          |                          ^
+      127 |   await expect(page.getByText('Retained biography',{exact:true})).toBeAttached();
+      128 | });
+      129 |
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-reader-c.spec.ts:126:67
+
+    Error Context: test-results\verse-b6\verse-b6-reader-c-Q10-prof-6c229-d-existing-profile-retained\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-reader-c-Q10-prof-6c229-d-existing-profile-retained\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-reader-c-Q10-prof-6c229-d-existing-profile-retained\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar invalid_media_bytes: definite refusal clears only local file
+    tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar unsupported_media_type: definite refusal clears only local file
+    tests\visual\verse-b6-reader-c.spec.ts:81:89 › Q10 group avatar file_too_large: definite refusal clears only local file
+    tests\visual\verse-b6-reader-c.spec.ts:108:1 › Q10 profile media: refused selection cleared, existing profile retained
+  1 passed (3.6m)

@@ -1,0 +1,26 @@
+{
+  "evidence": "native",
+  "started": 1792631175914,
+  "tapped": 1792631176046,
+  "backFinished": 1792631176170,
+  "delayAfterTapMs": 0,
+  "locate": {
+    "evidence": "js-inspection",
+    "at": "2026-10-22T01:06:15.598Z",
+    "element": {
+      "x": 90,
+      "y": 1420,
+      "css": {
+        "x": 32,
+        "y": 504.7944641113281,
+        "w": 352,
+        "h": 126.62222290039062
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "TEXTAREA"
+    }
+  },
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34"
+}

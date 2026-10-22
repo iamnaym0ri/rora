@@ -1,0 +1,20 @@
+{
+  "evidence": "observation",
+  "at": "2026-10-21T00:03:49.977Z",
+  "command": "node C:/Users/Joshua/rora-device-tools/android/phone.mjs status",
+  "result": {
+    "ok": false,
+    "serial": "R5GL54K932P",
+    "device": null,
+    "devices": []
+  },
+  "confirmation": {
+    "command": "C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe devices -l",
+    "stdout": "List of devices attached\n\n",
+    "exitCode": 0
+  },
+  "interaction": "none; no lock, forward, install, or native input",
+  "installedSourceVerified": false,
+  "accountSessionDraftsVerified": false,
+  "physicalJourneyVerified": false
+}

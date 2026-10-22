@@ -1,0 +1,50 @@
+{
+  "product": "c820d5ac0a8577bdbb9f9f6886226e6ae2840709",
+  "note": "Text logs normalized to LF and trailing whitespace removed; pre-retry browser scope is stated in report.",
+  "artifacts": [
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-integration/browser-boundaries.txt",
+      "sha256": "552c336bcf9ff238a6760729067a0a6c4116c92b744098505b1b3bd2ed51af0e"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-integration/browser-integration-final.txt",
+      "sha256": "b25bdd2518f97f3bad40b6ca2a4b44297d8b6f64a061eb3111f1b9c69e87d907"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-integration/browser.txt",
+      "sha256": "ea6f693be0bae8bc3bd9afdb930b299426aa0af2cba2fab025f2499dd1377f28"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-integration/legacy-snapshot.md",
+      "sha256": "82c1b233dfe13c090d0921d00bbe5dd31b2c702f1938b29c8c037752cdd4c77a"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-integration/legal-retry.txt",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-integration/lint-retry.txt",
+      "sha256": "b72caef316fd88675f641606b3d63d088b9c6dcf6391e317fd653f7df82305db"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-integration/mandatory-gate.txt",
+      "sha256": "e775bbca1632a3b626b96a7c6a56847b75f7c82a3497643094896c99f1943f56"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-integration/member-snapshot.md",
+      "sha256": "2f38a20db02015d690c8b259c5bfd067a1e4045d68246123dd6e7da9ce51e3e8"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-integration/operations-retry.txt",
+      "sha256": "0191130178f789edfc739f35be781d7f2001f58fe64810b0356b0c8047a563a5"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-integration/retry-state.json",
+      "sha256": "48baca29b1a804a5dc5c4345129717a64aeacf08be6598a909826e13f7dd0957"
+    },
+    {
+      "path": "docs/reports/verse-batch6/android/evidence/unit-d-integration/reviewer-snapshot.md",
+      "sha256": "e9315564b1b3ee34d671fc8ba839218aa16dac93baceeda2d99c3d2e7a180184"
+    }
+  ]
+}

@@ -12,11 +12,13 @@
 // permission-aware mount. Each implementation owns its form + mutation.
 // The host emits CLOSE_OVERLAY on success or backdrop-tap. Future recipes
 // (Aesthetic, Anime, etc.) can register their own sheets the same way.
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { X, Save, RotateCcw, Pipette } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import { VERSE_ROLE, resolveVerseActor } from "../../commands/verseAuthority.js";
 import CommandPanelBlock from "./commandPanelBlock.jsx";
+import ChannelAccessPage from "../../commands/pages/ChannelAccessPage.jsx";
 // Channel Hub Profile Overlay V1 — the `channelHubAccount` sheet variant is
 // RETIRED. Channel Hub member profiles now render through the canonical
 // recipe-owned overlay (`channel-hub/profile/`), which owns its own dialog
@@ -152,6 +154,7 @@ function InviteSheet({ ctx, close }) {
 }
 
 function CreateChatroomSheet({ ctx, close, refresh }) {
+  const fieldsId = useId();
   const [name, setName] = useState("");
   const [topic, setTopic] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
@@ -193,8 +196,8 @@ function CreateChatroomSheet({ ctx, close, refresh }) {
   return (
     <div className="v-sheet-body">
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Name</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-name`}>Name</label>
+        <input id={`${fieldsId}-name`}
           autoFocus
           className="v-sheet-input"
           maxLength={40}
@@ -206,8 +209,8 @@ function CreateChatroomSheet({ ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Topic</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-topic`}>Topic</label>
+        <input id={`${fieldsId}-topic`}
           className="v-sheet-input"
           maxLength={200}
           value={topic}
@@ -228,7 +231,7 @@ function CreateChatroomSheet({ ctx, close, refresh }) {
         </label>
       </div>
       <div className="v-sheet-foot">
-        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>Cancel</button>
+        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy} aria-label="Cancel"><X size={20} aria-hidden="true" /></button>
         <button
           type="button"
           className="v-sheet-btn primary"
@@ -245,6 +248,7 @@ function CreateChatroomSheet({ ctx, close, refresh }) {
 }
 
 function EditChatroomSheet({ payload, ctx, close, refresh }) {
+  const fieldsId = useId();
   const room = payload?.room || null;
   const [name, setName] = useState(room?.name || "");
   const [topic, setTopic] = useState(room?.topic || "");
@@ -312,8 +316,8 @@ function EditChatroomSheet({ payload, ctx, close, refresh }) {
   return (
     <div className="v-sheet-body">
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Name</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-name`}>Name</label>
+        <input id={`${fieldsId}-name`}
           className="v-sheet-input"
           maxLength={40}
           value={name}
@@ -323,8 +327,8 @@ function EditChatroomSheet({ payload, ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Topic</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-topic`}>Topic</label>
+        <input id={`${fieldsId}-topic`}
           className="v-sheet-input"
           maxLength={200}
           value={topic}
@@ -343,15 +347,16 @@ function EditChatroomSheet({ payload, ctx, close, refresh }) {
           Archive
         </button>
         <span className="v-sheet-foot-spacer" />
-        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>Cancel</button>
+        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy} aria-label="Cancel"><X size={20} aria-hidden="true" /></button>
         <button
           type="button"
           className="v-sheet-btn primary"
+          aria-label={busy ? "Saving" : "Save"}
           onClick={onSave}
           disabled={busy || !name.trim()}
           data-role="sheet-submit"
         >
-          {busy ? "Saving…" : "Save"}
+          <Save size={20} aria-hidden="true" />
         </button>
       </div>
       {error && <div className="v-sheet-error" data-role="sheet-error">{error}</div>}
@@ -369,6 +374,7 @@ function slugify(input) {
 }
 
 function CreateChannelSheet({ payload, ctx, close, refresh }) {
+  const fieldsId = useId();
   const targetRoom = useMemo(() => {
     const roomSlug = String(payload?.chatroomSlug || "").toLowerCase();
     if (!roomSlug) return ctx.activeRoom;
@@ -454,8 +460,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         In room: <strong>#{targetRoom.name}</strong>
       </div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Name</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-name`}>Name</label>
+        <input id={`${fieldsId}-name`}
           autoFocus
           className="v-sheet-input"
           maxLength={40}
@@ -467,8 +473,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Slug</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-slug`}>Slug</label>
+        <input id={`${fieldsId}-slug`}
           className="v-sheet-input"
           maxLength={40}
           value={effectiveSlug}
@@ -479,8 +485,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Topic</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-topic`}>Topic</label>
+        <input id={`${fieldsId}-topic`}
           className="v-sheet-input"
           maxLength={200}
           value={topic}
@@ -489,8 +495,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Kind</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-kind`}>Kind</label>
+        <select id={`${fieldsId}-kind`}
           className="v-sheet-input"
           value={kind}
           onChange={(e) => setKind(e.target.value)}
@@ -503,8 +509,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         </select>
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Who can post</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-who-can-post`}>Who can post</label>
+        <select id={`${fieldsId}-who-can-post`}
           className="v-sheet-input"
           value={writePolicy}
           onChange={(e) => setWritePolicy(e.target.value)}
@@ -516,8 +522,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         </select>
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Who can read</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-who-can-read`}>Who can read</label>
+        <select id={`${fieldsId}-who-can-read`}
           className="v-sheet-input"
           value={readPolicy}
           onChange={(e) => setReadPolicy(e.target.value)}
@@ -529,8 +535,8 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         </select>
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Posting mode</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-posting-mode`}>Posting mode</label>
+        <select id={`${fieldsId}-posting-mode`}
           className="v-sheet-input"
           value={postingMode}
           onChange={(e) => setPostingMode(e.target.value)}
@@ -542,7 +548,7 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
         </select>
       </div>
       <div className="v-sheet-foot">
-        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>Cancel</button>
+        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy} aria-label="Cancel"><X size={20} aria-hidden="true" /></button>
         <button
           type="button"
           className="v-sheet-btn primary"
@@ -559,6 +565,7 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
 }
 
 function EditChannelSheet({ payload, ctx, close, refresh }) {
+  const fieldsId = useId();
   const channel = payload?.channel || null;
   const [name, setName] = useState(channel?.name || "");
   const [topic, setTopic] = useState(channel?.topic || "");
@@ -635,8 +642,8 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
     <div className="v-sheet-body">
       <div className="v-sheet-row v-sheet-hint">Editing <strong>#{channel.slug}</strong></div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Name</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-name`}>Name</label>
+        <input id={`${fieldsId}-name`}
           className="v-sheet-input"
           maxLength={40}
           value={name}
@@ -646,8 +653,8 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Topic</label>
-        <input
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-topic`}>Topic</label>
+        <input id={`${fieldsId}-topic`}
           className="v-sheet-input"
           maxLength={200}
           value={topic}
@@ -656,8 +663,8 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
         />
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Who can post</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-who-can-post`}>Who can post</label>
+        <select id={`${fieldsId}-who-can-post`}
           className="v-sheet-input"
           value={writePolicy}
           onChange={(e) => setWritePolicy(e.target.value)}
@@ -669,8 +676,8 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
         </select>
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Who can read</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-who-can-read`}>Who can read</label>
+        <select id={`${fieldsId}-who-can-read`}
           className="v-sheet-input"
           value={readPolicy}
           onChange={(e) => setReadPolicy(e.target.value)}
@@ -682,8 +689,8 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
         </select>
       </div>
       <div className="v-sheet-row v-sheet-row--inline">
-        <label className="v-sheet-label">Posting mode</label>
-        <select
+        <label className="v-sheet-label" htmlFor={`${fieldsId}-posting-mode`}>Posting mode</label>
+        <select id={`${fieldsId}-posting-mode`}
           className="v-sheet-input"
           value={postingMode}
           onChange={(e) => setPostingMode(e.target.value)}
@@ -704,15 +711,16 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
         >
           Archive channel
         </button>
-        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>Cancel</button>
+        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy} aria-label="Cancel"><X size={20} aria-hidden="true" /></button>
         <button
           type="button"
           className="v-sheet-btn primary"
+          aria-label={busy ? "Saving" : "Save"}
           onClick={onSave}
           disabled={busy}
           data-role="sheet-submit"
         >
-          {busy ? "Saving…" : "Save"}
+          <Save size={20} aria-hidden="true" />
         </button>
       </div>
       {error && <div className="v-sheet-error" data-role="sheet-error">{error}</div>}
@@ -897,143 +905,9 @@ function RequestAccessSheet({ payload, ctx, close }) {
 }
 
 // PHASE 11UX Phase 4 — Owner-side access request queue. Channel Hub
-// access requests are owner notifications (Option A from the audit):
-// approval/deny does NOT change channel read/write policy; the owner
-// still has to issue an invite or change the channel's visibility to
-// actually grant access. This sheet just exposes the queue so the
-// notification primitive is honest rather than buried in API logs.
-function AccessRequestsSheet({ ctx, close }) {
-  const { recipeState, emitIntent } = useVerse();
-  const requests = useMemo(() => {
-    const all = Array.isArray(recipeState?.access_requests) ? recipeState.access_requests : [];
-    return all.slice().sort((a, b) => {
-      const rank = (s) => (s === "pending" ? 0 : s === "approved" ? 1 : 2);
-      return rank(a?.status) - rank(b?.status);
-    });
-  }, [recipeState?.access_requests]);
-
-  // parking3 §15.5 — applicant rows now open the Channel Hub account
-  // overlay with a synthetic "pending" seed (no fetch, since the
-  // applicant hasn't joined yet and no subaccount row exists). The
-  // overlay renders the seeded card and hides edit affordances because
-  // `isSelf === false` and `subaccount_id == null`.
-  const openApplicantOverlay = useCallback(
-    (req) => {
-      emitIntent({
-        type: "OPEN_CHANNEL_HUB_ACCOUNT",
-        from: "AccessRequestsSheet",
-        payload: {
-          member: {
-            id: req.user_id || null,
-            subaccount_id: null,
-            display_name: req.username || req.display_name || `user #${req.user_id}`,
-            role: "pending",
-            badges: [],
-          },
-        },
-      });
-    },
-    [emitIntent],
-  );
-
-  if (!ctx.isOwner) {
-    return (
-      <div className="v-sheet-body">
-        <div className="v-sheet-row" data-role="sheet-locked">
-          Only the verse owner can review access requests.
-        </div>
-        <div className="v-sheet-foot">
-          <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
-        </div>
-      </div>
-    );
-  }
-
-  const dispatch = (intent, request) => {
-    emitIntent({
-      type: intent,
-      from: "AccessRequestsSheet",
-      payload: { requestId: request.id, channelId: request.channel_id },
-    });
-  };
-
-  return (
-    <div className="v-sheet-body">
-      {/* H09 REPAIR. This hint used to sit above an Approve button that could
-          not work: the backend returns 409 ACCESS_APPROVAL_UNSUPPORTED for
-          `approved` BY DESIGN, because no grant semantics exist for Channel Hub.
-          Every press produced a generic "try again" error for something that
-          would never succeed. Implementing grant is out of scope for this phase;
-          removing the promise is not. */}
-      <div className="v-sheet-row v-sheet-hint" data-role="access-requests-hint">
-        This queue records requests; it cannot grant access. To let someone in,
-        send an Invite or change the channel&rsquo;s visibility. Dismissing a
-        request only clears it from this list.
-      </div>
-      {requests.length === 0 && (
-        <div className="v-sheet-row" data-role="access-requests-empty">
-          No access requests yet.
-        </div>
-      )}
-      {requests.length > 0 && (
-        <div className="v-sheet-row" data-role="access-requests-list">
-          {requests.map((req) => (
-            <button
-              type="button"
-              key={req.id}
-              className="v-sheet-pin-item v-sheet-pin-item-button"
-              data-role="access-request-item"
-              data-status={req.status || "pending"}
-              data-request-id={req.id}
-              onClick={() => openApplicantOverlay(req)}
-              title="Open applicant card"
-              style={{
-                textAlign: "left",
-                width: "100%",
-                background: "transparent",
-                border: "1px solid rgba(255,255,255,0.08)",
-                color: "inherit",
-                cursor: "pointer",
-              }}
-            >
-              <div className="v-sheet-pin-kind">
-                {String(req.status || "pending").toUpperCase()} · channel #{req.channel_id}
-              </div>
-              {req.note && <div className="v-sheet-pin-body">{req.note}</div>}
-              <div className="v-sheet-pin-body" style={{ opacity: 0.7 }}>
-                Requested by {req.username || `user #${req.user_id}`}
-              </div>
-              {String(req.status || "pending") === "pending" && (
-                <div className="v-sheet-foot" style={{ marginTop: 8 }}>
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    className="v-sheet-btn secondary"
-                    data-role="access-request-deny"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      dispatch("DENY_ACCESS_REQUEST", req);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.stopPropagation();
-                        dispatch("DENY_ACCESS_REQUEST", req);
-                      }
-                    }}
-                  >
-                    Dismiss request
-                  </span>
-                </div>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="v-sheet-foot">
-        <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
-      </div>
-    </div>
-  );
+// Q6: owner decisions now admit a member through the server's channel grant.
+function AccessRequestsSheet({ ctx }) {
+  return <ChannelAccessPage key={ctx.verseId} ctx={ctx} />;
 }
 
 function PinnedPanelSheet({ payload, ctx, close }) {
@@ -1092,10 +966,16 @@ function PinnedPanelSheet({ payload, ctx, close }) {
 // verse's builder_config.designProfile through the existing verse-update
 // endpoint when present; otherwise the sheet surfaces a "preview-only"
 // message so the contract is honest.
-function DesignCustomizeSheet({ ctx, close }) {
+function DesignCustomizeSheet({ ctx, close, payload }) {
   const { verseManifest, refetchVerse } = useVerse();
   const recipe = verseManifest?.recipe || null;
-  const allow = (recipe && recipe.allowedDesignControls) || null;
+  // A recipe may narrow this generic editor to the coordinates it paints.
+  // This affects presentation only; the server still validates every write.
+  const declared = (recipe && recipe.allowedDesignControls) || null;
+  const controls = payload?.designControls;
+  const allow = declared && Array.isArray(controls)
+    ? Object.fromEntries(Object.entries(declared).filter(([key]) => controls.includes(key))) : declared;
+  const accentOnly = Boolean(allow?.accent) && Object.keys(allow).length === 1;
   const current = useMemo(() => (recipe && recipe.designProfile) || {}, [recipe]);
   // PHASE 11UX Phase 4 — Presets come from the manifest runtime slot
   // (compiler.cjs emits `runtime.designPresets`). Fallback list keeps
@@ -1116,6 +996,7 @@ function DesignCustomizeSheet({ ctx, close }) {
   const [done, setDone] = useState(false);
   const [preset, setPreset] = useState("");
   const [customAccent, setCustomAccent] = useState(false);
+  useEffect(() => { setDone(false); }, [profile, preset]);
   // Variant Layer Gate J (§15) — one stable client idempotency UUID per SAVE
   // action, reused on retry (cleared on success so the next distinct edit mints a
   // fresh one). D-011: a retry of the same action never mints a second revision.
@@ -1152,8 +1033,9 @@ function DesignCustomizeSheet({ ctx, close }) {
 
   const renderSelect = (key, options, label) => (
     <div className="v-sheet-row" key={key}>
-      <label className="v-sheet-label">{label}</label>
+      <label className="v-sheet-label" htmlFor={`legacy-design-${key}`}>{label}</label>
       <select
+        id={`legacy-design-${key}`}
         className="v-sheet-input"
         value={profile[key] || ""}
         onChange={(e) => setProfile((p) => ({ ...p, [key]: e.target.value || undefined }))}
@@ -1203,7 +1085,7 @@ function DesignCustomizeSheet({ ctx, close }) {
       // Keep idempotencyRef so a manual retry of THIS save reuses the same UUID.
       const code = e?.status || e?.response?.status;
       if (code === 501 || code === 404) {
-        setError("Design preview saved locally. Server persistence for design changes lands in the next build.");
+        setError("Design changes could not be saved. Your choices are still here.");
       } else {
         setError(e?.message || e?.response?.data?.error || "Couldn't save design.");
       }
@@ -1213,6 +1095,11 @@ function DesignCustomizeSheet({ ctx, close }) {
   };
 
   const onReset = () => {
+    if (accentOnly) {
+      setProfile((previous) => ({ ...previous, accent: undefined }));
+      setPreset("");
+      return;
+    }
     setProfile({});
     setPreset("");
     ctx.emitIntent?.({ type: "RESET_DESIGN_TO_DEFAULT", from: "DesignCustomizeSheet" });
@@ -1223,7 +1110,7 @@ function DesignCustomizeSheet({ ctx, close }) {
     <div className="v-sheet-body">
       <section className="v-design-section" data-section="theme">
         <div className="v-design-section-title">Theme</div>
-        <div className="v-sheet-row">
+        {!accentOnly && <div className="v-sheet-row">
           <label className="v-sheet-label">Apply preset</label>
           <select
             className="v-sheet-input"
@@ -1237,12 +1124,12 @@ function DesignCustomizeSheet({ ctx, close }) {
               <option key={key} value={key}>{key}</option>
             ))}
           </select>
-        </div>
+        </div>}
         {Array.isArray(allow.palette)     && renderSelect("palette",     allow.palette,     "Palette")}
         {Array.isArray(allow.surface)     && renderSelect("surface",     allow.surface,     "Surface")}
         {allow.accent && allow.accent.type === "hex" && (
           <div className="v-sheet-row">
-            <label className="v-sheet-label">Accent override</label>
+            <label className="v-sheet-label" htmlFor="legacy-design-accent">Accent override</label>
             <div className="v-design-swatches" role="group" aria-label="Accent override">
               {accentSwatches.map((swatch) => (
                 <button
@@ -1263,14 +1150,16 @@ function DesignCustomizeSheet({ ctx, close }) {
               <button
                 type="button"
                 className="v-sheet-btn secondary v-design-custom-accent"
+                aria-label={payload?.iconUtilities ? "Custom accent" : undefined}
                 onClick={() => setCustomAccent((value) => !value)}
                 disabled={busy}
               >
-                Custom
+                {payload?.iconUtilities ? <Pipette size={18} aria-hidden="true" /> : "Custom"}
               </button>
             </div>
             {customAccent ? (
               <input
+                id="legacy-design-accent"
                 type="text"
                 className="v-sheet-input"
                 value={profile.accent || ""}
@@ -1285,16 +1174,16 @@ function DesignCustomizeSheet({ ctx, close }) {
         )}
       </section>
 
-      <section className="v-design-section" data-section="layout">
+      {!accentOnly && <section className="v-design-section" data-section="layout">
         <div className="v-design-section-title">Layout</div>
         {Array.isArray(allow.density)     && renderSelect("density",     allow.density,     "Density")}
         {Array.isArray(allow.railStyle)   && renderSelect("railStyle",   allow.railStyle,   "Rail style")}
         {Array.isArray(allow.channelRowStyle) && renderSelect("channelRowStyle", allow.channelRowStyle, "Channel row")}
         {Array.isArray(allow.memberRailStyle) && renderSelect("memberRailStyle", allow.memberRailStyle, "Member rail")}
         {Array.isArray(allow.navigationSkin)  && renderSelect("navigationSkin",  allow.navigationSkin,  "Navigation")}
-      </section>
+      </section>}
 
-      <section className="v-design-section" data-section="identity">
+      {!accentOnly && <section className="v-design-section" data-section="identity">
         <div className="v-design-section-title">Identity</div>
         {Array.isArray(allow.typography)  && renderSelect("typography",  allow.typography,  "Typography")}
       {/*
@@ -1310,7 +1199,7 @@ function DesignCustomizeSheet({ ctx, close }) {
             verseManifest.runtime.channelHubAccount.allowedAccountStyles,
             "Member card style",
           )}
-      </section>
+      </section>}
       {error && <div className="v-sheet-row" data-role="sheet-error">{error}</div>}
       {done && <div className="v-sheet-row" data-role="sheet-success">Design updated.</div>}
       <div className="v-sheet-foot">
@@ -1320,11 +1209,12 @@ function DesignCustomizeSheet({ ctx, close }) {
           onClick={onReset}
           disabled={busy}
           data-role="design-reset"
+          aria-label={accentOnly ? "Reset accent" : undefined}
           title="Reset to the variant's design defaults"
         >
-          Reset
+          {accentOnly ? <RotateCcw size={18} aria-hidden="true" /> : "Reset"}
         </button>
-        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>Cancel</button>
+        <button type="button" className="v-sheet-btn secondary" aria-label={accentOnly ? "Cancel" : undefined} onClick={close} disabled={busy}>{accentOnly ? <X size={18} aria-hidden="true" /> : "Cancel"}</button>
         <button
           type="button"
           className="v-sheet-btn primary"
@@ -1598,7 +1488,7 @@ export function getActionSheetRegistry() {
   return SHEET_REGISTRY;
 }
 
-export default function ActionSheetBlock({ sheet, payload, title }) {
+export default function ActionSheetBlock({ sheet, payload, title, phonePage = false, commandBackRef }) {
   const {
     emitIntent,
     verseId,
@@ -1696,7 +1586,8 @@ export default function ActionSheetBlock({ sheet, payload, title }) {
         </div>
       )}
       {Component ? (
-        <Component payload={payload || {}} ctx={ctx} close={close} refresh={refresh} />
+        <Component payload={payload || {}} ctx={ctx} close={close} refresh={refresh}
+          {...(componentOwnsChrome ? { phonePage, commandBackRef } : {})} />
       ) : (
         <div className="v-sheet-body">
           <div className="v-sheet-row" data-role="sheet-error">

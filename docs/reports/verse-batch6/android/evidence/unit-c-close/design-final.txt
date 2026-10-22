@@ -1,0 +1,40 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test -c tests/verse-b6-design.config.ts
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:30828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 25 tests using 1 worker
+
+(node:33488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\reader-layout-design-studio-apply.spec.ts:227:3 › Design Studio V1 Apply auto-refreshes ink once and keeps layout, URL and runtime (31.8s)
+  ok  2 tests\visual\reader-layout-design-studio-apply.spec.ts:227:3 › Design Studio V1 Apply auto-refreshes room once and keeps layout, URL and runtime (17.5s)
+  ok  3 tests\visual\reader-layout-design-studio-apply.spec.ts:227:3 › Design Studio V1 Apply auto-refreshes broad once and keeps layout, URL and runtime (17.6s)
+  ok  4 tests\visual\reader-layout-design-studio-apply.spec.ts:227:3 › Design Studio V2 Apply auto-refreshes ink once and keeps layout, URL and runtime (17.5s)
+  ok  5 tests\visual\reader-layout-design-studio-apply.spec.ts:227:3 › Design Studio V2 Apply auto-refreshes room once and keeps layout, URL and runtime (28.5s)
+  ok  6 tests\visual\reader-layout-design-studio-apply.spec.ts:227:3 › Design Studio V2 Apply auto-refreshes broad once and keeps layout, URL and runtime (21.8s)
+  ok  7 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 100 (12.0s)
+  ok  8 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 0 200 (12.9s)
+  ok  9 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 1 100 (13.7s)
+  ok 10 tests\visual\reader-layout-design-studio-apply.spec.ts:374:66 › Reader Studio phone sweep › chrome 1 200 (13.9s)
+  ok 11 tests\visual\verse-b6-design-projection.spec.ts:10:50 › ink_archive unbound: persisted phone design and layout (14.2s)
+  ok 12 tests\visual\verse-b6-design-projection.spec.ts:10:50 › ink_archive V1: persisted phone design and layout (16.1s)
+  ok 13 tests\visual\verse-b6-design-projection.spec.ts:10:50 › ink_archive V2: persisted phone design and layout (15.4s)
+  ok 14 tests\visual\verse-b6-design-projection.spec.ts:10:50 › reading_room unbound: persisted phone design and layout (12.6s)
+  ok 15 tests\visual\verse-b6-design-projection.spec.ts:10:50 › reading_room V1: persisted phone design and layout (13.4s)
+  ok 16 tests\visual\verse-b6-design-projection.spec.ts:10:50 › reading_room V2: persisted phone design and layout (13.7s)
+  ok 17 tests\visual\verse-b6-design-projection.spec.ts:10:50 › broadsheet unbound: persisted phone design and layout (12.4s)
+  ok 18 tests\visual\verse-b6-design-projection.spec.ts:10:50 › broadsheet V1: persisted phone design and layout (14.3s)
+  ok 19 tests\visual\verse-b6-design-projection.spec.ts:10:50 › broadsheet V2: persisted phone design and layout (11.9s)
+  ok 20 tests\visual\verse-b6-design-projection.spec.ts:35:3 › current Creator returns Ink Archive and enters its locked projection (12.3s)
+  ok 21 tests\visual\verse-b6-design-projection.spec.ts:35:3 › current Creator returns Reading Room and enters its locked projection (12.4s)
+  ok 22 tests\visual\verse-b6-design-projection.spec.ts:35:3 › current Creator returns Broadsheet and enters its locked projection (13.5s)
+  ok 23 tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound ink_archive: real legacy edit, persistence and locked layout (15.2s)
+  ok 24 tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound reading_room: real legacy edit, persistence and locked layout (14.6s)
+  ok 25 tests\visual\verse-b6-design-projection.spec.ts:67:69 › unbound broadsheet: real legacy edit, persistence and locked layout (15.9s)
+
+  25 passed (6.7m)

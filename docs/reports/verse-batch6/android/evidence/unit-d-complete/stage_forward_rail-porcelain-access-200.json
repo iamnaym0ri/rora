@@ -1,0 +1,130 @@
+{
+  "route": "/verse/porcelain-stage-forward-rail/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "rows": [
+    {
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 53,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 53,
+        "right": 77.42222595214844,
+        "bottom": 97,
+        "left": 12
+      }
+    },
+    {
+      "text": "Channel access",
+      "r": {
+        "x": 34,
+        "y": 17.11111068725586,
+        "width": 316,
+        "height": 50.400001525878906,
+        "top": 17.11111068725586,
+        "right": 350,
+        "bottom": 67.51111221313477,
+        "left": 34
+      }
+    },
+    {
+      "text": "Requests",
+      "r": {
+        "x": 34,
+        "y": 336.0111083984375,
+        "width": 316,
+        "height": 50.400001525878906,
+        "top": 336.0111083984375,
+        "right": 350,
+        "bottom": 386.4111099243164,
+        "left": 34
+      }
+    },
+    {
+      "text": "Approve request 7",
+      "r": {
+        "x": 50.71111297607422,
+        "y": 612.4000244140625,
+        "width": 44,
+        "height": 44,
+        "top": 612.4000244140625,
+        "right": 94.71111297607422,
+        "bottom": 656.4000244140625,
+        "left": 50.71111297607422
+      }
+    },
+    {
+      "text": "Deny request 7",
+      "r": {
+        "x": 102.71111297607422,
+        "y": 612.4000244140625,
+        "width": 44,
+        "height": 44,
+        "top": 612.4000244140625,
+        "right": 146.71111297607422,
+        "bottom": 656.4000244140625,
+        "left": 102.71111297607422
+      }
+    },
+    {
+      "text": "Who has access",
+      "r": {
+        "x": 34,
+        "y": 691.1111450195312,
+        "width": 316,
+        "height": 50.400001525878906,
+        "top": 691.1111450195312,
+        "right": 350,
+        "bottom": 741.5111465454102,
+        "left": 34
+      }
+    },
+    {
+      "text": "Withdraw channel access for Ari in this Verse",
+      "r": {
+        "x": 50.71111297607422,
+        "y": 921,
+        "width": 44,
+        "height": 44,
+        "top": 921,
+        "right": 94.71111297607422,
+        "bottom": 965,
+        "left": 50.71111297607422
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [],
+  "inert": true,
+  "inputs": [],
+  "text": "Open Bench\nModeration\nChannel access\n\nApprove a request to admit that member to its channel. Their membership, role and mute still apply.\n\nRequests\nstart-here\n\nLena in this Verse\n\npending\n\nWho has access\nstart-here\n\nAri in this Verse"
+}

@@ -1,0 +1,54 @@
+import { ChevronRight, Plus, ChevronDown, X } from 'lucide-react';
+import { ShowcaseArtwork } from './ShowcaseLayoutParts.jsx';
+import { mediumYearLine } from '../showcaseWork.js';
+
+function Work({ model, work, lead = false, record = false }) {
+  return <button type="button" className={`sw-phone-piece${lead ? ' is-lead' : ''}${record ? ' is-record' : ''}`}
+    data-work-id={work.id} onClick={() => model.openWork(work)} aria-label={`Open ${work.title}`}>
+    <ShowcaseArtwork work={work} alt="" fit="contain" />
+    <span className="sw-phone-plaque">
+      {lead && <small>{work.featured ? 'Featured work' : 'On the wall'}</small>}
+      <strong>{work.title}</strong>
+      {mediumYearLine(work) && <span>{mediumYearLine(work)}</span>}
+      {record && work.series && <span>{work.series}</span>}
+      {work.artist?.displayName && <span>{work.artist.displayName}</span>}
+    </span>
+  </button>;
+}
+
+// Three compositions in the existing roots. Only live phone hosts opt in;
+// Main's creator/draft preview and the desktop/tablet renderers are unchanged.
+export default function ShowcasePhoneHome({ model, layout }) {
+  const lead = model.featured || model.sortedWorks[0];
+  const rest = model.sortedWorks.filter(work => work.id !== lead?.id);
+  const filtered = model.seriesKey !== 'all';
+  const withheld = !filtered && !lead && model.stats.works > 0;
+  return <div className={`sw-phone-home sw-phone-${layout}`}>
+    <header className="sw-phone-intro">
+      <h1 data-showcase-destination-heading tabIndex={-1}>{model.wallTitle}</h1>
+      {model.wallStatement && <p>{model.wallStatement}</p>}
+    </header>
+    {model.loading && !lead ? <p role="status">Opening the gallery…</p> : !lead ? <section className="sw-phone-empty" data-role="collection-empty">
+      <h2>{filtered ? 'No works in this series' : withheld ? 'No works available' : 'No works on view yet'}</h2>
+      <p>{filtered ? 'Choose another series to explore the collection.' : withheld ? 'There are no works available to view here.' : 'The artist’s works will appear here.'}</p>
+      {filtered && <button type="button" aria-label="Clear series filter" onClick={() => model.selectSeries(null)}><X size={20} aria-hidden="true" /></button>}
+      {model.canPublish && <button type="button" aria-label="Add a work" onClick={() => model.openCompose()}><Plus size={20} aria-hidden="true" /></button>}
+    </section> : <>
+      {layout !== 'cabinet' && <Work model={model} work={lead} lead />}
+      <section className="sw-phone-collection" aria-label={layout === 'cabinet' ? 'Catalogue' : 'Collection'}>
+        <header><h2>{layout === 'cabinet' ? 'Catalogue' : layout === 'promenade' ? 'In this exhibition' : 'Works'}</h2>
+          {layout !== 'cabinet' && <button type="button" aria-label="All works" onClick={() => model.goSection('works')}><ChevronRight size={20} aria-hidden="true" /></button>}
+        </header>
+        <div className="sw-phone-works" data-showcase-position="home-works">
+          {(layout === 'cabinet' ? model.sortedWorks : rest).map(work => <Work key={work.id} model={model} work={work} record={layout === 'cabinet'}/>)}
+        </div>
+      </section>
+      {model.hasMore && <button type="button" className="sw-btn" aria-label="Load more works" disabled={model.loadingMore} onClick={() => void model.loadMore()}><ChevronDown size={20} aria-hidden="true" /></button>}
+      {model.seriesFacets.length > 0 && <section className="sw-phone-series" aria-label="Series"><h2>Series</h2>
+        {model.seriesFacets.map(facet => <button type="button" key={facet.seriesKey} onClick={() => model.openSeries(facet)}>
+          <span>{facet.series}</span><small>{facet.count} works</small><ChevronRight size={18} aria-hidden="true" />
+        </button>)}
+      </section>}
+    </>}
+  </div>;
+}

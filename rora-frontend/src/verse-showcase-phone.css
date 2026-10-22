@@ -1,0 +1,132 @@
+/* Live Showcase phone hosts only. Main cards, creator previews and wide
+   layouts never acquire this class. Native viewport owns the only inset. */
+.sw.sw-phone {
+  position: fixed; inset: var(--mobile-visible-top, 0px) 0 auto;
+  width: 100%; height: var(--mobile-visible-height, 100dvh); min-height: 0;
+  display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
+  padding: var(--verse-safe-top, env(safe-area-inset-top, 0px)) 0 var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px));
+  background: var(--wall); color: var(--tx); font-family: var(--swz-interface-font, Inter, sans-serif);
+  --faint: var(--swz-wall-dim, #b7b6b2);
+  container-type: size; container-name: sw-phone;
+}
+.verse-surface:has(.sw-phone) > .rora-cmd-launcher { display: none; }
+.sw.sw-phone .sw-phone-chrome {
+  flex: none; display: flex; align-items: center; gap: 8px; padding: 5px 8px;
+  background: var(--wall); border-bottom: 1px solid var(--lineS); min-width: 0;
+}
+.sw.sw-phone button { touch-action: manipulation; }
+.sw.sw-phone :is(button, .sw-iconbtn, .sw-ghostbtn, .sw-btn) { min-width: 44px; min-height: 44px; }
+.sw.sw-phone .sw-phone-chrome button, .sw.sw-phone .sw-phone-work-actions button,
+.sw.sw-phone .sw-phone-collection > header button, .sw.sw-phone .sw-phone-empty button {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  border: 1px solid var(--lineS); border-radius: 12px; background: var(--panel); color: var(--tx);
+}
+.sw.sw-phone .sw-phone-title {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 600 20px/1.2 var(--swz-verse-title-font, "Cormorant Garamond", serif);
+  color: var(--swz-verse-title-color, var(--tx));
+}
+.sw.sw-phone :is(.sw-body, .sp-root, .sc-root) { flex: 1; min-height: 0; height: auto; overflow: hidden; }
+.sw.sw-phone :is(.sw-stagecol, .sp-main, .sc-body) { min-height: 0; }
+.sw.sw-phone :is(.sw-scroll, .sp-room-canvas, .sc-canvas) { overscroll-behavior: contain; overflow-anchor: none; }
+.sw.sw-phone :is(.sw-caption, .sp-lintel, .sc-mast, .sw-spine, .sp-position, .sc-mast-actions, .sc-deskhd) { display: none; }
+.sw.sw-phone :is(.sw-pad, .sp-pad, .sc-pad, .sc-deskbody) { padding: 16px; }
+.sw.sw-phone .sw-pad:has(> .sw-phone-home) { padding: 0; }
+.sw.sw-phone .sw-tabbar { position: static; flex: none; padding: 4px 8px; min-height: 52px; height: auto; background: var(--swz-section-bg, var(--panel)); color: var(--swz-section-title-color, var(--tx)); border-top: 1px solid var(--lineS); }
+.sw.sw-phone .sw-tabbar button { padding: 6px; color: inherit; }
+.sw.sw-phone .sp-phone-bar { padding: 4px 12px; min-height: 52px; background: var(--swz-section-bg, var(--panel)); color: var(--swz-section-title-color, var(--tx)); }
+.sw.sw-phone .sp-phone-rooms { padding: 6px; }
+.sw.sw-phone .sc-strip { padding: 4px 8px; gap: 2px; mask-image: none; overflow-x: auto; background: var(--swz-section-bg, var(--panel)); color: var(--swz-section-title-color, var(--tx)); }
+.sw.sw-phone .sc-tab { padding: 5px; flex: 1; }
+.sw.sw-phone .sc-tab .ct { display: none; }
+.sw.sw-phone .sc-indexbtn { margin: 0; padding: 5px; }
+.sw.sw-phone .sw-phone-home { padding: 18px 16px 24px; }
+.sw.sw-phone .sw-phone-intro h1 { font: 500 28px/1.08 var(--swz-verse-title-font, "Cormorant Garamond", serif); color: var(--swz-verse-title-color, var(--tx)); overflow-wrap: anywhere; margin: 0; }
+.sw.sw-phone .sw-phone-intro p { color: var(--dim); font-size: 14px; line-height: 1.45; margin: 8px 0 16px; }
+.sw.sw-phone .sw-phone-piece { padding: 0; margin: 0; display: flex; flex-direction: column; align-items: stretch; text-align: left; border: 0; background: transparent; color: var(--tx); min-width: 0; width: 100%; }
+.sw.sw-phone .sw-phone-piece .sw-alt-art { display: block; width: 100%; height: auto; aspect-ratio: 4/3; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.sw.sw-phone .sw-phone-piece .sw-alt-art img { width: 100%; height: 100%; object-fit: contain; }
+.sw.sw-phone .sw-phone-plaque { display: flex; flex-direction: column; gap: 5px; padding: 10px 0 12px; overflow-wrap: anywhere; }
+.sw.sw-phone .sw-phone-plaque strong { font: 500 20px/1.15 var(--swz-works-title-font, "Cormorant Garamond", serif); color: var(--swz-works-title-color, var(--tx)); }
+.sw.sw-phone .sw-phone-plaque > :is(span, small) { font-size: 12px; line-height: 1.45; color: var(--dim); }
+.sw.sw-phone .sw-phone-collection > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block: 14px 10px; }
+.sw.sw-phone .sw-phone-home h2 { margin: 0; font: 500 22px/1.2 var(--swz-works-title-font, "Cormorant Garamond", serif); color: var(--swz-works-title-color, var(--tx)); }
+.sw.sw-phone .sw-phone-works { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sw.sw-phone .sw-phone-works .sw-phone-plaque strong { font-size: 18px; }
+.sw.sw-phone .sw-phone-series { margin-top: 24px; }
+.sw.sw-phone .sw-phone-series > button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-bottom: 1px solid var(--lineS); padding: 12px 0; background: transparent; color: var(--tx); text-align: left; }
+.sw.sw-phone .sw-phone-series > button > span { flex: 1; }
+.sw.sw-phone .sw-phone-series small { color: var(--dim); }
+.sw.sw-phone .sw-phone-promenade .is-lead .sw-alt-art { aspect-ratio: auto; height: auto; }
+.sw.sw-phone .sw-phone-promenade .is-lead .sw-alt-art img { display: block; height: auto; max-height: 42vh; object-fit: contain; }
+.sw.sw-phone .sw-phone-promenade .sw-phone-works { display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: 18px; }
+.sw.sw-phone .sw-phone-promenade .sw-phone-works > button { flex: 0 0 62%; scroll-snap-align: start; }
+.sw.sw-phone .sw-phone-cabinet .sw-phone-works { display: flex; flex-direction: column; gap: 0; }
+.sw.sw-phone .sw-phone-cabinet .is-record { display: grid; grid-template-columns: minmax(100px, 35%) minmax(0, 1fr); gap: 14px; border-top: 1px solid var(--lineS); padding-block: 16px; }
+.sw.sw-phone .sw-phone-cabinet .is-record .sw-alt-art { aspect-ratio: 1; }
+.sw.sw-phone .sw-phone-cabinet .sw-phone-plaque { padding: 0; }
+.sw.sw-phone .sw-phone-work-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+.sw.sw-phone .sw-wv-story .body { max-height: none; height: auto; overflow: visible; }
+.sw.sw-phone .sw-phone-byline { color: var(--dim); font-family: var(--ui); font-size: 14px; }
+.sw.sw-phone .sw-wv-grid { display: flex; flex-direction: column; gap: 20px; }
+.sw.sw-phone .sw-wv-frame, .sw.sw-phone .sw-wv-frame .matte { padding: 0; background: transparent; box-shadow: none; }
+.sw.sw-phone .sw-wv-frame img { max-height: none; }
+.sw.sw-phone .sw-note-scrim { position: fixed; inset: var(--mobile-visible-top, 0px) 0 auto; height: var(--mobile-visible-height, 100dvh); box-sizing: border-box; padding: max(12px, var(--verse-safe-top, 0px)) 12px max(12px, var(--verse-safe-bottom, 0px)); }
+.sw.sw-phone .sw-note { max-height: 100%; background: var(--wall); color: var(--tx); }
+.sw.sw-phone .sw-phone-task-list { display: flex; flex-direction: column; padding: 12px; }
+.sw.sw-phone .sw-phone-task-list > button { display: flex; align-items: center; gap: 14px; padding: 12px; color: var(--tx); background: var(--panel); border: 0; border-bottom: 1px solid var(--lineS); text-align: left; }
+.sw.sw-phone :is(input, textarea, select) { font-size: 16px; }
+.sw.sw-phone :is(input, textarea)::placeholder { color: var(--dim); opacity: 1; -webkit-text-fill-color: var(--dim); }
+.sw.sw-phone .sw-lbl.steel { color: var(--dim); }
+/* The phone already has persistent navigation. A second sticky metadata bar
+   obscures discussion fields when native keyboard dismissal restores height. */
+.sw.sw-phone .sc-deskbar { position: static; }
+@container sw-phone (max-height: 560px) {
+  .sw.sw-phone :is(.sw-tabbar, .sp-phone-bar, .sc-strip) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw.sw-phone *, .sw.sw-phone *::before, .sw.sw-phone *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
+
+/* Navigation consumes the same rail/section roles as the wide layouts. */
+.sw.sw-phone .sw-tabbar { background: var(--swz-compact-rail-bg, var(--panel)); }
+.sw.sw-phone .sw-tabbar button { background: var(--swz-compact-section-bg, transparent); color: var(--swz-compact-section-title-color, var(--tx)); }
+.sw.sw-phone .sc-tab .ic { color: inherit; }
+.sw.sw-phone .sc-tab, .sw.sw-phone .sc-indexbtn { color: var(--swz-section-title-color, var(--tx)); }
+.sw.sw-phone .sp-phone-bar .sp-now .l { font-size: 12px; letter-spacing: normal; text-transform: none; color: var(--swz-section-dim, var(--dim)); }
+.sw.sw-phone .sp-phone-bar .sp-now .t { color: var(--swz-section-title-color, var(--tx)); }
+.sw.sw-phone .sp-phone-bar .sp-phone-rooms { color: var(--swz-section-title-color, var(--tx)); }
+
+/* Work and identity forms remain in the root's single scroll owner. */
+.sw .sw-compose-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.sw.sw-phone :is(.sw-compose, .sw-statement-editor) { max-width: 100%; min-width: 0; }
+.sw.sw-phone .sw-cgrid { grid-template-columns: minmax(0, 1fr); }
+.sw.sw-phone :is(.sw-crow, .sw-cgroup) { min-width: 0; }
+.sw.sw-phone .sw-crow { display: grid; grid-template-columns: minmax(0, 1fr); }
+.sw.sw-phone :is(.sw-cinput, .sw-cfield) { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.sw.sw-phone .sw-cactions { flex-wrap: wrap; position: static; }
+.sw.sw-phone .sw-cmsg { color: var(--tx); background: var(--panel); overflow-wrap: anywhere; }
+.sw.sw-phone .sw-compose :is(.guide, .hint, .opt, .cl) { color: var(--dim); }
+.sw.sw-phone .sw-compose h1 { color: var(--swz-section-title-color, var(--tx)); font-family: var(--swz-section-title-font, var(--ui)); overflow-wrap: anywhere; }
+.sw.sw-phone .sw-compose .sw-drop { min-height: 150px; }
+.sw.sw-phone .sw-compose :is(.ct, .req) { color: var(--dim); }
+.sw.sw-phone .sw-compose .sw-seg button.on { background: var(--tx); color: var(--wall); }
+.sw.sw-phone .sw-compose .sw-seg { flex-wrap: wrap; max-width: 100%; border-radius: 16px; }
+
+.sw .sw-management-pending { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--panel); color: var(--tx); font: 14px/1.4 var(--ui); }
+.sw .sw-management-pending span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+.sw.sw-phone .sw-cmt .sw-alink[aria-label],
+.sw.sw-phone .rora-native-compose .rt > button,
+.sw.sw-phone .rora-native-compose > button,
+.sw.sw-phone .sw-material-utility {
+  display: inline-grid; place-items: center; width: 44px; min-height: 44px; padding: 0;
+}
+.sw.sw-phone .sw-cmt .ac { flex-wrap: wrap; }
+.sw.sw-phone .sw-cmt .hd { flex-wrap: wrap; }
+.sw.sw-phone .sw-disc-compose { min-width: 0; }
+.sw.sw-phone .sw-disc-compose textarea { min-width: 0; font-size: 16px; }
+
+.sw.sw-phone .sw-cmt .who .av { background: var(--panel); color: var(--tx); border-color: var(--lineS); }
+.sw.sw-phone .sw-disc .sw-alink { color: var(--tx); }
+.sw.sw-phone .rora-native-compose > .primary { background: var(--tx); border-color: var(--tx); color: var(--wall); }

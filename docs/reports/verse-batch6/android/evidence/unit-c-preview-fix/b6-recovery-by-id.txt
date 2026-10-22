@@ -1,0 +1,212 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-channel.config.ts verse-b6-channel-recovery
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4197 --strictPort
+[WebServer] (node:6560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 15 tests using 1 worker
+
+(node:34472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\verse-b6-channel-recovery.spec.ts:28:1 › access lists use only Verse persona names, neutral null and Verse font (15.9s)
+  ok  2 tests\visual\verse-b6-channel-recovery.spec.ts:41:1 › access decision survives ambiguous response and reopen, with no repeat PATCH (5.2s)
+  ok  3 tests\visual\verse-b6-channel-recovery.spec.ts:64:1 › pending access remains unresolved after a read that does not prove the requested grant (5.5s)
+  ok  4 tests\visual\verse-b6-channel-recovery.spec.ts:79:1 › access warm error retains names, Retry recovers and definitive denial removes rows (4.3s)
+  ok  5 tests\visual\verse-b6-channel-recovery.spec.ts:94:1 › report note survives nested Back and leave/reopen; background is isolated (4.5s)
+  x   6 tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery confirmed never replays a write (5.0s)
+(node:10484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   7 tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery unchanged never replays a write (5.1s)
+(node:25356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   8 tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery different-note never replays a write (5.5s)
+(node:4212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   9 tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery missing never replays a write (5.3s)
+(node:336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  10 tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery not-ready never replays a write (5.2s)
+(node:17812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 11 tests\visual\verse-b6-channel-recovery.spec.ts:150:1 › activity quiet warm refresh preserves metrics during failure then removes them on denial (4.5s)
+  ok 12 tests\visual\verse-b6-channel-recovery.spec.ts:164:1 › journal storage refusal prevents an access write (4.3s)
+  ok 13 tests\visual\verse-b6-channel-recovery.spec.ts:180:1 › report read denial clears detail and closes an unsent decision while preserving its draft (4.1s)
+  ok 14 tests\visual\verse-b6-channel-recovery.spec.ts:195:1 › moderation pagination and scroll survive a quiet refresh (4.7s)
+  ok 15 tests\visual\verse-b6-channel-recovery.spec.ts:216:1 › Verse task read failure stays local; the opt-out cannot suppress a Main failure (4.3s)
+
+
+  1) tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery confirmed never replays a write 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "/verses/9011/moderation/reports/17",[39m
+    [31m+ ][39m
+
+      131 |   // The by-id failed read is handled locally and never misreported as absence.
+      132 |   const failures = await page.evaluate(async () => (await import('/src/api/serviceNoticeStore.js')).serviceNotices.getSnapshot().failures.map(row => row.ticket.path));
+    > 133 |   expect(failures.filter(path => path.endsWith('/17'))).toEqual([]);
+          |                                                         ^
+      134 |   await page.getByRole('button', { name: 'Back to Verse menu' }).click(); phase = 'recovered'; await task(page, 'Open moderation queue');
+      135 |   if (outcome === 'not-ready') {
+      136 |     await expect(page.getByRole('button', { name: 'Retry moderation' })).toBeEnabled();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:133:57
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-recovery--f1544-irmed-never-replays-a-write\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-recovery--f1544-irmed-never-replays-a-write\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-recovery--f1544-irmed-never-replays-a-write\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery unchanged never replays a write 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "/verses/9011/moderation/reports/17",[39m
+    [31m+ ][39m
+
+      131 |   // The by-id failed read is handled locally and never misreported as absence.
+      132 |   const failures = await page.evaluate(async () => (await import('/src/api/serviceNoticeStore.js')).serviceNotices.getSnapshot().failures.map(row => row.ticket.path));
+    > 133 |   expect(failures.filter(path => path.endsWith('/17'))).toEqual([]);
+          |                                                         ^
+      134 |   await page.getByRole('button', { name: 'Back to Verse menu' }).click(); phase = 'recovered'; await task(page, 'Open moderation queue');
+      135 |   if (outcome === 'not-ready') {
+      136 |     await expect(page.getByRole('button', { name: 'Retry moderation' })).toBeEnabled();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:133:57
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-recovery--49d01-anged-never-replays-a-write\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-recovery--49d01-anged-never-replays-a-write\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-recovery--49d01-anged-never-replays-a-write\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery different-note never replays a write 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "/verses/9011/moderation/reports/17",[39m
+    [31m+ ][39m
+
+      131 |   // The by-id failed read is handled locally and never misreported as absence.
+      132 |   const failures = await page.evaluate(async () => (await import('/src/api/serviceNoticeStore.js')).serviceNotices.getSnapshot().failures.map(row => row.ticket.path));
+    > 133 |   expect(failures.filter(path => path.endsWith('/17'))).toEqual([]);
+          |                                                         ^
+      134 |   await page.getByRole('button', { name: 'Back to Verse menu' }).click(); phase = 'recovered'; await task(page, 'Open moderation queue');
+      135 |   if (outcome === 'not-ready') {
+      136 |     await expect(page.getByRole('button', { name: 'Retry moderation' })).toBeEnabled();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:133:57
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-recovery--88849--note-never-replays-a-write\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-recovery--88849--note-never-replays-a-write\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-recovery--88849--note-never-replays-a-write\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery missing never replays a write 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "/verses/9011/moderation/reports/17",[39m
+    [31m+ ][39m
+
+      131 |   // The by-id failed read is handled locally and never misreported as absence.
+      132 |   const failures = await page.evaluate(async () => (await import('/src/api/serviceNoticeStore.js')).serviceNotices.getSnapshot().failures.map(row => row.ticket.path));
+    > 133 |   expect(failures.filter(path => path.endsWith('/17'))).toEqual([]);
+          |                                                         ^
+      134 |   await page.getByRole('button', { name: 'Back to Verse menu' }).click(); phase = 'recovered'; await task(page, 'Open moderation queue');
+      135 |   if (outcome === 'not-ready') {
+      136 |     await expect(page.getByRole('button', { name: 'Retry moderation' })).toBeEnabled();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:133:57
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-recovery--38b81-ssing-never-replays-a-write\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-recovery--38b81-ssing-never-replays-a-write\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-recovery--38b81-ssing-never-replays-a-write\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery not-ready never replays a write 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "/verses/9011/moderation/reports/17",[39m
+    [31m+ ][39m
+
+      131 |   // The by-id failed read is handled locally and never misreported as absence.
+      132 |   const failures = await page.evaluate(async () => (await import('/src/api/serviceNoticeStore.js')).serviceNotices.getSnapshot().failures.map(row => row.ticket.path));
+    > 133 |   expect(failures.filter(path => path.endsWith('/17'))).toEqual([]);
+          |                                                         ^
+      134 |   await page.getByRole('button', { name: 'Back to Verse menu' }).click(); phase = 'recovered'; await task(page, 'Open moderation queue');
+      135 |   if (outcome === 'not-ready') {
+      136 |     await expect(page.getByRole('button', { name: 'Retry moderation' })).toBeEnabled();
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-channel-recovery.spec.ts:133:57
+
+    Error Context: test-results\verse-b6-channel\verse-b6-channel-recovery--eca44-ready-never-replays-a-write\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-channel\verse-b6-channel-recovery--eca44-ready-never-replays-a-write\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-channel\verse-b6-channel-recovery--eca44-ready-never-replays-a-write\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery confirmed never replays a write 
+    tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery unchanged never replays a write 
+    tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery different-note never replays a write 
+    tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery missing never replays a write 
+    tests\visual\verse-b6-channel-recovery.spec.ts:111:93 › report by-id recovery not-ready never replays a write 
+  10 passed (1.7m)

@@ -1,0 +1,97 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e4]:
+  - dialog [ref=e5]:
+    - generic [ref=e7]:
+      - generic [ref=e8]:
+        - generic [ref=e9]: Customize design
+        - button "Close" [ref=e10] [cursor=pointer]: ×
+      - generic [ref=e11]:
+        - generic [ref=e12]:
+          - generic [ref=e13]: Theme
+          - generic [ref=e14]:
+            - generic [ref=e15]: Accent override
+            - group "Accent override" [ref=e16]:
+              - button "Amber" [ref=e17] [cursor=pointer]
+              - button "Blue" [ref=e18] [cursor=pointer]
+              - button "Rose" [ref=e19] [cursor=pointer]
+              - button "White" [ref=e20] [cursor=pointer]
+              - button "Custom accent" [ref=e21] [cursor=pointer]:
+                - img [ref=e22]
+            - textbox "Accent override" [active] [ref=e26]:
+              - /placeholder: "#RRGGBB"
+              - text: "#225577"
+        - generic [ref=e27]:
+          - button "Reset accent" [ref=e28] [cursor=pointer]:
+            - img [ref=e29]
+          - button "Cancel" [ref=e32] [cursor=pointer]:
+            - img [ref=e33]
+          - button "Apply" [ref=e36] [cursor=pointer]
+  - generic [ref=e38]:
+    - generic [ref=e39]:
+      - button [ref=e40] [cursor=pointer]:
+        - img [ref=e41]
+      - generic [ref=e43]: Kiln Assembly
+      - button [ref=e44] [cursor=pointer]:
+        - img [ref=e45]
+    - generic [ref=e46]:
+      - heading [level=1] [ref=e47]: The Floor
+      - button [ref=e48] [cursor=pointer]:
+        - img [ref=e49]
+    - navigation [ref=e52]:
+      - button [ref=e53] [cursor=pointer]: Welcome
+      - button [ref=e54] [cursor=pointer]: Community
+      - button [ref=e55] [cursor=pointer]: Media
+    - main [ref=e56]:
+      - paragraph [ref=e57]: A community of makers, conversations and shared discoveries.
+      - generic [ref=e58]:
+        - button [ref=e59] [cursor=pointer]:
+          - img [ref=e60]
+          - generic [ref=e63]:
+            - strong [ref=e64]: Open conversation
+            - generic [ref=e65]: What are you working on today?
+          - img [ref=e67]
+        - button [ref=e69] [cursor=pointer]:
+          - img [ref=e70]
+          - generic [ref=e73]:
+            - strong [ref=e74]: Shared observations 2
+            - generic [ref=e75]: What are you working on today?
+          - img [ref=e77]
+        - button [ref=e79] [cursor=pointer]:
+          - img [ref=e80]
+          - generic [ref=e83]:
+            - strong [ref=e84]: Shared observations 3
+            - generic [ref=e85]: What are you working on today?
+          - img [ref=e87]
+        - button [ref=e89] [cursor=pointer]:
+          - img [ref=e90]
+          - generic [ref=e93]:
+            - strong [ref=e94]: Shared observations 4
+            - generic [ref=e95]: What are you working on today?
+          - img [ref=e97]
+        - button [ref=e99] [cursor=pointer]:
+          - img [ref=e100]
+          - generic [ref=e103]:
+            - strong [ref=e104]: Shared observations 5
+            - generic [ref=e105]: What are you working on today?
+          - img [ref=e107]
+        - button [ref=e109] [cursor=pointer]:
+          - img [ref=e110]
+          - generic [ref=e113]:
+            - strong [ref=e114]: Shared observations 6
+            - generic [ref=e115]: What are you working on today?
+          - img [ref=e117]
+        - button [ref=e119] [cursor=pointer]:
+          - img [ref=e120]
+          - generic [ref=e123]:
+            - strong [ref=e124]: Shared observations 7
+            - generic [ref=e125]: What are you working on today?
+          - img [ref=e127]
+        - button [ref=e129] [cursor=pointer]:
+          - img [ref=e130]
+          - generic [ref=e133]:
+            - strong [ref=e134]: Shared observations 8
+            - generic [ref=e135]: What are you working on today?
+          - img [ref=e137]
+```

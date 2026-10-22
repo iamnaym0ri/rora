@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { readerCreateFailure } from './readerCreateFailure.js';
 import { AuthContext } from '../../../authContext.js';
 import { recoveryStore, recoveryOwner } from '../../../platform/browserRecovery.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -16,8 +17,8 @@ import {
 } from "../../../commands/recipeRuntimeActionRegistry.js";
 import { EDIT_OUTCOME, createResponseOutcome, editResponseOutcome } from "../../../main/contracts/editOutcome.js";
 import { normalizeWork, normalizeWorks, slugifyTopic } from "./readerWork.js";
+import { packReaderDraft, unpackReaderDraft } from './readerDraftRecovery.js';
 import {
-  deriveReaderSetupState,
   createReaderRequestCoordinator,
   draftFingerprint,
   draftForWork,
@@ -27,7 +28,6 @@ import {
   parseReaderUrl,
   readerDependencyState,
   readerErrorMessage,
-  readerArchiveShareUrl,
   writeReaderUrl,
 } from "./readerRuntimeModel.js";
 
@@ -75,16 +75,22 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const draftCache = useMemo(() => {
     const owned = recoveryOwner(accountId), key = `draft:reader:1:${verseId}`;
     return {
-      get() { return owned() ? recoveryStore.get(accountId, key) : null; },
+      get() {
+        const entry = owned() ? recoveryStore.get(accountId, key) : null;
+        return entry ? { ...entry, draft: unpackReaderDraft(entry.draft) } : null;
+      },
       set(_id, entry) {
         if (!owned()) return;
         const work = entry.compose?.work;
         const draft = { ...entry.draft, workFile: null };
         if (entry.draft?.workFile) draft.workFileNote = `Reselect ${entry.draft.workFile.name}. The file is no longer available after a restart.`;
-        const saved = recoveryStore.put(accountId, key, { v: 1, compose: { ...entry.compose, work: work ? { id: work.id, updatedAt: work.updatedAt } : null }, draft, baseline: '' });
+        const saved = recoveryStore.put(accountId, key, { v: 1, compose: { ...entry.compose, work: work ? { id: work.id, updatedAt: work.updatedAt } : null }, draft: packReaderDraft(draft), baseline: '' }, draft.publishAttempt ? 'mutation' : 'draft');
         if (!saved) setDraftError('This draft cannot be saved on this device. Copy your text before leaving.');
+        return saved;
       },
-      delete() { if (owned()) recoveryStore.remove(accountId, key); },
+      delete(_id, { confirmed = false } = {}) {
+        if (owned() && (confirmed || !recoveryStore.get(accountId, key)?.draft?.publishAttempt)) recoveryStore.remove(accountId, key);
+      },
     };
   }, [accountId, verseId]);
   const generationRef = useRef({ verseId: null, value: null });
@@ -97,6 +103,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const generation = generationRef.current.value;
   const resourceClient = useMemo(() => createVerseResourcesClient(axios), []);
   const [runtime, setRuntime] = useState(null);
+  const [workListRequest, setWorkListRequest] = useState(0);
   const [works, setWorks] = useState([]);
   const [archivedWorks, setArchivedWorks] = useState([]);
   const [savedWorks, setSavedWorks] = useState([]);
@@ -133,7 +140,6 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const [textNote, setTextNote] = useState(null);
   const [toast, setToast] = useState("");
   const [setupVisible, setSetupVisible] = useState(true);
-  const [shareCompleted, setShareCompleted] = useState(false);
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine !== false);
   const requestRef = useRef(null);
   if (!requestRef.current) requestRef.current = createReaderRequestCoordinator();
@@ -270,6 +276,14 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       setLoaded((value) => ({ ...value, runtime: true }));
     } else if (runtimeSettled.reason?.code !== "ERR_CANCELED") {
       setError(errorMessage(runtimeSettled.reason, "This archive could not be opened."));
+      if ([401, 403, 404].includes(runtimeSettled.reason?.response?.status)) {
+        // A definitive access loss wins over concurrent, possibly stale reads.
+        // Local drafts/operation evidence remain preserved outside this view.
+        setRuntime(null); setActiveWork(null); setWorks([]); setArchivedWorks([]); setSavedWorks([]); setResources([]);
+        setLoaded({ runtime: false, works: false, resources: false, archived: false });
+        setLoading(false);
+        return;
+      }
     }
 
     let nextWorks = [];
@@ -438,6 +452,12 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
 
   const beginCompose = useCallback((work = null) => {
     if (!capabilities.canManageWorks) return false;
+    const retained = draftCache.get(String(verseId));
+    if (retained?.draft?.publishAttempt) {
+      setCompose(retained.compose); setDraft(retained.draft); setDraftBaseline("");
+      setDraftError("Check the previous publication before starting another work.");
+      return false;
+    }
     const start = () => {
       const nextDraft = draftForWork(work);
       setCompose({ mode: work ? "edit" : "create", work: work || null });
@@ -448,7 +468,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     if (compose && dirty) return requestTransition(start, "Discard this draft and start another work?");
     start();
     return true;
-  }, [capabilities.canManageWorks, compose, dirty, requestTransition]);
+  }, [capabilities.canManageWorks, compose, dirty, draftCache, requestTransition, verseId]);
 
   const closeCompose = useCallback(() => requestTransition(() => {
     setCompose(null); setDraft(null); setDraftBaseline(""); setDraftError("");
@@ -480,6 +500,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     setDraftError("");
     let effectiveDraft = draft;
     let uploadedWorkFile = false;
+    let createSent = false;
     try {
       // The work and its file retain separate canonical records: first create a
       // protected Resource Core item, then put that same-verse id in Reader
@@ -554,34 +575,83 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         mutationKeys.current.delete(retryCoordinate);
         replaceWork(saved);
       } else {
-        const form = new FormData();
-        form.append("meta", JSON.stringify({
-          verseId, verseType,
-          caption: String(effectiveDraft.body || "").trim().slice(0, 250000),
-          visibility: effectiveDraft.visibility,
-          hashtags: [], contentFamily: "text_only", layoutFamily: "column", focusMode: "reader",
-          reader: { kind: "work", ...reader, discussionEnabled: effectiveDraft.discussionEnabled === true },
-        }));
-        const response = await axios.post("/verses/aesthetic/posts/create", form, {
-          headers: { "Content-Type": "multipart/form-data" },
-        });
-        // A new work held for review is not "published" (8B server checkpoint S).
-        accepted = createResponseOutcome(response.data);
-        const id = response.data?.postId || response.data?.id || response.data?.post?.id;
-        saved = id ? await fetchWork(id) : null;
+        if (effectiveDraft.publishAttempt) {
+          const attempt = effectiveDraft.publishAttempt;
+          if (attempt.failure?.retryAfterAt > Date.now()) {
+            setDraftError(`${attempt.failure.notice} Wait ${Math.ceil((attempt.failure.retryAfterAt - Date.now()) / 1000)} seconds before checking.`);
+            return;
+          }
+          if (attempt.postId) {
+            saved = await fetchWork(attempt.postId);
+            accepted = attempt.outcome;
+          } else {
+            const status = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works`, { params: { lifecycle: "active", limit: 48 } });
+            // The current read projection does not expose the intake key.
+            // A matching title is a clue for the owner, never a commit receipt.
+            const matchingTitle = (status.data?.works || []).some(row => row?.reader?.title === attempt.meta.reader.title);
+            setDraftError(`${attempt.failure?.notice || 'Publication is still unconfirmed.'}${matchingTitle ? " A work with this title is visible in the archive." : " No matching title appeared in this page of the archive."} Your original draft and request are kept; nothing was resent.`);
+            return;
+          }
+        } else {
+          const meta = {
+            verseId, verseType, idempotencyKey: generateIdempotencyKey(),
+            caption: String(effectiveDraft.body || "").trim().slice(0, 250000),
+            visibility: effectiveDraft.visibility,
+            hashtags: [], contentFamily: "text_only", layoutFamily: "column", focusMode: "reader",
+            reader: { kind: "work", ...reader, discussionEnabled: effectiveDraft.discussionEnabled === true },
+          };
+          effectiveDraft = { ...effectiveDraft, publishAttempt: { meta } };
+          setDraft(effectiveDraft);
+          if (!draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline }) || !await recoveryStore.flush()) {
+            effectiveDraft = { ...effectiveDraft, publishAttempt: null };
+            setDraft(effectiveDraft);
+            draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
+            setDraftError("This device could not preserve the publication request. Nothing was sent. Keep this editor open.");
+            return;
+          }
+          const form = new FormData();
+          form.append("meta", JSON.stringify(meta));
+          createSent = true;
+          const response = await axios.post("/verses/aesthetic/posts/create", form, {
+            headers: { "Content-Type": "multipart/form-data" },
+          });
+          // A new work held for review is not "published" (8B server checkpoint S).
+          accepted = response.data?.review?.status === "unknown"
+            ? { outcome: "review_unknown", notice: "Work published. Its current review status could not be checked." }
+            : createResponseOutcome(response.data);
+          const id = response.data?.postId || response.data?.id || response.data?.post?.id;
+          if (!id) throw new Error("Publication could not be confirmed.");
+          effectiveDraft = { ...effectiveDraft, publishAttempt: { meta, postId: id, outcome: accepted } };
+          setDraft(effectiveDraft);
+          draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
+          saved = await fetchWork(id);
+        }
         if (saved) setWorks((current) => mergeReaderPages([saved], current));
       }
       setCompose(null); setDraft(null); setDraftBaseline("");
-      draftCache.delete(String(verseId));
+      draftCache.delete(String(verseId), { confirmed: true });
       if (saved) {
         setActiveWork(saved);
         applyUrl({ section: "archive", topic: nav.topic, workId: saved.id }, { replace: true });
       }
-      if (accepted?.outcome === EDIT_OUTCOME.HELD) raiseNotice(accepted.notice, "review");
-      else raiseNotice(compose.mode === "edit" ? "Changes saved." : "Work published.", "success");
+      if (accepted?.outcome === EDIT_OUTCOME.HELD || accepted?.outcome === "review_unknown") raiseNotice(accepted.notice, "review");
+      else raiseNotice(compose.mode === "edit" ? "Changes saved." : accepted?.outcome === "recovered" ? "Publication confirmed." : "Work published.", "success");
     } catch (err) {
+      const failure = createSent ? readerCreateFailure(err) : null;
+      // A typed pre-commit rejection permits editing. Ambiguity keeps the
+      // exact request; a later click checks, never blindly republishes it.
+      if (createSent && effectiveDraft.publishAttempt && !effectiveDraft.publishAttempt.postId
+        && (failure ? failure.editable : [400, 401, 403, 404, 413, 422, 429].includes(err?.response?.status))) {
+        effectiveDraft = { ...effectiveDraft, publishAttempt: null };
+        setDraft(effectiveDraft);
+        draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
+      } else if (failure && effectiveDraft.publishAttempt) {
+        effectiveDraft = { ...effectiveDraft, publishAttempt: { ...effectiveDraft.publishAttempt, failure } };
+        setDraft(effectiveDraft);
+        draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
+      }
       // Rejection, conflict, and dependency failure all keep the draft.
-      setDraftError(errorMessage(err, uploadedWorkFile
+      setDraftError(failure?.notice || errorMessage(err, uploadedWorkFile
         ? "The file was uploaded and remains attached, but this work could not be saved. Your draft was kept."
         : "This work could not be saved. Your draft was kept."));
     } finally {
@@ -798,8 +868,8 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
 
   const shareArchive = useCallback(async () => {
     if (typeof window === "undefined") return false;
-    const path = readerArchiveShareUrl(window.location.href);
-    const url = `${window.location.origin}${path}`;
+    const url = runtime?.share?.archiveUrl;
+    if (!url) { raiseNotice("The archive link is unavailable. Try again after the archive updates."); return false; }
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ title: runtime?.identity?.title || "Reader archive", url });
@@ -808,14 +878,20 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         await navigator.clipboard.writeText(url);
         showToast("Archive link copied");
       }
-      setShareCompleted(true);
+      if (capabilities.canManageWorks) {
+        try {
+          await axios.post(`/verses/${encodeURIComponent(verseId)}/setupTasks/share-reader/done`, {});
+          const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/runtime`);
+          if (mounted.current) setRuntime(response.data?.runtime || response.data);
+        } catch { raiseNotice("The link was shared, but setup progress could not be confirmed.", "review"); }
+      }
       return true;
     } catch (err) {
       if (err?.name === "AbortError") return false;
-      raiseNotice("The archive link could not be copied. Copy it from your browser's address bar instead.");
+      raiseNotice("The archive link could not be shared. Try again.");
       return false;
     }
-  }, [raiseNotice, runtime?.identity?.title, showToast]);
+  }, [capabilities.canManageWorks, raiseNotice, runtime?.identity?.title, runtime?.share?.archiveUrl, showToast, verseId]);
 
   const shareWork = useCallback((work) => {
     if (String(work?.visibility || "") !== "public") {
@@ -859,6 +935,17 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     });
   }, [capabilities.canEditArchiveIdentity, runtime]);
 
+  const closeIdentityEditor = useCallback(() => {
+    if (!identityEditor || identityEditor.busy) return;
+    const current = runtime?.identity || {};
+    const dirtyIdentity = identityEditor.title !== (current.title || "")
+      || identityEditor.description !== (current.description || "")
+      || JSON.stringify(identityEditor.notes) !== JSON.stringify((current.notes || []).map(({ id, text }) => ({ id, text })));
+    if (!dirtyIdentity) { setIdentityEditor(null); return; }
+    setConfirmAction({ title: "Leave archive identity?", message: "Unsaved changes will be discarded. Changes already saved are kept.",
+      confirmLabel: "Discard unsaved changes", run: () => setIdentityEditor(null) });
+  }, [identityEditor, runtime?.identity]);
+
   // Edit archive identity writes the ARCHIVE DISPLAY NAME and the archive
   // description — never `name`. The official Verse name is canonical Verse
   // identity and stays with the Command/Verse identity path, so renaming the
@@ -869,36 +956,37 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     const description = String(identityEditor.description || "").trim().slice(0, 300);
     if (!title) { setIdentityEditor((value) => ({ ...value, error: "An archive display name is required." })); return; }
     setIdentityEditor((value) => ({ ...value, busy: true, error: "" }));
-    try {
-      if (!identityKey.current) identityKey.current = generateIdempotencyKey();
-      const configPromise = structuredConfigRoutesEnabled()
-        ? submitOwnerConfigMutation({
-          verseId,
-          operations: [
-            { key: "reader", value: { displayName: title } },
-            { key: "tagline", value: description },
-          ],
-          idempotencyKey: identityKey.current,
-        })
-        : axios.patch(`/verses/${encodeURIComponent(verseId)}/admin/config`, {
-          builder_config: { reader: { displayName: title }, tagline: description },
-          idempotencyKey: identityKey.current,
-        });
-      const notes = (identityEditor.notes || []).map((note) => ({ id: note.id || null, text: String(note.text || "").trim() })).filter((note) => note.text);
-      const [configResult, notesResult] = await Promise.all([
-        configPromise,
-        axios.put(`/verses/${encodeURIComponent(verseId)}/reader/notes`, { notes }),
-      ]);
-      void configResult;
+    const config = { displayName: title, description };
+    const notes = (identityEditor.notes || []).map(note => ({ id: note.id || null, text: String(note.text || "").trim() })).filter(note => note.text);
+    const configSignature = JSON.stringify(config);
+    const notesSignature = JSON.stringify(notes);
+    if (identityKey.current?.signature !== configSignature) identityKey.current = { signature: configSignature, key: generateIdempotencyKey() };
+    const [configResult, notesResult] = await Promise.allSettled([
+      identityEditor.savedConfig === configSignature ? Promise.resolve(null) : structuredConfigRoutesEnabled()
+        ? submitOwnerConfigMutation({ verseId, operations: [{ key: "reader", value: config }], idempotencyKey: identityKey.current.key })
+        : axios.patch(`/verses/${encodeURIComponent(verseId)}/admin/config`, { builder_config: { reader: config }, idempotencyKey: identityKey.current.key }),
+      identityEditor.savedNotes === notesSignature ? Promise.resolve(null) : axios.put(`/verses/${encodeURIComponent(verseId)}/reader/notes`, { notes }),
+    ]);
+    const configSaved = configResult.status === "fulfilled";
+    const notesSaved = notesResult.status === "fulfilled";
+    setRuntime(value => value ? { ...value, identity: { ...value.identity,
+      ...(configSaved ? { title, description } : {}),
+      ...(notesSaved && notesResult.value ? { notes: notesResult.value.data?.notes || notes } : {}),
+    } } : value);
+    if (configSaved && notesSaved) {
       identityKey.current = null;
-      setRuntime((value) => ({ ...value, identity: {
-        ...value.identity, title, description, notes: notesResult.data?.notes || value.identity?.notes || [],
-      } }));
       setIdentityEditor(null);
-    } catch (err) {
-      setIdentityEditor((value) => ({ ...value, busy: false, error: errorMessage(err, "Could not update archive identity.") }));
+      raiseNotice("Archive identity saved.", "success");
+    } else {
+      const message = configSaved ? "Name and description saved. Notes could not be confirmed; your edits are kept."
+        : notesSaved ? "Notes saved. Name and description could not be confirmed; your edits are kept."
+        : "Neither change could be confirmed. Your edits are kept.";
+      setIdentityEditor(value => ({ ...value, busy: false, error: message,
+        savedConfig: configSaved ? configSignature : value.savedConfig,
+        savedNotes: notesSaved ? notesSignature : value.savedNotes,
+      }));
     }
-  }, [identityEditor, verseId]);
+  }, [identityEditor, raiseNotice, verseId]);
 
   const uploadReaderAvatar = useCallback(async (file) => {
     if (!file) throw new Error("Choose an image to upload.");
@@ -948,10 +1036,20 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   }, [capabilities.canEditCuratorProfile, runtime]);
 
   const closeCuratorEditor = useCallback(() => {
-    const staged = curatorEditor?.stagedAvatarResourceId;
-    setCuratorEditor(null);
-    if (staged) void discardReaderAvatar(staged);
-  }, [curatorEditor?.stagedAvatarResourceId, discardReaderAvatar]);
+    if (!curatorEditor || curatorEditor.busy || curatorEditor.avatarBusy) return;
+    const finish = () => {
+      setCuratorEditor(null);
+      // A successful profile half finalized the avatar; never discard it
+      // merely because the separate favourites half failed.
+      if (curatorEditor.stagedAvatarResourceId) void discardReaderAvatar(curatorEditor.stagedAvatarResourceId);
+    };
+    const current = runtime?.identity?.curator || {};
+    const changed = curatorEditor.avatarChanged || ["displayName", "bio"].some(key => curatorEditor[key] !== (current[key] || ""))
+      || ["links", "favouriteWorkIds"].some(key => JSON.stringify(curatorEditor[key] || []) !== JSON.stringify(current[key] || []));
+    if (!changed) { finish(); return; }
+    setConfirmAction({ title: "Leave curator profile?", message: "Unsaved changes will be discarded. Changes already saved are kept.",
+      confirmLabel: "Discard unsaved changes", run: finish });
+  }, [curatorEditor, discardReaderAvatar, runtime?.identity?.curator]);
 
   const selectCuratorAvatar = useCallback(async (file) => {
     if (!curatorEditor || curatorEditor.avatarBusy || curatorEditor.busy) return;
@@ -1014,7 +1112,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     }
     setCuratorEditor((value) => ({ ...value, busy: true, error: "" }));
     try {
-      const [response, favouritesResponse] = await Promise.all([
+      const [response, favouritesResponse] = await Promise.allSettled([
         axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/curator/me`, {
           displayName,
           bio,
@@ -1030,15 +1128,18 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
           workIds: (curatorEditor.favouriteWorkIds || []).slice(0, 3),
         }),
       ]);
-      const curator = response.data?.curator || null;
+      const profileSaved = response.status === "fulfilled";
+      const favouritesSaved = favouritesResponse.status === "fulfilled";
+      const curator = profileSaved ? response.value.data?.curator : null;
+      const favouriteWorkIds = favouritesSaved ? favouritesResponse.value.data?.favouriteWorkIds || [] : null;
       if (curator) {
-        curator.favouriteWorkIds = favouritesResponse.data?.favouriteWorkIds || [];
+
         setRuntime((value) => {
           if (!value) return value;
           const sameViewer = String(value.viewer?.subaccountId || "") === String(curator.subaccountId || "");
           return {
             ...value,
-            identity: { ...value.identity, curator },
+            identity: { ...value.identity, curator: { ...curator, favouriteWorkIds: favouriteWorkIds ?? value.identity?.curator?.favouriteWorkIds ?? [] } },
             ...(sameViewer ? { viewer: {
               ...value.viewer,
               displayName: curator.displayName,
@@ -1049,8 +1150,20 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
           };
         });
       }
-      setCuratorEditor(null);
-      raiseNotice("Curator profile saved.", "success");
+      if (!curator && favouriteWorkIds) setRuntime(value => ({ ...value, identity: { ...value.identity,
+        curator: { ...value.identity?.curator, favouriteWorkIds },
+      } }));
+      if (profileSaved && favouritesSaved) {
+        setCuratorEditor(null);
+        raiseNotice("Curator profile saved.", "success");
+      } else {
+        setCuratorEditor(value => ({ ...value, busy: false,
+          ...(profileSaved ? { avatarChanged: false, stagedAvatarResourceId: null } : {}),
+          error: profileSaved ? "Profile saved. Favourite works could not be confirmed; your choices are kept."
+            : favouritesSaved ? "Favourite works saved. Profile changes could not be confirmed; your edits are kept."
+            : "Neither change could be confirmed. Your edits are kept.",
+        }));
+      }
     } catch (err) {
       setCuratorEditor((value) => ({
         ...value, busy: false, error: errorMessage(err, "Could not update the curator profile."),
@@ -1283,13 +1396,9 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     return () => window.clearInterval(timer);
   }, [activeWork, compose, nav.section, verseId]);
 
-  const setupTasks = useMemo(() => deriveReaderSetupState({
-    tasks: manifest?.recipe?.firstRunTasks,
-    description: runtime?.identity?.description,
-    works,
-    resources,
-    shareCompleted,
-  }), [manifest, resources, runtime?.identity?.description, shareCompleted, works]);
+  // The server observes all pages and durable completion, unlike this loaded
+  // collection. An unavailable projection is not a false unfinished checklist.
+  const setupTasks = Array.isArray(runtime?.setup) ? runtime.setup : [];
 
   const activateSetupTask = useCallback((task) => {
     if (!task || task.done) return;
@@ -1310,15 +1419,19 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     generation,
     actions: {
       "new-work": () => beginCompose(null),
+      "feature-work": () => requestTransition(() => {
+        setSection("archive");
+        setWorkListRequest(value => value + 1);
+      }),
       "open-references": () => setSection("references"),
       "add-reference": openAddReference,
       "edit-profile": openIdentityEditor,
       "edit-curator": () => { setSection("curator"); openCuratorEditor(); },
       "open-curator": () => setSection("curator"),
       "share-archive": () => { void shareArchive(); },
-      "view-setup": () => { setSection("archive"); setSetupVisible(true); },
+      "view-setup": () => emitIntent?.({ type: "OPEN_COMMAND_PANEL", from: "ReaderRuntimeModel", payload: { initialSection: "setup" } }),
     },
-  }), [beginCompose, generation, openAddReference, openCuratorEditor, openIdentityEditor, setSection, shareArchive, verseId]);
+  }), [requestTransition, beginCompose, emitIntent, generation, openAddReference, openCuratorEditor, openIdentityEditor, setSection, shareArchive, verseId]);
 
   // A success confirmation is transient; a failure stays until the reader
   // dismisses it or a newer result replaces it.
@@ -1351,15 +1464,16 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     },
     semantic: { capabilities, topicPresets, setupTasks },
     presentation: {
-      nav, activeWork, compose, draft, dirty, draftError, pending, discard, confirmAction,
+      nav, workListRequest, activeWork, compose, draft, dirty, draftError, pending, discard, confirmAction,
       identityEditor, curatorEditor, profileOverlay, discussion, setupVisible, textNote, toast, notice,
     },
     actions: {
+      exitToMain: () => requestTransition(() => emitIntent?.({ type: "EXIT_VERSE", from: "ReaderFrame" }), "Discard this draft and exit the Verse?"),
       load, loadMore, loadMoreArchived, loadMoreResources, retryWorks, retryResources, retryAll,
       setSection, setTopic, openWork, closeWork, beginCompose, closeCompose,
       setDraft, saveDraft, featureWork, requestArchive, requestRestore, requestDelete,
       confirmDiscard, cancelDiscard, acceptConfirm, cancelConfirm: () => setConfirmAction(null),
-      setIdentityEditor, openIdentityEditor, saveIdentity,
+      setIdentityEditor, openIdentityEditor, closeIdentityEditor, saveIdentity,
       setCuratorEditor, openCuratorEditor, closeCuratorEditor, selectCuratorAvatar, removeCuratorAvatar, saveCuratorProfile,
       loadSavedWorks, toggleSave,
       openProfile, closeProfile, setProfileOverlay,

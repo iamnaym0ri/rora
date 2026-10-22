@@ -1,0 +1,46 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-design.config.ts -g preview V2 1 200
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:28264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:29892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 1 200 (31.7s)
+
+
+  1) tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 1 200 
+
+    Error: Authorized preview · local until applied
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+      401 |       for (const box of result.boxes) {
+      402 |         expect(box.outside, box.label).toBe(false);
+    > 403 |         expect(box.textOutside, box.label).toBe(false);
+          |                                            ^
+      404 |         expect(box.scrollWidth, box.label).toBeLessThanOrEqual(box.width + 1);
+      405 |       }
+      406 |       await expect(studio.locator('.dsx-scope')).toContainText('Entire Verse');
+        at C:\rw\main-b4\rora-frontend\tests\visual\reader-layout-design-studio-apply.spec.ts:403:44
+
+    Error Context: test-results\verse-b6-design\reader-layout-design-studi-df441-eadability-preview-V2-1-200\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6-design\reader-layout-design-studi-df441-eadability-preview-V2-1-200\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6-design\reader-layout-design-studi-df441-eadability-preview-V2-1-200\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 1 200 

@@ -1,0 +1,875 @@
+{
+  "route": "/verse/foundry-community-map/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "rows": [
+    {
+      "text": "Back",
+      "r": {
+        "x": 12,
+        "y": 40,
+        "width": 44,
+        "height": 44,
+        "top": 40,
+        "right": 56,
+        "bottom": 84,
+        "left": 12
+      }
+    },
+    {
+      "text": "Open Verse menu",
+      "r": {
+        "x": 328,
+        "y": 40,
+        "width": 44,
+        "height": 44,
+        "top": 40,
+        "right": 372,
+        "bottom": 84,
+        "left": 328
+      }
+    },
+    {
+      "text": "Shared observations 2",
+      "r": {
+        "x": 50,
+        "y": 152.71112060546875,
+        "width": 206.22222900390625,
+        "height": 30,
+        "top": 152.71112060546875,
+        "right": 256.22222900390625,
+        "bottom": 182.71112060546875,
+        "left": 50
+      }
+    },
+    {
+      "text": "Earlier messages",
+      "r": {
+        "x": 159.5111083984375,
+        "y": -2590.7333984375,
+        "width": 55.02222442626953,
+        "height": 44,
+        "top": -2590.7333984375,
+        "right": 214.53333282470703,
+        "bottom": -2546.7333984375,
+        "left": 159.5111083984375
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -2467.022216796875,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -2467.022216796875,
+        "right": 345.3333435058594,
+        "bottom": -2423.022216796875,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -2382.42236328125,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -2382.42236328125,
+        "right": 345.3333435058594,
+        "bottom": -2338.42236328125,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -2325.822265625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -2325.822265625,
+        "right": 345.3333435058594,
+        "bottom": -2281.822265625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -2269.22216796875,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -2269.22216796875,
+        "right": 345.3333435058594,
+        "bottom": -2225.22216796875,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -2212.622314453125,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -2212.622314453125,
+        "right": 345.3333435058594,
+        "bottom": -2168.622314453125,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -2156.022216796875,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -2156.022216796875,
+        "right": 345.3333435058594,
+        "bottom": -2112.022216796875,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -2099.42236328125,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -2099.42236328125,
+        "right": 345.3333435058594,
+        "bottom": -2055.42236328125,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -2042.822265625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -2042.822265625,
+        "right": 345.3333435058594,
+        "bottom": -1998.822265625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1986.2222900390625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1986.2222900390625,
+        "right": 345.3333435058594,
+        "bottom": -1942.2222900390625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1929.622314453125,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1929.622314453125,
+        "right": 345.3333435058594,
+        "bottom": -1885.622314453125,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1873.022216796875,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1873.022216796875,
+        "right": 345.3333435058594,
+        "bottom": -1829.022216796875,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1816.4222412109375,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1816.4222412109375,
+        "right": 345.3333435058594,
+        "bottom": -1772.4222412109375,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1759.822265625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1759.822265625,
+        "right": 345.3333435058594,
+        "bottom": -1715.822265625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1703.2222900390625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1703.2222900390625,
+        "right": 345.3333435058594,
+        "bottom": -1659.2222900390625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1646.622314453125,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1646.622314453125,
+        "right": 345.3333435058594,
+        "bottom": -1602.622314453125,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1590.022216796875,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1590.022216796875,
+        "right": 345.3333435058594,
+        "bottom": -1546.022216796875,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1533.4222412109375,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1533.4222412109375,
+        "right": 345.3333435058594,
+        "bottom": -1489.4222412109375,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1476.822265625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1476.822265625,
+        "right": 345.3333435058594,
+        "bottom": -1432.822265625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1420.2222900390625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1420.2222900390625,
+        "right": 345.3333435058594,
+        "bottom": -1376.2222900390625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1363.622314453125,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1363.622314453125,
+        "right": 345.3333435058594,
+        "bottom": -1319.622314453125,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1307.022216796875,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1307.022216796875,
+        "right": 345.3333435058594,
+        "bottom": -1263.022216796875,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1250.4222412109375,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1250.4222412109375,
+        "right": 345.3333435058594,
+        "bottom": -1206.4222412109375,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1193.822265625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1193.822265625,
+        "right": 345.3333435058594,
+        "bottom": -1149.822265625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1137.2222900390625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1137.2222900390625,
+        "right": 345.3333435058594,
+        "bottom": -1093.2222900390625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1080.6221923828125,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1080.6221923828125,
+        "right": 345.3333435058594,
+        "bottom": -1036.6221923828125,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -1024.022216796875,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -1024.022216796875,
+        "right": 345.3333435058594,
+        "bottom": -980.022216796875,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -967.4222412109375,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -967.4222412109375,
+        "right": 345.3333435058594,
+        "bottom": -923.4222412109375,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -910.822265625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -910.822265625,
+        "right": 345.3333435058594,
+        "bottom": -866.822265625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -854.2222290039062,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -854.2222290039062,
+        "right": 345.3333435058594,
+        "bottom": -810.2222290039062,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -797.6222534179688,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -797.6222534179688,
+        "right": 345.3333435058594,
+        "bottom": -753.6222534179688,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -741.022216796875,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -741.022216796875,
+        "right": 345.3333435058594,
+        "bottom": -697.022216796875,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -684.4222412109375,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -684.4222412109375,
+        "right": 345.3333435058594,
+        "bottom": -640.4222412109375,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -627.822265625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -627.822265625,
+        "right": 345.3333435058594,
+        "bottom": -583.822265625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -571.2222290039062,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -571.2222290039062,
+        "right": 345.3333435058594,
+        "bottom": -527.2222290039062,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -514.6222534179688,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -514.6222534179688,
+        "right": 345.3333435058594,
+        "bottom": -470.62225341796875,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -458.0222473144531,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -458.0222473144531,
+        "right": 345.3333435058594,
+        "bottom": -414.0222473144531,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -401.4222412109375,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -401.4222412109375,
+        "right": 345.3333435058594,
+        "bottom": -357.4222412109375,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -344.8222351074219,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -344.8222351074219,
+        "right": 345.3333435058594,
+        "bottom": -300.8222351074219,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -288.22222900390625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -288.22222900390625,
+        "right": 345.3333435058594,
+        "bottom": -244.22222900390625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -231.62222290039062,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -231.62222290039062,
+        "right": 345.3333435058594,
+        "bottom": -187.62222290039062,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -175.02223205566406,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -175.02223205566406,
+        "right": 345.3333435058594,
+        "bottom": -131.02223205566406,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -118.42222595214844,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -118.42222595214844,
+        "right": 345.3333435058594,
+        "bottom": -74.42222595214844,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -61.82222366333008,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -61.82222366333008,
+        "right": 345.3333435058594,
+        "bottom": -17.822223663330078,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": -5.222222328186035,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": -5.222222328186035,
+        "right": 345.3333435058594,
+        "bottom": 38.777777671813965,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": 51.37778091430664,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": 51.37778091430664,
+        "right": 345.3333435058594,
+        "bottom": 95.37778091430664,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": 107.977783203125,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": 107.977783203125,
+        "right": 345.3333435058594,
+        "bottom": 151.977783203125,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": 164.57778930664062,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": 164.57778930664062,
+        "right": 345.3333435058594,
+        "bottom": 208.57778930664062,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": 209.57778930664062,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": 209.57778930664062,
+        "right": 345.3333435058594,
+        "bottom": 253.57778930664062,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": 254.57778930664062,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": 254.57778930664062,
+        "right": 345.3333435058594,
+        "bottom": 298.5777893066406,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": "Open fixture-study.png",
+      "r": {
+        "x": 70,
+        "y": 254.2666778564453,
+        "width": 288.0444641113281,
+        "height": 288.0444641113281,
+        "top": 254.2666778564453,
+        "right": 358.0444641113281,
+        "bottom": 542.3111419677734,
+        "left": 70
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": 249.1777801513672,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": 249.1777801513672,
+        "right": 345.3333435058594,
+        "bottom": 293.1777801513672,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": "Retry image preview",
+      "r": {
+        "x": 232.81666564941406,
+        "y": 597.1111450195312,
+        "width": 44,
+        "height": 44,
+        "top": 597.1111450195312,
+        "right": 276.81666564941406,
+        "bottom": 641.1111450195312,
+        "left": 232.81666564941406
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": 606.022216796875,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": 606.022216796875,
+        "right": 345.3333435058594,
+        "bottom": 650.022216796875,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 162.75555419921875,
+        "y": 718.822265625,
+        "width": 182.57778930664062,
+        "height": 44,
+        "top": 718.822265625,
+        "right": 345.3333435058594,
+        "bottom": 762.822265625,
+        "left": 162.75555419921875
+      }
+    },
+    {
+      "text": "Message Shared observations 2",
+      "r": {
+        "x": 16.711111068725586,
+        "y": 679.2888793945312,
+        "width": 350.5777893066406,
+        "height": 44,
+        "top": 679.2888793945312,
+        "right": 367.2889003753662,
+        "bottom": 723.2888793945312,
+        "left": 16.711111068725586
+      }
+    },
+    {
+      "text": "Attach a file",
+      "r": {
+        "x": 16.711111068725586,
+        "y": 727.2888793945312,
+        "width": 44,
+        "height": 44,
+        "top": 727.2888793945312,
+        "right": 60.711111068725586,
+        "bottom": 771.2888793945312,
+        "left": 16.711111068725586
+      }
+    },
+    {
+      "text": "Choose a GIF",
+      "r": {
+        "x": 66.71111297607422,
+        "y": 727.2888793945312,
+        "width": 44,
+        "height": 44,
+        "top": 727.2888793945312,
+        "right": 110.71111297607422,
+        "bottom": 771.2888793945312,
+        "left": 66.71111297607422
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 15.711111068725586,
+        "y": 748.7888793945312,
+        "width": 1,
+        "height": 1,
+        "top": 748.7888793945312,
+        "right": 16.711111068725586,
+        "bottom": 749.7888793945312,
+        "left": 15.711111068725586
+      }
+    },
+    {
+      "text": "Send message",
+      "r": {
+        "x": 323.2889099121094,
+        "y": 727.2888793945312,
+        "width": 44,
+        "height": 44,
+        "top": 727.2888793945312,
+        "right": 367.2889099121094,
+        "bottom": 771.2888793945312,
+        "left": 323.2889099121094
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/de0784b7-72e0-4943-8503-0b47ff4194ec",
+      "naturalWidth": 512,
+      "naturalHeight": 512
+    }
+  ],
+  "inert": false,
+  "inputs": [
+    {
+      "label": "Message Shared observations 2",
+      "placeholder": "Message Shared observations 2…",
+      "type": "textarea"
+    },
+    {
+      "label": null,
+      "placeholder": "",
+      "type": "file"
+    }
+  ],
+  "text": "Kiln Assembly\nChannels\nPeople\nMaterial\nReferences\nShared observations 2\n\nA place for thoughtful conversation.\n\nLE\nLena\nOct 21 · 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 · 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 · 02:28 UTC\nMedia study: authorized\nMedia study: denied\nImage preview unavailable\nMedia study: withheld"
+}

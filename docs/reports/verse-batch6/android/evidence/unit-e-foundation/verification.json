@@ -1,0 +1,47 @@
+{
+  "productSource": "583d8b0263d02f268a0adbb54e3d326757a6df57",
+  "evidence": "C/I only",
+  "distinctBrowserCasesPassed": 21,
+  "browserRuns": {
+    "browser-corrected.txt": {
+      "passed": 20,
+      "failed": 1,
+      "failure": "cold bootstrap before gallery; test45s cap"
+    },
+    "browser-cold-retry.txt": {
+      "passed": 1,
+      "timeoutSeconds": 120
+    }
+  },
+  "earlierRuns": {
+    "browser-first.txt": "7pass/2Cabinet geometry defects, fixed",
+    "browser-second.txt": "14pass; percentage text-scale superseded",
+    "browser-final.txt": "20pass/1wrong Setup locator; corrected",
+    "browser-cancelled-setup.txt": "interrupted after wrongCWD edit attempt; excluded"
+  },
+  "screenshots": 21,
+  "nodeShareTestPassed": 1,
+  "commandGate": {
+    "isolation": 17,
+    "operations": 18,
+    "freezePassed": 9552,
+    "freezeTotal": 9561,
+    "intentionalDeltas": 9
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 3,
+    "warningsEqualBaseline": true
+  },
+  "legal": {
+    "activationAllowed": false,
+    "changedBindings": [
+      "rora-frontend/src/verseNav.jsx"
+    ],
+    "inheritedIssues": 4
+  },
+  "phoneBuild": false,
+  "phoneInstall": false,
+  "physicalEvidence": false,
+  "ownerAccepted": false
+}

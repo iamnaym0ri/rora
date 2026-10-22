@@ -1,7 +1,11 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({ post: null, participant: true, seatError: false, writes: [], moderation: [], outcome: 'updated', seats: 0 }));
-vi.mock('../shared/db.js', () => ({ supabase: { async rpc(name, args) {
+vi.mock('../shared/db.js', () => ({ supabase: {
+  // VERSE-B6 Q5: the edit path reads the Verse mute; this harness has no Verse
+  // row, so no one is muted (tests/verseB6MainSeamMuteEdit.test.mjs covers it).
+  from() { const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: null, error: null }) }; return q; },
+  async rpc(name, args) {
   if (name !== 'mutate_owned_rora_comment_v1') throw new Error(`Unexpected RPC ${name}`);
   h.writes.push(args);
   return { error: null, data: { outcome: h.outcome, result: { id: 90, post_id: 100, user_id: 8,

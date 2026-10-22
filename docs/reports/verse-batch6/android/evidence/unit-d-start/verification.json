@@ -1,0 +1,2574 @@
+{
+  "source": "0dbc5d11a39d6d02930b22339b5ccfdb62b05f87",
+  "unitCSource": "56504e6f18b1e0e69a543ab235a31d847904b66e",
+  "fixtureSha256": "2d2eb9f801912eb93600b0bd83ad837fe88679d7134e41b50ba7481677009805",
+  "ordinarySha256": "fb7e002c2eca14c911e834c43be67cefe54dbf6eb97e8bcce5c51a9ee8fae79e",
+  "matrix": [
+    {
+      "layout": "switchboard",
+      "palette": "foundry",
+      "captures": 9,
+      "boxes": 148,
+      "paintedEnabledRoles": 233,
+      "unpaintedExcluded": 24,
+      "minContrast": 5.078599316373095,
+      "fields": [
+        {
+          "surface": "search-200-keyboard",
+          "fieldBottom": 237.4666633605957,
+          "sendBottom": null,
+          "visible": 474
+        },
+        {
+          "surface": "composer-100-keyboard",
+          "fieldBottom": 413.2889099121094,
+          "sendBottom": 461.2889099121094,
+          "visible": 474
+        },
+        {
+          "surface": "composer-200-keyboard",
+          "fieldBottom": 413.2889099121094,
+          "sendBottom": 461.2889099121094,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "layout": "switchboard",
+      "palette": "porcelain",
+      "captures": 9,
+      "boxes": 125,
+      "paintedEnabledRoles": 245,
+      "unpaintedExcluded": 12,
+      "minContrast": 5.0394816490658805,
+      "fields": [
+        {
+          "surface": "search-200-keyboard",
+          "fieldBottom": 241.37777709960938,
+          "sendBottom": null,
+          "visible": 474
+        },
+        {
+          "surface": "composer-100-keyboard",
+          "fieldBottom": 413.2889099121094,
+          "sendBottom": 461.2889099121094,
+          "visible": 474
+        },
+        {
+          "surface": "composer-200-keyboard",
+          "fieldBottom": 413.2889099121094,
+          "sendBottom": 461.2889099121094,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "layout": "stage_forward_rail",
+      "palette": "foundry",
+      "captures": 9,
+      "boxes": 189,
+      "paintedEnabledRoles": 289,
+      "unpaintedExcluded": 12,
+      "minContrast": 5.078599316373095,
+      "fields": [
+        {
+          "surface": "search-200-keyboard",
+          "fieldBottom": 304.66667556762695,
+          "sendBottom": null,
+          "visible": 474
+        },
+        {
+          "surface": "composer-100-keyboard",
+          "fieldBottom": 413.2889099121094,
+          "sendBottom": 461.2889099121094,
+          "visible": 474
+        },
+        {
+          "surface": "composer-200-keyboard",
+          "fieldBottom": 413.2889099121094,
+          "sendBottom": 461.2889099121094,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "layout": "stage_forward_rail",
+      "palette": "porcelain",
+      "captures": 9,
+      "boxes": 189,
+      "paintedEnabledRoles": 289,
+      "unpaintedExcluded": 12,
+      "minContrast": 5.0394816490658805,
+      "fields": [
+        {
+          "surface": "search-200-keyboard",
+          "fieldBottom": 308.5777893066406,
+          "sendBottom": null,
+          "visible": 474
+        },
+        {
+          "surface": "composer-100-keyboard",
+          "fieldBottom": 413.2889099121094,
+          "sendBottom": 461.2889099121094,
+          "visible": 474
+        },
+        {
+          "surface": "composer-200-keyboard",
+          "fieldBottom": 413.2889099121094,
+          "sendBottom": 461.2889099121094,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "layout": "community_map",
+      "palette": "foundry",
+      "captures": 9,
+      "boxes": 212,
+      "paintedEnabledRoles": 373,
+      "unpaintedExcluded": 24,
+      "minContrast": 5.078599316373095,
+      "fields": [
+        {
+          "surface": "search-200-keyboard",
+          "fieldBottom": 237.4666633605957,
+          "sendBottom": null,
+          "visible": 474
+        },
+        {
+          "surface": "composer-100-keyboard",
+          "fieldBottom": 413.2889099121094,
+          "sendBottom": 461.2889099121094,
+          "visible": 474
+        },
+        {
+          "surface": "composer-200-keyboard",
+          "fieldBottom": 413.2889099121094,
+          "sendBottom": 461.2889099121094,
+          "visible": 474
+        }
+      ]
+    },
+    {
+      "layout": "community_map",
+      "palette": "porcelain",
+      "captures": 9,
+      "boxes": 189,
+      "paintedEnabledRoles": 385,
+      "unpaintedExcluded": 12,
+      "minContrast": 5.0394816490658805,
+      "fields": [
+        {
+          "surface": "search-200-keyboard",
+          "fieldBottom": 241.37777709960938,
+          "sendBottom": null,
+          "visible": 474
+        },
+        {
+          "surface": "composer-100-keyboard",
+          "fieldBottom": 413.2889099121094,
+          "sendBottom": 461.2889099121094,
+          "visible": 474
+        },
+        {
+          "surface": "composer-200-keyboard",
+          "fieldBottom": 413.2889099121094,
+          "sendBottom": 461.2889099121094,
+          "visible": 474
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "path": "assets/public/assets/1-C5gXzlRd.png",
+      "sha256": "50e00a1fbfb81bf032f85692d1788bd3e55e633cbc08c1f0710c9b6186937e1f",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/DesignStudioRuntime-s-_s0vOR.css",
+      "sha256": "e90d8a949c9defa6ff5c0683b6ed457c8b573a93d1557df7f2d2411479774c5d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/RoraSM-BKTRAio9.png",
+      "sha256": "73101a2fcbf60cbe869a7b47ba3f14ad266358e13bb5e095bae8d518b72be952",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/feed-msBbOH2-.png",
+      "sha256": "273c9601e81c3855c198fc0032fa88c3e20b250d2e4daff21a2aebcf08cc5cc9",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/inherit.reset.v1-DsxXADiu.js",
+      "sha256": "5ab7f8b6b648d446946b333c5e53dc25a0e563d8eaaee97a6b2eaa65c20197f1",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/messages-pOMm6UA2.png",
+      "sha256": "575b2a074942c4d6d83d20c042e34b0c7dddd2144568edb944eba001ed61de9b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/overview-BaVPC4ei.png",
+      "sha256": "d02fdfebbd5363030522b071838ac5e18deb5cb388203fbca09f97df693d15b3",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/profile-D4f79lfP.png",
+      "sha256": "098ab5054f6655b47e07e0626ffb54242fc0c919fe652fa99584eee2c06a55ec",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/star-Dh0mySMb.png",
+      "sha256": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/verses-6fkRDvQJ.png",
+      "sha256": "fac3b54ec86d74c68553011acf0107ec91c581f77127292b3c8a30f63b836da8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/brand/default-avatar.png",
+      "sha256": "6bddad6ba68da94502dd0cfdcc14fa111d2a31357d10801ab8fb6804bf0967d1",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/cordova.js",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matchesNative": true,
+      "matchesDist": null
+    },
+    {
+      "path": "assets/public/cordova_plugins.js",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matchesNative": true,
+      "matchesDist": null
+    },
+    {
+      "path": "assets/public/favi1.png",
+      "sha256": "f55aebd4985d6996aa0669ef70ea3100c399f53d3b203e470fa3b3617ce52ed8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/archivo-latin-ext-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLyTOxK-vA.woff2",
+      "sha256": "ff4f17d21930e36d6d93baba663e624cb767afc3feebf7adaebd82242638de05",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/archivo-latin-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+      "sha256": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2",
+      "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2",
+      "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-ext-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtGmSq17w.woff2",
+      "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/cormorant-garamond-latin-ext-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKgS4.woff2",
+      "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/courgette-latin-ext-wEO_EBrAnc9BLjLQAUk1WPoK7Es.woff2",
+      "sha256": "a84585ac0d44e4360d098762f3de16e9aa2faa370741ac3a61d366f8e3742b05",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/courgette-latin-wEO_EBrAnc9BLjLQAUk1VvoK.woff2",
+      "sha256": "405773c896e1955562d347744121c4bdfb078188d311b13fcb6471444d191400",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/delius-swash-caps-latin-oY1E8fPLr7v4JWCExZpWebxVKORpXUeaIGY.woff2",
+      "sha256": "781420e7df26291f584fa1d2f2f51caf69f96f2af87cb3b4616022d621c34722",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/edu-au-vic-wa-nt-pre-latin-ext-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwK3zFPJA.woff2",
+      "sha256": "07b6bdeac36b7a56ead0670f931dc137766255f4e31eb2c31ecfb01941830ad1",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/edu-au-vic-wa-nt-pre-latin-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwE3zE.woff2",
+      "sha256": "1d6611dd2098babd1555667016171f22eaa72601eceb448f9e59293c05627a98",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin--F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+      "sha256": "08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+      "sha256": "01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2",
+      "sha256": "0d1f0b8d0722224e32e9f28261bdc86c79115be73444ae5eceb73976a1bcdf83",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin-ext--F63fjptAgt5VM-kVkqdyU8n1iEq129k.woff2",
+      "sha256": "6bc0f226a5b7884a8170e3f62c63d7675609d4631bdc5931b5cdab81821f00eb",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2",
+      "sha256": "6bb06407c97584b0867a959e05e8874693bfeb8c317de190811c51598f2d99ea",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2",
+      "sha256": "32057cf50dd14bdb21a2c93766c4a2c43e4abe688ea3922df3203cac7751a98b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-sans-latin-ext-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2",
+      "sha256": "d160e20920ae4d6556518d352d3af27a74e9b0de3d8fe17b1c1044fc75aa2f81",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/ibm-plex-sans-latin-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+      "sha256": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/inter-latin-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/inter-latin-ext-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+      "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/jetbrains-mono-latin-ext-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx7cwhsk.woff2",
+      "sha256": "db5ff4db83e580426280e9337a58dc57d3a83784a1b03ad80914651594441d52",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/jetbrains-mono-latin-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2",
+      "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/archivo.OFL.txt",
+      "sha256": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/cormorant-garamond.OFL.txt",
+      "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/courgette.OFL.txt",
+      "sha256": "0836fd874230b17f840efcf7d3bb529f5a7b5befbfeef94478519cfe2d8551c2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/delius-swash-caps.OFL.txt",
+      "sha256": "d8eb8611f8c98d20cbf18a28425652d6022dc2a5cca15026b920f1f2bc92a612",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/edu-au-vic-wa-nt-pre.OFL.txt",
+      "sha256": "11a98fa66908aa244c7608443d945dd50e2821d879bb25b5897ffc8f94712688",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/ibm-plex-mono.OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/ibm-plex-sans.OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/inter.OFL.txt",
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/jetbrains-mono.OFL.txt",
+      "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/montserrat.OFL.txt",
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/newsreader.OFL.txt",
+      "sha256": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/pacifico.OFL.txt",
+      "sha256": "a47e5daeda73568969395c656823102678f2eefb0d7d7ecb47aac4cc17e42204",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/playwrite-is.OFL.txt",
+      "sha256": "0370f5946020846b0ca65e44950d11411ea3bd3c4c0d755916470f9f96cd8cb8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/sora.OFL.txt",
+      "sha256": "ba0b9729c9428ba79a0459ab8ec575791b51509dbec213e383d0316d37fec299",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/space-grotesk.OFL.txt",
+      "sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/space-mono.OFL.txt",
+      "sha256": "8e4ee42b2553e1e01504e61cb0d46d148cd8c9e5eacaa3622a7df2d4f2955b9f",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/licenses/spectral.OFL.txt",
+      "sha256": "501d6ceca8e552630fe3aa9442b9a818565680a1a2f79f3fb8c13d6f309a9e98",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-JTUQjIg1_i6t8kCHKm459WxRyS7m.woff2",
+      "sha256": "0eb22e3d769a66a92dbd82e3aefa5740e5bc21afa4485f62f92b22656d49182a",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2",
+      "sha256": "06b16db7a969135d48d38c49183be7fb88d4452e2a3011957c7851941f4e4879",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-ext-JTUQjIg1_i6t8kCHKm459WxRxy7mw9c.woff2",
+      "sha256": "9f7c3dc0c1fdbc8b09d53d1beb4aca048a5aff376ac5423878e03e83e89a7fe8",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/montserrat-latin-ext-JTUSjIg1_i6t8kCHKm459Wdhyzbi.woff2",
+      "sha256": "54d9a78b7ff60b689ad9f3017ffac8547b5d871afec733f6c1c3ae36577ee504",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbNJYQ.woff2",
+      "sha256": "62981321d9a3cc7a61a73792729043703fd6112da86e8ec848bb57f088578757",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYYzbA.woff2",
+      "sha256": "48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-ext-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbDJYQraA.woff2",
+      "sha256": "ac6fa9ed533278f4c8fd3ae44a1fc78c7df736040237ab86fc1160d020af0af2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/newsreader-latin-ext-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYgzbBZD.woff2",
+      "sha256": "d8c263970d52e0b94b3d5d4250d5962fe39f8f3b6fa9ad13b406d73ff3f4b036",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/pacifico-latin-FwZY7-Qmy14u9lezJ-6H6Mk.woff2",
+      "sha256": "99ec044ad9040a708e38f90ebd5984ca03fc46afeee26d5c77c4769c66ed89e2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/pacifico-latin-ext-FwZY7-Qmy14u9lezJ-6J6MmTpA.woff2",
+      "sha256": "0e2fe23a0a87bf572e6463b29ea7782e1898d87d6399698ad9fb40b676e13758",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/playwrite-is-fallback-JTUQjI4o_SGg9lecLGptrD1hyw.woff2",
+      "sha256": "6ca245c3989f1f3dd08e2937727c0a4722e74b1d32869151a3241a32e11f0f05",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/rora-fonts.css",
+      "sha256": "86c2d9846914a122102eaabcaf03216e4a0ba8d9f121f43390e491e673ea7a2b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/sora-latin-ext-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwWa-xsaQ.woff2",
+      "sha256": "08e1ba85bcb55277782f56766af09467dfe18cbeea49704203100c5797ac4cc5",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/sora-latin-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-x.woff2",
+      "sha256": "811e11966d29f3a01fcb19b087b61ac067d380665a55aebb7fcdf2cda95e4a93",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/space-grotesk-latin-V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2",
+      "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/space-grotesk-latin-ext-V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2",
+      "sha256": "952dddb45d2f96f71cbf3b7f510b24379afc3c89ea02fcf89d377b45d62c0166",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-ext-i7dMIFZifjKcF5UAWdDRaPpZUFuaHjyV.woff2",
+      "sha256": "52edd9a8959ec3e68d618e2a4757182c0e61bfeea61679850cad8744a68cadf3",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-ext-i7dPIFZifjKcF5UAWdDRYE98RWq7.woff2",
+      "sha256": "44ad50c760fa8f5b62da3d489edb40adebabaf97988b9b0adbbc3f0be859050a",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-i7dMIFZifjKcF5UAWdDRaPpZUFWaHg.woff2",
+      "sha256": "2d46bd159b53f55c41167a4f1540a074649464194fd1e416f5b4694a6c0f282c",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/space-mono-latin-i7dPIFZifjKcF5UAWdDRYEF8RQ.woff2",
+      "sha256": "fb4a81a2d0a893e5c38c394a7e716a1cef0b24610a0af49c96f6d529bd66bf2b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCr-xNNww_2s0amA9M3knj-SA.woff2",
+      "sha256": "fc4b2566ccd9714a72c2137f822311cb0131296c83c8ee93848ae6f887969e85",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9uSsG3PafadWQ.woff2",
+      "sha256": "1760bea6409f3d1a95f6c68fc3cacabc61f327753870556c826371011d998b15",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9vKsW3PafadWQ.woff2",
+      "sha256": "747fb031bc07d1d88891efbab9d64ec5106407499fe8eb227c9bc47b3e5f77cd",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCt-xNNww_2s0amA9M8onTmTMuk.woff2",
+      "sha256": "f554218b51a0eadc0709d6027e684ad9b5b21ddc4f3dfd4ba171ba2b41b0c99f",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-ext-rnCu-xNNww_2s0amA9M8qtHEWfqFXUIJ.woff2",
+      "sha256": "594e939d7fa93c67ef7be055df03a141e917f2ff816a0c91a48d68dd78edfa15",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCr-xNNww_2s0amA9M5kng.woff2",
+      "sha256": "cf8daee3b83c1e662196c6e34e444bc41344d54bfeb4fb5351e197de6ce94539",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCs-xNNww_2s0amA9uSsG3BafY.woff2",
+      "sha256": "3ff652c63672dac64699f04465d7e679045d8cdddfb2a2a1a8762d28866e2891",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCs-xNNww_2s0amA9vKsW3BafY.woff2",
+      "sha256": "2b70215ed40f2c73bbc7bb53cff9c8975a244c8462569e60989c77b8c5a87a00",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCt-xNNww_2s0amA9M8onrmTA.woff2",
+      "sha256": "db397149a9f73fd6a41dd2fdf3314cf8a9daf0485134465cc268cac578766b71",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/fonts/spectral-latin-rnCu-xNNww_2s0amA9M8qtHEWfSFXQ.woff2",
+      "sha256": "b1dc3c4e4bebc0768c8bc9b4662ea2ad7f9fb2b19f98b3b023cf2fbb6e8e362e",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/licenses/react-bits.txt",
+      "sha256": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/media-unavailable.svg",
+      "sha256": "fd68af28ed6c056db0ccc52b2467c210a05d57f00eb1bee7f8da3b350409903a",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/rora-i.png",
+      "sha256": "0af815eeb89a05c1fb019cd2e710a64bec5fa3172314c1261f6da442635e9703",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/rora-iconn.png",
+      "sha256": "7ca3447321ea2e75ffdfd5ff5f69aa078b28fc4d2242a1c8fd234f4b01a88f1e",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/vite.svg",
+      "sha256": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/tiktok-CcPZyqEj.png",
+      "sha256": "e8013e14350422f54f4b61735d91e232bf02972f6156d979cd82905559f5ee2e",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/DesignStudioRuntime-LI1Y9FG1.js",
+      "sha256": "4d52d14fb8382edd15a3034c2db74592c95ade42bc87382bafea608d8aad3a3d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/DraftPreviewRoute-Ci68VQva.js",
+      "sha256": "bd8567fa37d4d97803ee2524cc1af7706e42d39b816276d5935e20b0916b72c9",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/artistPreview-BeAuHR-u.js",
+      "sha256": "5fdecd70aca30cba81cdfbe71961fd4eccf00628afc5cef5e074136130c7440b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/boolean.toggle.v1-DHu7U7nv.js",
+      "sha256": "1a6b5fc87707ce84f1fd5cda3c82284d6ac2c592264523f75a79ac6eb468b930",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/channelHubPreviewPrimitives-lMohksr2.js",
+      "sha256": "e7a1cf60cf0ff10644efe0c1f4d94c3d17df42f55885aa314e47fbe84f1461c9",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/channelNodePreview-TAMrXp10.js",
+      "sha256": "11dded132973a0e8c476c362f34d40ab61a1b4f845dd89d928a9faebe1eb64d7",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/color.palette.v1-DXURxswe.js",
+      "sha256": "547c4a68543c1fd88e6aac7ac796c5cc6ce065f35af074e9a003959939fea5cd",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/color.solid.v1-Bb-y6dx4.js",
+      "sha256": "9a5cef52ba11604b536bc5eb227b461f266922c67ca3f4a9629cad1f34620c94",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/colorControls-DFDN3l2N.js",
+      "sha256": "745fd4161944a821929d3980068b3f570d58b57a6eb8616468f22ae0e120106f",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/composerPreview-7_60rsJL.js",
+      "sha256": "e7a2993c4b3f36436e5a8cd4cca72c1518903b3af28388a2fffbffced4dd1d2d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/composerPreview-Cg_wfuCa.js",
+      "sha256": "cda5d05adb0d3c862e191b243f98a3170bd09a92cca850fb17a5dfa81410f231",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/compositionPreview-BhxCe6T4.js",
+      "sha256": "83090e5b9529f734fbf16674801789b4b1e696ceeabae1bdfc3350a2b3de00f3",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/compositionPreview-M3ZflMwA.js",
+      "sha256": "8482b944496eb30b1da514183436faebaa159ad7456a0c62dd2717d9008f24b0",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/compositionSurfacePreview-DZGHx_SU.js",
+      "sha256": "45c7d9ac72a396e0be822fc752355737598e30e634c7baae431e48f7328a3819",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/contextPanePreview-BGubsr3R.js",
+      "sha256": "b6c0aab729bedb995cd88da62fdd2cb55ff34997a71487691daefc670df0624c",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/controlPrimitives-DvAKb1Oz.js",
+      "sha256": "06c7a5fb2f0d03122ba102f2c775b988ef2ebc4b45eac533e83b3a9d5ee1e362",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/domainMastPreview-Dsn21zJP.js",
+      "sha256": "fbb96fc88aee05d4ce516b126ec457fa6100896535cd0aaff2f95ba8df001d2a",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/enum.segmented.v1-DVHuEphw.js",
+      "sha256": "3d9bec8506670f17b65c6be0e1a6d2227b0464cd7b12f13c0be3b2a615a41583",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/enum.select.v1-BVXgVAu5.js",
+      "sha256": "acbb5ac860410c60d649c42245c4947e0e21af44ae0037a67dc776e66b88a7c3",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/enumControls-NZCe9aRW.js",
+      "sha256": "88b281c74305157bdd6b89c2a77952da0375d7d219340f0c65537b354912911a",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/featuringHeadingPreview-BY27b0v0.js",
+      "sha256": "a4a6ec1717913390665b754537dd9f231655c1a91edb1ec2169809ba0fc8d50b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/floorPreview-Bq0KCL3f.js",
+      "sha256": "03f74fd4b13420e3f9d626751091326a2e3b9826d71608b17d67443a0f387ca0",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/homeRailPreview-BGtfzQGR.js",
+      "sha256": "26329d38b49209dcd519bd7ab7fbe3b63bb5e0e18fd98540b899ae5b7f5ac08d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/index-GwvUmDMX.js",
+      "sha256": "e37ccec72f3239dde447a11322e5b549a3a77a85c1f0025effaa4e07f66bf175",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/index-f6wso7LY.css",
+      "sha256": "404fe11f00af2c992e3ecf13ec980e7813b7ac7191778625f40cb9831f8110b3",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/length.range.v1-DpoqOIRA.js",
+      "sha256": "6e358ba577fca9e4121eb343963be759322f2a9ddee11ddce71835095d9e738d",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/number.range.v1-D4i3z9_w.js",
+      "sha256": "f5770d8f841c58a9ab51905221cf7e13aadf2176025265a797b1478f64b423ba",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/paint.surface.v1-Daw9H_dY.js",
+      "sha256": "0031ef1455b48a8b543f8cc3783ba619904c5dccf2d7159f1256303e593081b4",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/profileOverlayPreview-BX0s5wnA.js",
+      "sha256": "1896b798689e5a887252c0fe457a26b8ea4b906d23e8b4ba47d264ec039d7dbb",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/radius.range.v1-vBhnD6Hk.js",
+      "sha256": "705b39125df8a4133d288ce8e465a8259314d11c5274421add3ee40271be8ce0",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/railSectionsPreview-BYkl0P7G.js",
+      "sha256": "a52c40dd79addcb7fe9edec33e338edf1be71e6327b2b50355fa0b52f7396938",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/rangeControls-DiKgRPJ2.js",
+      "sha256": "e30973b40a88455b308ecd578306670dbc6f80c95314ee519a8915ac1b451d98",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerCompositionPreview-5mVTGvpC.js",
+      "sha256": "80498b20f323194b1f072080c598f263f5c115b40d2a62bf1a49b80512335837",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerCuratorPreview-CZRfmLZm.js",
+      "sha256": "0d9fd86f2ff07572537658fddc506561cd17ba9839de9dd78fd35ad363725c89",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerDiscussionPreview-Btg297IV.js",
+      "sha256": "824b4e35f96dc6d5ef39118bbdef48ba315ca4f9d2a2b9c236a6afd215b97a34",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerFeaturedPreview-DT9qySgN.js",
+      "sha256": "65ffb29dd7ce816f235bea74d6692bb8dd5e9b358efb6144394bd373d6580bd9",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerIdentityPreview-BW3l_vfs.js",
+      "sha256": "fbb64a69923488c597fc71a3db1e4f8734f8b0728706cf8f60847a70968cb681",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerMastPreview-DFWnf93-.js",
+      "sha256": "8a73133d7652fd68e7b71dc441d03b9a828957d95101a3625d64a95602dbb396",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerPreviewPrimitives-CbBI4FxG.js",
+      "sha256": "4240475aa216ecd38e4761a54b017c0aeabdbab62219cffc01af8cd302e6e58b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerShellPreview-EydFQq51.js",
+      "sha256": "885062cdd72489de2f02217f00c305a668bf7451e9aa1e0dc20ff4f6f098fb0c",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerTopicRailPreview-BKW6P-si.js",
+      "sha256": "a4a9d32da0c0c2a10c0fdebaaab43637812932642e80b11b239cb0809279e34e",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/readerWorksPreview-B00utSSZ.js",
+      "sha256": "cc5bce136a1150b6aa8dbf1fda509ab6140d0edb603600e2b11e745574d5d658",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/resource.image.v1-BT-lYQke.js",
+      "sha256": "17175f96a5eb2bbacdda1ed75d9b8c06b4214fbb9f1a46135da3253db6a0668a",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/seriesPreview-C6tOkU38.js",
+      "sha256": "69f135300165b444e8cf640648a2ceedfc60838449b9076767939c5ed66b38fb",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/shadow.preset.v1-B3NQI_Jw.js",
+      "sha256": "e9eb6676559961e768cb50a05797297e0551568a4aa413fc1722a2986440b47e",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/showcasePreviewPrimitives-CE_hNgnF.js",
+      "sha256": "fd951ae3eebd1276b1ae751d559287e71e57137d3076006c1631402cafd571c3",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/showcaseShellPreview-Dwki87hT.js",
+      "sha256": "80ccb3d73a0ccd5106cce93f54ee7f3b25141d342ea5ecb7195d15644ef47a73",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/spacing.range.v1-vvCdSBp4.js",
+      "sha256": "e5754ac265d4369c85bc9c246c8b9f2de478cfc0d9c58e22477596e2427b82b6",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/stagePreview-CwM8tnHc.js",
+      "sha256": "f6040105e6f2cc9dee053030ae1516f3c0c589505744f42ceddeb6b4ff07676c",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/studioMaterialsPreview-Cj3gpxy4.js",
+      "sha256": "3da7f4dae09ba6b77e8185262f8dd914b8a982812040cf374ecfb694df12fbd4",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/typography.family.v1-NX6yIrn_.js",
+      "sha256": "22d6453506e05df5af6a36e0e5f4ef0d3b2d9f7210b268ed6ffd13297ecf362b",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/typography.weight.v1-Dma2lOO0.js",
+      "sha256": "b4ac57c88b77f6ecd6270a0d4af1b7f77d042e22153e52906caa5a4312b7a1ee",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/typographyControls-CwLL9YFd.js",
+      "sha256": "92d2738f9ad5c9ca582d18991a64587986b9588b395a9e42b39010b544dbbe29",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/vendor-DPXBJXXv.js",
+      "sha256": "45a9362e35e363e2d22a28b2494658d779532e7a65e74481c1be07fd656936a2",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/verseIdentityPreview-B8wFTR_D.js",
+      "sha256": "ec5d7609351110a6fa0a96faa8daeb50ad0287baafa74cafc5923c8048872386",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/verseShellPreview-DdtxuNE3.js",
+      "sha256": "549b2ce988c444d5d110e33d96e3c287f035e9522e18055fae57d222ba697678",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/wallCanvasPreview-Ca0-Ysba.js",
+      "sha256": "2041c0e4145f20d229bbf9c7d8bab1aac3924b7312dd62fa87dea1f7eac8fb4f",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/workDetailStoryPreview-Dy7JrIvb.js",
+      "sha256": "b2f9314d5f03974580d9ff19ad0bf2a10805073f1da5fa559eb7b8bc36016d54",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/workDiscussionPreview-MbBQBtb2.js",
+      "sha256": "d50acfbf8f3aeccf527f5b3218e30db90a2f3f51630e337eaa987edc4a0f7fc0",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/workPlatePreview-SF9Jz7Ed.js",
+      "sha256": "56d432f2634953fbe98e2557a5de4df92e2bb16a46bb08343ea8b48ad1689c29",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/assets/worksHeadingPreview-CL7rtoUo.js",
+      "sha256": "a5f6edc9a9670008dcd1ce5a3b09262fc71053a6345f89da992438bbeab63f96",
+      "matchesNative": true,
+      "matchesDist": true
+    },
+    {
+      "path": "assets/public/index.html",
+      "sha256": "1b8fc07387fde42828c023898a91ffcf36ad661cf570abd450ca877ebf583a34",
+      "matchesNative": true,
+      "matchesDist": true
+    }
+  ],
+  "cookieChanges": [
+    [
+      "api.rorasocial.com",
+      "XSRF-TOKEN"
+    ]
+  ],
+  "productDelta": [
+    "rora-frontend/src/blocks/features/channel-hub/presentation/ChannelHubPhone.jsx",
+    "rora-frontend/src/blocks/features/channel-hub/presentation/ChannelHubPresentationHost.jsx",
+    "rora-frontend/src/blocks/features/channel-hub/presentation/channelHubPhone.css",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/SwitchboardRuntime.jsx",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardContextStates.jsx"
+  ],
+  "checks": [
+    {
+      "name": "switchboard-foundry: exact source and fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: native cleanup through existing Menu Exit",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: 9 captures",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: isolated 100",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: isolated 200",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry: scale restored",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-100: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-200: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-search-200-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-search-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-search-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-search-200-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-search-200-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-search-200-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-100: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-100-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-100-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-100-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-100-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-100-keyboard: Send visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-200: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-conversation-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-200-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-200-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-200-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-200-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-composer-200-keyboard: Send visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-people-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-people-200: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-people-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-people-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-people-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-return-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-return-100: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-return-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-return-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-foundry-floor-return-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: exact source and fixture",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: native cleanup through existing Menu Exit",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: 9 captures",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: isolated 100",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: isolated 200",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain: scale restored",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-100: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-200: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-search-200-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-search-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-search-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-search-200-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-search-200-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-search-200-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-100: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-100-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-100-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-100-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-100-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-100-keyboard: Send visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-200: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-conversation-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-200-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-200-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-200-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-200-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-composer-200-keyboard: Send visible",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-people-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-people-200: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-people-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-people-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-people-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-return-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-return-100: contained",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-return-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-return-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "switchboard-porcelain-floor-return-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: exact source and fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: native cleanup through existing Menu Exit",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: 9 captures",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: isolated 100",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: isolated 200",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry: scale restored",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-100: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-200: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-search-200-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-search-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-search-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-search-200-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-search-200-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-search-200-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-100: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-100-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-100-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-100-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-100-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-100-keyboard: Send visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-200: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-conversation-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-200-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-200-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-200-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-200-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-composer-200-keyboard: Send visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-people-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-people-200: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-people-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-people-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-people-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-return-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-return-100: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-return-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-return-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-foundry-floor-return-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: exact source and fixture",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: native cleanup through existing Menu Exit",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: 9 captures",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: isolated 100",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: isolated 200",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain: scale restored",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-100: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-200: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-search-200-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-search-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-search-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-search-200-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-search-200-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-search-200-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-100: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-100-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-100-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-100-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-100-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-100-keyboard: Send visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-200: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-conversation-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-200-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-200-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-200-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-200-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-composer-200-keyboard: Send visible",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-people-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-people-200: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-people-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-people-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-people-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-return-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-return-100: contained",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-return-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-return-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "stage_forward_rail-porcelain-floor-return-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: exact source and fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: native cleanup through existing Menu Exit",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: 9 captures",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: later room restored",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: isolated 100",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: isolated 200",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry: scale restored",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-100: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-200: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-search-200-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-search-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-search-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-search-200-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-search-200-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-search-200-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-100: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-100-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-100-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-100-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-100-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-100-keyboard: Send visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-200: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-conversation-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-200-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-200-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-200-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-200-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-composer-200-keyboard: Send visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-people-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-people-200: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-people-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-people-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-people-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-return-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-return-100: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-return-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-return-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-foundry-floor-return-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: exact source and fixture",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: native cleanup through existing Menu Exit",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: 9 captures",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: later room restored",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: isolated 100",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: isolated 200",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain: scale restored",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-100: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-200: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-search-200-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-search-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-search-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-search-200-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-search-200-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-search-200-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-100: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-100-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-100-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-100-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-100-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-100-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-100-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-100-keyboard: Send visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-200: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-conversation-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-200-keyboard: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-200-keyboard: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-200-keyboard: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-200-keyboard: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-200-keyboard: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-200-keyboard: native keyboard and field",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-composer-200-keyboard: Send visible",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-people-200: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-people-200: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-people-200: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-people-200: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-people-200: supported composites",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-return-100: capture exists",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-return-100: contained",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-return-100: outer held",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-return-100: painted enabled text AA",
+      "pass": true
+    },
+    {
+      "name": "community_map-porcelain-floor-return-100: supported composites",
+      "pass": true
+    },
+    {
+      "name": "account30 retained",
+      "pass": true
+    },
+    {
+      "name": "12 drafts zero actions",
+      "pass": true
+    },
+    {
+      "name": "journal unchanged",
+      "pass": true
+    },
+    {
+      "name": "every retained row unchanged",
+      "pass": true
+    },
+    {
+      "name": "local durable values unchanged",
+      "pass": true
+    },
+    {
+      "name": "sign-in and push cookie hashes retained",
+      "pass": true
+    },
+    {
+      "name": "live sign-in retained",
+      "pass": true
+    },
+    {
+      "name": "secure CSRF session present",
+      "pass": true
+    },
+    {
+      "name": "ordinary installed APK exact",
+      "pass": true
+    },
+    {
+      "name": "fixture hooks absent",
+      "pass": true
+    },
+    {
+      "name": "ordinary hostname",
+      "pass": true
+    },
+    {
+      "name": "running scripts packaged",
+      "pass": true
+    },
+    {
+      "name": "all installed assets match native sync",
+      "pass": true
+    },
+    {
+      "name": "all Vite assets match",
+      "pass": true
+    },
+    {
+      "name": "ordinary fixture and scale cleared",
+      "pass": true
+    },
+    {
+      "name": "ordinary: mandatory gate and build",
+      "pass": true
+    },
+    {
+      "name": "ordinary: signer retained",
+      "pass": true
+    },
+    {
+      "name": "fixture: mandatory gate and build",
+      "pass": true
+    },
+    {
+      "name": "fixture: signer retained",
+      "pass": true
+    },
+    {
+      "name": "safe finish",
+      "pass": true
+    },
+    {
+      "name": "only Channel Hub product code changed",
+      "pass": true
+    },
+    {
+      "name": "matrix carry changes only recipe focus recovery",
+      "pass": true
+    },
+    {
+      "name": "rora-frontend/android: source equal to Unit C",
+      "pass": true
+    },
+    {
+      "name": "rora-frontend/ios: source equal to Unit C",
+      "pass": true
+    },
+    {
+      "name": "backend-logic: source equal to Unit C",
+      "pass": true
+    },
+    {
+      "name": "shared: source equal to Unit C",
+      "pass": true
+    },
+    {
+      "name": "rora-admin-portal: source equal to Unit C",
+      "pass": true
+    }
+  ],
+  "passed": 365,
+  "total": 365,
+  "failed": []
+}

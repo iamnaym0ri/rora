@@ -1,3 +1,4 @@
+import { unusableFileError, UNUSABLE_FILE_MESSAGE } from '../../platform/mediaRefusal.js';
 import useProfilePullRefresh from '../mobile/useProfilePullRefresh.js';
 import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
@@ -2718,9 +2719,7 @@ export default function ProfileSection() {
     profileEditDraft.backgroundUrl,
     profileEditDraft.bannerUrl,
     profileEditDraft.pfpUrl,
-    profileEditFiles.background,
-    profileEditFiles.banner,
-    profileEditFiles.pfp,
+    profileEditFiles,
   ]);
 
   const cleanupEditSheetMouseDrag = useCallback(() => {
@@ -2941,12 +2940,20 @@ export default function ProfileSection() {
       // "Make your profile yours" is one of the first steps.
       announceFirstStepProgress();
     } catch (err) {
-      toast.error(err?.response?.data?.message || "Could not update profile visuals.");
+      if (unusableFileError(err)) {
+        // The API rejected the upload before changing the profile. Remove only
+        // these local selections; retained profile URLs and text stay intact.
+        for (const field of ['pfp', 'banner', 'background']) {
+          if (profileEditFiles[field]) updateProfileEditFile(field, null);
+        }
+        toast.error(UNUSABLE_FILE_MESSAGE);
+      } else toast.error(err?.response?.data?.message || "Could not update profile visuals.");
     } finally {
       setProfileEditSaving(false);
     }
   }, [
     closeProfileEditOverlay,
+    updateProfileEditFile,
     isSelf,
     profile?.core?.bio,
     profile?.core?.name,
@@ -2954,9 +2961,7 @@ export default function ProfileSection() {
     profileEditDraft.backgroundUrl,
     profileEditDraft.bannerUrl,
     profileEditDraft.pfpUrl,
-    profileEditFiles.background,
-    profileEditFiles.banner,
-    profileEditFiles.pfp,
+    profileEditFiles,
     profileEditSaving,
     refreshUser,
     reloadProfileSurface,

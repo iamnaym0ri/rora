@@ -1,0 +1,210 @@
+{
+  "source": "fef1ac78d892396a41c318e311586b89a177fbb6",
+  "fixtureSha256": "3975497cce26b4d6db93be6d82175d73645ac01b42afebc7f013d30b2c3ded34",
+  "route": "/verse/gallery-homerail-whitecube-owner-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 44.96666717529297,
+      "y": 176.71112060546875,
+      "width": 316.3222351074219,
+      "height": 42.57777786254883,
+      "top": 176.71112060546875,
+      "right": 361.28890228271484,
+      "bottom": 219.28889846801758,
+      "left": 44.96666717529297
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 84,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 84,
+        "right": 77.42222595214844,
+        "bottom": 128,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Verse Home",
+      "rect": {
+        "x": 12,
+        "y": 240.71112060546875,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 240.71112060546875,
+        "right": 372,
+        "bottom": 309.51112365722656,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Insights",
+      "rect": {
+        "x": 12,
+        "y": 313.5111083984375,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 313.5111083984375,
+        "right": 372,
+        "bottom": 382.3111114501953,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Verse Logs",
+      "rect": {
+        "x": 12,
+        "y": 386.3111267089844,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 386.3111267089844,
+        "right": 372,
+        "bottom": 455.1111297607422,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Resources",
+      "rect": {
+        "x": 12,
+        "y": 459.1111145019531,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 459.1111145019531,
+        "right": 372,
+        "bottom": 527.9111175537109,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Content and identity",
+      "rect": {
+        "x": 12,
+        "y": 531.9111328125,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 531.9111328125,
+        "right": 372,
+        "bottom": 600.7111358642578,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "rect": {
+        "x": 12,
+        "y": 604.7111206054688,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 604.7111206054688,
+        "right": 372,
+        "bottom": 673.5111236572266,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Design",
+      "rect": {
+        "x": 12,
+        "y": 677.5111083984375,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 677.5111083984375,
+        "right": 372,
+        "bottom": 746.3111114501953,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Setup",
+      "rect": {
+        "x": 12,
+        "y": 750.3111572265625,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 750.3111572265625,
+        "right": 372,
+        "bottom": 819.1111602783203,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Diagnostics",
+      "rect": {
+        "x": 12,
+        "y": 823.1111450195312,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 823.1111450195312,
+        "right": 372,
+        "bottom": 891.9111480712891,
+        "left": 12
+      }
+    },
+    {
+      "label": "Exit Verse",
+      "text": "Exit Verse",
+      "rect": {
+        "x": 12,
+        "y": 907.9111328125,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 907.9111328125,
+        "right": 372,
+        "bottom": 976.7111358642578,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Colour state samples",
+      "rect": {
+        "x": 12,
+        "y": 980.7111206054688,
+        "width": 360,
+        "height": 68.80000305175781,
+        "top": 980.7111206054688,
+        "right": 372,
+        "bottom": 1049.5111236572266,
+        "left": 12
+      }
+    }
+  ],
+  "text": "White Cube homeRail V2\nVerse Home\nInsights\nVerse Logs\nResources\nContent and identity\nMembers\nDesign\nSetup\nDiagnostics\nExit Verse\nColour state samples",
+  "images": [],
+  "inert": true
+}

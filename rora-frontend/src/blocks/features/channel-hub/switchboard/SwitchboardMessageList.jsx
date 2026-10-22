@@ -14,8 +14,9 @@
 // have no public URL to fetch, so offering "save" for anything else would be
 // offering a download that cannot happen.
 
-import { useEffect, useState } from "react";
-import { FileText } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { FileText, X, Check, RotateCcw } from "lucide-react";
+import useDismissLayer from '../../../../platform/useDismissLayer.js';
 import MessageRow from "../../../../components/threadActions/MessageRow.jsx";
 import { AvatarTile } from "./switchboardBits.jsx";
 import { messageIsTombstone, formatActivityTime } from "./switchboardViewModel.js";
@@ -77,9 +78,10 @@ function MessageAttachment({
           <button
             type="button"
             className="sbw-msg-attach-open"
+            aria-label="Retry image preview"
             onClick={() => onLoadAttachmentPreview(messageId, attachment.attachmentId)}
           >
-            Try again
+            <RotateCcw size={20} aria-hidden="true" />
           </button>
         )}
       </span>
@@ -132,6 +134,20 @@ export default function SwitchboardMessageList({
   const [deleteId, setDeleteId] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [mutationError, setMutationError] = useState("");
+  const [discardEdit, setDiscardEdit] = useState(false);
+  const editFieldRef = useRef(null);
+  const closeEdit = () => { setEditingId(null); setEditDraft(''); setDiscardEdit(false); };
+  const keepEditing = () => {
+    setDiscardEdit(false);
+    requestAnimationFrame(() => editFieldRef.current?.focus());
+  };
+  const cancelEdit = () => {
+    if (busyId) return;
+    const original = list.find(message => String(message.id) === String(editingId));
+    if (editDraft !== (original?.safeText || '')) { setDiscardEdit(true); return; }
+    closeEdit();
+  };
+  useDismissLayer(Boolean(editingId), () => discardEdit ? keepEditing() : cancelEdit());
 
   const saveEdit = async (message) => {
     const value = editDraft.trim();
@@ -193,6 +209,7 @@ export default function SwitchboardMessageList({
           <MessageRow
             as="li"
             key={m.id}
+            rowAttrs={{ 'data-message-id': String(m.id) }}
             className={`sbw-msg ${grouped ? "sbw-msg-grouped" : ""}`.trim()}
             size="compact"
             showActions={!!messageActions}
@@ -235,20 +252,28 @@ export default function SwitchboardMessageList({
               {String(editingId || "") === String(m.id) ? (
                 <span className="sbw-msg-edit">
                   <input
+                    ref={editFieldRef}
+                    aria-label="Edit message"
                     value={editDraft}
                     maxLength={2000}
                     autoFocus
-                    disabled={String(busyId || "") === String(m.id)}
+                    disabled={discardEdit || String(busyId || "") === String(m.id)}
                     onChange={(event) => setEditDraft(event.target.value)}
                     onKeyDown={(event) => {
-                      if (event.key === "Escape") { setEditingId(null); setEditDraft(""); }
+                      if (event.key === "Escape") { event.stopPropagation(); void cancelEdit(); }
                       if (event.key === "Enter") { event.preventDefault(); void saveEdit(m); }
                     }}
                   />
-                  <button type="button" onClick={() => { setEditingId(null); setEditDraft(""); }}>Cancel</button>
-                  <button type="button" disabled={!editDraft.trim()} onClick={() => void saveEdit(m)}>
-                    {String(busyId || "") === String(m.id) ? "Saving…" : "Save"}
-                  </button>
+                  {discardEdit ? <span className="sbw-msg-edit-discard" role="group" aria-label="Discard unsaved edit?">
+                    <span>Discard unsaved edit?</span>
+                    <button type="button" autoFocus onClick={keepEditing}>Keep editing</button>
+                    <button type="button" onClick={closeEdit}>Discard changes</button>
+                  </span> : <>
+                    <button type="button" aria-label="Cancel edit" onClick={cancelEdit}><X size={20} aria-hidden="true" /></button>
+                    <button type="button" aria-label={String(busyId || '') === String(m.id) ? 'Saving message' : 'Save edit'} disabled={!editDraft.trim() || Boolean(busyId)} onClick={() => void saveEdit(m)}>
+                      <Check size={20} aria-hidden="true" />
+                    </button>
+                  </>}
                 </span>
               ) : m.safeText ? (
                 <span className="sbw-msg-text">

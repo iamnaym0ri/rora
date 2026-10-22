@@ -1,0 +1,156 @@
+{
+  "task": "android-address-slice",
+  "executionId": "android-mviphuc9-tpjh6",
+  "source": "dbd2bca882b0076da484282d434424b0ea32f600",
+  "base": "2d7a55ff5238d9b882c7525a84615b5dcfc258fa",
+  "reviewSource": "445447c031fa76975965d89659258683d954075d",
+  "reviewArtifactSource": "4fe165ef3d522e25edd59715eed0dfef80700355",
+  "integratedServer": "432aa60801ad3d789c9350e91a1079c8f82616e2",
+  "evidenceCodes": {
+    "C": true,
+    "I": true,
+    "P2": false,
+    "D": false,
+    "O": false
+  },
+  "viewport": {
+    "full": [
+      414,
+      896
+    ],
+    "keyboardVisible": [
+      414,
+      508
+    ],
+    "profileSafeTop": 47,
+    "profileSafeBottom": 34,
+    "textScale": [
+      100,
+      200
+    ],
+    "kind": "isolated CSS/native-viewport inputs, not physical or OS font scaling"
+  },
+  "hub": {
+    "suite": "verse-b6-channel-corrections.spec.ts",
+    "broadPassed": 14,
+    "fourFormManagementSupplementPassed": 4,
+    "uniqueCasesWithPassingProof": 14,
+    "schemes": [
+      "foundry",
+      "porcelain"
+    ],
+    "layouts": [
+      "switchboard",
+      "stage_forward_rail",
+      "community_map"
+    ],
+    "reviewFindingsImplemented": [
+      "I6-D-INPUT-01",
+      "I6-D-ICON-01",
+      "I6-D-UTILITY-01",
+      "I6-D-PROFILE-01"
+    ],
+    "independentAcceptance": "pending physical review"
+  },
+  "showcase": {
+    "broad": {
+      "passed": 37,
+      "failed": 2,
+      "notRun": 1,
+      "log": "showcase-broad.txt"
+    },
+    "delta": {
+      "passed": 6,
+      "failed": 0,
+      "log": "showcase-delta.txt"
+    },
+    "legacyPhone": {
+      "passed": 4,
+      "failed": 0,
+      "log": "legacy-phone.txt"
+    },
+    "uniqueCasesWithPassingProof": 44,
+    "counting": "37 broad + 6 delta - 3 successful legacy overlaps + 4 legacy geometry = 44; not one all-green full-suite run",
+    "schemes": [
+      "whiteCube",
+      "mossAtelier"
+    ],
+    "layouts": [
+      "homeRail",
+      "promenade",
+      "cabinet"
+    ],
+    "configurationCombinations": 9,
+    "createRecovery": "committed receipt -> authorized canonical native work; unknown/absent never resends; B6-only replay still unresolved"
+  },
+  "node": {
+    "command": "node --test tests/verse-b6-showcase-operations.test.mjs",
+    "passed": 11,
+    "failed": 0
+  },
+  "mandatory": {
+    "command": "npm --prefix backend-logic run test:command-panel-phase2",
+    "isolationFiles": 17,
+    "operationsPassed": 18,
+    "freezePassed": 9556,
+    "freezeTotal": 9562,
+    "gate": "FAIL: six intended comparisons await server reconciliation; no build",
+    "deltas": [
+      "showcase:edit-statement added",
+      "command count 201",
+      "sheets.createChannel.http.viaImportedHelper += useId",
+      "sheets.createChatroom.http.viaImportedHelper += useId",
+      "sheets.editChannel.http.viaImportedHelper += useId",
+      "sheets.editChatroom.http.viaImportedHelper += useId"
+    ]
+  },
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 4
+  },
+  "legal": {
+    "activationAllowed": false,
+    "updatedBindings": [
+      "rora-frontend/src/axios.jsx",
+      "rora-frontend/src/verseNav.jsx"
+    ],
+    "bindingMismatches": 0,
+    "inheritedReadinessIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "initialFailures": [
+    "Role tests incorrectly required search for short audience indexes, then resources for visitors; corrected to actual audience destinations.",
+    "Profile fixture used Music instead of What I listen to and Canvas before Paint my canvas; management fixture needed a selected channel; corrected fixture steps.",
+    "WhiteCube native avatar and glyph contrast were insufficient; scoped foreground repair and measured final text/glyph assertions.",
+    "Unbound ambiguous upload error was covered by the global service dialog and replaced with generic service wording; explicit exact-path opt-in and local outcome now pass.",
+    "Legacy phone probe measured 34px upload controls; scoped phone min-height44 fix passes both schemes100/200."
+  ],
+  "phone": {
+    "touched": false,
+    "built": false,
+    "installed": false,
+    "newPreservationClaim": false
+  },
+  "mainUiTouched": "none; existing Q5/Q10/Q12 unchanged",
+  "newSystem": "none",
+  "fixtureScope": "all mutations mocked; unmatched external requests denied",
+  "sourceEquality": {
+    "readerDesignStudioCreatorColorComparedWith": "445447c031fa76975965d89659258683d954075d",
+    "unchanged": [
+      "rora-frontend/src/blocks/features/reader",
+      "rora-frontend/src/designStudio",
+      "rora-frontend/src/verse-generate.css"
+    ],
+    "unchangedThisTurn": [
+      "rora-frontend/src/main",
+      "rora-frontend/ios",
+      "backend-logic",
+      "rora-admin-portal"
+    ]
+  },
+  "screenshots": 26
+}

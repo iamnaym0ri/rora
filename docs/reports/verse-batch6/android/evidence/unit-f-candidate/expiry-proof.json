@@ -1,0 +1,78 @@
+{
+  "evidence": "C: unchanged actual recoveryStore retainAccount on an isolated in-memory copy; no phone storage writes",
+  "privateInputSource": "Read-only current IndexedDB 000266.log retains the exact pre-install raw JSON, hash matched below; private bytes not committed",
+  "beforeHash": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304",
+  "expectedBeforeHash": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304",
+  "simulatedAfterHash": "2b90d9826c3e69fa5d9bee674c02623c65f74b517f752f8dd77e40c639587740",
+  "observedAfterHash": "2b90d9826c3e69fa5d9bee674c02623c65f74b517f752f8dd77e40c639587740",
+  "fullRawAfterEqual": true,
+  "sourceEqualBase": true,
+  "sourceSha256": "198bf8766743f028211c3e254d76d085831fdf58e21711f8819938a8f9eb0fae",
+  "ttlMs": 604800000,
+  "simulationAt": "2026-10-22T06:00:05.689Z",
+  "removed": [
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3438:mutations",
+      "type": "draft",
+      "at": 1792037160588,
+      "atIso": "2026-10-15T04:06:00.588Z",
+      "expiryIso": "2026-10-22T04:06:00.588Z",
+      "expiredAtObservation": true,
+      "valueHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3442:reply",
+      "type": "draft",
+      "at": 1792038043052,
+      "atIso": "2026-10-15T04:20:43.052Z",
+      "expiryIso": "2026-10-22T04:20:43.052Z",
+      "expiredAtObservation": true,
+      "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3440",
+      "type": "draft",
+      "at": 1792038118567,
+      "atIso": "2026-10-15T04:21:58.567Z",
+      "expiryIso": "2026-10-22T04:21:58.567Z",
+      "expiredAtObservation": true,
+      "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3440:reply",
+      "type": "draft",
+      "at": 1792038118567,
+      "atIso": "2026-10-15T04:21:58.567Z",
+      "expiryIso": "2026-10-22T04:21:58.567Z",
+      "expiredAtObservation": true,
+      "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3438",
+      "type": "draft",
+      "at": 1792038161086,
+      "atIso": "2026-10-15T04:22:41.086Z",
+      "expiryIso": "2026-10-22T04:22:41.086Z",
+      "expiredAtObservation": true,
+      "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:aesthetics:aesthetics:3438:reply",
+      "type": "draft",
+      "at": 1792038161086,
+      "atIso": "2026-10-15T04:22:41.086Z",
+      "expiryIso": "2026-10-22T04:22:41.086Z",
+      "expiredAtObservation": true,
+      "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+    }
+  ],
+  "survivingRowsUnchanged": true,
+  "draftsBefore": 12,
+  "draftsAfter": 6
+}

@@ -1,0 +1,98 @@
+{
+  "source": "c1c0390257cb247ef3433fe02f9320f23784bddc",
+  "fixtureSha256": "956dd8212bceddf3191b458e9e781728d77f1fdebde157dd734df8739dd9fba1",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 36,
+    "width": 384,
+    "height": 748,
+    "top": 36,
+    "right": 384,
+    "bottom": 784,
+    "left": 0
+  },
+  "background": "rgb(242, 242, 239)",
+  "font": "system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "_r_43_-name",
+    "label": null,
+    "rect": {
+      "x": 20,
+      "y": 171.63888549804688,
+      "width": 344,
+      "height": 56.755558013916016,
+      "top": 171.63888549804688,
+      "right": 364,
+      "bottom": 228.3944435119629,
+      "left": 20
+    },
+    "value": "Welcome"
+  },
+  "buttons": [
+    {
+      "label": "Close",
+      "text": "×",
+      "rect": {
+        "x": 324,
+        "y": 42,
+        "width": 44,
+        "height": 58.2388916015625,
+        "top": 42,
+        "right": 368,
+        "bottom": 100.2388916015625,
+        "left": 324
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive",
+      "rect": {
+        "x": 36,
+        "y": 366.5500183105469,
+        "width": 142.3222198486328,
+        "height": 53.68888854980469,
+        "top": 366.5500183105469,
+        "right": 178.3222198486328,
+        "bottom": 420.23890686035156,
+        "left": 36
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 252,
+        "y": 371.3944396972656,
+        "width": 44,
+        "height": 44,
+        "top": 371.3944396972656,
+        "right": 296,
+        "bottom": 415.3944396972656,
+        "left": 252
+      }
+    },
+    {
+      "label": "Save",
+      "text": "",
+      "rect": {
+        "x": 304,
+        "y": 371.3944396972656,
+        "width": 44,
+        "height": 44,
+        "top": 371.3944396972656,
+        "right": 348,
+        "bottom": 415.3944396972656,
+        "left": 304
+      }
+    }
+  ],
+  "text": "Edit chatroom\n×\nNAME\nTOPIC\nArchive",
+  "images": [],
+  "inert": true
+}

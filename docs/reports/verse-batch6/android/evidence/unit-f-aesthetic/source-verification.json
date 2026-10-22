@@ -1,0 +1,22 @@
+{
+  "reviewed": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "product": "d2a386cc1e86b3756e73cd0c338a97115ddad068",
+  "changedClientFiles": [
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneShell.jsx"
+  ],
+  "unchangedTrees": {
+    "rora-frontend/src/main": "3cb4798b1feedd70f621f5c5dce0c65e96f1b4d9",
+    "rora-frontend/src/platform": "81015ea6969df58737dd520e82fc74f0d6977084",
+    "rora-frontend/src/blocks": "47e9d5a95723847b24c941a34eaae27fad5f993d",
+    "rora-frontend/src/commands": "2a0ed72c2835eda4052052a29c1328975461b661",
+    "rora-frontend/src/designStudio": "6d894dd735736adade7edad8680642ec9d0d499e",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "backend-logic": "b461fb63e163939dc40b3198433ea65573ebd460"
+  },
+  "legalBindingPaths": [
+    "rora-frontend/src/verseNav.jsx"
+  ],
+  "native1a00": "kept separate; no merge this turn"
+}

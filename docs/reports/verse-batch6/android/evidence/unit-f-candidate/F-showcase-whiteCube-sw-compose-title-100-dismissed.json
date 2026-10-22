@@ -1,0 +1,238 @@
+{
+  "source": "6161355795f991d806c0ab012ada65c116c086ff",
+  "fixtureSha256": "af8313804b042e2dc01ffd8ba706feb77ce616d3fe37ed61c8b05461e4dd2311",
+  "route": "/verse/gallery-cabinet-whitecube-owner-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "sw-compose-title",
+    "label": null,
+    "rect": {
+      "x": 16,
+      "y": 324.3944396972656,
+      "width": 352,
+      "height": 47.68888854980469,
+      "top": 324.3944396972656,
+      "right": 368,
+      "bottom": 372.0833282470703,
+      "left": 16
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 67.82222366333008,
+        "bottom": 85,
+        "left": 8
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 316.17779541015625,
+        "y": 41,
+        "width": 59.82222366333008,
+        "height": 44,
+        "top": 41,
+        "right": 376.0000190734863,
+        "bottom": 85,
+        "left": 316.17779541015625
+      }
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 70.4000015258789,
+        "bottom": 138.71111297607422,
+        "left": 8
+      }
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 72.4000015258789,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 134.8000030517578,
+        "bottom": 138.71111297607422,
+        "left": 72.4000015258789
+      }
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 136.8000030517578,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 199.20000457763672,
+        "bottom": 138.71111297607422,
+        "left": 136.8000030517578
+      }
+    },
+    {
+      "label": "Studio Materials",
+      "text": "",
+      "rect": {
+        "x": 201.20001220703125,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 263.60001373291016,
+        "bottom": 138.71111297607422,
+        "left": 201.20001220703125
+      }
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 265.6000061035156,
+        "y": 94.71111297607422,
+        "width": 62.400001525878906,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 328.00000762939453,
+        "bottom": 138.71111297607422,
+        "left": 265.6000061035156
+      }
+    },
+    {
+      "label": "Index and filters",
+      "text": "",
+      "rect": {
+        "x": 332,
+        "y": 94.71111297607422,
+        "width": 44,
+        "height": 44,
+        "top": 94.71111297607422,
+        "right": 376,
+        "bottom": 138.71111297607422,
+        "left": 332
+      }
+    },
+    {
+      "label": null,
+      "text": "Public",
+      "rect": {
+        "x": 19.711111068725586,
+        "y": 807.04443359375,
+        "width": 58.755558013916016,
+        "height": 44,
+        "top": 807.04443359375,
+        "right": 78.4666690826416,
+        "bottom": 851.04443359375,
+        "left": 19.711111068725586
+      }
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "rect": {
+        "x": 81.46666717529297,
+        "y": 807.04443359375,
+        "width": 75.1611099243164,
+        "height": 44,
+        "top": 807.04443359375,
+        "right": 156.62777709960938,
+        "bottom": 851.04443359375,
+        "left": 81.46666717529297
+      }
+    },
+    {
+      "label": null,
+      "text": "Private",
+      "rect": {
+        "x": 159.62777709960938,
+        "y": 807.04443359375,
+        "width": 62.02777862548828,
+        "height": 44,
+        "top": 807.04443359375,
+        "right": 221.65555572509766,
+        "bottom": 851.04443359375,
+        "left": 159.62777709960938
+      }
+    },
+    {
+      "label": null,
+      "text": "ADVANCED DETAILS",
+      "rect": {
+        "x": 16,
+        "y": 1486.02783203125,
+        "width": 160.15000915527344,
+        "height": 44,
+        "top": 1486.02783203125,
+        "right": 176.15000915527344,
+        "bottom": 1530.02783203125,
+        "left": 16
+      }
+    },
+    {
+      "label": "Close editor and keep draft",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2103.64453125,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 2103.64453125,
+        "right": 81.42222595214844,
+        "bottom": 2147.64453125,
+        "left": 16
+      }
+    },
+    {
+      "label": "Publish work",
+      "text": "",
+      "rect": {
+        "x": 302.5777893066406,
+        "y": 2103.64453125,
+        "width": 65.42222595214844,
+        "height": 44,
+        "top": 2103.64453125,
+        "right": 368.00001525878906,
+        "bottom": 2147.64453125,
+        "left": 302.5777893066406
+      }
+    }
+  ],
+  "text": "White Cube cabinet V2\nNEW WORK\nHang a new work\n\nAn image and a title are all you need to hang a work. Everything else can be added later.\n\nAdd the work image\nPNG, JPG, WEBP or GIF\nTitle\nREQUIRED\nStory\nBEHIND THIS WORK\n0/1200\nShown in full on the work’s own page, and as a short excerpt on the wall.\nMedium\nYear\nVisibility\nPublic\nMembers\nPrivate\nON THE PLAQUE\nSeries\nGROUPS WORKS THAT SHARE THE NAME\nCredits\nOPTIONAL\nSTUDIO MATERIALS\nAttach materials\nFROM THE SHELF\nWall Statement\ntext\nPress Link\nlink\nPress Kit\npdf\nCredits.txt\nfile\nADVANCED DETAILS\nClient\nLocation\nDimensions\nDisplay order\nLOWER = FIRST\nProcess note\nOPTIONAL",
+  "images": [],
+  "inert": false
+}

@@ -1,0 +1,4 @@
+{"name":"E-chooser-final-whiteCube-100","cover":0,"outer":0,"field":null}
+{"name":"E-chooser-final-whiteCube-200","cover":0,"outer":0,"field":null}
+{"name":"E-chooser-final-mossAtelier-100","cover":0,"outer":0,"field":null}
+{"name":"E-chooser-final-mossAtelier-200","cover":0,"outer":0,"field":null}

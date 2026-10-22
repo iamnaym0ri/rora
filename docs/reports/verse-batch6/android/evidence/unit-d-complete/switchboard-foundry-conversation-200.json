@@ -1,0 +1,875 @@
+{
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 832,
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 832,
+    "top": 0,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  },
+  "rows": [
+    {
+      "text": "Back",
+      "r": {
+        "x": 12,
+        "y": 42,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "right": 56,
+        "bottom": 86,
+        "left": 12
+      }
+    },
+    {
+      "text": "Open Verse menu",
+      "r": {
+        "x": 328,
+        "y": 42,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "right": 372,
+        "bottom": 86,
+        "left": 328
+      }
+    },
+    {
+      "text": "Shared observations 2",
+      "r": {
+        "x": 50,
+        "y": 172.44444274902344,
+        "width": 314,
+        "height": 120,
+        "top": 172.44444274902344,
+        "right": 364,
+        "bottom": 292.44444274902344,
+        "left": 50
+      }
+    },
+    {
+      "text": "Earlier messages",
+      "r": {
+        "x": 159.5111083984375,
+        "y": 386.15557861328125,
+        "width": 55.02222442626953,
+        "height": 44,
+        "top": 386.15557861328125,
+        "right": 214.53333282470703,
+        "bottom": 430.15557861328125,
+        "left": 159.5111083984375
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 510.6862487792969,
+        "width": 171.6231231689453,
+        "height": 50.99496841430664,
+        "top": 510.6862487792969,
+        "right": 345.73602294921875,
+        "bottom": 561.6812171936035,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 765.0862426757812,
+        "width": 171.6231231689453,
+        "height": 50.995052337646484,
+        "top": 765.0862426757812,
+        "right": 345.73602294921875,
+        "bottom": 816.0812950134277,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 970.4862060546875,
+        "width": 171.6231231689453,
+        "height": 50.995052337646484,
+        "top": 970.4862060546875,
+        "right": 345.73602294921875,
+        "bottom": 1021.481258392334,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 1175.88623046875,
+        "width": 171.6231231689453,
+        "height": 50.995052337646484,
+        "top": 1175.88623046875,
+        "right": 345.73602294921875,
+        "bottom": 1226.8812828063965,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 1381.2862548828125,
+        "width": 171.6231231689453,
+        "height": 50.995052337646484,
+        "top": 1381.2862548828125,
+        "right": 345.73602294921875,
+        "bottom": 1432.281307220459,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 1586.686279296875,
+        "width": 171.6231231689453,
+        "height": 50.99496841430664,
+        "top": 1586.686279296875,
+        "right": 345.73602294921875,
+        "bottom": 1637.6812477111816,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 1792.0863037109375,
+        "width": 171.6231231689453,
+        "height": 50.99496841430664,
+        "top": 1792.0863037109375,
+        "right": 345.73602294921875,
+        "bottom": 1843.0812721252441,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 1997.486328125,
+        "width": 171.6231231689453,
+        "height": 50.99496841430664,
+        "top": 1997.486328125,
+        "right": 345.73602294921875,
+        "bottom": 2048.4812965393066,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 2202.88623046875,
+        "width": 171.6231231689453,
+        "height": 50.99496841430664,
+        "top": 2202.88623046875,
+        "right": 345.73602294921875,
+        "bottom": 2253.8811988830566,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 2408.286376953125,
+        "width": 171.6231231689453,
+        "height": 50.99496841430664,
+        "top": 2408.286376953125,
+        "right": 345.73602294921875,
+        "bottom": 2459.2813453674316,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 2613.686279296875,
+        "width": 171.6231231689453,
+        "height": 50.99496841430664,
+        "top": 2613.686279296875,
+        "right": 345.73602294921875,
+        "bottom": 2664.6812477111816,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 2819.08642578125,
+        "width": 171.6231231689453,
+        "height": 50.99496841430664,
+        "top": 2819.08642578125,
+        "right": 345.73602294921875,
+        "bottom": 2870.0813941955566,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 3024.486083984375,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 3024.486083984375,
+        "right": 345.73602294921875,
+        "bottom": 3075.4812240600586,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 3229.88623046875,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 3229.88623046875,
+        "right": 345.73602294921875,
+        "bottom": 3280.8813705444336,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 3435.2861328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 3435.2861328125,
+        "right": 345.73602294921875,
+        "bottom": 3486.2812728881836,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 3640.686279296875,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 3640.686279296875,
+        "right": 345.73602294921875,
+        "bottom": 3691.6814193725586,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 3846.086181640625,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 3846.086181640625,
+        "right": 345.73602294921875,
+        "bottom": 3897.0813217163086,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 4051.486328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 4051.486328125,
+        "right": 345.73602294921875,
+        "bottom": 4102.481468200684,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 4256.88623046875,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 4256.88623046875,
+        "right": 345.73602294921875,
+        "bottom": 4307.881370544434,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 4462.2861328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 4462.2861328125,
+        "right": 345.73602294921875,
+        "bottom": 4513.281272888184,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 4667.68603515625,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 4667.68603515625,
+        "right": 345.73602294921875,
+        "bottom": 4718.681175231934,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 4873.08642578125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 4873.08642578125,
+        "right": 345.73602294921875,
+        "bottom": 4924.081565856934,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 5078.486328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 5078.486328125,
+        "right": 345.73602294921875,
+        "bottom": 5129.481468200684,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 5283.88623046875,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 5283.88623046875,
+        "right": 345.73602294921875,
+        "bottom": 5334.881370544434,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 5489.2861328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 5489.2861328125,
+        "right": 345.73602294921875,
+        "bottom": 5540.281272888184,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 5694.68603515625,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 5694.68603515625,
+        "right": 345.73602294921875,
+        "bottom": 5745.681175231934,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 5900.08642578125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 5900.08642578125,
+        "right": 345.73602294921875,
+        "bottom": 5951.081565856934,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 6105.486328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 6105.486328125,
+        "right": 345.73602294921875,
+        "bottom": 6156.481468200684,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 6310.88623046875,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 6310.88623046875,
+        "right": 345.73602294921875,
+        "bottom": 6361.881370544434,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 6516.2861328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 6516.2861328125,
+        "right": 345.73602294921875,
+        "bottom": 6567.281272888184,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 6721.68603515625,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 6721.68603515625,
+        "right": 345.73602294921875,
+        "bottom": 6772.681175231934,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 6927.08642578125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 6927.08642578125,
+        "right": 345.73602294921875,
+        "bottom": 6978.081565856934,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 7132.486328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 7132.486328125,
+        "right": 345.73602294921875,
+        "bottom": 7183.481468200684,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 7337.88623046875,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 7337.88623046875,
+        "right": 345.73602294921875,
+        "bottom": 7388.881370544434,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 7543.2861328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 7543.2861328125,
+        "right": 345.73602294921875,
+        "bottom": 7594.281272888184,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 7748.6865234375,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 7748.6865234375,
+        "right": 345.73602294921875,
+        "bottom": 7799.681663513184,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 7954.08642578125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 7954.08642578125,
+        "right": 345.73602294921875,
+        "bottom": 8005.081565856934,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 8159.486328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 8159.486328125,
+        "right": 345.73602294921875,
+        "bottom": 8210.481468200684,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 8364.88671875,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 8364.88671875,
+        "right": 345.73602294921875,
+        "bottom": 8415.881858825684,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 8570.2861328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 8570.2861328125,
+        "right": 345.73602294921875,
+        "bottom": 8621.281272888184,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 8775.6865234375,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 8775.6865234375,
+        "right": 345.73602294921875,
+        "bottom": 8826.681663513184,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 8981.0859375,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 8981.0859375,
+        "right": 345.73602294921875,
+        "bottom": 9032.081077575684,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 9186.486328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 9186.486328125,
+        "right": 345.73602294921875,
+        "bottom": 9237.481468200684,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 9391.88671875,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 9391.88671875,
+        "right": 345.73602294921875,
+        "bottom": 9442.881858825684,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 9597.2861328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 9597.2861328125,
+        "right": 345.73602294921875,
+        "bottom": 9648.281272888184,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 9802.6865234375,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 9802.6865234375,
+        "right": 345.73602294921875,
+        "bottom": 9853.681663513184,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 136.5128936767578,
+        "y": 10008.0859375,
+        "width": 209.22311401367188,
+        "height": 50.995140075683594,
+        "top": 10008.0859375,
+        "right": 345.7360076904297,
+        "bottom": 10059.081077575684,
+        "left": 136.5128936767578
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 136.5128936767578,
+        "y": 10060.021484375,
+        "width": 209.22311401367188,
+        "height": 50.99444580078125,
+        "top": 10060.021484375,
+        "right": 345.7360076904297,
+        "bottom": 10111.015930175781,
+        "left": 136.5128936767578
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 136.5128936767578,
+        "y": 10111.9560546875,
+        "width": 209.22311401367188,
+        "height": 50.995140075683594,
+        "top": 10111.9560546875,
+        "right": 345.7360076904297,
+        "bottom": 10162.951194763184,
+        "left": 136.5128936767578
+      }
+    },
+    {
+      "text": "Open fixture-study.png",
+      "r": {
+        "x": 70,
+        "y": 10402.15625,
+        "width": 288.0444641113281,
+        "height": 288.0444641113281,
+        "top": 10402.15625,
+        "right": 358.0444641113281,
+        "bottom": 10690.200714111328,
+        "left": 70
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 10302.486328125,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 10302.486328125,
+        "right": 345.73602294921875,
+        "bottom": 10353.481468200684,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": "Retry image preview",
+      "r": {
+        "x": 301.3333435058594,
+        "y": 10832.111328125,
+        "width": 44,
+        "height": 44,
+        "top": 10832.111328125,
+        "right": 345.3333435058594,
+        "bottom": 10876.111328125,
+        "left": 301.3333435058594
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 10754.73046875,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 10754.73046875,
+        "right": 345.73602294921875,
+        "bottom": 10805.725608825684,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 174.11289978027344,
+        "y": 10967.353515625,
+        "width": 171.6231231689453,
+        "height": 50.995140075683594,
+        "top": 10967.353515625,
+        "right": 345.73602294921875,
+        "bottom": 11018.348655700684,
+        "left": 174.11289978027344
+      }
+    },
+    {
+      "text": "Message Shared observations 2",
+      "r": {
+        "x": 16.711111068725586,
+        "y": 659.2888793945312,
+        "width": 350.5777893066406,
+        "height": 64,
+        "top": 659.2888793945312,
+        "right": 367.2889003753662,
+        "bottom": 723.2888793945312,
+        "left": 16.711111068725586
+      }
+    },
+    {
+      "text": "Attach a file",
+      "r": {
+        "x": 16.711111068725586,
+        "y": 727.2888793945312,
+        "width": 44,
+        "height": 44,
+        "top": 727.2888793945312,
+        "right": 60.711111068725586,
+        "bottom": 771.2888793945312,
+        "left": 16.711111068725586
+      }
+    },
+    {
+      "text": "Choose a GIF",
+      "r": {
+        "x": 66.71111297607422,
+        "y": 727.2888793945312,
+        "width": 44,
+        "height": 44,
+        "top": 727.2888793945312,
+        "right": 110.71111297607422,
+        "bottom": 771.2888793945312,
+        "left": 66.71111297607422
+      }
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 15.711111068725586,
+        "y": 748.7888793945312,
+        "width": 1,
+        "height": 1,
+        "top": 748.7888793945312,
+        "right": 16.711111068725586,
+        "bottom": 749.7888793945312,
+        "left": 15.711111068725586
+      }
+    },
+    {
+      "text": "Send message",
+      "r": {
+        "x": 323.2889099121094,
+        "y": 727.2888793945312,
+        "width": 44,
+        "height": 44,
+        "top": 727.2888793945312,
+        "right": 367.2889099121094,
+        "bottom": 771.2888793945312,
+        "left": 323.2889099121094
+      }
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "images": [
+    {
+      "src": "blob:https://b6-reader-fixture.local/326ed584-ab55-4b60-983c-b5ec99673979",
+      "naturalWidth": 512,
+      "naturalHeight": 512
+    }
+  ],
+  "inert": false,
+  "inputs": [
+    {
+      "label": "Message Shared observations 2",
+      "placeholder": "Message Shared observations 2…",
+      "type": "textarea"
+    },
+    {
+      "label": null,
+      "placeholder": "",
+      "type": "file"
+    }
+  ],
+  "text": "Kiln Assembly\nChannels\nPeople\nMaterial\nReferences\nShared observations 2\n\nA place for thoughtful conversation.\n\nLE\nLena\nOct 21 · 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 · 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 · 02:28 UTC\nMedia study: authorized\nMedia study: denied\nImage preview unavailable\nMedia study: withheld"
+}

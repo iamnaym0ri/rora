@@ -1,0 +1,62 @@
+{"name":"F-showcase-mossAtelier-work-100","cover":0,"outer":0,"field":null}
+{"name":"F-showcase-mossAtelier-discussion-100-keyboard","cover":358,"outer":0,"field":"Add to the discussion"}
+{"name":"F-showcase-mossAtelier-discussion-100-dismissed","cover":0,"outer":0,"field":"Add to the discussion"}
+{"name":"F-showcase-mossAtelier-reply-100-keyboard","cover":358,"outer":0,"field":"Write a reply"}
+{"name":"F-showcase-mossAtelier-reply-100-dismissed","cover":0,"outer":0,"field":"Write a reply"}
+{"name":"F-showcase-mossAtelier-edit-100-keyboard","cover":358,"outer":0,"field":"Edit comment"}
+{"name":"F-showcase-mossAtelier-edit-100-dismissed","cover":0,"outer":0,"field":"Edit comment"}
+{"name":"F-showcase-mossAtelier-work-200","cover":0,"outer":0,"field":null}
+{"name":"F-showcase-mossAtelier-discussion-200-keyboard","cover":358,"outer":0,"field":"Add to the discussion"}
+{"name":"F-showcase-mossAtelier-discussion-200-dismissed","cover":0,"outer":0,"field":"Add to the discussion"}
+{"name":"F-showcase-mossAtelier-reply-200-keyboard","cover":358,"outer":0,"field":"Write a reply"}
+{"name":"F-showcase-mossAtelier-reply-200-dismissed","cover":0,"outer":0,"field":"Write a reply"}
+{"name":"F-showcase-mossAtelier-edit-200-keyboard","cover":358,"outer":0,"field":"Edit comment"}
+{"name":"F-showcase-mossAtelier-edit-200-dismissed","cover":0,"outer":0,"field":"Edit comment"}
+{"name":"F-showcase-mossAtelier-sw-compose-title-100-keyboard","cover":358,"outer":0,"field":"sw-compose-title"}
+{"name":"F-showcase-mossAtelier-sw-compose-title-100-dismissed","cover":0,"outer":0,"field":"sw-compose-title"}
+{"name":"F-showcase-mossAtelier-sw-compose-statement-100-keyboard","cover":358,"outer":0,"field":"sw-compose-statement"}
+{"name":"F-showcase-mossAtelier-sw-compose-statement-100-dismissed","cover":0,"outer":0,"field":"sw-compose-statement"}
+{"name":"F-showcase-mossAtelier-sw-compose-medium-100-keyboard","cover":358,"outer":0,"field":"sw-compose-medium"}
+{"name":"F-showcase-mossAtelier-sw-compose-medium-100-dismissed","cover":0,"outer":0,"field":"sw-compose-medium"}
+{"name":"F-showcase-mossAtelier-sw-compose-year-100-keyboard","cover":358,"outer":0,"field":"sw-compose-year"}
+{"name":"F-showcase-mossAtelier-sw-compose-year-100-dismissed","cover":0,"outer":0,"field":"sw-compose-year"}
+{"name":"F-showcase-mossAtelier-sw-compose-series-100-keyboard","cover":358,"outer":0,"field":"sw-compose-series"}
+{"name":"F-showcase-mossAtelier-sw-compose-series-100-dismissed","cover":0,"outer":0,"field":"sw-compose-series"}
+{"name":"F-showcase-mossAtelier-sw-compose-credits-100-keyboard","cover":358,"outer":0,"field":"sw-compose-credits"}
+{"name":"F-showcase-mossAtelier-sw-compose-credits-100-dismissed","cover":0,"outer":0,"field":"sw-compose-credits"}
+{"name":"F-showcase-mossAtelier-sw-compose-client-100-keyboard","cover":358,"outer":0,"field":"sw-compose-client"}
+{"name":"F-showcase-mossAtelier-sw-compose-client-100-dismissed","cover":0,"outer":0,"field":"sw-compose-client"}
+{"name":"F-showcase-mossAtelier-sw-compose-location-100-keyboard","cover":358,"outer":0,"field":"sw-compose-location"}
+{"name":"F-showcase-mossAtelier-sw-compose-location-100-dismissed","cover":0,"outer":0,"field":"sw-compose-location"}
+{"name":"F-showcase-mossAtelier-sw-compose-dimensions-100-keyboard","cover":358,"outer":0,"field":"sw-compose-dimensions"}
+{"name":"F-showcase-mossAtelier-sw-compose-dimensions-100-dismissed","cover":0,"outer":0,"field":"sw-compose-dimensions"}
+{"name":"F-showcase-mossAtelier-sw-compose-order-100-keyboard","cover":358,"outer":0,"field":"sw-compose-order"}
+{"name":"F-showcase-mossAtelier-sw-compose-order-100-dismissed","cover":0,"outer":0,"field":"sw-compose-order"}
+{"name":"F-showcase-mossAtelier-sw-compose-process-100-keyboard","cover":358,"outer":0,"field":"sw-compose-process"}
+{"name":"F-showcase-mossAtelier-sw-compose-process-100-dismissed","cover":0,"outer":0,"field":"sw-compose-process"}
+{"name":"F-showcase-mossAtelier-sw-compose-title-200-keyboard","cover":358,"outer":0,"field":"sw-compose-title"}
+{"name":"F-showcase-mossAtelier-sw-compose-title-200-dismissed","cover":0,"outer":0,"field":"sw-compose-title"}
+{"name":"F-showcase-mossAtelier-sw-compose-statement-200-keyboard","cover":358,"outer":0,"field":"sw-compose-statement"}
+{"name":"F-showcase-mossAtelier-sw-compose-statement-200-dismissed","cover":0,"outer":0,"field":"sw-compose-statement"}
+{"name":"F-showcase-mossAtelier-sw-compose-medium-200-keyboard","cover":358,"outer":0,"field":"sw-compose-medium"}
+{"name":"F-showcase-mossAtelier-sw-compose-medium-200-dismissed","cover":0,"outer":0,"field":"sw-compose-medium"}
+{"name":"F-showcase-mossAtelier-sw-compose-year-200-keyboard","cover":358,"outer":0,"field":"sw-compose-year"}
+{"name":"F-showcase-mossAtelier-sw-compose-year-200-dismissed","cover":0,"outer":0,"field":"sw-compose-year"}
+{"name":"F-showcase-mossAtelier-sw-compose-series-200-keyboard","cover":358,"outer":0,"field":"sw-compose-series"}
+{"name":"F-showcase-mossAtelier-sw-compose-series-200-dismissed","cover":0,"outer":0,"field":"sw-compose-series"}
+{"name":"F-showcase-mossAtelier-sw-compose-credits-200-keyboard","cover":358,"outer":0,"field":"sw-compose-credits"}
+{"name":"F-showcase-mossAtelier-sw-compose-credits-200-dismissed","cover":0,"outer":0,"field":"sw-compose-credits"}
+{"name":"F-showcase-mossAtelier-sw-compose-client-200-keyboard","cover":358,"outer":0,"field":"sw-compose-client"}
+{"name":"F-showcase-mossAtelier-sw-compose-client-200-dismissed","cover":0,"outer":0,"field":"sw-compose-client"}
+{"name":"F-showcase-mossAtelier-sw-compose-location-200-keyboard","cover":358,"outer":0,"field":"sw-compose-location"}
+{"name":"F-showcase-mossAtelier-sw-compose-location-200-dismissed","cover":0,"outer":0,"field":"sw-compose-location"}
+{"name":"F-showcase-mossAtelier-sw-compose-dimensions-200-keyboard","cover":358,"outer":0,"field":"sw-compose-dimensions"}
+{"name":"F-showcase-mossAtelier-sw-compose-dimensions-200-dismissed","cover":0,"outer":0,"field":"sw-compose-dimensions"}
+{"name":"F-showcase-mossAtelier-sw-compose-order-200-keyboard","cover":358,"outer":0,"field":"sw-compose-order"}
+{"name":"F-showcase-mossAtelier-sw-compose-order-200-dismissed","cover":0,"outer":0,"field":"sw-compose-order"}
+{"name":"F-showcase-mossAtelier-sw-compose-process-200-keyboard","cover":358,"outer":0,"field":"sw-compose-process"}
+{"name":"F-showcase-mossAtelier-sw-compose-process-200-dismissed","cover":0,"outer":0,"field":"sw-compose-process"}
+{"name":"F-showcase-mossAtelier-statement-100-keyboard","cover":358,"outer":0,"field":"sw-wall-statement"}
+{"name":"F-showcase-mossAtelier-statement-100-dismissed","cover":0,"outer":0,"field":"sw-wall-statement"}
+{"name":"F-showcase-mossAtelier-statement-200-keyboard","cover":358,"outer":0,"field":"sw-wall-statement"}
+{"name":"F-showcase-mossAtelier-statement-200-dismissed","cover":0,"outer":0,"field":"sw-wall-statement"}

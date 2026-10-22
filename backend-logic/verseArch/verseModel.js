@@ -4640,6 +4640,9 @@ export async function getRoomMessagesByRoomId({
   roomId,
   limit = 50,
   before = null,
+  // VERSE-B6 CH-HIST-1: `{ createdAt, id }`, rows strictly older in
+  // (created_at, id) order. Wins over `before`.
+  keyset = null,
   channelId = null,
   roomOnly = false,
   senderSubaccountIds = null,
@@ -4668,6 +4671,7 @@ export async function getRoomMessagesByRoomId({
     `)
     .eq("room_id", roomId)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(limit);
   // PHASE 11UX — When channel_id is supplied (Channel Hub recipe), restrict
   // results to that specific channel under the room. Legacy callers omit it
@@ -4675,7 +4679,8 @@ export async function getRoomMessagesByRoomId({
   if (channelId != null) q = q.eq("channel_id", channelId);
   else if (roomOnly === true) q = q.is("channel_id", null);
   if (Array.isArray(senderSubaccountIds)) q = q.in("sender_subaccount_id", senderSubaccountIds);
-  if (before) q = q.lt("created_at", before);
+  if (keyset) q = q.or(`created_at.lt.${keyset.createdAt},and(created_at.eq.${keyset.createdAt},id.lt.${keyset.id})`);
+  else if (before) q = q.lt("created_at", before);
 
   const { data, error } = await q;
   if (error) throw error;
@@ -4985,6 +4990,18 @@ export async function upsertVerseDismissedSuggestion({ verseId, userId, suggesti
 }
 
 // PHASE 11UX Phase 3 — Channel access requests.
+// VERSE-B6 owner Q6 (C6-CH-GRANT): per-member channel grants. The production
+// chat authority (`createChannelHubChatAuthority({ model: verseModel })`) reads
+// `hasActiveChannelGrant` when a channel policy alone would refuse.
+export {
+  approveChannelAccessRequest,
+  hasActiveChannelGrant,
+  listActiveChannelGrantIds,
+  listChannelAccessMembers,
+  listVerseChannelGrants,
+  revokeChannelGrant,
+} from "./channelHub/access/channelGrants.js";
+
 export async function listVerseChannelAccessRequests({ verseId, status = "pending" }) {
   let q = supabase
     .from("verse_channel_access_requests")

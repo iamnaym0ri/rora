@@ -1,0 +1,29 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6-design.config.ts -g Reader Studio Preview readability|Design Studio V[12] Apply
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4198 --strictPort
+[WebServer] (node:31576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 1 worker
+
+(node:29832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\visual\reader-layout-design-studio-apply.spec.ts:227:3 › Design Studio V1 Apply auto-refreshes ink once and keeps layout, URL and runtime (30.6s)
+  ok  2 tests\visual\reader-layout-design-studio-apply.spec.ts:227:3 › Design Studio V1 Apply auto-refreshes room once and keeps layout, URL and runtime (17.7s)
+  ok  3 tests\visual\reader-layout-design-studio-apply.spec.ts:227:3 › Design Studio V1 Apply auto-refreshes broad once and keeps layout, URL and runtime (17.4s)
+  ok  4 tests\visual\reader-layout-design-studio-apply.spec.ts:227:3 › Design Studio V2 Apply auto-refreshes ink once and keeps layout, URL and runtime (16.5s)
+  ok  5 tests\visual\reader-layout-design-studio-apply.spec.ts:227:3 › Design Studio V2 Apply auto-refreshes room once and keeps layout, URL and runtime (18.8s)
+  ok  6 tests\visual\reader-layout-design-studio-apply.spec.ts:227:3 › Design Studio V2 Apply auto-refreshes broad once and keeps layout, URL and runtime (14.6s)
+  ok  7 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 0 100 (9.9s)
+  ok  8 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 0 200 (9.9s)
+  ok  9 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 1 100 (10.1s)
+  ok 10 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V1 1 200 (10.8s)
+  ok 11 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 0 100 (11.4s)
+  ok 12 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 0 200 (11.8s)
+  ok 13 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 1 100 (8.9s)
+  ok 14 tests\visual\reader-layout-design-studio-apply.spec.ts:375:5 › Reader Studio Preview readability › preview V2 1 200 (8.8s)
+
+  14 passed (3.4m)

@@ -1,0 +1,24 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts verse-b6-reader-operations.spec.ts --grep authority, discussion
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:29044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:34184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › ink_archive owner: authority, discussion, saved work and profile (29.7s)
+  ok 2 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › ink_archive member: authority, discussion, saved work and profile (11.9s)
+  ok 3 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › ink_archive custom: authority, discussion, saved work and profile (10.5s)
+  ok 4 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › reading_room owner: authority, discussion, saved work and profile (10.4s)
+  ok 5 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › reading_room member: authority, discussion, saved work and profile (10.6s)
+  ok 6 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › reading_room custom: authority, discussion, saved work and profile (10.1s)
+  ok 7 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › broadsheet owner: authority, discussion, saved work and profile (9.8s)
+  ok 8 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › broadsheet member: authority, discussion, saved work and profile (9.9s)
+  ok 9 tests\visual\verse-b6-reader-operations.spec.ts:7:3 › broadsheet custom: authority, discussion, saved work and profile (10.7s)
+
+  9 passed (2.0m)

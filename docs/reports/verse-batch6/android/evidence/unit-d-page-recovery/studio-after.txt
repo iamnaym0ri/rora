@@ -1,0 +1,10 @@
+✔ V1 exact registered Channel Hub binding launches and retires only its legacy controls (0.8491ms)
+✔ V2 exact registered Channel Hub binding launches and retires only its legacy controls (0.1493ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165.8686

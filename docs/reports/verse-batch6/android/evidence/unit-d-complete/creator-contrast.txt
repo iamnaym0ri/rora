@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ok 1 rora-frontend\tests\visual\verse-b6-design-projection.spec.ts:8:1 › owner Q12 Creator placeholders and hints retain at least 4.5 contrast (22.4s)
+
+  1 passed (28.5s)

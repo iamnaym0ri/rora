@@ -131,7 +131,7 @@ async function applyVerseHubFixtures(page: Page, { withJoined = true } = {}) {
       contentType: "application/json",
       body: JSON.stringify(withJoined ? {
         joined: [
-          { verseType: "aesthetics", title: "Aesthetics Verse" },
+          { verseType: "aesthetics", title: "Aesthetic Verse" },
           { verseType: "garage", verse_id: 5002, slug: "pit-lane", title: "Pit Lane", is_predefined: false, isFavourite: favouriteVerseIds.has(5002) },
           { verseType: "anime", verseId: 4002, isPredefined: true, title: "Anime Verse", isFavourite: favouriteVerseKeys.has("anime") },
           { verseType: "car", title: "Car Verse", isFavourite: favouriteVerseKeys.has("car") },
@@ -329,7 +329,7 @@ test.describe("mobile-verses-phase4", () => {
       expect(railStyles.transition).toContain("transform");
 
       const cardTitles = await page.locator(".main-verses-mobile-card-copy strong").allTextContents();
-      expect(cardTitles[0]).toContain("Aesthetics Verse");
+      expect(cardTitles[0]).toContain("Aesthetic Verse");
       expect(cardTitles[1]).toContain("Pit Lane");
       expect(cardTitles[2]).toContain("Car Verse");
       expect(cardTitles[3]).toContain("Anime Verse");
@@ -359,7 +359,7 @@ test.describe("mobile-verses-phase4", () => {
 
       const likeButton = firstCard.locator(".main-verses-mobile-icon.is-like");
       await expect(likeButton).toBeVisible();
-      await expect(likeButton).toHaveAccessibleName(/Like .*Aesthetics Verse/);
+      await expect(likeButton).toHaveAccessibleName(/Like .*Aesthetic Verse/);
       await likeButton.click();
       await expect(likeButton).toHaveAttribute("aria-pressed", "true");
       await expect(firstCard.locator(".main-verses-mobile-chip.is-like")).toBeVisible();
@@ -383,7 +383,7 @@ test.describe("mobile-verses-phase4", () => {
       await animeCard.getByRole("button", { name: "Favourite verse" }).click();
       expect((await animeFavouriteRequest).postDataJSON()?.verseId).toBeUndefined();
       const reorderedTitles = await page.locator(".main-verses-mobile-card-copy strong").allTextContents();
-      expect(reorderedTitles[0]).toContain("Aesthetics Verse");
+      expect(reorderedTitles[0]).toContain("Aesthetic Verse");
       expect(reorderedTitles[1]).toContain("Anime Verse");
       expect(reorderedTitles[2]).toContain("Pit Lane");
       expect(reorderedTitles[3]).toContain("Car Verse");
@@ -394,7 +394,7 @@ test.describe("mobile-verses-phase4", () => {
       // immediately instead of waiting for the delayed response/refetch.
       await page.locator(".main-verses-mobile-card").nth(1).getByRole("button", { name: "Unfavourite verse" }).click();
       const unfavouritedTitles = await page.locator(".main-verses-mobile-card-copy strong").allTextContents();
-      expect(unfavouritedTitles[0]).toContain("Aesthetics Verse");
+      expect(unfavouritedTitles[0]).toContain("Aesthetic Verse");
       expect(unfavouritedTitles[1]).toContain("Pit Lane");
       expect(unfavouritedTitles[2]).toContain("Car Verse");
       expect(unfavouritedTitles[3]).toContain("Anime Verse");
@@ -641,7 +641,7 @@ test.describe("mobile-verses-phase4", () => {
   test("joined and owned preview actions return to the exact source section", async ({ page }) => {
     await preparePhoneVerses(page, { width: 390, height: 844 });
 
-    await page.getByRole("button", { name: /More actions for .*Aesthetics Verse/ }).click();
+    await page.getByRole("button", { name: /More actions for .*Aesthetic Verse/ }).click();
     await page.getByRole("button", { name: "Preview verse", exact: true }).click();
     await expect(page).toHaveURL(/\/main\/aesthetics\/preview$/);
     await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
