@@ -1,0 +1,744 @@
+{
+  "method": "independent recomputation from Android captured geometry; not new device operation",
+  "client": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "checks": [
+    {
+      "file": "F-setup-mossAtelier-setup-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-setup-mossAtelier-setup-200-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-reply-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-insights-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-insights-100-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-reply-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-insights-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-insights-100-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-diagnostics-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-diagnostics-100-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-statement-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-record-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-recipe-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-read-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-setup-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-client-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-editor-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-statement-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-title-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-statement-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-statement-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-members-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-members-100-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-edit-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-What I listen to-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-diagnostics-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-diagnostics-200-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-edit-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-Profile canvas-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-series-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-medium-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-order-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-year-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-dimensions-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-setup-mossAtelier-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-insights-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-insights-200-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-edit-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-edit-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-read-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-statement-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-setup-mossAtelier-setup-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-setup-mossAtelier-setup-100-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-statement-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-setup-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-recipe-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-client-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-legacy-mossAtelier-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-diagnostics-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-diagnostics-200-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-discussion-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-discussion-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-insights-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-insights-200-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-legacy-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-reply-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-credits-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-discussion-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-process-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-Profile canvas-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-members-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-members-200-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-series-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-medium-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-What I listen to-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-discussion-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-diagnostics-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-diagnostics-100-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-reply-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-process-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-credits-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-location-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-title-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-year-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-dimensions-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-editor-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-location-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-order-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-record-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-members-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-members-200-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-series-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-medium-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-edit-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-edit-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-Profile canvas-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-statement-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-title-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-statement-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-setup-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-dimensions-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-year-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-setup-whiteCube-setup-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-setup-whiteCube-setup-100-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-order-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-What I listen to-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-reply-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-reply-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-client-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-recipe-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-statement-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-editor-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-read-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-statement-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-record-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-title-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-location-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-credits-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-process-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-series-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-medium-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-Profile canvas-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-reply-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-discussion-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-members-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-members-100-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-discussion-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-process-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-reply-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-credits-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-order-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-setup-whiteCube-setup-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-setup-whiteCube-setup-200-targets.json",
+      "kind": "named icons",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-record-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-location-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-setup-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-editor-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-dimensions-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-year-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-setup-200-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-statement-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-statement-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-edit-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-read-200-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-What I listen to-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-edit-200-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-discussion-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-discussion-100-contrast.json",
+      "kind": "contrast rows",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-client-100-keyboard.json",
+      "kind": "native keyboard containment",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-recipe-100-targets.json",
+      "kind": "44px target rows",
+      "pass": true
+    }
+  ],
+  "counts": {
+    "native keyboard containment": 60,
+    "contrast rows": 28,
+    "44px target rows": 32,
+    "exact Main return": 10,
+    "named icons": 16
+  },
+  "failures": []
+}

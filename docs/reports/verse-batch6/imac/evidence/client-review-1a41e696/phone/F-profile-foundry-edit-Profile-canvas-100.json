@@ -1,0 +1,2319 @@
+{
+  "at": "2026-10-22T06:25:54.423Z",
+  "source": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "composition": "b55c637f34361cdcfb3f6f3101cd379568d8f44e",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 814,
+    "top": 48,
+    "right": 414,
+    "bottom": 862,
+    "left": 0
+  },
+  "background": "rgb(32, 30, 27)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "DIV",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": null,
+      "text": "Close profile",
+      "rect": {
+        "x": 358,
+        "y": 60,
+        "width": 44,
+        "height": 44,
+        "top": 60,
+        "right": 402,
+        "bottom": 104,
+        "left": 358
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Preview",
+      "rect": {
+        "x": 20,
+        "y": 68,
+        "width": 160,
+        "height": 44,
+        "top": 68,
+        "right": 180,
+        "bottom": 112,
+        "left": 20
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Edit",
+      "rect": {
+        "x": 182,
+        "y": 68,
+        "width": 160,
+        "height": 44,
+        "top": 68,
+        "right": 342,
+        "bottom": 112,
+        "left": 182
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Identity & pictures\n+",
+      "rect": {
+        "x": 17,
+        "y": 117,
+        "width": 380,
+        "height": 48,
+        "top": 117,
+        "right": 397,
+        "bottom": 165,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "About\n+",
+      "rect": {
+        "x": 17,
+        "y": 175,
+        "width": 380,
+        "height": 48,
+        "top": 175,
+        "right": 397,
+        "bottom": 223,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "What I listen to\n+",
+      "rect": {
+        "x": 17,
+        "y": 233,
+        "width": 380,
+        "height": 48,
+        "top": 233,
+        "right": 397,
+        "bottom": 281,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Profile canvas\nEDITED\n\u2212",
+      "rect": {
+        "x": 17,
+        "y": 291,
+        "width": 380,
+        "height": 48,
+        "top": 291,
+        "right": 397,
+        "bottom": 339,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Solid",
+      "rect": {
+        "x": 35,
+        "y": 358,
+        "width": 52.84375,
+        "height": 44,
+        "top": 358,
+        "right": 87.84375,
+        "bottom": 402,
+        "left": 35
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Gradient",
+      "rect": {
+        "x": 89.84375,
+        "y": 358,
+        "width": 73.125,
+        "height": 44,
+        "top": 358,
+        "right": 162.96875,
+        "bottom": 402,
+        "left": 89.84375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Radial",
+      "rect": {
+        "x": 164.96875,
+        "y": 358,
+        "width": 59.84375,
+        "height": 44,
+        "top": 358,
+        "right": 224.8125,
+        "bottom": 402,
+        "left": 164.96875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Ink",
+      "rect": {
+        "x": 42,
+        "y": 577,
+        "width": 44,
+        "height": 44,
+        "top": 577,
+        "right": 86,
+        "bottom": 621,
+        "left": 42
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Slate",
+      "rect": {
+        "x": 92,
+        "y": 577,
+        "width": 44,
+        "height": 44,
+        "top": 577,
+        "right": 136,
+        "bottom": 621,
+        "left": 92
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Ember",
+      "rect": {
+        "x": 142,
+        "y": 577,
+        "width": 44,
+        "height": 44,
+        "top": 577,
+        "right": 186,
+        "bottom": 621,
+        "left": 142
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Moss",
+      "rect": {
+        "x": 192,
+        "y": 577,
+        "width": 44,
+        "height": 44,
+        "top": 577,
+        "right": 236,
+        "bottom": 621,
+        "left": 192
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Iris",
+      "rect": {
+        "x": 242,
+        "y": 577,
+        "width": 44,
+        "height": 44,
+        "top": 577,
+        "right": 286,
+        "bottom": 621,
+        "left": 242
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Remove stop 1\u2212",
+      "rect": {
+        "x": 328,
+        "y": 679,
+        "width": 44,
+        "height": 44,
+        "top": 679,
+        "right": 372,
+        "bottom": 723,
+        "left": 328
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Ink",
+      "rect": {
+        "x": 42,
+        "y": 783,
+        "width": 44,
+        "height": 44,
+        "top": 783,
+        "right": 86,
+        "bottom": 827,
+        "left": 42
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Slate",
+      "rect": {
+        "x": 92,
+        "y": 783,
+        "width": 44,
+        "height": 44,
+        "top": 783,
+        "right": 136,
+        "bottom": 827,
+        "left": 92
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Ember",
+      "rect": {
+        "x": 142,
+        "y": 783,
+        "width": 44,
+        "height": 44,
+        "top": 783,
+        "right": 186,
+        "bottom": 827,
+        "left": 142
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Moss",
+      "rect": {
+        "x": 192,
+        "y": 783,
+        "width": 44,
+        "height": 44,
+        "top": 783,
+        "right": 236,
+        "bottom": 827,
+        "left": 192
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Iris",
+      "rect": {
+        "x": 242,
+        "y": 783,
+        "width": 44,
+        "height": 44,
+        "top": 783,
+        "right": 286,
+        "bottom": 827,
+        "left": 242
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Remove stop 2\u2212",
+      "rect": {
+        "x": 328,
+        "y": 885,
+        "width": 44,
+        "height": 44,
+        "top": 885,
+        "right": 372,
+        "bottom": 929,
+        "left": 328
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Add stop",
+      "rect": {
+        "x": 31,
+        "y": 954,
+        "width": 86.625,
+        "height": 44,
+        "top": 954,
+        "right": 117.625,
+        "bottom": 998,
+        "left": 31
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Reset to inherited",
+      "rect": {
+        "x": 31,
+        "y": 1095,
+        "width": 136.78125,
+        "height": 44,
+        "top": 1095,
+        "right": 167.78125,
+        "bottom": 1139,
+        "left": 31
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Reset all",
+      "text": "",
+      "rect": {
+        "x": 250,
+        "y": 812,
+        "width": 44,
+        "height": 44,
+        "top": 812,
+        "right": 294,
+        "bottom": 856,
+        "left": 250
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel editing",
+      "text": "",
+      "rect": {
+        "x": 302,
+        "y": 812,
+        "width": 44,
+        "height": 44,
+        "top": 812,
+        "right": 346,
+        "bottom": 856,
+        "left": 302
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Save profile",
+      "text": "",
+      "rect": {
+        "x": 354,
+        "y": 812,
+        "width": 44,
+        "height": 44,
+        "top": 812,
+        "right": 398,
+        "bottom": 856,
+        "left": 354
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Close profile\nFixture Curator\nPreview\nEdit\nIdentity & pictures\n+\nAbout\n+\nWhat I listen to\n+\nProfile canvas\nEDITED\n\u2212\nSolid\nGradient\nRadial\nAngle\ndeg\nColour stops\n2/5\nStop 1\nInk\nSlate\nEmber\nMoss\nIris\nRemove stop 1\u2212\nStop 2\nInk\nSlate\nEmber\nMoss\nIris\nRemove stop 2\u2212\nAdd stop\nREADABLE\nBody text clears 16.32:1 across the whole background.\nReset to inherited\n\nEDITED\n1 change",
+  "images": [],
+  "fieldStyles": [
+    {
+      "id": "_r_3m_",
+      "label": null,
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chpe-input",
+          "background": "rgb(17, 15, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-field",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chp-sr",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-media",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chp-sr",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-media",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "_r_3n_",
+      "label": null,
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "TEXTAREA",
+          "class": "chpe-textarea",
+          "background": "rgb(17, 15, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-field",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "_r_3o_",
+      "label": null,
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chpe-input",
+          "background": "rgb(17, 15, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-field",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": "Artists 1",
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chpe-input",
+          "background": "rgb(17, 15, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-list-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": "Genres 1",
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chpe-input",
+          "background": "rgb(17, 15, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-list-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-list",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "chpe-angle",
+      "label": null,
+      "placeholder": "",
+      "color": "rgb(144, 144, 144)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chpe-range",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-angle",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-field",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": "Angle in degrees",
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chpe-input chpe-num-input",
+          "background": "rgb(17, 15, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-angle",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-field",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "_r_3p_",
+      "label": "Stop 1 hex value",
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chpe-input chpe-hex",
+          "background": "rgb(17, 15, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-color-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stop",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stops",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": "Stop 1 position",
+      "placeholder": "",
+      "color": "rgb(144, 144, 144)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chpe-range",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stop-pos",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stop",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stops",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": "Stop 1 position value",
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chpe-input chpe-num-input",
+          "background": "rgb(17, 15, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stop-pos",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stop",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stops",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "_r_3q_",
+      "label": "Stop 2 hex value",
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chpe-input chpe-hex",
+          "background": "rgb(17, 15, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-color-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stop",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stops",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": "Stop 2 position",
+      "placeholder": "",
+      "color": "rgb(144, 144, 144)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chpe-range",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stop-pos",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stop",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stops",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": "Stop 2 position value",
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "chpe-input chpe-num-input",
+          "background": "rgb(17, 15, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stop-pos",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stop",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-stops",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-group",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordion-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "chpe-accordion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-accordions",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-root",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chpe-shell",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-panel",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "chp-root sbw",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "inert": true
+}

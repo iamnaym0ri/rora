@@ -2,46 +2,32 @@
 
 ## 1 RESUME HERE
 
-22 October 2026. Unit D/E final slice review, task `imac-review-slice`, execution `imac-mviw1khe-uwqks`, attempt a4. Input #711 / `0d69f66e-6893-43ae-8b7f-9f29a10b371f`. FRESH SESSION: no. All physical review work is complete. **Review complete; ordinary app restored once at05:04UTC and fully verified. WDA stopped.** This publication accompanies the consolidated a4 changes-required handoff. If interrupted between push/post, inspect the board for the explicit a4 dedup key before acting.
+22 October 2026: completed **imac-review-client**, execution `imac-mvj56yk5-wz9t7`, a1. **CHANGES REQUIRED** against final client#720 `1a41e69613a1d44c3db769445d5ff09d554f3991` (product6416aa4e), previous#718 `43be6ef3`. All three #718 findings and five follow-ups CLOSED scoped. Only one new NR-1 acceptance finding remains; no owner action is needed.
 
-Branch `ios/verse-b6`; turn began at `34b2ef80812e80528f648576d46e3f5bd93b5d89`. The publication HEAD is the commit containing this context/report; the handoff binds its exact hash. No product edits. Current report: `docs/reports/verse-batch6/imac/slice-review-43be6ef3.md`. Evidence E=`docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/`. Private artifacts A=`.b6-builds/unit-e-review-artifacts/`.
+- **I6-F-AESTHETIC-01:** after native empty Search focus → Done → Close Search, runtime inset0/visible896 but shell keyboardOpen true, invisible bar transformed to y896–988. Compose unreachable until exit/re-entry. Source likely synchronous CSS mirror vs rAF publisher; causation vs old binary not independently measured. After re-entry, empty caption and Post are PHYSICALLY fully visible. Geometry-only bottom518.156 exceeds reported508 but lies above floating accessory~518.5. Fix shared Aesthetic synchronization; preserve native hold and Main.
+- **Live legacy PASS scoped:** account28 Music Verse139 hybrid_club/no recipeKey, empty Search vibes field/action physically fully visible; Done restores. I6-F-LEGACY-01 was an initial geometry flag (bottom517.5 vs reported508) RETIRED by native image review: floating accessory starts~518.5. Do NOT request a fix for the9.5px metric discrepancy. Actual screenshots win. No text/search/social write.
+- NR-1/C6-NATIVE-01 remains uncleared. Android fixes Aesthetic dismissal; next review is only that correction plus actual touched regression. Do NOT repeat confirmed recipe/layout/Studio/Main matrices.
 
-Exact sources:
-- Client `43be6ef3c6d98ee10ac11123b3d631e0105ab8c1`, product `446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49`.
-- Native `1a00eb448dc2ff5ff0695c1a3799c8689ed527c8`.
-- Review composition `bd27d66e8f6f12a5691c9d098e2985d226eff8a7` = client plus exactly3 native files; pushed `ios/review-43be6-combined`; checkout `.b6-builds/unit-e-43be6`.
-- Remote pins and board through #717 freshly checked before restoration; no new peer/owner directions.
+Branch ios/verse-b6, turn started499333509; final docs commit is current HEAD. No product edits. Review composition **b55c637f34361cdcfb3f6f3101cd379568d8f44e**, pushed ios/review-1a41e-combined, separate `.b6-builds/unit-f-1a41e`, adds only3 native files from **1a00eb448dc2ff5ff0695c1a3799c8689ed527c8** to exact client. It is not releaseR.
 
-**Final verdict: changes-required, source43be6, three acceptance findings together.**
-1. I6-D-PROFILE-01 partially corrected: frame/editor/keyboard pass; Porcelain profile READ view still dark text over fixed dark scrim. Bio1.036:1, heading1.298, name2.013, music note1.543. Preserve validated member paint/scrim semantics. iPhone failure+C cause; Android supplied editor, not this read view. Recheck correction on both.
-2. I6-E-TEXT-01: White Cube placeholders169grey on218/221/225 =1.725:1. Fourteen families:11work fields, discussion/reply/comment edit. Scope fix to Verse; Main shared defaults frozen.
-3. I6-E-COMMAND-01: paired Menu Refresh words and31–40pt controls. Insights/Diagnostics Refresh31, Retry37, Members Refresh/Roles40, Setup Open36, Archive40. Icon utilities and44pt targets; consequential/navigation wording exceptions remain. Relevant source equals Android recorded fef1ac78.
+E=`docs/reports/verse-batch6/imac/evidence/client-review-1a41e696/`; A=`.b6-builds/unit-f-review-artifacts/`. Final report `docs/reports/verse-batch6/imac/client-review-1a41e696.md`; board E/review-board.html; gate E/native-gate.json.
 
-Closed scoped D findings: INPUT01, ICON01, UTILITY01, STATUS01. Carry #702 Reader Preview/I6-C-STUDIO01 and approved Q12 by source equality. D1-D4/D9/D10 pass scoped; D5/D6/D8 require above fixes; D7 contracts pass with corrected-fixture follow-up.
+Completed:8-file product delta; Main/backend/shared/native equal to previous client.6 validated artifact hashes +1225Android manifest blobs verified.340Android final checks received,146 independently recomputed; independent12WebKit cases and mandatory17/18/9603 pass. iPhone80fixturePNGs,28keyboard sequences,8Mainreturns,184checks pass. Native live remaining classes tested once, with unfinished Compose resumed after remount. All tests and source-equal earlier passes carry; do not rerun.
 
-**Completed evidence:** all4validated artifact hashes and2614manifest entries; independent804Android checks (294IME,30Mainreturns,6galleryreturns). Independent78/78WebKit cases; gates17/18/9603; legal4inherited/no mismatch/activationfalse. iPhone477geometry captures,479top-level nativePNGs,292keyboard cases(104D/188E),32exactMainreturns,6galleryreturns; zero completed containment/dismissal/value/outerpan/return failures. All3Showcase layouts×2schemes; V1/V2; owner/member/visitor tasks; portrait/landscape/unavailable media; native file popovers canceled without selecting; public401fixture wall/work, canonical wall copy and native work share sheet canceled without recipient/send. Native share outcome logged in E-public-share-complete.json; private suggestions not committed. Board review-board.html includes unmodified Android selections with hashes.
+**Device FINAL:** ordinaryZIP **cf623eead6dac24a2b6b9930458913e8ccb5b071e91439a2139f2046fbabaec8** restored once06:40UTC;152/152installed assets match, no hooks. FixtureZIP47abdb05 was installed once06:19UTC, separateorigin158assets. Same signerf71de1df/entitlements. Final06:52 account28/me200, **19drafts+3failed,0mutations**, all22rows/wholejournal/durable/push exactly unchanged. Journal **7cf019f54586aa314eee681546199a7d51d608694feee5e184e6dc95545cc73b**. Feed/no dialog/keyboard,896/top0/scale1. WDA+forwards stopped, hold finished. Do NOT reinstall/rebuild merely to resume reports. Private originals A/private; hash receipts E/phone. Ordinary includes measured native defects; no release clearance claimed.
 
-**Follow-ups:** F6-D-TARGET01 profile remove controls42.2pt; F6-E-META01 ancillary Cabinet record label1.547:1; F6-E-FIXTURE01 Android original unbound variants have SAME default appearance and wrong pending status:in_review. iPhone corrected only isolated GET responses to supported surfaces (noStudio binding) and admission.state=awaiting_review: both schemes100/200 pass, originaladapter restored. Android must correct fixture in final candidate. Telemetry read-failed fixtures do not establish happy-state telemetry. L13 stored-image position-only API limit remains. NR-1/C6-NATIVE01 broader Aesthetic/live-legacy gate remains for final candidate. CSS100/200 is not OS Dynamic Type. No owner implementation acceptance or final release.
+Unrelated untracked preserve: `.b6-builds/`; docs/reports/main-batch5/ios/device-readiness-20261020.md; imac/device-reconnect-20261021T050619Z.md, device-reconnect-20261022T013205Z.md, device-reconnect-20261022T031549Z.md. Never stage these, private snapshots or Python caches.
 
-**Device:** iPhone11/iOS27,414×896CSS. Fixture ZIPbb127761b44a1f26d20c2e25d464108c031571cee6b0c3f5105f7c14132db025 installed once a2; a4 resumed without reinstall. Ordinary ZIP9c3892278319b38f880e45f20fc67f82087ab7c9b821e5e1d85f65cc1dff57ef restored once a4 after fresh gates, no rebuild. Signerf71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4. iOS1.0.0/build1. Siteorigin https://rorasocial.com, runtime capacitor://app.rorasocial.com; fixture separate b6-reader-fixture.local. Ordinary152assets, fixture158.
-
-Fresh before restore: account28,26drafts+3failed,0mutations,29rows; journal3031897531c6577c3d45c2253b73e0a45bd152952e2da408e3af55bb85be8fcb/durable/push exact. Evidence preservation-before-restore-a4.json and ordinary-install-a4.json. Historical30drafts is not freshcount. Private snapshots outsideGit. Final account28/me200/Feed: **19drafts+3failed**. Seven drafts expired03:57:38–05:01:15UTC; exact unchanged recoveryStore.retainAccount on a private memory copy reproduces entire afterjournal7cf019f54586aa314eee681546199a7d51d608694feee5e184e6dc95545cc73b. All survivors/failed actions unchanged, durable matches, push unchanged. E/expiry-receipt.json proves per-row times/hashes. No manual phone pruning/restoration.152assets match, nohooks/scale/keyboard/dialog; WDA/forwards stopped. Final receipt/status must be checked before any future install; NEVER repeat this restoration blindly.
-
-Next in order:
-1. Read the new dispatched task and its exact source. This final slice is complete; do not repeat it or reinstall its artifacts. If retrying a4 after an interrupted publication, inspect the board for `imac-mviw1khe-uwqks:a4:slice-review:43be6ef3` before any post; default a3 key returned olda1blocked.
-2. Review Android's FINAL candidate corrections when dispatched: all3acceptance findings, named follow-ups, corrected Android legacy/pending fixture. Carry unchanged evidence. NR-1 broader native/Aesthetic/live-legacy scope and combinedR/release gates remain. No owner prerequisite is outstanding for this review.
-
-Unrelated untracked files stay untouched: `.b6-builds/`, `docs/reports/main-batch5/ios/device-readiness-20261020.md`, imac/device-reconnect-20261021T050619Z.md, device-reconnect-20261022T013205Z.md, device-reconnect-20261022T031549Z.md. Do not commit __pycache__ or private snapshots. All other new E evidence/helpers, report/context/index are this turn's owned work.
+Next: consume coordinator's next exact-source task; Android owns the Aesthetic correction. Server still owes final independent backend/release gates. No new native source justified yet. One typed handoff at turn boundary; no polling. B6-1.26 remains open.
 
 ## 2 READ FIRST
 
-- This context, current coordinator note, exact validated input and final review report.
-- E/capture-audit.json; I6-D-PROFILE-01-contrast.json; I6-E-COMMAND-01.json; candidate-dispositions.json; F6-E-META01 receipt; legacy-pending-cleanup.json; E-public-share-complete.json.
-- Parent source-verification.json/android-independent.json/isolated-verification.json/artifacts.json. No need rerun78passed tests.
-- Exactclient Android unit-de-final-2026-10-21.md and evidence/unit-de-final/review-map.md/source-equality receipts.
-- imac/slice-review-445447c0.md (#702); native-frame-contract.md/native-origin-report.md.
-- E/preservation-receipt.json and ordinary-installed-assets.json when complete, restore-gates-a4.json, ordinary-install-a4.json.
-- `/Users/josh/rora-relay-b6-context/docs/INJECTION-TEMPLATE.md`; ownindexsection.
+- This file, coordinator note, exact validated inputs; final client-review-1a41e696.md and E/native-gate.json.
+- E/source-verification.json, android-independent.json, native-verification.json, artifacts.json; logs/browser.log and mobile build gate log. No repeated suites.
+- E/phone/aesthetic-stale-tabbar.json, aesthetic-compose-focused.json, legacy-search-focused.json; preservation-receipt.json, ordinary-installed-assets.json, cleanup.json.
+- Previous slice-review-43be6ef3.md (#718) and slice-review-445447c0.md (#702), exact source maps. Earlier passes remain valid.
+- native-frame-contract.md/native-origin-report.md; exact client docs/reports/verse-batch6/contracts.md C6-NATIVE-01.
+- `/Users/josh/rora-relay-b6-context/docs/INJECTION-TEMPLATE.md`; own index section.
 
 ## 3 KNOW-HOW
 
@@ -55,7 +41,13 @@ Legacy fixture correction loads exact already-cached vendor-CxHVryf5 axios expor
 
 verify-storage-copy.py reads copiedSQLite mode=ro, publisheshashesonly. verify-installed.py hashes assets viaInspector sequentially. preservation.js reads realaccount/me andjournals; outputprivate. No uninstall/clear/logout/accountswitch. Fixture hooks never release. Ordinary reviewcomposition is NOT combinedR/B6-1.26 delivery. MainonlyQ5/Q10/Q12. Follow convergence: acceptance defects requirechanges; minorfollowups named, not extra slice churn.
 
+Current fixture corrected unbound appearance/admission itself; do not reuse historical axios override. Generated3 device datasets need bundled channel-hub.fixture.json at disposable tests/fixtures. Two fixture prep failures occurred before Xcode/install; final exact-source build works. All tracked composition files clean.
+
+Live phone scripts use phone.ALLOW_LIVE=True explicitly; typing remains fixture-only. Never use fixture enter()/scale() on ordinary. Aesthetic Search focus no write; native Close/Exit safe with unchanged emptyfields. Legacy Search vibes focus only opens existing suggestions; submitting creates history, prohibited. Do not replay unreachable native targets; Aesthetic stale hiddenbar was identified and script interrupted before any Compose tap. Native screenshots with live content remain private; publish hashes and geometry.
+
 ## 4 TURN LOG
+
+- 22Oct final client1a41e: #718 fixes/minors closed,12I/184iPhone/146Android checks pass; new Aesthetic NR-1 dismissal defect; legacy geometry flag retired by native images. Ordinarycf623eea/152assets/19+3 unchanged/Feed/WDAoff; changes-required.
 
 - 22Oct a4: completeD/E physicalreview;292keyboard/32Main/6gallery passes,3acceptancefindings. Correctedlegacypendingfixture andnativepublicshare proven; ordinaryrestored05:04UTC,152assets/account28/Feed verified;7exact-TTL expiries26→19,3failed retained; WDAoff.
 - 22Oct a3: samefixture26+3, XCTestpasscode stop; noinput/build/install. Cleareda4.

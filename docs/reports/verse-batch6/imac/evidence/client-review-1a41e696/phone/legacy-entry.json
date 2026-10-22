@@ -1,0 +1,87 @@
+{
+  "at": "2026-10-22T06:50:04.470Z",
+  "origin": "capacitor://app.rorasocial.com",
+  "path": "/verse/music-verse/feed",
+  "outer": 0,
+  "root": [
+    {
+      "class": "verse-surface",
+      "archetype": "hybrid_club",
+      "blockMode": "self_verse"
+    },
+    {
+      "class": "v-block chrome-surface join-none block-verseIdentity",
+      "blockMode": "self_verse"
+    },
+    {
+      "class": "v-block chrome-surface join-none block-navbar",
+      "blockMode": "self_verse"
+    },
+    {
+      "class": "v-block chrome-card join-none block-aestheticDiscovery",
+      "blockMode": "self_verse"
+    },
+    {
+      "class": "v-block chrome-card join-none block-feed",
+      "blockMode": "self_verse"
+    },
+    {
+      "class": "v-block chrome-surface join-none block-grungeBoard",
+      "blockMode": "self_verse"
+    }
+  ],
+  "fields": [
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "Search members...",
+      "rect": {
+        "x": 40,
+        "y": 295.3125,
+        "width": 223.3125,
+        "height": 44,
+        "top": 295.3125,
+        "right": 263.3125,
+        "bottom": 339.3125,
+        "left": 40
+      }
+    },
+    {
+      "id": "",
+      "label": "Search vibes",
+      "placeholder": "Search vibes\u2026",
+      "rect": {
+        "x": 39,
+        "y": 475.5,
+        "width": 261.046875,
+        "height": 42,
+        "top": 475.5,
+        "right": 300.046875,
+        "bottom": 517.5,
+        "left": 39
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "label": null,
+      "text": "Music Verse"
+    },
+    {
+      "label": "Rooms",
+      "text": "Rooms"
+    },
+    {
+      "label": null,
+      "text": "Enter"
+    },
+    {
+      "label": null,
+      "text": "Try again"
+    },
+    {
+      "label": "Open Verse menu",
+      "text": ""
+    }
+  ]
+}

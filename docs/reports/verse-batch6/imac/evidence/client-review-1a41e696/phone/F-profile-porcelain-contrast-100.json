@@ -1,0 +1,67 @@
+{
+  "rows": [
+    {
+      "class": "chp-name",
+      "color": "rgb(234, 237, 243)",
+      "ratio": 7.673049642160809
+    },
+    {
+      "class": "chp-meta-fact",
+      "color": "rgb(208, 213, 223)",
+      "ratio": 6.112782174227183
+    },
+    {
+      "class": "chp-meta-fact",
+      "color": "rgb(208, 213, 223)",
+      "ratio": 6.112782174227183
+    },
+    {
+      "class": "chp-section-label",
+      "color": "rgb(208, 213, 223)",
+      "ratio": 6.112782174227183
+    },
+    {
+      "class": "chp-bio",
+      "color": "rgb(208, 213, 223)",
+      "ratio": 6.112782174227183
+    },
+    {
+      "class": "chp-section-label",
+      "color": "rgb(208, 213, 223)",
+      "ratio": 6.112782174227183
+    },
+    {
+      "class": "chp-music-note",
+      "color": "rgb(208, 213, 223)",
+      "ratio": 6.112782174227183
+    },
+    {
+      "class": "chp-ordinal",
+      "color": "rgb(208, 213, 223)",
+      "ratio": 6.112782174227183
+    },
+    {
+      "class": "chp-music-artist",
+      "color": "rgb(234, 237, 243)",
+      "ratio": 7.673049642160809
+    },
+    {
+      "class": "chp-shelf",
+      "color": "rgb(208, 213, 223)",
+      "ratio": 6.112782174227183
+    }
+  ],
+  "background": [
+    73.04,
+    73.04,
+    72.92000000000002
+  ],
+  "scrim": [
+    12,
+    12,
+    13,
+    0.72
+  ],
+  "nameTop": 204,
+  "canvasTop": 194
+}

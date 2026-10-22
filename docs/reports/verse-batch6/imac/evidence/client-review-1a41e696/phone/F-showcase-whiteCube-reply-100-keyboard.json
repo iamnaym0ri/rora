@@ -1,0 +1,378 @@
+{
+  "at": "2026-10-22T06:27:32.797Z",
+  "source": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "composition": "b55c637f34361cdcfb3f6f3101cd379568d8f44e",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-cabinet-whitecube-owner-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "",
+    "label": "Write a reply",
+    "rect": {
+      "x": 31,
+      "y": 307.890625,
+      "width": 352,
+      "height": 92,
+      "top": 307.890625,
+      "right": 383,
+      "bottom": 399.890625,
+      "left": 31
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 53,
+        "width": 60.375,
+        "height": 44,
+        "top": 53,
+        "right": 68.375,
+        "bottom": 97,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 345.625,
+        "y": 53,
+        "width": 60.375,
+        "height": 44,
+        "top": 53,
+        "right": 406,
+        "bottom": 97,
+        "left": 345.625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Share work",
+      "text": "",
+      "rect": {
+        "x": 269.25,
+        "y": -745.28125,
+        "width": 60.375,
+        "height": 44,
+        "top": -745.28125,
+        "right": 329.625,
+        "bottom": -701.28125,
+        "left": 269.25
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Manage work",
+      "text": "",
+      "rect": {
+        "x": 337.625,
+        "y": -745.28125,
+        "width": 60.375,
+        "height": 44,
+        "top": -745.28125,
+        "right": 398,
+        "bottom": -701.28125,
+        "left": 337.625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Press Link\nLINK",
+      "rect": {
+        "x": 16,
+        "y": 35.40625,
+        "width": 382,
+        "height": 60.859375,
+        "top": 35.40625,
+        "right": 398,
+        "bottom": 96.265625,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel reply",
+      "text": "",
+      "rect": {
+        "x": 339,
+        "y": 245.890625,
+        "width": 44,
+        "height": 44,
+        "top": 245.890625,
+        "right": 383,
+        "bottom": 289.890625,
+        "left": 339
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Send discussion entry",
+      "text": "",
+      "rect": {
+        "x": 339,
+        "y": 407.890625,
+        "width": 44,
+        "height": 44,
+        "top": 407.890625,
+        "right": 383,
+        "bottom": 451.890625,
+        "left": 339
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 576.078125,
+        "width": 44,
+        "height": 44,
+        "top": 576.078125,
+        "right": 60,
+        "bottom": 620.078125,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Report",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 576.078125,
+        "width": 44,
+        "height": 44,
+        "top": 576.078125,
+        "right": 111,
+        "bottom": 620.078125,
+        "left": 67
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 726.265625,
+        "width": 44,
+        "height": 44,
+        "top": 726.265625,
+        "right": 60,
+        "bottom": 770.265625,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Edit",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 726.265625,
+        "width": 44,
+        "height": 44,
+        "top": 726.265625,
+        "right": 111,
+        "bottom": 770.265625,
+        "left": 67
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Delete",
+      "text": "",
+      "rect": {
+        "x": 118,
+        "y": 726.265625,
+        "width": 44,
+        "height": 44,
+        "top": 726.265625,
+        "right": 162,
+        "bottom": 770.265625,
+        "left": 118
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube cabinet V2\nINSPECTION DESK\nRECORD 8101\nWITHIN THE CATALOGUE\nFEATURED WORK\nTidewrack No. 3\n\nMara Vale\n\nOIL ON LINEN \u00b7 2024\nTIDEWRACK\n17 VIEWS\nSTORY\n\nA study of salt and erosion along the north jetty, made across three winters.\n\nCREDITS\nStudio Vey\nPUBLISHED\nJul 31, 2026\nSTUDIO MATERIALS\nPress Link\nLINK\nDiscussion\nReplying to Gallery member\nG\nGallery member\nOct 21, 2026\n\nAnother perspective.\n\nM\nMara Vale\nOct 21, 2026\n\nA careful look at this work.",
+  "images": [
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/33311a4a-d406-4ef7-a11f-e209b0014eb4",
+      "w": 1600,
+      "h": 900
+    }
+  ],
+  "fieldStyles": [
+    {
+      "id": "",
+      "label": "Write a reply",
+      "placeholder": "Write a reply\u2026",
+      "color": "rgb(14, 14, 15)",
+      "placeholderColor": "rgb(75, 76, 77)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "TEXTAREA",
+          "class": "sw-cinput disc",
+          "background": "rgb(218, 221, 225)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "FORM",
+          "class": "sw-disc-compose rora-native-compose",
+          "background": "rgb(226, 230, 234)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "sw-disc rora-native-discussion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sw-work",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sc-deskbody",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sc-desk",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "MAIN",
+          "class": "sc-canvas",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sc-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sc-root",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "sw sw-phone",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "layout-stack",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "verse-surface",
+          "background": "rgb(11, 11, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "inert": false
+}

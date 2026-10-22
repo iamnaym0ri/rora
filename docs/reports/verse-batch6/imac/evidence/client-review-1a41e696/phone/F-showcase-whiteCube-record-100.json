@@ -1,0 +1,116 @@
+{
+  "rows": [
+    {
+      "text": "record 8101",
+      "tag": "SPAN",
+      "class": "sw-lbl steel",
+      "placeholder": false,
+      "disabled": false,
+      "font": "JetBrains Mono, ui-monospace, monospace",
+      "size": "9.5px",
+      "foreground": "rgb(75, 76, 77)",
+      "compositedForeground": [
+        75,
+        76,
+        77,
+        1
+      ],
+      "compositedBackground": [
+        234,
+        238,
+        242,
+        1
+      ],
+      "backgroundSamples": 1,
+      "ratio": 7.380997161830214,
+      "chain": [
+        {
+          "class": "sw-lbl steel",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sc-deskbar",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sc-desk",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sc-canvas",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sc-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sc-root",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "sw sw-phone",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "layout-stack",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "background": "rgb(11, 11, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "unsupported": [],
+  "failures": []
+}

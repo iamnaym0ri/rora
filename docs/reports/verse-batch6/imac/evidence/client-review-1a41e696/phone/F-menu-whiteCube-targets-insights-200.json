@@ -1,0 +1,47 @@
+[
+  {
+    "label": null,
+    "text": "Last 24 hours\nLast 7 days\nLast 30 days\nRetained history",
+    "utility": false,
+    "rect": {
+      "x": 18,
+      "y": 369.59375,
+      "width": 292,
+      "height": 46.796875,
+      "top": 369.59375,
+      "right": 310,
+      "bottom": 416.390625,
+      "left": 18
+    }
+  },
+  {
+    "label": "Refresh readings",
+    "text": "",
+    "utility": true,
+    "rect": {
+      "x": 18,
+      "y": 426.390625,
+      "width": 44,
+      "height": 44,
+      "top": 426.390625,
+      "right": 62,
+      "bottom": 470.390625,
+      "left": 18
+    }
+  },
+  {
+    "label": "Try again",
+    "text": "",
+    "utility": false,
+    "rect": {
+      "x": 185,
+      "y": 790.171875,
+      "width": 44,
+      "height": 45,
+      "top": 790.171875,
+      "right": 229,
+      "bottom": 835.171875,
+      "left": 185
+    }
+  }
+]

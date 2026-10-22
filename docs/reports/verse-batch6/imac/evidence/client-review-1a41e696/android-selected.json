@@ -1,0 +1,50 @@
+[
+  {
+    "file": "F-profile-porcelain-read-200.png",
+    "source": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+    "sha256": "002b88ec490c9cec13799418fab56ef16bda884197353ee647dec829401b0960",
+    "unchangedCopy": true
+  },
+  {
+    "file": "F-profile-foundry-read-200.png",
+    "source": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+    "sha256": "b902110408b99d02043397473dd98b2d513544bcc86e06281c14007735d0af6b",
+    "unchangedCopy": true
+  },
+  {
+    "file": "F-showcase-whiteCube-edit-200-keyboard.png",
+    "source": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+    "sha256": "a370bd951448bbf4c9a4b9ecd68b526dba5da2433908f1759b585ffdc54fcc84",
+    "unchangedCopy": true
+  },
+  {
+    "file": "F-showcase-mossAtelier-sw-compose-statement-200-keyboard.png",
+    "source": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+    "sha256": "116f60ff88d43b535430c549b358037724c1c97f072b3361aba4916129645389",
+    "unchangedCopy": true
+  },
+  {
+    "file": "F-setup-whiteCube-setup-200.png",
+    "source": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+    "sha256": "5756de218bfc18f227b864c0b6bbe773c1694f1c4ed15034b852a0ee8b050ff3",
+    "unchangedCopy": true
+  },
+  {
+    "file": "F-menu-mossAtelier-members-100.png",
+    "source": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+    "sha256": "3282a431f10c5975a49bd3c2c07fe569c3401193ae81cda96dfb68b98fa8413f",
+    "unchangedCopy": true
+  },
+  {
+    "file": "F-legacy-whiteCube-held-200.png",
+    "source": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+    "sha256": "4b604eac9387c6648e381da29a94130ed50118e8867d5340eb71c9e735c88a4c",
+    "unchangedCopy": true
+  },
+  {
+    "file": "F-legacy-mossAtelier-home-200.png",
+    "source": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+    "sha256": "db6bc10ba5d804779359ed580bfa4852f94f4b19ad13a503909542261311d2c1",
+    "unchangedCopy": true
+  }
+]

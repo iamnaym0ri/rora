@@ -1,0 +1,288 @@
+{
+  "at": "2026-10-22T06:37:11.183Z",
+  "source": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "composition": "b55c637f34361cdcfb3f6f3101cd379568d8f44e",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-whitecube-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "DIV",
+    "id": "",
+    "label": "Verse command panel",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 96,
+        "width": 66,
+        "height": 44,
+        "top": 96,
+        "right": 78,
+        "bottom": 140,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Add a wall statement",
+      "text": "",
+      "rect": {
+        "x": 46,
+        "y": 657.5625,
+        "width": 44,
+        "height": 44,
+        "top": 657.5625,
+        "right": 90,
+        "bottom": 701.5625,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Publish your first work",
+      "text": "",
+      "rect": {
+        "x": 46,
+        "y": 926.34375,
+        "width": 44,
+        "height": 44,
+        "top": 926.34375,
+        "right": 90,
+        "bottom": 970.34375,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Add work details",
+      "text": "",
+      "rect": {
+        "x": 46,
+        "y": 1195.125,
+        "width": 44,
+        "height": 44,
+        "top": 1195.125,
+        "right": 90,
+        "bottom": 1239.125,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Feature one work",
+      "text": "",
+      "rect": {
+        "x": 46,
+        "y": 1463.90625,
+        "width": 44,
+        "height": 44,
+        "top": 1463.90625,
+        "right": 90,
+        "bottom": 1507.90625,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Add a material",
+      "text": "",
+      "rect": {
+        "x": 46,
+        "y": 1690.6875,
+        "width": 44,
+        "height": 44,
+        "top": 1690.6875,
+        "right": 90,
+        "bottom": 1734.6875,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Create a series",
+      "text": "",
+      "rect": {
+        "x": 46,
+        "y": 1917.46875,
+        "width": 44,
+        "height": 44,
+        "top": 1917.46875,
+        "right": 90,
+        "bottom": 1961.46875,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Share the wall",
+      "text": "",
+      "rect": {
+        "x": 46,
+        "y": 2110.65625,
+        "width": 44,
+        "height": 44,
+        "top": 2110.65625,
+        "right": 90,
+        "bottom": 2154.65625,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Open setup checklist\nReveal the first-run steps for hanging your Showcase Wall.",
+      "rect": {
+        "x": 35,
+        "y": 2180.65625,
+        "width": 344,
+        "height": 128.1875,
+        "top": 2180.65625,
+        "right": 379,
+        "bottom": 2308.84375,
+        "left": 35
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube homeRail V1\nSetup\nGetting set up\nSteps are checked off only after they are completed.\nTO DO\nAdd a wall statement\nTell visitors what this wall presents.\nTO DO\nPublish your first work\nAdd an image work with a title and statement.\nTO DO\nAdd work details\nAdd medium, year, credits, or process notes.\nTO DO\nFeature one work\nChoose the piece visitors should open first.\nTO DO\nAdd a material\nKeep a press note, file, or link near the wall.\nTO DO\nCreate a series\nGroup related works under a series name.\nTO DO\nShare the wall\nCopy a link to invite visitors into the wall.\nOpen setup checklist\nReveal the first-run steps for hanging your Showcase Wall.\nPins\nWhere things are pinned in this Verse.\nNothing is pinned here yet.\nInvites\nInvitations cannot be managed here, and the invite list is unavailable.",
+  "images": [],
+  "fieldStyles": [
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "Search commands",
+      "color": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderColor": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-head",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel v-command-panel--admin",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-sheet",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-panel v-overlay-panel--command-panel",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-root variant-modal rd rd-command-page",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "inert": true
+}

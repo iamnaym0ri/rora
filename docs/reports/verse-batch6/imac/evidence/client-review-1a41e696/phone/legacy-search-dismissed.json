@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-22T06:50:38.469Z",
+  "route": "/verse/music-verse/feed",
+  "origin": "capacitor://app.rorasocial.com",
+  "outer": 0,
+  "viewport": {
+    "height": 896,
+    "visible": 896,
+    "top": 0,
+    "scale": 1
+  },
+  "field": {
+    "id": "",
+    "label": "Search vibes",
+    "active": false,
+    "rect": {
+      "x": 39,
+      "y": 475.5,
+      "width": 261.046875,
+      "height": 42,
+      "top": 475.5,
+      "right": 300.046875,
+      "bottom": 517.5,
+      "left": 39
+    },
+    "valueLength": 0
+  },
+  "primary": {
+    "label": null,
+    "text": "Enter",
+    "disabled": true,
+    "rect": {
+      "x": 310.046875,
+      "y": 475.5,
+      "width": 64.953125,
+      "height": 42,
+      "top": 475.5,
+      "right": 375,
+      "bottom": 517.5,
+      "left": 310.046875
+    }
+  },
+  "method": "native WDA input/capture + read-only Inspector geometry; no DOM focus/click",
+  "client": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "composition": "b55c637f34361cdcfb3f6f3101cd379568d8f44e",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-f-review-artifacts/private/legacy-search-dismissed.png",
+  "screenshotSha256": "50b768b9a87851118808637665bb08f769d03dfaf217d15081683954ce63f71e"
+}

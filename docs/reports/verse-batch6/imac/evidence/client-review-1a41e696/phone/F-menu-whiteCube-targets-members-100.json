@@ -1,0 +1,62 @@
+[
+  {
+    "label": "Refresh members",
+    "text": "",
+    "utility": true,
+    "rect": {
+      "x": 276.109375,
+      "y": 237,
+      "width": 44,
+      "height": 44,
+      "top": 237,
+      "right": 320.109375,
+      "bottom": 281,
+      "left": 276.109375
+    }
+  },
+  {
+    "label": null,
+    "text": "ROLES",
+    "utility": false,
+    "rect": {
+      "x": 330.109375,
+      "y": 237,
+      "width": 65.890625,
+      "height": 44,
+      "top": 237,
+      "right": 396,
+      "bottom": 281,
+      "left": 330.109375
+    }
+  },
+  {
+    "label": null,
+    "text": "M\nMara Vale \u00b7 you\n@mara_vale\nOWNER",
+    "utility": false,
+    "rect": {
+      "x": 18,
+      "y": 321.796875,
+      "width": 378,
+      "height": 50,
+      "top": 321.796875,
+      "right": 396,
+      "bottom": 371.796875,
+      "left": 18
+    }
+  },
+  {
+    "label": null,
+    "text": "A\nAda Member\n@ada",
+    "utility": false,
+    "rect": {
+      "x": 18,
+      "y": 379.796875,
+      "width": 378,
+      "height": 50,
+      "top": 379.796875,
+      "right": 396,
+      "bottom": 429.796875,
+      "left": 18
+    }
+  }
+]

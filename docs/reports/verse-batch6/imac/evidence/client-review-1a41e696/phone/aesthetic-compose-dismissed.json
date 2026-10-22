@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-22T06:52:01.689Z",
+  "route": "/verse/aesthetics/compose",
+  "origin": "capacitor://app.rorasocial.com",
+  "outer": 0,
+  "viewport": {
+    "height": 896,
+    "visible": 896,
+    "top": 0,
+    "scale": 1
+  },
+  "field": {
+    "id": "av-phone-composer-caption",
+    "label": null,
+    "active": false,
+    "rect": {
+      "x": 14,
+      "y": 412.15625,
+      "width": 386,
+      "height": 106,
+      "top": 412.15625,
+      "right": 400,
+      "bottom": 518.15625,
+      "left": 14
+    },
+    "valueLength": 0
+  },
+  "primary": {
+    "label": null,
+    "text": "Post",
+    "disabled": true,
+    "rect": {
+      "x": 328,
+      "y": 61.25,
+      "width": 72,
+      "height": 36,
+      "top": 61.25,
+      "right": 400,
+      "bottom": 97.25,
+      "left": 328
+    }
+  },
+  "method": "native WDA input/capture + read-only Inspector geometry; no DOM focus/click",
+  "client": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "composition": "b55c637f34361cdcfb3f6f3101cd379568d8f44e",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-f-review-artifacts/private/aesthetic-compose-dismissed.png",
+  "screenshotSha256": "c39d40e8cef2d6a344f268bada1010dbfc5e4dab641270035815a0e3124afadd"
+}

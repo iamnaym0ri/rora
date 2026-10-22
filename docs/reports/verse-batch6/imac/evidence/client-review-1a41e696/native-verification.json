@@ -1,0 +1,842 @@
+{
+  "client": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "composition": "b55c637f34361cdcfb3f6f3101cd379568d8f44e",
+  "method": "native iPhone touch/keyboard captures + read-only geometry; isolated data; CSS100/200 not OS text scale",
+  "counts": {
+    "44pt targets": 28,
+    "contained": 28,
+    "dismissed": 28,
+    "retained": 28,
+    "contrast": 12,
+    "exact Main return": 8,
+    "own unbound palette": 4,
+    "pending admission": 4,
+    "11 placeholders >=4.5": 4,
+    "name remains on canvas": 4,
+    "named icon utilities": 16
+  },
+  "checks": [
+    {
+      "file": "F-menu-whiteCube-targets-members-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-members-200.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-insights-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-insights-200.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-discussion-contrast-100.json",
+      "kind": "contrast",
+      "pass": true
+    },
+    {
+      "file": "F-unbound-mossAtelier-held-200.json",
+      "kind": "pending admission",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-setup-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-setup-100.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-edit-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-edit-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-edit-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-contrast-100.json",
+      "kind": "contrast",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-contrast-100.json",
+      "kind": "name remains on canvas",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-targets-What-I-listen-to-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-edit-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-edit-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-edit-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-contrast-200.json",
+      "kind": "contrast",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-contrast-200.json",
+      "kind": "name remains on canvas",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-discussion-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-discussion-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-discussion-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-insights-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-insights-200.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-credits-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-credits-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-credits-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-unbound-whiteCube-home-100.json",
+      "kind": "own unbound palette",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-reply-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-reply-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-reply-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-unbound-mossAtelier-home-200.json",
+      "kind": "own unbound palette",
+      "pass": true
+    },
+    {
+      "file": "F-unbound-whiteCube-held-100.json",
+      "kind": "pending admission",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-title-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-title-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-title-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-diagnostics-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-diagnostics-100.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-credits-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-credits-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-credits-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-reply-contrast-100.json",
+      "kind": "contrast",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-discussion-contrast-200.json",
+      "kind": "contrast",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-statement-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-statement-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-statement-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-statement-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-statement-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-statement-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-statement-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-statement-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-statement-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-members-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-members-100.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-diagnostics-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-diagnostics-100.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-eleven-placeholders-100.json",
+      "kind": "11 placeholders >=4.5",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-reply-contrast-200.json",
+      "kind": "contrast",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-setup-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-setup-200.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-targets-Profile-canvas-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-statement-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-statement-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-statement-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-targets-Profile-canvas-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-eleven-placeholders-200.json",
+      "kind": "11 placeholders >=4.5",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-title-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-title-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-title-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-discussion-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-discussion-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-discussion-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-reply-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-reply-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-reply-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-recipe-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-recipe-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-targets-What-I-listen-to-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-unbound-mossAtelier-home-100.json",
+      "kind": "own unbound palette",
+      "pass": true
+    },
+    {
+      "file": "F-unbound-mossAtelier-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-statement-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-statement-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-statement-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-statement-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-statement-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-statement-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-statement-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-statement-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-statement-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-discussion-contrast-100.json",
+      "kind": "contrast",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-reply-contrast-200.json",
+      "kind": "contrast",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-diagnostics-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-diagnostics-200.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-unbound-whiteCube-held-200.json",
+      "kind": "pending admission",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-statement-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-statement-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-statement-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-setup-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-setup-200.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-insights-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-insights-100.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-members-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-members-100.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-unbound-mossAtelier-held-100.json",
+      "kind": "pending admission",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-discussion-contrast-200.json",
+      "kind": "contrast",
+      "pass": true
+    },
+    {
+      "file": "F-unbound-whiteCube-home-200.json",
+      "kind": "own unbound palette",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-insights-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-insights-100.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-discussion-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-discussion-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-discussion-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-reply-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-reply-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-reply-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-targets-What-I-listen-to-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-unbound-whiteCube-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-contrast-100.json",
+      "kind": "contrast",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-contrast-100.json",
+      "kind": "name remains on canvas",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-contrast-200.json",
+      "kind": "contrast",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-contrast-200.json",
+      "kind": "name remains on canvas",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-title-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-title-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-title-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-profile-porcelain-targets-Profile-canvas-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-edit-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-edit-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-edit-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-targets-Profile-canvas-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-setup-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-setup-100.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-profile-foundry-targets-What-I-listen-to-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-whiteCube-targets-recipe-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-credits-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-credits-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-credits-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-recipe-100.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-edit-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-edit-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-edit-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-discussion-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-discussion-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-discussion-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-eleven-placeholders-100.json",
+      "kind": "11 placeholders >=4.5",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-eleven-placeholders-200.json",
+      "kind": "11 placeholders >=4.5",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-return.json",
+      "kind": "exact Main return",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-members-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-members-200.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-reply-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-reply-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-reply-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-diagnostics-200.json",
+      "kind": "44pt targets",
+      "pass": true
+    },
+    {
+      "file": "F-menu-mossAtelier-targets-diagnostics-200.json",
+      "kind": "named icon utilities",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-credits-200-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-credits-200-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-sw-compose-credits-200-check.json",
+      "kind": "dismissed",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-mossAtelier-reply-contrast-100.json",
+      "kind": "contrast",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-title-100-check.json",
+      "kind": "contained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-title-100-check.json",
+      "kind": "retained",
+      "pass": true
+    },
+    {
+      "file": "F-showcase-whiteCube-sw-compose-title-100-check.json",
+      "kind": "dismissed",
+      "pass": true
+    }
+  ],
+  "failures": [],
+  "pngCount": 80
+}
