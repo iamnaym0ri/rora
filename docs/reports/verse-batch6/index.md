@@ -14,7 +14,17 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
 
 ## server
 
-**Current state (2026-10-22, ASSEMBLED):**
+**Current state (2026-10-22, LIVE and DEPLOY-VERIFIED):**
+- **R `9a2ca7cc` is live.** Railway deployment `5a09f517` (SUCCESS, commit `9a2ca7cc`; independent read-only CLI read); `/health` `deployedSha` = R, status ok, all listed workers ok.
+- **Receipt** `server/evidence/release-application-stage1.md` (docs commit `90bd67bd`):
+  - step 1 grants migration applied and verified (17/17);
+  - step 2 API deploy (attempt 1 refused by Railway's incident pause, attempt 2 PASS);
+  - step 3 report index applied and verified (7/7).
+  - Rollback target is `9df352ba` (`1805fe28`); variables fingerprint `a5fa9f6777d306e3` unchanged.
+- **Read-only probes (17:24Z):** the public Showcase wall `artwork` carries `share.wallUrl` (`/s/verse/306/artwork`); an anonymous Reader runtime is 401. The owner-runtime `operations.keyedCreateReplay: true` probe PASSED in the receipt.
+- **Next:** both phones install exactly R, then `server-verify` (the final report).
+
+**Assembly (before live):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).
   - Every tree equals its reviewed input; all 349 legal bindings match; `activationAllowed=false`.
   - Client build check: freeze 9603/9603, Vite built. Backend vitest: no new failures.

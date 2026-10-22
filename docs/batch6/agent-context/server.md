@@ -4,17 +4,20 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-assemble`, 2026-10-22. Combined R on branch **`server/verse-b6-r`** (base `dec33f21`): merged client `1557ccdd`, server `0381fde8` and iOS `79221d41`.
-  - The only conflict was the index (resolved by section). Trees verified, legal 349/349.
-  - Build check: freeze 9603/9603, Vite OK. Backend vitest: no new failures.
-  - Release proposal `docs/reports/verse-batch6/server/release-proposal-stage1.md`. Published `combined-source`; see the TURN LOG for R's hash.
-- **The worktree is now on `server/verse-b6-r`.** `server/verse-b6` stays at `0381fde8` (server-complete).
+- **Last turn:** `server-verify-deploy`, 2026-10-22: `deploy-verified` PASS for R `9a2ca7cc`.
+  - Railway `5a09f517` SUCCESS on R; `/health` deployedSha = R, ok.
+  - Receipt `docs/reports/verse-batch6/server/evidence/release-application-stage1.md` (commit `90bd67bd`): steps 1–3 applied and verified; rollback target `9df352ba`; fingerprint `a5fa9f67…` unchanged.
+  - Probes: public wall `share.wallUrl` (HTTP); owner runtime `keyedCreateReplay` (receipt).
+- **Branch:** `server/verse-b6-r` (fast-forwarded to `90bd67bd`, plus this turn's docs commit).
 - **Uncommitted files:** none after the turn's commit.
-- **Next:**
-  1. Wait for the owner's grant/direct session and "Backend live" for R.
-  2. `server-verify-deploy`: read-only. Check `/health` `deployedSha` == R and the read-only probes in the proposal (§3 step 2). No SQL through the relay (#86); catalog facts are the owner's receipts.
-  3. `server-verify`: bind both install receipts to R; write `docs/reports/verse-batch6/final-report-stage1.md`; publish `batch-verified` or `release-findings`.
-- **Blockers:** none (the owner's gate is next).
+- **Next:** `server-verify`.
+  1. Bind the android and iOS install receipts to R; check preservation.
+  2. Reconcile the ledger.
+  3. Write `docs/reports/verse-batch6/final-report-stage1.md`: every B6-1 id, with source, isolated and physical evidence kept separate; the Main integration results; the limits; the carried store-stage inputs.
+  4. Publish `batch-verified` (the owner's natural-recheck summary) or `release-findings` naming the responsible role.
+- **Watch item:** the `drift` worker was not yet listed on `/health` at 17:24Z (it was listed at P0; the receipt says it appears later). Re-check at `server-verify`.
+- **Owner follow-up (outside B6):** rotate credentials after Railway's security incident (receipt, Disclosures 1); then the rollback target must be re-read.
+- **Blockers:** none.
 
 ## 2. READ FIRST
 
@@ -68,3 +71,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-21 set 20 (`ddb52f47` + `8a35c216`; a1 blocked #707 on the empty SSH agent): E-CREATE-RECOVERY-01 `runtime.operations.keyedCreateReplay`; freeze reconciliation 9 (android `dea5618a`, 6 comparisons, 9603/9603); pushed.
 - 10-22 set 21 (this turn's commit, see the board): Q11 siblings (proof 7/7); release-proposal inputs FINAL; FINAL server-source before assembly.
 - 10-22 server-assemble: R on `server/verse-b6-r` (client 1557ccdd + server 0381fde8 + iOS 79221d41); release proposal written; combined-source published.
+- 10-22 server-verify-deploy: R live (Railway `5a09f517`), receipt `90bd67bd` checked; deploy-verified PASS.
