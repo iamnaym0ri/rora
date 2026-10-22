@@ -1,0 +1,19 @@
+VERSE-B6 server set 21, rora-Server, 2026-10-22T06:16:18Z
+
+== node tests/verseB6TrackADeletion.pgproof.mjs --image=postgres:17 ==
+7/7 PASS on PostgreSQL 17.11; receipt evidence/set21-track-a-deletion-pgproof.json
+
+== whole backend vitest vs dec33f21 (placeholder env) ==
+head 238 files, 58 failed (inherited), 2490 tests/2484 passed; failing at head but not base: []; new failing tests: 0
+
+== legal ==
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+accountDeletion.js re-bound 707e700b96f43c291ea27f46bdedc0d8dfe7245d089929265e5df88e9a4f6bf4; activationAllowed=false
+
+== release file hashes ==
+6f383961acd21599ab87c3acd24cfa3180947683f19d925aed9cb0682f2b2d92  backend-logic/scripts/sql/VERSE_B6_2026-10-21_channel_access_grants.sql
+370c1675ef471b7de270f680290762cf31265e92764651dcea6e3682f53856c1  backend-logic/scripts/sql/VERSE_B6_2026-10-21_channel_access_grants.rollback.sql
+d41a871bd14dca75dec8939f125010c1566ae011784d13a2e3e9b23cf44adb59  backend-logic/scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql
+0d275188b8752bc42ba3f1998836a3169b0018287506055f115613be04b90d8f  backend-logic/scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.rollback.sql
+4390be346f08e12f5282af51bcc532f8a84387157eafaf1d40055d20c2200f40  backend-logic/shared/stagedMediaUpload.js
+707e700b96f43c291ea27f46bdedc0d8dfe7245d089929265e5df88e9a4f6bf4  backend-logic/roraArch/contracts/accountDeletion.js

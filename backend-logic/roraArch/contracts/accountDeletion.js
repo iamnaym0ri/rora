@@ -54,6 +54,14 @@ export const DELETION_MANIFEST = Object.freeze([
   // granted a token a Verse. Audit only (the API never reads it), so the grant
   // stays and the identity goes; authority rests on granted_owner_user_id.
   { table: "audience_token_verse_grants", columns: ["granted_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+  // Q11 siblings (owner pre-approval, 22 Oct). The operator who minted a token:
+  // audit only (never read by the API), so the token stays and the identity goes.
+  { table: "audience_service_tokens", columns: ["created_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+  // The owner a grant was given under (NOT NULL). A grant only counts while
+  // that person still owns the Verse (`authorizedVerseIds`), so once they are
+  // deleted every such row is void (the Verse changed hands) or goes with their
+  // Verse (FK cascade). Purging them removes no effective grant.
+  { table: "audience_token_verse_grants", columns: ["granted_owner_user_id"], disposition: DISPOSITION.PURGE },
   { table: "account_deletion_requests", columns: ["cleanup_user_id"], disposition: DISPOSITION.CASCADE },
   { table: "account_lifecycle_notices", columns: ["recipient_id"], disposition: DISPOSITION.PURGE },
   { table: "account_erasure_ledger", columns: ["user_id"], disposition: DISPOSITION.CASCADE },
