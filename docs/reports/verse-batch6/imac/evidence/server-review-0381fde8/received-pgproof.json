@@ -1,0 +1,40 @@
+{
+  "proof": "verseB6TrackADeletion.pgproof.mjs",
+  "date": "2026-10-22",
+  "postgres": "PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "migrationRunVerbatim": {
+    "file": "TRACK_A_2026-09-22_audience_service_tokens.sql",
+    "sha256": "c144084cb9913cf574332c3c07db21e1af0ab324a8401fcb17dc09c7df68ff57"
+  },
+  "livePurge": {
+    "signature": "purge_account_database_v2(bigint,uuid,jsonb,text)",
+    "md5": "9772ff20bb95261259ab035613c2f616",
+    "loopSha256": "77b8e82359b09da472c179694bede5ea9843d21418d51afe0cb6cbe056dba278"
+  },
+  "manifestEntries": [
+    {
+      "table": "audience_token_verse_grants",
+      "column": "granted_by_user_id",
+      "disposition": "anonymise"
+    },
+    {
+      "table": "audience_service_tokens",
+      "column": "created_by_user_id",
+      "disposition": "anonymise"
+    },
+    {
+      "table": "audience_token_verse_grants",
+      "column": "granted_owner_user_id",
+      "disposition": "purge"
+    }
+  ],
+  "cells": [
+    "T1 the Track A migration run verbatim: operator columns NULL, granted_owner NOT NULL, no trigger, no account FK",
+    "T2 the real manifest classifies all three; the census covers both tables; every anonymise target is nullable",
+    "T3 negative control: the manifest before Q11 leaves every id (one transaction, rolled back)",
+    "T4 an operator's deletion: their id leaves every grant and token; every row, owner binding and the effective grants stay",
+    "T5 a former owner's deletion: void grants under them purged, their Verse's grants cascade, all else untouched",
+    "T6 a current owner's deletion still removes only that Verse's grants",
+    "T7 the runtime identity (service_role) still reads every column the API selects from both tables"
+  ]
+}

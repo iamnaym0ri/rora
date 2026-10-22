@@ -1,0 +1,115 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-0381fde8/backend-logic
+
+[02:16:23.761] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[02:16:23.766] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[02:16:23.769] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[02:16:23.773] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[02:16:23.774] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[02:16:23.968] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:16:23.968] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:16:24.907] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:16:25.457] WARN:
+    service: "rora-backend"
+    verseId: 41
+    where: "recipeState.channelAccessMembers"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at <anonymous> (verseB6ChannelAccessMembers.test.mjs:139:84)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)",
+        "at <anonymous> (chunk-artifact.js:2305:20)",
+        "at runWithTimeout (chunk-artifact.js:2272:10)",
+        "at <anonymous> (chunk-artifact.js:2956:64)"
+      ]
+    }
+[02:16:25.533] ERROR: getReport failed
+    service: "rora-backend"
+    verseId: 41
+    reportId: 5
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": [
+        "at <anonymous> (verseB6ReportRecovery.test.mjs:123:70)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)",
+        "at <anonymous> (chunk-artifact.js:2305:20)",
+        "at runWithTimeout (chunk-artifact.js:2272:10)",
+        "at <anonymous> (chunk-artifact.js:2956:64)"
+      ]
+    }
+[02:16:25.539] ERROR: listReports failed
+    service: "rora-backend"
+    verseId: 41
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": [
+        "at <anonymous> (verseB6ReportRecovery.test.mjs:140:70)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)",
+        "at <anonymous> (chunk-artifact.js:2305:20)",
+        "at runWithTimeout (chunk-artifact.js:2272:10)",
+        "at <anonymous> (chunk-artifact.js:2956:64)"
+      ]
+    }
+
+ Test Files  4 passed (4)
+      Tests  23 passed | 47 skipped (70)
+   Start at  02:16:20
+   Duration  4.98s (transform 5.97s, setup 0ms, import 12.26s, tests 137ms, environment 0ms)
+

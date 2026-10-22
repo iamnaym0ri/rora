@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-0381fde8/backend-logic
+
+[02:18:12.161] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:18:13.773] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:18:15.108] WARN:
+    service: "rora-backend"
+    verseId: 41
+    where: "recipeState.channelAccessMembers"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at <anonymous> (i6-verseB6ChannelAccessMembers.test.mjs:187:81)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)",
+        "at <anonymous> (chunk-artifact.js:2305:20)",
+        "at runWithTimeout (chunk-artifact.js:2272:10)",
+        "at <anonymous> (chunk-artifact.js:2956:64)"
+      ]
+    }
+
+ Test Files  2 passed (2)
+      Tests  6 passed | 16 skipped (22)
+   Start at  02:18:10
+   Duration  4.22s (transform 3.66s, setup 0ms, import 6.26s, tests 75ms, environment 0ms)
+

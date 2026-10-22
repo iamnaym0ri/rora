@@ -1,0 +1,43 @@
+{
+  "reviewed": "0381fde8db8534ce417b7d6440653c08803c6242",
+  "base": "ad661a16398d68ed4161e6e840d2ce7a45274da5",
+  "snapshotBlobsVerified": {
+    "0381fde8db8534ce417b7d6440653c08803c6242": 2161,
+    "1a41e69613a1d44c3db769445d5ff09d554f3991": 1425
+  },
+  "legalBindingsVerified": 349,
+  "legalBindingsChanged": [
+    "backend-logic/roraArch/contracts/accountDeletion.js",
+    "backend-logic/verseArch/verseModel.js",
+    "backend-logic/verseArch/verseService.js",
+    "backend-logic/verseArch/recipes/showcaseRuntimeService.js"
+  ],
+  "activationAllowed": false,
+  "unchangedObjects": {
+    "rora-frontend": "51f5c585b4bfb7fa25544c07c5a3815a7c08c0a6",
+    "rora-admin-portal": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+    "backend-logic/scripts/sql": "492da95beceac5360feeb487548849c209a3fda0",
+    "backend-logic/middlewares": "14d2dee028c22709931d0f5bef52c41318129acc",
+    "backend-logic/roraArch/reliability": "975d14d6f350bde931c9c1478f00f98916ac0746",
+    "backend-logic/verseArch/audience": "bb291121c4a7c3ba732d9dc9b85ee5a9ea8838ab",
+    "backend-logic/shared/stagedMediaUpload.js": "7f741e82b100123ee832f669d351a7ceb4e52e49",
+    "backend-logic/package-lock.json": "cf180236626dd67ab5c6a1a6a9e647b980fa708f",
+    "backend-logic/tests/fixtures/verseB6LiveChannelAuthority.json": "27c94a69449278c94be89c8328f0e603a84b8110"
+  },
+  "releaseSqlSha256": {
+    "backend-logic/scripts/sql/VERSE_B6_2026-10-21_channel_access_grants.sql": "6f383961acd21599ab87c3acd24cfa3180947683f19d925aed9cb0682f2b2d92",
+    "backend-logic/scripts/sql/VERSE_B6_2026-10-21_channel_access_grants.rollback.sql": "370c1675ef471b7de270f680290762cf31265e92764651dcea6e3682f53856c1",
+    "backend-logic/scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql": "d41a871bd14dca75dec8939f125010c1566ae011784d13a2e3e9b23cf44adb59",
+    "backend-logic/scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.rollback.sql": "0d275188b8752bc42ba3f1998836a3169b0018287506055f115613be04b90d8f"
+  },
+  "pgProof": {
+    "serverReceiptCells": 7,
+    "capturedPurgeMd5": "9772ff20bb95261259ab035613c2f616",
+    "loopSha256": "77b8e82359b09da472c179694bede5ea9843d21418d51afe0cb6cbe056dba278",
+    "scope": "captured manifest loop + synthetic account/Verse cascade; not entire live purge lifecycle",
+    "executionAttribution": "server disposable PostgreSQL17.11; source, hashes and classifications independently inspected on iMac, not re-executed",
+    "dockerAvailable": false,
+    "postgresAvailable": false
+  },
+  "productionAccess": false
+}
