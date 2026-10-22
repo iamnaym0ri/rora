@@ -43,6 +43,12 @@ new MutationObserver(() => {
 const fetchAsset = window.fetch.bind(window);
 window.fetch = (input, init) => {
   const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+  // Serve only the explicit synthetic art inventory through the real native
+  // protected-image fetch -> blob controller. This never contacts the API.
+  if (url.origin === 'https://api.rorasocial.com' && data.assets?.[url.pathname.slice(1)]) {
+    proof.requests.push({ method: 'FIXTURE_ART_BYTES', path: url.pathname });
+    return fetchAsset(url.pathname, init);
+  }
   // Exercise the real attachment controller's authorized receipt -> bytes ->
   // blob path. Only this isolated origin can serve the synthetic image bytes.
   if (url.origin === location.origin && /\/channel-hub\/messages\/[^/]+\/attachments\/[^/]+\/bytes$/.test(url.pathname)) {
