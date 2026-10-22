@@ -615,7 +615,7 @@ export default function VerseNav() {
   // on desktop/tablet keeps the wrapper layout-invisible there).
   const { isPhone: isVersePhone } = useMobileViewport();
   const verseRuntimeRef = useRef(null);
-  useKeyboardInset({ enabled: isVersePhone, targetRef: verseRuntimeRef });
+  const { keyboardInset } = useKeyboardInset({ enabled: isVersePhone, targetRef: verseRuntimeRef });
   // AESTHETIC PHONE Phase 1 — phone branch beside the existing Aesthetic
   // tablet branch. The shell mounts only when the verse is Aesthetic AND the
   // runtime is in the <600px phone viewport. Tablet path is untouched and
@@ -5996,7 +5996,7 @@ export default function VerseNav() {
         // owns its own internal navigation/scroll and replaces the desktop /
         // tablet `<Routes>` tree on phone viewports. Tab content is
         // intentionally placeholder in Phase 1; Phase 2+ fills it in.
-        <AestheticPhoneShell verseName={verseName} />
+        <AestheticPhoneShell verseName={verseName} keyboardOpen={keyboardInset > 80} />
       ) : (
       <Routes>
         {/* The verse home is the BARE verse URL (`/verse/:verseName`) — it
