@@ -1,0 +1,83 @@
+{
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "method": "Exact source createRecoveryStore.retainAccount(28), memory-only copy; no phone storage write",
+  "sourcePath": "rora-frontend/src/platform/recoveryStore.js",
+  "sourceUnchangedSinceB6Base": true,
+  "beforeAt": "2026-10-22T02:13:06.632Z",
+  "afterAt": "2026-10-22T05:08:26.943Z",
+  "ttlMs": 604800000,
+  "beforeJournal": "3031897531c6577c3d45c2253b73e0a45bd152952e2da408e3af55bb85be8fcb",
+  "afterJournal": "7cf019f54586aa314eee681546199a7d51d608694feee5e184e6dc95545cc73b",
+  "beforeCounts": {
+    "drafts": 26,
+    "actions": 3,
+    "mutations": 0
+  },
+  "afterCounts": {
+    "drafts": 19,
+    "actions": 3,
+    "mutations": 0
+  },
+  "checks": {
+    "exactObservedJournal": true,
+    "sevenExpiredDrafts": true,
+    "expiredDuringReview": true,
+    "allSurvivorRowHashes": true,
+    "allThreeActionsRetained": true,
+    "noMutationRows": true
+  },
+  "pass": true,
+  "removed": [
+    {
+      "keySha256": "aae7129c597fad63bed32975b44d1ab6b91c66b077494d82292b639158d8d63e",
+      "rowSha256": "9375d591fa5639e9ad255342dd2c6aef5483955fecf9cae426d5296f67ed70c7",
+      "type": "draft",
+      "at": "2026-10-15T03:57:38.369Z",
+      "expiredAt": "2026-10-22T03:57:38.369Z"
+    },
+    {
+      "keySha256": "cd11f88c1cccb9e3d4f1ff874f93aa9b61967540035d05bc0bdbaac6a0acbd60",
+      "rowSha256": "9c497611b70b2840fa7a605b6ac33abcca1a3323edfd61d2583d57858c607464",
+      "type": "draft",
+      "at": "2026-10-15T03:57:46.588Z",
+      "expiredAt": "2026-10-22T03:57:46.588Z"
+    },
+    {
+      "keySha256": "00b5b69175adb9645e276489ebba3ce9b2f36227932b67d3b274b03cf6c0411f",
+      "rowSha256": "9b8c76c5265d97da24dd7c20dbad3f410ddc61271bb8a02f878595febcc87c19",
+      "type": "draft",
+      "at": "2026-10-15T03:59:01.448Z",
+      "expiredAt": "2026-10-22T03:59:01.448Z"
+    },
+    {
+      "keySha256": "24bf88a0178e3da2a34f419156014534f33b748dd1c7a33bdbe8b051901bfa97",
+      "rowSha256": "5a5f72c7116caadd8dfd17d3d37df086f0b2366eeed348239da3c9a1add0ee7d",
+      "type": "draft",
+      "at": "2026-10-15T04:03:27.304Z",
+      "expiredAt": "2026-10-22T04:03:27.304Z"
+    },
+    {
+      "keySha256": "1ca05daa744f345e04fb2c241b02bbf3278588959df435ff60874f5f9511f936",
+      "rowSha256": "36b3d8833e2093e4380a48587f48e8f50dc69c5ceaaaa3abc12a60c76a6130b1",
+      "type": "draft",
+      "at": "2026-10-15T04:57:36.066Z",
+      "expiredAt": "2026-10-22T04:57:36.066Z"
+    },
+    {
+      "keySha256": "044d9460bc19b63bfc1dbb14f28b878db512dbecbcfea5dd607389d7785edfd8",
+      "rowSha256": "a9fc1ed35a145f79270ccaddc2bbb92e4535b3906512304a05282a3367f8247e",
+      "type": "draft",
+      "at": "2026-10-15T04:57:36.066Z",
+      "expiredAt": "2026-10-22T04:57:36.066Z"
+    },
+    {
+      "keySha256": "3921947a4c67463d2961b05994bfdc0f5c6f87ec722591790df1f3c0e8fde0a4",
+      "rowSha256": "bba7efeee7a0e4e7680843db0f1c94bfc4c3016e4d2abf33f391aa3c967290c2",
+      "type": "draft",
+      "at": "2026-10-15T05:01:15.417Z",
+      "expiredAt": "2026-10-22T05:01:15.417Z"
+    }
+  ],
+  "nextDraftExpiry": "2026-10-23T21:48:49.241Z",
+  "privateRawSnapshotRetainedOutsideGit": true
+}

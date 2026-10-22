@@ -1,0 +1,261 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:41:35.014Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 50,
+      "y": 109,
+      "width": 341,
+      "height": 42,
+      "top": 109,
+      "right": 391,
+      "bottom": 151,
+      "left": 50
+    },
+    "label": null,
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Back to Verse",
+      "r": {
+        "x": 12,
+        "y": 56,
+        "width": 66,
+        "height": 44,
+        "top": 56,
+        "right": 78,
+        "bottom": 100,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Back to Verse"
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 50,
+        "y": 109,
+        "width": 341,
+        "height": 42,
+        "top": 109,
+        "right": 391,
+        "bottom": 151,
+        "left": 50
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "text": "Verse Home",
+      "r": {
+        "x": 12,
+        "y": 173,
+        "width": 390,
+        "height": 56,
+        "top": 173,
+        "right": 402,
+        "bottom": 229,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Insights",
+      "r": {
+        "x": 12,
+        "y": 233,
+        "width": 390,
+        "height": 56,
+        "top": 233,
+        "right": 402,
+        "bottom": 289,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Verse Logs",
+      "r": {
+        "x": 12,
+        "y": 293,
+        "width": 390,
+        "height": 56,
+        "top": 293,
+        "right": 402,
+        "bottom": 349,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Resources",
+      "r": {
+        "x": 12,
+        "y": 353,
+        "width": 390,
+        "height": 56,
+        "top": 353,
+        "right": 402,
+        "bottom": 409,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Content and identity",
+      "r": {
+        "x": 12,
+        "y": 413,
+        "width": 390,
+        "height": 56,
+        "top": 413,
+        "right": 402,
+        "bottom": 469,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Analytics",
+      "r": {
+        "x": 12,
+        "y": 473,
+        "width": 390,
+        "height": 56,
+        "top": 473,
+        "right": 402,
+        "bottom": 529,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Members",
+      "r": {
+        "x": 12,
+        "y": 533,
+        "width": 390,
+        "height": 56,
+        "top": 533,
+        "right": 402,
+        "bottom": 589,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Moderation\n4",
+      "r": {
+        "x": 12,
+        "y": 593,
+        "width": 390,
+        "height": 56,
+        "top": 593,
+        "right": 402,
+        "bottom": 649,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Design",
+      "r": {
+        "x": 12,
+        "y": 653,
+        "width": 390,
+        "height": 56,
+        "top": 653,
+        "right": 402,
+        "bottom": 709,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Setup",
+      "r": {
+        "x": 12,
+        "y": 713,
+        "width": 390,
+        "height": 56,
+        "top": 713,
+        "right": 402,
+        "bottom": 769,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Diagnostics",
+      "r": {
+        "x": 12,
+        "y": 773,
+        "width": 390,
+        "height": 56,
+        "top": 773,
+        "right": 402,
+        "bottom": 829,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Exit Verse",
+      "r": {
+        "x": 12,
+        "y": 845,
+        "width": 390,
+        "height": 56,
+        "top": 845,
+        "right": 402,
+        "bottom": 901,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Exit Verse"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Kiln Assembly\nVerse Home\nInsights\nVerse Logs\nResources\nContent and identity\nAnalytics\nMembers\nModeration\n4\nDesign\nSetup\nDiagnostics\nExit Verse\nColour state samples"
+}

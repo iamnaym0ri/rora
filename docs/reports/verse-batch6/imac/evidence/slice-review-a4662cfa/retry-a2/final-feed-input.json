@@ -1,0 +1,22 @@
+{
+  "at": "2026-10-21T10:51:50.199731+00:00",
+  "target": {
+    "ok": true,
+    "label": "Feed",
+    "x": 66,
+    "y": 827,
+    "path": "/profile/iamnaym0ri"
+  },
+  "state": {
+    "ok": true,
+    "state": 4
+  },
+  "result": {
+    "ok": true,
+    "tap": [
+      66.0,
+      827.0
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  }
+}

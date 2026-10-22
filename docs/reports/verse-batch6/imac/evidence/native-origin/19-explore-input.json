@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "05080000-0000-0000-E56E-010000000000",
+  "label": "Explore",
+  "rect": {
+   "y": 805,
+   "x": 87,
+   "width": 81,
+   "height": 58
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

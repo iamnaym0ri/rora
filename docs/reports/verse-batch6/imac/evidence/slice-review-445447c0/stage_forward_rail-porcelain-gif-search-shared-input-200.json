@@ -1,0 +1,956 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:58:14.172Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-stage-forward-rail/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [
+    {
+      "x": 16.5625,
+      "y": 273,
+      "width": 380.875,
+      "height": 390,
+      "top": 273,
+      "right": 397.4375,
+      "bottom": 663,
+      "left": 16.5625
+    }
+  ],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 340.4375,
+      "y": 286,
+      "width": 44,
+      "height": 44,
+      "top": 286,
+      "right": 384.4375,
+      "bottom": 330,
+      "left": 340.4375
+    },
+    "label": "Close GIF picker",
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Back",
+      "r": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Back"
+    },
+    {
+      "text": "Open Verse menu",
+      "r": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open Verse menu"
+    },
+    {
+      "text": "Shared observations 2",
+      "r": {
+        "x": 50,
+        "y": 176,
+        "width": 344,
+        "height": 120,
+        "top": 176,
+        "right": 394,
+        "bottom": 296,
+        "left": 50
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Earlier messages",
+      "r": {
+        "x": 162.40625,
+        "y": 390,
+        "width": 89.1875,
+        "height": 44,
+        "top": 390,
+        "right": 251.59375,
+        "bottom": 434,
+        "left": 162.40625
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Earlier messages"
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 203,
+        "y": 516.5,
+        "width": 182,
+        "height": 54.25,
+        "top": 516.5,
+        "right": 385,
+        "bottom": 570.75,
+        "left": 203
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 203,
+        "y": 770.875,
+        "width": 182,
+        "height": 54.25,
+        "top": 770.875,
+        "right": 385,
+        "bottom": 825.125,
+        "left": 203
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Close GIF picker",
+      "r": {
+        "x": 340.4375,
+        "y": 286,
+        "width": 44,
+        "height": 44,
+        "top": 286,
+        "right": 384.4375,
+        "bottom": 330,
+        "left": 340.4375
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Close GIF picker"
+    },
+    {
+      "text": "Search GIFs",
+      "r": {
+        "x": 29.5625,
+        "y": 341,
+        "width": 354.875,
+        "height": 61,
+        "top": 341,
+        "right": 384.4375,
+        "bottom": 402,
+        "left": 29.5625
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Search GIFs"
+    },
+    {
+      "text": "Load more GIFs",
+      "r": {
+        "x": 29.5625,
+        "y": 606,
+        "width": 46,
+        "height": 44,
+        "top": 606,
+        "right": 75.5625,
+        "bottom": 650,
+        "left": 29.5625
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Load more GIFs"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/1808f0aa-522e-4fe3-8713-f90eb29ec144",
+      "naturalWidth": 512,
+      "naturalHeight": 512
+    }
+  ],
+  "inert": true,
+  "controlsCSS": [
+    {
+      "class": "sbw-history-button",
+      "width": "89.1875px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "16.799999px 33.599998px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "28px",
+      "textSize": "200%"
+    },
+    {
+      "class": "sbw-composer-attach-btn",
+      "width": "69.1875px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "16.799999px 33.599998px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "28px",
+      "textSize": "200%"
+    },
+    {
+      "class": "sbw-composer-gif-btn",
+      "width": "69.1875px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "16.799999px 33.599998px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "28px",
+      "textSize": "200%"
+    },
+    {
+      "class": "sbw-composer-send",
+      "width": "69.1875px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "16.799999px 33.599998px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "28px",
+      "textSize": "200%"
+    }
+  ],
+  "text": "Open Bench\nChannels\nPeople\nMaterial\nReferences\nShared observations 2\n\nA place for thoughtful conversation.\n\nLE\nLena\nOct 21 \u00b7 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 \u00b7 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 \u00b7 02:28 UTC\nMedia study: authorized\nMedia study: denied\nImage preview unavailable\nMedia study: withheld\nGIF Picker\n\nNo GIFs right now.\n\nPOWERED BY GIPHY",
+  "icons": [
+    {
+      "label": "Back",
+      "stroke": "rgb(20, 22, 26)",
+      "background": [
+        242,
+        242,
+        239,
+        1
+      ],
+      "foreground": [
+        20,
+        22,
+        26,
+        1
+      ],
+      "ratio": 16.148270434986056,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      },
+      "chain": [
+        {
+          "class": "lucide lucide-arrow-left",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "rgb(20, 22, 26)",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "ch-phone-chrome",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-stage_forward_rail",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(242, 242, 239)",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "color": "rgb(232, 234, 240)",
+          "stroke": "none",
+          "background": "rgb(9, 9, 10)",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "label": "Open Verse menu",
+      "stroke": "rgb(20, 22, 26)",
+      "background": [
+        242,
+        242,
+        239,
+        1
+      ],
+      "foreground": [
+        20,
+        22,
+        26,
+        1
+      ],
+      "ratio": 16.148270434986056,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      },
+      "chain": [
+        {
+          "class": "lucide lucide-menu",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "rgb(20, 22, 26)",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "ch-phone-chrome",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-stage_forward_rail",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(242, 242, 239)",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "color": "rgb(232, 234, 240)",
+          "stroke": "none",
+          "background": "rgb(9, 9, 10)",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "label": "Earlier messages",
+      "stroke": "rgb(20, 22, 26)",
+      "background": [
+        242,
+        242,
+        239,
+        1
+      ],
+      "foreground": [
+        20,
+        22,
+        26,
+        1
+      ],
+      "ratio": 16.148270434986056,
+      "rect": {
+        "x": 162.40625,
+        "y": 390,
+        "width": 89.1875,
+        "height": 44,
+        "top": 390,
+        "right": 251.59375,
+        "bottom": 434,
+        "left": 162.40625
+      },
+      "chain": [
+        {
+          "class": "lucide lucide-history",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "rgb(20, 22, 26)",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-history-button",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-stage-scroll",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-stage sbw-stage-channel",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(242, 242, 239)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-stage_forward_rail",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(242, 242, 239)",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "color": "rgb(232, 234, 240)",
+          "stroke": "none",
+          "background": "rgb(9, 9, 10)",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "label": "",
+      "stroke": "rgb(20, 22, 26)",
+      "background": [
+        230,
+        230,
+        227,
+        1
+      ],
+      "foreground": [
+        20,
+        22,
+        26,
+        1
+      ],
+      "ratio": 14.483508691132556,
+      "rect": {
+        "x": 203,
+        "y": 516.5,
+        "width": 182,
+        "height": 54.25,
+        "top": 516.5,
+        "right": 385,
+        "bottom": 570.75,
+        "left": 203
+      },
+      "chain": [
+        {
+          "class": "lucide lucide-copy",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "rgb(20, 22, 26)",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-msg-actions-popover",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(230, 230, 227)",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-msg-actions is-compact",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-msg-swipe sbw-msg",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-msglist",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-stage-scroll",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-stage sbw-stage-channel",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(242, 242, 239)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-stage_forward_rail",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(242, 242, 239)",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "color": "rgb(232, 234, 240)",
+          "stroke": "none",
+          "background": "rgb(9, 9, 10)",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "label": "",
+      "stroke": "rgb(20, 22, 26)",
+      "background": [
+        230,
+        230,
+        227,
+        1
+      ],
+      "foreground": [
+        20,
+        22,
+        26,
+        1
+      ],
+      "ratio": 14.483508691132556,
+      "rect": {
+        "x": 203,
+        "y": 770.875,
+        "width": 182,
+        "height": 54.25,
+        "top": 770.875,
+        "right": 385,
+        "bottom": 825.125,
+        "left": 203
+      },
+      "chain": [
+        {
+          "class": "lucide lucide-copy",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "rgb(20, 22, 26)",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-msg-actions-popover",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(230, 230, 227)",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-msg-actions is-compact",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-msg-swipe sbw-msg sbw-msg-grouped",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-msglist",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-stage-scroll",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-stage sbw-stage-channel",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(242, 242, 239)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-stage_forward_rail",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(242, 242, 239)",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "color": "rgb(232, 234, 240)",
+          "stroke": "none",
+          "background": "rgb(9, 9, 10)",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "label": "Close GIF picker",
+      "stroke": "rgba(244, 247, 255, 0.98)",
+      "background": [
+        220,
+        220,
+        217,
+        1
+      ],
+      "foreground": [
+        243.52941176470588,
+        246.47058823529412,
+        254.2549019607843,
+        1
+      ],
+      "ratio": 1.2762335774312095,
+      "rect": {
+        "x": 340.4375,
+        "y": 286,
+        "width": 44,
+        "height": 44,
+        "top": 286,
+        "right": 384.4375,
+        "bottom": 330,
+        "left": 340.4375
+      },
+      "chain": [
+        {
+          "class": "lucide lucide-x",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "rgba(244, 247, 255, 0.98)",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "main-gif-close-btn",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(220, 220, 217)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "main-gif-modal-card",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(230, 230, 227)",
+          "opacity": "1"
+        },
+        {
+          "class": "main-gif-modal",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0.62)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-composer",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-stage-foot",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(242, 242, 239)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw-stage sbw-stage-channel",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(242, 242, 239)",
+          "opacity": "1"
+        },
+        {
+          "class": "sbw ch-phone ch-phone-stage_forward_rail",
+          "color": "rgb(20, 22, 26)",
+          "stroke": "none",
+          "background": "rgb(242, 242, 239)",
+          "opacity": "1"
+        },
+        {
+          "class": "verse-surface",
+          "color": "rgb(232, 234, 240)",
+          "stroke": "none",
+          "background": "rgb(9, 9, 10)",
+          "opacity": "1"
+        },
+        {
+          "class": "rora-verse-runtime is-phone",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        },
+        {
+          "class": "",
+          "color": "rgba(255, 255, 255, 0.92)",
+          "stroke": "none",
+          "background": "rgb(0, 0, 0)",
+          "opacity": "1"
+        }
+      ]
+    }
+  ]
+}

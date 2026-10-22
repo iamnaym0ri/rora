@@ -1,0 +1,81 @@
+{
+  "at": "2026-10-22T06:25:39.313Z",
+  "source": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "composition": "b55c637f34361cdcfb3f6f3101cd379568d8f44e",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 814,
+    "top": 48,
+    "right": 414,
+    "bottom": 862,
+    "left": 0
+  },
+  "background": "rgb(32, 30, 27)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "DIV",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": null,
+      "text": "Close profile",
+      "rect": {
+        "x": 358,
+        "y": 60,
+        "width": 44,
+        "height": 44,
+        "top": 60,
+        "right": 402,
+        "bottom": 104,
+        "left": 358
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Edit profile",
+      "rect": {
+        "x": 18,
+        "y": 786.25,
+        "width": 159.359375,
+        "height": 53,
+        "top": 786.25,
+        "right": 177.359375,
+        "bottom": 839.25,
+        "left": 18
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Close profile\nF\nFixture Curator\n\nOwner\n\u00b7You\n\nAbout\n\nA careful observer.\n\nListening to\n\nQuiet tunes\n\n01\nArtist\nJazz\nEdit profile",
+  "images": [],
+  "fieldStyles": [],
+  "inert": true
+}

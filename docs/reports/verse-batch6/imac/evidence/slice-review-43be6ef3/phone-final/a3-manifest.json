@@ -1,0 +1,9 @@
+{
+  "scope": "Attempt a3 new read-only readiness and preservation evidence; no native interaction or build/install",
+  "files": {
+    "copy-a3-start.json": "9da165d9cd92c0b96a717912017e195399486a70c7d345196b7c589acebc5669",
+    "preservation-a3-start.json": "c42d585c0174a97392529c7a3a91040d31480e51890e3732516eb383129ac4dd",
+    "device-a3-blocker.json": "5d625d83d9d41eca18efb27ac6f2f18df4e2aee69c8cf2400a88f380b630ae44",
+    "automation-a3-stopped.json": "9ad0fdad7f20f91ff2d8cffa27fe88302a1db971a47fb94899586f499fafea3d"
+  }
+}

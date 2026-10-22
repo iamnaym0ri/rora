@@ -1,0 +1,383 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:05:24.680Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-community-map/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 227,
+      "width": 414,
+      "height": 558,
+      "top": 227,
+      "right": 414,
+      "bottom": 785,
+      "left": 0
+    },
+    "label": "Conversation in Shared observations 2"
+  },
+  "rows": [
+    {
+      "text": "Back",
+      "r": {
+        "x": 12,
+        "y": 52,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "right": 56,
+        "bottom": 96,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Back"
+    },
+    {
+      "text": "Open Verse menu",
+      "r": {
+        "x": 358,
+        "y": 52,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "right": 402,
+        "bottom": 96,
+        "left": 358
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open Verse menu"
+    },
+    {
+      "text": "Shared observations 2",
+      "r": {
+        "x": 50,
+        "y": 165,
+        "width": 217.578125,
+        "height": 30,
+        "top": 165,
+        "right": 267.578125,
+        "bottom": 195,
+        "left": 50
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 205.20034790039062,
+        "y": -36.55024337768555,
+        "width": 179.88113403320312,
+        "height": 43.48775100708008,
+        "top": -36.55024337768555,
+        "right": 385.08148193359375,
+        "bottom": 6.937507629394531,
+        "left": 205.20034790039062
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 205.20034790039062,
+        "y": 20.043506622314453,
+        "width": 179.88113403320312,
+        "height": 43.48775100708008,
+        "top": 20.043506622314453,
+        "right": 385.08148193359375,
+        "bottom": 63.53125762939453,
+        "left": 205.20034790039062
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 205.20034790039062,
+        "y": 76.63725280761719,
+        "width": 179.88113403320312,
+        "height": 43.487754821777344,
+        "top": 76.63725280761719,
+        "right": 385.08148193359375,
+        "bottom": 120.12500762939453,
+        "left": 205.20034790039062
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 205.20034790039062,
+        "y": 133.2310028076172,
+        "width": 179.88113403320312,
+        "height": 43.48774719238281,
+        "top": 133.2310028076172,
+        "right": 385.08148193359375,
+        "bottom": 176.71875,
+        "left": 205.20034790039062
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 205.20034790039062,
+        "y": 189.8247528076172,
+        "width": 179.88113403320312,
+        "height": 43.48774719238281,
+        "top": 189.8247528076172,
+        "right": 385.08148193359375,
+        "bottom": 233.3125,
+        "left": 205.20034790039062
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 205.20034790039062,
+        "y": 246.4185028076172,
+        "width": 179.88113403320312,
+        "height": 43.48774719238281,
+        "top": 246.4185028076172,
+        "right": 385.08148193359375,
+        "bottom": 289.90625,
+        "left": 205.20034790039062
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 205.20034790039062,
+        "y": 303.01226806640625,
+        "width": 179.88113403320312,
+        "height": 43.48773193359375,
+        "top": 303.01226806640625,
+        "right": 385.08148193359375,
+        "bottom": 346.5,
+        "left": 205.20034790039062
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 203,
+        "y": 359.6875,
+        "width": 182,
+        "height": 44,
+        "top": 359.6875,
+        "right": 385,
+        "bottom": 403.6875,
+        "left": 203
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 203,
+        "y": 416.28125,
+        "width": 182,
+        "height": 44,
+        "top": 416.28125,
+        "right": 385,
+        "bottom": 460.28125,
+        "left": 203
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 203,
+        "y": 472.875,
+        "width": 182,
+        "height": 44,
+        "top": 472.875,
+        "right": 385,
+        "bottom": 516.875,
+        "left": 203
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 203,
+        "y": 529.46875,
+        "width": 182,
+        "height": 44,
+        "top": 529.46875,
+        "right": 385,
+        "bottom": 573.46875,
+        "left": 203
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 203,
+        "y": 586.0625,
+        "width": 182,
+        "height": 44,
+        "top": 586.0625,
+        "right": 385,
+        "bottom": 630.0625,
+        "left": 203
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 203,
+        "y": 642.65625,
+        "width": 182,
+        "height": 44,
+        "top": 642.65625,
+        "right": 385,
+        "bottom": 686.65625,
+        "left": 203
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 203,
+        "y": 699.25,
+        "width": 182,
+        "height": 44,
+        "top": 699.25,
+        "right": 385,
+        "bottom": 743.25,
+        "left": 203
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 203,
+        "y": 755.84375,
+        "width": 182,
+        "height": 44,
+        "top": 755.84375,
+        "right": 385,
+        "bottom": 799.84375,
+        "left": 203
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 203,
+        "y": 812.4375,
+        "width": 182,
+        "height": 44,
+        "top": 812.4375,
+        "right": 385,
+        "bottom": 856.4375,
+        "left": 203
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": null,
+      "r": {
+        "x": 203,
+        "y": 869.03125,
+        "width": 182,
+        "height": 44,
+        "top": 869.03125,
+        "right": 385,
+        "bottom": 913.03125,
+        "left": 203
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Return to latest messages and composer",
+      "r": {
+        "x": 179.203125,
+        "y": 802,
+        "width": 55.59375,
+        "height": 44,
+        "top": 802,
+        "right": 234.796875,
+        "bottom": 846,
+        "left": 179.203125
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Return to latest messages and composer"
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/f529822a-ef6a-4ee7-b09c-416e4492a72f",
+      "naturalWidth": 512,
+      "naturalHeight": 512
+    }
+  ],
+  "inert": false,
+  "controlsCSS": [
+    {
+      "class": "sbw-history-button",
+      "width": "55.59375px",
+      "minWidth": "44px",
+      "maxWidth": "none",
+      "padding": "8.4px 16.799999px",
+      "border": "1px",
+      "boxSizing": "border-box",
+      "fontSize": "14px",
+      "textSize": "auto"
+    }
+  ],
+  "text": "Open Bench\nChannels\nPeople\nMaterial\nReferences\nShared observations 2\n\nA place for thoughtful conversation.\n\nEarlier messages \u00b7 up to 100 at a time\n\nLE\nLena\nOct 21 \u00b7 00:51 UTC\nObservation 51. A conversation leaves room for each idea and every voice.\nObservation 52. A conversation leaves room for each idea and every voice.\nObservation 53. A conversation leaves room for each idea and every voice.\nObservation 54. A conversation leaves room for each idea and every voice.\nObservation 55. A conversation leaves room for each idea and every voice.\nObservation 56. A conversation leaves room for each idea and every voice.\nObservation 57. A conversation leaves room for each idea and every voice.\nObservation 58. A conversation leaves room for each idea and every voice.\nObservation 59. A conversation leaves room for each idea and every voice.\nObservation 60. A conversation leaves room for each idea and every voice.\nObservation 61. A conversation leaves room for each idea and every voice.\nObservation 62. A conversation leaves room for each idea and every voice.\nObservation 63. A conversation leaves room for each idea and every voice.\nObservation 64. A conversation leaves room for each idea and every voice.\nObservation 65. A conversation leaves room for each idea and every voice.\nObservation 66. A conversation leaves room for each idea and every voice.\nObservation 67. A conversation leaves room for each idea and every voice.\nObservation 68. A conversation leaves room for each idea and every voice.\nObservation 69. A conversation leaves room for each idea and every voice.\nObservation 70. A conversation leaves room for each idea and every voice.\nObservation 71. A conversation leaves room for each idea and every voice.\nObservation 72. A conversation leaves room for each idea and every voice.\nObservation 73. A conversation leaves room for each idea and every voice.\nObservation 74. A conversation leaves room for each idea and every voice.\nObservation 75. A conversation leaves room for each idea and every voice.\nObservation 76. A conversation leaves room for each idea and every voice.\nObservation 77. A conversation leaves room for each idea and every voice.\nObservation 78. A conversation leaves room for each idea and every voice.\nObservation 79. A conversation leaves room for each idea and every voice.\nObservation 80. A conversation leaves room for each idea and every voice.\nObservation 81. A conversation leaves room for each idea and every voice.\nObservation 82. A conversation leaves room for each idea and every voice.\nObservation 83. A conversation leaves room for each idea and every voice.\nObservation 84. A conversation leaves room for each idea and every voice.\nObservation 85. A conversation leaves room for each idea and every voice.\nObservation 86. A conversation leaves room for each idea and every voice.\nObservation 87. A conversation leaves room for each idea and every voice.\nObservation 88. A conversation leaves room for each idea and every voice.\nObservation 89. A conversation leaves room for each idea and every voice.\nObservation 90. A conversation leaves room for each idea and every voice.\nObservation 91. A conversation leaves room for each idea and every voice.\nObservation 92. A conversation leaves room for each idea and every voice.\nObservation 93. A conversation leaves room for each idea and every voice.\nObservation 94. A conversation leaves room for each idea and every voice.\nObservation 95. A conversation leaves room for each idea and every voice.\nObservation 96. A conversation leaves room for each idea and every voice.\nObservation 97. A conversation leaves room for each idea and every voice.\nObservation 98. A conversation leaves room for each idea and every voice.\nObservation 99. A conversation leaves room for each idea and every voice.\nObservation 100. A conversation leaves room for each idea and every voice.\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 \u00b7 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 \u00b7 02:28 UTC\nMedia study: authorized\nMedia study: denied\nImage preview unavailable\nMedia study: withheld"
+}

@@ -1,0 +1,36 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "copy",
+      "from",
+      "--device",
+      "2DC98319-C439-5E32-8993-AB992FE43FB9",
+      "--domain-type",
+      "appDataContainer",
+      "--domain-identifier",
+      "com.rorasocial.app",
+      "--source",
+      "Library/WebKit",
+      "--destination",
+      "/Users/josh/Projects/rora-main-b4/.b6-builds/containment-33140-artifacts/private/webkit-before-restore",
+      "--json-output",
+      "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/imac/evidence/slice-review-33140e42/copy-before-restore.json"
+    ],
+    "commandType" : "devicectl.device.copy.from",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 3,
+    "outcome" : "success",
+    "version" : "506.7"
+  },
+  "result" : {
+    "destination" : "file:///Users/josh/Projects/rora-main-b4/.b6-builds/containment-33140-artifacts/private/webkit-before-restore",
+    "deviceIdentifier" : "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "domain" : "appDataContainer",
+    "domainIdentifier" : "com.rorasocial.app",
+    "source" : "Library/WebKit"
+  }
+}

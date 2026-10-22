@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: actual bridge consumes fullscreen before its conversation/layer and history
+ok 1 - actual bridge consumes fullscreen before its conversation/layer and history
+  ---
+  duration_ms: 11.764528
+  type: 'test'
+  ...
+# Subtest: rapid Back stays consumed through asynchronous exit, including early element clearing
+ok 2 - rapid Back stays consumed through asynchronous exit, including early element clearing
+  ---
+  duration_ms: 2.193575
+  type: 'test'
+  ...
+# Subtest: rejection is handled, reports failure, retains the layer and allows another exit attempt
+ok 3 - rejection is handled, reports failure, retains the layer and allows another exit attempt
+  ---
+  duration_ms: 2.809754
+  type: 'test'
+  ...
+# Subtest: synchronous failure or missing API does not navigate underneath fullscreen
+ok 4 - synchronous failure or missing API does not navigate underneath fullscreen
+  ---
+  duration_ms: 0.894663
+  type: 'test'
+  ...
+# Subtest: ordinary layers, modal escape, history and root minimize retain their priorities
+ok 5 - ordinary layers, modal escape, history and root minimize retain their priorities
+  ---
+  duration_ms: 0.973427
+  type: 'test'
+  ...
+# Subtest: on-screen/browser fullscreen exit leaves a later Back available and remount state is independent
+ok 6 - on-screen/browser fullscreen exit leaves a later Back available and remount state is independent
+  ---
+  duration_ms: 1.468108
+  type: 'test'
+  ...
+# Subtest: a fitted Reader scrollport reveals its field without doubling keyboard space
+ok 7 - a fitted Reader scrollport reveals its field without doubling keyboard space
+  ---
+  duration_ms: 3.132979
+  type: 'test'
+  ...
+# Subtest: Main and a not-yet-fitted scrollport retain the established reveal and cleanup
+ok 8 - Main and a not-yet-fitted scrollport retain the established reveal and cleanup
+  ---
+  duration_ms: 6.003509
+  type: 'test'
+  ...
+# Subtest: Back between focus and the first IME report preserves search and consumes only the keyboard request
+ok 9 - Back between focus and the first IME report preserves search and consumes only the keyboard request
+  ---
+  duration_ms: 1.311362
+  type: 'test'
+  ...
+# Subtest: OS dismissal consumes no later Menu Back even though Android leaves the input focused
+ok 10 - OS dismissal consumes no later Menu Back even though Android leaves the input focused
+  ---
+  duration_ms: 0.226754
+  type: 'test'
+  ...
+# Subtest: an open keyboard delivered to the app precedes its underlying layer
+ok 11 - an open keyboard delivered to the app precedes its underlying layer
+  ---
+  duration_ms: 0.204931
+  type: 'test'
+  ...
+# Subtest: Main, non-text inputs and other platforms retain their existing Back behavior
+ok 12 - Main, non-text inputs and other platforms retain their existing Back behavior
+  ---
+  duration_ms: 1.038565
+  type: 'test'
+  ...
+# Subtest: retired listeners and a field that left the Verse cannot consume Back
+ok 13 - retired listeners and a field that left the Verse cannot consume Back
+  ---
+  duration_ms: 0.303652
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 210.6822

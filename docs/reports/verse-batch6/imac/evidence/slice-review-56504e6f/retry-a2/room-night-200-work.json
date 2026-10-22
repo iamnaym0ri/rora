@@ -1,0 +1,373 @@
+{
+  "at": "2026-10-21T18:30:46.052Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/reading-room-1/feed",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "MAIN",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 101.59375,
+      "w": 414,
+      "h": 18146.390625,
+      "bottom": 18247.984375
+    }
+  },
+  "fixture": true,
+  "textScale": "200%",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Night Rooms EssaysA place for thought 5A short abstract introducing \u201cA place for thought 5\u201d.E. MarchettiJun 20, 20265 min readParagraph 1. A",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 101.59375,
+        "w": 414,
+        "h": 760.40625,
+        "bottom": 862
+      },
+      "text": "EssaysA place for thought 5A short abstract introducing \u201cA place for thought 5\u201d.E. MarchettiJun 20, 20265 min readParagraph 1. A library hol",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 760,
+      "scrollHeight": 18146,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "form",
+      "rect": {
+        "x": 49,
+        "y": 17524.921875,
+        "w": 316,
+        "h": 177.1875,
+        "bottom": 17702.109375
+      },
+      "text": "",
+      "clientWidth": 316,
+      "scrollWidth": 316,
+      "scrollTop": 0,
+      "clientHeight": 177,
+      "scrollHeight": 177,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "textarea",
+      "rect": {
+        "x": 49,
+        "y": 17524.921875,
+        "w": 316,
+        "h": 125.1875,
+        "bottom": 17650.109375
+      },
+      "text": "",
+      "clientWidth": 314,
+      "scrollWidth": 314,
+      "scrollTop": 0,
+      "clientHeight": 123,
+      "scrollHeight": 123,
+      "inert": false,
+      "font": "Spectral, Georgia, Times New Roman, serif",
+      "fontSize": "32px",
+      "bg": "color(srgb 0.076392 0.096627 0.126431)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 54.796875,
+        "w": 44,
+        "h": 44,
+        "bottom": 98.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54.796875,
+        "w": 44,
+        "h": 44,
+        "bottom": 98.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 129.59375,
+        "w": 44,
+        "h": 44,
+        "bottom": 173.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Focus",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 254,
+        "y": 129.59375,
+        "w": 44,
+        "h": 44,
+        "bottom": 173.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Discuss",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 302,
+        "y": 129.59375,
+        "w": 44,
+        "h": 44,
+        "bottom": 173.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "More",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 350,
+        "y": 129.59375,
+        "w": 44,
+        "h": 44,
+        "bottom": 173.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 43,
+        "y": 585.53125,
+        "w": 187.203125,
+        "h": 44,
+        "bottom": 629.53125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "text": "",
+      "placeholder": "Write a thoughtful response\u2026",
+      "rect": {
+        "x": 49,
+        "y": 17524.921875,
+        "w": 316,
+        "h": 125.1875,
+        "bottom": 17650.109375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Send discussion entry",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 321,
+        "y": 17658.109375,
+        "w": 44,
+        "h": 44,
+        "bottom": 17702.109375
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 89,
+        "y": 17743.109375,
+        "w": 142.78125,
+        "h": 68.1875,
+        "bottom": 17811.296875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Reply",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 49,
+        "y": 17917.296875,
+        "w": 46,
+        "h": 44,
+        "bottom": 17961.296875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Report",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 105,
+        "y": 17917.296875,
+        "w": 46,
+        "h": 44,
+        "bottom": 17961.296875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reader Guest",
+      "placeholder": null,
+      "rect": {
+        "x": 89,
+        "y": 17994.296875,
+        "w": 142.78125,
+        "h": 68.1875,
+        "bottom": 18062.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Reply",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 49,
+        "y": 18118.984375,
+        "w": 46,
+        "h": 44,
+        "bottom": 18162.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Report",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 105,
+        "y": 18118.984375,
+        "w": 46,
+        "h": 44,
+        "bottom": 18162.984375
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

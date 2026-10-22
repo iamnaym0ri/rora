@@ -1,0 +1,114 @@
+[
+  {
+    "capture": "V1-daylight-100-preview",
+    "selector": ".dsx-truth",
+    "width": 268,
+    "contentWidth": 303,
+    "text": "Authorized preview \u00b7 local until applied"
+  },
+  {
+    "capture": "V1-daylight-100-preview",
+    "selector": ".dsx-scope",
+    "width": 116,
+    "contentWidth": 116,
+    "text": "Previewing: Entire Verse"
+  },
+  {
+    "capture": "V1-daylight-200-map-check",
+    "selector": ".dsx-truth",
+    "width": 269,
+    "contentWidth": 594,
+    "text": "Authorized preview \u00b7 local until applied"
+  },
+  {
+    "capture": "V1-daylight-200-map-check",
+    "selector": ".dsx-scope",
+    "width": 115,
+    "contentWidth": 119,
+    "text": "Previewing: Entire Verse"
+  },
+  {
+    "capture": "V1-daylight-200-map-retry",
+    "selector": ".dsx-truth",
+    "width": 269,
+    "contentWidth": 594,
+    "text": "Authorized preview \u00b7 local until applied"
+  },
+  {
+    "capture": "V1-daylight-200-map-retry",
+    "selector": ".dsx-scope",
+    "width": 115,
+    "contentWidth": 119,
+    "text": "Previewing: Entire Verse"
+  },
+  {
+    "capture": "V1-daylight-200-preview",
+    "selector": ".dsx-truth",
+    "width": 269,
+    "contentWidth": 594,
+    "text": "Authorized preview \u00b7 local until applied"
+  },
+  {
+    "capture": "V1-daylight-200-preview",
+    "selector": ".dsx-scope",
+    "width": 115,
+    "contentWidth": 119,
+    "text": "Previewing: Entire Verse"
+  },
+  {
+    "capture": "V1-night-100-preview",
+    "selector": ".dsx-truth",
+    "width": 248,
+    "contentWidth": 303,
+    "text": "Authorized preview \u00b7 local until applied"
+  },
+  {
+    "capture": "V1-night-100-preview",
+    "selector": ".dsx-scope",
+    "width": 136,
+    "contentWidth": 136,
+    "text": "Previewing: Entire Verse"
+  },
+  {
+    "capture": "V1-night-200-preview",
+    "selector": ".dsx-truth",
+    "width": 248,
+    "contentWidth": 594,
+    "text": "Authorized preview \u00b7 local until applied"
+  },
+  {
+    "capture": "V1-night-200-preview",
+    "selector": ".dsx-scope",
+    "width": 136,
+    "contentWidth": 152,
+    "text": "Previewing: Entire Verse"
+  },
+  {
+    "capture": "V2-night-100-preview",
+    "selector": ".dsx-truth",
+    "width": 248,
+    "contentWidth": 303,
+    "text": "Authorized preview \u00b7 local until applied"
+  },
+  {
+    "capture": "V2-night-100-preview",
+    "selector": ".dsx-scope",
+    "width": 136,
+    "contentWidth": 136,
+    "text": "Previewing: Entire Verse"
+  },
+  {
+    "capture": "V2-night-200-preview",
+    "selector": ".dsx-truth",
+    "width": 248,
+    "contentWidth": 594,
+    "text": "Authorized preview \u00b7 local until applied"
+  },
+  {
+    "capture": "V2-night-200-preview",
+    "selector": ".dsx-scope",
+    "width": 136,
+    "contentWidth": 152,
+    "text": "Previewing: Entire Verse"
+  }
+]

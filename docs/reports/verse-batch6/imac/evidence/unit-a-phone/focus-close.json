@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "B1040000-0000-0000-936D-010000000000",
+  "label": "Close focus",
+  "rect": {
+   "y": 110,
+   "x": 18,
+   "width": 131,
+   "height": 44
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

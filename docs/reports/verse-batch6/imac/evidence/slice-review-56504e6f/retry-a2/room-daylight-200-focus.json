@@ -1,0 +1,266 @@
+{
+  "at": "2026-10-21T18:28:23.839Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/reading-room-0/feed",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BUTTON",
+    "label": "Close focus",
+    "rect": {
+      "x": 68,
+      "y": 56,
+      "w": 44,
+      "h": 44,
+      "bottom": 100
+    }
+  },
+  "fixture": true,
+  "textScale": "200%",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Daylight Rooms EssaysA place for thought 5A short abstract introducing \u201cA place for thought 5\u201d.Page 1 of 30E. MarchettiJun 20, 20265 min rea",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 101.59375,
+        "w": 414,
+        "h": 760.40625,
+        "bottom": 862
+      },
+      "text": "EssaysA place for thought 5A short abstract introducing \u201cA place for thought 5\u201d.Page 1 of 30E. MarchettiJun 20, 20265 min readParagraph 1. A",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 760,
+      "scrollHeight": 760,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "[role=dialog]",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "EssaysA place for thought 5A short abstract introducing \u201cA place for thought 5\u201d.Page 1 of 30E. MarchettiJun 20, 20265 min readParagraph 1. A",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgb(239, 233, 220)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "form",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "text": "",
+      "clientWidth": 0,
+      "scrollWidth": 0,
+      "scrollTop": 0,
+      "clientHeight": 0,
+      "scrollHeight": 0,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "textarea",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "text": "",
+      "clientWidth": 0,
+      "scrollWidth": 0,
+      "scrollTop": 0,
+      "clientHeight": 0,
+      "scrollHeight": 0,
+      "inert": false,
+      "font": "Spectral, Georgia, Times New Roman, serif",
+      "fontSize": "32px",
+      "bg": "color(srgb 0.894902 0.860078 0.789333)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 54.796875,
+        "w": 44,
+        "h": 44,
+        "bottom": 98.796875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54.796875,
+        "w": 44,
+        "h": 44,
+        "bottom": 98.796875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 56,
+        "w": 44,
+        "h": 44,
+        "bottom": 100
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close focus",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 68,
+        "y": 56,
+        "w": 44,
+        "h": 44,
+        "bottom": 100
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Previous page",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 175,
+        "w": 44,
+        "h": 44,
+        "bottom": 219
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Next page",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 350,
+        "y": 175,
+        "w": 44,
+        "h": 44,
+        "bottom": 219
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

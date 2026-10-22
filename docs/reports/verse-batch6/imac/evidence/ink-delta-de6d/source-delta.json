@@ -1,0 +1,42 @@
+{
+  "client": "de6ddf4ac4fc68603678289a747a4f399f29a4e8",
+  "product": "9e024f68bca1e37ec993038e94343d72c63cd94e",
+  "native": "1a00eb448dc2ff5ff0695c1a3799c8689ed527c8",
+  "composition": "4d54f19f164510e8c05b65fb949b9b7de0210210",
+  "changedSharedSource": [
+    "rora-frontend/src/blocks/features/reader/ReaderView.jsx",
+    "rora-frontend/src/blocks/features/reader/readerCreateFailure.js",
+    "rora-frontend/src/blocks/features/reader/readerCreateFailure.test.mjs",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseDiscussion.jsx",
+    "rora-frontend/src/components/discussion/commentCapabilities.js",
+    "rora-frontend/src/components/discussion/commentCapabilities.test.mjs",
+    "rora-frontend/src/components/discussion/readCommentWindow.js",
+    "rora-frontend/src/components/discussion/useCommentController.js",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+    "rora-frontend/src/main/utils/deepLinkReturn.js",
+    "rora-frontend/src/main/utils/deepLinkReturn.test.mjs",
+    "rora-frontend/src/verse-reader-phone.css",
+    "rora-frontend/src/verseNav.jsx"
+  ],
+  "unchangedReaderFiles": [
+    "rora-frontend/src/blocks/features/reader/ReaderComposer.jsx",
+    "rora-frontend/src/blocks/features/reader/ReaderDialog.jsx",
+    "rora-frontend/src/blocks/features/reader/ReaderReferenceShelf.jsx",
+    "rora-frontend/src/blocks/features/reader/parts/ReaderOverlays.jsx",
+    "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx",
+    "rora-frontend/src/blocks/features/reader/presentation/ReaderLayoutUnavailable.jsx",
+    "rora-frontend/src/blocks/features/reader/presentation/readerLayoutBands.js",
+    "rora-frontend/src/blocks/features/reader/presentation/readerLayoutCatalog.js",
+    "rora-frontend/src/blocks/features/reader/presentation/readerLayoutRegistry.js",
+    "rora-frontend/src/blocks/features/reader/readerDraftRecovery.js",
+    "rora-frontend/src/blocks/features/reader/readerDraftRecovery.test.mjs",
+    "rora-frontend/src/blocks/features/reader/readerPresentationTokens.js",
+    "rora-frontend/src/blocks/features/reader/readerRuntimeModel.js",
+    "rora-frontend/src/blocks/features/reader/readerWork.js",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderInkArchiveRoot.jsx",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderReadingRoomRoot.jsx",
+    "rora-frontend/src/blocks/features/reader/useReaderPosition.js"
+  ]
+}

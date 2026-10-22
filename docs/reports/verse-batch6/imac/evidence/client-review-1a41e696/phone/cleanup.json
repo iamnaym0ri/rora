@@ -1,0 +1,13 @@
+{
+  "ok": false,
+  "wda": null,
+  "forwards": {
+    "8100": null,
+    "9100": null
+  },
+  "runner_pid": null,
+  "at": "2026-10-22T06:55:20.093872+00:00",
+  "expectedStopped": true,
+  "statusExit": 1,
+  "holdCommandsCompleted": true
+}

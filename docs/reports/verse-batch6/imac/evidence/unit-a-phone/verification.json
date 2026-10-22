@@ -1,0 +1,541 @@
+{
+  "productDiffEmpty": true,
+  "diffCheck": true,
+  "jsonFilesParse": true,
+  "cleanup": {
+    "ok": false,
+    "wda": null,
+    "forwards": {
+      "8100": null,
+      "9100": null
+    },
+    "runner_pid": null
+  },
+  "finalRoute": {
+    "path": "/main/feed",
+    "dialogs": 0,
+    "readerPaths": [
+      "/verses/219/reader/runtime",
+      "/verses/219/reader/works"
+    ],
+    "visible": "visible"
+  },
+  "expiry": {
+    "method": "C exact metadata/hash comparison + I current recoveryStore in-memory expiry; no claim of observing the runtime caller that persisted pruning",
+    "expired": [
+      {
+        "key": "draft:comment:237:reader:2937",
+        "type": "draft",
+        "at": "2026-10-14T00:30:42.765Z",
+        "expires": "2026-10-21T00:30:42.765Z",
+        "emptyKind": "empty string"
+      },
+      {
+        "key": "draft:comment:237:reader:2937:reply",
+        "type": "draft",
+        "at": "2026-10-14T00:30:42.765Z",
+        "expires": "2026-10-21T00:30:42.765Z",
+        "emptyKind": "false reply marker"
+      }
+    ],
+    "remainingRows": 31,
+    "remainingDrafts": 28,
+    "failedActions": 3,
+    "allRetainedRowsIdentical": true,
+    "durableMatchesWorking": true,
+    "syntheticCurrentStorePredictsExactMissingKeys": true
+  },
+  "boards": {
+    "images": [
+      {
+        "src": "../evidence/unit-a-phone/main-hub.png",
+        "loaded": true
+      },
+      {
+        "src": "../evidence/unit-a-phone/aesthetic-arrival.png",
+        "loaded": true
+      },
+      {
+        "src": "../evidence/unit-a-phone/aesthetic-explore.png",
+        "loaded": true
+      }
+    ],
+    "fonts": [
+      {
+        "font": "Spectral",
+        "loaded": true
+      },
+      {
+        "font": "IBM Plex Mono",
+        "loaded": true
+      },
+      {
+        "font": "IBM Plex Sans",
+        "loaded": true
+      },
+      {
+        "font": "Space Grotesk",
+        "loaded": true
+      }
+    ],
+    "phoneOverflow": [
+      {
+        "scroll": 412,
+        "client": 412
+      },
+      {
+        "scroll": 412,
+        "client": 412
+      },
+      {
+        "scroll": 412,
+        "client": 412
+      },
+      {
+        "scroll": 412,
+        "client": 412
+      },
+      {
+        "scroll": 412,
+        "client": 412
+      },
+      {
+        "scroll": 412,
+        "client": 412
+      },
+      {
+        "scroll": 412,
+        "client": 412
+      },
+      {
+        "scroll": 412,
+        "client": 412
+      }
+    ],
+    "console": []
+  },
+  "links": [
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "evidence/android-received/provenance.json",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "evidence/unit-a-phone/",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "evidence/unit-a-phone/verify-expiry.mjs",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "evidence/unit-a-phone/final-preservation-comparison.json",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "evidence/unit-a-phone/journal-delta.json",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "evidence/unit-a-phone/expiry-verification.json",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "evidence/unit-a-phone/cleanup.json",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "boards/verse-principles.html",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "boards/aesthetic-shift-iphone.png",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "boards/same-layout-two-verses.png",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "boards/same-layout-command.png",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "boards/same-layout-discussion-errors.png",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "boards/same-layout-configurations.json",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "reader-direction.md",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/unit-a-phone-report.md",
+      "target": "../index.md",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/reader-direction.md",
+      "target": "unit-a-phone-report.md",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/reader-direction.md",
+      "target": "unit-a-phone-report.md",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/reader-direction.md",
+      "target": "boards/reader-direction.html",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/reader-direction.md",
+      "target": "boards/reader-ink-comparison.png",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/reader-direction.md",
+      "target": "boards/reader-room-comparison.png",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/reader-direction.md",
+      "target": "boards/reader-broad-comparison.png",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/reader-direction.md",
+      "target": "boards/verse-principles.html",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/imac/reader-direction.md",
+      "target": "boards/verse-principles.html",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/index.md",
+      "target": "imac/unit-a-phone-report.md",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/index.md",
+      "target": "imac/unit-a-report.md",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/index.md",
+      "target": "imac/unit-a-retry-report.md",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/index.md",
+      "target": "imac/reader-direction.md",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/index.md",
+      "target": "imac/boards/reader-direction.html",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/index.md",
+      "target": "imac/boards/verse-principles.html",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/index.md",
+      "target": "imac/evidence/unit-a-phone/",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/index.md",
+      "target": "imac/evidence/android-received/provenance.json",
+      "exists": true
+    },
+    {
+      "file": "docs/reports/verse-batch6/index.md",
+      "target": "investigations/imac/PROVENANCE.md",
+      "exists": true
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "path": "evidence/unit-a-phone/aesthetic-arrival.png",
+      "sha256": "dffced7973ed572a35c5a234b6f4aa5dbff65741484e31c87a47e01b7ce308f4"
+    },
+    {
+      "path": "evidence/unit-a-phone/aesthetic-exit.json",
+      "sha256": "7aea889899498a86dd1355acaaf9863215f5f0fa01c8b064cdf3e45ef9c97090"
+    },
+    {
+      "path": "evidence/unit-a-phone/aesthetic-explore-input.json",
+      "sha256": "0d6377edd36edede8e67e6daba8968c15d3e49b2a7a5a2d0c5902af412215c0e"
+    },
+    {
+      "path": "evidence/unit-a-phone/aesthetic-explore.png",
+      "sha256": "7dbb2aeef1a5ac6d2eb7306c901c857525898d43165b69ecde364e7f542d7023"
+    },
+    {
+      "path": "evidence/unit-a-phone/aesthetic-geometry.json",
+      "sha256": "064648a22b702e6324344acbf7355ab27c9d38e6e82a7c2e8959e36193386c7f"
+    },
+    {
+      "path": "evidence/unit-a-phone/after.json",
+      "sha256": "219b6f843f51749bcfb2c74856a02fc1bbc2f8d5008c03219d012e063e9b024a"
+    },
+    {
+      "path": "evidence/unit-a-phone/back-to-archive.json",
+      "sha256": "275470c3ace51a4847e70da38302019b1446a8d57c48e86816bc3e6f96c6bf3e"
+    },
+    {
+      "path": "evidence/unit-a-phone/before.json",
+      "sha256": "9bcfa1d0cfb0dc1052fda0a04f99567b3fa8c8122eff045d3f50a51063f3978b"
+    },
+    {
+      "path": "evidence/unit-a-phone/cleanup.json",
+      "sha256": "9ad0fdad7f20f91ff2d8cffa27fe88302a1db971a47fb94899586f499fafea3d"
+    },
+    {
+      "path": "evidence/unit-a-phone/collection-before-work.json",
+      "sha256": "c818ac20390bff593cbf5ca379df21741d440da5fc6adf1008f1169b38ecb39a"
+    },
+    {
+      "path": "evidence/unit-a-phone/collection-return-geometry.json",
+      "sha256": "feaca92e44a5e6862f5cd60ff3462d7a82c47e6ca4069edb3a3f49ffc9d94a92"
+    },
+    {
+      "path": "evidence/unit-a-phone/collection-return.png",
+      "sha256": "62b87b9585429aafbd86d6df7b2feca65349a9ed62809398aee5fe1cdc1e8e95"
+    },
+    {
+      "path": "evidence/unit-a-phone/discussion-dismiss.json",
+      "sha256": "a78054616fda83ec1f595be997d796aa22394fbd6857c7f8da48bd66fe359f15"
+    },
+    {
+      "path": "evidence/unit-a-phone/discussion-focus.json",
+      "sha256": "5fe9a40f51c0f910af020b7842ddf956ad18bf8e9b9cf92d89c389124abf8dcb"
+    },
+    {
+      "path": "evidence/unit-a-phone/discussion-keyboard-geometry.json",
+      "sha256": "abaa25b16300e87675b82396841df1b160eacb845ec08f2ae8308747e8d3d4a7"
+    },
+    {
+      "path": "evidence/unit-a-phone/discussion-keyboard.png",
+      "sha256": "c6fbc2e95acbbb17918cd93bfa5ed2d40c9b1f4605b5f8e4b6f3e45d079c922b"
+    },
+    {
+      "path": "evidence/unit-a-phone/enter-aesthetic.json",
+      "sha256": "c2068736b9f160fe8b445656a1f2991c1b235e669a4bb5b9c0bc83af37faae7d"
+    },
+    {
+      "path": "evidence/unit-a-phone/enter-reader.json",
+      "sha256": "5ffba9cf7d4ca3a734d6e3779857285804af49e867f649664fd4efb91d8112c0"
+    },
+    {
+      "path": "evidence/unit-a-phone/expiry-verification.json",
+      "sha256": "a7d1eae65b8af90ba67207632ea56d36f0467f277211bd179b724302b6b4cf23"
+    },
+    {
+      "path": "evidence/unit-a-phone/final-preservation-comparison.json",
+      "sha256": "f5c21473371192eab1be8c9d6b4002f2a1b27048c9428cf4d2a52f22b7b401f9"
+    },
+    {
+      "path": "evidence/unit-a-phone/final-route.json",
+      "sha256": "20224653f0b2f0f32f281ace0c99e250e616bdfc7b3201c7f7ddd312b7da2dda"
+    },
+    {
+      "path": "evidence/unit-a-phone/final.json",
+      "sha256": "f4697541c0ee776dae04921a9422688dfb3dca2e06fb14bc9df72a11662fffa0"
+    },
+    {
+      "path": "evidence/unit-a-phone/focus-close.json",
+      "sha256": "e51206e907fe5999dfe0433a0c4488cc167f9ef69018819e1508998fbacdbda3"
+    },
+    {
+      "path": "evidence/unit-a-phone/focus-open.json",
+      "sha256": "3bf4eb723810ad9d97cd2ff1d31c1bc91ef18cc57ddf9b62d5d19b966654bb59"
+    },
+    {
+      "path": "evidence/unit-a-phone/focus-state.json",
+      "sha256": "2b073da30196a2c7f87a4cd5124dc551c0d9979a9469d7681c6458e274b706e9"
+    },
+    {
+      "path": "evidence/unit-a-phone/focus.png",
+      "sha256": "98a679df5ffcbcddbddb1903cc42cb60a286658561cac99fbfdf751688e3f97f"
+    },
+    {
+      "path": "evidence/unit-a-phone/geometry.js",
+      "sha256": "7cea32cc04067f1d6381a7ee985b4c6629cdfd2a0e277c84202bbcf09bd4b6dc"
+    },
+    {
+      "path": "evidence/unit-a-phone/journal-delta.json",
+      "sha256": "e39773564406f23ce468c57ecea005d6b5dc3e3b7dcbe76c6c8fbb35f76c9248"
+    },
+    {
+      "path": "evidence/unit-a-phone/main-before-reader.json",
+      "sha256": "559ad5faef08dd1d35efefed4c646e083bfade0607451006b26aff40ad6843ec"
+    },
+    {
+      "path": "evidence/unit-a-phone/main-hub.png",
+      "sha256": "ead407a38d650179913855c66ee796586fd812a11182ad475fb339ecd2e8e5b8"
+    },
+    {
+      "path": "evidence/unit-a-phone/main-return.png",
+      "sha256": "7f4e0a191d7eacb0e3f4e9b3a3af1190e08977bbc9adb202e38e198e4f83cb2a"
+    },
+    {
+      "path": "evidence/unit-a-phone/menu-after-dismiss.json",
+      "sha256": "c6f77d8b13539f7f620f123d901a58c0c9db46dfed55a5b1ff4368ade4bba942"
+    },
+    {
+      "path": "evidence/unit-a-phone/menu-before-focus.json",
+      "sha256": "57162ba5ee52a1b11a18f0d4d908aa2456322704572edbc31ba65e626f9e77df"
+    },
+    {
+      "path": "evidence/unit-a-phone/menu-close-resumed.json",
+      "sha256": "aedfae9ac2c4d1c609aaf2d7d7fe56e2997f33dcb4ce8af6440652233f9789e7"
+    },
+    {
+      "path": "evidence/unit-a-phone/menu-close.json",
+      "sha256": "d0353d3775c37e2dca0277f7fced21c5757f10639e8f55d1983a9a24fa9bc571"
+    },
+    {
+      "path": "evidence/unit-a-phone/menu-dismiss-keyboard.json",
+      "sha256": "8c3740dcf3ec3e844d3d7701238f6d190a9ff4ff44bc35ff8dfc8d536e3a592f"
+    },
+    {
+      "path": "evidence/unit-a-phone/menu-dismiss-resumed.json",
+      "sha256": "a78054616fda83ec1f595be997d796aa22394fbd6857c7f8da48bd66fe359f15"
+    },
+    {
+      "path": "evidence/unit-a-phone/menu-focus-input.json",
+      "sha256": "3779d74ff52301037020650ba660d6bb77f43dc3ccdbb52e348c5a1a7b419b25"
+    },
+    {
+      "path": "evidence/unit-a-phone/menu-keyboard-geometry.json",
+      "sha256": "8861aa97a66508e4c8a7f859328fbe93a103864138cb02b12010d7c0695545bd"
+    },
+    {
+      "path": "evidence/unit-a-phone/menu-keyboard.png",
+      "sha256": "fde98024255608397c53a71eb7812333a266574ad6853e23ac68cbac9af629ba"
+    },
+    {
+      "path": "evidence/unit-a-phone/menu-people-input.json",
+      "sha256": "a14f6682031505d2828b5431468a22d81955319370fd0234bc3faf0e3b2b5ef7"
+    },
+    {
+      "path": "evidence/unit-a-phone/open-menu.json",
+      "sha256": "d95b8af1770741963252ae3ab4370a1a88df57fa7b1c2021713e7bba310086ca"
+    },
+    {
+      "path": "evidence/unit-a-phone/open-work.json",
+      "sha256": "65de9937885ce15a708e2f971b9c7e2d502bb6dce1bf4d076e09fd5e67e636be"
+    },
+    {
+      "path": "evidence/unit-a-phone/preservation-comparison.json",
+      "sha256": "cc2c20461cdb3029ef3b96ffe0624728bef38aa19a660c5c3316bad45d2aa755"
+    },
+    {
+      "path": "evidence/unit-a-phone/reader-arrival-geometry.json",
+      "sha256": "ec73675382af56c1550413e4fd7eadf7693faefd7116ac061d92011cbf6ccf0b"
+    },
+    {
+      "path": "evidence/unit-a-phone/reader-arrival.png",
+      "sha256": "794cc618aea1a978eecf7228a9bb27515f750898a3d7e1372f062b4c3dab80e6"
+    },
+    {
+      "path": "evidence/unit-a-phone/reader-menu.png",
+      "sha256": "e0d5d6a51a094b02219021863b6ab14c931c1c6665165bad94329383ab6785ee"
+    },
+    {
+      "path": "evidence/unit-a-phone/reader-runtime-identity.json",
+      "sha256": "4488facda6753384fc972ea4579b2df125f8ec239c03c9476333df2c9d2d47b5"
+    },
+    {
+      "path": "evidence/unit-a-phone/return-feed.json",
+      "sha256": "ce471333bca494c4258f5305871c5c7a42d131e7fcbdf6633d4e4c3a1e38fb7a"
+    },
+    {
+      "path": "evidence/unit-a-phone/root-edge-result.json",
+      "sha256": "35efce002f02f7f164b4878056fb27bcae9df0e067e97ec497f898bf0325eae8"
+    },
+    {
+      "path": "evidence/unit-a-phone/root-edge-swipe.json",
+      "sha256": "b13c7235168635899e7d5356b3bd0198aadd0179bcfcb1757fb89346d5c4d511"
+    },
+    {
+      "path": "evidence/unit-a-phone/root-exit-result.json",
+      "sha256": "976764b15f2ee979ccd4c97f80f87adb436f713dc86d5ba45fcb1743fdf2d74b"
+    },
+    {
+      "path": "evidence/unit-a-phone/root-exit.json",
+      "sha256": "267ac86ecdd474e556ab28f50dba02a4971fd8ebeb9f4f37a812e6a2eeeafeae"
+    },
+    {
+      "path": "evidence/unit-a-phone/root-menu-open.json",
+      "sha256": "952e1005f8b9a1bc39ca2a0a51080fbcbe69d4101dd5d97bb55652fb161f1aad"
+    },
+    {
+      "path": "evidence/unit-a-phone/verify-expiry.mjs",
+      "sha256": "36f1edcc23a372e611aa1a8585b721117bb0c530e37a450cfc227a5421c0cc42"
+    },
+    {
+      "path": "evidence/unit-a-phone/work-after-dismiss.json",
+      "sha256": "5626053f98c4f8ef58edf081fb8cdaeab8f9e5e1f91df699804e80d3253d5338"
+    },
+    {
+      "path": "evidence/unit-a-phone/work-arrival-geometry.json",
+      "sha256": "d122c2178a6ba8b1925785b416f5027580200d08bdfb7fc3edcabe0d59847d00"
+    },
+    {
+      "path": "evidence/unit-a-phone/work-arrival.png",
+      "sha256": "6d9c214f55c51b42193e2695693efbe85de28f5c02037f01f7cacdca7eacfe27"
+    },
+    {
+      "path": "evidence/unit-a-phone/work-top.png",
+      "sha256": "3e38a9de3c86f819a62218d9a81d0f8490f740934f4e447a0bdf3804ba2bcb28"
+    },
+    {
+      "path": "evidence/android-received/member-menu-keyboard.png",
+      "sha256": "64259890286356d5dd2d73e5cb9fc121148356b2d9fb891beafa1be9cb59c089"
+    },
+    {
+      "path": "evidence/android-received/member-menu.png",
+      "sha256": "b968b6e28efd043c5d36920aaffef6db9cee0469353ccbdb780757a6df221f10"
+    },
+    {
+      "path": "evidence/android-received/menu-keyboard-geometry.json",
+      "sha256": "708eb4164fca68a5cf4dea4bf0167952d6dc2b98dba4d87933ed58f53ada285b"
+    },
+    {
+      "path": "evidence/android-received/provenance.json",
+      "sha256": "f20ebd6c839dee07d5b57608d3072428443797896bf9d5a6ab524b520798717a"
+    },
+    {
+      "path": "evidence/android-received/reader-root-geometry.json",
+      "sha256": "3c31aeead4e9c77b54a0607d510b59b14a9beb50916b19fd469c14f81efa945d"
+    },
+    {
+      "path": "evidence/android-received/reader-root.png",
+      "sha256": "8ef2a4f33d3cb03ccc07af0c9f08c550e2e4e1ec819c7d8b0f2e03873dc1c5c0"
+    }
+  ]
+}

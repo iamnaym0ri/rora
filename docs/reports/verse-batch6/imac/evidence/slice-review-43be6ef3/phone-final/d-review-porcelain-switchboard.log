@@ -1,0 +1,38 @@
+{"capture": "D-switchboard-porcelain-composer-100", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-porcelain-composer-100-keyboard", "outer": 0, "cover": 388, "field": "Message Open conversation"}
+{"capture": "D-switchboard-porcelain-gif-100-keyboard", "outer": 0, "cover": 388, "field": "Search GIFs"}
+{"capture": "D-switchboard-porcelain-gif-100", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-porcelain-composer-200", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-porcelain-composer-200-keyboard", "outer": 0, "cover": 388, "field": "Message Open conversation"}
+{"capture": "D-switchboard-porcelain-gif-200-keyboard", "outer": 0, "cover": 388, "field": "Search GIFs"}
+{"capture": "D-switchboard-porcelain-gif-200", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-porcelain-profile-view-100", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-porcelain-profile-view-200", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-porcelain-profile-edit-100", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-porcelain-profile-100-Identity-0-keyboard", "outer": 0, "cover": 388, "field": "_r_3q_"}
+{"capture": "D-switchboard-porcelain-profile-100-About-0-keyboard", "outer": 0, "cover": 388, "field": "_r_3r_"}
+{"capture": "D-switchboard-porcelain-profile-100-What-I-listen-to-0-keyboard", "outer": 0, "cover": 388, "field": "_r_3s_"}
+{"capture": "D-switchboard-porcelain-profile-100-What-I-listen-to-1-keyboard", "outer": 0, "cover": 388, "field": "Artists 1"}
+{"capture": "D-switchboard-porcelain-profile-100-What-I-listen-to-2-keyboard", "outer": 0, "cover": 388, "field": "Genres 1"}
+{"capture": "D-switchboard-porcelain-profile-100-Profile-canvas-0-keyboard", "outer": 0, "cover": 388, "field": "Angle in degrees"}
+{"capture": "D-switchboard-porcelain-profile-100-Profile-canvas-1-keyboard", "outer": 0, "cover": 388, "field": "_r_3t_"}
+{"capture": "D-switchboard-porcelain-profile-100-Profile-canvas-2-keyboard", "outer": 0, "cover": 388, "field": "Stop 1 position value"}
+{"capture": "D-switchboard-porcelain-profile-100-Profile-canvas-3-keyboard", "outer": 0, "cover": 388, "field": "_r_3u_"}
+{"capture": "D-switchboard-porcelain-profile-100-Profile-canvas-4-keyboard", "outer": 0, "cover": 388, "field": "Stop 2 position value"}
+{"capture": "D-switchboard-porcelain-profile-edit-200", "outer": 0, "cover": 0, "field": null}
+{"capture": "D-switchboard-porcelain-profile-200-Identity-0-keyboard", "outer": 0, "cover": 388, "field": "_r_3q_"}
+{"capture": "D-switchboard-porcelain-profile-200-About-0-keyboard", "outer": 0, "cover": 388, "field": "_r_3r_"}
+{"capture": "D-switchboard-porcelain-profile-200-What-I-listen-to-0-keyboard", "outer": 0, "cover": 388, "field": "_r_3s_"}
+{"capture": "D-switchboard-porcelain-profile-200-What-I-listen-to-1-keyboard", "outer": 0, "cover": 388, "field": "Artists 1"}
+{"capture": "D-switchboard-porcelain-profile-200-What-I-listen-to-2-keyboard", "outer": 0, "cover": 388, "field": "Genres 1"}
+{"capture": "D-switchboard-porcelain-profile-200-Profile-canvas-0-keyboard", "outer": 0, "cover": 388, "field": "Angle in degrees"}
+{"capture": "D-switchboard-porcelain-profile-200-Profile-canvas-1-keyboard", "outer": 0, "cover": 388, "field": "_r_3t_"}
+{"capture": "D-switchboard-porcelain-profile-200-Profile-canvas-2-keyboard", "outer": 0, "cover": 388, "field": "Stop 1 position value"}
+{"capture": "D-switchboard-porcelain-profile-200-Profile-canvas-3-keyboard", "outer": 0, "cover": 388, "field": "_r_3u_"}
+{"capture": "D-switchboard-porcelain-profile-200-Profile-canvas-4-keyboard", "outer": 0, "cover": 388, "field": "Stop 2 position value"}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/d-review.py", line 32, in <module>
+    if exists(selector('.sbw-context-close')):tap(selector('.sbw-context-close'))
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/phone.py", line 33, in tap
+    if run(I,'app-state').get('state')!=4:raise Exception('Rora no longer foreground')
+Exception: Rora no longer foreground

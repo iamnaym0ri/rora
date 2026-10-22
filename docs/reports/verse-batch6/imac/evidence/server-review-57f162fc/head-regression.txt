@@ -1,0 +1,214 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-57f162fc/backend-logic
+
+[01:32:42.715] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+[01:32:43.631] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[01:32:43.631] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[01:32:43.857] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[01:32:43.869] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[01:32:44.373] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "storage.b6-panel.invalid"
+    requestTimeoutMs: 10000
+[01:32:44.807] WARN: report duplicate check failed; nothing filed
+    service: "rora-backend"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[01:32:44.810] WARN: report conflict could not be resolved; nothing filed
+    service: "rora-backend"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[01:32:44.847] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "phase4a-handler-proof"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 11
+    verseType: "aesthetic_club"
+    requestedChannelKey: ""
+    resolvedChannelKey: "1:main:general"
+    resolvedRoomId: 101
+    source: "channel_id"
+    reason: "authoritative_target"
+[01:32:44.883] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "phase4a-handler-proof"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 11
+    verseType: "aesthetic_club"
+    requestedChannelKey: ""
+    resolvedChannelKey: "1:main:general"
+    resolvedRoomId: 101
+    source: "channel_id"
+    reason: "authoritative_target"
+[01:32:44.884] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "phase4a-handler-proof"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 11
+    verseType: "aesthetic_club"
+    requestedChannelKey: ""
+    resolvedChannelKey: "1:main:general"
+    resolvedRoomId: 101
+    source: "channel_id"
+    reason: "authoritative_target"
+[01:32:44.894] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 1
+    contentKind: "message"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:32:44.895] WARN: Could not record a publication signal
+    service: "rora-backend"
+    verseId: 1
+    contentKind: "channel_message"
+    where: "health.noteMessagePublication"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:32:44.895] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 1
+    contentKind: "message"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:32:44.896] WARN: Could not record a publication signal
+    service: "rora-backend"
+    verseId: 1
+    contentKind: "channel_message"
+    where: "health.noteMessagePublication"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:32:44.896] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 1
+    contentKind: "message"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:32:44.899] WARN: Could not record a publication signal
+    service: "rora-backend"
+    verseId: 1
+    contentKind: "channel_message"
+    where: "health.noteMessagePublication"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:32:44.863] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[01:32:44.864] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[01:32:44.869] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:32:44.871] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:32:44.876] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:32:44.880] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[01:32:44.898] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "feedService.post"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[01:32:44.903] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[01:32:44.904] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[01:32:44.908] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[01:32:44.910] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[01:32:44.910] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+
+ Test Files  9 passed (9)
+      Tests  187 passed (187)
+   Start at  01:32:40
+   Duration  5.64s (transform 6.34s, setup 0ms, import 12.90s, tests 613ms, environment 4ms)

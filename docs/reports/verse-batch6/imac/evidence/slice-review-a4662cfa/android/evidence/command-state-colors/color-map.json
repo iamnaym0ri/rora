@@ -1,0 +1,2536 @@
+[
+  {
+    "selector": ".v-command-panel-telemetry-value.is-tone-failed .v-command-panel-telemetry-reason",
+    "line": 116,
+    "prop": "color",
+    "before": "rgba(255, 190, 190, 0.82)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 190, 190, 0.82))"
+  },
+  {
+    "selector": ".v-command-panel-telemetry-value.is-tone-failed .v-command-panel-telemetry-number",
+    "line": 124,
+    "prop": "color",
+    "before": "rgba(255, 184, 184, 0.9)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 184, 184, 0.9))"
+  },
+  {
+    "selector": ".v-command-panel-insights-state.is-unavailable.is-tone-failed,\n.v-command-panel-insights-note.is-unavailable.is-tone-failed",
+    "line": 148,
+    "prop": "border-color",
+    "before": "rgba(255, 107, 107, 0.3)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 107, 107, 0.3))"
+  },
+  {
+    "selector": ".v-command-panel-insights-state.is-unavailable.is-tone-failed,\n.v-command-panel-insights-note.is-unavailable.is-tone-failed",
+    "line": 149,
+    "prop": "background",
+    "before": "rgba(255, 107, 107, 0.06)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 107, 107, 0.06))"
+  },
+  {
+    "selector": ".v-command-panel-insights-state.is-unavailable.is-tone-failed,\n.v-command-panel-insights-note.is-unavailable.is-tone-failed",
+    "line": 150,
+    "prop": "color",
+    "before": "rgba(255, 190, 190, 0.9)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 190, 190, 0.9))"
+  },
+  {
+    "selector": ".v-command-panel-window-select select",
+    "line": 175,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.62)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.62))"
+  },
+  {
+    "selector": ".v-command-panel-history-empty",
+    "line": 188,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-history-series",
+    "line": 217,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.52)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.52))"
+  },
+  {
+    "selector": ".v-command-panel-history-bar",
+    "line": 254,
+    "prop": "background",
+    "before": "rgba(198, 224, 255, 0.66)",
+    "after": "var(--cmd-scheme-info-text, rgba(198, 224, 255, 0.66))"
+  },
+  {
+    "selector": ".v-command-panel-history-point.is-unavailable .v-command-panel-history-bar",
+    "line": 258,
+    "prop": "background",
+    "before": "repeating-linear-gradient(135deg, rgba(255, 145, 145, 0.65) 0 3px, transparent 3px 6px)",
+    "after": "repeating-linear-gradient(135deg, var(--cmd-scheme-danger-text, rgba(255, 145, 145, 0.65)) 0 3px, transparent 3px 6px)"
+  },
+  {
+    "selector": ".v-command-panel-history-timestamp",
+    "line": 287,
+    "prop": "border-left",
+    "before": "2px solid rgba(198, 224, 255, 0.48)",
+    "after": "2px solid var(--cmd-scheme-info-line, rgba(198, 224, 255, 0.48))"
+  },
+  {
+    "selector": ".v-command-panel-history-timestamp",
+    "line": 288,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.025)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.025))"
+  },
+  {
+    "selector": ".v-command-panel-history-timestamp.is-unavailable",
+    "line": 291,
+    "prop": "border-left-color",
+    "before": "rgba(255, 145, 145, 0.5)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 145, 145, 0.5))"
+  },
+  {
+    "selector": ".v-command-panel-history-timestamp.is-not_applicable",
+    "line": 295,
+    "prop": "opacity",
+    "before": "0.7",
+    "after": "var(--cmd-scheme-text-opacity, 0.7)"
+  },
+  {
+    "selector": ".v-command-panel-home-action,\n.v-command-panel-control-command",
+    "line": 320,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.52)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.52))"
+  },
+  {
+    "selector": ".v-command-panel-home-action:hover,\n.v-command-panel-control-command:hover:not(:disabled)",
+    "line": 332,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.25)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.25))"
+  },
+  {
+    "selector": ".v-command-panel-home-action:hover,\n.v-command-panel-control-command:hover:not(:disabled)",
+    "line": 333,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.05)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.05))"
+  },
+  {
+    "selector": ".v-command-panel-control-group",
+    "line": 347,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.42)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.42))"
+  },
+  {
+    "selector": ".v-command-panel-control-command:disabled",
+    "line": 355,
+    "prop": "opacity",
+    "before": "0.5",
+    "after": "var(--cmd-scheme-text-opacity, 0.5)"
+  },
+  {
+    "selector": ".v-command-panel-control-missing",
+    "line": 359,
+    "prop": "border",
+    "before": "1px dashed rgba(255, 107, 107, 0.3)",
+    "after": "1px dashed var(--cmd-scheme-danger-line, rgba(255, 107, 107, 0.3))"
+  },
+  {
+    "selector": ".v-command-panel-control-missing",
+    "line": 360,
+    "prop": "color",
+    "before": "rgba(255, 184, 184, 0.88)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 184, 184, 0.88))"
+  },
+  {
+    "selector": ".v-command-panel-setup-tasks button",
+    "line": 384,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.05)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.05))"
+  },
+  {
+    "selector": ".v-command-panel-setup-tasks button:disabled",
+    "line": 394,
+    "prop": "opacity",
+    "before": "0.45",
+    "after": "var(--cmd-scheme-text-opacity, 0.45)"
+  },
+  {
+    "selector": ".v-command-panel-setup-state.is-done",
+    "line": 407,
+    "prop": "border-color",
+    "before": "rgba(130, 230, 178, 0.3)",
+    "after": "var(--cmd-scheme-success-line, rgba(130, 230, 178, 0.3))"
+  },
+  {
+    "selector": ".v-command-panel-setup-state.is-done",
+    "line": 408,
+    "prop": "background",
+    "before": "rgba(130, 230, 178, 0.08)",
+    "after": "var(--cmd-scheme-success-surface, rgba(130, 230, 178, 0.08))"
+  },
+  {
+    "selector": ".v-command-panel-setup-state.is-done",
+    "line": 409,
+    "prop": "color",
+    "before": "rgba(170, 242, 204, 0.92)",
+    "after": "var(--cmd-scheme-success-text, rgba(170, 242, 204, 0.92))"
+  },
+  {
+    "selector": ".v-command-panel-members-refresh:hover",
+    "line": 440,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.06)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.06))"
+  },
+  {
+    "selector": ".v-command-panel-member-links a",
+    "line": 454,
+    "prop": "color",
+    "before": "rgba(186, 220, 255, 0.9)",
+    "after": "var(--cmd-scheme-info-text, rgba(186, 220, 255, 0.9))"
+  },
+  {
+    "selector": ".v-command-panel-member-inline-tools select,\n.v-command-panel-member-inline-tools input,\n.v-command-panel-member-owner-note textarea",
+    "line": 483,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.56)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.56))"
+  },
+  {
+    "selector": ".v-command-panel-members-feedback.is-success",
+    "line": 522,
+    "prop": "border-color",
+    "before": "rgba(130, 230, 178, 0.3)",
+    "after": "var(--cmd-scheme-success-line, rgba(130, 230, 178, 0.3))"
+  },
+  {
+    "selector": ".v-command-panel-members-feedback.is-success",
+    "line": 523,
+    "prop": "background",
+    "before": "rgba(130, 230, 178, 0.07)",
+    "after": "var(--cmd-scheme-success-surface, rgba(130, 230, 178, 0.07))"
+  },
+  {
+    "selector": ".v-command-panel-members-feedback.is-success",
+    "line": 524,
+    "prop": "color",
+    "before": "rgba(178, 242, 209, 0.94)",
+    "after": "var(--cmd-scheme-success-text, rgba(178, 242, 209, 0.94))"
+  },
+  {
+    "selector": ".v-command-panel-members-feedback.is-error",
+    "line": 527,
+    "prop": "border-color",
+    "before": "rgba(255, 107, 107, 0.3)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 107, 107, 0.3))"
+  },
+  {
+    "selector": ".v-command-panel-members-feedback.is-error",
+    "line": 528,
+    "prop": "background",
+    "before": "rgba(255, 107, 107, 0.06)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 107, 107, 0.06))"
+  },
+  {
+    "selector": ".v-command-panel-members-feedback.is-error",
+    "line": 529,
+    "prop": "color",
+    "before": "rgba(255, 184, 184, 0.9)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 184, 184, 0.9))"
+  },
+  {
+    "selector": ".v-command-panel-member-inline-tools button,\n.v-command-panel-member-owner-note button,\n.v-command-panel-member-history button",
+    "line": 539,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.05)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.05))"
+  },
+  {
+    "selector": ".v-command-panel-member-inline-tools button:disabled,\n.v-command-panel-member-owner-note button:disabled",
+    "line": 544,
+    "prop": "opacity",
+    "before": "0.52",
+    "after": "var(--cmd-scheme-text-opacity, 0.52)"
+  },
+  {
+    "selector": ".v-command-panel-member-rolechip.tag-banned,\n.v-command-panel-member-rolechip.tag-left",
+    "line": 550,
+    "prop": "background",
+    "before": "rgba(255, 135, 135, 0.12)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 135, 135, 0.12))"
+  },
+  {
+    "selector": ".v-command-panel-member-rolechip.tag-banned,\n.v-command-panel-member-rolechip.tag-left",
+    "line": 551,
+    "prop": "color",
+    "before": "rgba(255, 183, 183, 0.9)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 183, 183, 0.9))"
+  },
+  {
+    "selector": ".v-command-panel-resource-warning[data-tone=\"success\"]",
+    "line": 554,
+    "prop": "border-color",
+    "before": "rgba(130, 230, 178, 0.3)",
+    "after": "var(--cmd-scheme-success-line, rgba(130, 230, 178, 0.3))"
+  },
+  {
+    "selector": ".v-command-panel-resource-warning[data-tone=\"success\"]",
+    "line": 555,
+    "prop": "background",
+    "before": "rgba(130, 230, 178, 0.07)",
+    "after": "var(--cmd-scheme-success-surface, rgba(130, 230, 178, 0.07))"
+  },
+  {
+    "selector": ".v-command-panel-resource-warning[data-tone=\"success\"]",
+    "line": 556,
+    "prop": "color",
+    "before": "rgba(178, 242, 209, 0.94)",
+    "after": "var(--cmd-scheme-success-text, rgba(178, 242, 209, 0.94))"
+  },
+  {
+    "selector": ".v-command-panel-resource-warning small",
+    "line": 562,
+    "prop": "opacity",
+    "before": "0.78",
+    "after": "var(--cmd-scheme-text-opacity, 0.78)"
+  },
+  {
+    "selector": ".v-command-panel-health-measure,\n.v-command-panel-health-series,\n.v-command-panel-health-point",
+    "line": 620,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.48)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.48))"
+  },
+  {
+    "selector": ".v-command-panel-health-measure.is-unavailable",
+    "line": 630,
+    "prop": "border-color",
+    "before": "rgba(255, 184, 107, 0.28)",
+    "after": "var(--cmd-scheme-warning-line, rgba(255, 184, 107, 0.28))"
+  },
+  {
+    "selector": ".v-command-panel-health [data-role=\"health-coverage\"]",
+    "line": 670,
+    "prop": "border-color",
+    "before": "rgba(255, 184, 107, 0.28)",
+    "after": "var(--cmd-scheme-warning-line, rgba(255, 184, 107, 0.28))"
+  },
+  {
+    "selector": ".v-command-panel-health [data-role=\"health-coverage\"]",
+    "line": 671,
+    "prop": "background",
+    "before": "rgba(255, 184, 107, 0.045)",
+    "after": "var(--cmd-scheme-warning-surface, rgba(255, 184, 107, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-health [data-role=\"health-coverage\"][data-attestation=\"complete\"]",
+    "line": 674,
+    "prop": "border-color",
+    "before": "rgba(126, 200, 227, 0.28)",
+    "after": "var(--cmd-scheme-info-line, rgba(126, 200, 227, 0.28))"
+  },
+  {
+    "selector": ".v-command-panel-health [data-role=\"health-coverage\"][data-attestation=\"complete\"]",
+    "line": 675,
+    "prop": "background",
+    "before": "rgba(126, 200, 227, 0.04)",
+    "after": "var(--cmd-scheme-info-surface, rgba(126, 200, 227, 0.04))"
+  },
+  {
+    "selector": ".v-command-panel-health [data-role=\"health-probes\"]",
+    "line": 683,
+    "prop": "border-color",
+    "before": "rgba(255, 184, 107, 0.28)",
+    "after": "var(--cmd-scheme-warning-line, rgba(255, 184, 107, 0.28))"
+  },
+  {
+    "selector": ".v-command-panel-health [data-role=\"health-probes\"]",
+    "line": 684,
+    "prop": "background",
+    "before": "rgba(255, 184, 107, 0.045)",
+    "after": "var(--cmd-scheme-warning-surface, rgba(255, 184, 107, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-health [data-role=\"health-probes\"][data-read-ok=\"true\"]",
+    "line": 687,
+    "prop": "border-color",
+    "before": "rgba(126, 200, 227, 0.28)",
+    "after": "var(--cmd-scheme-info-line, rgba(126, 200, 227, 0.28))"
+  },
+  {
+    "selector": ".v-command-panel-health [data-role=\"health-probes\"][data-read-ok=\"true\"]",
+    "line": 688,
+    "prop": "background",
+    "before": "rgba(126, 200, 227, 0.04)",
+    "after": "var(--cmd-scheme-info-surface, rgba(126, 200, 227, 0.04))"
+  },
+  {
+    "selector": ".v-command-panel-health-probe",
+    "line": 703,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.48)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.48))"
+  },
+  {
+    "selector": ".v-command-panel-health-probe[data-substrate-state=\"unavailable\"]",
+    "line": 709,
+    "prop": "border-color",
+    "before": "rgba(255, 138, 128, 0.34)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 138, 128, 0.34))"
+  },
+  {
+    "selector": ".v-command-panel-health-probe[data-substrate-state=\"degraded\"]",
+    "line": 712,
+    "prop": "border-color",
+    "before": "rgba(255, 184, 107, 0.28)",
+    "after": "var(--cmd-scheme-warning-line, rgba(255, 184, 107, 0.28))"
+  },
+  {
+    "selector": ".v-command-panel-health-probe[data-freshness=\"not_probed\"]",
+    "line": 715,
+    "prop": "opacity",
+    "before": "0.72",
+    "after": "var(--cmd-scheme-text-opacity, 0.72)"
+  },
+  {
+    "selector": ".v-command-panel-health [data-role=\"health-point-latency\"][data-value-state=\"unavailable\"]",
+    "line": 732,
+    "prop": "opacity",
+    "before": "0.7",
+    "after": "var(--cmd-scheme-text-opacity, 0.7)"
+  },
+  {
+    "selector": ".v-command-panel-health-claim",
+    "line": 794,
+    "prop": "border",
+    "before": "1px solid rgba(255, 184, 107, 0.3)",
+    "after": "1px solid var(--cmd-scheme-warning-line, rgba(255, 184, 107, 0.3))"
+  },
+  {
+    "selector": ".v-command-panel-health-claim",
+    "line": 796,
+    "prop": "background",
+    "before": "rgba(255, 184, 107, 0.05)",
+    "after": "var(--cmd-scheme-warning-surface, rgba(255, 184, 107, 0.05))"
+  },
+  {
+    "selector": ".v-command-panel",
+    "line": 3815,
+    "prop": "--cmd-bg",
+    "before": "#000",
+    "after": "var(--cmd-scheme-panel, #000)"
+  },
+  {
+    "selector": ".v-command-panel",
+    "line": 3816,
+    "prop": "--cmd-panel",
+    "before": "rgba(0, 0, 0, 0.84)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.84))"
+  },
+  {
+    "selector": ".v-command-panel",
+    "line": 3817,
+    "prop": "--cmd-panel-strong",
+    "before": "rgba(255, 255, 255, 0.055)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.055))"
+  },
+  {
+    "selector": ".v-command-panel",
+    "line": 3818,
+    "prop": "--cmd-line",
+    "before": "rgba(255, 255, 255, 0.10)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.10))"
+  },
+  {
+    "selector": ".v-command-panel",
+    "line": 3819,
+    "prop": "--cmd-line-strong",
+    "before": "rgba(255, 255, 255, 0.20)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.20))"
+  },
+  {
+    "selector": ".v-command-panel",
+    "line": 3820,
+    "prop": "--cmd-text",
+    "before": "rgba(255, 255, 255, 0.94)",
+    "after": "var(--cmd-scheme-text, rgba(255, 255, 255, 0.94))"
+  },
+  {
+    "selector": ".v-command-panel",
+    "line": 3821,
+    "prop": "--cmd-muted",
+    "before": "rgba(255, 255, 255, 0.58)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.58))"
+  },
+  {
+    "selector": ".v-command-panel",
+    "line": 3822,
+    "prop": "--cmd-dim",
+    "before": "rgba(255, 255, 255, 0.38)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.38))"
+  },
+  {
+    "selector": ".v-command-panel-head",
+    "line": 3845,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.94)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.94))"
+  },
+  {
+    "selector": ".v-command-panel-head-glyph",
+    "line": 3853,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.78)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.78))"
+  },
+  {
+    "selector": ".v-command-panel-head-glyph",
+    "line": 3855,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.035)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel-search:focus-within",
+    "line": 3889,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.46)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.46))"
+  },
+  {
+    "selector": ".v-command-panel-search:focus-within",
+    "line": 3890,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.026)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.026))"
+  },
+  {
+    "selector": ".v-command-panel-close:hover,\n.v-command-panel-close:focus-visible",
+    "line": 3938,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.045)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-exit",
+    "line": 3951,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.84)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.84))"
+  },
+  {
+    "selector": ".v-command-panel-exit",
+    "line": 3952,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.035)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel-exit svg",
+    "line": 3967,
+    "prop": "color",
+    "before": "rgba(255, 185, 185, 0.86)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 185, 185, 0.86))"
+  },
+  {
+    "selector": ".v-command-panel-exit:hover,\n.v-command-panel-exit:focus-visible",
+    "line": 3972,
+    "prop": "border-color",
+    "before": "rgba(255, 160, 160, 0.38)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 160, 160, 0.38))"
+  },
+  {
+    "selector": ".v-command-panel-exit:hover,\n.v-command-panel-exit:focus-visible",
+    "line": 3973,
+    "prop": "background",
+    "before": "rgba(255, 120, 120, 0.105)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 120, 120, 0.105))"
+  },
+  {
+    "selector": ".v-command-panel-section-nav",
+    "line": 3992,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.76)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.76))"
+  },
+  {
+    "selector": ".v-command-panel-section-icon",
+    "line": 4029,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.48)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.48))"
+  },
+  {
+    "selector": ".v-command-panel-section-btn:hover,\n.v-command-panel-section-btn.is-active",
+    "line": 4039,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.045)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-section-btn.is-active",
+    "line": 4042,
+    "prop": "border-left-color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-line, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-section-btn:hover .v-command-panel-section-icon,\n.v-command-panel-section-btn.is-active .v-command-panel-section-icon",
+    "line": 4046,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.9)",
+    "after": "var(--cmd-scheme-text, rgba(255, 255, 255, 0.9))"
+  },
+  {
+    "selector": ".v-command-panel-section-count",
+    "line": 4058,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.025)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.025))"
+  },
+  {
+    "selector": ".v-command-panel-section-btn.is-active .v-command-panel-section-count",
+    "line": 4064,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.76)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.76))"
+  },
+  {
+    "selector": ".v-command-panel-content",
+    "line": 4072,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.9)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.9))"
+  },
+  {
+    "selector": ".v-command-panel-terminal-result",
+    "line": 4091,
+    "prop": "border-left",
+    "before": "2px solid rgba(255, 255, 255, 0.72)",
+    "after": "2px solid var(--cmd-scheme-line, rgba(255, 255, 255, 0.72))"
+  },
+  {
+    "selector": ".v-command-panel-terminal-result",
+    "line": 4093,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.025)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.025))"
+  },
+  {
+    "selector": ".v-command-panel-terminal-result.is-failed,\n.v-command-panel-terminal-result.is-unavailable,\n.v-command-panel-terminal-result.is-partially_applied",
+    "line": 4100,
+    "prop": "border-left-color",
+    "before": "rgba(255, 126, 126, 0.88)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 126, 126, 0.88))"
+  },
+  {
+    "selector": ".v-command-panel-terminal-result.is-failed,\n.v-command-panel-terminal-result.is-unavailable,\n.v-command-panel-terminal-result.is-partially_applied",
+    "line": 4101,
+    "prop": "background",
+    "before": "rgba(255, 92, 92, 0.035)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 92, 92, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel-terminal-result.is-completed",
+    "line": 4104,
+    "prop": "border-left-color",
+    "before": "rgba(146, 238, 173, 0.84)",
+    "after": "var(--cmd-scheme-success-line, rgba(146, 238, 173, 0.84))"
+  },
+  {
+    "selector": ".v-command-panel-terminal-result.is-cancelled",
+    "line": 4107,
+    "prop": "border-left-color",
+    "before": "rgba(255, 211, 128, 0.78)",
+    "after": "var(--cmd-scheme-warning-line, rgba(255, 211, 128, 0.78))"
+  },
+  {
+    "selector": ".v-command-panel-terminal-prompt",
+    "line": 4120,
+    "prop": "color",
+    "before": "rgba(146, 238, 173, 0.88)",
+    "after": "var(--cmd-scheme-success-text, rgba(146, 238, 173, 0.88))"
+  },
+  {
+    "selector": ".v-command-panel-terminal-input-copy span",
+    "line": 4161,
+    "prop": "color",
+    "before": "rgba(146, 238, 173, 0.72)",
+    "after": "var(--cmd-scheme-success-text, rgba(146, 238, 173, 0.72))"
+  },
+  {
+    "selector": ".v-command-panel-terminal-message",
+    "line": 4165,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.82)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.82))"
+  },
+  {
+    "selector": ".v-command-panel-empty",
+    "line": 4193,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-item",
+    "line": 4214,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.58)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.58))"
+  },
+  {
+    "selector": ".v-command-panel-item:hover,\n.v-command-panel-item.is-active",
+    "line": 4236,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.045)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-item:hover,\n.v-command-panel-item.is-active",
+    "line": 4237,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.22)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.22))"
+  },
+  {
+    "selector": ".v-command-panel-item.is-active::before",
+    "line": 4246,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.82)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.82))"
+  },
+  {
+    "selector": ".v-command-panel-item.is-disabled",
+    "line": 4250,
+    "prop": "opacity",
+    "before": "0.48",
+    "after": "var(--cmd-scheme-text-opacity, 0.48)"
+  },
+  {
+    "selector": ".v-command-panel-item.is-danger .v-command-panel-item-label",
+    "line": 4253,
+    "prop": "color",
+    "before": "#ff6b6b",
+    "after": "var(--cmd-scheme-danger-text, #ff6b6b)"
+  },
+  {
+    "selector": ".v-command-panel-item-source",
+    "line": 4263,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.035)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel-item-source[data-source=\"recipe\"]",
+    "line": 4270,
+    "prop": "color",
+    "before": "rgba(180, 220, 255, 0.78)",
+    "after": "var(--cmd-scheme-info-text, rgba(180, 220, 255, 0.78))"
+  },
+  {
+    "selector": ".v-command-panel-item-source[data-source=\"archetype\"]",
+    "line": 4271,
+    "prop": "color",
+    "before": "rgba(255, 220, 180, 0.78)",
+    "after": "var(--cmd-scheme-warning-text, rgba(255, 220, 180, 0.78))"
+  },
+  {
+    "selector": ".v-command-panel-item-source[data-source=\"runtime\"]",
+    "line": 4272,
+    "prop": "color",
+    "before": "rgba(180, 255, 200, 0.78)",
+    "after": "var(--cmd-scheme-success-text, rgba(180, 255, 200, 0.78))"
+  },
+  {
+    "selector": ".v-command-panel-item-source[data-source=\"manifest\"]",
+    "line": 4273,
+    "prop": "color",
+    "before": "rgba(220, 180, 255, 0.78)",
+    "after": "var(--cmd-scheme-info-text, rgba(220, 180, 255, 0.78))"
+  },
+  {
+    "selector": ".v-command-panel-item-source[data-source=\"global\"]",
+    "line": 4274,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.55)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.55))"
+  },
+  {
+    "selector": ".v-command-panel-item-badge",
+    "line": 4295,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.06)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.06))"
+  },
+  {
+    "selector": ".v-command-panel-item-tag",
+    "line": 4314,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.025)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.025))"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-role.tag-owner",
+    "line": 4320,
+    "prop": "color",
+    "before": "#ffd180",
+    "after": "var(--cmd-scheme-warning-text, #ffd180)"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-role.tag-owner",
+    "line": 4321,
+    "prop": "border-color",
+    "before": "rgba(255, 209, 128, 0.35)",
+    "after": "var(--cmd-scheme-warning-line, rgba(255, 209, 128, 0.35))"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-role.tag-owner",
+    "line": 4322,
+    "prop": "background",
+    "before": "rgba(255, 209, 128, 0.08)",
+    "after": "var(--cmd-scheme-warning-surface, rgba(255, 209, 128, 0.08))"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-role.tag-mod",
+    "line": 4325,
+    "prop": "color",
+    "before": "#b9d6ff",
+    "after": "var(--cmd-scheme-info-text, #b9d6ff)"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-role.tag-mod",
+    "line": 4326,
+    "prop": "border-color",
+    "before": "rgba(185, 214, 255, 0.30)",
+    "after": "var(--cmd-scheme-info-line, rgba(185, 214, 255, 0.30))"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-role.tag-mod",
+    "line": 4327,
+    "prop": "background",
+    "before": "rgba(185, 214, 255, 0.06)",
+    "after": "var(--cmd-scheme-info-surface, rgba(185, 214, 255, 0.06))"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-status.tag-degraded",
+    "line": 4330,
+    "prop": "color",
+    "before": "#ffb86b",
+    "after": "var(--cmd-scheme-warning-text, #ffb86b)"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-status.tag-degraded",
+    "line": 4331,
+    "prop": "border-color",
+    "before": "rgba(255, 184, 107, 0.40)",
+    "after": "var(--cmd-scheme-warning-line, rgba(255, 184, 107, 0.40))"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-status.tag-degraded",
+    "line": 4332,
+    "prop": "background",
+    "before": "rgba(255, 184, 107, 0.08)",
+    "after": "var(--cmd-scheme-warning-surface, rgba(255, 184, 107, 0.08))"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-status.tag-deferred",
+    "line": 4335,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.42)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.42))"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-status.tag-deferred",
+    "line": 4336,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.10)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.10))"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-status.tag-disabled",
+    "line": 4339,
+    "prop": "color",
+    "before": "rgba(255, 107, 107, 0.78)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 107, 107, 0.78))"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-status.tag-disabled",
+    "line": 4340,
+    "prop": "border-color",
+    "before": "rgba(255, 107, 107, 0.30)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 107, 107, 0.30))"
+  },
+  {
+    "selector": ".v-command-panel-item-tag.tag-status.tag-disabled",
+    "line": 4341,
+    "prop": "background",
+    "before": "rgba(255, 107, 107, 0.06)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 107, 107, 0.06))"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim",
+    "line": 4370,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.72)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.72))"
+  },
+  {
+    "selector": ".v-command-panel-confirm",
+    "line": 4384,
+    "prop": "box-shadow",
+    "before": "0 18px 48px rgba(0, 0, 0, 0.6)",
+    "after": "0 18px 48px var(--cmd-scheme-shadow, rgba(0, 0, 0, 0.6))"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm",
+    "line": 4390,
+    "prop": "background",
+    "before": "#070707",
+    "after": "var(--cmd-scheme-panel, #070707)"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-glyph",
+    "line": 4414,
+    "prop": "color",
+    "before": "rgba(126, 232, 164, 0.98)",
+    "after": "var(--cmd-scheme-success-text, rgba(126, 232, 164, 0.98))"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-glyph",
+    "line": 4415,
+    "prop": "border",
+    "before": "1px solid rgba(74, 222, 128, 0.26)",
+    "after": "1px solid var(--cmd-scheme-success-line, rgba(74, 222, 128, 0.26))"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-glyph",
+    "line": 4417,
+    "prop": "background",
+    "before": "rgba(74, 222, 128, 0.07)",
+    "after": "var(--cmd-scheme-success-surface, rgba(74, 222, 128, 0.07))"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-severity=\"severe\"] .v-command-panel-confirm-glyph",
+    "line": 4420,
+    "prop": "color",
+    "before": "#ff6b6b",
+    "after": "var(--cmd-scheme-danger-text, #ff6b6b)"
+  },
+  {
+    "selector": ".v-command-panel-confirm-accept",
+    "line": 4471,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-confirm-accept",
+    "line": 4472,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.14)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.14))"
+  },
+  {
+    "selector": ".v-command-panel-confirm-accept:hover",
+    "line": 4476,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.22)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.22))"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-accept",
+    "line": 4479,
+    "prop": "color",
+    "before": "rgba(225, 255, 235, 0.98)",
+    "after": "var(--cmd-scheme-success-text, rgba(225, 255, 235, 0.98))"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-accept",
+    "line": 4480,
+    "prop": "background",
+    "before": "rgba(74, 222, 128, 0.08)",
+    "after": "var(--cmd-scheme-success-surface, rgba(74, 222, 128, 0.08))"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-accept",
+    "line": 4481,
+    "prop": "border-color",
+    "before": "rgba(74, 222, 128, 0.52)",
+    "after": "var(--cmd-scheme-success-line, rgba(74, 222, 128, 0.52))"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-accept:hover",
+    "line": 4484,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-accept:hover",
+    "line": 4485,
+    "prop": "background",
+    "before": "rgba(74, 222, 128, 0.17)",
+    "after": "var(--cmd-scheme-success-surface, rgba(74, 222, 128, 0.17))"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-presentation=\"consent\"] .v-command-panel-confirm-accept:hover",
+    "line": 4486,
+    "prop": "border-color",
+    "before": "rgba(74, 222, 128, 0.86)",
+    "after": "var(--cmd-scheme-success-line, rgba(74, 222, 128, 0.86))"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-severity=\"severe\"] .v-command-panel-confirm-accept",
+    "line": 4489,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-severity=\"severe\"] .v-command-panel-confirm-accept",
+    "line": 4490,
+    "prop": "background",
+    "before": "#7f1d1d",
+    "after": "var(--cmd-scheme-danger-surface, #7f1d1d)"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-severity=\"severe\"] .v-command-panel-confirm-accept",
+    "line": 4491,
+    "prop": "border-color",
+    "before": "#b91c1c",
+    "after": "var(--cmd-scheme-danger-line, #b91c1c)"
+  },
+  {
+    "selector": ".v-command-panel-confirm-scrim[data-severity=\"severe\"] .v-command-panel-confirm-accept:hover",
+    "line": 4494,
+    "prop": "background",
+    "before": "#991b1b",
+    "after": "var(--cmd-scheme-danger-surface, #991b1b)"
+  },
+  {
+    "selector": ".v-command-panel-confirm-actions button:focus-visible",
+    "line": 4497,
+    "prop": "outline",
+    "before": "2px solid rgba(255, 255, 255, 0.75)",
+    "after": "2px solid var(--cmd-scheme-line, rgba(255, 255, 255, 0.75))"
+  },
+  {
+    "selector": ".v-command-panel-design-intro",
+    "line": 4533,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.025)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.025))"
+  },
+  {
+    "selector": ".v-command-panel-design-intro-icon",
+    "line": 4541,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.82)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.82))"
+  },
+  {
+    "selector": ".v-command-panel-design-intro-icon",
+    "line": 4544,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.035)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel-design-notice",
+    "line": 4579,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.78)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.78))"
+  },
+  {
+    "selector": ".v-command-panel-design-notice",
+    "line": 4581,
+    "prop": "border-left",
+    "before": "2px solid rgba(255, 126, 126, 0.82)",
+    "after": "2px solid var(--cmd-scheme-danger-line, rgba(255, 126, 126, 0.82))"
+  },
+  {
+    "selector": ".v-command-panel-design-notice",
+    "line": 4583,
+    "prop": "background",
+    "before": "rgba(255, 92, 92, 0.035)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 92, 92, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel-design-notice[data-tone=\"success\"]",
+    "line": 4588,
+    "prop": "color",
+    "before": "rgba(213, 255, 226, 0.9)",
+    "after": "var(--cmd-scheme-success-text, rgba(213, 255, 226, 0.9))"
+  },
+  {
+    "selector": ".v-command-panel-design-notice[data-tone=\"success\"]",
+    "line": 4589,
+    "prop": "border-left-color",
+    "before": "rgba(126, 232, 164, 0.86)",
+    "after": "var(--cmd-scheme-success-line, rgba(126, 232, 164, 0.86))"
+  },
+  {
+    "selector": ".v-command-panel-design-notice[data-tone=\"success\"]",
+    "line": 4590,
+    "prop": "background",
+    "before": "rgba(74, 222, 128, 0.045)",
+    "after": "var(--cmd-scheme-success-surface, rgba(74, 222, 128, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-design-form",
+    "line": 4608,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.62)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.62))"
+  },
+  {
+    "selector": ".v-command-panel-design-form[data-slot=\"search\"]",
+    "line": 4611,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.16)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.16))"
+  },
+  {
+    "selector": ".v-command-panel-design-form[data-slot=\"search\"]",
+    "line": 4612,
+    "prop": "background",
+    "before": "linear-gradient(145deg, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.62))",
+    "after": "linear-gradient(145deg, var(--cmd-scheme-wash-0_035, rgba(255, 255, 255, 0.035)), var(--cmd-scheme-shade-0_62, rgba(0, 0, 0, 0.62)))"
+  },
+  {
+    "selector": ".v-command-panel-design-file",
+    "line": 4674,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.82)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.82))"
+  },
+  {
+    "selector": ".v-command-panel-design-file",
+    "line": 4675,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.035)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel-design-save",
+    "line": 4687,
+    "prop": "color",
+    "before": "#080808",
+    "after": "var(--cmd-scheme-text, #080808)"
+  },
+  {
+    "selector": ".v-command-panel-design-save",
+    "line": 4688,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.9)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.9))"
+  },
+  {
+    "selector": ".v-command-panel-design-file:hover,\n.v-command-panel-design-file:focus-within",
+    "line": 4692,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-design-file:hover,\n.v-command-panel-design-file:focus-within",
+    "line": 4693,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.48)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.48))"
+  },
+  {
+    "selector": ".v-command-panel-design-file:hover,\n.v-command-panel-design-file:focus-within",
+    "line": 4694,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.075)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.075))"
+  },
+  {
+    "selector": ".v-command-panel-design-save:hover:not(:disabled)",
+    "line": 4697,
+    "prop": "background",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-elevated, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-design-save:disabled",
+    "line": 4702,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.04)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.04))"
+  },
+  {
+    "selector": ".v-command-panel-design-preview",
+    "line": 4712,
+    "prop": "background",
+    "before": "radial-gradient(circle at 82% 8%, rgba(255, 255, 255, 0.055), transparent 34%), #050505",
+    "after": "radial-gradient(circle at 82% 8%, var(--cmd-scheme-wash-0_055, rgba(255, 255, 255, 0.055)), transparent 34%), var(--cmd-scheme-panel, #050505)"
+  },
+  {
+    "selector": ".v-command-panel-design-preview-label,\n.v-command-panel-design-search-wrap > div:first-child",
+    "line": 4720,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.72)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.72))"
+  },
+  {
+    "selector": ".v-command-panel-design-stage,\n.v-command-panel-design-hero",
+    "line": 4736,
+    "prop": "background-color",
+    "before": "#090909",
+    "after": "var(--cmd-scheme-panel, #090909)"
+  },
+  {
+    "selector": ".v-command-panel-design-stage",
+    "line": 4745,
+    "prop": "border",
+    "before": "1px solid rgba(255, 255, 255, 0.14)",
+    "after": "1px solid var(--cmd-scheme-line, rgba(255, 255, 255, 0.14))"
+  },
+  {
+    "selector": ".v-command-panel-design-stage",
+    "line": 4747,
+    "prop": "background-image",
+    "before": "linear-gradient(145deg, #111, #020202)",
+    "after": "linear-gradient(145deg, var(--cmd-scheme-panel, #111), var(--cmd-scheme-panel, #020202))"
+  },
+  {
+    "selector": ".v-command-panel-design-stage:focus-visible,\n.v-command-panel-design-hero:focus-visible",
+    "line": 4751,
+    "prop": "box-shadow",
+    "before": "inset 0 0 0 2px rgba(255, 255, 255, 0.78)",
+    "after": "inset 0 0 0 2px var(--cmd-scheme-shadow, rgba(255, 255, 255, 0.78))"
+  },
+  {
+    "selector": ".v-command-panel-design-stage-shade",
+    "line": 4756,
+    "prop": "background",
+    "before": "linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.68))",
+    "after": "linear-gradient(180deg, var(--cmd-scheme-shade-0_08, rgba(0, 0, 0, 0.08)), var(--cmd-scheme-shade-0_68, rgba(0, 0, 0, 0.68)))"
+  },
+  {
+    "selector": ".v-command-panel-design-hero",
+    "line": 4769,
+    "prop": "border",
+    "before": "1px solid rgba(255, 255, 255, 0.24)",
+    "after": "1px solid var(--cmd-scheme-line, rgba(255, 255, 255, 0.24))"
+  },
+  {
+    "selector": ".v-command-panel-design-hero",
+    "line": 4771,
+    "prop": "box-shadow",
+    "before": "0 18px 34px rgba(0, 0, 0, 0.42)",
+    "after": "0 18px 34px var(--cmd-scheme-shadow, rgba(0, 0, 0, 0.42))"
+  },
+  {
+    "selector": ".v-command-panel-design-hero",
+    "line": 4772,
+    "prop": "background-image",
+    "before": "linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(0, 0, 0, 0.88))",
+    "after": "linear-gradient(145deg, var(--cmd-scheme-wash-0_075, rgba(255, 255, 255, 0.075)), var(--cmd-scheme-shade-0_88, rgba(0, 0, 0, 0.88)))"
+  },
+  {
+    "selector": ".v-command-panel-design-hero::after",
+    "line": 4778,
+    "prop": "background",
+    "before": "linear-gradient(180deg, transparent 44%, rgba(0, 0, 0, 0.84))",
+    "after": "linear-gradient(180deg, transparent 44%, var(--cmd-scheme-shade-0_84, rgba(0, 0, 0, 0.84)))"
+  },
+  {
+    "selector": ".v-command-panel-design-hero strong",
+    "line": 4786,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-design-hero strong",
+    "line": 4790,
+    "prop": "text-shadow",
+    "before": "0 2px 12px rgba(0, 0, 0, 0.9)",
+    "after": "0 2px 12px var(--cmd-scheme-shadow, rgba(0, 0, 0, 0.9))"
+  },
+  {
+    "selector": ".v-command-panel-design-drag",
+    "line": 4812,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.76)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.76))"
+  },
+  {
+    "selector": ".v-command-panel-design-drag",
+    "line": 4813,
+    "prop": "border",
+    "before": "1px solid rgba(255, 255, 255, 0.18)",
+    "after": "1px solid var(--cmd-scheme-line, rgba(255, 255, 255, 0.18))"
+  },
+  {
+    "selector": ".v-command-panel-design-drag",
+    "line": 4815,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.64)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.64))"
+  },
+  {
+    "selector": ".v-command-panel-design-search-preview",
+    "line": 4832,
+    "prop": "border",
+    "before": "1px solid rgba(255, 255, 255, 0.18)",
+    "after": "1px solid var(--cmd-scheme-line, rgba(255, 255, 255, 0.18))"
+  },
+  {
+    "selector": ".v-command-panel-design-search-preview",
+    "line": 4834,
+    "prop": "background",
+    "before": "linear-gradient(135deg, #171717, #030303 70%)",
+    "after": "linear-gradient(135deg, var(--cmd-scheme-panel, #171717), var(--cmd-scheme-panel, #030303) 70%)"
+  },
+  {
+    "selector": ".v-command-panel-design-search-preview > span",
+    "line": 4842,
+    "prop": "background",
+    "before": "linear-gradient(90deg, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.08) 70%), linear-gradient(180deg, transparent 38%, rgba(0, 0, 0, 0.72))",
+    "after": "linear-gradient(90deg, var(--cmd-scheme-shade-0_74, rgba(0, 0, 0, 0.74)), var(--cmd-scheme-shade-0_08, rgba(0, 0, 0, 0.08)) 70%), linear-gradient(180deg, transparent 38%, var(--cmd-scheme-shade-0_72, rgba(0, 0, 0, 0.72)))"
+  },
+  {
+    "selector": ".v-command-panel-design-search-preview strong",
+    "line": 4852,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-design-search-preview strong",
+    "line": 4856,
+    "prop": "text-shadow",
+    "before": "0 2px 10px #000",
+    "after": "0 2px 10px var(--cmd-scheme-shadow, #000)"
+  },
+  {
+    "selector": ".v-command-panel-design-recipe-tools",
+    "line": 4875,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-design-tools-list button",
+    "line": 4899,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.54)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.54))"
+  },
+  {
+    "selector": ".v-command-panel-design-tools-list button:hover:not(:disabled)",
+    "line": 4904,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.04)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.04))"
+  },
+  {
+    "selector": ".v-command-panel-design-tools-list button:disabled",
+    "line": 4907,
+    "prop": "opacity",
+    "before": "0.46",
+    "after": "var(--cmd-scheme-text-opacity, 0.46)"
+  },
+  {
+    "selector": ".v-command-panel-foot",
+    "line": 4976,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.94)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.94))"
+  },
+  {
+    "selector": ".v-command-panel-members-search:focus",
+    "line": 5011,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.42)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.42))"
+  },
+  {
+    "selector": ".v-command-panel-members-search:focus",
+    "line": 5012,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.025)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.025))"
+  },
+  {
+    "selector": ".v-command-panel-members-invite",
+    "line": 5022,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.045)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-members-invite:hover",
+    "line": 5031,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.08)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.08))"
+  },
+  {
+    "selector": ".v-command-panel-members-state",
+    "line": 5048,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-members-inline-invite",
+    "line": 5053,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.045)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-members-inline-invite:hover",
+    "line": 5062,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.08)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.08))"
+  },
+  {
+    "selector": ".v-command-panel-member-row",
+    "line": 5082,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.58)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.58))"
+  },
+  {
+    "selector": ".v-command-panel-member-row:hover",
+    "line": 5092,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.04)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.04))"
+  },
+  {
+    "selector": ".v-command-panel-member-row:hover",
+    "line": 5093,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.18)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.18))"
+  },
+  {
+    "selector": ".v-command-panel-member-row.is-active",
+    "line": 5096,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.06)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.06))"
+  },
+  {
+    "selector": ".v-command-panel-member-row.is-active",
+    "line": 5097,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.26)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.26))"
+  },
+  {
+    "selector": ".v-command-panel-member-avatar",
+    "line": 5105,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.075)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.075))"
+  },
+  {
+    "selector": ".v-command-panel-member-avatar",
+    "line": 5112,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.78)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.78))"
+  },
+  {
+    "selector": ".v-command-panel-member-self",
+    "line": 5133,
+    "prop": "color",
+    "before": "rgba(180, 220, 255, 0.72)",
+    "after": "var(--cmd-scheme-info-text, rgba(180, 220, 255, 0.72))"
+  },
+  {
+    "selector": ".v-command-panel-member-rolechip",
+    "line": 5143,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.045)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-member-rolechip.tag-owner",
+    "line": 5147,
+    "prop": "background",
+    "before": "rgba(255, 210, 150, 0.16)",
+    "after": "var(--cmd-scheme-warning-surface, rgba(255, 210, 150, 0.16))"
+  },
+  {
+    "selector": ".v-command-panel-member-rolechip.tag-owner",
+    "line": 5147,
+    "prop": "color",
+    "before": "rgba(255, 214, 158, 0.92)",
+    "after": "var(--cmd-scheme-warning-text, rgba(255, 214, 158, 0.92))"
+  },
+  {
+    "selector": ".v-command-panel-member-rolechip.tag-mod,\n.v-command-panel-member-rolechip.tag-moderator",
+    "line": 5149,
+    "prop": "background",
+    "before": "rgba(170, 210, 255, 0.16)",
+    "after": "var(--cmd-scheme-info-surface, rgba(170, 210, 255, 0.16))"
+  },
+  {
+    "selector": ".v-command-panel-member-rolechip.tag-mod,\n.v-command-panel-member-rolechip.tag-moderator",
+    "line": 5149,
+    "prop": "color",
+    "before": "rgba(180, 216, 255, 0.92)",
+    "after": "var(--cmd-scheme-info-text, rgba(180, 216, 255, 0.92))"
+  },
+  {
+    "selector": ".v-command-panel-member-preview",
+    "line": 5155,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.64)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.64))"
+  },
+  {
+    "selector": ".v-command-panel-member-preview-close:hover",
+    "line": 5204,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.04)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.04))"
+  },
+  {
+    "selector": ".v-command-panel-member-btn",
+    "line": 5210,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.04)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.04))"
+  },
+  {
+    "selector": ".v-command-panel-member-btn:hover",
+    "line": 5220,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.08)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.08))"
+  },
+  {
+    "selector": ".v-command-panel-member-btn.primary",
+    "line": 5222,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.72)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.72))"
+  },
+  {
+    "selector": ".v-command-panel-member-btn.primary",
+    "line": 5223,
+    "prop": "background",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-elevated, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-member-btn.primary",
+    "line": 5224,
+    "prop": "color",
+    "before": "#000",
+    "after": "var(--cmd-scheme-text, #000)"
+  },
+  {
+    "selector": ".v-command-panel-member-btn.ghost",
+    "line": 5226,
+    "prop": "color",
+    "before": "rgba(255, 180, 180, 0.86)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 180, 180, 0.86))"
+  },
+  {
+    "selector": ".v-command-panel-member-btn.ghost",
+    "line": 5226,
+    "prop": "border-color",
+    "before": "rgba(255, 150, 150, 0.32)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 150, 150, 0.32))"
+  },
+  {
+    "selector": ".v-command-panel-member-btn.ghost:hover",
+    "line": 5227,
+    "prop": "background",
+    "before": "rgba(255, 120, 120, 0.12)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 120, 120, 0.12))"
+  },
+  {
+    "selector": ".v-command-panel-insights-refresh,\n.v-command-panel-insights-retry",
+    "line": 5255,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.045)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-insights-refresh:hover,\n.v-command-panel-insights-retry:hover",
+    "line": 5266,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.08)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.08))"
+  },
+  {
+    "selector": ".v-command-panel-insights-state",
+    "line": 5275,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-insights-metric",
+    "line": 5290,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.58)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.58))"
+  },
+  {
+    "selector": ".v-command-panel-insights-metric.is-unavailable,\n.v-command-panel-insights-metric.is-tone-failed",
+    "line": 5298,
+    "prop": "opacity",
+    "before": "0.62",
+    "after": "var(--cmd-scheme-text-opacity, 0.62)"
+  },
+  {
+    "selector": ".v-command-panel-insights-audit-row",
+    "line": 5342,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.5)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.5))"
+  },
+  {
+    "selector": ".v-command-panel-insights-audit-tag",
+    "line": 5354,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.08)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.08))"
+  },
+  {
+    "selector": ".v-command-panel-insights-audit-tag.tag-danger",
+    "line": 5357,
+    "prop": "background",
+    "before": "rgba(255, 150, 150, 0.16)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 150, 150, 0.16))"
+  },
+  {
+    "selector": ".v-command-panel-insights-audit-tag.tag-danger",
+    "line": 5357,
+    "prop": "color",
+    "before": "rgba(255, 178, 178, 0.92)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 178, 178, 0.92))"
+  },
+  {
+    "selector": ".v-command-panel-insights-audit-tag.tag-config",
+    "line": 5358,
+    "prop": "background",
+    "before": "rgba(170, 210, 255, 0.16)",
+    "after": "var(--cmd-scheme-info-surface, rgba(170, 210, 255, 0.16))"
+  },
+  {
+    "selector": ".v-command-panel-insights-audit-tag.tag-config",
+    "line": 5358,
+    "prop": "color",
+    "before": "rgba(180, 216, 255, 0.92)",
+    "after": "var(--cmd-scheme-info-text, rgba(180, 216, 255, 0.92))"
+  },
+  {
+    "selector": ".v-command-panel-insights-audit-tag.tag-member",
+    "line": 5359,
+    "prop": "background",
+    "before": "rgba(255, 210, 150, 0.16)",
+    "after": "var(--cmd-scheme-warning-surface, rgba(255, 210, 150, 0.16))"
+  },
+  {
+    "selector": ".v-command-panel-insights-audit-tag.tag-member",
+    "line": 5359,
+    "prop": "color",
+    "before": "rgba(255, 214, 158, 0.92)",
+    "after": "var(--cmd-scheme-warning-text, rgba(255, 214, 158, 0.92))"
+  },
+  {
+    "selector": ".v-command-panel-resource-search:focus-within",
+    "line": 5409,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.42)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.42))"
+  },
+  {
+    "selector": ".v-command-panel-resource-search:focus-within",
+    "line": 5410,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.025)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.025))"
+  },
+  {
+    "selector": ".v-command-panel-resource-search input,\n.v-command-panel-resources-toolbar select,\n.v-command-panel-resource-field input,\n.v-command-panel-resource-field select,\n.v-command-panel-resource-field textarea",
+    "line": 5418,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.5)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.5))"
+  },
+  {
+    "selector": ".v-command-panel-resource-iconbtn,\n.v-command-panel-resource-createbar button,\n.v-command-panel-resource-empty-actions button,\n.v-command-panel-resource-btn",
+    "line": 5452,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.04)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.04))"
+  },
+  {
+    "selector": ".v-command-panel-resource-iconbtn:hover,\n.v-command-panel-resource-createbar button:hover,\n.v-command-panel-resource-empty-actions button:hover,\n.v-command-panel-resource-btn:hover",
+    "line": 5464,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.075)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.075))"
+  },
+  {
+    "selector": ".v-command-panel-resource-iconbtn:disabled,\n.v-command-panel-resource-btn:disabled",
+    "line": 5469,
+    "prop": "opacity",
+    "before": "0.55",
+    "after": "var(--cmd-scheme-text-opacity, 0.55)"
+  },
+  {
+    "selector": ".v-command-panel-resource-warning",
+    "line": 5484,
+    "prop": "border",
+    "before": "1px solid rgba(255, 184, 107, 0.36)",
+    "after": "1px solid var(--cmd-scheme-warning-line, rgba(255, 184, 107, 0.36))"
+  },
+  {
+    "selector": ".v-command-panel-resource-warning",
+    "line": 5485,
+    "prop": "background",
+    "before": "rgba(255, 184, 107, 0.07)",
+    "after": "var(--cmd-scheme-warning-surface, rgba(255, 184, 107, 0.07))"
+  },
+  {
+    "selector": ".v-command-panel-resource-warning",
+    "line": 5486,
+    "prop": "color",
+    "before": "rgba(255, 219, 174, 0.95)",
+    "after": "var(--cmd-scheme-warning-text, rgba(255, 219, 174, 0.95))"
+  },
+  {
+    "selector": ".v-command-panel-resource-form,\n.v-command-panel-resource-edit",
+    "line": 5498,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.58)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.58))"
+  },
+  {
+    "selector": ".v-command-panel-resource-field input:focus,\n.v-command-panel-resource-field select:focus,\n.v-command-panel-resource-field textarea:focus",
+    "line": 5544,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.42)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.42))"
+  },
+  {
+    "selector": ".v-command-panel-resource-field input:focus,\n.v-command-panel-resource-field select:focus,\n.v-command-panel-resource-field textarea:focus",
+    "line": 5545,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.025)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.025))"
+  },
+  {
+    "selector": ".v-command-panel-resource-error",
+    "line": 5557,
+    "prop": "border",
+    "before": "1px solid rgba(255, 107, 107, 0.32)",
+    "after": "1px solid var(--cmd-scheme-danger-line, rgba(255, 107, 107, 0.32))"
+  },
+  {
+    "selector": ".v-command-panel-resource-error",
+    "line": 5558,
+    "prop": "background",
+    "before": "rgba(255, 107, 107, 0.07)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 107, 107, 0.07))"
+  },
+  {
+    "selector": ".v-command-panel-resource-error",
+    "line": 5559,
+    "prop": "color",
+    "before": "rgba(255, 170, 170, 0.95)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 170, 170, 0.95))"
+  },
+  {
+    "selector": ".v-command-panel-resource-btn.primary",
+    "line": 5574,
+    "prop": "background",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-elevated, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-resource-btn.primary",
+    "line": 5575,
+    "prop": "color",
+    "before": "#000",
+    "after": "var(--cmd-scheme-text, #000)"
+  },
+  {
+    "selector": ".v-command-panel-resource-btn.primary",
+    "line": 5576,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.72)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.72))"
+  },
+  {
+    "selector": ".v-command-panel-resource-btn.danger",
+    "line": 5579,
+    "prop": "color",
+    "before": "rgba(255, 160, 160, 0.95)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 160, 160, 0.95))"
+  },
+  {
+    "selector": ".v-command-panel-resource-btn.danger",
+    "line": 5580,
+    "prop": "border-color",
+    "before": "rgba(255, 107, 107, 0.34)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 107, 107, 0.34))"
+  },
+  {
+    "selector": ".v-command-panel-resources-state",
+    "line": 5593,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-resources-state button",
+    "line": 5603,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.045)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-resource-row",
+    "line": 5637,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.58)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.58))"
+  },
+  {
+    "selector": ".v-command-panel-resource-row:hover,\n.v-command-panel-resource-row.is-active",
+    "line": 5644,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.045)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-resource-row:hover,\n.v-command-panel-resource-row.is-active",
+    "line": 5645,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.22)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.22))"
+  },
+  {
+    "selector": ".v-command-panel-resource-type-icon",
+    "line": 5654,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.035)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel-resource-type-icon",
+    "line": 5655,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.76)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.76))"
+  },
+  {
+    "selector": ".v-command-panel-resource-tags span",
+    "line": 5697,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.025)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.025))"
+  },
+  {
+    "selector": ".v-command-panel-resource-detail",
+    "line": 5718,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.64)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.64))"
+  },
+  {
+    "selector": ".v-command-panel-resource-linkout",
+    "line": 5742,
+    "prop": "color",
+    "before": "rgba(190, 220, 255, 0.95)",
+    "after": "var(--cmd-scheme-info-text, rgba(190, 220, 255, 0.95))"
+  },
+  {
+    "selector": ".v-command-panel-resource-kv",
+    "line": 5754,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-resource-linkrow",
+    "line": 5785,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-section-btn.is-active",
+    "line": 5859,
+    "prop": "border-bottom-color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-line, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-resource-packs",
+    "line": 5964,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.58)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.58))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-row",
+    "line": 5997,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.02)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.02))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-row:hover",
+    "line": 6002,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.05)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.05))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-row[data-compatible=\"false\"]",
+    "line": 6005,
+    "prop": "opacity",
+    "before": "0.74",
+    "after": "var(--cmd-scheme-text-opacity, 0.74)"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-row .v-command-panel-resource-tags span[data-compatible=\"true\"]",
+    "line": 6018,
+    "prop": "color",
+    "before": "rgba(150, 224, 168, 0.95)",
+    "after": "var(--cmd-scheme-success-text, rgba(150, 224, 168, 0.95))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-row .v-command-panel-resource-tags span[data-compatible=\"false\"]",
+    "line": 6021,
+    "prop": "color",
+    "before": "rgba(255, 184, 107, 0.95)",
+    "after": "var(--cmd-scheme-warning-text, rgba(255, 184, 107, 0.95))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-preview-title p",
+    "line": 6040,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.8)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.8))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-item",
+    "line": 6082,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-item-main p",
+    "line": 6096,
+    "prop": "color",
+    "before": "rgba(255, 255, 255, 0.74)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.74))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-asset-missing",
+    "line": 6123,
+    "prop": "color",
+    "before": "rgba(255, 138, 138, 0.95)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 138, 138, 0.95))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-badge.is-resolved",
+    "line": 6144,
+    "prop": "color",
+    "before": "rgba(150, 224, 168, 0.95)",
+    "after": "var(--cmd-scheme-success-text, rgba(150, 224, 168, 0.95))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-badge.is-resolved",
+    "line": 6145,
+    "prop": "border-color",
+    "before": "rgba(150, 224, 168, 0.4)",
+    "after": "var(--cmd-scheme-success-line, rgba(150, 224, 168, 0.4))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-badge.is-resolved",
+    "line": 6146,
+    "prop": "background",
+    "before": "rgba(150, 224, 168, 0.07)",
+    "after": "var(--cmd-scheme-success-surface, rgba(150, 224, 168, 0.07))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-badge.is-skipped",
+    "line": 6149,
+    "prop": "color",
+    "before": "rgba(255, 184, 107, 0.92)",
+    "after": "var(--cmd-scheme-warning-text, rgba(255, 184, 107, 0.92))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-badge.is-skipped",
+    "line": 6150,
+    "prop": "border-color",
+    "before": "rgba(255, 184, 107, 0.36)",
+    "after": "var(--cmd-scheme-warning-line, rgba(255, 184, 107, 0.36))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-badge.is-skipped",
+    "line": 6151,
+    "prop": "background",
+    "before": "rgba(255, 184, 107, 0.06)",
+    "after": "var(--cmd-scheme-warning-surface, rgba(255, 184, 107, 0.06))"
+  },
+  {
+    "selector": ".v-command-panel-resource-warning[data-tone=\"info\"]",
+    "line": 6154,
+    "prop": "border-color",
+    "before": "rgba(120, 184, 255, 0.36)",
+    "after": "var(--cmd-scheme-info-line, rgba(120, 184, 255, 0.36))"
+  },
+  {
+    "selector": ".v-command-panel-resource-warning[data-tone=\"info\"]",
+    "line": 6155,
+    "prop": "background",
+    "before": "rgba(120, 184, 255, 0.07)",
+    "after": "var(--cmd-scheme-info-surface, rgba(120, 184, 255, 0.07))"
+  },
+  {
+    "selector": ".v-command-panel-resource-warning[data-tone=\"info\"]",
+    "line": 6156,
+    "prop": "color",
+    "before": "rgba(196, 222, 255, 0.95)",
+    "after": "var(--cmd-scheme-info-text, rgba(196, 222, 255, 0.95))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-result",
+    "line": 6173,
+    "prop": "border",
+    "before": "1px solid rgba(150, 224, 168, 0.4)",
+    "after": "1px solid var(--cmd-scheme-success-line, rgba(150, 224, 168, 0.4))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-result",
+    "line": 6174,
+    "prop": "background",
+    "before": "rgba(150, 224, 168, 0.08)",
+    "after": "var(--cmd-scheme-success-surface, rgba(150, 224, 168, 0.08))"
+  },
+  {
+    "selector": ".v-command-panel-resource-pack-result",
+    "line": 6175,
+    "prop": "color",
+    "before": "rgba(186, 240, 200, 0.97)",
+    "after": "var(--cmd-scheme-success-text, rgba(186, 240, 200, 0.97))"
+  },
+  {
+    "selector": ".v-command-panel-health-verdict",
+    "line": 6367,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.02)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.02))"
+  },
+  {
+    "selector": ".v-command-panel-health-verdict.is-tone-ok",
+    "line": 6379,
+    "prop": "border-left-color",
+    "before": "rgba(150, 220, 170, 0.55)",
+    "after": "var(--cmd-scheme-success-line, rgba(150, 220, 170, 0.55))"
+  },
+  {
+    "selector": ".v-command-panel-health-verdict.is-tone-failed",
+    "line": 6380,
+    "prop": "border-left-color",
+    "before": "rgba(255, 140, 140, 0.65)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 140, 140, 0.65))"
+  },
+  {
+    "selector": ".v-command-panel-health-measure.is-tone-failed",
+    "line": 6386,
+    "prop": "border-color",
+    "before": "rgba(255, 184, 107, 0.28)",
+    "after": "var(--cmd-scheme-warning-line, rgba(255, 184, 107, 0.28))"
+  },
+  {
+    "selector": ".v-command-panel-audience-card",
+    "line": 6428,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.025)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.025))"
+  },
+  {
+    "selector": ".v-command-panel-audience-avatar",
+    "line": 6469,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.055)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.055))"
+  },
+  {
+    "selector": ".v-command-panel-audience-capabilities li",
+    "line": 6518,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.025)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.025))"
+  },
+  {
+    "selector": ".v-command-panel-audience-actions button,\n.v-command-panel-lifecycle button",
+    "line": 6538,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.045)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.045))"
+  },
+  {
+    "selector": ".v-command-panel-audience-actions button:hover,\n.v-command-panel-lifecycle button:hover",
+    "line": 6548,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.085)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.085))"
+  },
+  {
+    "selector": ".v-command-panel-audience-actions button.is-danger,\n.v-command-panel-lifecycle button",
+    "line": 6552,
+    "prop": "border-color",
+    "before": "rgba(255, 140, 140, 0.34)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 140, 140, 0.34))"
+  },
+  {
+    "selector": ".v-command-panel-audience-actions button.is-danger,\n.v-command-panel-lifecycle button",
+    "line": 6553,
+    "prop": "color",
+    "before": "rgba(255, 190, 190, 0.96)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 190, 190, 0.96))"
+  },
+  {
+    "selector": ".v-command-panel-audience-actions button:disabled,\n.v-command-panel-lifecycle button:disabled",
+    "line": 6558,
+    "prop": "opacity",
+    "before": "0.58",
+    "after": "var(--cmd-scheme-text-opacity, 0.58)"
+  },
+  {
+    "selector": ".v-command-panel-lifecycle",
+    "line": 6571,
+    "prop": "border",
+    "before": "1px solid rgba(255, 140, 140, 0.24)",
+    "after": "1px solid var(--cmd-scheme-danger-line, rgba(255, 140, 140, 0.24))"
+  },
+  {
+    "selector": ".v-command-panel-lifecycle",
+    "line": 6573,
+    "prop": "background",
+    "before": "rgba(255, 120, 120, 0.035)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 120, 120, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel-history-series.is-summary .v-command-panel-history-point",
+    "line": 6617,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.02)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.02))"
+  },
+  {
+    "selector": ".v-command-panel",
+    "line": 6865,
+    "prop": "--cmd-title-color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel",
+    "line": 6866,
+    "prop": "--cmd-body-color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel",
+    "line": 6867,
+    "prop": "--cmd-meta-color",
+    "before": "rgba(255, 255, 255, 0.58)",
+    "after": "var(--cmd-scheme-meta, rgba(255, 255, 255, 0.58))"
+  },
+  {
+    "selector": ".v-command-panel-section-card,\n.v-command-panel-metric-family,\n.v-command-panel-analytics-block,\n.v-command-panel-history-family,\n.v-command-panel-insights-auditwrap,\n.v-command-panel-control-group,\n.v-command-panel-audience-card",
+    "line": 7067,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-history-family-title",
+    "line": 7137,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-history-series-head > strong",
+    "line": 7161,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-control-surface",
+    "line": 7193,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.5)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.5))"
+  },
+  {
+    "selector": ".v-command-panel-control-row",
+    "line": 7210,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-control-command,\n.v-command-panel-control-row-action,\n.v-command-panel-control-submit,\n.v-command-panel-setup-tasks button",
+    "line": 7247,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.035)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel-control-command:hover:not(:disabled),\n.v-command-panel-control-row-action.tone-secondary:hover:not(:disabled),\n.v-command-panel-setup-tasks button:hover:not(:disabled)",
+    "line": 7258,
+    "prop": "border-color",
+    "before": "rgba(255, 255, 255, 0.38)",
+    "after": "var(--cmd-scheme-line, rgba(255, 255, 255, 0.38))"
+  },
+  {
+    "selector": ".v-command-panel-control-command:hover:not(:disabled),\n.v-command-panel-control-row-action.tone-secondary:hover:not(:disabled),\n.v-command-panel-setup-tasks button:hover:not(:disabled)",
+    "line": 7259,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.08)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.08))"
+  },
+  {
+    "selector": ".v-command-panel-control-submit[data-tone=\"write\"],\n.v-command-panel-control-row-action.tone-primary,\n.v-command-panel-resource-btn.primary",
+    "line": 7265,
+    "prop": "border-color",
+    "before": "rgba(74, 222, 128, 0.48)",
+    "after": "var(--cmd-scheme-success-line, rgba(74, 222, 128, 0.48))"
+  },
+  {
+    "selector": ".v-command-panel-control-submit[data-tone=\"write\"],\n.v-command-panel-control-row-action.tone-primary,\n.v-command-panel-resource-btn.primary",
+    "line": 7266,
+    "prop": "background",
+    "before": "rgba(74, 222, 128, 0.04)",
+    "after": "var(--cmd-scheme-success-surface, rgba(74, 222, 128, 0.04))"
+  },
+  {
+    "selector": ".v-command-panel-control-submit[data-tone=\"write\"],\n.v-command-panel-control-row-action.tone-primary,\n.v-command-panel-resource-btn.primary",
+    "line": 7267,
+    "prop": "color",
+    "before": "rgba(225, 255, 235, 0.96)",
+    "after": "var(--cmd-scheme-success-text, rgba(225, 255, 235, 0.96))"
+  },
+  {
+    "selector": ".v-command-panel-control-submit[data-tone=\"write\"]:hover:not(:disabled),\n.v-command-panel-control-row-action.tone-primary:hover:not(:disabled),\n.v-command-panel-resource-btn.primary:hover:not(:disabled)",
+    "line": 7273,
+    "prop": "border-color",
+    "before": "rgba(74, 222, 128, 0.82)",
+    "after": "var(--cmd-scheme-success-line, rgba(74, 222, 128, 0.82))"
+  },
+  {
+    "selector": ".v-command-panel-control-submit[data-tone=\"write\"]:hover:not(:disabled),\n.v-command-panel-control-row-action.tone-primary:hover:not(:disabled),\n.v-command-panel-resource-btn.primary:hover:not(:disabled)",
+    "line": 7274,
+    "prop": "background",
+    "before": "rgba(74, 222, 128, 0.15)",
+    "after": "var(--cmd-scheme-success-surface, rgba(74, 222, 128, 0.15))"
+  },
+  {
+    "selector": ".v-command-panel-control-submit[data-tone=\"write\"]:hover:not(:disabled),\n.v-command-panel-control-row-action.tone-primary:hover:not(:disabled),\n.v-command-panel-resource-btn.primary:hover:not(:disabled)",
+    "line": 7275,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-control-row-action.tone-danger,\n.v-command-panel-resource-btn.danger",
+    "line": 7280,
+    "prop": "border-color",
+    "before": "rgba(255, 107, 107, 0.58)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 107, 107, 0.58))"
+  },
+  {
+    "selector": ".v-command-panel-control-row-action.tone-danger,\n.v-command-panel-resource-btn.danger",
+    "line": 7281,
+    "prop": "background",
+    "before": "rgba(255, 107, 107, 0.035)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 107, 107, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel-control-row-action.tone-danger,\n.v-command-panel-resource-btn.danger",
+    "line": 7282,
+    "prop": "color",
+    "before": "rgba(255, 190, 190, 0.96)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 190, 190, 0.96))"
+  },
+  {
+    "selector": ".v-command-panel-control-row-action.tone-danger:hover:not(:disabled),\n.v-command-panel-resource-btn.danger:hover:not(:disabled)",
+    "line": 7287,
+    "prop": "border-color",
+    "before": "rgba(255, 107, 107, 0.88)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 107, 107, 0.88))"
+  },
+  {
+    "selector": ".v-command-panel-control-row-action.tone-danger:hover:not(:disabled),\n.v-command-panel-resource-btn.danger:hover:not(:disabled)",
+    "line": 7288,
+    "prop": "background",
+    "before": "rgba(255, 107, 107, 0.15)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 107, 107, 0.15))"
+  },
+  {
+    "selector": ".v-command-panel-control-row-action.tone-danger:hover:not(:disabled),\n.v-command-panel-resource-btn.danger:hover:not(:disabled)",
+    "line": 7289,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-control-row-action:disabled,\n.v-command-panel-control-submit:disabled,\n.v-command-panel-setup-tasks button:disabled",
+    "line": 7303,
+    "prop": "opacity",
+    "before": "0.45",
+    "after": "var(--cmd-scheme-text-opacity, 0.45)"
+  },
+  {
+    "selector": ".v-command-panel-health > .v-command-panel-diagnostic-section",
+    "line": 7374,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-health > [data-role=\"health-coverage\"],\n.v-command-panel-health > [data-role=\"health-probes\"]",
+    "line": 7380,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.018)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.018))"
+  },
+  {
+    "selector": ".v-command-panel-health-verdict[data-health-tone=\"good\"]",
+    "line": 7388,
+    "prop": "box-shadow",
+    "before": "inset 3px 0 0 rgba(74, 222, 128, 0.72)",
+    "after": "inset 3px 0 0 var(--cmd-scheme-shadow, rgba(74, 222, 128, 0.72))"
+  },
+  {
+    "selector": ".v-command-panel-health-verdict[data-health-tone=\"bad\"]",
+    "line": 7392,
+    "prop": "box-shadow",
+    "before": "inset 3px 0 0 rgba(255, 107, 107, 0.78)",
+    "after": "inset 3px 0 0 var(--cmd-scheme-shadow, rgba(255, 107, 107, 0.78))"
+  },
+  {
+    "selector": ".v-command-panel-health-primary-value .v-command-panel-telemetry-number,\n.v-command-panel-health-measure .v-command-panel-telemetry-number",
+    "line": 7424,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-health-measure,\n.v-command-panel-health-probe,\n.v-command-panel-health-series,\n.v-command-panel-health-claim,\n.v-command-panel-health-command-hour,\n.v-command-panel-health-point,\n.v-command-panel-health .v-sheet-telemetry-field",
+    "line": 7452,
+    "prop": "background",
+    "before": "rgba(0, 0, 0, 0.5)",
+    "after": "var(--cmd-scheme-panel, rgba(0, 0, 0, 0.5))"
+  },
+  {
+    "selector": ".v-command-panel-health-probe [data-role=\"health-probe-state\"]",
+    "line": 7465,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-health-series-title > strong",
+    "line": 7499,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-health-series-head .v-command-panel-telemetry-number,\n.v-command-panel-health .v-sheet-telemetry-field .v-command-panel-telemetry-number",
+    "line": 7512,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-health-claim > strong",
+    "line": 7524,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-health-measure[data-health-tone=\"good\"] .v-command-panel-telemetry-number,\n.v-command-panel-health-probe[data-health-tone=\"good\"] [data-role=\"health-probe-state\"],\n.v-command-panel-health-series[data-health-tone=\"good\"] > summary .v-command-panel-telemetry-number,\n.v-command-panel-health-point[data-health-tone=\"good\"] .v-command-panel-telemetry-number,\n.v-command-panel-health [data-role=\"health-coverage\"][data-health-tone=\"good\"] .v-command-panel-health-primary-value .v-command-panel-telemetry-number,\n.v-command-panel-health .v-sheet-telemetry-field[data-health-tone=\"good\"] .v-command-panel-telemetry-number",
+    "line": 7556,
+    "prop": "color",
+    "before": "rgba(126, 232, 164, 0.98)",
+    "after": "var(--cmd-scheme-success-text, rgba(126, 232, 164, 0.98))"
+  },
+  {
+    "selector": ".v-command-panel-health-measure[data-health-tone=\"bad\"] .v-command-panel-telemetry-number,\n.v-command-panel-health-probe[data-health-tone=\"bad\"] [data-role=\"health-probe-state\"],\n.v-command-panel-health-series[data-health-tone=\"bad\"] > summary .v-command-panel-telemetry-number,\n.v-command-panel-health-point[data-health-tone=\"bad\"] .v-command-panel-telemetry-number,\n.v-command-panel-health [data-role=\"health-coverage\"][data-health-tone=\"bad\"] .v-command-panel-health-primary-value .v-command-panel-telemetry-number,\n.v-command-panel-health .v-sheet-telemetry-field[data-health-tone=\"bad\"] .v-command-panel-telemetry-number",
+    "line": 7565,
+    "prop": "color",
+    "before": "rgba(255, 139, 139, 0.98)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 139, 139, 0.98))"
+  },
+  {
+    "selector": ".v-command-panel-health-measure[data-health-tone=\"none\"] .v-command-panel-telemetry-number,\n.v-command-panel-health-probe[data-health-tone=\"none\"] [data-role=\"health-probe-state\"],\n.v-command-panel-health-series[data-health-tone=\"none\"] > summary .v-command-panel-telemetry-number,\n.v-command-panel-health [data-role=\"health-coverage\"][data-health-tone=\"none\"] .v-command-panel-health-primary-value .v-command-panel-telemetry-number,\n.v-command-panel-health .v-sheet-telemetry-field[data-health-tone=\"none\"] .v-command-panel-telemetry-number",
+    "line": 7573,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel select",
+    "line": 7581,
+    "prop": "background-color",
+    "before": "#050505",
+    "after": "var(--cmd-scheme-panel, #050505)"
+  },
+  {
+    "selector": ".v-command-panel select",
+    "line": 7582,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel select option,\n.v-command-panel select optgroup",
+    "line": 7587,
+    "prop": "background",
+    "before": "#050505",
+    "after": "var(--cmd-scheme-panel, #050505)"
+  },
+  {
+    "selector": ".v-command-panel select option,\n.v-command-panel select optgroup",
+    "line": 7588,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel-audience-card-head",
+    "line": 7612,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.025)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.025))"
+  },
+  {
+    "selector": ".v-command-panel-audience-role-chip",
+    "line": 7683,
+    "prop": "background",
+    "before": "rgba(255, 255, 255, 0.035)",
+    "after": "var(--cmd-scheme-elevated, rgba(255, 255, 255, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel-audience-capabilities li svg",
+    "line": 7705,
+    "prop": "color",
+    "before": "rgba(170, 220, 185, 0.88)",
+    "after": "var(--cmd-scheme-success-text, rgba(170, 220, 185, 0.88))"
+  },
+  {
+    "selector": ".v-command-panel button[data-tone=\"write\"]",
+    "line": 7774,
+    "prop": "border",
+    "before": "1px solid rgba(74, 222, 128, 0.48)",
+    "after": "1px solid var(--cmd-scheme-success-line, rgba(74, 222, 128, 0.48))"
+  },
+  {
+    "selector": ".v-command-panel button[data-tone=\"write\"]",
+    "line": 7775,
+    "prop": "background",
+    "before": "rgba(74, 222, 128, 0.04)",
+    "after": "var(--cmd-scheme-success-surface, rgba(74, 222, 128, 0.04))"
+  },
+  {
+    "selector": ".v-command-panel button[data-tone=\"write\"]",
+    "line": 7776,
+    "prop": "color",
+    "before": "rgba(225, 255, 235, 0.96)",
+    "after": "var(--cmd-scheme-success-text, rgba(225, 255, 235, 0.96))"
+  },
+  {
+    "selector": ".v-command-panel button[data-tone=\"write\"]:hover:not(:disabled)",
+    "line": 7780,
+    "prop": "border-color",
+    "before": "rgba(74, 222, 128, 0.82)",
+    "after": "var(--cmd-scheme-success-line, rgba(74, 222, 128, 0.82))"
+  },
+  {
+    "selector": ".v-command-panel button[data-tone=\"write\"]:hover:not(:disabled)",
+    "line": 7781,
+    "prop": "background",
+    "before": "rgba(74, 222, 128, 0.15)",
+    "after": "var(--cmd-scheme-success-surface, rgba(74, 222, 128, 0.15))"
+  },
+  {
+    "selector": ".v-command-panel button[data-tone=\"write\"]:hover:not(:disabled)",
+    "line": 7782,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  },
+  {
+    "selector": ".v-command-panel button[data-tone=\"danger\"]",
+    "line": 7786,
+    "prop": "border",
+    "before": "1px solid rgba(255, 107, 107, 0.58)",
+    "after": "1px solid var(--cmd-scheme-danger-line, rgba(255, 107, 107, 0.58))"
+  },
+  {
+    "selector": ".v-command-panel button[data-tone=\"danger\"]",
+    "line": 7787,
+    "prop": "background",
+    "before": "rgba(255, 107, 107, 0.035)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 107, 107, 0.035))"
+  },
+  {
+    "selector": ".v-command-panel button[data-tone=\"danger\"]",
+    "line": 7788,
+    "prop": "color",
+    "before": "rgba(255, 190, 190, 0.96)",
+    "after": "var(--cmd-scheme-danger-text, rgba(255, 190, 190, 0.96))"
+  },
+  {
+    "selector": ".v-command-panel button[data-tone=\"danger\"]:hover:not(:disabled)",
+    "line": 7792,
+    "prop": "border-color",
+    "before": "rgba(255, 107, 107, 0.88)",
+    "after": "var(--cmd-scheme-danger-line, rgba(255, 107, 107, 0.88))"
+  },
+  {
+    "selector": ".v-command-panel button[data-tone=\"danger\"]:hover:not(:disabled)",
+    "line": 7793,
+    "prop": "background",
+    "before": "rgba(255, 107, 107, 0.15)",
+    "after": "var(--cmd-scheme-danger-surface, rgba(255, 107, 107, 0.15))"
+  },
+  {
+    "selector": ".v-command-panel button[data-tone=\"danger\"]:hover:not(:disabled)",
+    "line": 7794,
+    "prop": "color",
+    "before": "#fff",
+    "after": "var(--cmd-scheme-text, #fff)"
+  }
+]

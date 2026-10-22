@@ -1,0 +1,309 @@
+{
+  "at": "2026-10-21T10:55:11.895472+00:00",
+  "source": "a4662cfa6fda4b5117abdebb01bfd3ccd45fb9e2",
+  "checks": [
+    {
+      "check": "iphone-daylight-100-insights native capture",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-insights viewport",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-insights isolated scale",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-insights contrast all roles",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-moderation-clean native capture",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-moderation-clean viewport",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-moderation-clean isolated scale",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-moderation-clean contrast all roles",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-states contrast class",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-states Appearance notice",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-states No resources",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-states Unavailable command",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-states Disabled action",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-100-states No timestamp",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-insights native capture",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-insights viewport",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-insights isolated scale",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-insights contrast all roles",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-moderation native capture",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-moderation viewport",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-moderation isolated scale",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-moderation contrast all roles",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-states contrast class",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-states Appearance notice",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-states No resources",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-states Unavailable command",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-states Disabled action",
+      "pass": true
+    },
+    {
+      "check": "iphone-daylight-200-states No timestamp",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-insights native capture",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-insights viewport",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-insights isolated scale",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-insights contrast all roles",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-moderation native capture",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-moderation viewport",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-moderation isolated scale",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-moderation contrast all roles",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-states contrast class",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-states Appearance notice",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-states No resources",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-states Unavailable command",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-states Disabled action",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-100-states No timestamp",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-insights native capture",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-insights viewport",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-insights isolated scale",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-insights contrast all roles",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-moderation native capture",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-moderation viewport",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-moderation isolated scale",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-moderation contrast all roles",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-states contrast class",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-states Appearance notice",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-states No resources",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-states Unavailable command",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-states Disabled action",
+      "pass": true
+    },
+    {
+      "check": "iphone-night-200-states No timestamp",
+      "pass": true
+    },
+    {
+      "check": "daylight actual doubled text size",
+      "pass": true
+    },
+    {
+      "check": "daylight font/color preserved at 200",
+      "pass": true
+    },
+    {
+      "check": "night actual doubled text size",
+      "pass": true
+    },
+    {
+      "check": "night font/color preserved at 200",
+      "pass": true
+    },
+    {
+      "check": "372 roles across 12 independent page/config sets",
+      "pass": true
+    },
+    {
+      "check": "two configured Verse body fonts retained",
+      "pass": true
+    },
+    {
+      "check": "two Verse palettes retained",
+      "pass": true
+    },
+    {
+      "check": "fixture installed assets",
+      "pass": true
+    },
+    {
+      "check": "ordinary installed assets",
+      "pass": true
+    },
+    {
+      "check": "preservation account",
+      "pass": true
+    },
+    {
+      "check": "preservation counts",
+      "pass": true
+    },
+    {
+      "check": "preservation rows",
+      "pass": true
+    },
+    {
+      "check": "preservation journalHash",
+      "pass": true
+    },
+    {
+      "check": "preservation durable",
+      "pass": true
+    },
+    {
+      "check": "preservation push",
+      "pass": true
+    },
+    {
+      "check": "ordinary fixture absent",
+      "pass": true
+    },
+    {
+      "check": "safe final surface",
+      "pass": true
+    },
+    {
+      "check": "device lock released",
+      "pass": true
+    },
+    {
+      "check": "geometry and earlier journey carried by exact color-only source delta",
+      "pass": true,
+      "scope": "prior review evidence; not re-run as a full journey"
+    }
+  ],
+  "passed": 75,
+  "failed": 0
+}

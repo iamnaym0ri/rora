@@ -1,0 +1,1097 @@
+{
+  "at": "2026-10-21T18:41:00.267Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/night-margins/feed",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 508,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "INPUT",
+    "label": null,
+    "rect": {
+      "x": 19,
+      "y": 378.40625,
+      "w": 376,
+      "h": 70,
+      "bottom": 448.40625
+    }
+  },
+  "fixture": true,
+  "textScale": "200%",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Skip to the archiveNight MarginsArchiveSavedReferencesCurator New work ShareECuratorE. MarchettiThe working archiveShare archiveEdit archive",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-ink",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 508,
+        "bottom": 508
+      },
+      "text": "Skip to the archiveNight MarginsArchiveSavedReferencesCurator New work ShareECuratorE. MarchettiThe working archiveShare archiveEdit archive",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 508,
+      "scrollHeight": 2042,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgb(13, 16, 20)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 221.78125,
+        "w": 414,
+        "h": 286.21875,
+        "bottom": 508
+      },
+      "text": "ECuratorE. MarchettiThe working archiveShare archiveEdit archive identity Edit curator profileYou have not written a curator biography yet. ",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 286,
+      "scrollHeight": 1925,
+      "inert": true,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "[role=dialog]",
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "w": 414,
+        "h": 460,
+        "bottom": 508
+      },
+      "text": "Edit curator profileThis is your curator profile in this Verse. It is separate from the archive\u2019s own name and description.Display nameEProf",
+      "clientWidth": 412,
+      "scrollWidth": 412,
+      "scrollTop": 0,
+      "clientHeight": 459,
+      "scrollHeight": 459,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgb(20, 23, 27)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "textarea",
+      "rect": {
+        "x": 19,
+        "y": 729.984375,
+        "w": 376,
+        "h": 124,
+        "bottom": 853.984375
+      },
+      "text": "",
+      "clientWidth": 374,
+      "scrollWidth": 374,
+      "scrollTop": 0,
+      "clientHeight": 122,
+      "scrollHeight": 122,
+      "inert": false,
+      "font": "Spectral, Georgia, Times New Roman, serif",
+      "fontSize": "32px",
+      "bg": "rgb(25, 28, 32)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 19,
+        "y": 378.40625,
+        "w": 376,
+        "h": 70,
+        "bottom": 448.40625
+      },
+      "text": "",
+      "clientWidth": 374,
+      "scrollWidth": 374,
+      "scrollTop": 0,
+      "clientHeight": 68,
+      "scrollHeight": 68,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgb(25, 28, 32)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 117,
+        "y": 481.40625,
+        "w": 1,
+        "h": 1,
+        "bottom": 482.40625
+      },
+      "text": "",
+      "clientWidth": 1,
+      "scrollWidth": 158,
+      "scrollTop": 0,
+      "clientHeight": 1,
+      "scrollHeight": 40,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 34,
+        "y": 1359.484375,
+        "w": 18,
+        "h": 18,
+        "bottom": 1377.484375
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 34,
+        "y": 1443.0625,
+        "w": 18,
+        "h": 18,
+        "bottom": 1461.0625
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 34,
+        "y": 1508.453125,
+        "w": 18,
+        "h": 18,
+        "bottom": 1526.453125
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 34,
+        "y": 1573.84375,
+        "w": 18,
+        "h": 18,
+        "bottom": 1591.84375
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 34,
+        "y": 1639.234375,
+        "w": 18,
+        "h": 18,
+        "bottom": 1657.234375
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 34,
+        "y": 1704.625,
+        "w": 18,
+        "h": 18,
+        "bottom": 1722.625
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 34,
+        "y": 1770.015625,
+        "w": 18,
+        "h": 18,
+        "bottom": 1788.015625
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 34,
+        "y": 1835.40625,
+        "w": 18,
+        "h": 18,
+        "bottom": 1853.40625
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 34,
+        "y": 1900.796875,
+        "w": 18,
+        "h": 18,
+        "bottom": 1918.796875
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 34,
+        "y": 1966.1875,
+        "w": 18,
+        "h": 18,
+        "bottom": 1984.1875
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "label": null,
+      "text": "Skip to the archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": -68.5,
+        "w": 328.40625,
+        "h": 60.296875,
+        "bottom": -8.203125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Exit Verse to Rora",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 78.390625,
+        "w": 44,
+        "h": 44,
+        "bottom": 122.390625
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 78.390625,
+        "w": 44,
+        "h": 44,
+        "bottom": 122.390625
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 156.78125,
+        "w": 135.40625,
+        "h": 56,
+        "bottom": 212.78125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Saved",
+      "placeholder": null,
+      "rect": {
+        "x": 149.40625,
+        "y": 156.78125,
+        "w": 103,
+        "h": 56,
+        "bottom": 212.78125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "References",
+      "placeholder": null,
+      "rect": {
+        "x": 254.40625,
+        "y": 156.78125,
+        "w": 184,
+        "h": 56,
+        "bottom": 212.78125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Curator",
+      "placeholder": null,
+      "rect": {
+        "x": 440.40625,
+        "y": 156.78125,
+        "w": 135.40625,
+        "h": 56,
+        "bottom": 212.78125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Share archive",
+      "placeholder": null,
+      "rect": {
+        "x": 39,
+        "y": 652.03125,
+        "w": 44,
+        "h": 44,
+        "bottom": 696.03125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit archive identity",
+      "placeholder": null,
+      "rect": {
+        "x": 91,
+        "y": 652.03125,
+        "w": 44,
+        "h": 44,
+        "bottom": 696.03125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit curator profile",
+      "placeholder": null,
+      "rect": {
+        "x": 39,
+        "y": 704.03125,
+        "w": 336,
+        "h": 86,
+        "bottom": 790.03125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "1The shape of a quiet morning",
+      "placeholder": null,
+      "rect": {
+        "x": 39,
+        "y": 1106.21875,
+        "w": 336,
+        "h": 108,
+        "bottom": 1214.21875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "2A place for thought 2",
+      "placeholder": null,
+      "rect": {
+        "x": 39,
+        "y": 1222.21875,
+        "w": 336,
+        "h": 108,
+        "bottom": 1330.21875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit notes",
+      "placeholder": null,
+      "rect": {
+        "x": 185,
+        "y": 2019.546875,
+        "w": 44,
+        "h": 44,
+        "bottom": 2063.546875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close Edit curator profile",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 316.21875,
+        "y": 65.796875,
+        "w": 78.78125,
+        "h": 44,
+        "bottom": 109.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 19,
+        "y": 378.40625,
+        "w": 376,
+        "h": 70,
+        "bottom": 448.40625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 117,
+        "y": 481.40625,
+        "w": 1,
+        "h": 1,
+        "bottom": 482.40625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Add picture",
+      "text": "Add picture",
+      "placeholder": null,
+      "rect": {
+        "x": 117,
+        "y": 623.734375,
+        "w": 50,
+        "h": 44,
+        "bottom": 667.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "TEXTAREA",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 19,
+        "y": 729.984375,
+        "w": 376,
+        "h": 124,
+        "bottom": 853.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Add a link",
+      "placeholder": null,
+      "rect": {
+        "x": 19,
+        "y": 945.25,
+        "w": 197,
+        "h": 49,
+        "bottom": 994.25
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 1359.484375,
+        "w": 18,
+        "h": 18,
+        "bottom": 1377.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 1443.0625,
+        "w": 18,
+        "h": 18,
+        "bottom": 1461.0625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 1508.453125,
+        "w": 18,
+        "h": 18,
+        "bottom": 1526.453125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 1573.84375,
+        "w": 18,
+        "h": 18,
+        "bottom": 1591.84375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 1639.234375,
+        "w": 18,
+        "h": 18,
+        "bottom": 1657.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 1704.625,
+        "w": 18,
+        "h": 18,
+        "bottom": 1722.625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 1770.015625,
+        "w": 18,
+        "h": 18,
+        "bottom": 1788.015625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 1835.40625,
+        "w": 18,
+        "h": 18,
+        "bottom": 1853.40625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 1900.796875,
+        "w": 18,
+        "h": 18,
+        "bottom": 1918.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 1966.1875,
+        "w": 18,
+        "h": 18,
+        "bottom": 1984.1875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 2031.578125,
+        "w": 18,
+        "h": 18,
+        "bottom": 2049.578125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 2096.96875,
+        "w": 18,
+        "h": 18,
+        "bottom": 2114.96875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 2162.359375,
+        "w": 18,
+        "h": 18,
+        "bottom": 2180.359375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 2227.75,
+        "w": 18,
+        "h": 18,
+        "bottom": 2245.75
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 2293.140625,
+        "w": 18,
+        "h": 18,
+        "bottom": 2311.140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 2358.53125,
+        "w": 18,
+        "h": 18,
+        "bottom": 2376.53125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 2423.921875,
+        "w": 18,
+        "h": 18,
+        "bottom": 2441.921875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 34,
+        "y": 2489.3125,
+        "w": 18,
+        "h": 18,
+        "bottom": 2507.3125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Cancel",
+      "placeholder": null,
+      "rect": {
+        "x": 19,
+        "y": 2554.515625,
+        "w": 64,
+        "h": 44,
+        "bottom": 2598.515625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Save curator profile",
+      "placeholder": null,
+      "rect": {
+        "x": 331,
+        "y": 2554.515625,
+        "w": 64,
+        "h": 44,
+        "bottom": 2598.515625
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

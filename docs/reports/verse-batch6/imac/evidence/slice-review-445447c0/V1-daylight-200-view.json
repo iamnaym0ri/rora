@@ -1,0 +1,508 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:13:37.978Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/studio-v1-0/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 19,
+      "y": 427.421875,
+      "width": 376,
+      "height": 45,
+      "top": 427.421875,
+      "right": 395,
+      "bottom": 472.421875,
+      "left": 19
+    },
+    "label": null,
+    "value": ""
+  },
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "dsx-ico",
+      "text": "Open design map",
+      "r": {
+        "x": 8,
+        "y": 75.265625,
+        "width": 44,
+        "height": 44,
+        "top": 75.265625,
+        "right": 52,
+        "bottom": 119.265625,
+        "left": 8
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open design map"
+    },
+    {
+      "tag": "H1",
+      "class": "dsx-sr",
+      "text": "Design Studio",
+      "r": {
+        "x": 8,
+        "y": 96.765625,
+        "width": 1,
+        "height": 1,
+        "top": 96.765625,
+        "right": 9,
+        "bottom": 97.765625,
+        "left": 8
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-ico close",
+      "text": "Close Design Studio",
+      "r": {
+        "x": 362,
+        "y": 75.265625,
+        "width": 44,
+        "height": 44,
+        "top": 75.265625,
+        "right": 406,
+        "bottom": 119.265625,
+        "left": 362
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Close Design Studio"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-ctxbtn",
+      "text": "Presets",
+      "r": {
+        "x": 10,
+        "y": 154.53125,
+        "width": 238,
+        "height": 44,
+        "top": 154.53125,
+        "right": 248,
+        "bottom": 198.53125,
+        "left": 10
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-ico",
+      "text": "Undo last change",
+      "r": {
+        "x": 256,
+        "y": 154.53125,
+        "width": 44,
+        "height": 44,
+        "top": 154.53125,
+        "right": 300,
+        "bottom": 198.53125,
+        "left": 256
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Undo last change"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-ico",
+      "text": "Redo last undone change",
+      "r": {
+        "x": 308,
+        "y": 154.53125,
+        "width": 44,
+        "height": 44,
+        "top": 154.53125,
+        "right": 352,
+        "bottom": 198.53125,
+        "left": 308
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Redo last undone change"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-ico",
+      "text": "Compare the recipe base and your preview",
+      "r": {
+        "x": 360,
+        "y": 154.53125,
+        "width": 44,
+        "height": 44,
+        "top": 154.53125,
+        "right": 404,
+        "bottom": 198.53125,
+        "left": 360
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Compare the recipe base and your preview"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "",
+      "text": "Preview",
+      "r": {
+        "x": 8,
+        "y": 212.53125,
+        "width": 197.5,
+        "height": 44,
+        "top": 212.53125,
+        "right": 205.5,
+        "bottom": 256.53125,
+        "left": 8
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "",
+      "text": "Presets",
+      "r": {
+        "x": 208.5,
+        "y": 212.53125,
+        "width": 197.5,
+        "height": 44,
+        "top": 212.53125,
+        "right": 406,
+        "bottom": 256.53125,
+        "left": 208.5
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-tool",
+      "text": "Desktop 1440\n\u25be",
+      "r": {
+        "x": 12,
+        "y": 271.53125,
+        "width": 188.796875,
+        "height": 44,
+        "top": 271.53125,
+        "right": 200.796875,
+        "bottom": 315.53125,
+        "left": 12
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-tool",
+      "text": "Default\n\u25be",
+      "r": {
+        "x": 206.796875,
+        "y": 271.53125,
+        "width": 115.125,
+        "height": 44,
+        "top": 271.53125,
+        "right": 321.921875,
+        "bottom": 315.53125,
+        "left": 206.796875
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-tool",
+      "text": "Fit 28%\n\u25be",
+      "r": {
+        "x": 12,
+        "y": 321.53125,
+        "width": 120.71875,
+        "height": 44,
+        "top": 321.53125,
+        "right": 132.71875,
+        "bottom": 365.53125,
+        "left": 12
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-opt",
+      "text": "\u25cf\nFit",
+      "r": {
+        "x": 19,
+        "y": 427.421875,
+        "width": 376,
+        "height": 45,
+        "top": 427.421875,
+        "right": 395,
+        "bottom": 472.421875,
+        "left": 19
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-opt",
+      "text": "50%",
+      "r": {
+        "x": 19,
+        "y": 472.421875,
+        "width": 376,
+        "height": 45,
+        "top": 472.421875,
+        "right": 395,
+        "bottom": 517.421875,
+        "left": 19
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-opt",
+      "text": "75%",
+      "r": {
+        "x": 19,
+        "y": 517.421875,
+        "width": 376,
+        "height": 45,
+        "top": 517.421875,
+        "right": 395,
+        "bottom": 562.421875,
+        "left": 19
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-opt",
+      "text": "100%",
+      "r": {
+        "x": 19,
+        "y": 562.421875,
+        "width": 376,
+        "height": 45,
+        "top": 562.421875,
+        "right": 395,
+        "bottom": 607.421875,
+        "left": 19
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-opt",
+      "text": "150%",
+      "r": {
+        "x": 19,
+        "y": 607.421875,
+        "width": 376,
+        "height": 45,
+        "top": 607.421875,
+        "right": 395,
+        "bottom": 652.421875,
+        "left": 19
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "dsx-btn primary",
+      "text": "Review",
+      "r": {
+        "x": 287.734375,
+        "y": 799.5,
+        "width": 114.265625,
+        "height": 44,
+        "top": 799.5,
+        "right": 402,
+        "bottom": 843.5,
+        "left": 287.734375
+      },
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Design Studio\nDaylight V1\nRecipe default\nPresets\nPreview\nPresets\nDesktop 1440\n\u25be\nDefault\n\u25be\nFit 28%\n\u25be\nSPECIMEN ZOOM\n\u25cf\nFit\n50%\n75%\n100%\n150%\nZoom is uniform magnification only. The specimen\u2019s own proportions never change, and the toolbar states the true factor.\nWHOLE COMPOSITION \u00b7 SPECIMEN\nRECIPE DEFAULT\nThe Ink Archive\nArchive\nReferences\nCurator\nNew work\nShare\nREADER \u00b7 ARCHIVE\nMarginalia\n\nA quiet archive of essays, papers and the sources behind them.\n\nE\nCURATOR\nE. Marchetti\n\nArchivist of quiet systems, working notes and the sources behind them.\n\nShare archive\nEdit archive identity\n12\nWORKS\n5\nTOPICS\n9\nREFERENCES\n2\nFEATURED\n\u2713\nAll\nEssays\nPapers\nNotes\nSources\nCorrespondence\nMarginalia\n\u2605 FEATURED\nOpen Methods in Quiet Systems\nA short abstract introducing the working paper and its sources.\nEvery archive keeps two kinds of memory: the record it publishes and the sources it can still point at. The second is the harder one to keep.\nPapers \u00b7 20 Jun 2026 \u00b7 7 min\nWorks\nPAPERS \u00b7 20 JUN 2026\nOpen Methods in Quiet Systems\nE. Marchetti \u00b7 7 min\nESSAYS \u00b7 20 JUN 2026\nMarginalia as Method\nE. Marchetti \u00b7 4 min\nNOTES \u00b7 20 JUN 2026\nNotes Toward a Reference Shelf\nE. Marchetti \u00b7 3 min\nDiscussion\n2 threads\nAdd a thoughtful response\u2026\nM. Rowan \u00b7 recently\n\nThe distinction between a record and its sources feels useful here.\n\nThat is the hinge of the essay for me too.\nA. Vale \u00b7 recently\n\nI would like to see the archive method applied to correspondence next.\n\nPreview \u00b7 not applied\nPreviewing: Entire Verse\nRecipe default\nReview",
+  "preview": {
+    "rows": [
+      {
+        "text": "FrameDesktop 1440\u25be",
+        "rect": {
+          "x": 12,
+          "y": 271.53125,
+          "width": 188.796875,
+          "height": 44,
+          "top": 271.53125,
+          "right": 200.796875,
+          "bottom": 315.53125,
+          "left": 12
+        },
+        "textRect": {
+          "x": 21,
+          "y": 277.53125,
+          "width": 170.796875,
+          "height": 32,
+          "top": 277.53125,
+          "right": 191.796875,
+          "bottom": 309.53125,
+          "left": 21
+        },
+        "outside": false,
+        "textOutside": false,
+        "client": 187,
+        "scroll": 187
+      },
+      {
+        "text": "StateDefault\u25be",
+        "rect": {
+          "x": 206.796875,
+          "y": 271.53125,
+          "width": 115.125,
+          "height": 44,
+          "top": 271.53125,
+          "right": 321.921875,
+          "bottom": 315.53125,
+          "left": 206.796875
+        },
+        "textRect": {
+          "x": 215.796875,
+          "y": 277.53125,
+          "width": 97.125,
+          "height": 32,
+          "top": 277.53125,
+          "right": 312.921875,
+          "bottom": 309.53125,
+          "left": 215.796875
+        },
+        "outside": false,
+        "textOutside": false,
+        "client": 113,
+        "scroll": 113
+      },
+      {
+        "text": "ViewFit 28%\u25be",
+        "rect": {
+          "x": 12,
+          "y": 321.53125,
+          "width": 120.71875,
+          "height": 44,
+          "top": 321.53125,
+          "right": 132.71875,
+          "bottom": 365.53125,
+          "left": 12
+        },
+        "textRect": {
+          "x": 21,
+          "y": 327.53125,
+          "width": 102.71875,
+          "height": 32,
+          "top": 327.53125,
+          "right": 123.71875,
+          "bottom": 359.53125,
+          "left": 21
+        },
+        "outside": false,
+        "textOutside": false,
+        "client": 119,
+        "scroll": 119
+      },
+      {
+        "text": "Preview \u00b7 not applied",
+        "rect": {
+          "x": 10,
+          "y": 717.015625,
+          "width": 394,
+          "height": 30.796875,
+          "top": 717.015625,
+          "right": 404,
+          "bottom": 747.8125,
+          "left": 10
+        },
+        "textRect": {
+          "x": 10,
+          "y": 717.4140625,
+          "width": 220.04200744628906,
+          "height": 30,
+          "top": 717.4140625,
+          "right": 230.04200744628906,
+          "bottom": 747.4140625,
+          "left": 10
+        },
+        "outside": false,
+        "textOutside": false,
+        "client": 394,
+        "scroll": 394
+      },
+      {
+        "text": "Previewing: Entire Verse",
+        "rect": {
+          "x": 10,
+          "y": 751.8125,
+          "width": 394,
+          "height": 32.1875,
+          "top": 751.8125,
+          "right": 404,
+          "bottom": 784,
+          "left": 10
+        },
+        "textRect": {
+          "x": 10,
+          "y": 752.40625,
+          "width": 252.51983642578125,
+          "height": 31,
+          "top": 752.40625,
+          "right": 262.51983642578125,
+          "bottom": 783.40625,
+          "left": 10
+        },
+        "outside": false,
+        "textOutside": false,
+        "client": 394,
+        "scroll": 394
+      }
+    ],
+    "popover": [
+      {
+        "x": 10,
+        "y": 379.53125,
+        "width": 394,
+        "height": 300,
+        "top": 379.53125,
+        "right": 404,
+        "bottom": 679.53125,
+        "left": 10
+      }
+    ]
+  }
+}

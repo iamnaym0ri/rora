@@ -1,0 +1,274 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d36df7d9
+
+SR6-07 revised manifest model: recipient removed, former actor detached, grant status preserved; rollback removes table. PostgreSQL is separately attributed to server receipt.
+[02:17:37.342] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+[02:17:39.310] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:17:39.310] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+SR6-08 observed: decoder refuses cursor id abc before model query. No PostgreSQL execution claimed.
+ ❯ review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs (30 tests | 3 failed) 60ms
+   × reviewer cursor malformed calendar 2026-02-30T00:00:00.123456+00:00 rejects before read 12ms
+   × reviewer cursor malformed calendar 2026-04-31T00:00:00.123456Z rejects before read 1ms
+   × reviewer cursor malformed calendar 0000-01-01T00:00:00.123456Z rejects before read 1ms
+[02:17:41.236] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.238] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.246] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.248] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.253] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.255] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.262] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.266] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.272] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.295] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.347] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at fail (operationIdentity.js:14:45)",
+        "at operationReceipt (operationIdentity.js:46:63)",
+        "at readOperationResult (operationIdentity.js:52:17)",
+        "at insertOperationRow (operationIdentity.js:66:20)",
+        "at Module.createVersePost (sharedModels.js:357:17)",
+        "at Proxy.createVersePost (verseModel.js:2132:10)",
+        "at Module.createAestheticPost (verseService.js:13986:18)",
+        "at create (reader-review.test.mjs:139:3)",
+        "at <anonymous> (reader-review.test.mjs:311:21)"
+      ]
+    }
+[02:17:41.349] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[02:17:41.350] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.352] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[02:17:41.355] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (reader-review.test.mjs:99:58)"
+      ]
+    }
+[02:17:41.357] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (reader-review.test.mjs:100:64)"
+      ]
+    }
+[02:17:41.359] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (reader-review.test.mjs:104:89)"
+      ]
+    }
+[02:17:41.360] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.363] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.363] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (reader-review.test.mjs:104:89)"
+      ]
+    }
+[02:17:41.365] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (reader-review.test.mjs:101:38)"
+      ]
+    }
+[02:17:41.366] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.368] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.375] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.377] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.378] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.380] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.382] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.384] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.385] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.392] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+REVIEW SR6-06: stage changed-byte conflict 409 -> Reader 409 non-retryable; winner still one row
+REVIEW SR6-06: invalid image bytes -> Reader 400 non-retryable, no row/receipt
+[02:17:41.789] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at registryError (stagedMediaUpload.js:31:58)",
+        "at stageUpload (stagedMediaUpload.js:83:20)"
+      ]
+    }
+[02:17:41.790] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[02:17:41.792] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "AttachmentInspectionError",
+      "code": "CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH",
+      "frames": [
+        "at inspectAttachmentBytes (attachmentInspection.js:97:11)",
+        "at prepareBytes (uploadBytes.js:53:3)",
+        "at prepareUploadBytes (uploadBytes.js:30:9)",
+        "at stageUpload (stagedMediaUpload.js:54:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:37:10)",
+        "at <anonymous> (reader-review.test.mjs:543:56)",
+        "at Mock (index.js:332:34)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6018:28)",
+        "at Module.createAestheticPost (verseService.js:13819:25)",
+        "at create (reader-review.test.mjs:139:3)"
+      ]
+    }
+REVIEW SR6-06: expired stage -> Reader 410 non-retryable, no row/receipt
+[02:17:42.051] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at registryError (stagedMediaUpload.js:32:53)",
+        "at stageUpload (stagedMediaUpload.js:83:20)"
+      ]
+    }
+[02:17:42.053] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Module.mediaError (mediaErrors.js:56:24)",
+        "at <anonymous> (reader-review.test.mjs:555:66)"
+      ]
+    }
+SR6-06 actual uploadToBucket + stagedMediaUpload + byte inspector: signature mismatch ->400definite; only isolated account-lifecycle RPC read, no stored row/receipt or upload.
+[02:17:42.058] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "AttachmentInspectionError",
+      "code": "CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH",
+      "frames": [
+        "at inspectAttachmentBytes (attachmentInspection.js:97:11)",
+        "at prepareBytes (uploadBytes.js:53:3)",
+        "at prepareUploadBytes (uploadBytes.js:30:9)",
+        "at stageUpload (stagedMediaUpload.js:54:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:37:10)",
+        "at uploadToBucket (mediaUpload.js:31:66)"
+      ]
+    }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs > reviewer cursor malformed calendar 2026-02-30T00:00:00.123456+00:00 rejects before read
+ FAIL  review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs > reviewer cursor malformed calendar 2026-04-31T00:00:00.123456Z rejects before read
+ FAIL  review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs > reviewer cursor malformed calendar 0000-01-01T00:00:00.123456Z rejects before read
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ review-probes/extra-verseB6ChannelHistoryAndGrants.test.mjs:374:28
+    372|  mocks.model.getRoomMessagesByRoomId.mockClear();
+    373|  const result=await read(11,{cursor});
+    374|  expect(result.statusCode).toBe(400);
+       |                            ^
+    375|  expect(result.body.code).toBe("CHAT_CURSOR_INVALID");
+    376|  expect(mocks.model.getRoomMessagesByRoomId).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  3 failed | 62 passed (65)
+   Start at  02:17:35
+   Duration  6.98s (transform 7.22s, setup 0ms, import 11.52s, tests 908ms, environment 1ms)

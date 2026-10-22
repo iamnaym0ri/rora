@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "A4040000-0000-0000-936D-010000000000",
+  "label": "Search people in this Verse",
+  "rect": {
+   "y": 270,
+   "x": 26,
+   "width": 270,
+   "height": 41
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

@@ -1,0 +1,95 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:42:04.689Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    },
+    "label": "Verse command panel"
+  },
+  "rows": [
+    {
+      "text": "Back to Verse menu",
+      "r": {
+        "x": 12,
+        "y": 65,
+        "width": 66,
+        "height": 44,
+        "top": 65,
+        "right": 78,
+        "bottom": 109,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Back to Verse menu"
+    },
+    {
+      "text": "Channel access",
+      "r": {
+        "x": 34,
+        "y": 250,
+        "width": 346,
+        "height": 50.390625,
+        "top": 250,
+        "right": 380,
+        "bottom": 300.390625,
+        "left": 34
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Requests",
+      "r": {
+        "x": 34,
+        "y": 604.890625,
+        "width": 346,
+        "height": 50.390625,
+        "top": 604.890625,
+        "right": 380,
+        "bottom": 655.28125,
+        "left": 34
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Kiln Assembly\nModeration\nChannel access\n\nApprove a request to admit that member to its channel. Their membership, role and mute still apply.\n\nRequests\nstart-here\n\nLena in this Verse\n\npending\n\nWho has access\nstart-here\n\nAri in this Verse\n\n"
+}

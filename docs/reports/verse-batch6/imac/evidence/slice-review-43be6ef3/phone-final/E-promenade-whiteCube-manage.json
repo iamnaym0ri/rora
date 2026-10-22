@@ -1,0 +1,114 @@
+{
+  "at": "2026-10-22T03:53:59.549Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-promenade-whitecube-owner-v2/feed?work=8103",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 12,
+    "y": 626,
+    "width": 390,
+    "height": 236,
+    "top": 626,
+    "right": 402,
+    "bottom": 862,
+    "left": 12
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BUTTON",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 25,
+      "y": 712,
+      "width": 134.703125,
+      "height": 46,
+      "top": 712,
+      "right": 159.703125,
+      "bottom": 758,
+      "left": 25
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Close Manage work",
+      "text": "",
+      "rect": {
+        "x": 341,
+        "y": 641,
+        "width": 44,
+        "height": 44,
+        "top": 641,
+        "right": 385,
+        "bottom": 685,
+        "left": 341
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Edit work",
+      "rect": {
+        "x": 25,
+        "y": 712,
+        "width": 134.703125,
+        "height": 46,
+        "top": 712,
+        "right": 159.703125,
+        "bottom": 758,
+        "left": 25
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Feature work",
+      "rect": {
+        "x": 25,
+        "y": 758,
+        "width": 163.640625,
+        "height": 46,
+        "top": 758,
+        "right": 188.640625,
+        "bottom": 804,
+        "left": 25
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Delete work",
+      "rect": {
+        "x": 25,
+        "y": 804,
+        "width": 156.015625,
+        "height": 46,
+        "top": 804,
+        "right": 181.015625,
+        "bottom": 850,
+        "left": 25
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Manage work\nEdit work\nFeature work\nDelete work",
+  "images": [],
+  "fieldStyles": [],
+  "inert": true
+}

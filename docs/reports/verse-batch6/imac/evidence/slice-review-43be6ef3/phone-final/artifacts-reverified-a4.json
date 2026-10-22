@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-22T04:36:13.629388+00:00",
+  "readOnly": true,
+  "artifacts": {
+    "fixture": {
+      "zipSha256": "bb127761b44a1f26d20c2e25d464108c031571cee6b0c3f5105f7c14132db025",
+      "signatureValid": true,
+      "verifyOutput": ""
+    },
+    "ordinary": {
+      "zipSha256": "9c3892278319b38f880e45f20fc67f82087ab7c9b821e5e1d85f65cc1dff57ef",
+      "signatureValid": true,
+      "verifyOutput": ""
+    }
+  }
+}

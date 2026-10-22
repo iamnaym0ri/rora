@@ -1,0 +1,65 @@
+{
+  "at": "2026-10-22T04:41:07.896Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-whitecube-visitor-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "DIV",
+    "id": "",
+    "label": "Verse menu",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 56,
+        "width": 66,
+        "height": 44,
+        "top": 56,
+        "right": 78,
+        "bottom": 100,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube homeRail visitor\nAbout this Verse\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nW\nWhite Cube homeRail visitor\nShowcase Wall\nACCESS\nPublic\nPEOPLE\n3\nYour access\n\nWhat is available while you visit this Verse.\n\nVisiting\nPublic Verse information",
+  "images": [],
+  "fieldStyles": [],
+  "inert": true
+}

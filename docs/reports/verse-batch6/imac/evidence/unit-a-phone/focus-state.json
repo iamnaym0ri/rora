@@ -1,0 +1,72 @@
+{
+  "path": "/verse/quiet-machines-6n89b/feed",
+  "search": "?section=archive&work=2922",
+  "buttons": [
+    {
+      "text": "Back to archive",
+      "label": null,
+      "inert": false,
+      "rect": "{\"x\":18,\"y\":52,\"width\":139,\"height\":44,\"top\":52,\"right\":157,\"bottom\":96,\"left\":18}"
+    },
+    {
+      "text": "Ink",
+      "label": null,
+      "inert": false,
+      "rect": "{\"x\":242.1875,\"y\":52,\"width\":47.8125,\"height\":44,\"top\":52,\"right\":290,\"bottom\":96,\"left\":242.1875}"
+    },
+    {
+      "text": "Paper",
+      "label": null,
+      "inert": false,
+      "rect": "{\"x\":293,\"y\":52,\"width\":61,\"height\":44,\"top\":52,\"right\":354,\"bottom\":96,\"left\":293}"
+    },
+    {
+      "text": "Close focus",
+      "label": null,
+      "inert": false,
+      "rect": "{\"x\":18,\"y\":110,\"width\":130.5,\"height\":44,\"top\":110,\"right\":148.5,\"bottom\":154,\"left\":18}"
+    },
+    {
+      "text": "Save",
+      "label": null,
+      "inert": false,
+      "rect": "{\"x\":158.5,\"y\":110,\"width\":78,\"height\":44,\"top\":110,\"right\":236.5,\"bottom\":154,\"left\":158.5}"
+    },
+    {
+      "text": "Share",
+      "label": null,
+      "inert": false,
+      "rect": "{\"x\":246.5,\"y\":110,\"width\":85.5,\"height\":44,\"top\":110,\"right\":332,\"bottom\":154,\"left\":246.5}"
+    },
+    {
+      "text": "H. Nakagawa",
+      "label": null,
+      "inert": false,
+      "rect": "{\"x\":41,\"y\":410.796875,\"width\":85.8125,\"height\":20.140625,\"top\":410.796875,\"right\":126.8125,\"bottom\":430.9375,\"left\":41}"
+    },
+    {
+      "text": "Index",
+      "label": null,
+      "inert": true,
+      "rect": "{\"x\":12,\"y\":843,\"width\":76.5,\"height\":44,\"top\":843,\"right\":88.5,\"bottom\":887,\"left\":12}"
+    },
+    {
+      "text": "Share",
+      "label": null,
+      "inert": true,
+      "rect": "{\"x\":304.5,\"y\":843,\"width\":97.5,\"height\":44,\"top\":843,\"right\":402,\"bottom\":887,\"left\":304.5}"
+    },
+    {
+      "text": "",
+      "label": "Open Verse menu",
+      "inert": true,
+      "rect": "{\"x\":358.5198059082031,\"y\":287.3157043457031,\"width\":44.03118896484375,\"height\":44.03118896484375,\"top\":287.3157043457031,\"right\":402.5509948730469,\"bottom\":331.3468933105469,\"left\":358.5198059082031}"
+    }
+  ],
+  "dialogs": [
+    {
+      "cls": "rd-readerview focus",
+      "rect": "{\"x\":0,\"y\":0,\"width\":414,\"height\":896,\"top\":0,\"right\":414,\"bottom\":896,\"left\":0}"
+    }
+  ]
+}

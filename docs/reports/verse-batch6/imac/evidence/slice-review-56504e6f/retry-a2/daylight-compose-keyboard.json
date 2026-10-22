@@ -1,0 +1,816 @@
+{
+  "at": "2026-10-21T18:38:26.905Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/daylight-letters/feed",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 508,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "INPUT",
+    "label": null,
+    "rect": {
+      "x": 20,
+      "y": 358.125,
+      "w": 374,
+      "h": 68,
+      "bottom": 426.125
+    }
+  },
+  "fixture": true,
+  "textScale": "200%",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Skip to the archiveDaylight LettersArchiveSavedReferencesCurator New work ShareNew workTitleAbstract deck / summaryWork file instead of past",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-ink",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 508,
+        "bottom": 508
+      },
+      "text": "Skip to the archiveDaylight LettersArchiveSavedReferencesCurator New work ShareNew workTitleAbstract deck / summaryWork file instead of past",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 508,
+      "scrollHeight": 2463,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgb(239, 233, 220)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 221.78125,
+        "w": 414,
+        "h": 286.21875,
+        "bottom": 508
+      },
+      "text": "New workTitleAbstract deck / summaryWork file instead of pastingChoose a PDF, text file, or imagePDF, TXT, Markdown, CSV, JSON, JPG, PNG, We",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 286,
+      "scrollHeight": 2373,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "textarea",
+      "rect": {
+        "x": 20,
+        "y": 492.875,
+        "w": 374,
+        "h": 124,
+        "bottom": 616.875
+      },
+      "text": "",
+      "clientWidth": 372,
+      "scrollWidth": 372,
+      "scrollTop": 0,
+      "clientHeight": 122,
+      "scrollHeight": 157,
+      "inert": false,
+      "font": "Spectral, Georgia, Times New Roman, serif",
+      "fontSize": "32px",
+      "bg": "rgb(227, 221, 209)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "textarea",
+      "rect": {
+        "x": 20,
+        "y": 1028.546875,
+        "w": 374,
+        "h": 160,
+        "bottom": 1188.546875
+      },
+      "text": "",
+      "clientWidth": 372,
+      "scrollWidth": 372,
+      "scrollTop": 0,
+      "clientHeight": 158,
+      "scrollHeight": 269,
+      "inert": false,
+      "font": "Spectral, Georgia, Times New Roman, serif",
+      "fontSize": "32px",
+      "bg": "rgb(227, 221, 209)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 20,
+        "y": 358.125,
+        "w": 374,
+        "h": 68,
+        "bottom": 426.125
+      },
+      "text": "",
+      "clientWidth": 372,
+      "scrollWidth": 372,
+      "scrollTop": 0,
+      "clientHeight": 66,
+      "scrollHeight": 66,
+      "inert": false,
+      "font": "Cormorant Garamond, Georgia, serif",
+      "fontSize": "32px",
+      "bg": "rgb(227, 221, 209)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 35,
+        "y": 773.859375,
+        "w": 1,
+        "h": 1,
+        "bottom": 774.859375
+      },
+      "text": "",
+      "clientWidth": 1,
+      "scrollWidth": 158,
+      "scrollTop": 0,
+      "clientHeight": 1,
+      "scrollHeight": 40,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 35,
+        "y": 1294.53125,
+        "w": 18,
+        "h": 18,
+        "bottom": 1312.53125
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 20,
+        "y": 1452.46875,
+        "w": 374,
+        "h": 70,
+        "bottom": 1522.46875
+      },
+      "text": "",
+      "clientWidth": 372,
+      "scrollWidth": 372,
+      "scrollTop": 0,
+      "clientHeight": 68,
+      "scrollHeight": 68,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgb(227, 221, 209)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 20,
+        "y": 1721.765625,
+        "w": 374,
+        "h": 70,
+        "bottom": 1791.765625
+      },
+      "text": "",
+      "clientWidth": 372,
+      "scrollWidth": 372,
+      "scrollTop": 0,
+      "clientHeight": 68,
+      "scrollHeight": 68,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgb(227, 221, 209)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 35,
+        "y": 2008.4375,
+        "w": 18,
+        "h": 18,
+        "bottom": 2026.4375
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 35,
+        "y": 2164.796875,
+        "w": 18,
+        "h": 18,
+        "bottom": 2182.796875
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 35,
+        "y": 2230.1875,
+        "w": 18,
+        "h": 18,
+        "bottom": 2248.1875
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 35,
+        "y": 2295.578125,
+        "w": 18,
+        "h": 18,
+        "bottom": 2313.578125
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 35,
+        "y": 2360.96875,
+        "w": 18,
+        "h": 18,
+        "bottom": 2378.96875
+      },
+      "text": "",
+      "clientWidth": 18,
+      "scrollWidth": 18,
+      "scrollTop": 0,
+      "clientHeight": 18,
+      "scrollHeight": 18,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "22px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "label": null,
+      "text": "Skip to the archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": -68.5,
+        "w": 255.765625,
+        "h": 60.296875,
+        "bottom": -8.203125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Exit Verse to Rora",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 78.390625,
+        "w": 44,
+        "h": 44,
+        "bottom": 122.390625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 78.390625,
+        "w": 44,
+        "h": 44,
+        "bottom": 122.390625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 156.78125,
+        "w": 115.15625,
+        "h": 56,
+        "bottom": 212.78125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Saved",
+      "placeholder": null,
+      "rect": {
+        "x": 129.15625,
+        "y": 156.78125,
+        "w": 97.328125,
+        "h": 56,
+        "bottom": 212.78125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "References",
+      "placeholder": null,
+      "rect": {
+        "x": 228.484375,
+        "y": 156.78125,
+        "w": 161.03125,
+        "h": 56,
+        "bottom": 212.78125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Curator",
+      "placeholder": null,
+      "rect": {
+        "x": 391.515625,
+        "y": 156.78125,
+        "w": 116.28125,
+        "h": 56,
+        "bottom": 212.78125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": "The title of this work",
+      "rect": {
+        "x": 20,
+        "y": 358.125,
+        "w": 374,
+        "h": 68,
+        "bottom": 426.125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "TEXTAREA",
+      "label": null,
+      "text": "",
+      "placeholder": "A short abstract or deck that introduces the work.",
+      "rect": {
+        "x": 20,
+        "y": 492.875,
+        "w": 374,
+        "h": 124,
+        "bottom": 616.875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 35,
+        "y": 773.859375,
+        "w": 1,
+        "h": 1,
+        "bottom": 774.859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "TEXTAREA",
+      "label": null,
+      "text": "",
+      "placeholder": "Write here, paste the work, or upload a file above. Paragraph breaks become the reading rhythm.",
+      "rect": {
+        "x": 20,
+        "y": 1028.546875,
+        "w": 374,
+        "h": 160,
+        "bottom": 1188.546875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 35,
+        "y": 1294.53125,
+        "w": 18,
+        "h": 18,
+        "bottom": 1312.53125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": "Unfiled",
+      "rect": {
+        "x": 20,
+        "y": 1452.46875,
+        "w": 374,
+        "h": 70,
+        "bottom": 1522.46875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Public",
+      "placeholder": null,
+      "rect": {
+        "x": 24,
+        "y": 1607.015625,
+        "w": 97.875,
+        "h": 44,
+        "bottom": 1651.015625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Members",
+      "placeholder": null,
+      "rect": {
+        "x": 124.875,
+        "y": 1607.015625,
+        "w": 130.609375,
+        "h": 44,
+        "bottom": 1651.015625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Private",
+      "placeholder": null,
+      "rect": {
+        "x": 258.484375,
+        "y": 1607.015625,
+        "w": 105.515625,
+        "h": 44,
+        "bottom": 1651.015625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": "e.g. Journal of Field Notes, Vol. 2",
+      "rect": {
+        "x": 20,
+        "y": 1721.765625,
+        "w": 374,
+        "h": 70,
+        "bottom": 1791.765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 35,
+        "y": 2008.4375,
+        "w": 18,
+        "h": 18,
+        "bottom": 2026.4375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 35,
+        "y": 2164.796875,
+        "w": 18,
+        "h": 18,
+        "bottom": 2182.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 35,
+        "y": 2230.1875,
+        "w": 18,
+        "h": 18,
+        "bottom": 2248.1875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 35,
+        "y": 2295.578125,
+        "w": 18,
+        "h": 18,
+        "bottom": 2313.578125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 35,
+        "y": 2360.96875,
+        "w": 18,
+        "h": 18,
+        "bottom": 2378.96875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Cancel",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 2440.671875,
+        "w": 61,
+        "h": 44,
+        "bottom": 2484.671875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Publish work",
+      "placeholder": null,
+      "rect": {
+        "x": 155.59375,
+        "y": 2432.171875,
+        "w": 238.40625,
+        "h": 61,
+        "bottom": 2493.171875
+      },
+      "disabled": true,
+      "inert": false
+    }
+  ]
+}

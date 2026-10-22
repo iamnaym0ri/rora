@@ -1,0 +1,316 @@
+{
+  "source": "dec33f2181d378b97cae4d62e7281a672d27692d",
+  "method": "Actual registered V1 presets resolved and projected by unchanged production modules. Synthetic Verse names/content in boards.",
+  "rows": [
+    {
+      "name": "foundry",
+      "presetKey": "channelHub.preset.foundry.v1",
+      "resolved": {
+        "verse_shell": {
+          "compactBackground": "#14120F",
+          "hubBackground": {
+            "mode": "solid",
+            "color": "#14120F"
+          },
+          "interfaceFontFamily": "archivo"
+        },
+        "domain_mast": {
+          "verseTitleColor": "#F7F2EA",
+          "verseTitleFontFamily": "archivo"
+        },
+        "floor": {
+          "floorBackground": {
+            "mode": "solid",
+            "color": "#1A1713"
+          }
+        },
+        "channel_node": {
+          "cardBackground": {
+            "mode": "solid",
+            "color": "#221E19"
+          },
+          "cardTitleColor": "#F7F2EA",
+          "cardTitleFontFamily": "archivo",
+          "cardTitleSize": 15
+        },
+        "stage": {
+          "channelTitleColor": "#F7F2EA",
+          "channelTitleFontFamily": "archivo",
+          "stageBackground": {
+            "mode": "solid",
+            "color": "#151310"
+          }
+        },
+        "context_pane": {
+          "islandBackground": "#1E1A16"
+        }
+      },
+      "tokens": {
+        "--chdz-c-bg": "#14120F",
+        "--chdz-c-card-selected": "linear-gradient(180deg, #1D1B18, #1A1815)",
+        "--chdz-c-danger": "#E57A85",
+        "--chdz-c-elevated": "#292725",
+        "--chdz-c-frame": "rgba(255, 255, 255, 0.12)",
+        "--chdz-c-line": "#302E2C",
+        "--chdz-c-line-soft": "#22201D",
+        "--chdz-c-line-strong": "#43413F",
+        "--chdz-c-panel": "#201E1B",
+        "--chdz-c-rose": "#D7849A",
+        "--chdz-c-stage-mast": "linear-gradient(180deg, #161411, #14120F)",
+        "--chdz-c-sunken": "#110F0D",
+        "--chdz-c-text": "#EAEDF3",
+        "--chdz-c-text-dim": "#A3ABBA",
+        "--chdz-c-text-faint": "#878EA1",
+        "--chdz-c-text-mute": "#9298AB",
+        "--chdz-c-wall": "#161411",
+        "--chdz-channel-title-color": "#F7F2EA",
+        "--chdz-channel-title-font": "\"Archivo\", system-ui, sans-serif",
+        "--chdz-island": "#1E1A16",
+        "--chdz-ui-font": "\"Archivo\", system-ui, sans-serif",
+        "--chdz-verse-title-color": "#F7F2EA",
+        "--chdz-verse-title-font": "\"Archivo\", system-ui, sans-serif",
+        "--chdz-w-card": "#221E19",
+        "--chdz-w-card-hover": "#282520",
+        "--chdz-w-card-selected": "linear-gradient(180deg, #282520, #26221D)",
+        "--chdz-w-card-title-color": "#F7F2EA",
+        "--chdz-w-card-title-font": "\"Archivo\", system-ui, sans-serif",
+        "--chdz-w-card-title-size": "15px",
+        "--chdz-w-danger": "#E67D88",
+        "--chdz-w-elevated": "#2A2826",
+        "--chdz-w-floor": "#1A1713",
+        "--chdz-w-floor-color": "#1A1713",
+        "--chdz-w-frame": "rgba(255, 255, 255, 0.12)",
+        "--chdz-w-hub": "#14120F",
+        "--chdz-w-hub-color": "#14120F",
+        "--chdz-w-line": "#312F2D",
+        "--chdz-w-line-soft": "#23211E",
+        "--chdz-w-line-strong": "#444240",
+        "--chdz-w-panel": "#211F1C",
+        "--chdz-w-rose": "#D7849A",
+        "--chdz-w-stage": "#151310",
+        "--chdz-w-stage-color": "#151310",
+        "--chdz-w-stage-mast": "linear-gradient(180deg, #171512, #151310)",
+        "--chdz-w-sunken": "#12100D",
+        "--chdz-w-text": "#EAEDF3",
+        "--chdz-w-text-dim": "#A3ABBA",
+        "--chdz-w-text-faint": "#8990A3",
+        "--chdz-w-text-mute": "#9298AB"
+      }
+    },
+    {
+      "name": "porcelain",
+      "presetKey": "channelHub.preset.porcelain.v1",
+      "resolved": {
+        "verse_shell": {
+          "compactBackground": "#F2F2EF",
+          "hubBackground": {
+            "mode": "solid",
+            "color": "#F2F2EF"
+          },
+          "interfaceFontFamily": "inter"
+        },
+        "domain_mast": {
+          "verseTitleColor": "#14161A",
+          "verseTitleFontFamily": "inter"
+        },
+        "floor": {
+          "floorBackground": {
+            "mode": "solid",
+            "color": "#FBFBF9"
+          }
+        },
+        "channel_node": {
+          "cardBackground": {
+            "mode": "solid",
+            "color": "#FFFFFF"
+          },
+          "cardTitleColor": "#14161A",
+          "cardTitleFontFamily": "inter",
+          "cardTitleSize": 15
+        },
+        "stage": {
+          "channelTitleColor": "#14161A",
+          "channelTitleFontFamily": "inter",
+          "stageBackground": {
+            "mode": "solid",
+            "color": "#FFFFFF"
+          }
+        },
+        "context_pane": {
+          "islandBackground": "#F4F4F0"
+        }
+      },
+      "tokens": {
+        "--chdz-c-accent": "#954C2F",
+        "--chdz-c-accent-dim": "#C8A799",
+        "--chdz-c-accent-wash": "rgba(149, 76, 47, 0.12)",
+        "--chdz-c-bg": "#F2F2EF",
+        "--chdz-c-card-selected": "linear-gradient(180deg, #E9E9E6, #ECECE9)",
+        "--chdz-c-danger": "#8F3E46",
+        "--chdz-c-elevated": "#DCDCD9",
+        "--chdz-c-frame": "rgba(0, 0, 0, 0.12)",
+        "--chdz-c-gold": "#725931",
+        "--chdz-c-iris": "#53567F",
+        "--chdz-c-line": "#D5D5D2",
+        "--chdz-c-line-soft": "#E3E3E1",
+        "--chdz-c-line-strong": "#C2C2BF",
+        "--chdz-c-live": "#3F674F",
+        "--chdz-c-panel": "#E6E6E3",
+        "--chdz-c-rose": "#854858",
+        "--chdz-c-stage-mast": "linear-gradient(180deg, #F0F0ED, #F2F2EF)",
+        "--chdz-c-sunken": "#F4F4F2",
+        "--chdz-c-text": "#14161A",
+        "--chdz-c-text-dim": "#43474F",
+        "--chdz-c-text-faint": "#5C6069",
+        "--chdz-c-text-mute": "#555A63",
+        "--chdz-c-wall": "#F0F0ED",
+        "--chdz-channel-title-color": "#14161A",
+        "--chdz-channel-title-font": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "--chdz-island": "#F4F4F0",
+        "--chdz-ui-font": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "--chdz-verse-title-color": "#14161A",
+        "--chdz-verse-title-font": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "--chdz-w-accent": "#9E5132",
+        "--chdz-w-accent-dim": "#D3B1A3",
+        "--chdz-w-accent-wash": "rgba(158, 81, 50, 0.12)",
+        "--chdz-w-card": "#FFFFFF",
+        "--chdz-w-card-hover": "#F8F8F8",
+        "--chdz-w-card-selected": "linear-gradient(180deg, #F8F8F8, #FBFBFB)",
+        "--chdz-w-card-title-color": "#14161A",
+        "--chdz-w-card-title-font": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "--chdz-w-card-title-size": "15px",
+        "--chdz-w-danger": "#9D444D",
+        "--chdz-w-elevated": "#E8E8E8",
+        "--chdz-w-floor": "#FBFBF9",
+        "--chdz-w-floor-color": "#FBFBF9",
+        "--chdz-w-frame": "rgba(0, 0, 0, 0.12)",
+        "--chdz-w-gold": "#7B6035",
+        "--chdz-w-hub": "#F2F2EF",
+        "--chdz-w-hub-color": "#F2F2EF",
+        "--chdz-w-iris": "#5C608E",
+        "--chdz-w-line": "#E0E0E0",
+        "--chdz-w-line-soft": "#F0F0F0",
+        "--chdz-w-line-strong": "#CCCCCC",
+        "--chdz-w-live": "#426B52",
+        "--chdz-w-panel": "#F2F2F2",
+        "--chdz-w-rose": "#8D4C5E",
+        "--chdz-w-stage": "#FFFFFF",
+        "--chdz-w-stage-color": "#FFFFFF",
+        "--chdz-w-stage-mast": "linear-gradient(180deg, #FDFDFD, #FFFFFF)",
+        "--chdz-w-sunken": "#FFFFFF",
+        "--chdz-w-text": "#14161A",
+        "--chdz-w-text-dim": "#43474F",
+        "--chdz-w-text-faint": "#626770",
+        "--chdz-w-text-mute": "#555A63"
+      }
+    },
+    {
+      "name": "terrace",
+      "presetKey": "channelHub.preset.terrace.v1",
+      "resolved": {
+        "verse_shell": {
+          "compactBackground": "#EFE7DB",
+          "hubBackground": {
+            "mode": "solid",
+            "color": "#EFE7DB"
+          },
+          "interfaceFontFamily": "inter"
+        },
+        "domain_mast": {
+          "verseTitleColor": "#2A2118",
+          "verseTitleFontFamily": "spectral"
+        },
+        "floor": {
+          "floorBackground": {
+            "mode": "solid",
+            "color": "#F7F2EA"
+          }
+        },
+        "channel_node": {
+          "cardBackground": {
+            "mode": "solid",
+            "color": "#FDFAF5"
+          },
+          "cardTitleColor": "#2A2118",
+          "cardTitleFontFamily": "spectral",
+          "cardTitleSize": 15.5
+        },
+        "stage": {
+          "channelTitleColor": "#2A2118",
+          "channelTitleFontFamily": "spectral",
+          "stageBackground": {
+            "mode": "solid",
+            "color": "#FDFAF5"
+          }
+        },
+        "context_pane": {
+          "islandBackground": "#F5EDE2"
+        }
+      },
+      "tokens": {
+        "--chdz-c-accent": "#8B472C",
+        "--chdz-c-accent-dim": "#C29F8C",
+        "--chdz-c-accent-wash": "rgba(139, 71, 44, 0.12)",
+        "--chdz-c-bg": "#EFE7DB",
+        "--chdz-c-card-selected": "linear-gradient(180deg, #E6DED3, #E9E1D6)",
+        "--chdz-c-danger": "#863A42",
+        "--chdz-c-elevated": "#D9D2C7",
+        "--chdz-c-frame": "rgba(0, 0, 0, 0.12)",
+        "--chdz-c-gold": "#6A522D",
+        "--chdz-c-iris": "#50537B",
+        "--chdz-c-line": "#D2CBC1",
+        "--chdz-c-line-soft": "#E1D9CE",
+        "--chdz-c-line-strong": "#BFB9AF",
+        "--chdz-c-live": "#3A5E48",
+        "--chdz-c-panel": "#E3DBD0",
+        "--chdz-c-rose": "#7D4353",
+        "--chdz-c-stage-mast": "linear-gradient(180deg, #EDE5D9, #EFE7DB)",
+        "--chdz-c-sunken": "#F2EBE1",
+        "--chdz-c-text": "#14161A",
+        "--chdz-c-text-dim": "#43474F",
+        "--chdz-c-text-faint": "#565A62",
+        "--chdz-c-text-mute": "#555A63",
+        "--chdz-c-unread": "#D35B67",
+        "--chdz-c-wall": "#EDE5D9",
+        "--chdz-channel-title-color": "#2A2118",
+        "--chdz-channel-title-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--chdz-island": "#F5EDE2",
+        "--chdz-ui-font": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "--chdz-verse-title-color": "#2A2118",
+        "--chdz-verse-title-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--chdz-w-accent": "#9A4E30",
+        "--chdz-w-accent-dim": "#D0AD9C",
+        "--chdz-w-accent-wash": "rgba(154, 78, 48, 0.12)",
+        "--chdz-w-card": "#FDFAF5",
+        "--chdz-w-card-hover": "#F6F3EE",
+        "--chdz-w-card-selected": "linear-gradient(180deg, #F6F3EE, #F9F6F1)",
+        "--chdz-w-card-title-color": "#2A2118",
+        "--chdz-w-card-title-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--chdz-w-card-title-size": "15.5px",
+        "--chdz-w-danger": "#98424B",
+        "--chdz-w-elevated": "#E6E4DF",
+        "--chdz-w-floor": "#F7F2EA",
+        "--chdz-w-floor-color": "#F7F2EA",
+        "--chdz-w-frame": "rgba(0, 0, 0, 0.12)",
+        "--chdz-w-gold": "#775C33",
+        "--chdz-w-hub": "#EFE7DB",
+        "--chdz-w-hub-color": "#EFE7DB",
+        "--chdz-w-iris": "#595D89",
+        "--chdz-w-line": "#DFDCD8",
+        "--chdz-w-line-soft": "#EEEBE6",
+        "--chdz-w-line-strong": "#CAC8C4",
+        "--chdz-w-live": "#426B52",
+        "--chdz-w-panel": "#F0EEE9",
+        "--chdz-w-rose": "#894A5B",
+        "--chdz-w-stage": "#FDFAF5",
+        "--chdz-w-stage-color": "#FDFAF5",
+        "--chdz-w-stage-mast": "linear-gradient(180deg, #FBF8F3, #FDFAF5)",
+        "--chdz-w-sunken": "#FDFBF7",
+        "--chdz-w-text": "#14161A",
+        "--chdz-w-text-dim": "#43474F",
+        "--chdz-w-text-faint": "#60656E",
+        "--chdz-w-text-mute": "#555A63"
+      }
+    }
+  ]
+}

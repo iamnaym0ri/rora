@@ -1,0 +1,44 @@
+Design Studio DS-R2 — registry dormancy and bundle isolation
+  ✓ backend-owned core imports no frontend, React, Node, or transport module
+  ✓ catalog metadata contains no component, path, URL, JSX, CSS, callback, or authority payload
+  ✓ only the sanctioned DS-R4 backend boundary imports registry authorities
+  ✗ current frontend production entrypoints do not import dormant Studio registries
+      AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'rora-frontend/src/commands/__tests__/designStudioCommand.contract.mjs'
++ ]
+- []
+
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/tests/designStudioRegistryIsolation.mjs:175:10
+    at test (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/tests/designStudioRegistryIsolation.mjs:30:5)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/tests/designStudioRegistryIsolation.mjs:166:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+  ✗ Config Core, Creator, Command, Channel Hub, and current recipe renderers stay isolated
+      AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'rora-frontend/src/commands/__tests__/designStudioCommand.contract.mjs'
++ ]
+- []
+
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/tests/designStudioRegistryIsolation.mjs:195:10
+    at test (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/tests/designStudioRegistryIsolation.mjs:30:5)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/tests/designStudioRegistryIsolation.mjs:178:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+  ✓ sanctioned recipe projection consumers reach ONLY their own recipe module
+  ✓ sanctioned paint consumers reach ONLY the pure logic module
+  ✓ the catalog registers only reviewed real recipes and everything else stays synthetic
+  ✓ literal loader construction is side-effect-free and production maps are empty
+  ✓ probe modules are test-fixture-owned and contain no React, transport, or mutation code
+  ✓ current production dist contains no synthetic identities, fixtures, or probe markers
+  ✓ the foundation owns no route or migration and the Studio owns no independent mount
+
+10 passed, 2 failed
+Failures: current frontend production entrypoints do not import dormant Studio registries, Config Core, Creator, Command, Channel Hub, and current recipe renderers stay isolated

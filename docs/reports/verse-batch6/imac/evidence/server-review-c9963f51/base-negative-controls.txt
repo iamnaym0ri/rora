@@ -1,0 +1,75 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-c9963f51-control
+
+ ❯ review-probes/mainBatch4MainMessageAttachments.test.mjs (41 tests | 1 failed | 40 skipped) 233ms
+   × owner Q10: a mislabeled image is a typed 400 invalid_media_bytes (content_inspection), never a retry 231ms
+ ❯ review-probes/mainBatch4LookIntoMessageAttachments.test.mjs (64 tests | 1 failed | 63 skipped) 214ms
+   × owner Q10: a mislabeled image is a typed 400 invalid_media_bytes (content_inspection), never a retry 210ms
+ ❯ review-probes/verseB6Q10ProfileMediaRefusal.test.mjs (3 tests | 1 failed | 2 skipped) 18ms
+   × owner Q10: a mislabeled profile picture is a typed 400 invalid_media_bytes (content_inspection); nothing is staged or written 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  review-probes/mainBatch4LookIntoMessageAttachments.test.mjs > owner Q10: a mislabeled image is a typed 400 invalid_media_bytes (content_inspection), never a retry
+AssertionError: expected 503 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 503
+
+ ❯ review-probes/mainBatch4LookIntoMessageAttachments.test.mjs:304:26
+    302|   const buffer = Buffer.from('isolated');
+    303|   const refused = await upload({ descriptor: source(buffer, { name: 'b…
+    304|   expect(refused.status).toBe(400);
+       |                          ^
+    305|   expect(refused.body).toEqual({ code: 'invalid_media_bytes', message:…
+    306|   expect(h.state.writes).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  review-probes/mainBatch4MainMessageAttachments.test.mjs > owner Q10: a mislabeled image is a typed 400 invalid_media_bytes (content_inspection), never a retry
+AssertionError: expected 503 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 503
+
+ ❯ review-probes/mainBatch4MainMessageAttachments.test.mjs:359:26
+    357|   const buffer = Buffer.from('isolated');
+    358|   const refused = await upload({ descriptor: source(buffer, { name: 'b…
+    359|   expect(refused.status).toBe(400);
+       |                          ^
+    360|   expect(refused.body).toEqual({ code: 'invalid_media_bytes', message:…
+    361|   expect(refused.headers['retry-after']).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  review-probes/verseB6Q10ProfileMediaRefusal.test.mjs > owner Q10: a mislabeled profile picture is a typed 400 invalid_media_bytes (content_inspection); nothing is staged or written
+AttachmentInspectionError: Attachment content does not match its declared type
+ ❯ inspectAttachmentBytes backend-logic/verseArch/channelHub/attachments/attachmentInspection.js:97:11
+     95|   const extension = path.extname(name).toLowerCase();
+     96|   if (!rule.extensions.has(extension) || !rule.matches(bytes)) {
+     97|     throw new AttachmentInspectionError("CHANNEL_HUB_ATTACHMENT_CONTEN…
+       |           ^
+     98|   }
+     99|   return Object.freeze({
+ ❯ prepareBytes backend-logic/shared/uploadBytes.js:53:3
+ ❯ prepareUploadBytes backend-logic/shared/uploadBytes.js:30:9
+ ❯ stageUpload backend-logic/shared/stagedMediaUpload.js:54:11
+ ❯ stageMediaUpload backend-logic/shared/stagedMediaUpload.js:37:10
+ ❯ uploadToBucket backend-logic/shared/mediaUpload.js:24:24
+ ❯ admitProfileSlotFile backend-logic/roraArch/services/profileMediaAdmission.js:102:20
+ ❯ updateProfile backend-logic/roraArch/services/identityService.js:517:26
+ ❯ review-probes/verseB6Q10ProfileMediaRefusal.test.mjs:70:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 105 skipped (108)
+   Start at  05:07:30
+   Duration  3.41s (transform 2.92s, setup 0ms, import 5.70s, tests 465ms, environment 0ms)

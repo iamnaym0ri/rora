@@ -1,0 +1,228 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/verse-b6.config.ts -g Command containment sweep.*night 200
+[WebServer] npm notice run rora-frontend@0.0.0 dev
+[WebServer] npm notice run vite --host 0.0.0.0 --host 127.0.0.1 --port 4196 --strictPort
+[WebServer] (node:16840) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:35152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\visual\verse-b6-frame.spec.ts:16:7 › Command containment sweep › night 200% index, every child and identity editor (18.7s)
+
+
+  1) tests\visual\verse-b6-frame.spec.ts:16:7 › Command containment sweep › night 200% index, every child and identity editor 
+
+    Error: insights inset containment
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 47[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 18,[39m
+    [31m+     "allowedRight": 366,[39m
+    [31m+     "class": "v-command-panel-window-select",[39m
+    [31m+     "font": "\"JetBrains Mono\", ui-monospace, monospace",[39m
+    [31m+     "kind": "box",[39m
+    [31m+     "left": 18,[39m
+    [31m+     "parent": "v-command-panel-section-actions",[39m
+    [31m+     "right": 493.203125,[39m
+    [31m+     "size": "24px",[39m
+    [31m+     "tag": "LABEL",[39m
+    [31m+     "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 18,[39m
+    [31m+     "allowedRight": 366,[39m
+    [31m+     "ancestor": "v-command-panel-insights",[39m
+    [31m+     "ancestorLeft": 18,[39m
+    [31m+     "ancestorRight": 366,[39m
+    [31m+     "class": "v-command-panel-window-select",[39m
+    [31m+     "font": "\"JetBrains Mono\", ui-monospace, monospace",[39m
+    [31m+     "kind": "ancestor-inset",[39m
+    [31m+     "left": 18,[39m
+    [31m+     "parent": "v-command-panel-section-actions",[39m
+    [31m+     "right": 493.203125,[39m
+    [31m+     "size": "24px",[39m
+    [31m+     "tag": "LABEL",[39m
+    [31m+     "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 18,[39m
+    [31m+     "allowedRight": 493.203125,[39m
+    [31m+     "ancestor": "v-command-panel-section-actions",[39m
+    [31m+     "ancestorLeft": 18,[39m
+    [31m+     "ancestorRight": 366,[39m
+    [31m+     "class": "",[39m
+    [31m+     "font": "\"JetBrains Mono\", ui-monospace, monospace",[39m
+    [31m+     "kind": "ancestor-inset",[39m
+    [31m+     "left": 199.9375,[39m
+    [31m+     "parent": "v-command-panel-window-select",[39m
+    [31m+     "right": 493.203125,[39m
+    [31m+     "size": "32px",[39m
+    [31m+     "tag": "SELECT",[39m
+    [31m+     "text": "Last 24 hoursLast 7 daysLast 30 daysRetained history",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      25 |           results.push({ name, ...result });
+      26 |           await page.screenshot({ path: info.outputPath(`${name}.png`) });
+    > 27 |           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+         |                                                                     ^
+      28 |         };
+      29 |         await sample('index', '.rd-command-page .v-command-panel');
+      30 |         const sections = await page.locator('.v-command-panel-section-btn[data-section]').evaluateAll(elements => elements.map(e => e.getAttribute('data-section')));
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:27:69)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:35:11
+
+    Error: analytics inset containment
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 47[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 18,[39m
+    [31m+     "allowedRight": 366,[39m
+    [31m+     "class": "v-command-panel-window-select",[39m
+    [31m+     "font": "\"JetBrains Mono\", ui-monospace, monospace",[39m
+    [31m+     "kind": "box",[39m
+    [31m+     "left": 18,[39m
+    [31m+     "parent": "v-command-panel-section-actions",[39m
+    [31m+     "right": 493.203125,[39m
+    [31m+     "size": "24px",[39m
+    [31m+     "tag": "LABEL",[39m
+    [31m+     "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 18,[39m
+    [31m+     "allowedRight": 366,[39m
+    [31m+     "ancestor": "v-command-panel-insights",[39m
+    [31m+     "ancestorLeft": 18,[39m
+    [31m+     "ancestorRight": 366,[39m
+    [31m+     "class": "v-command-panel-window-select",[39m
+    [31m+     "font": "\"JetBrains Mono\", ui-monospace, monospace",[39m
+    [31m+     "kind": "ancestor-inset",[39m
+    [31m+     "left": 18,[39m
+    [31m+     "parent": "v-command-panel-section-actions",[39m
+    [31m+     "right": 493.203125,[39m
+    [31m+     "size": "24px",[39m
+    [31m+     "tag": "LABEL",[39m
+    [31m+     "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 18,[39m
+    [31m+     "allowedRight": 493.203125,[39m
+    [31m+     "ancestor": "v-command-panel-section-actions",[39m
+    [31m+     "ancestorLeft": 18,[39m
+    [31m+     "ancestorRight": 366,[39m
+    [31m+     "class": "",[39m
+    [31m+     "font": "\"JetBrains Mono\", ui-monospace, monospace",[39m
+    [31m+     "kind": "ancestor-inset",[39m
+    [31m+     "left": 199.9375,[39m
+    [31m+     "parent": "v-command-panel-window-select",[39m
+    [31m+     "right": 493.203125,[39m
+    [31m+     "size": "32px",[39m
+    [31m+     "tag": "SELECT",[39m
+    [31m+     "text": "Last 24 hoursLast 7 daysLast 30 daysRetained history",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      25 |           results.push({ name, ...result });
+      26 |           await page.screenshot({ path: info.outputPath(`${name}.png`) });
+    > 27 |           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+         |                                                                     ^
+      28 |         };
+      29 |         await sample('index', '.rd-command-page .v-command-panel');
+      30 |         const sections = await page.locator('.v-command-panel-section-btn[data-section]').evaluateAll(elements => elements.map(e => e.getAttribute('data-section')));
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:27:69)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:35:11
+
+    Error: diagnostics inset containment
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 47[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 18,[39m
+    [31m+     "allowedRight": 366,[39m
+    [31m+     "class": "v-command-panel-window-select",[39m
+    [31m+     "font": "\"JetBrains Mono\", ui-monospace, monospace",[39m
+    [31m+     "kind": "box",[39m
+    [31m+     "left": 18,[39m
+    [31m+     "parent": "v-command-panel-section-actions",[39m
+    [31m+     "right": 493.203125,[39m
+    [31m+     "size": "24px",[39m
+    [31m+     "tag": "LABEL",[39m
+    [31m+     "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 18,[39m
+    [31m+     "allowedRight": 366,[39m
+    [31m+     "ancestor": "v-command-panel-insights",[39m
+    [31m+     "ancestorLeft": 18,[39m
+    [31m+     "ancestorRight": 366,[39m
+    [31m+     "class": "v-command-panel-window-select",[39m
+    [31m+     "font": "\"JetBrains Mono\", ui-monospace, monospace",[39m
+    [31m+     "kind": "ancestor-inset",[39m
+    [31m+     "left": 18,[39m
+    [31m+     "parent": "v-command-panel-section-actions",[39m
+    [31m+     "right": 493.203125,[39m
+    [31m+     "size": "24px",[39m
+    [31m+     "tag": "LABEL",[39m
+    [31m+     "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "allowedLeft": 18,[39m
+    [31m+     "allowedRight": 493.203125,[39m
+    [31m+     "ancestor": "v-command-panel-section-actions",[39m
+    [31m+     "ancestorLeft": 18,[39m
+    [31m+     "ancestorRight": 366,[39m
+    [31m+     "class": "",[39m
+    [31m+     "font": "\"JetBrains Mono\", ui-monospace, monospace",[39m
+    [31m+     "kind": "ancestor-inset",[39m
+    [31m+     "left": 199.9375,[39m
+    [31m+     "parent": "v-command-panel-window-select",[39m
+    [31m+     "right": 493.203125,[39m
+    [31m+     "size": "32px",[39m
+    [31m+     "tag": "SELECT",[39m
+    [31m+     "text": "Last 24 hoursLast 7 daysLast 30 daysRetained history",[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      25 |           results.push({ name, ...result });
+      26 |           await page.screenshot({ path: info.outputPath(`${name}.png`) });
+    > 27 |           expect.soft(result.failures, `${name} inset containment`).toEqual([]);
+         |                                                                     ^
+      28 |         };
+      29 |         await sample('index', '.rd-command-page .v-command-panel');
+      30 |         const sections = await page.locator('.v-command-panel-section-btn[data-section]').evaluateAll(elements => elements.map(e => e.getAttribute('data-section')));
+        at sample (C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:27:69)
+        at C:\rw\main-b4\rora-frontend\tests\visual\verse-b6-frame.spec.ts:35:11
+
+    Error Context: test-results\verse-b6\verse-b6-frame-Command-con-5de9e-y-child-and-identity-editor\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verse-b6\verse-b6-frame-Command-con-5de9e-y-child-and-identity-editor\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verse-b6\verse-b6-frame-Command-con-5de9e-y-child-and-identity-editor\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\verse-b6-frame.spec.ts:16:7 › Command containment sweep › night 200% index, every child and identity editor 

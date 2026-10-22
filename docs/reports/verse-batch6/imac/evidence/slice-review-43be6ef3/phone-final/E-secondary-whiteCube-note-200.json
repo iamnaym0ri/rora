@@ -1,0 +1,66 @@
+{
+  "at": "2026-10-22T04:23:57.806Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-whitecube-owner-v2/feed?sw=materials",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 12,
+    "y": 350.703125,
+    "width": 390,
+    "height": 208.59375,
+    "top": 350.703125,
+    "right": 402,
+    "bottom": 559.296875,
+    "left": 12
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BUTTON",
+    "id": "",
+    "label": "Close Wall Statement",
+    "rect": {
+      "x": 306.21875,
+      "y": 368.5,
+      "width": 78.78125,
+      "height": 44,
+      "top": 368.5,
+      "right": 385,
+      "bottom": 412.5,
+      "left": 306.21875
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Close Wall Statement",
+      "text": "",
+      "rect": {
+        "x": 306.21875,
+        "y": 368.5,
+        "width": 78.78125,
+        "height": 44,
+        "top": 368.5,
+        "right": 385,
+        "bottom": 412.5,
+        "left": 306.21875
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Wall Statement\nStatement body for the wall.",
+  "images": [],
+  "fieldStyles": [],
+  "inert": true
+}

@@ -1,0 +1,196 @@
+TAP version 13
+# [05:07:32.904] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "b6-review.invalid"
+#     requestTimeoutMs: 10000
+# Subtest: M02.1 every chat-parser type is known to the table and to the byte validator, with one class
+ok 1 - M02.1 every chat-parser type is known to the table and to the byte validator, with one class
+  ---
+  duration_ms: 1582.009303
+  type: 'test'
+  ...
+# Subtest: M02.1 profile and group-avatar parsers take still images only; video is refused at the parser
+ok 2 - M02.1 profile and group-avatar parsers take still images only; video is refused at the parser
+  ---
+  duration_ms: 29.902286
+  type: 'test'
+  ...
+# Subtest: M02.1 animation is read from the bytes: multi-frame GIF/WebP → animated_image
+ok 3 - M02.1 animation is read from the bytes: multi-frame GIF/WebP → animated_image
+  ---
+  duration_ms: 2.916425
+  type: 'test'
+  ...
+# Subtest: M02.3 the typed error table: status, definite only after the receipt, Retry-After on transient
+ok 4 - M02.3 the typed error table: status, definite only after the receipt, Retry-After on transient
+  ---
+  duration_ms: 0.992803
+  type: 'test'
+  ...
+# Subtest: M02.3 storage refusals are classified from the captured storage-api answers
+ok 5 - M02.3 storage refusals are classified from the captured storage-api answers
+  ---
+  duration_ms: 0.471597
+  type: 'test'
+  ...
+# Subtest: M02.3 insert failures: a database answer is definite, a lost answer is outcome_unknown
+ok 6 - M02.3 insert failures: a database answer is definite, a lost answer is outcome_unknown
+  ---
+  duration_ms: 0.611843
+  type: 'test'
+  ...
+# Subtest: M02.3 staging maps each storage outcome to its typed error
+ok 7 - M02.3 staging maps each storage outcome to its typed error
+  ---
+  duration_ms: 4.28001
+  type: 'test'
+  ...
+# Subtest: M02.3 a lost upload answer is verified by digest: same bytes succeed, other bytes are a key conflict
+ok 8 - M02.3 a lost upload answer is verified by digest: same bytes succeed, other bytes are a key conflict
+  ---
+  duration_ms: 2.376919
+  type: 'test'
+  ...
+# Subtest: M04 admission: digests, classes, required capabilities; unsupported classes and hold_all wait for a human
+ok 9 - M04 admission: digests, classes, required capabilities; unsupported classes and hold_all wait for a human
+  ---
+  duration_ms: 1.74104
+  type: 'test'
+  ...
+# Subtest: M04 admission mode: enforce by default, typos hold everything, publish-first does not exist
+ok 10 - M04 admission mode: enforce by default, typos hold everything, publish-first does not exist
+  ---
+  duration_ms: 0.945659
+  type: 'test'
+  ...
+# Subtest: M04 fail closed: refuse_new and a schema without admission objects refuse media with media_uploads_paused
+ok 11 - M04 fail closed: refuse_new and a schema without admission objects refuse media with media_uploads_paused
+  ---
+  duration_ms: 1.37255
+  type: 'test'
+  ...
+# Subtest: §4.3 owner admission view maps media_admissions states; unknown states add nothing
+ok 12 - §4.3 owner admission view maps media_admissions states; unknown states add nothing
+  ---
+  duration_ms: 0.325936
+  type: 'test'
+  ...
+# [05:07:34.644] WARN: Unrecognized RORA_MEDIA_ADMISSION_MODE; holding all new media for review
+#     service: "rora-backend"
+#     context: "media.admission.mode"
+# [05:07:34.644] WARN: Unrecognized RORA_MEDIA_ADMISSION_MODE; holding all new media for review
+#     service: "rora-backend"
+#     context: "media.admission.mode"
+# [05:07:34.644] WARN: Unrecognized RORA_MEDIA_ADMISSION_MODE; holding all new media for review
+#     service: "rora-backend"
+#     context: "media.admission.mode"
+# [05:07:34.645] ERROR: Media admission schema is missing; refusing new media (text unaffected)
+#     service: "rora-backend"
+#     context: "media.admission.schema"
+#     surface: "main_dm"
+#     missing: "main_messages.visible_at"
+# Subtest: M06.1 dispatch is debounced, authenticated, and a failure never throws
+ok 13 - M06.1 dispatch is debounced, authenticated, and a failure never throws
+  ---
+  duration_ms: 27.008428
+  type: 'test'
+  ...
+# Subtest: §1 external media: only allowlisted provider CDN hosts over https; every hop is checked
+ok 14 - §1 external media: only allowlisted provider CDN hosts over https; every hop is checked
+  ---
+  duration_ms: 4.449165
+  type: 'test'
+  ...
+# Subtest: M04.4 profile URL inputs cannot bypass admission
+ok 15 - M04.4 profile URL inputs cannot bypass admission
+  ---
+  duration_ms: 0.889723
+  type: 'test'
+  ...
+# Subtest: M04.4 a profile slot refuses video before any upload
+ok 16 - M04.4 a profile slot refuses video before any upload
+  ---
+  duration_ms: 0.280673
+  type: 'test'
+  ...
+# Subtest: M05.2 held = NULL visible_at + envelope; NULL without an envelope is a delivered pre-column row
+ok 17 - M05.2 held = NULL visible_at + envelope; NULL without an envelope is a delivered pre-column row
+  ---
+  duration_ms: 1.129109
+  type: 'test'
+  ...
+# Subtest: §4.3 the fallback owner view prefers the database envelope's state
+ok 18 - §4.3 the fallback owner view prefers the database envelope's state
+  ---
+  duration_ms: 0.23943
+  type: 'test'
+  ...
+# Subtest: lead addendum: the ledger SQLSTATEs are typed, never a 500 (RMS10/RMS01/RMS02)
+ok 19 - lead addendum: the ledger SQLSTATEs are typed, never a 500 (RMS10/RMS01/RMS02)
+  ---
+  duration_ms: 0.307961
+  type: 'test'
+  ...
+# Subtest: review: unexpected pre-commit errors stay 500 (only network or retryable DB answers are 503)
+ok 20 - review: unexpected pre-commit errors stay 500 (only network or retryable DB answers are 503)
+  ---
+  duration_ms: 0.265922
+  type: 'test'
+  ...
+# Subtest: review: a throttled or timed-out GIF provider is transient, not a definite refusal
+ok 21 - review: a throttled or timed-out GIF provider is transient, not a definite refusal
+  ---
+  duration_ms: 0.577877
+  type: 'test'
+  ...
+# Subtest: review: readiness also requires migration 04 (moderation_media_jobs.admission_id)
+ok 22 - review: readiness also requires migration 04 (moderation_media_jobs.admission_id)
+  ---
+  duration_ms: 0.37166
+  type: 'test'
+  ...
+# Subtest: review: picking the same bytes again after a finished slot admission is a new admission (salted revision)
+ok 23 - review: picking the same bytes again after a finished slot admission is a new admission (salted revision)
+  ---
+  duration_ms: 0.804188
+  type: 'test'
+  ...
+# [05:07:34.682] ERROR: Media admission schema is missing; refusing new media (text unaffected)
+#     service: "rora-backend"
+#     context: "media.admission.schema"
+#     surface: "main_dm"
+#     missing: "moderation_media_jobs.admission_id"
+# Subtest: registration failure cannot report success or upload untracked bytes
+ok 24 - registration failure cannot report success or upload untracked bytes
+  ---
+  duration_ms: 562.129775
+  type: 'test'
+  ...
+# Subtest: lost storage response verifies exact bytes; failed completion retries one object
+ok 25 - lost storage response verifies exact bytes; failed completion retries one object
+  ---
+  duration_ms: 1.486352
+  type: 'test'
+  ...
+# Subtest: conflicting preexisting bytes are never overwritten or published
+ok 26 - conflicting preexisting bytes are never overwritten or published
+  ---
+  duration_ms: 282.081639
+  type: 'test'
+  ...
+# Subtest: cleanup stays retryable when removal fails
+ok 27 - cleanup stays retryable when removal fails
+  ---
+  duration_ms: 0.706237
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3056.966224

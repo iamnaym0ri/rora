@@ -1,0 +1,4116 @@
+{
+  "client": "445447c031fa76975965d89659258683d954075d",
+  "composition": "53a5b800fd63f66220cfc8f811ef4a253e915ca8",
+  "files": [
+    {
+      "path": "Creator-100.json",
+      "bytes": 2620,
+      "sha256": "f6c088f871ed1d29f4fcc1c267d6b33a25c9550d33fb949ca5fd18c356e0ea1c"
+    },
+    {
+      "path": "Creator-100.png",
+      "bytes": 280897,
+      "sha256": "1003aa246189a0dfdbf5746ceb4c0513b62fd5ec977234bc5a8bd95948ed793e"
+    },
+    {
+      "path": "Creator-200.json",
+      "bytes": 2620,
+      "sha256": "3b7ed0a62d9f7f105c0e96445425103a24b8c2c9ee6a47484cca8a37dc5bffa7"
+    },
+    {
+      "path": "Creator-200.png",
+      "bytes": 311667,
+      "sha256": "17a49f81159e38695d67897203ccf60102d89e4b3e49e5298f9b2383383dff8e"
+    },
+    {
+      "path": "I-foundry-composer.png",
+      "bytes": 101214,
+      "sha256": "b68b5e2aa2ca2fb259991b5b7ab513663097f7445beccdc0a35aaa304f72b83d"
+    },
+    {
+      "path": "I-foundry-control-probe.json",
+      "bytes": 46854,
+      "sha256": "13f348197086fe82ab4d9cc73b0761ddd50b31b28a3f3062e25818a28056584e"
+    },
+    {
+      "path": "I-foundry-gif.png",
+      "bytes": 64431,
+      "sha256": "4d1395b4f522eef2b36db28362b1f46dddaa94cd4da63365a3f06725f04aa926"
+    },
+    {
+      "path": "I-porcelain-composer.png",
+      "bytes": 102178,
+      "sha256": "f2631362bb0581983661ac98c8d9b01a8128dbdc13ad79a44ba3b98b1e87d89c"
+    },
+    {
+      "path": "I-porcelain-control-probe.json",
+      "bytes": 46552,
+      "sha256": "36bc2fe884e9aa8eb82fb8985c70f8a0ed3a393f60f042e67dcff93227f28b8d"
+    },
+    {
+      "path": "I-porcelain-gif.png",
+      "bytes": 68601,
+      "sha256": "95aff2dc046d14ccf19e7bc1a02a6e9865690c700c01545bae3d7c6be5df25f4"
+    },
+    {
+      "path": "I-profile-foundry-edit.png",
+      "bytes": 53687,
+      "sha256": "884e298b07d78ca2ecc627910e0732ae1b42d87529f6b7b610c66a77f8df4454"
+    },
+    {
+      "path": "I-profile-foundry-view.png",
+      "bytes": 69789,
+      "sha256": "2b2fa1595f046af7f865dc3e7bb9d40e652041be6ce06105c093844130353b97"
+    },
+    {
+      "path": "I-profile-foundry.json",
+      "bytes": 5266,
+      "sha256": "b9c08e56e3f05e8bd3cbf396ba30e4df347b12d0596d77a627075420cdd989fd"
+    },
+    {
+      "path": "I-profile-porcelain-edit.png",
+      "bytes": 53801,
+      "sha256": "5462eae1e71cf8a9977054b1b810f22046a1d2dcfe4a599f4b92af3168326239"
+    },
+    {
+      "path": "I-profile-porcelain-view.png",
+      "bytes": 69903,
+      "sha256": "2742db121b9d38f94bf38b12c0388a74cce2fb49d6a56511a150e02b5c6f49ba"
+    },
+    {
+      "path": "I-profile-porcelain.json",
+      "bytes": 5266,
+      "sha256": "b9c08e56e3f05e8bd3cbf396ba30e4df347b12d0596d77a627075420cdd989fd"
+    },
+    {
+      "path": "V1-daylight-100-frame.json",
+      "bytes": 14577,
+      "sha256": "443902872efdb61ca49f1b2643883cdb0a99a3710b71e52b5b55fff2b5eb147c"
+    },
+    {
+      "path": "V1-daylight-100-frame.png",
+      "bytes": 508627,
+      "sha256": "6fe0df235ee579785181fd515b85d44fa0e98931e01e10937ec7991406ec2022"
+    },
+    {
+      "path": "V1-daylight-100-preview.json",
+      "bytes": 11143,
+      "sha256": "cfc0f22da7e39a2cabf91bf7884ceaa358710f0b5ea49364b89597bb0ddb8446"
+    },
+    {
+      "path": "V1-daylight-100-preview.png",
+      "bytes": 488838,
+      "sha256": "ea5794f7608e614c550f585a815d077dbb583b7414f7cc3c1f327728e8a5e282"
+    },
+    {
+      "path": "V1-daylight-100-state.json",
+      "bytes": 15717,
+      "sha256": "c139e841f2313e1cd295605ce701e7ad8861ba5f11ad8d1bff659b965428ac67"
+    },
+    {
+      "path": "V1-daylight-100-state.png",
+      "bytes": 485131,
+      "sha256": "a412bc85f2b41286d3c3d53c69092bfa438f7f4af0932933d2c88b4d9957edc0"
+    },
+    {
+      "path": "V1-daylight-100-view.json",
+      "bytes": 13476,
+      "sha256": "ad7c55f239354f5beb0c7199b486b322300a219f7323710dd7d773ec720b49d1"
+    },
+    {
+      "path": "V1-daylight-100-view.png",
+      "bytes": 494992,
+      "sha256": "12372e8103cd24091e18865392c616d6658ac0c06efae12641620c4a6ed20b22"
+    },
+    {
+      "path": "V1-daylight-200-frame.json",
+      "bytes": 13685,
+      "sha256": "2659d3941242daa83f06b16e16636b5c71950b390a1a7f0e4cbe8728ef2a36b5"
+    },
+    {
+      "path": "V1-daylight-200-frame.png",
+      "bytes": 548266,
+      "sha256": "0683f547c3e438c50a93d6f30b188d2c3929bc24c8f28dcb55af83d22c99c323"
+    },
+    {
+      "path": "V1-daylight-200-preview.json",
+      "bytes": 11061,
+      "sha256": "da2736ab882b7de7bcdd12fd86a36564d6acbd3a134b11949d21145c3cb7d730"
+    },
+    {
+      "path": "V1-daylight-200-preview.png",
+      "bytes": 521457,
+      "sha256": "674fb376bb18b2932b11ac3e31a699c79b9e8e2897faf1ed7312b59f9cbd98bf"
+    },
+    {
+      "path": "V1-daylight-200-state.json",
+      "bytes": 14476,
+      "sha256": "e0c7263f4b88fc88519bddcbcb22df36d33bd753d9c5970cf1fcb630003f8071"
+    },
+    {
+      "path": "V1-daylight-200-state.png",
+      "bytes": 527832,
+      "sha256": "334d2eb89839df2db5e40c8389d75bc1d24772898890a30fc9686c1964e8f9be"
+    },
+    {
+      "path": "V1-daylight-200-view.json",
+      "bytes": 13435,
+      "sha256": "32b44d9dde8a693295ef95fe32672251c4e4eee371b286c318057a7b76477d1f"
+    },
+    {
+      "path": "V1-daylight-200-view.png",
+      "bytes": 515743,
+      "sha256": "05edb02efb8eb42337692825b0ed0610ae8cc7c9fc5086af46e0174744e95a95"
+    },
+    {
+      "path": "V1-night-100-frame.json",
+      "bytes": 13571,
+      "sha256": "0e5c1e18fa65de420d4920c456a9e6f654723499f96c503a8268e7bc100fb007"
+    },
+    {
+      "path": "V1-night-100-frame.png",
+      "bytes": 410474,
+      "sha256": "4e1bb228ffe1d5b328143f89a23ca4e8058eeeb6df5e7da5ff59d9caf93b3e00"
+    },
+    {
+      "path": "V1-night-100-preview.json",
+      "bytes": 10480,
+      "sha256": "89470718d7b096adeba29f45b7d4b8c32a0a827315b5332fc5de7dd48f0c6531"
+    },
+    {
+      "path": "V1-night-100-preview.png",
+      "bytes": 421477,
+      "sha256": "b69df40f906c7aa7d650871a81032bfb0697c9e5d1156609a0134c1952734627"
+    },
+    {
+      "path": "V1-night-100-state.json",
+      "bytes": 14564,
+      "sha256": "7da7a72b5fead2eb504e0427b136bf0a98c4408faf7c9ded6bfd6f77a892437d"
+    },
+    {
+      "path": "V1-night-100-state.png",
+      "bytes": 387876,
+      "sha256": "c9fc344b5581d79311c764bfb0f0d766486047fe693c7631296c24f15c7a16f4"
+    },
+    {
+      "path": "V1-night-100-view.json",
+      "bytes": 12568,
+      "sha256": "5cbeefcf48bb0dbd9a8febf93d9966a8b0fd5b945e342706c78735704c7d1d5c"
+    },
+    {
+      "path": "V1-night-100-view.png",
+      "bytes": 397142,
+      "sha256": "896138e18f1d78eebf7e74375b0ec7f112e469534a1e32b27a4068aaa1a302eb"
+    },
+    {
+      "path": "V1-night-200-frame.json",
+      "bytes": 12436,
+      "sha256": "f17fc4d802c78d05b8b0fedb0fd02b2adc33bf23347bf7c87f057327d3d18857"
+    },
+    {
+      "path": "V1-night-200-frame.png",
+      "bytes": 460634,
+      "sha256": "56c9531847c5c201b170fb6f83121640d157f910e1bb470c27ee360a9a4ef70f"
+    },
+    {
+      "path": "V1-night-200-preview.json",
+      "bytes": 10408,
+      "sha256": "f37ecb7638689cbacaa0f4958a1d92381f9ed15f3e518e02fa5b6d88f43f0208"
+    },
+    {
+      "path": "V1-night-200-preview.png",
+      "bytes": 468801,
+      "sha256": "d5c7c7fcf97423daf822373234ff0a6565329611fa877ed0ff73c090847fcfe2"
+    },
+    {
+      "path": "V1-night-200-state.json",
+      "bytes": 13161,
+      "sha256": "3ceb22b52c419aa395c9084c6eb3b3efb6e3c009c1170865a9537822d040535f"
+    },
+    {
+      "path": "V1-night-200-state.png",
+      "bytes": 441811,
+      "sha256": "b71473ef1d7e7e1a6b9475bc21d85246ee224d51e29a9fc456d3d8b22319492b"
+    },
+    {
+      "path": "V1-night-200-view.json",
+      "bytes": 12537,
+      "sha256": "2bf1fa30849dd420ac1283252a057297d138aad8a87f64d7c833d4f19b45cdc6"
+    },
+    {
+      "path": "V1-night-200-view.png",
+      "bytes": 425443,
+      "sha256": "3e75551d0951dfe5a74f68825b943f5aa41a8b4fb5882dfc4f4fbecd4357cd8c"
+    },
+    {
+      "path": "V2-daylight-100-frame.json",
+      "bytes": 14587,
+      "sha256": "1230acac9979c21a46be0d914673a27328b99a3aaf8447c811197478e1f72214"
+    },
+    {
+      "path": "V2-daylight-100-frame.png",
+      "bytes": 510177,
+      "sha256": "3338f513d5e0e040488433007eaa69cfe6b4e945bb49e7cbf5e51011cb93e0d9"
+    },
+    {
+      "path": "V2-daylight-100-preview.json",
+      "bytes": 11153,
+      "sha256": "fe0341b9f8ba95ec81ea99f11b53ae00603ecf7499753a4fc328f067aa967734"
+    },
+    {
+      "path": "V2-daylight-100-preview.png",
+      "bytes": 490482,
+      "sha256": "e490c2ee2cd530aa7e86ffd3dcac045f67f7379bd5c46123e38266b0c91a61a0"
+    },
+    {
+      "path": "V2-daylight-100-state.json",
+      "bytes": 15727,
+      "sha256": "95e9b08ef110ceb23aaf3850d58f6cd963508dfb703097c9a6c08548d961a3d2"
+    },
+    {
+      "path": "V2-daylight-100-state.png",
+      "bytes": 486713,
+      "sha256": "8057730904a46ec7b5cb9efba723b1148a66f31c846afc9a32ea267f45d8b3c3"
+    },
+    {
+      "path": "V2-daylight-100-view.json",
+      "bytes": 13486,
+      "sha256": "f6add39fee23dfd6353e09ea3fd1ab946b976b54d7e57ff8075ca430c181d44b"
+    },
+    {
+      "path": "V2-daylight-100-view.png",
+      "bytes": 496585,
+      "sha256": "06081e3c22e70149923f7af3610514c495a7c3b4613ffe024b46373e8a9ec882"
+    },
+    {
+      "path": "V2-daylight-200-frame.json",
+      "bytes": 13695,
+      "sha256": "01015c563fe22b49e45d23ec1388af24c6add5d28fb4f7eb19c44a063004cc41"
+    },
+    {
+      "path": "V2-daylight-200-frame.png",
+      "bytes": 551794,
+      "sha256": "ff0ffc8b6bdbae80825eb72682cb91007a39436e344a86c7a4e81a912e9cee55"
+    },
+    {
+      "path": "V2-daylight-200-preview.json",
+      "bytes": 11071,
+      "sha256": "f37fe43181e9008b49882caf590b5ff996df1ffc2655eb008dadc19d6010a4d8"
+    },
+    {
+      "path": "V2-daylight-200-preview.png",
+      "bytes": 524931,
+      "sha256": "3e3bf58c0dd6022115d7093bf3675d964d590675f0c3ab33be7f8ac5590b371a"
+    },
+    {
+      "path": "V2-daylight-200-state.json",
+      "bytes": 14486,
+      "sha256": "149b6602c133bb5eeb6c03119b233fdb4c37b79936c7ed422568c2cde46e2fa7"
+    },
+    {
+      "path": "V2-daylight-200-state.png",
+      "bytes": 531344,
+      "sha256": "2a116529a90388e1960a9abe9bea1160f6e2fc9a9d835d1676ef4bc204a63805"
+    },
+    {
+      "path": "V2-daylight-200-view.json",
+      "bytes": 13445,
+      "sha256": "da866967221a8e253e11b1092053586530cd9f70a39c0d21523d9302c0d409c1"
+    },
+    {
+      "path": "V2-daylight-200-view.png",
+      "bytes": 519209,
+      "sha256": "8414577bebe6e2271474abfd5eb3610eb320c1b9a101754ec6bbaadda15b91b4"
+    },
+    {
+      "path": "V2-night-100-frame.json",
+      "bytes": 14559,
+      "sha256": "3b6a30b1804803339708212a6591e6388b78f4c9bcd9b03397df2d6a0cde099b"
+    },
+    {
+      "path": "V2-night-100-frame.png",
+      "bytes": 413743,
+      "sha256": "a6ce79db93caac750854803abeef50a9c37051a1471ebe250f122ee613085893"
+    },
+    {
+      "path": "V2-night-100-preview.json",
+      "bytes": 11125,
+      "sha256": "7c06ba22f49e6821d1c07d5e23468d6d5bf175d1a675a33808fd22b98a652c5a"
+    },
+    {
+      "path": "V2-night-100-preview.png",
+      "bytes": 424673,
+      "sha256": "b426003945346dca8df018a36df704019f6b65368e62f78688d46d2e57444dc2"
+    },
+    {
+      "path": "V2-night-100-state.json",
+      "bytes": 15699,
+      "sha256": "fdd526064d61a7b63f256255fa75df50524a0a6eb9349689e5263f1db99b4fe3"
+    },
+    {
+      "path": "V2-night-100-state.png",
+      "bytes": 390980,
+      "sha256": "27220ccb60dca24ecbcb2ce55034148973586c7da66ba738779c2bf6f07b78fa"
+    },
+    {
+      "path": "V2-night-100-view.json",
+      "bytes": 13458,
+      "sha256": "12fee8d062f6d9bbd43cdae103e44b2e9f60b1980fc179783824e60ea940c29c"
+    },
+    {
+      "path": "V2-night-100-view.png",
+      "bytes": 400278,
+      "sha256": "e0e99c33222b1414c1819b79f5b503ce2d5f4b05aeb3b9fdc798acdb5afea971"
+    },
+    {
+      "path": "V2-night-200-frame.json",
+      "bytes": 13277,
+      "sha256": "399a44cf0276105a4ab8dee3422b1cbd15b0ea9a78f65bd0ba26a7fb10741994"
+    },
+    {
+      "path": "V2-night-200-frame.png",
+      "bytes": 467380,
+      "sha256": "5577af5c3381252d979bf3df0ffed1f6a4694e3ca3d93f4d69ccb048a0b4c42e"
+    },
+    {
+      "path": "V2-night-200-preview.json",
+      "bytes": 11053,
+      "sha256": "7655293d6a2f2790611a638a9ffb027dc10ac92bfb8f3a6dee02fd734223087e"
+    },
+    {
+      "path": "V2-night-200-preview.png",
+      "bytes": 475689,
+      "sha256": "314f5978a81a7e814504bc77c24e5f660dc0e74f7896d76ee59352dbf6b1ebfe"
+    },
+    {
+      "path": "V2-night-200-state.json",
+      "bytes": 14100,
+      "sha256": "d6940a6315c8682c1a37d193aa00e11aa4053bbbec2b24242e446d0715c0510b"
+    },
+    {
+      "path": "V2-night-200-state.png",
+      "bytes": 448492,
+      "sha256": "f5f763f8ceec9d2d38d7e97078d627413284a265822063da6398e5276974ee94"
+    },
+    {
+      "path": "V2-night-200-view.json",
+      "bytes": 13427,
+      "sha256": "4e668eb8506df968e212a0e833cf3ff34690d977f6abecf124c9bf34d3077a45"
+    },
+    {
+      "path": "V2-night-200-view.png",
+      "bytes": 432236,
+      "sha256": "c4ff7c1c7c8388740ca5dc31b898cc4bfe2684080b156316d3676823e95ae479"
+    },
+    {
+      "path": "activity-and-root.py",
+      "bytes": 1525,
+      "sha256": "8c898cac869fcc561de0e31a8b68fe533bf5e5e8e1f772bc7413ccfce79fca1c"
+    },
+    {
+      "path": "add-profile-fixtures.py",
+      "bytes": 1618,
+      "sha256": "985ce1ba286023bf67715ae7c6397865a56341f2f87e424783eb43d6faf3040c"
+    },
+    {
+      "path": "add-role-fixtures.py",
+      "bytes": 1163,
+      "sha256": "c1fd3f408dfd3ec04ca341c87315b2c582ba4968655caa6ae0f0f150a8c3d961"
+    },
+    {
+      "path": "aggregate.py",
+      "bytes": 2861,
+      "sha256": "f97e1accf1d22db35d956f0e44bed1e3c973b92c86db1d449fdcdfcb8298aa19"
+    },
+    {
+      "path": "android-access-200-board.jpg",
+      "bytes": 269947,
+      "sha256": "0c1ef353b7feee4a3d01a4b782037568dd0a1ec951a613b477cbfdb7ca956c0e"
+    },
+    {
+      "path": "android-boards.py",
+      "bytes": 802,
+      "sha256": "18021cb367ca15e1a6c7706367213506c1a2a0a08decaeab44b995b42b72844c"
+    },
+    {
+      "path": "android-conversation-200-board.jpg",
+      "bytes": 283962,
+      "sha256": "caa0e262ceb8d975712f5811fff08a0b2c025a7029660374b742ac56adeda167"
+    },
+    {
+      "path": "android-floor-100-board.jpg",
+      "bytes": 285803,
+      "sha256": "4699c8fd91875a76bd048fadaf7077ed62191baa4372a5da9bd6a3fc0412426a"
+    },
+    {
+      "path": "android-floor-200-board.jpg",
+      "bytes": 276259,
+      "sha256": "62aa2a6494cf7fce1454e5f8cabbfb099d59efb33b4787d25ee6fd175a2065f9"
+    },
+    {
+      "path": "android-gif-search-200-keyboard-board.jpg",
+      "bytes": 271593,
+      "sha256": "6b234e7c8da2fbe72bba28f65f9db35f9eb30ef11c6a5f8659f8142c91a717d3"
+    },
+    {
+      "path": "android-independent.json",
+      "bytes": 77092,
+      "sha256": "b80f2130c11e4da07674689fca0bbc21eaaaa3cb760a07fb0b39dace6a0c5e5b"
+    },
+    {
+      "path": "android-studio-preview-200-board.jpg",
+      "bytes": 308833,
+      "sha256": "18070d2088ed4fe1a33e2ca8437095aa838d49a732e1dbf0576947b28e839891"
+    },
+    {
+      "path": "artifact-summary.json",
+      "bytes": 1115,
+      "sha256": "28bd5a1ded868f8b6a97bc15610b421d5a3a2fa9c7de0a4c33d21366fd522aba"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 60178,
+      "sha256": "89b794c3bbe7c77801c83e74e1ebfc86ac500c639d0908614b481b18894a3ad7"
+    },
+    {
+      "path": "automation-final-lock.json",
+      "bytes": 33,
+      "sha256": "c3cf387139aa1d731b17482b414574f6b7329881b30c2ee74fcced70be217e43"
+    },
+    {
+      "path": "automation-final-status.json",
+      "bytes": 102,
+      "sha256": "9ad0fdad7f20f91ff2d8cffa27fe88302a1db971a47fb94899586f499fafea3d"
+    },
+    {
+      "path": "automation-stop.json",
+      "bytes": 106,
+      "sha256": "3398aec55c5681a850e7959f764a78d04cf0d44f9f6b0176ebb240b515eaa711"
+    },
+    {
+      "path": "back-tests.txt",
+      "bytes": 3146,
+      "sha256": "2dd55df95a0e4d4799f609310b0f78c9b0507f417bc6d11bacf2f83c98a23775"
+    },
+    {
+      "path": "build-fixture.sh",
+      "bytes": 2164,
+      "sha256": "b0622acd962f9339b4049284f53b553a4b0c1b47ab39b944e316c915c72ff7c0"
+    },
+    {
+      "path": "build-ordinary.sh",
+      "bytes": 1407,
+      "sha256": "cd4a286bd62e973811c131501cca65f0d45685d08004f3b605efb4fa24c6fe35"
+    },
+    {
+      "path": "build-profile-fixture.sh",
+      "bytes": 1517,
+      "sha256": "5f1e0b337bf8442e08bec107a42937596b3b1ef5f14fcd4ddd84aa65ad893058"
+    },
+    {
+      "path": "channel-tests.txt",
+      "bytes": 13635,
+      "sha256": "f09b3ccf8f1114d3c873bcd6011b3ec50ae6339db66dda59861602f46a8daa94"
+    },
+    {
+      "path": "community_map-foundry-access-100.json",
+      "bytes": 3470,
+      "sha256": "c14be0eb9b72f9586ffded4c91ddfaf7479cb70273ea8c0a301423860d34b9c4"
+    },
+    {
+      "path": "community_map-foundry-access-100.png",
+      "bytes": 293327,
+      "sha256": "062310030ac408a0bd652fe989ff24dfcc7f5b33f9e2ec31eeb846a427e97966"
+    },
+    {
+      "path": "community_map-foundry-access-200.json",
+      "bytes": 2125,
+      "sha256": "d7850d4d78a58efdf37d675e5df1c21d88939c66a40008a107048b5bd82c1475"
+    },
+    {
+      "path": "community_map-foundry-access-200.png",
+      "bytes": 327647,
+      "sha256": "d10612f7bc727465d21f30beee7c7cf29058b5eed55c228e946e241118aab80a"
+    },
+    {
+      "path": "community_map-foundry-channel-search-100-keyboard.json",
+      "bytes": 6877,
+      "sha256": "917afdc7ae4cc2388d30a617683f01e9ec0169bea4e70143b62d3b69b3e84415"
+    },
+    {
+      "path": "community_map-foundry-channel-search-100-keyboard.png",
+      "bytes": 248042,
+      "sha256": "44cce5c324846e8d52aecea580f80f1a8c5bed412b4b0bf710f8deaf156a862e"
+    },
+    {
+      "path": "community_map-foundry-channel-search-200-keyboard.json",
+      "bytes": 5113,
+      "sha256": "cd4d429f8644fa43d1d0283f4440778d85af7dffe6e1d4d5be0a0fcc3fe00313"
+    },
+    {
+      "path": "community_map-foundry-channel-search-200-keyboard.png",
+      "bytes": 267001,
+      "sha256": "6cb4da232c982f816f56bb613b3ed3f7f4a5282999e2ab3518b9d4c2021fdb48"
+    },
+    {
+      "path": "community_map-foundry-composer-100-keyboard.json",
+      "bytes": 12556,
+      "sha256": "ca215345cce5a17e59cd90e983f3f2bcbb2b155fd2ed133bc1c81315c38c7673"
+    },
+    {
+      "path": "community_map-foundry-composer-100-keyboard.png",
+      "bytes": 277002,
+      "sha256": "80619650e8b581ef682f1925e308421824243bec27bc390d4eb4e1458d98a791"
+    },
+    {
+      "path": "community_map-foundry-composer-200-keyboard.json",
+      "bytes": 10350,
+      "sha256": "4e777cc29ccaf18440e3a6fd463dc4fced5a6ba881b546cc2e3bae00fffaea15"
+    },
+    {
+      "path": "community_map-foundry-composer-200-keyboard.png",
+      "bytes": 264857,
+      "sha256": "1772bb84b55cf3f154a4a604ae2f47d87d5975e819669187f4b9b0411539f138"
+    },
+    {
+      "path": "community_map-foundry-context-material-100.json",
+      "bytes": 13655,
+      "sha256": "1b93e75b5da2e63c7935cc38e1712ffe8fa005c3878b3dd1e9ae9ca8476cec24"
+    },
+    {
+      "path": "community_map-foundry-context-material-100.png",
+      "bytes": 271354,
+      "sha256": "17083ff1977910b433d9a76e904438199683063f09f2865a77e8cc7975e35baf"
+    },
+    {
+      "path": "community_map-foundry-context-material-200.json",
+      "bytes": 12251,
+      "sha256": "7ff9d1ae173c80a9ac176ef6e595bb88e07d05879fe187e595b21383ae7b0c90"
+    },
+    {
+      "path": "community_map-foundry-context-material-200.png",
+      "bytes": 327100,
+      "sha256": "11b5331b383adb61baf467610c09ea9a92970f88aa21d51e044d553f7011a0a3"
+    },
+    {
+      "path": "community_map-foundry-context-people-100.json",
+      "bytes": 13799,
+      "sha256": "b787248f3b62635d3a9e0e37fe9876d588f9fe0f5357b8a96bd53c77173ac9af"
+    },
+    {
+      "path": "community_map-foundry-context-people-100.png",
+      "bytes": 331360,
+      "sha256": "b116d860625d69f58f998206d312a5aa2a0e72d586595c654f0f0a32630199d9"
+    },
+    {
+      "path": "community_map-foundry-context-people-200.json",
+      "bytes": 12290,
+      "sha256": "51340110177fae746028ff0d942506bc995200d3a4d5ee68742af20a52b21c64"
+    },
+    {
+      "path": "community_map-foundry-context-people-200.png",
+      "bytes": 403484,
+      "sha256": "07bda1e0a15444947a663bbb314f7f8037b71f5e157d329b7065ea52a60b82ba"
+    },
+    {
+      "path": "community_map-foundry-context-references-100.json",
+      "bytes": 13962,
+      "sha256": "89c0d34bd9aa01d2d6d157195753dd4d27fe4577b2ff558be5666956c5fc1628"
+    },
+    {
+      "path": "community_map-foundry-context-references-100.png",
+      "bytes": 313590,
+      "sha256": "2d25cc7c8c54c7308d776ed1226a08d1f9841a445fefba13aeb772efb6045951"
+    },
+    {
+      "path": "community_map-foundry-context-references-200.json",
+      "bytes": 12458,
+      "sha256": "57d0f5cf20740e49bcf5d47ecd47d0a085aa52c1a969732685b138129e428e70"
+    },
+    {
+      "path": "community_map-foundry-context-references-200.png",
+      "bytes": 386021,
+      "sha256": "384518fa044ba46273d02de724c4f6f674092fde35f69abcae791df7becc95e6"
+    },
+    {
+      "path": "community_map-foundry-conversation-100.json",
+      "bytes": 11928,
+      "sha256": "069404c94e5e02f3067f7182322e35feb57f90fd30ac7fc9e9ac904b0e7fe59e"
+    },
+    {
+      "path": "community_map-foundry-conversation-100.png",
+      "bytes": 385442,
+      "sha256": "14eef8e558e84250ed2b33fd112b6533b2acd95b396d620507ad95ec2991f9a6"
+    },
+    {
+      "path": "community_map-foundry-conversation-200.json",
+      "bytes": 10055,
+      "sha256": "1c866c6f96ba6027a086c25dd77a65c6c0cfe59aa3028f1f8d96fe27dfbdcc04"
+    },
+    {
+      "path": "community_map-foundry-conversation-200.png",
+      "bytes": 345972,
+      "sha256": "2d78d5991113ac9a80aeba70aa43db09195bfcb6fa6d07fca7adbfbe03eedb98"
+    },
+    {
+      "path": "community_map-foundry-floor-100.json",
+      "bytes": 6888,
+      "sha256": "0288a2b7f506db8f057ce9886efb7c9dad26f724466ca5ad97925e5759ca5d43"
+    },
+    {
+      "path": "community_map-foundry-floor-100.png",
+      "bytes": 377183,
+      "sha256": "da96cb6672f345bd54c00bdf18f508e6b71b79bb56f3d2b14ec62ed11e8bea21"
+    },
+    {
+      "path": "community_map-foundry-floor-200.json",
+      "bytes": 5107,
+      "sha256": "389899f7071a235ff11aea8df3e71bc4d84494e898a574d8c4fbf50ca97e3b5b"
+    },
+    {
+      "path": "community_map-foundry-floor-200.png",
+      "bytes": 373287,
+      "sha256": "5bb6801add9210ecc803bd91e8851932c038b1987454423df7db043dada61f97"
+    },
+    {
+      "path": "community_map-foundry-gif-search-shared-input-200.json",
+      "bytes": 27490,
+      "sha256": "72fe7a04978bd9a2912fcd209c1add18475fab84d4132677f5dc28d2fbb8528c"
+    },
+    {
+      "path": "community_map-foundry-gif-search-shared-input-200.png",
+      "bytes": 328964,
+      "sha256": "5b07d34ca390587a7cfaa8623ccdc53cecdfbd0836a6b1c9588c43f84a4409b9"
+    },
+    {
+      "path": "community_map-foundry-history-100.json",
+      "bytes": 16716,
+      "sha256": "a766874c5cd540c07d296c762e45d4e479e6e82dca2bec93aacf8a5ef68a4d84"
+    },
+    {
+      "path": "community_map-foundry-history-100.png",
+      "bytes": 390626,
+      "sha256": "88b181bfa164bba4626b96cef3edbf20cf188abb91405bcbeddf830686e6b34c"
+    },
+    {
+      "path": "community_map-foundry-history.json",
+      "bytes": 161,
+      "sha256": "250003d795283ecf896d4227bf5774fc8be317201f8c0967e8e75e314dc4fea7"
+    },
+    {
+      "path": "community_map-foundry-inline-edit-shared-input-200.json",
+      "bytes": 11350,
+      "sha256": "4a7e6469925e443861f9b9b212524c8c8d22c91b0356064cea46abee15a5f8ec"
+    },
+    {
+      "path": "community_map-foundry-inline-edit-shared-input-200.png",
+      "bytes": 289877,
+      "sha256": "0e2f5b6f065ed49a1dbd1ec8832d18358d9db4a3f082a6ab13bb8afbe735dbb1"
+    },
+    {
+      "path": "community_map-foundry-media-100.json",
+      "bytes": 12966,
+      "sha256": "1169c51c238dc92c1a80cfede4f907281281e781fb3b557056b6e14f40aae5f6"
+    },
+    {
+      "path": "community_map-foundry-media-100.png",
+      "bytes": 315489,
+      "sha256": "a198b41393a1de7b6fca408c1178634d70c7d67b866d4d7e79577eac33a46da5"
+    },
+    {
+      "path": "community_map-foundry-menu-index.json",
+      "bytes": 5204,
+      "sha256": "6f98a5df353360ce6d9982e3919778375f9345db9f905adff57edbafcea99581"
+    },
+    {
+      "path": "community_map-foundry-menu-index.png",
+      "bytes": 288271,
+      "sha256": "9580d671a99e6c29f78d9358ead89ece84fcc10e786b45e5ce3d2add5cb32285"
+    },
+    {
+      "path": "community_map-foundry-menu-search-shared-input-200.json",
+      "bytes": 4869,
+      "sha256": "a00f37e9d86ecf62c590b2acaf084ae6ced15491d6890a231080a733982d4a0e"
+    },
+    {
+      "path": "community_map-foundry-menu-search-shared-input-200.png",
+      "bytes": 353780,
+      "sha256": "2bd0790b9a2b5ecaf2ed805bde948c799a39e1747e590a6ff4ade9dcd6ec6359"
+    },
+    {
+      "path": "community_map-foundry-message-actions.json",
+      "bytes": 13077,
+      "sha256": "d6b2fb002591532286e5dc9d3c85b3cea877f5a293ce0cdbf5cf1528a626c911"
+    },
+    {
+      "path": "community_map-foundry-message-actions.png",
+      "bytes": 377366,
+      "sha256": "38a3a6895677ae3864422c556ee09ef0262980fcbb09b1a8590e264a33b05c05"
+    },
+    {
+      "path": "community_map-foundry-moderation.json",
+      "bytes": 4094,
+      "sha256": "15153f4dcd8b52eea2c728696afb65630c49ab145afc059a4061595f8816e358"
+    },
+    {
+      "path": "community_map-foundry-moderation.png",
+      "bytes": 269296,
+      "sha256": "def2a3a7586ac82b8ad6fb865bd36b342380d2b924f4f649354c55d9493b4eb5"
+    },
+    {
+      "path": "community_map-foundry-origin.json",
+      "bytes": 40,
+      "sha256": "00e2b3d433d4569d151a28c5d7b60688a706f28811f723bd5acdbfa3f1d442f3"
+    },
+    {
+      "path": "community_map-foundry-receipt.json",
+      "bytes": 304484,
+      "sha256": "b0584a6f70a3a4b016ecad0618aa98658952a0030ce36f6cb41bc8f4d6afe04b"
+    },
+    {
+      "path": "community_map-foundry-report-note-shared-input-200.json",
+      "bytes": 1602,
+      "sha256": "c66ab23bb8a3ee25768c68f31c01e506eba2142b237d8d96cc3f7ab1807ff030"
+    },
+    {
+      "path": "community_map-foundry-report-note-shared-input-200.png",
+      "bytes": 357316,
+      "sha256": "f83cb88a74425fbda0ad9862fc7395b8892f3633470c97ef72613ed6ee239bf4"
+    },
+    {
+      "path": "community_map-foundry-studio-color-shared-input-200.json",
+      "bytes": 7754,
+      "sha256": "500df5b836074a3fabfeeb619ec8d6d42f59b4198ecede1cb4d8c6bdcba76c9c"
+    },
+    {
+      "path": "community_map-foundry-studio-color-shared-input-200.png",
+      "bytes": 442804,
+      "sha256": "d73ed222aad17ac5eda0e4aa72fc3385bf47ae9d66b02260fa732ebcc56fd747"
+    },
+    {
+      "path": "community_map-foundry-studio-preview-100.json",
+      "bytes": 5839,
+      "sha256": "4db5605c6cb89ddce0d3e44af639d141957e9532dfaff37f6ee80ff2f8aac253"
+    },
+    {
+      "path": "community_map-foundry-studio-preview-100.png",
+      "bytes": 451771,
+      "sha256": "e622f78d960dbeb352e02030df25a14a7497ed18267c0ea0e730c31891b21004"
+    },
+    {
+      "path": "community_map-foundry-studio-preview-200.json",
+      "bytes": 5828,
+      "sha256": "9bca7e31d6dd2571cb8c79e4ad7b595e3f7e8644483c59de10faadd8efd66339"
+    },
+    {
+      "path": "community_map-foundry-studio-preview-200.png",
+      "bytes": 465141,
+      "sha256": "e0b7f3881d46ef6e4202f3228d4f7742e2f1c859c3fba4e06c83e71f358683bc"
+    },
+    {
+      "path": "community_map-porcelain-access-100.json",
+      "bytes": 3630,
+      "sha256": "14c3f6d5dd6bf0af6d797d38b6fa14ce0131fb2aa4dd775cb0bf158f681e29ad"
+    },
+    {
+      "path": "community_map-porcelain-access-100.png",
+      "bytes": 311592,
+      "sha256": "1d21a831327514858656c7ce71e06846711fd061f3b71f106b0514715e45b977"
+    },
+    {
+      "path": "community_map-porcelain-access-200.json",
+      "bytes": 2193,
+      "sha256": "b638622b9ca249e9dd7d4a2de4ae09b666a012884fe691d16a3b11cac1cd4c4f"
+    },
+    {
+      "path": "community_map-porcelain-access-200.png",
+      "bytes": 342863,
+      "sha256": "a8e344721a946b1fe31af8048b5293abe2df9a78e1e3de55b319eb2e5dbe6659"
+    },
+    {
+      "path": "community_map-porcelain-channel-search-100-keyboard.json",
+      "bytes": 6934,
+      "sha256": "6fd17a63c1e968c6bbb1ab9ef17035d01b96524da8027d317358ba36df93a9b4"
+    },
+    {
+      "path": "community_map-porcelain-channel-search-100-keyboard.png",
+      "bytes": 256448,
+      "sha256": "7761fb231f24f9a3d9013b024a501f4a0874f1087c6cdd35cf872232638bcf3e"
+    },
+    {
+      "path": "community_map-porcelain-channel-search-200-keyboard.json",
+      "bytes": 5183,
+      "sha256": "8653d0e1600975ad25b7d9cdeaa76f0e8e1806ea02dbe7b4ed048d5a88b0f840"
+    },
+    {
+      "path": "community_map-porcelain-channel-search-200-keyboard.png",
+      "bytes": 277616,
+      "sha256": "89a45258db929390b1b399b390f3ca992169994feb305c7ead6d8ca6e4cd8072"
+    },
+    {
+      "path": "community_map-porcelain-composer-100-keyboard.json",
+      "bytes": 12624,
+      "sha256": "9987a8aaa6e31418400542b4e6b77f07677c2571d8cdaba4dc6ffcbe2ff03430"
+    },
+    {
+      "path": "community_map-porcelain-composer-100-keyboard.png",
+      "bytes": 284538,
+      "sha256": "1c2416351b5a203ae1def13c21a2ad6ba88ee2c0b9270984fc9bcfe8f34b3dbd"
+    },
+    {
+      "path": "community_map-porcelain-composer-200-keyboard.json",
+      "bytes": 10418,
+      "sha256": "59efb7125aee3a0cc836bbd22d26eb57889dd0d5ecb1d01b40a95949c96f0bb2"
+    },
+    {
+      "path": "community_map-porcelain-composer-200-keyboard.png",
+      "bytes": 268815,
+      "sha256": "80fda1c44c87511fd80deb3ee8cd5003a6a8b66155d96d499202aa31092c8692"
+    },
+    {
+      "path": "community_map-porcelain-context-material-100.json",
+      "bytes": 13677,
+      "sha256": "3e919270ab2167cbbef197a51d888fb51c850f7926fd8a7e9a01bac4e38c7d2e"
+    },
+    {
+      "path": "community_map-porcelain-context-material-100.png",
+      "bytes": 276091,
+      "sha256": "04dc287f5fd708172f83ca749df0092a7651046b4d87bc74b3792be788225fe2"
+    },
+    {
+      "path": "community_map-porcelain-context-material-200.json",
+      "bytes": 12271,
+      "sha256": "f1b4a3da5ebf240523a9182e3572502a0b5cc2055ae8c126fc17fbbcef847159"
+    },
+    {
+      "path": "community_map-porcelain-context-material-200.png",
+      "bytes": 333890,
+      "sha256": "8917850c7885d652401fb517c2833de384a8e6040ef42bd24bae74a2a9dabfbc"
+    },
+    {
+      "path": "community_map-porcelain-context-people-100.json",
+      "bytes": 13817,
+      "sha256": "978232adbcd4a935d8ce8ae122cf799554c8a32a98a74f00330480a424af1e55"
+    },
+    {
+      "path": "community_map-porcelain-context-people-100.png",
+      "bytes": 341455,
+      "sha256": "66b83123510cdc36b878a20584952b6558661f3444d68435e31a174ef778e266"
+    },
+    {
+      "path": "community_map-porcelain-context-people-200.json",
+      "bytes": 12314,
+      "sha256": "0a5216acbfda0457387428d853a077207b1b8c9e507b2d083bc8f5cfc30ffe34"
+    },
+    {
+      "path": "community_map-porcelain-context-people-200.png",
+      "bytes": 413294,
+      "sha256": "17326210205fee160a42c6ea9e2a50703c510733a3f05412d9bb1075c7fd614c"
+    },
+    {
+      "path": "community_map-porcelain-context-references-100.json",
+      "bytes": 13984,
+      "sha256": "ea5a15480e0dd209c7179c2fe5fe2a830f43ccb8729c8d263b4cb5b2b2ece812"
+    },
+    {
+      "path": "community_map-porcelain-context-references-100.png",
+      "bytes": 321556,
+      "sha256": "1780691ca33cf233cfd56801fcd8cb183f0b478e356caddb534c43477254b3a3"
+    },
+    {
+      "path": "community_map-porcelain-context-references-200.json",
+      "bytes": 12478,
+      "sha256": "6690fd6361b6b505be919895305839cdba9c6846208ca4d5c4aa3e6c6a6c86dc"
+    },
+    {
+      "path": "community_map-porcelain-context-references-200.png",
+      "bytes": 396043,
+      "sha256": "803cfaaa4f042a0a750e12583d9891f26c3b51195e48171afbab59e2b7818e45"
+    },
+    {
+      "path": "community_map-porcelain-conversation-100.json",
+      "bytes": 11996,
+      "sha256": "6ef87beb460e6ce3180390ebacb76d63308ac1696473073f97f386a3e84daf8d"
+    },
+    {
+      "path": "community_map-porcelain-conversation-100.png",
+      "bytes": 403311,
+      "sha256": "22436b73b00651d4d0646ff9ccf4c3cbf5606153bbea47dfd1f67884d9aa24ee"
+    },
+    {
+      "path": "community_map-porcelain-conversation-200.json",
+      "bytes": 10123,
+      "sha256": "79fc48b1c48cf15f606eb29465832b3f3d64e3f5bfa3028fdb0a6cff906998f0"
+    },
+    {
+      "path": "community_map-porcelain-conversation-200.png",
+      "bytes": 355916,
+      "sha256": "1875e752b04e1b9cac9c78a69b01df5087072d8af06bba47ab48fd9e99a55a97"
+    },
+    {
+      "path": "community_map-porcelain-floor-100.json",
+      "bytes": 6922,
+      "sha256": "ec77cb89eb406238c7f65d965c052d01961386c3b83f983c4f88d604ab43ad56"
+    },
+    {
+      "path": "community_map-porcelain-floor-100.png",
+      "bytes": 393385,
+      "sha256": "8a07d1967210a4c7a3f4834a467cbab40dd347761b7b50e225f911cb3f0e4b5b"
+    },
+    {
+      "path": "community_map-porcelain-floor-200.json",
+      "bytes": 5154,
+      "sha256": "0b36821222c816e19641a74e5a563a5d4e0f0f76628e806c83c238f3bacd3926"
+    },
+    {
+      "path": "community_map-porcelain-floor-200.png",
+      "bytes": 388518,
+      "sha256": "c3ccc28158dddf79a08d2204253bd82f86cb9fe793302b9023b8c02d8a678dc1"
+    },
+    {
+      "path": "community_map-porcelain-gif-search-shared-input-200.json",
+      "bytes": 27398,
+      "sha256": "1af7879d294da3a4fcd834aad281118e608eaa47b88a6a62ae7c98877dfa21f9"
+    },
+    {
+      "path": "community_map-porcelain-gif-search-shared-input-200.png",
+      "bytes": 306428,
+      "sha256": "df2fd3292c175761d55aacb6309b958c80cdc9ed61f89954e0c84f849c92d3c9"
+    },
+    {
+      "path": "community_map-porcelain-history-100.json",
+      "bytes": 16710,
+      "sha256": "f68f59592afe959dcb822cfa89fcdbcd09b6a0c2408b6e0b16dabdaef47e5995"
+    },
+    {
+      "path": "community_map-porcelain-history-100.png",
+      "bytes": 408284,
+      "sha256": "0bf63f9890a8d182454e757da7f06fd6ec121838fd5d06a63f2da55d2942ae93"
+    },
+    {
+      "path": "community_map-porcelain-history.json",
+      "bytes": 161,
+      "sha256": "250003d795283ecf896d4227bf5774fc8be317201f8c0967e8e75e314dc4fea7"
+    },
+    {
+      "path": "community_map-porcelain-inline-edit-shared-input-200.json",
+      "bytes": 11418,
+      "sha256": "55e56814bf79a9639b17c2e1589e94028d4038c85b90e871b19ab73224e13f7a"
+    },
+    {
+      "path": "community_map-porcelain-inline-edit-shared-input-200.png",
+      "bytes": 299523,
+      "sha256": "ddf4a6fc74e28fda2e3e17c1b47f848778b638230663bf0d3c40df75a0cc1575"
+    },
+    {
+      "path": "community_map-porcelain-media-100.json",
+      "bytes": 13037,
+      "sha256": "14ebc26eb0344b04d45b39903d5633e1ded608f9233cf6f042a8c06a246b3b9a"
+    },
+    {
+      "path": "community_map-porcelain-media-100.png",
+      "bytes": 326936,
+      "sha256": "f9344580cbf3238e68af70a800bcf1053258b8ebef00a41ac3181e60ec95e9e8"
+    },
+    {
+      "path": "community_map-porcelain-menu-index.json",
+      "bytes": 5502,
+      "sha256": "9bb19b67d4feefa072bdad753a170d3fbb26e752e0d3fa0bdd718d9b31cced12"
+    },
+    {
+      "path": "community_map-porcelain-menu-index.png",
+      "bytes": 306992,
+      "sha256": "bf02bbec0d4bd37999fde6908139edc220f6e6be5fbfb01273f7bdfabdaf129c"
+    },
+    {
+      "path": "community_map-porcelain-menu-search-shared-input-200.json",
+      "bytes": 5121,
+      "sha256": "ab9af83a3344a76ab276d47a938eae38e838c7cd64e55a83ad6843b28e952e91"
+    },
+    {
+      "path": "community_map-porcelain-menu-search-shared-input-200.png",
+      "bytes": 372471,
+      "sha256": "e1cffb7c342090ef96237c6bc8bfc2ade2634b840801412335fb902d95cfc392"
+    },
+    {
+      "path": "community_map-porcelain-message-actions.json",
+      "bytes": 13148,
+      "sha256": "3619fafbb1ce070277c1eed66203077f6f70f85a4aa68ee7d7d0b281f0d9b2f8"
+    },
+    {
+      "path": "community_map-porcelain-message-actions.png",
+      "bytes": 420630,
+      "sha256": "b0403b12703586357c21d4a70b1f4987dbf79397e9bafc6770d042bcf185cb61"
+    },
+    {
+      "path": "community_map-porcelain-moderation.json",
+      "bytes": 4271,
+      "sha256": "553eca98607ebc8ad69c267e5a70d5d2aa77077e5c4bd41036b0e2d3e4f89098"
+    },
+    {
+      "path": "community_map-porcelain-moderation.png",
+      "bytes": 291683,
+      "sha256": "94ae8b298bb6eab5ad962d221717f83f6def328dd26e17984fda2584d09f2afb"
+    },
+    {
+      "path": "community_map-porcelain-origin.json",
+      "bytes": 40,
+      "sha256": "1b7fbaa2522c48d3017847001dbb2509592343eddcc242ea0ccbaa560a564b25"
+    },
+    {
+      "path": "community_map-porcelain-receipt.json",
+      "bytes": 307184,
+      "sha256": "26ca54418dbb74d27515ba8527ce4271da03665da365604373d4157adc6f3f09"
+    },
+    {
+      "path": "community_map-porcelain-report-note-shared-input-200.json",
+      "bytes": 1624,
+      "sha256": "3ab1798eee3eebf83c22074935beda92bbed1f349bcc7f9d1f316f87e13ad6f9"
+    },
+    {
+      "path": "community_map-porcelain-report-note-shared-input-200.png",
+      "bytes": 373354,
+      "sha256": "42ef462c7dde0e48ec8e542f95876f1068a876c9b06849b4d48ec64abef3b15e"
+    },
+    {
+      "path": "community_map-porcelain-studio-color-shared-input-200.json",
+      "bytes": 8184,
+      "sha256": "3500cff3cb6bf72166657ee8307c6bd06e15ee495fadfc0944dbfc0aa7b749cd"
+    },
+    {
+      "path": "community_map-porcelain-studio-color-shared-input-200.png",
+      "bytes": 480366,
+      "sha256": "08ce77c8e713444daa0790bd8b495d19c0d9f00dc1060e58698e6209f6eb00aa"
+    },
+    {
+      "path": "community_map-porcelain-studio-preview-100.json",
+      "bytes": 6122,
+      "sha256": "dc34612393a1669efa3e33668f7facd6703f51456c64b5fa62986d723a01dc85"
+    },
+    {
+      "path": "community_map-porcelain-studio-preview-100.png",
+      "bytes": 553681,
+      "sha256": "98557bf3f365f61790a7782a00fae5fe64e6ea627a59be2ec8f8e9c5c17c8ef7"
+    },
+    {
+      "path": "community_map-porcelain-studio-preview-200.json",
+      "bytes": 6120,
+      "sha256": "2e7991eed6308c9f977a02a1d0dd1bffda70b5b85e33d7bfdc89c4de138ad8f2"
+    },
+    {
+      "path": "community_map-porcelain-studio-preview-200.png",
+      "bytes": 550696,
+      "sha256": "5c7f4cd56848e36fdf718e9f4b3512cab972f79e6883efb8422dd83f8e7ded42"
+    },
+    {
+      "path": "composition.json",
+      "bytes": 468,
+      "sha256": "b81d477fa7b823e54fd69b960a305923ee4fcd5425119bd1926485a20072235a"
+    },
+    {
+      "path": "copy-before-profile.json",
+      "bytes": 1109,
+      "sha256": "0b055ec51c83b255c84a0411637572f48826c79fb5c10d60f3df9c49c9541233"
+    },
+    {
+      "path": "copy-before-restore.json",
+      "bytes": 1109,
+      "sha256": "8f0fc20f36278c7659221d505f32d635f0681b7c15f48c3c94d269a14e694a54"
+    },
+    {
+      "path": "creator-contrast.js",
+      "bytes": 4404,
+      "sha256": "2dd1aa78f3e59e9e8be0601afbc852bf05cc5ba06d62da21cf6e1d6a29748f54"
+    },
+    {
+      "path": "creator.py",
+      "bytes": 502,
+      "sha256": "31462e7a5f192e612dae7f43b7393840aef0b2405f2cefcc6ff31fad3f9cdea0"
+    },
+    {
+      "path": "current-hub-inspection.json",
+      "bytes": 11642,
+      "sha256": "1c3d325204ee7d2752a4528c0257741123070cb02121841925fc4977534029f9"
+    },
+    {
+      "path": "extra-community_map-foundry-activity-100.json",
+      "bytes": 2177,
+      "sha256": "1bae7e718e44d309cc6347dda97902b1bf194835db0d2c4bc22ea3978a31afb8"
+    },
+    {
+      "path": "extra-community_map-foundry-activity-100.png",
+      "bytes": 210059,
+      "sha256": "307be3ed21a62d99ecf41e8f0594c205a98024ae27ac338595b01943bd80bfba"
+    },
+    {
+      "path": "extra-community_map-foundry-activity-200.json",
+      "bytes": 2186,
+      "sha256": "5ecfb9572ebd866095973c635123c733a6838cdd061b50d668880c71c45d9ed1"
+    },
+    {
+      "path": "extra-community_map-foundry-activity-200.png",
+      "bytes": 276656,
+      "sha256": "6c79da86ddf3643d7699b5bc89271a546060b23047e419404914b54bf07b0c87"
+    },
+    {
+      "path": "extra-community_map-foundry-root-before-exit.png",
+      "bytes": 377007,
+      "sha256": "ccdd67ca684c253fef17402a60caf665ff1ee27a796227098bbd8f0d10f7a851"
+    },
+    {
+      "path": "extra-community_map-foundry-root-exit.json",
+      "bytes": 253,
+      "sha256": "5e54ce1895fc82d5b0c9e6443a722e4fe1e7e57010fd458f349e4ab7a014ab7d"
+    },
+    {
+      "path": "extra-stage_forward_rail-porcelain-activity-100.json",
+      "bytes": 2250,
+      "sha256": "6673e877c0ecae041a7bf20c89a68913dc37af853c884a8b39fbc61dbf7851a4"
+    },
+    {
+      "path": "extra-stage_forward_rail-porcelain-activity-100.png",
+      "bytes": 223042,
+      "sha256": "d4bf15f42e842cf79d61d58ff1c92507a799b0f61e864d771614b3cde3c628eb"
+    },
+    {
+      "path": "extra-stage_forward_rail-porcelain-activity-200.json",
+      "bytes": 2265,
+      "sha256": "f81e85615807e39980f9cb74c7ace2706d10ebd35eb453a1b505612a943c64a3"
+    },
+    {
+      "path": "extra-stage_forward_rail-porcelain-activity-200.png",
+      "bytes": 288933,
+      "sha256": "608e29208e922eaab4eef8cebec0a82a064a16ac32bd4b6ab79a6863128ed145"
+    },
+    {
+      "path": "extra-stage_forward_rail-porcelain-root-before-exit.png",
+      "bytes": 345762,
+      "sha256": "fa89781a4ae6cd30c6286a947ddd13faac80b6560bb8207442219a09e3631759"
+    },
+    {
+      "path": "extra-stage_forward_rail-porcelain-root-exit.json",
+      "bytes": 260,
+      "sha256": "e932f7eb1980c7f21764cabfbc4612047452bbf3b2193ec3e6e2f73511fbdcae"
+    },
+    {
+      "path": "extra-switchboard-foundry-activity-100.json",
+      "bytes": 2175,
+      "sha256": "dd096909ef2901996469b7032b69a9bc2eb3cacd416e6f26181bc3ff6a210d95"
+    },
+    {
+      "path": "extra-switchboard-foundry-activity-100.png",
+      "bytes": 210277,
+      "sha256": "77292d59078127ac3943767b388d0e4ea7a3a1cc68f33e966c510eb3c6e56ba7"
+    },
+    {
+      "path": "extra-switchboard-foundry-activity-200.json",
+      "bytes": 2184,
+      "sha256": "f757646d46c72da19e7d2ffa6ee1c7339caf16fef9c317144b9b2db45d7ccc01"
+    },
+    {
+      "path": "extra-switchboard-foundry-activity-200.png",
+      "bytes": 276879,
+      "sha256": "33e658f03448fb44a7912480d9bcb69fe50a861272edf55d88e35a34aed67f9f"
+    },
+    {
+      "path": "extra-switchboard-foundry-root-before-exit.png",
+      "bytes": 314987,
+      "sha256": "a7f3db8aa96dd3e75d6512098aa54925dc146826cc6ef83d671d6defdb2fe594"
+    },
+    {
+      "path": "extra-switchboard-foundry-root-exit.json",
+      "bytes": 251,
+      "sha256": "af9eada35bff342f1b4b4c56229d901ddf75d1c5cfe0020e72d5311b60dd7e1e"
+    },
+    {
+      "path": "fixture-assets-0.json",
+      "bytes": 1749,
+      "sha256": "a210184c2acde9c9c9b2af8a3b6688985a32548a66e4352baa6959c77479c9f3"
+    },
+    {
+      "path": "fixture-assets-108.json",
+      "bytes": 1810,
+      "sha256": "ad95557c3367d4c43d33bb8d26b434db68c22863fb15c718114ba526100f8b87"
+    },
+    {
+      "path": "fixture-assets-12.json",
+      "bytes": 1775,
+      "sha256": "9b74a7de241b45d4e69c74b391e3f05f00e48e79729e43b8a8e0924a3ab7e1ea"
+    },
+    {
+      "path": "fixture-assets-120.json",
+      "bytes": 2112,
+      "sha256": "fcbd0dfca885a7f3e97261fbd3993f9bec50bd63e608f8f9cf8b895cad0b626e"
+    },
+    {
+      "path": "fixture-assets-132.json",
+      "bytes": 2051,
+      "sha256": "b6ca37baa3a15fa185d8eadee8609a773035716c7d6441cd02a42eab6ef22653"
+    },
+    {
+      "path": "fixture-assets-144.json",
+      "bytes": 1282,
+      "sha256": "fe416d763568bd62cdad69464f2b741a31a5e21623359b98bf2b43fca8a91c5c"
+    },
+    {
+      "path": "fixture-assets-24.json",
+      "bytes": 1692,
+      "sha256": "dac69a03557ee02e150bc708fe4778823a8de694e010daab6fd2c8a8f10184d5"
+    },
+    {
+      "path": "fixture-assets-36.json",
+      "bytes": 1791,
+      "sha256": "c8bacd486258b0efb64ea6168c35bdd6336fb33f0d73a354e3d62fab71d009bd"
+    },
+    {
+      "path": "fixture-assets-48.json",
+      "bytes": 1770,
+      "sha256": "fd3b873e6890030dae86e3ac5a17bfb258895feb8deb8bc6a57164e865ca3440"
+    },
+    {
+      "path": "fixture-assets-60.json",
+      "bytes": 1757,
+      "sha256": "541171b7b4305b797237fe234e7b4d814807a83bbceb2925801e7770b2cd24e7"
+    },
+    {
+      "path": "fixture-assets-72.json",
+      "bytes": 1945,
+      "sha256": "a5b4f78665449bbf7ca75878bf9304f05f4821d38bfaa2bb5580a41e9c3b2ad8"
+    },
+    {
+      "path": "fixture-assets-84.json",
+      "bytes": 2195,
+      "sha256": "b6c2e45da9a42450f4172ba51ee6823161a0b11dc2d15e8b5ad51f0e2d2474fc"
+    },
+    {
+      "path": "fixture-assets-96.json",
+      "bytes": 1955,
+      "sha256": "862b4101e31f11cdbb2c38931a5f1176742ce3b8e3122123079f1d2ef2c50a5d"
+    },
+    {
+      "path": "fixture-assets.js",
+      "bytes": 18299,
+      "sha256": "f819b9e30adb8a37dbb3427a52eae12ee157f9a96428dac5ac4687736376bb7d"
+    },
+    {
+      "path": "fixture-installed-assets.json",
+      "bytes": 26848,
+      "sha256": "86b53be4ca60847af4184e9a5dfc651d8c37d1cd820076b42a2c38e33c5a5955"
+    },
+    {
+      "path": "fixture-media-bridge.js",
+      "bytes": 981,
+      "sha256": "8df61b8aa39cd308611cfea9662d4f087b8e2e1df21b6e527b85d59a83f44b4c"
+    },
+    {
+      "path": "fixture-xcode-summary.txt",
+      "bytes": 22,
+      "sha256": "3144fff8b32af1ef1bea4d15edb9c066c2f84da91ecacf049ab13d6cf64de4da"
+    },
+    {
+      "path": "fresh-real-preservation-before-profile.json",
+      "bytes": 1165,
+      "sha256": "2dd3773d9a9bf51e53fec7453f7c0d43621d5fb779b5c3aec6bb6caacd5b75df"
+    },
+    {
+      "path": "fresh-real-preservation.json",
+      "bytes": 1165,
+      "sha256": "cddf3734d7a4042a7440849bc661d2025daa1cebe14a2ca291ce3366f951ef73"
+    },
+    {
+      "path": "geometry.js",
+      "bytes": 2265,
+      "sha256": "2e43ef7d457f7f48368c362301f7f2d3de71aa099071454e7d4bf2bca785dae8"
+    },
+    {
+      "path": "hub-arrival-inspect.png",
+      "bytes": 314957,
+      "sha256": "bff131f6e9ec8b106f2fc0fa29c969c97602cda3f3df77641bc52b05952a60a3"
+    },
+    {
+      "path": "hub-geometry-full.js",
+      "bytes": 5865,
+      "sha256": "d5c5a197635d64bce4494963afae1b5524de049ace50e284e3ecb609d80e5022"
+    },
+    {
+      "path": "hub-geometry.js",
+      "bytes": 2393,
+      "sha256": "89203be030d743da0f5d1184ed9ca57e6a056cbc411e873f6242cc6e9876c91e"
+    },
+    {
+      "path": "hub-tail.py",
+      "bytes": 4179,
+      "sha256": "e9d01098d85aab5a55a88a46a6ce8fd2a8ff6894e62adcf3cb443b5cc4921826"
+    },
+    {
+      "path": "hub.py",
+      "bytes": 6222,
+      "sha256": "d526227e2c1fc7fa9b766ae47f388a69dcc898bef138432acaf475894064d5a4"
+    },
+    {
+      "path": "icon-contrast.js",
+      "bytes": 1425,
+      "sha256": "9dd0a6e7d56525212ba076fffe335ea32dfcc4ec4893036c13dbb6e63c4520d2"
+    },
+    {
+      "path": "independent-control-probe.txt",
+      "bytes": 2847,
+      "sha256": "8ecd98192737e1698608ce692597c6cea8cf7bdfc1bac5be8cb4531f97a845ca"
+    },
+    {
+      "path": "inspect-current.py",
+      "bytes": 509,
+      "sha256": "0d2c3ade23c2cf72288e18cac401df9c6f205222e880296eebaa157c08a6c27c"
+    },
+    {
+      "path": "inspector-stream.py",
+      "bytes": 1534,
+      "sha256": "822b0e0e16ec8d377d468f73d52e6d3e70b9c6f62ddfd9152b100a4c729932e4"
+    },
+    {
+      "path": "install-fixture.json",
+      "bytes": 1024,
+      "sha256": "8f40873fa393458a6c397982e8c3c4402a33074748561b60b00dee9e92bc0343"
+    },
+    {
+      "path": "install-ordinary.json",
+      "bytes": 1095,
+      "sha256": "21cbdf7cd182008e3b83601b12c8ca8b80a4177a817998ea93d926244ba65183"
+    },
+    {
+      "path": "install-profile-fixture.json",
+      "bytes": 1048,
+      "sha256": "ebd5a3bf4e652490ab660ac2bef47833e945c5fc45cf5acb38675d6aff69b458"
+    },
+    {
+      "path": "large-text-inspector-check.json",
+      "bytes": 5602,
+      "sha256": "296eccc4465da179299ff963343e9f594fe1b960ba0daccd5fc09dc4f0a793cc"
+    },
+    {
+      "path": "legal.txt",
+      "bytes": 181,
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b"
+    },
+    {
+      "path": "make-board.py",
+      "bytes": 2656,
+      "sha256": "7ffd95a49eab0ac2dd42055b7b3307023f5f5e7e43f8151da244f8f16be6d8e9"
+    },
+    {
+      "path": "make-profile-probe.py",
+      "bytes": 2860,
+      "sha256": "d289511844aaec67f6c3516d3b280ad9f0d887391226f280b26912406bd6bcad"
+    },
+    {
+      "path": "make-review-probe.py",
+      "bytes": 1945,
+      "sha256": "44e057418f422f7c912fc083f4252a920594bfa1f2fa5e2872a56e169d4d4ac8"
+    },
+    {
+      "path": "mandatory-contracts.txt",
+      "bytes": 1843,
+      "sha256": "ceb6c2f9baab8e9d5737dfda47a530c8131ebd3779d97c70499dcac34210e3eb"
+    },
+    {
+      "path": "message-delta.diff.gz",
+      "bytes": 3398,
+      "sha256": "c63a641cafe26487785a9e10fba1a45b804a812f3f415e6179fc704506349bfd"
+    },
+    {
+      "path": "native-events.jsonl",
+      "bytes": 744411,
+      "sha256": "88f3d89c6006c1fc04b5cdf843ad95e0c0abe18077dc34c9474aac3c3b71a662"
+    },
+    {
+      "path": "native-verification.json",
+      "bytes": 258024,
+      "sha256": "2dd8cb5bfcdfb3b80a20d84ba886035d4ccf69918d6be78a05d5b470f285a575"
+    },
+    {
+      "path": "ordinary-assets-0.json",
+      "bytes": 1745,
+      "sha256": "d98676c1039d2347cd0ac5a3757cc56701349324e3d279e1df49e65d76be08f4"
+    },
+    {
+      "path": "ordinary-assets-108.json",
+      "bytes": 1830,
+      "sha256": "d931e20e862acfb7c13433878cc010b7038fa32eeb548ce8fd37dec7b357d8cd"
+    },
+    {
+      "path": "ordinary-assets-12.json",
+      "bytes": 1771,
+      "sha256": "f986bfde46f34f058ba6472a525fac3757ae2de181b8b6a8df5ad02e765e93ba"
+    },
+    {
+      "path": "ordinary-assets-120.json",
+      "bytes": 2115,
+      "sha256": "5d3ebc6fa13e9fd42f9bbdb34d73f657396a96dbb68448da521e4dd7fd5778f0"
+    },
+    {
+      "path": "ordinary-assets-132.json",
+      "bytes": 2033,
+      "sha256": "c6b6242b6f41f0467873aaaa7ac7f9942ad37fc70341c9c6ca211b6dacea81bf"
+    },
+    {
+      "path": "ordinary-assets-144.json",
+      "bytes": 1122,
+      "sha256": "8cc5536a1d9daf3c4db83792aa42955e09711551c917035e24742cbb52d5f253"
+    },
+    {
+      "path": "ordinary-assets-24.json",
+      "bytes": 1693,
+      "sha256": "4bbf1828daad509a8fdc26841101676e5ee5784da8a85a176931707b89e146dd"
+    },
+    {
+      "path": "ordinary-assets-36.json",
+      "bytes": 1797,
+      "sha256": "36eda3345420b682e83f230386fbe949ffb3cf71d949a30c851c1ebdc87354d8"
+    },
+    {
+      "path": "ordinary-assets-48.json",
+      "bytes": 1755,
+      "sha256": "af7671f3cbb0b6bae699f42ef490fbcf8b25f1ccb014b0affd45f1eac8f6e118"
+    },
+    {
+      "path": "ordinary-assets-60.json",
+      "bytes": 1765,
+      "sha256": "32eb70d517b3a9e4961cf0d349da01f675ae6aa421bf6b847900ab595ee1fb6e"
+    },
+    {
+      "path": "ordinary-assets-72.json",
+      "bytes": 1955,
+      "sha256": "b2b6907b7880ebc40568904781ff68926a34b439e649261fccfeb45c9aa577bb"
+    },
+    {
+      "path": "ordinary-assets-84.json",
+      "bytes": 2199,
+      "sha256": "1545079bd93b4a1f79328885515ce98348a83bc6dab17a079dec1dcae86784b4"
+    },
+    {
+      "path": "ordinary-assets-96.json",
+      "bytes": 1928,
+      "sha256": "d8558ec3b2ccc335e7c84d5f54c542fd5e3eff65d7eb3ab0bcfca8699355e495"
+    },
+    {
+      "path": "ordinary-assets.js",
+      "bytes": 18205,
+      "sha256": "e4f02fc11a1dfd35d1cfe8ef062efef65dbe3e6a555ecd81748ba21a6aefbf37"
+    },
+    {
+      "path": "ordinary-cleanup.json",
+      "bytes": 195,
+      "sha256": "9a9d276e48b942e4ca64fc46ffa57003187db0c38c98432ad4e9f95ef7c0c28b"
+    },
+    {
+      "path": "ordinary-installed-assets.json",
+      "bytes": 26692,
+      "sha256": "8435467264cc1824632404989f656403677ad66995815c9e7fd24fcbe3ace4f6"
+    },
+    {
+      "path": "phone.py",
+      "bytes": 6476,
+      "sha256": "1dc7f2d11a441e2f6c6e774d210b7cb96389356fb09f3da0e42a7197404cf966"
+    },
+    {
+      "path": "pre-profile-app-state.json",
+      "bytes": 29,
+      "sha256": "3e3f67aed1c38ad7474e298ec9fc02a2b5d92b0c6a2711e5a03d46056426be45"
+    },
+    {
+      "path": "pre-profile-lock.json",
+      "bytes": 657,
+      "sha256": "3c2bcfd90f48ecaec5884f809b6165bc89e6ca9391be04d6da1b5b45efb34d4a"
+    },
+    {
+      "path": "pre-profile-screen.json",
+      "bytes": 221,
+      "sha256": "a0ab7eaf9469be3c6deb333de12664857d029023f9ea5e659a8fded6845785bc"
+    },
+    {
+      "path": "pre-profile.sh",
+      "bytes": 1259,
+      "sha256": "33c822323402fbcc932b9f1cea89e200ac744886d6ae3e49560ec27d8263048d"
+    },
+    {
+      "path": "pre-restore-app-state.json",
+      "bytes": 29,
+      "sha256": "3e3f67aed1c38ad7474e298ec9fc02a2b5d92b0c6a2711e5a03d46056426be45"
+    },
+    {
+      "path": "pre-restore-lock.json",
+      "bytes": 657,
+      "sha256": "3ea8bde3137892e9bdbdcc86030b60629c8e6ce423524494ee7a08791477aa65"
+    },
+    {
+      "path": "pre-restore-screen.json",
+      "bytes": 221,
+      "sha256": "1303b7fd246cd49b9a867441d76625fe510efc1ded8e793004d50aafea6e1c70"
+    },
+    {
+      "path": "pre-restore.sh",
+      "bytes": 1209,
+      "sha256": "9d8eb1203e07c1a944b083e3ddfe13dc7112325e899e41a9fc1b99260040dfb3"
+    },
+    {
+      "path": "preinstall-lock.json",
+      "bytes": 622,
+      "sha256": "43c62f6dddbddaf613bb880b968d44f5441ecb68cd308238ee03bb2ad3ed3227"
+    },
+    {
+      "path": "preservation-receipt.json",
+      "bytes": 841,
+      "sha256": "2e0cc25dbcd2efe9b7798a4a09ab1827dc19b6fe3268efbfca597c40f7e583ff"
+    },
+    {
+      "path": "preservation.js",
+      "bytes": 2749,
+      "sha256": "365b67031a31637d1d127986eafecf3dec6f4feefa5bfd67e5c904a27d3563b1"
+    },
+    {
+      "path": "preview-verification.json",
+      "bytes": 237,
+      "sha256": "0ff9b9aab7a2da001a2985ed6d6dcf1bb3289b060022f5771a5550e052b7d33e"
+    },
+    {
+      "path": "profile-fixture-assets-0.json",
+      "bytes": 1749,
+      "sha256": "b36c291e193013506359c98062cb2806499cafa96642d33c6c07b6559143dc8f"
+    },
+    {
+      "path": "profile-fixture-assets-108.json",
+      "bytes": 1810,
+      "sha256": "409f472e455cf2e0b946e84eb15a68ca1e2102830b93b4cb9893264a1e93ee2c"
+    },
+    {
+      "path": "profile-fixture-assets-12.json",
+      "bytes": 1775,
+      "sha256": "e9e963712c31b0a630eea02ac8357c6c6188ad396788d16bca8a55da4e445227"
+    },
+    {
+      "path": "profile-fixture-assets-120.json",
+      "bytes": 2112,
+      "sha256": "a8b6960fbe27181ff42ac8bd43a816dca30e955a0d06638dbf45caec057a4bbc"
+    },
+    {
+      "path": "profile-fixture-assets-132.json",
+      "bytes": 2051,
+      "sha256": "0212289ba0ae0c174839848c8a69a63b6cfb17dc85abbd48971c6621a59a0c6e"
+    },
+    {
+      "path": "profile-fixture-assets-144.json",
+      "bytes": 1282,
+      "sha256": "ac42614e47b31c6880b44727da474eed31cbe443dc3d02616c515196deea01dc"
+    },
+    {
+      "path": "profile-fixture-assets-24.json",
+      "bytes": 1692,
+      "sha256": "ad9ff8a093bb6f1b2e70506d602b582d8ade17b7c05c0e77eccd5b2ebe3cb063"
+    },
+    {
+      "path": "profile-fixture-assets-36.json",
+      "bytes": 1791,
+      "sha256": "c52a2f2ca2922883f0d815d1dd7d4818fe2d7855b026a0563b0b3cfe0bf10196"
+    },
+    {
+      "path": "profile-fixture-assets-48.json",
+      "bytes": 1770,
+      "sha256": "bf6cdfc567f6e226b6cb75943116e700291dc35a62dbbd043a3206a6a14b79bd"
+    },
+    {
+      "path": "profile-fixture-assets-60.json",
+      "bytes": 1757,
+      "sha256": "8073a2c29ddc41d362482f9da5d6fd003bbc87bdcc89d307ac1142d3d8dbd0d0"
+    },
+    {
+      "path": "profile-fixture-assets-72.json",
+      "bytes": 1945,
+      "sha256": "8fb664108751664ef89faeed088030b46f1208f0a676dcf42923b82ba91a7542"
+    },
+    {
+      "path": "profile-fixture-assets-84.json",
+      "bytes": 2195,
+      "sha256": "fa430b7262f64292d3f0ad8d277ebf5e05e30bf9567e71fbb1adbed7751cc3b1"
+    },
+    {
+      "path": "profile-fixture-assets-96.json",
+      "bytes": 1955,
+      "sha256": "f7ae088bc370cafccf8a07dc9ebae1321041b08ae342ca156beb9c817f6c9d77"
+    },
+    {
+      "path": "profile-fixture-assets.js",
+      "bytes": 18299,
+      "sha256": "c423b85040c62b5abf98cba6453fc3ab1dcab5adb27915358096fa6c7152d532"
+    },
+    {
+      "path": "profile-fixture-installed-assets.json",
+      "bytes": 26848,
+      "sha256": "bf2e0bd93c9620eeb30a6ad4b33114240d161841877eb7c84138dd14985eaf6f"
+    },
+    {
+      "path": "profile-fixture-probe.txt",
+      "bytes": 800,
+      "sha256": "a3cff6b49ac1b8ccbe5da755dd9a195c409b2f237c00653f3de8ef2a19fcad69"
+    },
+    {
+      "path": "profile-foundry-about-100-field0-keyboard.json",
+      "bytes": 8843,
+      "sha256": "120c1e46b7a62c237cdf48a6c12ee235a1b303adc44677fa1f6b4475bef6a916"
+    },
+    {
+      "path": "profile-foundry-about-100-field0-keyboard.png",
+      "bytes": 255524,
+      "sha256": "799fe84b80b451c6d2fce414aa5a917e32f802ae4988af3c39e36b9d5ed5dbe9"
+    },
+    {
+      "path": "profile-foundry-about-100.json",
+      "bytes": 8743,
+      "sha256": "fa5e130aa13960fa2cc33ab7a8d32c818cfbde8ccc5dfcdef7c5dc1c00caffbb"
+    },
+    {
+      "path": "profile-foundry-about-100.png",
+      "bytes": 235837,
+      "sha256": "775c100b6b9ea8b6c861474cca3ec0fe9cce2b9088fd1431c1c2de253031740b"
+    },
+    {
+      "path": "profile-foundry-about-200-field0-keyboard.json",
+      "bytes": 8806,
+      "sha256": "8598636076de3c7d18c0ca60235383dfd35478850124761ba3cb1083550bcae2"
+    },
+    {
+      "path": "profile-foundry-about-200-field0-keyboard.png",
+      "bytes": 361693,
+      "sha256": "cadcd05ab73c82ebfbd71e501415f9f6e6651890183dcb691c3070e37b19d231"
+    },
+    {
+      "path": "profile-foundry-about-200.json",
+      "bytes": 8711,
+      "sha256": "f1055fa68b0c702743c4eaf5a0d73d4871548ad617bb4f1c231f8e59af377d10"
+    },
+    {
+      "path": "profile-foundry-about-200.png",
+      "bytes": 327880,
+      "sha256": "72e3559c7f5b5e12dbb8ee93c8767ee41b13afdfabeeb233c488034fbffdb06b"
+    },
+    {
+      "path": "profile-foundry-identity-100-field0-keyboard.json",
+      "bytes": 10797,
+      "sha256": "9b98cf67aa1641dc16c11e0f9522767eba13db8534e9dea6d841bced2c2f09d5"
+    },
+    {
+      "path": "profile-foundry-identity-100-field0-keyboard.png",
+      "bytes": 361414,
+      "sha256": "5992493d163f4b1d374173a69b7215c6ab85eefbfb22b034c247019f39eb435a"
+    },
+    {
+      "path": "profile-foundry-identity-100.json",
+      "bytes": 10747,
+      "sha256": "3350219686e21f69dfd2ed8d3d2d9de92bf7885e7ca691a50011110346e2c07f"
+    },
+    {
+      "path": "profile-foundry-identity-100.png",
+      "bytes": 380304,
+      "sha256": "0c00da42004a41606d698d68db770a98a6bbc603eba303a65aa1a15b60263c7c"
+    },
+    {
+      "path": "profile-foundry-identity-200-field0-keyboard.json",
+      "bytes": 9939,
+      "sha256": "1482fed718ab3958ffe01f68464fccc0031706b4409732745d63639c3eb02efd"
+    },
+    {
+      "path": "profile-foundry-identity-200-field0-keyboard.png",
+      "bytes": 387237,
+      "sha256": "15dd17d0e21bc4b64f6dadaed04034e5e9b9a18a2928412c8522684a2b4b6d43"
+    },
+    {
+      "path": "profile-foundry-identity-200.json",
+      "bytes": 9893,
+      "sha256": "751310bee8bd38ed5e4ad5d98b7d2c00a7e7b79d82ac5dddb94a31bcf2f65398"
+    },
+    {
+      "path": "profile-foundry-identity-200.png",
+      "bytes": 435821,
+      "sha256": "f2c2f95798437642f494966de7a937cfa473421ee4ca0e22cae61f3aff119913"
+    },
+    {
+      "path": "profile-foundry-profile-100-field0-keyboard.json",
+      "bytes": 19355,
+      "sha256": "ecced6288b2ecb4e5ea1aa5ff9467ad687f6daa40a122ed9e9a9f1c0633792cb"
+    },
+    {
+      "path": "profile-foundry-profile-100-field0-keyboard.png",
+      "bytes": 324101,
+      "sha256": "c33a7500057292b354c07f20b5c78ebabc059aec89c5e97aa49d78219001c69a"
+    },
+    {
+      "path": "profile-foundry-profile-100-field1-keyboard.json",
+      "bytes": 19343,
+      "sha256": "ba5c7254e52056f0c36ef08a8c3b55a0608c78d9d2f312e8c7fe6fd7a8350423"
+    },
+    {
+      "path": "profile-foundry-profile-100-field1-keyboard.png",
+      "bytes": 328662,
+      "sha256": "ec0dbec8ccb76f35cdec6e9f482ece3368504df495b49c8e81b995cbb04c00a1"
+    },
+    {
+      "path": "profile-foundry-profile-100-field2-keyboard.json",
+      "bytes": 19358,
+      "sha256": "c8949964da3609979a7c2109baac64f9b7bc04a830f9c57661d1677ff137a173"
+    },
+    {
+      "path": "profile-foundry-profile-100-field2-keyboard.png",
+      "bytes": 325003,
+      "sha256": "326e115ac02b6889979f5ccc0ad14dad9d8badedaf7edb695ca4e58524936791"
+    },
+    {
+      "path": "profile-foundry-profile-100-field3-keyboard.json",
+      "bytes": 19716,
+      "sha256": "244684352fef94dbb9a43f00d53f41c507ed14d31a735c2657be836c4e4463f5"
+    },
+    {
+      "path": "profile-foundry-profile-100-field3-keyboard.png",
+      "bytes": 344513,
+      "sha256": "57f7ce29daab868d35c4d53fcd0421c3a8d582e01cac88e74958b1fba6d28cde"
+    },
+    {
+      "path": "profile-foundry-profile-100-field4-keyboard.json",
+      "bytes": 19731,
+      "sha256": "38167544ce3c9a0b03fb97a1f9c2253fafb3750339a32199c2b0d0a68a2e240a"
+    },
+    {
+      "path": "profile-foundry-profile-100-field4-keyboard.png",
+      "bytes": 341123,
+      "sha256": "6f875fdf91781019a6e7d2cb4ae514268c415a453434e58b000dc6958ac51b45"
+    },
+    {
+      "path": "profile-foundry-profile-100.json",
+      "bytes": 19296,
+      "sha256": "5549f0a6aacfcafb6bdfb0b2f2ea8290698cb51640e9df46cccf124bae5052f0"
+    },
+    {
+      "path": "profile-foundry-profile-100.png",
+      "bytes": 349141,
+      "sha256": "0f7f245b751bc9a98672c72ea0b4813f25c7ac96cb65f791ebe30bf57665f9cd"
+    },
+    {
+      "path": "profile-foundry-profile-200-field0-keyboard.json",
+      "bytes": 18258,
+      "sha256": "735f40dcf2da006e6bc7dfec560da91f93a3e9b0e10fe07794df230afe2f4525"
+    },
+    {
+      "path": "profile-foundry-profile-200-field0-keyboard.png",
+      "bytes": 363416,
+      "sha256": "905da4f2d1db0582261a2779cbf717c0523159cf2516eb5c2843a9393361041e"
+    },
+    {
+      "path": "profile-foundry-profile-200-field1-keyboard.json",
+      "bytes": 18240,
+      "sha256": "8bb76ba72312b550324aa4088d1b375846c5b169415170d0aca75d673bb0984a"
+    },
+    {
+      "path": "profile-foundry-profile-200-field1-keyboard.png",
+      "bytes": 366979,
+      "sha256": "73120b687558850332d5d72a65ddd5d4ccf3d5c0e2481f884e37f9371ed8a19a"
+    },
+    {
+      "path": "profile-foundry-profile-200-field2-keyboard.json",
+      "bytes": 18267,
+      "sha256": "b3e4f4a5cbce7751b56be3b05cd691195ad86d57bf91c68423259fdda23d68a7"
+    },
+    {
+      "path": "profile-foundry-profile-200-field2-keyboard.png",
+      "bytes": 364040,
+      "sha256": "daed9624bb68d9ed0ab8aa0413d6e4c82b8b95b75ffbd16e8c81808f0fe2b90d"
+    },
+    {
+      "path": "profile-foundry-profile-200-field3-keyboard.json",
+      "bytes": 17503,
+      "sha256": "f79a3b126cb872d18928d6b52d27a88daba46f1295249e8cd882cd3603ca1067"
+    },
+    {
+      "path": "profile-foundry-profile-200-field3-keyboard.png",
+      "bytes": 379735,
+      "sha256": "9e7ab810519ae9b417ece9dff7aa57589aecc8b9d9dc7c6ac8864a23c7e596e6"
+    },
+    {
+      "path": "profile-foundry-profile-200-field4-keyboard.json",
+      "bytes": 15520,
+      "sha256": "708abf465ab1940a77d16b89f6d76bb605686500e8354fbf424b6795bdb19f9e"
+    },
+    {
+      "path": "profile-foundry-profile-200-field4-keyboard.png",
+      "bytes": 387772,
+      "sha256": "265b82d5ef68472f2fb0e05dea0c67baa1a1128545e31c11e37262c8158e8d91"
+    },
+    {
+      "path": "profile-foundry-profile-200.json",
+      "bytes": 18194,
+      "sha256": "846939e31cc436980cd93aa88450609946090fe675810ad40862bcfbeed7c223"
+    },
+    {
+      "path": "profile-foundry-profile-200.png",
+      "bytes": 377336,
+      "sha256": "430aa5e37fdb9db8fa696e7d7d8c016d58c814733d0848fdd68ffde78776929b"
+    },
+    {
+      "path": "profile-foundry-view-100.json",
+      "bytes": 4119,
+      "sha256": "1ea008a63a528c2143df4ba1061e0ab5405f6a4f0316040470ecafb5da2210a4"
+    },
+    {
+      "path": "profile-foundry-view-100.png",
+      "bytes": 347863,
+      "sha256": "e9e577a86e382393047a6a7396c0be99ccf201fd63e507d14d3f241658388415"
+    },
+    {
+      "path": "profile-foundry-view-200.json",
+      "bytes": 4131,
+      "sha256": "33343898b74f4c137e2fc91ce6dec1ed85242e2eaa9107d2ab8ed799ce13ffe4"
+    },
+    {
+      "path": "profile-foundry-view-200.png",
+      "bytes": 449694,
+      "sha256": "a3172d597b43c952880a52f2ea1d7540d8a052579bdce4a4c1354818e63a23f8"
+    },
+    {
+      "path": "profile-foundry-what-100-field0-keyboard.json",
+      "bytes": 12253,
+      "sha256": "d08bd5443910a4611922ff5487867960da2b4691c6ca887a9dd1ac06caf2096e"
+    },
+    {
+      "path": "profile-foundry-what-100-field0-keyboard.png",
+      "bytes": 295382,
+      "sha256": "099ef3161aacb84ea198902cbd4de12c2fb4bd294f435e4e0e8ddf5109b8d5a4"
+    },
+    {
+      "path": "profile-foundry-what-100-field1-keyboard.json",
+      "bytes": 12270,
+      "sha256": "692376814753e5c92bd07b725726c1c67df88aea6c21862cf22aeb4b1bf9892f"
+    },
+    {
+      "path": "profile-foundry-what-100-field1-keyboard.png",
+      "bytes": 295243,
+      "sha256": "0a774e3a696c6add29ae852a5f5087ebbbe27c2990e821e4faa61548b1d6be89"
+    },
+    {
+      "path": "profile-foundry-what-100-field2-keyboard.json",
+      "bytes": 12260,
+      "sha256": "2dc3ba5c82ab7fbe7b8b0755493565d06a444099fb144a05714ec25eda7224ad"
+    },
+    {
+      "path": "profile-foundry-what-100-field2-keyboard.png",
+      "bytes": 299415,
+      "sha256": "8e393002f90c64eea923a2dd5a5b538066b7a930efc838302ea77cbce401f16f"
+    },
+    {
+      "path": "profile-foundry-what-100.json",
+      "bytes": 12202,
+      "sha256": "52fee00f754134e7329b26d94804e89eb1ac5fe6b2f2cbd417153de4849f1411"
+    },
+    {
+      "path": "profile-foundry-what-100.png",
+      "bytes": 290138,
+      "sha256": "bf8bfe22043c4d6d3aaafeb754e622f322ef956548b14a1ecf00991acf91b61a"
+    },
+    {
+      "path": "profile-foundry-what-200-field0-keyboard.json",
+      "bytes": 12206,
+      "sha256": "a561672451fae8fc54da92abb3d08f61463504ea20b79168e87ca10a7aedb284"
+    },
+    {
+      "path": "profile-foundry-what-200-field0-keyboard.png",
+      "bytes": 366652,
+      "sha256": "d7cefc22e414391645e8afa2e37e65717691059d01c70471a09e8c39d53dda69"
+    },
+    {
+      "path": "profile-foundry-what-200-field1-keyboard.json",
+      "bytes": 12221,
+      "sha256": "3187fd74903eef466cc408d2f31c10315c1ebce88ae147cdf041aab8df2d92cb"
+    },
+    {
+      "path": "profile-foundry-what-200-field1-keyboard.png",
+      "bytes": 368084,
+      "sha256": "b8c3df952e21e960abab3ae6569d071e3dd7c70bd25b80f0f1fbfbbda8e69604"
+    },
+    {
+      "path": "profile-foundry-what-200-field2-keyboard.json",
+      "bytes": 12211,
+      "sha256": "d193b2b67234cde27214fdd731fd232037b922f36006d586579b47fdf510e787"
+    },
+    {
+      "path": "profile-foundry-what-200-field2-keyboard.png",
+      "bytes": 366157,
+      "sha256": "71bf3777571b1903159e139774f56b9b829998503a2adb6b76b163c267dc5006"
+    },
+    {
+      "path": "profile-foundry-what-200.json",
+      "bytes": 12159,
+      "sha256": "1b545efeba1c42b5b38c9db02a0162bf2a1388c28e454e6a5e8ca17fdcbaa6dc"
+    },
+    {
+      "path": "profile-foundry-what-200.png",
+      "bytes": 362931,
+      "sha256": "04c7386129ddd54cf1bfa662dd91f3c1f09fca75a8307c9206464ac3297fed0f"
+    },
+    {
+      "path": "profile-porcelain-about-100-field0-keyboard.json",
+      "bytes": 8793,
+      "sha256": "e8a993bd94b304f373c00de191819bef478f205223b825cf43f1e113a4dc4f7f"
+    },
+    {
+      "path": "profile-porcelain-about-100-field0-keyboard.png",
+      "bytes": 255856,
+      "sha256": "d10f4294e377e4783efb61436bf01ec8f155abf69ac5353e68fa2abfb34f4733"
+    },
+    {
+      "path": "profile-porcelain-about-100.json",
+      "bytes": 8693,
+      "sha256": "445d3418abff2233d85970ae3081782a36e4bb67a10e96c500e92a2f3fc52b57"
+    },
+    {
+      "path": "profile-porcelain-about-100.png",
+      "bytes": 236159,
+      "sha256": "e7f93f96101e1bfa08e82cbcc45902bb71c89b4c191f9c13427d2cae314a9846"
+    },
+    {
+      "path": "profile-porcelain-about-200-field0-keyboard.json",
+      "bytes": 8756,
+      "sha256": "b1a1eba6ccd05372147e55c4b3e811dffe80467a0a917cba03f7744c062d0a2c"
+    },
+    {
+      "path": "profile-porcelain-about-200-field0-keyboard.png",
+      "bytes": 361929,
+      "sha256": "1b1d2970b3eb7c03cc5d74e20146caefc192402b6bc843467866ff84bade90d6"
+    },
+    {
+      "path": "profile-porcelain-about-200.json",
+      "bytes": 8661,
+      "sha256": "260f7ccd4f820291ec879a19d6da9fc3792a883dd481a8ae6e385d1170938c2e"
+    },
+    {
+      "path": "profile-porcelain-about-200.png",
+      "bytes": 328135,
+      "sha256": "705c1a9604c3ca929714518585dea972c27f62e51c5e81936104ee6bb6a9cc3b"
+    },
+    {
+      "path": "profile-porcelain-identity-100-field0-keyboard.json",
+      "bytes": 10747,
+      "sha256": "ef5e73a3c941210a92bdbcb2cccf23a2d8f2648ffc4a6b50c6ea201308dbdc55"
+    },
+    {
+      "path": "profile-porcelain-identity-100-field0-keyboard.png",
+      "bytes": 361527,
+      "sha256": "244699ce2fc2d8ef9c52b85657c1c2ab0fa4a38ce4d7b3ffae86fe01475a9728"
+    },
+    {
+      "path": "profile-porcelain-identity-100.json",
+      "bytes": 10697,
+      "sha256": "7444e9c62777baef578c1356410253a019004fddaa1763489f3fe212f2bd5b33"
+    },
+    {
+      "path": "profile-porcelain-identity-100.png",
+      "bytes": 380429,
+      "sha256": "38fea776d050bb20edea501731dc2aac5fd50f9ecfbc4985d94481f9d91dd5a1"
+    },
+    {
+      "path": "profile-porcelain-identity-200-field0-keyboard.json",
+      "bytes": 9889,
+      "sha256": "53e222c5c5321d32733fd665ec9dab8a85fe49ecef02c12e6ef03d41da462f90"
+    },
+    {
+      "path": "profile-porcelain-identity-200-field0-keyboard.png",
+      "bytes": 387493,
+      "sha256": "1146ff106c41f9971ee0e7e2d2a4ea46f210d6f72dce0306e90b82b9304b4a72"
+    },
+    {
+      "path": "profile-porcelain-identity-200.json",
+      "bytes": 9843,
+      "sha256": "f66d155c80e5ff28ed4bcbc9ae2cf5a39832a283b697fdc6c71e67b0cfb30271"
+    },
+    {
+      "path": "profile-porcelain-identity-200.png",
+      "bytes": 436029,
+      "sha256": "039075e4fc6fd07de676933c9cb1c9c71fd00db794ee7eb89364fdcd9ced0a82"
+    },
+    {
+      "path": "profile-porcelain-profile-100-field0-keyboard.json",
+      "bytes": 19305,
+      "sha256": "84424c1ad904e62ede942cebb8e31df69d349214ea9035c262bff33a5e8574d0"
+    },
+    {
+      "path": "profile-porcelain-profile-100-field0-keyboard.png",
+      "bytes": 324319,
+      "sha256": "02730aa70caaf5ddfd9a33ff689c73b8fe1bffc75969aec79fe740712ea94ec8"
+    },
+    {
+      "path": "profile-porcelain-profile-100-field1-keyboard.json",
+      "bytes": 19293,
+      "sha256": "3350ad40e6b6f6c17d215838b13ca7af40add2122bca8c2e198315d88f2b9358"
+    },
+    {
+      "path": "profile-porcelain-profile-100-field1-keyboard.png",
+      "bytes": 328697,
+      "sha256": "134334b0598a726cd5b8ade0cc34db436cad69db714769f37e201a9793868bd0"
+    },
+    {
+      "path": "profile-porcelain-profile-100-field2-keyboard.json",
+      "bytes": 19308,
+      "sha256": "fef5be2f4302da993295885203c7a67977e46b9b4bdeb26490c17ec0a144ca13"
+    },
+    {
+      "path": "profile-porcelain-profile-100-field2-keyboard.png",
+      "bytes": 325010,
+      "sha256": "da0d48e6dec8eaf916173ffb971159ce3dd026684124002aaa5d2b82a7443041"
+    },
+    {
+      "path": "profile-porcelain-profile-100-field3-keyboard.json",
+      "bytes": 19666,
+      "sha256": "c7c3b80910480d69ca9c27ca9d320ae059e9cf2dcf2b32b958cb89c7ce5fdb94"
+    },
+    {
+      "path": "profile-porcelain-profile-100-field3-keyboard.png",
+      "bytes": 345247,
+      "sha256": "bf3184e9ce77f1ea6d431537027f9980ca701e62a1af6a976c8653980473a065"
+    },
+    {
+      "path": "profile-porcelain-profile-100-field4-keyboard.json",
+      "bytes": 19681,
+      "sha256": "bab8b1a86a339e0243c586e9bc72e459cec09250234789d87c022ddd1f19b17c"
+    },
+    {
+      "path": "profile-porcelain-profile-100-field4-keyboard.png",
+      "bytes": 342332,
+      "sha256": "2113b1d6076b1a98d3af38766727277f0c12da2e742fd3718b89f66e2d44ab7c"
+    },
+    {
+      "path": "profile-porcelain-profile-100.json",
+      "bytes": 19246,
+      "sha256": "578ddd037aa30d9ca7309e7e8d8178fff0c9035c4e3fbbe99efc51aab21d4e9f"
+    },
+    {
+      "path": "profile-porcelain-profile-100.png",
+      "bytes": 349349,
+      "sha256": "160cf73834ce3a7c589e9eadb3a3526bddea017aefcb33d2ff410e624b32d450"
+    },
+    {
+      "path": "profile-porcelain-profile-200-field0-keyboard.json",
+      "bytes": 18208,
+      "sha256": "d5d9e44707af8dbc5539f1cd1c4bcef90b6357a327d4b61bc173deaedf9a8f44"
+    },
+    {
+      "path": "profile-porcelain-profile-200-field0-keyboard.png",
+      "bytes": 365787,
+      "sha256": "2fbf06d086ff42f39ef3be2b71f3916ff282012f2091c69e3266f323f2d5f8e5"
+    },
+    {
+      "path": "profile-porcelain-profile-200-field1-keyboard.json",
+      "bytes": 18190,
+      "sha256": "f0c87c3e34d4f3f02baafecf39598e8131e3f3bab8169b83df854f5b89668d29"
+    },
+    {
+      "path": "profile-porcelain-profile-200-field1-keyboard.png",
+      "bytes": 368927,
+      "sha256": "1c59b407dde4dd0a5e0f61fda734b38021e449fda2f6adbc7749544fb1c044b6"
+    },
+    {
+      "path": "profile-porcelain-profile-200-field2-keyboard.json",
+      "bytes": 18217,
+      "sha256": "8837bb3eedad64eb68e4a97a44fd1ed750685101b2c0c2f03a0857b389f6d7ff"
+    },
+    {
+      "path": "profile-porcelain-profile-200-field2-keyboard.png",
+      "bytes": 365383,
+      "sha256": "652b000d00a0e42d0b5bebd414880e9bd38316cf8c84b613cfd06baf3acf874e"
+    },
+    {
+      "path": "profile-porcelain-profile-200-field3-keyboard.json",
+      "bytes": 17453,
+      "sha256": "fa990c3c4c7a809af73169c3791ad354715eaefa9c441ec0c453c7cb24c5d021"
+    },
+    {
+      "path": "profile-porcelain-profile-200-field3-keyboard.png",
+      "bytes": 378368,
+      "sha256": "334cdb3d6cff8fb0f8812ee3c3177884238c424f63a7d61eeaabc588a6e16e50"
+    },
+    {
+      "path": "profile-porcelain-profile-200-field4-keyboard.json",
+      "bytes": 16667,
+      "sha256": "9f09ec53232257bbc0ae5897cb04b12bed6432e4395f3aa52d391b1ab92eb18f"
+    },
+    {
+      "path": "profile-porcelain-profile-200-field4-keyboard.png",
+      "bytes": 384650,
+      "sha256": "a049b5137a207e00c27cfe5b61b4ab02d1ff7828881f4160432be7eb964cb310"
+    },
+    {
+      "path": "profile-porcelain-profile-200.json",
+      "bytes": 18144,
+      "sha256": "845bc24a92ce31a30c5529b6804779faece601d6a5a6e25346948d4d06cd1c35"
+    },
+    {
+      "path": "profile-porcelain-profile-200.png",
+      "bytes": 377702,
+      "sha256": "fa4f8fd92e9d88343fc0e4593c3ba979d371570426162ba328938f6323144b19"
+    },
+    {
+      "path": "profile-porcelain-view-100.json",
+      "bytes": 4069,
+      "sha256": "6831bade1e3309064a8ebeb91607b637f109026d562297f67f25d05118e7f88c"
+    },
+    {
+      "path": "profile-porcelain-view-100.png",
+      "bytes": 348288,
+      "sha256": "74ee9b167d3ac1a7315a8a6970c97dcfa15634992917f8954be70dbaad8cc76a"
+    },
+    {
+      "path": "profile-porcelain-view-200.json",
+      "bytes": 4081,
+      "sha256": "14ab04315080abc17160803c502b4495a603d24111dfa84ed46759deb03faba4"
+    },
+    {
+      "path": "profile-porcelain-view-200.png",
+      "bytes": 450479,
+      "sha256": "7e6d03efab96daada22ec98cd32874398ca9f4d4d7c13367c1c9cbb61bb25fdf"
+    },
+    {
+      "path": "profile-porcelain-what-100-field0-keyboard.json",
+      "bytes": 12203,
+      "sha256": "8538892138197e82456fcd7c23b8a5b35a7ffd57e162eebb4ffee4ea7734f528"
+    },
+    {
+      "path": "profile-porcelain-what-100-field0-keyboard.png",
+      "bytes": 295485,
+      "sha256": "20be36f7469a1f04ef4873458f80d4642f1d9fb9a16dcd8e130c79a0c9f6cfbf"
+    },
+    {
+      "path": "profile-porcelain-what-100-field1-keyboard.json",
+      "bytes": 12220,
+      "sha256": "e7c01a90a944d413914ef042755babdb41db96add1f0685782090d208882e650"
+    },
+    {
+      "path": "profile-porcelain-what-100-field1-keyboard.png",
+      "bytes": 295319,
+      "sha256": "adb907b1e0e42684a9a09a448e01881f060af0fb4fbd074884a7716e51644935"
+    },
+    {
+      "path": "profile-porcelain-what-100-field2-keyboard.json",
+      "bytes": 12210,
+      "sha256": "28df3304bcbf4da20947f646b7de2004a2511e6336b66893d24aa4f955288c6c"
+    },
+    {
+      "path": "profile-porcelain-what-100-field2-keyboard.png",
+      "bytes": 299527,
+      "sha256": "f790349925f99d79120c4b6b47709d12838be736780072bb1415fe133a4b54c5"
+    },
+    {
+      "path": "profile-porcelain-what-100.json",
+      "bytes": 12152,
+      "sha256": "4cd699c115b076bfd49fcce82b5df339247a7064c31621b159ef47e23c055f9c"
+    },
+    {
+      "path": "profile-porcelain-what-100.png",
+      "bytes": 290142,
+      "sha256": "dab8e269ed0f7e98345902f88239ef3b5f3dc4da33847838e6b9f78973d4c1c7"
+    },
+    {
+      "path": "profile-porcelain-what-200-field0-keyboard.json",
+      "bytes": 12156,
+      "sha256": "059551127f7428ad43aea1f6cf042984d70eda7e35e6089a41fa008df70c0518"
+    },
+    {
+      "path": "profile-porcelain-what-200-field0-keyboard.png",
+      "bytes": 366869,
+      "sha256": "50573bb0493a8938f33859ae7ced39ccb830ac06547b6b695067164605d3c9c7"
+    },
+    {
+      "path": "profile-porcelain-what-200-field1-keyboard.json",
+      "bytes": 12171,
+      "sha256": "8eba5222957217aad0d9f8393d015c8ccfcbc415cf6f7ee9cf1decb94351664f"
+    },
+    {
+      "path": "profile-porcelain-what-200-field1-keyboard.png",
+      "bytes": 368251,
+      "sha256": "6979d550d92652eaf04dad962cdaa806930c88d91d8edf099239d614c3bda797"
+    },
+    {
+      "path": "profile-porcelain-what-200-field2-keyboard.json",
+      "bytes": 12161,
+      "sha256": "e82cf64ae97b7989b303ac0ec11f1dfbc1347f0bf3e5b51f8d64a027eba0c009"
+    },
+    {
+      "path": "profile-porcelain-what-200-field2-keyboard.png",
+      "bytes": 366259,
+      "sha256": "eed6f40b7b576e65bcce657c4fb83b28c71ab56696decc6f7839981a92687fa3"
+    },
+    {
+      "path": "profile-porcelain-what-200.json",
+      "bytes": 12109,
+      "sha256": "b06ba65b42651c6524a8465545697685113121fa3f97db77548f40db55db9649"
+    },
+    {
+      "path": "profile-porcelain-what-200.png",
+      "bytes": 363098,
+      "sha256": "fd392d0fb60d47a2b5e85a5bbe967d00e961c0d8388d9b1512b166829a270a4b"
+    },
+    {
+      "path": "profile-summary.json",
+      "bytes": 55618,
+      "sha256": "1db7943b56244c360573ecad7138e6cde99eb1c23d14e23e6310eac40401dfbd"
+    },
+    {
+      "path": "profile-summary.py",
+      "bytes": 1690,
+      "sha256": "ea454bc29ab4d95f2324baefd15bf23297105e04cf0ea20854dcb3cba85914ec"
+    },
+    {
+      "path": "profile.py",
+      "bytes": 3687,
+      "sha256": "e73e6ee4b43b02700c67ce2c828ab29094fba0159ce7baef79a1347d42be9d6a"
+    },
+    {
+      "path": "reader-preview.py",
+      "bytes": 1644,
+      "sha256": "870d5221fc46ad6e9e236b6f82d33525170e58711bcd211436f4ac1aa9881a6c"
+    },
+    {
+      "path": "return-feed.json",
+      "bytes": 354,
+      "sha256": "8b6008ac18a9e2f486716e0ae754066445111ab674ce1aef2feab21da5e2676a"
+    },
+    {
+      "path": "return-feed.py",
+      "bytes": 1043,
+      "sha256": "0cf389e5017dc38b8ee15ccae3225fcbe5c36f087f2dde124a36a4c0c2270334"
+    },
+    {
+      "path": "review-android.py",
+      "bytes": 2533,
+      "sha256": "2ddf1c2a5555ccee200776ed03673246eebcc998e7f7ff06a78dd2103a862a8e"
+    },
+    {
+      "path": "review-board.html",
+      "bytes": 8687,
+      "sha256": "8ddec26059fdb38fb08c8e3d3150b1c171561e3950c0b3fb0e6894ac43184963"
+    },
+    {
+      "path": "role-and-tasks.py",
+      "bytes": 2742,
+      "sha256": "631bca7ef51ec8a4a2bbf5b5a092459d71b921d46b165cd0ae61688460d5c257"
+    },
+    {
+      "path": "roles-member-foundry-index-100.json",
+      "bytes": 3237,
+      "sha256": "529e229b24e257d56675b9743b4f750147b2d8a5b8ab342e01dd2eaf2e51d4e0"
+    },
+    {
+      "path": "roles-member-foundry-index-100.png",
+      "bytes": 218642,
+      "sha256": "064eadbc56a6588a4a58e40d652c681303744d28fbbae66c8c056205d9987aa1"
+    },
+    {
+      "path": "roles-member-foundry-index-200.json",
+      "bytes": 3354,
+      "sha256": "45104d6bbd0ae70cf9aff6da53b7321c5e81d0b7fc36aa1b4002a519d996a54c"
+    },
+    {
+      "path": "roles-member-foundry-index-200.png",
+      "bytes": 269734,
+      "sha256": "992fcac221b5537cad0860b8bcd563e8f06af12bb88531a9087717b8d0ac7a17"
+    },
+    {
+      "path": "roles-member-porcelain-index-100.json",
+      "bytes": 3374,
+      "sha256": "11ac74535c9a37f1e9ca84bf9404814d97067e11875537cb457f21d2c3388e72"
+    },
+    {
+      "path": "roles-member-porcelain-index-100.png",
+      "bytes": 232601,
+      "sha256": "3140b4ec387be8d61fbfd306833328e5df766ad59e163435c0607776d554e0ad"
+    },
+    {
+      "path": "roles-member-porcelain-index-200.json",
+      "bytes": 3491,
+      "sha256": "d64e140bd8a573fba47680ffa4028520996478af092a720e086e190a2591171d"
+    },
+    {
+      "path": "roles-member-porcelain-index-200.png",
+      "bytes": 282933,
+      "sha256": "6c4ee7820ac48139ae7bd26da6dc5f998cf23dc96ec5d6b9433e2552d6d3b373"
+    },
+    {
+      "path": "roles-owner-foundry-index-100.json",
+      "bytes": 6187,
+      "sha256": "c4fc99246233fb7336545dac3a940dc85b57dbcf1285db0e500faed4e96f14bf"
+    },
+    {
+      "path": "roles-owner-foundry-index-100.png",
+      "bytes": 288024,
+      "sha256": "f78a522c808e088ca6e894d5daa477de5959aafbb21da766d1cab7c914d2b38c"
+    },
+    {
+      "path": "roles-owner-foundry-index-200.json",
+      "bytes": 5686,
+      "sha256": "253ac8e11324d70cfe3cbf211813e1b8948ffa6edcc2db1862a2993fd3de9740"
+    },
+    {
+      "path": "roles-owner-foundry-index-200.png",
+      "bytes": 353528,
+      "sha256": "f2b4968bb0fb3865bf014d743c9f3cfd0fcdd9cff06eb728fac951729dd1ebd7"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel-100-field0.json",
+      "bytes": 4697,
+      "sha256": "a98bdb8fce358b0ad022d0964b1919118823790cf09e53e4b6d79b41301d4c05"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel-100-field0.png",
+      "bytes": 249950,
+      "sha256": "50e6bb3ae312a7f7d04273fec0db52e6895d37b35563a6e9684fa8f6a7cdda87"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel-100-field1.json",
+      "bytes": 4691,
+      "sha256": "26e5116bec0e7e192b9885e3b1c702dc95ea5efd936d9e9fe7c690e1c5cd543f"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel-100-field1.png",
+      "bytes": 238527,
+      "sha256": "bd3c42ef091183f44617224bc47e296463bf33d84c1414a2d2fd4dc7de612994"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel-100-field2.json",
+      "bytes": 4697,
+      "sha256": "d6713bf09a1483ff1063200771fb810246195d6f38c045df89eea77d99394574"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel-100-field2.png",
+      "bytes": 238846,
+      "sha256": "c080e456d59d11356a8eb96f6632fff5116407f61d7b18f758a9f5eb75ca2fd2"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel-200-field0.json",
+      "bytes": 3568,
+      "sha256": "988ae37a9ebfc75a585bdffe53b9c3a524a39edbd1c94b99bbfe8fb47690c10c"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel-200-field0.png",
+      "bytes": 254801,
+      "sha256": "b669e979fbbd674a991f5f63b7c7341ca81babe53603004350a05d06b5812985"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel-200-field1.json",
+      "bytes": 3574,
+      "sha256": "029f33e6a7f86828e24137b5af89a5250feeadc1b8da4c93dd3fcb262856a905"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel-200-field1.png",
+      "bytes": 255212,
+      "sha256": "bf4643cbd2e34fb3052c774a7156748fdb41a16b383c7299b53e5c96a5aec734"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel-200-field2.json",
+      "bytes": 3937,
+      "sha256": "3fcca262f7ea260ce38b0b034a0a3aaeb5e2a6a607ccfe0331a6285cb60a477c"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel-200-field2.png",
+      "bytes": 252036,
+      "sha256": "ba1c2d4b44a38fc6d6c98d09eac1902eedee8c9bad16978a4319eb15153c6812"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel.json",
+      "bytes": 4697,
+      "sha256": "12edef7a0f6aaaa0ee4bb10355ac2cd0cfdbd104b00c657b05b62d6e90d458b8"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-channel.png",
+      "bytes": 252513,
+      "sha256": "2d9260c8f8ae4ffe86b9a7903933250e7d8fc090f5beb0153c91533ce665d7b1"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-room-100-field0.json",
+      "bytes": 3189,
+      "sha256": "fb541b936512963b0c7d0bede22145fd8f9fc965c935558e3e31b9c9bf78a20b"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-room-100-field0.png",
+      "bytes": 242399,
+      "sha256": "3cdd53b394d74c880325d5aa4b810f7221eb55bb94e822dea18ca0b1b50b6649"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-room-100-field1.json",
+      "bytes": 3186,
+      "sha256": "496e2eedb783ab0d67878ad04cb6f65bbbb50b908de18e7d640974dd56af8b3c"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-room-100-field1.png",
+      "bytes": 230937,
+      "sha256": "d833c7155b96a09013b56f64f9f3640ab7895c4bde4b6155bbe44605848dd3fb"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-room-200-field0.json",
+      "bytes": 3199,
+      "sha256": "d81ede395b52c640b8003f3c26b659387608534c0af987536f490bf6f0635430"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-room-200-field0.png",
+      "bytes": 271143,
+      "sha256": "ce6d367f929612b32df0e16203224858bc1365330cd9ef5beaae1c5a36c369b3"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-room-200-field1.json",
+      "bytes": 3202,
+      "sha256": "91829e73ab75a8c377b1c19dbff784b8e5c2472ea9426d492e202fe975d740d0"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-room-200-field1.png",
+      "bytes": 271151,
+      "sha256": "af7442ca95ef2c8b355f73744ac8ed03c8360b601a171aedab73e6110ff18750"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-room.json",
+      "bytes": 3189,
+      "sha256": "61e87beb5eb863269721bc5b6a3eb85194679ad35438cd30e4e6b8a75a7d3b06"
+    },
+    {
+      "path": "roles-owner-foundry-owner-create-room.png",
+      "bytes": 247861,
+      "sha256": "6812dd43676538a7c9a9cdf09356824cf221f5f2d644ce27a7d996ddbc459fc7"
+    },
+    {
+      "path": "roles-owner-foundry-owner-edit-room-100-field0.json",
+      "bytes": 3201,
+      "sha256": "3d9dcdfbef54538e5027d4bee2e0ecefaad9920037f287d16456ef6922b67cc4"
+    },
+    {
+      "path": "roles-owner-foundry-owner-edit-room-100-field0.png",
+      "bytes": 223911,
+      "sha256": "1c621f2a1e1cdfbf7b77a4ce2491ac1048c5cf09ea40c5aa20ae6cbfb93cb1ba"
+    },
+    {
+      "path": "roles-owner-foundry-owner-edit-room-100-field1.json",
+      "bytes": 3207,
+      "sha256": "c01a3ae3175a4f06a9ae04021318c910733ae0217df754074f1eb23a7f133d84"
+    },
+    {
+      "path": "roles-owner-foundry-owner-edit-room-100-field1.png",
+      "bytes": 223936,
+      "sha256": "66fd38619b1abc8732b353d3eb038ef32678fb3c68c81048edd896e851f5cffa"
+    },
+    {
+      "path": "roles-owner-foundry-owner-edit-room-200-field0.json",
+      "bytes": 3241,
+      "sha256": "33531bb41e1861eebf33395d484205d286a17c1cc25742f45d592c02220b6fb7"
+    },
+    {
+      "path": "roles-owner-foundry-owner-edit-room-200-field0.png",
+      "bytes": 272085,
+      "sha256": "2cb67b5a167dddd74ab312e52b6726f822931f341ceb42a82f749d38227332f1"
+    },
+    {
+      "path": "roles-owner-foundry-owner-edit-room-200-field1.json",
+      "bytes": 3253,
+      "sha256": "a9594163732d6e15058a4c49e08fbe0cd8a6767d9872485d08877bc3f5c8efff"
+    },
+    {
+      "path": "roles-owner-foundry-owner-edit-room-200-field1.png",
+      "bytes": 271764,
+      "sha256": "8010d7017800531f72b43967a7b872b090ac65e2bd5e0f318cd2d4f1c46912a4"
+    },
+    {
+      "path": "roles-owner-foundry-owner-edit-room.json",
+      "bytes": 3179,
+      "sha256": "464f3152fa32ed0218f1106f72601bb50a2a6621d1ffb67388d5b5178ce97957"
+    },
+    {
+      "path": "roles-owner-foundry-owner-edit-room.png",
+      "bytes": 206253,
+      "sha256": "cbbdf6416ac9734422e50313ef1f2e9a110448ddc9515724326df19ac8f9176d"
+    },
+    {
+      "path": "roles-owner-porcelain-index-100.json",
+      "bytes": 6506,
+      "sha256": "d0370641773d145bbbab0b6b26191b76bb0a84d37e458ea042109ae8b62d98e3"
+    },
+    {
+      "path": "roles-owner-porcelain-index-100.png",
+      "bytes": 306626,
+      "sha256": "382c10acb77a2fc30a0ef323ddb30e1c7cc38ebd58b6adf972fd192d3b68b0f7"
+    },
+    {
+      "path": "roles-owner-porcelain-index-200.json",
+      "bytes": 5959,
+      "sha256": "b06de20222352550385367c8d0b6cf68cca24371fcf19126169a6a3b8407b53e"
+    },
+    {
+      "path": "roles-owner-porcelain-index-200.png",
+      "bytes": 372220,
+      "sha256": "2ae30879754b5923fe3bee214ffc043804ee4f6e5a3824c1b91e2c831efe90f0"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel-100-field0.json",
+      "bytes": 9195,
+      "sha256": "c6c6eea411fc2f683be125df5622c3d4a503374418321f69ef434018a77d574d"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel-100-field0.png",
+      "bytes": 264574,
+      "sha256": "687ab435478d83f58e9787e2b639219cb4eb012b6a3000cd5fd3c410cfb8a25e"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel-100-field1.json",
+      "bytes": 9189,
+      "sha256": "3dbbf35a4eddf6385fc528b81a4e2af2c495954beacf6621ad3da52fe9cf5d90"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel-100-field1.png",
+      "bytes": 250512,
+      "sha256": "c42a1d65199d7d9cb96ae01c9c01887696fe7079ef2bfb2b7ca40630be7ac09b"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel-100-field2.json",
+      "bytes": 9195,
+      "sha256": "6f389f5cca769ed909c6df3f4b20284048d71b2258b21034ddb1afb38b1fc0a6"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel-100-field2.png",
+      "bytes": 250404,
+      "sha256": "e3fd00638dd79f0bfc4a11c2d3f60a3d3ef5c9742dbf7d94bd57e320d16d87c6"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel-200-field0.json",
+      "bytes": 8121,
+      "sha256": "cc3a37c7a4de55999aaf8d30b3eede10c375d83d590721a91bc99529e7ed0951"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel-200-field0.png",
+      "bytes": 266725,
+      "sha256": "d58e418cfef0d905e896fe62adf623de11c36852f8a3624c24f6f92e9d6f00e4"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel-200-field1.json",
+      "bytes": 8127,
+      "sha256": "6ec6a7541eda1731d03f5b1eac2352345d4a7e4ddc6b15dfcd73758867fd1832"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel-200-field1.png",
+      "bytes": 267125,
+      "sha256": "786e62114cc0c7c1acf4fb6bd3e1a71187c491ad90de29ff7fcf12eaf78993cd"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel-200-field2.json",
+      "bytes": 8487,
+      "sha256": "8889c57688c6407c00634126ec78a70a16d4beb3c32f63c2b526c3fc3df24d9f"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel-200-field2.png",
+      "bytes": 264392,
+      "sha256": "55aba668a848089257dac86be26573b2018cfd93bcc73177f5b5b6e5b42062b8"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel.json",
+      "bytes": 9195,
+      "sha256": "8afd644895fb8fdafa2482eb668cd87cff646cf9715d123849b99aed8b5fc681"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-channel.png",
+      "bytes": 268637,
+      "sha256": "684cc5ff5fd2eb3f3591b20d0b8f84fd51b073a1983b4cd4421b084f8acdc426"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-room-100-field0.json",
+      "bytes": 6376,
+      "sha256": "d4dbf21c09799abb0664c4700c87f3bc7f42c904b7b537c791d2a8ecaf610f02"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-room-100-field0.png",
+      "bytes": 255920,
+      "sha256": "be84b7f95fad16e1bc99ff09aabb7de4ff158c2551506c41469b9e6dc8bdae77"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-room-100-field1.json",
+      "bytes": 6373,
+      "sha256": "fa79f23a70a9b4b5dafb8a10485617edd378112d9835239bb9c465d216d0bd69"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-room-100-field1.png",
+      "bytes": 241065,
+      "sha256": "0fdd31ea6f1870e7978cdf8f58de47977ef619811ee6fe162459720ad1bb42ab"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-room-200-field0.json",
+      "bytes": 6418,
+      "sha256": "589d4302f85132a82a31842f0750c4f50d43d08c7ccb3fdff84aa2e760c52660"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-room-200-field0.png",
+      "bytes": 283824,
+      "sha256": "1887e9b6eceac90f3ec674c835ffb7b6f47943b96fed8254ac5d927eb1a79e5d"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-room-200-field1.json",
+      "bytes": 6421,
+      "sha256": "7e2698ac98b16a81e1b833c6e27e949fc27a5195c5ff4e830c22a20486c27ab1"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-room-200-field1.png",
+      "bytes": 283984,
+      "sha256": "c04db0c004fdaa288689b50335e8463687618c39d38ffc49952faf3a59b409ea"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-room.json",
+      "bytes": 6376,
+      "sha256": "8d924cc57fb7a18dfa944ccb2dff1940956c8510954e04fe536dd0cbf998f2be"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-create-room.png",
+      "bytes": 261027,
+      "sha256": "2c85094a9f07f3a0243e7d9327799ecad8fecd08636a92b5cba3bd7577e17f7c"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-edit-room-100-field0.json",
+      "bytes": 5954,
+      "sha256": "ff3865eff1d663b38b0ae7bbf3da94837d12ede264a6467d35ee1c840fbabb28"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-edit-room-100-field0.png",
+      "bytes": 233730,
+      "sha256": "aaf11023b9fa7551164262c9b27c04a6208d1c803b5a7c6a960fe0834600c9eb"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-edit-room-100-field1.json",
+      "bytes": 5960,
+      "sha256": "1af79c7b4207f4e110432bb36804dbd0af08dc0a9337257b3813e53cbee8ed44"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-edit-room-100-field1.png",
+      "bytes": 233609,
+      "sha256": "3068d2b322188755df98746244d28382c8e432baa6be721e78f0bb87e9fcff55"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-edit-room-200-field0.json",
+      "bytes": 6055,
+      "sha256": "5e5fe601f3fa1ca244f500bfdbcd75e5a8648c950c89ca877498f2fcd098ba0c"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-edit-room-200-field0.png",
+      "bytes": 284624,
+      "sha256": "16aebcaccb959c3d3d3f6accc36dfcdfc05d6f10f67eb62e4b482117894d26c1"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-edit-room-200-field1.json",
+      "bytes": 6067,
+      "sha256": "db3cf7990b7a0c3d3fa0e84c18e9548465a393758fbb29c80ae2e7c9ac86e2cc"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-edit-room-200-field1.png",
+      "bytes": 284478,
+      "sha256": "2c78950a2c6e6a41d6ff645a8d2589064ae49f6b8bc533f13f7eae249dc895bf"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-edit-room.json",
+      "bytes": 5932,
+      "sha256": "bab5cf7c38a9fc93aa59de9654bd73bc293634ff5ae19d8f7892c37d7d1c551b"
+    },
+    {
+      "path": "roles-owner-porcelain-owner-edit-room.png",
+      "bytes": 219150,
+      "sha256": "4e785ac18c6ba48a1075af428d2410a7622e2a15a1176a23e2036f8b5bc79fca"
+    },
+    {
+      "path": "roles-reviewer-foundry-index-100.json",
+      "bytes": 5451,
+      "sha256": "b4639fe8cc32146ad9eab650712522c9278d3d302b3504a8fff1c131f993717c"
+    },
+    {
+      "path": "roles-reviewer-foundry-index-100.png",
+      "bytes": 280715,
+      "sha256": "7463b090ec5a8c81c32cd185b36c32b11077d7f9b61ca41a248b8370099f904c"
+    },
+    {
+      "path": "roles-reviewer-foundry-index-200.json",
+      "bytes": 5713,
+      "sha256": "059e0068f89c612aad65b3c1b2775d0b28a4c2f072cb8582b6a9c63589bb4bc0"
+    },
+    {
+      "path": "roles-reviewer-foundry-index-200.png",
+      "bytes": 354060,
+      "sha256": "8e5667e4d879c68950a9b5efac5b302fc405e6df1c92576c3f449d8ef4d99cbd"
+    },
+    {
+      "path": "roles-reviewer-foundry-note-keyboard.json",
+      "bytes": 2778,
+      "sha256": "237962f2fab6abe7213ae818c383e2dfcbca4f545ecbf02849b1cd2c20901d6e"
+    },
+    {
+      "path": "roles-reviewer-foundry-note-keyboard.png",
+      "bytes": 297301,
+      "sha256": "e54b33440226a3a47d5f3b402e66927f5a4fc6ecf402b149c17003dda65b6f69"
+    },
+    {
+      "path": "roles-reviewer-foundry-reports.json",
+      "bytes": 4089,
+      "sha256": "1b421e32bb7abc5d691b6ab11180767460a8cd204e0415f7c6f34a0b734025c3"
+    },
+    {
+      "path": "roles-reviewer-foundry-reports.png",
+      "bytes": 261721,
+      "sha256": "b6b43ceddd36a3c01112d2925033560a8650e5dfe85d77aa37f8a8214bd123d9"
+    },
+    {
+      "path": "roles-reviewer-porcelain-index-100.json",
+      "bytes": 5703,
+      "sha256": "44fcf560b9a8cc0b8da7bb16e99acb409407ac10dc4f89cb6d6bf242eaf916b5"
+    },
+    {
+      "path": "roles-reviewer-porcelain-index-100.png",
+      "bytes": 297850,
+      "sha256": "06b2d6f0ec2ba090e55d9b1111c0e63254cf43cf96af86270612b75c90e7bf95"
+    },
+    {
+      "path": "roles-reviewer-porcelain-index-200.json",
+      "bytes": 5965,
+      "sha256": "1a48665cbf37efb325d0f0132e25a9be495b34843a4559c1e1f41dae3c3c7500"
+    },
+    {
+      "path": "roles-reviewer-porcelain-index-200.png",
+      "bytes": 370893,
+      "sha256": "19f6ab548355f1a2565ce0029ba04822321a9d2eca927f786d9dc021dcc1bef9"
+    },
+    {
+      "path": "roles-reviewer-porcelain-note-keyboard.json",
+      "bytes": 2825,
+      "sha256": "5b45f8ec2acb762f9518c5ad7301268f7eb789648fb072100ba46faf3d673c0c"
+    },
+    {
+      "path": "roles-reviewer-porcelain-note-keyboard.png",
+      "bytes": 315754,
+      "sha256": "bc7b4d273686585a73767a6244357ce92d44ff126f8d43a555abf24701cdb575"
+    },
+    {
+      "path": "roles-reviewer-porcelain-reports.json",
+      "bytes": 4243,
+      "sha256": "79f68d6a39b69d11edf1e03340935cc47957a90b6d1d73f6751cb6438c1c5aa2"
+    },
+    {
+      "path": "roles-reviewer-porcelain-reports.png",
+      "bytes": 283309,
+      "sha256": "f3447dd2bcdf2c70b20529da578273b0ddc3967a18d8873e4a9fbd7ead28a47b"
+    },
+    {
+      "path": "source-verification.json",
+      "bytes": 2657,
+      "sha256": "829ebb63920a555400c7194f862edc95060a67e8e899e6d9bcb24350bc628425"
+    },
+    {
+      "path": "stage_forward_rail-foundry-access-100.json",
+      "bytes": 3475,
+      "sha256": "2bf26384c03ce756c82157796bd2e21fcb570f08263e627099de8b7ee83329e3"
+    },
+    {
+      "path": "stage_forward_rail-foundry-access-100.png",
+      "bytes": 292834,
+      "sha256": "6b895f6e59f721fa33f51876067a864ce32946a5526743148880da29dd75c5c0"
+    },
+    {
+      "path": "stage_forward_rail-foundry-access-200.json",
+      "bytes": 2130,
+      "sha256": "5daf7f571328f89093a1c4fb9c8acee314ace8ac663d1cdc57b820f9b092fefa"
+    },
+    {
+      "path": "stage_forward_rail-foundry-access-200.png",
+      "bytes": 327154,
+      "sha256": "47d64f7041a9b7fc4899607edeb57d8fede2f5fcad7454e4c33e7b4d28dfd867"
+    },
+    {
+      "path": "stage_forward_rail-foundry-channel-search-100-keyboard.json",
+      "bytes": 7553,
+      "sha256": "1dd1ce823a0d4e045096feb60f78210bee652f437fda088799cd59dca49f8af4"
+    },
+    {
+      "path": "stage_forward_rail-foundry-channel-search-100-keyboard.png",
+      "bytes": 251830,
+      "sha256": "1ffe643a3b703ac5f731db71c9217f96cc5e9078e650a2f136a2f7f15ac53a1b"
+    },
+    {
+      "path": "stage_forward_rail-foundry-channel-search-200-keyboard.json",
+      "bytes": 4612,
+      "sha256": "cbc0480b2492ca401a49f7113830e48a61a00466e5530dbf8385c49965c7d94d"
+    },
+    {
+      "path": "stage_forward_rail-foundry-channel-search-200-keyboard.png",
+      "bytes": 259516,
+      "sha256": "766d6855d736aa1d185f45e941dd91387b32199394622524431a90d7f9f6dc3d"
+    },
+    {
+      "path": "stage_forward_rail-foundry-composer-100-keyboard.json",
+      "bytes": 12561,
+      "sha256": "7352219af8e63def09df51133725fb80e8493b983863296e54d29dc47e70ae42"
+    },
+    {
+      "path": "stage_forward_rail-foundry-composer-100-keyboard.png",
+      "bytes": 276626,
+      "sha256": "ab3d7e18dd019946216d2d6ef6e716f642b24d63e569c896f84d8aaa6787970d"
+    },
+    {
+      "path": "stage_forward_rail-foundry-composer-200-keyboard.json",
+      "bytes": 10355,
+      "sha256": "f639b97df1ad8e05606fd5db54ffeed7d7f80b01d17139a82b0a6444f3278820"
+    },
+    {
+      "path": "stage_forward_rail-foundry-composer-200-keyboard.png",
+      "bytes": 264503,
+      "sha256": "4346dc7de52acb3190e49c57fa05117d60acf81ad5aa2a7883ba21c85b85c060"
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-material-100.json",
+      "bytes": 13660,
+      "sha256": "b772a02fc126efb02e6d536b5610fa4131cc6e5e89bab01c80107f8fe50244f8"
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-material-100.png",
+      "bytes": 271042,
+      "sha256": "bec8576ebca8228a838565981e7f82879a8e5fb5ebf140ced210bf142b6cc458"
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-material-200.json",
+      "bytes": 12256,
+      "sha256": "b83945d496a0adb79caff796d12b6d8bd40d2eb67adf947db6dda897f0390453"
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-material-200.png",
+      "bytes": 326797,
+      "sha256": "985c6318340bee0e7b908b991986f7bb5c26b65bdd624ead26bfdd35156a4aa1"
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-people-100.json",
+      "bytes": 13804,
+      "sha256": "4707106a2824dc8910e42f42407bef1195782d9fc9407127af516d184232dd8d"
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-people-100.png",
+      "bytes": 331080,
+      "sha256": "dde0b998b9e2a41c99d598e8641bdc3d0353d9e4fc1f6fd65c4095376f8b2512"
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-people-200.json",
+      "bytes": 12295,
+      "sha256": "3b272b2f2fcfab9f62ed767c377385cba365bece089d778037be150d63872283"
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-people-200.png",
+      "bytes": 403217,
+      "sha256": "d91b09ed169e8d3500ddededd32908e1e45d9daddfba2cf34957a2b498a8ff3e"
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-references-100.json",
+      "bytes": 13967,
+      "sha256": "b4ad1a278906e6498f1eee0297ef6eb26715c69efcf5430641b266cac67c47e0"
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-references-100.png",
+      "bytes": 313343,
+      "sha256": "ea354443b64052eb88f1f33afae888c0cbb480de0c51c5e8494cd9e93f06bcd6"
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-references-200.json",
+      "bytes": 12463,
+      "sha256": "de964f8a5bb6835eb266d2aa134125c55eb241e7fd55f6f9f1345b02f523fc2a"
+    },
+    {
+      "path": "stage_forward_rail-foundry-context-references-200.png",
+      "bytes": 385753,
+      "sha256": "8a970fafba008f0b97bdd4ea12bedcd2f161d1189fb5aee4ec00231c383ccb49"
+    },
+    {
+      "path": "stage_forward_rail-foundry-conversation-100.json",
+      "bytes": 11933,
+      "sha256": "1864d10fd85d4c0f5391caa194eb1ccb5c7cddb65668dfe72f706914244efaec"
+    },
+    {
+      "path": "stage_forward_rail-foundry-conversation-100.png",
+      "bytes": 385128,
+      "sha256": "210ea51a438924332962d65ed525a5a5622f568f8e25ea9ccfdf30a69356692c"
+    },
+    {
+      "path": "stage_forward_rail-foundry-conversation-200.json",
+      "bytes": 10060,
+      "sha256": "40f7cb045c4ac644c1a4fc06015eab1ab43340c1ceb7a7bc68b6102d4b7101c0"
+    },
+    {
+      "path": "stage_forward_rail-foundry-conversation-200.png",
+      "bytes": 345702,
+      "sha256": "9745ae70d328d9918c963112be93e38193003b22b175d96e9a91a12b44a7305f"
+    },
+    {
+      "path": "stage_forward_rail-foundry-floor-100.json",
+      "bytes": 7532,
+      "sha256": "c4932e886168d8df4dfdc01741d3789a79cba469566787c6dd839c9e56203588"
+    },
+    {
+      "path": "stage_forward_rail-foundry-floor-100.png",
+      "bytes": 332239,
+      "sha256": "5fa3d5eac9ba1b6107b990cd990059e5a022236d401d7b0caa3991fa3a147f0d"
+    },
+    {
+      "path": "stage_forward_rail-foundry-floor-200.json",
+      "bytes": 4576,
+      "sha256": "7066aff00b8088060fe292284a4a9658f574821665c45f7c5094c655c94d619c"
+    },
+    {
+      "path": "stage_forward_rail-foundry-floor-200.png",
+      "bytes": 335906,
+      "sha256": "b8dae0edd686fb40a7c0e45da97316535fee0f4c3fb18855024e6cd9d25de035"
+    },
+    {
+      "path": "stage_forward_rail-foundry-gif-search-shared-input-200.json",
+      "bytes": 27525,
+      "sha256": "b3940512a3b5788fa0928b7a8ebde3a9188f685ec27dc720716470e7e5801336"
+    },
+    {
+      "path": "stage_forward_rail-foundry-gif-search-shared-input-200.png",
+      "bytes": 328689,
+      "sha256": "f3a791227178d6312c7e565000c6a23712d89b84079ffacecab905d86a3f23f9"
+    },
+    {
+      "path": "stage_forward_rail-foundry-history-100.json",
+      "bytes": 16721,
+      "sha256": "dbcfb212a6d308015784425106feff1278fa4e2967f7a4ddc6e2a2676e26bdc3"
+    },
+    {
+      "path": "stage_forward_rail-foundry-history-100.png",
+      "bytes": 390323,
+      "sha256": "f2f993c4b373bdb2dc824ab68bfa2dc76c4dea8d3653acf1d1de440a39371e27"
+    },
+    {
+      "path": "stage_forward_rail-foundry-history.json",
+      "bytes": 161,
+      "sha256": "250003d795283ecf896d4227bf5774fc8be317201f8c0967e8e75e314dc4fea7"
+    },
+    {
+      "path": "stage_forward_rail-foundry-inline-edit-shared-input-200.json",
+      "bytes": 11355,
+      "sha256": "b2be835a5477dfb0706370d8db7cfc5ab3a50ee04a203a2c290a6e56e2f9b2e7"
+    },
+    {
+      "path": "stage_forward_rail-foundry-inline-edit-shared-input-200.png",
+      "bytes": 288711,
+      "sha256": "34c8de3cc0f96f4b93a0d14d0ffa99becf5585e5f79efffd20487315602c09a2"
+    },
+    {
+      "path": "stage_forward_rail-foundry-media-100.json",
+      "bytes": 12971,
+      "sha256": "14968659db7b95402b4b36e18569ce256cde2d6ec52bde104700a2df7aa18bfb"
+    },
+    {
+      "path": "stage_forward_rail-foundry-media-100.png",
+      "bytes": 315182,
+      "sha256": "d865babb98d659b422a8ef8ba8e5a235fafe6deba9d1b12c908dd2c3d5e713f9"
+    },
+    {
+      "path": "stage_forward_rail-foundry-menu-index.json",
+      "bytes": 5209,
+      "sha256": "7caaaec8efb40e2a8ea098671d14cac7ab9bf564107527a597f30f84369dc7af"
+    },
+    {
+      "path": "stage_forward_rail-foundry-menu-index.png",
+      "bytes": 287773,
+      "sha256": "c753f4bf0d68d3d0fbec4f90374fba7921eebcb21437c0714dc0f33e3afc919e"
+    },
+    {
+      "path": "stage_forward_rail-foundry-menu-search-shared-input-200.json",
+      "bytes": 4874,
+      "sha256": "5b4133d255b1d417cc1599212bf3de3b2c941293b1955e57331c127d0de70fe2"
+    },
+    {
+      "path": "stage_forward_rail-foundry-menu-search-shared-input-200.png",
+      "bytes": 353278,
+      "sha256": "2139883085559b36e9e1d1a7fbe4f79252057de2ebb3f9fe7b105cca809fc59c"
+    },
+    {
+      "path": "stage_forward_rail-foundry-message-actions.json",
+      "bytes": 13082,
+      "sha256": "01bc8547bb2e7e92b527dd4bb8bf897a9ebb25598cf5adb79fecb63ec7dbbdb4"
+    },
+    {
+      "path": "stage_forward_rail-foundry-message-actions.png",
+      "bytes": 377092,
+      "sha256": "cc04bc0cc026fb893212e45f27da6c3ffc93a9822e7a1d5447ebdbe1f5725691"
+    },
+    {
+      "path": "stage_forward_rail-foundry-moderation.json",
+      "bytes": 4099,
+      "sha256": "e6e940664a0eed341b912db46799f56c26b18985eef2f97b9c010a67a234d495"
+    },
+    {
+      "path": "stage_forward_rail-foundry-moderation.png",
+      "bytes": 268788,
+      "sha256": "c1f6f8c80b3ffb673576467902d7c80cab416373b23f2757c7fa84bb918f6608"
+    },
+    {
+      "path": "stage_forward_rail-foundry-origin.json",
+      "bytes": 40,
+      "sha256": "11874786572b786c3affe8aeb1637d7a28d4a613b0cfb252ef429dab73c0c393"
+    },
+    {
+      "path": "stage_forward_rail-foundry-receipt.json",
+      "bytes": 305642,
+      "sha256": "a2ae58e7cc77bc7190a7be4e10433edd7fec66eafda204095484c57bd0580565"
+    },
+    {
+      "path": "stage_forward_rail-foundry-report-note-shared-input-200.json",
+      "bytes": 1607,
+      "sha256": "c14aea78f1ce2ad7d5d8556c46ed40bd4a6e6db74ca6ed0306f1ccfb3d750c6b"
+    },
+    {
+      "path": "stage_forward_rail-foundry-report-note-shared-input-200.png",
+      "bytes": 356846,
+      "sha256": "f7b24faa2a18050f70ac6c7d9b9971609d1f38669b7dbc9bd96b901778c49455"
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-color-shared-input-200.json",
+      "bytes": 7759,
+      "sha256": "cd8356ba66210abf8f81b657fe6d335c4912bc3d1951636386fb422fed714427"
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-color-shared-input-200.png",
+      "bytes": 442606,
+      "sha256": "cdc9aef120e6ed7f9773cb77652d663b3c9cb28fbb191e0f73c370e3447df8d7"
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-preview-100.json",
+      "bytes": 5844,
+      "sha256": "6357d7cf101c118a7e4fda90b5b13fd790c8e4293db0a950ddfd891c8d1f4ed5"
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-preview-100.png",
+      "bytes": 451536,
+      "sha256": "a20770921280f88ad90a593da6733958fdb6408923ec6c4d481065ca13546603"
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-preview-200.json",
+      "bytes": 5833,
+      "sha256": "f1af0caf5120967b549714be6b2ad6b5990c2b2882833aa174d7c817fd9bf96c"
+    },
+    {
+      "path": "stage_forward_rail-foundry-studio-preview-200.png",
+      "bytes": 464960,
+      "sha256": "1eee7ecfc4d0bcae3c9e2d2c2a0c2d26b7057da9280d61f28b92d40c969e9fcc"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-access-100.json",
+      "bytes": 3635,
+      "sha256": "78949e9e10c43e0332694bbfb09436f4e6008878b7760ff01974f91e5ca02de1"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-access-100.png",
+      "bytes": 311523,
+      "sha256": "030ac388552c06f25f7d17a64fb048b36548403fbc277f9bcb6aa964f8b3c676"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-access-200.json",
+      "bytes": 2198,
+      "sha256": "dab6bb2e17629378013437b24dc0258db4cb7c1f6fc206691a6d31e8234191fd"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-access-200.png",
+      "bytes": 342730,
+      "sha256": "e9e186d5c0f7a7a78a27207b2f9ea199877ed1674d7764cf13311517b7539b33"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-channel-search-100-keyboard.json",
+      "bytes": 7638,
+      "sha256": "a4d62ae7c8d42399677e89ad3a5eb162ba53bf24ab45bb01830b905159864088"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-channel-search-100-keyboard.png",
+      "bytes": 259736,
+      "sha256": "22575885518672e52d987013ffe5521d58ce32cf1c2c261941f7cd1e5e6fe8c2"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-channel-search-200-keyboard.json",
+      "bytes": 4680,
+      "sha256": "18fa6815ff620c7a78d3370419b37f94c0c2a4e6d86a7c42806daee0f3690e6c"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-channel-search-200-keyboard.png",
+      "bytes": 266899,
+      "sha256": "5425480429eda8fc4e7adcc67e4ad9170a3994df9715c3289d1924083a1f3678"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-composer-100-keyboard.json",
+      "bytes": 12629,
+      "sha256": "4971c0e958162118c372f2cc8ad297caf2e97a6cf242cf90f4a09ff549bdb977"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-composer-100-keyboard.png",
+      "bytes": 284113,
+      "sha256": "bfaa3dd2c64ac615fe8261e5c9b8a8df22cad8205867e877796eeacf6dd9c3a3"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-composer-200-keyboard.json",
+      "bytes": 10423,
+      "sha256": "44810ac2915b68fc9c8481eedf67d44b5f4d3bc992f941ea6a568b70e2bb2537"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-composer-200-keyboard.png",
+      "bytes": 268523,
+      "sha256": "12fe8d52cf3251fb470e87ed6136501642795bc6f7073259dc67bb053b73ef9a"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-material-100.json",
+      "bytes": 13682,
+      "sha256": "30916beddde092ece5cb12fa3a1961b638ceb0d23f13f2ccb947837b097baeec"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-material-100.png",
+      "bytes": 275964,
+      "sha256": "b9680a8a91447673d655ac2789a3d998179310c47758a213ed01fbe758992354"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-material-200.json",
+      "bytes": 12276,
+      "sha256": "f0cfea6fb3cd3925385fd425e0cd9214c8f7d1adcc0bda522f987bc119869257"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-material-200.png",
+      "bytes": 333836,
+      "sha256": "d008ac00d5c9c8fd076c8b79e59f7ee7fb2bebb5f30eeae62e10eb9dd3852036"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-people-100.json",
+      "bytes": 13822,
+      "sha256": "df65ee74a34341d1776551e86b0154e7370ca735b61890f9e33012df433675f8"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-people-100.png",
+      "bytes": 341480,
+      "sha256": "837cda017920979bdc1e8df7f7fad255edd32f9e2f13df26eefb95900d1e932c"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-people-200.json",
+      "bytes": 12319,
+      "sha256": "ee1cba406648e4263d4126e6389d8b992f2429914fc03959ed9ed9e2ad8274f3"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-people-200.png",
+      "bytes": 413298,
+      "sha256": "90c71fa1abe2faf36a25bf1fc83beb597a9af21f8ad30ccc42924430272c574f"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-references-100.json",
+      "bytes": 13989,
+      "sha256": "08ec1496d640b777a8fe15b4def8cc0353bf452f8786a3e0377c59c6e89531dc"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-references-100.png",
+      "bytes": 321147,
+      "sha256": "807614c0dd24efaa87a8eb3bdd7a4b8f2c43dabc49a476850dab335068743025"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-references-200.json",
+      "bytes": 12483,
+      "sha256": "bf944e7b3f5507db93bd3e3d6daf274459fad5878ec7f76863d993b5e5455700"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-context-references-200.png",
+      "bytes": 395607,
+      "sha256": "78a7940349d07dd13fb1fbc346e5b19ae9654fe0db57bc0c33936ed27145d36d"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-conversation-100.json",
+      "bytes": 12001,
+      "sha256": "3525d43bc99de305f2504bc51a0bcd6e31b3c3010d954a89aa4d68150f40900b"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-conversation-100.png",
+      "bytes": 402909,
+      "sha256": "ab8ae46a4b9df7f860575e073313acbe877ce1f250c9e7a604c6dfd30bb95597"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-conversation-200.json",
+      "bytes": 10128,
+      "sha256": "620ab2435a20e36576747dd606bf2104b0e1dea320073c32e77231bace47c313"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-conversation-200.png",
+      "bytes": 355525,
+      "sha256": "77301e76bd68f1ee428ef00945815629a0b015e0edc708e56b64d40ae08ec208"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-floor-100.json",
+      "bytes": 7594,
+      "sha256": "8d619c2d8de53e794a5faa99f9e40dd4077d3b677ea964d3a65415a80f5ece58"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-floor-100.png",
+      "bytes": 345361,
+      "sha256": "03758228911b093363b680ffc355d416cfe00976141894b0e27f53965ea2daf4"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-floor-200.json",
+      "bytes": 4621,
+      "sha256": "01289cb0f120482f3572c5028cf728ef68b2ad31964d8671b1d06eaba9ff6971"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-floor-200.png",
+      "bytes": 348502,
+      "sha256": "cf6973f46b67c93b05e1b579b65e00a2b53f8dd317b0b7e1fcca98b9ae0ce845"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-gif-search-shared-input-200.json",
+      "bytes": 27433,
+      "sha256": "55a65b969ac0deb05b7474eb361e82ce72ac0110516c61ebaa8e2975ebd69ac3"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-gif-search-shared-input-200.png",
+      "bytes": 306640,
+      "sha256": "65d0f0acfb00b64d8b40e8a47b97480c7f2741bd3fcf3fc383737329803d1147"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-history-100.json",
+      "bytes": 16743,
+      "sha256": "78e38c72d00eea135865138cbdd3ef105fcb71d34d6e85ec6cf57bcccedb023a"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-history-100.png",
+      "bytes": 408318,
+      "sha256": "8bcd2d90f0c301ccbd16f8356ddee6ee160608186c52b34a65844cd465dcaf4b"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-history.json",
+      "bytes": 161,
+      "sha256": "250003d795283ecf896d4227bf5774fc8be317201f8c0967e8e75e314dc4fea7"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-inline-edit-shared-input-200.json",
+      "bytes": 11423,
+      "sha256": "d1bc9cdff99db79f5f6e23259b49fc7ae3339e1276a210b7484ec3fb9fdf488d"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-inline-edit-shared-input-200.png",
+      "bytes": 298659,
+      "sha256": "196f26d313eaff0c79b2f3e202edf8f83b1c601d1b0d1b416fcb1403f7f9e9a2"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-media-100.json",
+      "bytes": 13042,
+      "sha256": "41cc613b19e3b9498c0a1bf9539e2128cdfcbcc1398e2c51d75e5e216e612dc3"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-media-100.png",
+      "bytes": 327282,
+      "sha256": "6ca93904fac856bd0379ba9822786bc29c4bb2a90d266518eddbcf6e8a944d03"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-menu-index.json",
+      "bytes": 5507,
+      "sha256": "9032c323e4914ac2abab8d36aae49a2dd168ea71d5219dbaef77358a588ebf00"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-menu-index.png",
+      "bytes": 306869,
+      "sha256": "504a2c39657d943a30d06d0595760e8a96719d18049863b14f675745df6e1b2f"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-menu-search-shared-input-200.json",
+      "bytes": 5126,
+      "sha256": "c2891e38cc5c7b674eed887f2a4585e73494560a8a659d862ca8a3eb03f6d2a8"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-menu-search-shared-input-200.png",
+      "bytes": 372313,
+      "sha256": "d87c624fa8a8fd9eb1a6477e47bff52daf6fe98374dd14e048536549afd4ab9a"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-message-actions.json",
+      "bytes": 13153,
+      "sha256": "51f3df123b10f5710cc2905d6ca0c61513cdb58bc4b7ba71c065073ebbde47f8"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-message-actions.png",
+      "bytes": 420974,
+      "sha256": "68580e7fd07cb05d48e1fe514473dcec03c577cc5b46d07f4544b5bfdbc29ead"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-moderation.json",
+      "bytes": 4276,
+      "sha256": "94f7a5acb4014127f9b17d00185033cee9085562da13a30984e57daed639623b"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-moderation.png",
+      "bytes": 291609,
+      "sha256": "1b186dc441ac528feb3dddcc2b508f64dab948670bd02d7b25f0337a9c6003e8"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-origin.json",
+      "bytes": 40,
+      "sha256": "be77c7f75273d6355536e3424ccaa2cae15381e1ab1d38d77d2f928a02cb8ece"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-receipt.json",
+      "bytes": 308422,
+      "sha256": "8e603e89d8fd2492594c1a82b352feb0d1c90eebe05bb1e4c7e61f187c1f528a"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-report-note-shared-input-200.json",
+      "bytes": 1629,
+      "sha256": "d0b0c373cb05b606b36f4ff452afac526517b666aaf87b18c0cf3f6a6ce55213"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-report-note-shared-input-200.png",
+      "bytes": 373222,
+      "sha256": "c992c62b10acfb4a5068658b5d6124591dfb2e477e5002c2c8d0c4e5e179aebf"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-color-shared-input-200.json",
+      "bytes": 8189,
+      "sha256": "9e91451a63c97faaf1439462320687f09f0d819942c9d3fb758ec38300e8d6a6"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-color-shared-input-200.png",
+      "bytes": 480441,
+      "sha256": "f9afd34314cf438b929c45801cc22494fb8e8d81b47f444f8fd81098a9612606"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-preview-100.json",
+      "bytes": 6127,
+      "sha256": "a523b361c7551a17af53ab0e53337f9d0c5e9e1067f2bc021dc5584279e9fce6"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-preview-100.png",
+      "bytes": 553732,
+      "sha256": "09f811b00bd2113c4564a734e727a0ece38c32e5935d0758c4cef59f42af455e"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-preview-200.json",
+      "bytes": 6125,
+      "sha256": "546cd9297b5bdcca52ea4fb9e93300a41a405aa4a282c3e252606ec384a786ba"
+    },
+    {
+      "path": "stage_forward_rail-porcelain-studio-preview-200.png",
+      "bytes": 550750,
+      "sha256": "f1862425335abd0017709671377749022ce3a6cb938cf536f40eb5c4b87514d6"
+    },
+    {
+      "path": "switchboard-foundry-access-100.json",
+      "bytes": 3468,
+      "sha256": "cc2074a13599a0ccd6fbc259624b16dc371d5d3ec3bf3f1f899f106de9521e0e"
+    },
+    {
+      "path": "switchboard-foundry-access-100.png",
+      "bytes": 293011,
+      "sha256": "3a80b078dd71cbfe44a075daf5904d53d53ab19d14ea51455d04d891ba2ecf5e"
+    },
+    {
+      "path": "switchboard-foundry-access-200.json",
+      "bytes": 2123,
+      "sha256": "2213b92db626b814fe968e72c0686f48af836880eb456b87809c363c678b39f2"
+    },
+    {
+      "path": "switchboard-foundry-access-200.png",
+      "bytes": 327329,
+      "sha256": "4b3168e134c6ad25b3ee857972a6163f3002233e03136e3e6b0def11436e0f03"
+    },
+    {
+      "path": "switchboard-foundry-channel-search-100-keyboard.json",
+      "bytes": 5656,
+      "sha256": "5d964278b7f0524dab6b5974ba8c640376b97e92f2e47f73baee43a9d5d5dc6d"
+    },
+    {
+      "path": "switchboard-foundry-channel-search-100-keyboard.png",
+      "bytes": 241940,
+      "sha256": "35b9df0303e7afe3b086b0161a52272732534388857446d9db624782bfb13c89"
+    },
+    {
+      "path": "switchboard-foundry-channel-search-200-keyboard.json",
+      "bytes": 3883,
+      "sha256": "f2408ed0708dc9077276013a70f404453e4a4f427bc11ade56b9114db09528e7"
+    },
+    {
+      "path": "switchboard-foundry-channel-search-200-keyboard.png",
+      "bytes": 267564,
+      "sha256": "066a4622b860575f7eeb8ee429e977dcdeca5fe9da26b4c3449352ba0023cf31"
+    },
+    {
+      "path": "switchboard-foundry-composer-100-keyboard.json",
+      "bytes": 11303,
+      "sha256": "48b303f7ce622e516c42be9baaefcca5927fe7549e73f348cd384f713b35dc72"
+    },
+    {
+      "path": "switchboard-foundry-composer-100-keyboard.png",
+      "bytes": 276827,
+      "sha256": "eeb8a0f3e3821e3143ef8b28710c32b4af684bbbd23c823c7cc783ad58438e10"
+    },
+    {
+      "path": "switchboard-foundry-composer-200-keyboard.json",
+      "bytes": 9059,
+      "sha256": "3175bace57b7e126391f03186acd5768becd904740da6d1506208bfd385d5cc1"
+    },
+    {
+      "path": "switchboard-foundry-composer-200-keyboard.png",
+      "bytes": 264311,
+      "sha256": "f408f9db202cff10021e50fb1e51476056329ee001794f5478e07543d18a52e7"
+    },
+    {
+      "path": "switchboard-foundry-context-material-100.json",
+      "bytes": 13517,
+      "sha256": "13baf757a1ee4d106b1aada57513e01928ae065482e51ce2bfc7258747e3050c"
+    },
+    {
+      "path": "switchboard-foundry-context-material-100.png",
+      "bytes": 270716,
+      "sha256": "137a4771153eba81ef1791ce957fc927b6cdd411b09b3335e47a884fc7e542a9"
+    },
+    {
+      "path": "switchboard-foundry-context-material-200.json",
+      "bytes": 12113,
+      "sha256": "046e0c43d99379b57c274d294614f3b5dc60054311b34c201cd8610e0892ce49"
+    },
+    {
+      "path": "switchboard-foundry-context-material-200.png",
+      "bytes": 326509,
+      "sha256": "ac996389bbdfdcb316ab738568a58114b2fb046c30dd4d44e8f1d803d33d6b71"
+    },
+    {
+      "path": "switchboard-foundry-context-people-100.json",
+      "bytes": 13661,
+      "sha256": "f04890c8e2ac1dfe2d0d32fcfeaac1fa82007a9919d59d23c8ebbd62d090c44e"
+    },
+    {
+      "path": "switchboard-foundry-context-people-100.png",
+      "bytes": 330791,
+      "sha256": "1c52ad8cc485692ca23fdb0c47f1cdaefe24f9b6e220b85a214967718bf55139"
+    },
+    {
+      "path": "switchboard-foundry-context-people-200.json",
+      "bytes": 12152,
+      "sha256": "c8544a2b1dae6b88f139f48a9afc5d6cf9d4bfa4325d0c6928d3e1e41c01b70f"
+    },
+    {
+      "path": "switchboard-foundry-context-people-200.png",
+      "bytes": 402889,
+      "sha256": "ff198f5ff65059a0f2513d194ee5e5467816dd047db82527dffc1d2f3a9cea56"
+    },
+    {
+      "path": "switchboard-foundry-context-references-100.json",
+      "bytes": 13824,
+      "sha256": "d85bcaa70966761f37b1b1813f018d246a1a730f72c07a8369e40e439b96c51c"
+    },
+    {
+      "path": "switchboard-foundry-context-references-100.png",
+      "bytes": 312991,
+      "sha256": "d7881efe1adf438fcafbc18071ecbe118d1e3c62b182308596b380b8f8d5001d"
+    },
+    {
+      "path": "switchboard-foundry-context-references-200.json",
+      "bytes": 12320,
+      "sha256": "9402fe72949d8288dd23b34f60d3bf35a85960a50fe10edec21b62e2f0184130"
+    },
+    {
+      "path": "switchboard-foundry-context-references-200.png",
+      "bytes": 385473,
+      "sha256": "c5294f1b778eb1b2ea81472f1142254f6ee448beb936e3e8e3e8cc1dab070b95"
+    },
+    {
+      "path": "switchboard-foundry-conversation-100.json",
+      "bytes": 11581,
+      "sha256": "876d3dcad44bb270c292492ba85f9770dd195b1492a322d401a8dc224c069bd2"
+    },
+    {
+      "path": "switchboard-foundry-conversation-100.png",
+      "bytes": 385207,
+      "sha256": "a246530963d4d71a8b0a62fd1d9a802ff615bb17c9640324ee7ab4db55c4b6ff"
+    },
+    {
+      "path": "switchboard-foundry-conversation-200.json",
+      "bytes": 8764,
+      "sha256": "6f724d50151e2377f0b118b926f1a4de5b6baec657aab5d949c05d36369cfe51"
+    },
+    {
+      "path": "switchboard-foundry-conversation-200.png",
+      "bytes": 345702,
+      "sha256": "67fc089429ca39eea4b9a5cbd015bc09e03c15ddd74b08e8b9cf3bb1735daa5a"
+    },
+    {
+      "path": "switchboard-foundry-floor-100.json",
+      "bytes": 5303,
+      "sha256": "8afa627cf5b91850ee250a8351cdafce91e522b0f1a44b3fd86237ad584f89d0"
+    },
+    {
+      "path": "switchboard-foundry-floor-100.png",
+      "bytes": 314743,
+      "sha256": "deb16e3a7e5c9ea07ee99884062f755c7ac95bc03e945790bf8e80976d749a19"
+    },
+    {
+      "path": "switchboard-foundry-floor-200.json",
+      "bytes": 3877,
+      "sha256": "29b9d4d24d0a2bdaf0d158f58f070374ce057ca84fa9296525459e93d20f670f"
+    },
+    {
+      "path": "switchboard-foundry-floor-200.png",
+      "bytes": 332623,
+      "sha256": "a3d4baebee94f651b277349225b42d0e4605f0e964a77a696af52096981ea445"
+    },
+    {
+      "path": "switchboard-foundry-gif-search-100-keyboard.json",
+      "bytes": 10971,
+      "sha256": "2f97fabda1660ac59d63ba9d3dc18fe6315ae61df5376caa599659664c568570"
+    },
+    {
+      "path": "switchboard-foundry-gif-search-100-keyboard.png",
+      "bytes": 242213,
+      "sha256": "82cee67749ccb75e629265daf1529f56377defd4a1f4386eabb816003b61595b"
+    },
+    {
+      "path": "switchboard-foundry-gif-search-200-keyboard.json",
+      "bytes": 8344,
+      "sha256": "f51884323f2d843190b12df9dc3b7f603fa295db8e440a58984fca2842da4690"
+    },
+    {
+      "path": "switchboard-foundry-gif-search-200-keyboard.png",
+      "bytes": 271275,
+      "sha256": "97289bc972149f04b342e481a7cc93e6d0c115fde91642694f44d2437b7955d2"
+    },
+    {
+      "path": "switchboard-foundry-history-100.json",
+      "bytes": 16239,
+      "sha256": "0b5589f0b6b7b7baa2f958dab497c504acb96b919f6f43a6e263afaa98729fc1"
+    },
+    {
+      "path": "switchboard-foundry-history-100.png",
+      "bytes": 390782,
+      "sha256": "aac8125d412ea031fecda57a501dff4ebabeeb74e3bab87fc42f76ea5305c4ba"
+    },
+    {
+      "path": "switchboard-foundry-history.json",
+      "bytes": 161,
+      "sha256": "250003d795283ecf896d4227bf5774fc8be317201f8c0967e8e75e314dc4fea7"
+    },
+    {
+      "path": "switchboard-foundry-inline-edit-100-keyboard.json",
+      "bytes": 13855,
+      "sha256": "b77a61fe14ae0f135fabedf95e3c7f630188fcbcbfcfc14bbef06c7b31c8486e"
+    },
+    {
+      "path": "switchboard-foundry-inline-edit-100-keyboard.png",
+      "bytes": 314488,
+      "sha256": "0333e0842ea58a68384bafe5a6ae527fc9c7d3ed989ad25be324985ff4228d03"
+    },
+    {
+      "path": "switchboard-foundry-inline-edit-200-keyboard.json",
+      "bytes": 12228,
+      "sha256": "e49936ed967017cfa0150b2db6b4ff11e1abadc38ac713fbc7ee80e44dbe40c6"
+    },
+    {
+      "path": "switchboard-foundry-inline-edit-200-keyboard.png",
+      "bytes": 272331,
+      "sha256": "1294f20f353456845b044dd27e76e341be1c923f233c8cf770f3ef9edeb3505d"
+    },
+    {
+      "path": "switchboard-foundry-media-100.json",
+      "bytes": 13028,
+      "sha256": "3aa92844258c852f816d9320cac2853b270c57ef7c89e37076643d58a085b49c"
+    },
+    {
+      "path": "switchboard-foundry-media-100.png",
+      "bytes": 374737,
+      "sha256": "0d0f08cc1516b67b328fea7035ed93c013c7599740166b597385470355537f4f"
+    },
+    {
+      "path": "switchboard-foundry-menu-index.json",
+      "bytes": 5202,
+      "sha256": "f1226d8065570055ebe8c76b0256457ada0c91e2ec6344259b424936b9c3087c"
+    },
+    {
+      "path": "switchboard-foundry-menu-index.png",
+      "bytes": 287592,
+      "sha256": "06a4bf1142c220120493e58943a5d2ebf519a5445951d3215c2e6a827e9e3cb5"
+    },
+    {
+      "path": "switchboard-foundry-menu-search-100-keyboard.json",
+      "bytes": 5209,
+      "sha256": "0c20d841035b3293f7a8cece26724ff605c1be3bafd4d371e1651fc911aa50f9"
+    },
+    {
+      "path": "switchboard-foundry-menu-search-100-keyboard.png",
+      "bytes": 256724,
+      "sha256": "c34d4718e5e77618bced2dbc2476952f298a5106ef8dd3bcbca986ef8ae42f9c"
+    },
+    {
+      "path": "switchboard-foundry-menu-search-200-keyboard.json",
+      "bytes": 4892,
+      "sha256": "9ebe5dfec01352099964395a9129fd2acdb32e32b674bff0bccffab34c4f930c"
+    },
+    {
+      "path": "switchboard-foundry-menu-search-200-keyboard.png",
+      "bytes": 286122,
+      "sha256": "e94b1a192ae25aa235bf4b905cee17cfe37b0e3498cd9da8c21275ca49bdae41"
+    },
+    {
+      "path": "switchboard-foundry-message-actions.json",
+      "bytes": 13139,
+      "sha256": "bd7bbc7c38c6a7c9a1d5f47b8234f910fb787a75231639fe42930d93f73150cf"
+    },
+    {
+      "path": "switchboard-foundry-message-actions.png",
+      "bytes": 461868,
+      "sha256": "54a235135b8211b9445ab2df848ed998a1df2276e4b46964057d4a29a6cd32b5"
+    },
+    {
+      "path": "switchboard-foundry-moderation.json",
+      "bytes": 4092,
+      "sha256": "2a4e7d6a48c0e6ea244994f866f333e358237509368b299712f39bc933e94374"
+    },
+    {
+      "path": "switchboard-foundry-moderation.png",
+      "bytes": 268964,
+      "sha256": "05e738ecf4e7460f3bd9b1c9baa41cde48dd4043e407ef68d8f15f0b630731b9"
+    },
+    {
+      "path": "switchboard-foundry-origin.json",
+      "bytes": 128,
+      "sha256": "97bc08241e3dfffc7a8671fa8388e8d0949fed9125f31068b9b89b734a5d4aeb"
+    },
+    {
+      "path": "switchboard-foundry-receipt.json",
+      "bytes": 316054,
+      "sha256": "9abcd139767a438e0f0666518d74b19c2a7e046bd3316ea3d3d5c48487bccf5d"
+    },
+    {
+      "path": "switchboard-foundry-report-note-100-keyboard.json",
+      "bytes": 2616,
+      "sha256": "49cf9c8815dd3af9dc9609072247092d78a0bf89737319acf46480963e685682"
+    },
+    {
+      "path": "switchboard-foundry-report-note-100-keyboard.png",
+      "bytes": 296726,
+      "sha256": "f5363df1de06bf146db0a2a1020943de8553a54fc3a9d96bd4e3ae4a263acd93"
+    },
+    {
+      "path": "switchboard-foundry-report-note-200-keyboard.json",
+      "bytes": 2671,
+      "sha256": "4aa372839ac648db02f1ad7247d5f010818005848dee2131423b0938f584e40b"
+    },
+    {
+      "path": "switchboard-foundry-report-note-200-keyboard.png",
+      "bytes": 307028,
+      "sha256": "32509f9957d8f3954723738f8fc53e745fcf88a235920e801de8f913843a0da9"
+    },
+    {
+      "path": "switchboard-foundry-studio-color-100-keyboard.json",
+      "bytes": 6245,
+      "sha256": "390be76ee92a336f920fc176cea4679e416202c8f79cd9503546f020fb27d54f"
+    },
+    {
+      "path": "switchboard-foundry-studio-color-100-keyboard.png",
+      "bytes": 315243,
+      "sha256": "fc9e6be32f0f583ca21a52d9e3edd0cf7510d81f5b8ede836ee0e565a5d67c55"
+    },
+    {
+      "path": "switchboard-foundry-studio-color-200-keyboard.json",
+      "bytes": 6321,
+      "sha256": "ad211e219165531f70f345ec30c72ee18d8d2f99925ee94edbeb9c7c3d10e6b2"
+    },
+    {
+      "path": "switchboard-foundry-studio-color-200-keyboard.png",
+      "bytes": 351235,
+      "sha256": "cf28002e34a4d25cd241537362bab25246547a8ec79d8737ad6c10eca17a18b0"
+    },
+    {
+      "path": "switchboard-foundry-studio-preview-100.json",
+      "bytes": 5837,
+      "sha256": "a7ea6c06573eeca672616c825d61a0af733cfd5cd4b6b7573ee4bf344c2a3a70"
+    },
+    {
+      "path": "switchboard-foundry-studio-preview-100.png",
+      "bytes": 451254,
+      "sha256": "d81dd1c1e58398f9b6fc9ece81024516dda1a199e9521acd3e3748cfbb26e259"
+    },
+    {
+      "path": "switchboard-foundry-studio-preview-200.json",
+      "bytes": 5826,
+      "sha256": "76394b1e8560e43700bfed05a6426f47c549f2555dc20190806365017943c9eb"
+    },
+    {
+      "path": "switchboard-foundry-studio-preview-200.png",
+      "bytes": 464854,
+      "sha256": "9f8bf3c1b04b1f8a3cb8e82a85d7e99d131da76c21d7b1dfb2c85c383e0638b8"
+    },
+    {
+      "path": "switchboard-porcelain-access-100.json",
+      "bytes": 3628,
+      "sha256": "a8392a48c2a8e2e1f3dd6122e8c83f7f2f455ba166c18c6c6441e82689219ced"
+    },
+    {
+      "path": "switchboard-porcelain-access-100.png",
+      "bytes": 311318,
+      "sha256": "c9e4be92fac5a6d5822bcd8607c10c711f5dbedaf9d83be6651bcac5e4a88950"
+    },
+    {
+      "path": "switchboard-porcelain-access-200.json",
+      "bytes": 2191,
+      "sha256": "9cddee4be2f8ebe5a553c5e70e1e39b98785b3ce03a2cd266f76a1f20ade4a43"
+    },
+    {
+      "path": "switchboard-porcelain-access-200.png",
+      "bytes": 342597,
+      "sha256": "0839d22734d945f85930fbf0a01c73cea50118660b30e19632db185836dc9027"
+    },
+    {
+      "path": "switchboard-porcelain-channel-search-100-keyboard.json",
+      "bytes": 5722,
+      "sha256": "e96f986c1f2f686c43884ab564014b42238e7b5f3c93a1ecf210c2d7d16db0e1"
+    },
+    {
+      "path": "switchboard-porcelain-channel-search-100-keyboard.png",
+      "bytes": 248685,
+      "sha256": "e64e7a1f3c4868307e0d306e6c21af40f91bff37e9039902c3b4fc01a5ce3cf0"
+    },
+    {
+      "path": "switchboard-porcelain-channel-search-200-keyboard.json",
+      "bytes": 3947,
+      "sha256": "945b74d6804281d0641f06ab9d13f5c75047d276ccf0cf10e1f4e7765a424682"
+    },
+    {
+      "path": "switchboard-porcelain-channel-search-200-keyboard.png",
+      "bytes": 273280,
+      "sha256": "6e5b1b6ca8da3342516f3dcde176b52f1df5635f9197aedb0aa7f786fb29609d"
+    },
+    {
+      "path": "switchboard-porcelain-composer-100-keyboard.json",
+      "bytes": 12622,
+      "sha256": "98ecd29f04d6949275fdb4a830f0145a50ae478caadcbc8780d73b51c32bfb64"
+    },
+    {
+      "path": "switchboard-porcelain-composer-100-keyboard.png",
+      "bytes": 283720,
+      "sha256": "45a1b0b67900f01a2be055a0a9fb03b00145be809ff6e54185337f7f3c28e9a3"
+    },
+    {
+      "path": "switchboard-porcelain-composer-200-keyboard.json",
+      "bytes": 10416,
+      "sha256": "ab7e89dc8f83a1a5d4cefe4418e7953bfe7687c1054ba449f12fa7bafcaae07d"
+    },
+    {
+      "path": "switchboard-porcelain-composer-200-keyboard.png",
+      "bytes": 267532,
+      "sha256": "8a393483f2d222ce8733120707c9df27fef743430b4ad303a3748f9c88f06662"
+    },
+    {
+      "path": "switchboard-porcelain-context-material-100.json",
+      "bytes": 13675,
+      "sha256": "2c4b12656ddd3c4344aba535d380d589f819d4ae07ddcbecd2fe09e8e41399de"
+    },
+    {
+      "path": "switchboard-porcelain-context-material-100.png",
+      "bytes": 275970,
+      "sha256": "b679eb16a8e2c794dd8a334a45bc25931551643f9b66058883bc103cf304cb5a"
+    },
+    {
+      "path": "switchboard-porcelain-context-material-200.json",
+      "bytes": 12269,
+      "sha256": "b19b8bc655d94af6a20d83c2afa6a04b57e54fa850705ea0425bcdb32f8f397b"
+    },
+    {
+      "path": "switchboard-porcelain-context-material-200.png",
+      "bytes": 333855,
+      "sha256": "902e89174d779095b11b4b05a83c4461ade95f40c5acd35c28b572a990471925"
+    },
+    {
+      "path": "switchboard-porcelain-context-people-100.json",
+      "bytes": 13815,
+      "sha256": "d9baf01c868524cf0b0dac90ba6ce8bf29179be07f703b2faafd90d9cb35f590"
+    },
+    {
+      "path": "switchboard-porcelain-context-people-100.png",
+      "bytes": 341449,
+      "sha256": "2062a193fd185bea2c51a991b4314ebd064663fc8d202885ed644f9999c4b239"
+    },
+    {
+      "path": "switchboard-porcelain-context-people-200.json",
+      "bytes": 12312,
+      "sha256": "1aa9ceac88aa5e47744ae6f12bd41b0395b8c28ede22529f27def1d4bed094fc"
+    },
+    {
+      "path": "switchboard-porcelain-context-people-200.png",
+      "bytes": 413302,
+      "sha256": "e20e17bdbae29131c12fa6b49cff3c53644a0b0782148759bb8d99f9b285b85c"
+    },
+    {
+      "path": "switchboard-porcelain-context-references-100.json",
+      "bytes": 13982,
+      "sha256": "e1049214ee665bf3cf59b91c3338751f5f2f3484a2eb8b3f779eff489b4c263b"
+    },
+    {
+      "path": "switchboard-porcelain-context-references-100.png",
+      "bytes": 321159,
+      "sha256": "85854b4b7d82119b92178e8423a5f39c3ad83ca2e7c20b0febd38985bfefdc59"
+    },
+    {
+      "path": "switchboard-porcelain-context-references-200.json",
+      "bytes": 12476,
+      "sha256": "af4653a239cd55886eca7db72ef538c84321180f41558449a8034b4f6ba42b87"
+    },
+    {
+      "path": "switchboard-porcelain-context-references-200.png",
+      "bytes": 395577,
+      "sha256": "ad4d9e981cb6467c628142934c9ebe0b2a27895f5d7d164bc2773b00dd51f6c4"
+    },
+    {
+      "path": "switchboard-porcelain-conversation-100.json",
+      "bytes": 11994,
+      "sha256": "9dcbfbc5b97610598f0fb886cbe3771020dea0e12d84e5897dee03450f1bab41"
+    },
+    {
+      "path": "switchboard-porcelain-conversation-100.png",
+      "bytes": 402831,
+      "sha256": "d4b13daf9e22499d4682ec6e3ec13e6f03ad209d9050dceddc5d8a88ae01fd71"
+    },
+    {
+      "path": "switchboard-porcelain-conversation-200.json",
+      "bytes": 10121,
+      "sha256": "3b7ac0c31ccbcd7984de4e81ccb2c5a6f77e895d4705b804683e29aca1b74ecf"
+    },
+    {
+      "path": "switchboard-porcelain-conversation-200.png",
+      "bytes": 355418,
+      "sha256": "1b57bb1c63f8479b6341917f8cc7544efd2d27c2f6dd98760b040b8a8d16f027"
+    },
+    {
+      "path": "switchboard-porcelain-floor-100.json",
+      "bytes": 5346,
+      "sha256": "097cc44501b10e4ea27bf7327890d64beb3327d90d511978fabfb51726a60d99"
+    },
+    {
+      "path": "switchboard-porcelain-floor-100.png",
+      "bytes": 327289,
+      "sha256": "feb9721a5e524e75f240b892f8187f2880c3ebe6f6d59ecab97fb902dd884e20"
+    },
+    {
+      "path": "switchboard-porcelain-floor-200.json",
+      "bytes": 3918,
+      "sha256": "5c330342a5b501d48e853640f90bdfba27ac51b4641103df6364efe8f39b727a"
+    },
+    {
+      "path": "switchboard-porcelain-floor-200.png",
+      "bytes": 344348,
+      "sha256": "072fdee49d9fc9c765271570de0ff53f29f96438ef31fe0ebd181d7fade06c77"
+    },
+    {
+      "path": "switchboard-porcelain-gif-search-100-keyboard.json",
+      "bytes": 61402,
+      "sha256": "db99f05a02aee49958b7e863f4d575ed33a0350899c0c4375adcb8f2e995ad54"
+    },
+    {
+      "path": "switchboard-porcelain-gif-search-100-keyboard.png",
+      "bytes": 243043,
+      "sha256": "f9c19250c15299fc4888ca167ce1a3e51b9f62dd723e35915627c3604af700e2"
+    },
+    {
+      "path": "switchboard-porcelain-gif-search-200-keyboard.json",
+      "bytes": 31075,
+      "sha256": "58dc8734e7423e1ece2214a73065e0cc6fcbc75b90c52f13db42165eab7f7fd0"
+    },
+    {
+      "path": "switchboard-porcelain-gif-search-200-keyboard.png",
+      "bytes": 277692,
+      "sha256": "09640275e1cb0118856346191b43e7c0f1f276e25853dfdc2e6a4fd4ba82a21d"
+    },
+    {
+      "path": "switchboard-porcelain-history-100.json",
+      "bytes": 16736,
+      "sha256": "817f7c95921016b1ad92de7240134da40a0de43e86434651f80e9885463670f3"
+    },
+    {
+      "path": "switchboard-porcelain-history-100.png",
+      "bytes": 408164,
+      "sha256": "f3080d6698e5976c6b55213cfd1fe7ef9787f856c94a1da855bd457a275acffc"
+    },
+    {
+      "path": "switchboard-porcelain-history.json",
+      "bytes": 161,
+      "sha256": "250003d795283ecf896d4227bf5774fc8be317201f8c0967e8e75e314dc4fea7"
+    },
+    {
+      "path": "switchboard-porcelain-inline-edit-100-keyboard.json",
+      "bytes": 12746,
+      "sha256": "5fa41a529dc5cea9873e55980f046cab6456b031ced5e47edc40c4551b0b65fd"
+    },
+    {
+      "path": "switchboard-porcelain-inline-edit-100-keyboard.png",
+      "bytes": 280268,
+      "sha256": "e6aa6c07f2e938dde9fb79b7632ad64da841b42aa6382a1b0ffee3e7d52942b4"
+    },
+    {
+      "path": "switchboard-porcelain-inline-edit-200-keyboard.json",
+      "bytes": 11416,
+      "sha256": "c8c609e67008b2b61511c6c96c0efabeaad747f6c94b6acc5118b017c58fd56c"
+    },
+    {
+      "path": "switchboard-porcelain-inline-edit-200-keyboard.png",
+      "bytes": 302454,
+      "sha256": "86cd5b95b51d5ec200d2a3d180a4835d6b9757032f78eaded06ac6b214dc32fc"
+    },
+    {
+      "path": "switchboard-porcelain-media-100.json",
+      "bytes": 13035,
+      "sha256": "bb10891dfe270789184837fd9874f2211f12c216713443f3d05d066349d400c6"
+    },
+    {
+      "path": "switchboard-porcelain-media-100.png",
+      "bytes": 326819,
+      "sha256": "9412cf444f7e29c114bbb8dcc35c0bd42d3ac1747959cd2a05e5cddbf964f1a2"
+    },
+    {
+      "path": "switchboard-porcelain-menu-index.json",
+      "bytes": 5500,
+      "sha256": "a6f894574c88271491fae3c9172920c4919638168e4d4510318521900672d2fa"
+    },
+    {
+      "path": "switchboard-porcelain-menu-index.png",
+      "bytes": 306591,
+      "sha256": "6ae1565f74c7acd24bb3a98046944840df58a6b3c75f520cf910eeacaa74ec2f"
+    },
+    {
+      "path": "switchboard-porcelain-menu-search-100-keyboard.json",
+      "bytes": 5507,
+      "sha256": "a83591eb2b7513825d6bec93a22f410797430513995a6b3092292d015eec8002"
+    },
+    {
+      "path": "switchboard-porcelain-menu-search-100-keyboard.png",
+      "bytes": 270238,
+      "sha256": "1f3d45b1a0b16fa78ed70ebd902eb31ce3f137d25e40bcf3367c84694ea660c3"
+    },
+    {
+      "path": "switchboard-porcelain-menu-search-200-keyboard.json",
+      "bytes": 5144,
+      "sha256": "2808a20d567614b6723fdab40b7832487915c54c9453e5283797812aafbbc397"
+    },
+    {
+      "path": "switchboard-porcelain-menu-search-200-keyboard.png",
+      "bytes": 297340,
+      "sha256": "b2b8901bd9841964ee969e9d7aea8a67762b5ce30a7a12f48778d0b5ee805a18"
+    },
+    {
+      "path": "switchboard-porcelain-message-actions.json",
+      "bytes": 13146,
+      "sha256": "ecce74bc78f8a95e8ac6af3cac79d3240fb85f0e0d90243e6b2b1624a2c628e4"
+    },
+    {
+      "path": "switchboard-porcelain-message-actions.png",
+      "bytes": 420510,
+      "sha256": "0f2a4bcb0a727e9330f33a9834b97532162023526f03aeeb1c74081f7c6c92eb"
+    },
+    {
+      "path": "switchboard-porcelain-moderation.json",
+      "bytes": 4269,
+      "sha256": "2c1af8248e55237cc634ba297b3618cdde4eb85246631204d18e534e6f9db3d6"
+    },
+    {
+      "path": "switchboard-porcelain-moderation.png",
+      "bytes": 291418,
+      "sha256": "051255a1068e53bcf8b5fdd7dba175aac115d943a05c3acad01dc7d092b70a08"
+    },
+    {
+      "path": "switchboard-porcelain-origin.json",
+      "bytes": 40,
+      "sha256": "740cca3c3091dc4112c9f30f6540aea90c896d46a79691cdd6ab00d7a42208a0"
+    },
+    {
+      "path": "switchboard-porcelain-receipt.json",
+      "bytes": 408025,
+      "sha256": "63a206ce732f04781e949040e6e14b41d0aea1f5a3eade6e3a90782e4deb51d6"
+    },
+    {
+      "path": "switchboard-porcelain-report-note-100-keyboard.json",
+      "bytes": 2663,
+      "sha256": "0059412cd54eb79c447b8e838758e532c524b2f584556cd3f4388b93a0fd561b"
+    },
+    {
+      "path": "switchboard-porcelain-report-note-100-keyboard.png",
+      "bytes": 314759,
+      "sha256": "3e218f6a7b2a2a8ca30ddc4d448311a148b134152eb1d174c48cbd453dfd6835"
+    },
+    {
+      "path": "switchboard-porcelain-report-note-200-keyboard.json",
+      "bytes": 2762,
+      "sha256": "ae4297e73fffd4b17edb5284fb8930aa5b708f0e528739dea400aedb1fd03a43"
+    },
+    {
+      "path": "switchboard-porcelain-report-note-200-keyboard.png",
+      "bytes": 318933,
+      "sha256": "ab9d6edebd2c3caec9ec553894ac228de349e8e2680aafa9690a4b6d5130a022"
+    },
+    {
+      "path": "switchboard-porcelain-studio-color-100-keyboard.json",
+      "bytes": 6586,
+      "sha256": "5eb03c949c54314852a51f02067782b0f3f6666fee43d546d1821e1a8ae5920e"
+    },
+    {
+      "path": "switchboard-porcelain-studio-color-100-keyboard.png",
+      "bytes": 336405,
+      "sha256": "2e00773d773836057870eb1d030514f7dc5d4d94b4440947bce5e1b4f108c90d"
+    },
+    {
+      "path": "switchboard-porcelain-studio-color-200-keyboard.json",
+      "bytes": 6659,
+      "sha256": "4e0f8c5a9666c9f69cb8047afbaf7578edeac5c2c3ce70996923f8c5f763e5a6"
+    },
+    {
+      "path": "switchboard-porcelain-studio-color-200-keyboard.png",
+      "bytes": 363301,
+      "sha256": "5d0d0d8155f36474c9bc61fc20dfe246cd78668d1a75da3d7af182d2951f740d"
+    },
+    {
+      "path": "switchboard-porcelain-studio-preview-100.json",
+      "bytes": 6120,
+      "sha256": "c02b4fd4bd50888fcaffb5d9939f9d3678c76d5981114b839fbaedb10c2584bc"
+    },
+    {
+      "path": "switchboard-porcelain-studio-preview-100.png",
+      "bytes": 553383,
+      "sha256": "ae0cc75c5e23771e7bfefe2d02b0b9d26557c48c5e99aa501135d697ab42bbe6"
+    },
+    {
+      "path": "switchboard-porcelain-studio-preview-200.json",
+      "bytes": 6118,
+      "sha256": "024562bdb14b05ec78dc461a324ddb6a4e6b889e6431b9c3259248a7a0c46ff5"
+    },
+    {
+      "path": "switchboard-porcelain-studio-preview-200.png",
+      "bytes": 550390,
+      "sha256": "7fa6a922617a0c100d6c4bf34451c3e0aec62f752501f0c8a54e7a0909b2eb86"
+    },
+    {
+      "path": "verify-artifacts.py",
+      "bytes": 2783,
+      "sha256": "e55493657fcc59ef84bfe7dca025084e1451abf12ee9efcd4222ea37bf8f5676"
+    },
+    {
+      "path": "verify-installed.py",
+      "bytes": 1345,
+      "sha256": "18e385f69ead5d2949863ef99947bca27146dfced295dfef619a5a91e3c58046"
+    },
+    {
+      "path": "verify-ordinary.sh",
+      "bytes": 803,
+      "sha256": "1277e3df79f9906ac026252bec78d73d3d9152405aaa887597802e99bf403e13"
+    },
+    {
+      "path": "verify-preservation.py",
+      "bytes": 1347,
+      "sha256": "46bc799083e7a3e64aa31f539d558e11a042110a4fc6d18d2f60bfd6e55f0bbb"
+    },
+    {
+      "path": "verify-storage-copy.py",
+      "bytes": 2424,
+      "sha256": "668e8a81851864b44ca1763a51b0f27dbb3833b470637b6077055523eb7ab70b"
+    },
+    {
+      "path": "xcode-build-summary.txt",
+      "bytes": 22,
+      "sha256": "3144fff8b32af1ef1bea4d15edb9c066c2f84da91ecacf049ab13d6cf64de4da"
+    }
+  ]
+}

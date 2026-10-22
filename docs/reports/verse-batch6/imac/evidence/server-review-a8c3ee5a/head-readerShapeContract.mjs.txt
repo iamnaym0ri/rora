@@ -1,0 +1,63 @@
+Variant Layer — the real Reader Shape Contract
+  ✓ the contract binds to the exact shipped Reader recipe identity
+  ✓ the recorded hash is the contract's own seal
+  ✓ sealing is deterministic and independent of key insertion order
+  ✓ set-like regions are order-independent
+  ✓ surfaceOrder is display order and is NOT order-independent
+  ✓ changing any bound, value, default or preset descriptor changes the hash
+  ✓ narrowing a bound below a shipped value is refused outright
+  ✓ a tampered stored hash is rejected
+  ✓ every normative field participates in the digest
+  ✓ the browser snapshot parses identically and keeps the hash format
+  ✓ the contract declares exactly eleven owner coordinates
+  ✓ seven surfaces, each with a real renderer and a real preview
+  ✓ every coordinate maps to a generic control that accepts its value kind
+  ✓ an incompatible control/property pair is refused
+  ✓ every coordinate is Verse scope only
+  ✓ a narrower scope than the Reader supports is refused
+  ✓ the contract refuses an extra property
+  ✓ no content field appears anywhere in the contract
+  ✓ curator bio and links are payload content, never presentation state
+  ✓ a profile field cannot be smuggled in as a presentation property
+  ✓ a wrong surface key is refused
+  ✓ the display-name scale is bounded at 1 — the size cap is structural
+  ✓ the projection refuses a scale above the cap
+  ✓ the curator background admits solid and linear only
+  ✓ a radial, image, URL or CSS-string curator background is refused
+  ✓ a malformed colour is refused by the projection
+  ✓ an unreviewed font key is refused by the projection and by the contract
+  ✓ expressive faces reach identity roles only, never scanning roles
+  ✓ every coordinate applies at every certified frame, stated explicitly
+  ✓ an unlisted property in the responsive region is refused
+  ✓ the canonical Reader clears every declared contrast floor
+  ✓ all six presets clear every declared contrast floor
+  ✓ derived roles stay legible on every preset, including the whole gradient field
+  ✓ a black-to-white ramp fails even though both stops pass
+  ✓ six presets, each accounting for every coordinate exactly once
+  ✓ no two presets are shades of one another
+  ✓ the family carries a real light/dark range
+  ✓ a preset can express no content, ID, URL, selector, CSS or module path
+  ✓ a gradient preset uses exactly two stops
+  ✓ a preset that inherits a coordinate emits no entry for it
+  ✓ an inherited coordinate resolves to the canonical base
+  ✓ all six presets expand atomically at Verse scope
+  ✓ an expanded preset becomes one atomic batch and carries no caller descriptor
+  ✓ an unknown preset key and an unvalidated target both fail closed
+  ✓ preset switch replaces cleanly — every coordinate is accounted for either way
+  ✓ a bound instance projects all eleven coordinates even at the base
+  ✓ the projection emits no CSS injection vector
+  ✓ the canonical projection reproduces the accepted Reader literals
+  ✓ a BOUND-CLEAN archive renders the accepted base — derived chrome is delta-only
+  ✓ every preset emits the derived families its own moved coordinates require
+  ✓ UNBOUND yields null — the accepted presentation is left untouched
+  ✓ a malformed projection never half-paints the archive
+  ✓ a BOUND instance emits the eleven coordinates and only allowlisted names
+  ✓ an unknown or unsafe token can never reach the style object
+  ✓ every declared surface has a LITERAL preview loader mapping
+  ✓ the contract is registered in the production registry
+  ✓ registration stamps nothing — an unbound Reader instance resolves to null
+  ✓ a Reader binding can never resolve a Channel Hub contract or the reverse
+  ✓ the two Channel Hub contracts are byte-identical after the Reader joined
+  ✓ a registry built from a draft or test-only Reader contract is refused
+
+60 passed, 0 failed

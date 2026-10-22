@@ -1,0 +1,45 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-3ea20bb2
+
+[02:45:38.654] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+[02:45:40.428] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+{"probe":"original invalid","input":"2026-02-30T00:00:00.123456+00:00","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"original invalid","input":"2026-04-31T00:00:00.123456Z","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"original invalid","input":"0000-01-01T00:00:00.123456Z","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"original valid","input":"2024-02-29T00:00:00.123456+00:00","status":200,"historyReads":1,"keyset":{"createdAt":"2024-02-29T00:00:00.123456+00:00","id":"00000000-0000-4000-8000-000000000001"}}
+{"probe":"original valid","input":"2000-02-29T00:00:00.000001Z","status":200,"historyReads":1,"keyset":{"createdAt":"2000-02-29T00:00:00.000001Z","id":"00000000-0000-4000-8000-000000000001"}}
+{"probe":"original valid","input":"2026-03-01T00:00:00.999999+05:30","status":200,"historyReads":1,"keyset":{"createdAt":"2026-03-01T00:00:00.999999+05:30","id":"00000000-0000-4000-8000-000000000001"}}
+{"probe":"boundary invalid","input":"1900-02-29T00:00:00Z","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2100-02-29T00:00:00Z","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2026-02-29T00:00:00Z","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2026-01-01T24:00:00Z","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2026-01-01T00:60:00Z","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2026-01-01T00:00:60Z","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2026-00-01T00:00:00Z","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2026-13-01T00:00:00Z","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2026-01-00T00:00:00Z","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2026-01-01T00:00:00+14:01","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2026-01-01T00:00:00-14:01","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2026-01-01T00:00:00+15:00","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2026-01-01T00:00:00-15:00","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"2026-01-01T00:00:00+05:60","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary invalid","input":"10000-01-01T00:00:00Z","status":400,"code":"CHAT_CURSOR_INVALID","historyReads":0}
+{"probe":"boundary valid","input":"0001-01-01T00:00:00Z","status":200,"historyReads":1,"keyset":{"createdAt":"0001-01-01T00:00:00Z","id":"00000000-0000-4000-8000-000000000001"}}
+{"probe":"boundary valid","input":"9999-12-31T23:59:59.999999Z","status":200,"historyReads":1,"keyset":{"createdAt":"9999-12-31T23:59:59.999999Z","id":"00000000-0000-4000-8000-000000000001"}}
+{"probe":"boundary valid","input":"2026-01-01T00:00:00.000001-14:00","status":200,"historyReads":1,"keyset":{"createdAt":"2026-01-01T00:00:00.000001-14:00","id":"00000000-0000-4000-8000-000000000001"}}
+{"probe":"boundary valid","input":"2026-01-01T00:00:00+14:00","status":200,"historyReads":1,"keyset":{"createdAt":"2026-01-01T00:00:00+14:00","id":"00000000-0000-4000-8000-000000000001"}}
+{"probe":"boundary valid","input":"2100-02-28T00:00:00Z","status":200,"historyReads":1,"keyset":{"createdAt":"2100-02-28T00:00:00Z","id":"00000000-0000-4000-8000-000000000001"}}
+{"probe":"boundary valid","input":"2400-02-29T23:59:59.999999Z","status":200,"historyReads":1,"keyset":{"createdAt":"2400-02-29T23:59:59.999999Z","id":"00000000-0000-4000-8000-000000000001"}}
+{"probe":"boundary valid","input":"2026-01-01T00:00:00.1+13:45","status":200,"historyReads":1,"keyset":{"createdAt":"2026-01-01T00:00:00.1+13:45","id":"00000000-0000-4000-8000-000000000001"}}
+{"probe":"boundary valid","input":"2026-12-31T23:59:59.999999-12:00","status":200,"historyReads":1,"keyset":{"createdAt":"2026-12-31T23:59:59.999999-12:00","id":"00000000-0000-4000-8000-000000000001"}}
+
+ Test Files  1 passed (1)
+      Tests  29 passed (29)
+   Start at  02:45:37
+   Duration  5.17s (transform 3.68s, setup 0ms, import 4.87s, tests 23ms, environment 0ms)

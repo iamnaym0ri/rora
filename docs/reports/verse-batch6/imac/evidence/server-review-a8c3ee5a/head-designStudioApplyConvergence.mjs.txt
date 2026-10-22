@@ -1,0 +1,9 @@
+Design Studio Apply convergence contract
+  ✓ only accepted and replayed server outcomes are authoritative
+  ✓ an accepted Apply closes and refreshes exactly once
+  ✓ an idempotent replay uses the same one-shot path
+  ✓ dry-run, rejection, conflict and network-shaped failures never refresh
+  ✓ refresh does not rewrite the current route or deep link
+  ✓ the helper refuses an incomplete host boundary
+  ✓ the production host wires one recipe-agnostic reload boundary
+7/7 passed

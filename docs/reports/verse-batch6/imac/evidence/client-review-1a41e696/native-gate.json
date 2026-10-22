@@ -1,0 +1,81 @@
+{
+  "client": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "native": "1a00eb448dc2ff5ff0695c1a3799c8689ed527c8",
+  "composition": "b55c637f34361cdcfb3f6f3101cd379568d8f44e",
+  "method": "Physical iPhone only: remaining NR-1 classes; no Android coverage claim",
+  "captures": [
+    {
+      "capture": "aesthetic-search-focused.json",
+      "outer": 0,
+      "visibleBottom": 508,
+      "fieldBottom": 157,
+      "primaryBottom": 151,
+      "emptyField": true,
+      "nativeImageSha256": "a80ae59927bd5a97895daa8a7b2b3c6941078654b4634d29d951be3197bf440e",
+      "withinReportedVisualViewport": {
+        "field": true,
+        "primary": true
+      },
+      "physicalCaptureReview": {
+        "fieldVisible": true,
+        "primaryVisible": true,
+        "outerPan": false,
+        "note": "Field and Close clearly above keyboard."
+      }
+    },
+    {
+      "capture": "aesthetic-compose-focused.json",
+      "outer": 0,
+      "visibleBottom": 508,
+      "fieldBottom": 518.15625,
+      "primaryBottom": 97.25,
+      "emptyField": true,
+      "nativeImageSha256": "ef073dc039374eec0434472bfc39c3cf07a6b32132ed8b9641278c56192e71b1",
+      "withinReportedVisualViewport": {
+        "field": false,
+        "primary": true
+      },
+      "physicalCaptureReview": {
+        "fieldVisible": true,
+        "primaryVisible": true,
+        "outerPan": false,
+        "note": "Actual native floating keyboard/accessory begins below the full field outline. Reported visualViewport508 is conservative by about10CSSpx; geometry-only containment is not the physical verdict."
+      }
+    },
+    {
+      "capture": "legacy-search-focused.json",
+      "outer": 0,
+      "visibleBottom": 508,
+      "fieldBottom": 517.5,
+      "primaryBottom": 517.5,
+      "emptyField": true,
+      "nativeImageSha256": "c7c75f691ab99124e3be4baaff62c6b7bdb01ef39f8a590e264abbadbcb67d1b",
+      "withinReportedVisualViewport": {
+        "field": false,
+        "primary": false
+      },
+      "physicalCaptureReview": {
+        "fieldVisible": true,
+        "primaryVisible": true,
+        "outerPan": false,
+        "note": "Actual native floating keyboard/accessory begins below the full field outline. Reported visualViewport508 is conservative by about10CSSpx; geometry-only containment is not the physical verdict."
+      }
+    }
+  ],
+  "aestheticDismissal": {
+    "visible": 896,
+    "inset": "0px",
+    "shellKeyboardOpen": "true",
+    "barHidden": "true",
+    "opacity": "0",
+    "pass": false
+  },
+  "gate": "CHANGES_REQUIRED",
+  "findings": [
+    "I6-F-AESTHETIC-01"
+  ],
+  "productionChanges": false,
+  "legacyClass": "PASS for reachable Music Verse139, bounded empty-input focus/dismiss; no search submitted",
+  "aestheticClass": "Input visibility PASS; dismissal/navigation FAIL",
+  "scopeNote": "No broader legacy inventory or paired Android native claim."
+}

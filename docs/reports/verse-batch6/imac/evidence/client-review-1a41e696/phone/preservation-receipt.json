@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-22T06:52:14.352Z",
+  "beforeAt": "2026-10-22T06:19:47.630Z",
+  "checks": {
+    "account28Authenticated": true,
+    "countsUnchanged": true,
+    "wholeJournalUnchanged": true,
+    "allRowsUnchanged": true,
+    "durableUnchanged": true,
+    "pushUnchanged": true,
+    "ordinaryOrigin": true,
+    "safeFeed": true,
+    "keyboardDismissed": true
+  },
+  "pass": true,
+  "account": 28,
+  "counts": {
+    "drafts": 19,
+    "actions": 3,
+    "mutations": 0
+  },
+  "journalSha256": "7cf019f54586aa314eee681546199a7d51d608694feee5e184e6dc95545cc73b",
+  "retainedRows": 22,
+  "workingEqualsDurable": true,
+  "path": "/main/feed",
+  "origin": "capacitor://app.rorasocial.com",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "vvHeight": 896,
+    "offsetTop": 0
+  },
+  "privateInputsRetainedOutsideGit": true
+}

@@ -1,0 +1,275 @@
+{
+  "source": "dec33f2181d378b97cae4d62e7281a672d27692d",
+  "channelHubV1": [
+    {
+      "surface": "verse_shell",
+      "properties": [
+        "hubBackground",
+        "compactBackground",
+        "interfaceFontFamily"
+      ]
+    },
+    {
+      "surface": "domain_mast",
+      "properties": [
+        "verseTitleFontFamily",
+        "verseTitleColor"
+      ]
+    },
+    {
+      "surface": "floor",
+      "properties": [
+        "floorBackground"
+      ]
+    },
+    {
+      "surface": "channel_node",
+      "properties": [
+        "cardBackground",
+        "cardTitleFontFamily",
+        "cardTitleSize",
+        "cardTitleColor"
+      ]
+    },
+    {
+      "surface": "stage",
+      "properties": [
+        "stageBackground",
+        "channelTitleFontFamily",
+        "channelTitleColor"
+      ]
+    },
+    {
+      "surface": "composer",
+      "properties": []
+    },
+    {
+      "surface": "context_pane",
+      "properties": [
+        "islandBackground"
+      ]
+    },
+    {
+      "surface": "profile_overlay",
+      "properties": []
+    }
+  ],
+  "channelHubV2": [
+    {
+      "surface": "verse_shell",
+      "properties": [
+        "hubBackground",
+        "compactBackground",
+        "interfaceFontFamily"
+      ]
+    },
+    {
+      "surface": "domain_mast",
+      "properties": [
+        "verseTitleFontFamily",
+        "verseTitleColor"
+      ]
+    },
+    {
+      "surface": "floor",
+      "properties": [
+        "floorBackground"
+      ]
+    },
+    {
+      "surface": "channel_node",
+      "properties": [
+        "cardBackground",
+        "cardTitleFontFamily",
+        "cardTitleSize",
+        "cardTitleColor"
+      ]
+    },
+    {
+      "surface": "stage",
+      "properties": [
+        "stageBackground",
+        "channelTitleFontFamily",
+        "channelTitleColor"
+      ]
+    },
+    {
+      "surface": "composer",
+      "properties": []
+    },
+    {
+      "surface": "context_pane",
+      "properties": [
+        "islandBackground"
+      ]
+    },
+    {
+      "surface": "profile_overlay",
+      "properties": []
+    }
+  ],
+  "showcaseV1": [
+    {
+      "surface": "showcase_shell",
+      "properties": [
+        "interfaceFontFamily"
+      ]
+    },
+    {
+      "surface": "home_rail",
+      "properties": [
+        "railBackground",
+        "railTitleFontFamily"
+      ]
+    },
+    {
+      "surface": "rail_sections",
+      "properties": [
+        "sectionBackground",
+        "sectionTitleFontFamily",
+        "sectionTitleColor"
+      ]
+    },
+    {
+      "surface": "wall_canvas",
+      "properties": [
+        "wallBackground"
+      ]
+    },
+    {
+      "surface": "verse_identity",
+      "properties": [
+        "verseTitleFontFamily",
+        "verseTitleColor"
+      ]
+    },
+    {
+      "surface": "works_heading",
+      "properties": [
+        "worksTitleFontFamily",
+        "worksTitleColor"
+      ]
+    },
+    {
+      "surface": "featuring_heading",
+      "properties": [
+        "featuringTitleFontFamily",
+        "featuringTitleColor"
+      ]
+    },
+    {
+      "surface": "work_plate",
+      "properties": []
+    },
+    {
+      "surface": "work_detail_story",
+      "properties": []
+    },
+    {
+      "surface": "series",
+      "properties": []
+    },
+    {
+      "surface": "artist",
+      "properties": []
+    },
+    {
+      "surface": "studio_materials",
+      "properties": []
+    },
+    {
+      "surface": "composer",
+      "properties": []
+    },
+    {
+      "surface": "work_discussion",
+      "properties": []
+    },
+    {
+      "surface": "composition",
+      "properties": []
+    }
+  ],
+  "showcaseV2": [
+    {
+      "surface": "showcase_shell",
+      "properties": [
+        "interfaceFontFamily"
+      ]
+    },
+    {
+      "surface": "home_rail",
+      "properties": [
+        "railBackground",
+        "railTitleFontFamily"
+      ]
+    },
+    {
+      "surface": "rail_sections",
+      "properties": [
+        "sectionBackground",
+        "sectionTitleFontFamily",
+        "sectionTitleColor"
+      ]
+    },
+    {
+      "surface": "wall_canvas",
+      "properties": [
+        "wallBackground"
+      ]
+    },
+    {
+      "surface": "verse_identity",
+      "properties": [
+        "verseTitleFontFamily",
+        "verseTitleColor"
+      ]
+    },
+    {
+      "surface": "works_heading",
+      "properties": [
+        "worksTitleFontFamily",
+        "worksTitleColor"
+      ]
+    },
+    {
+      "surface": "featuring_heading",
+      "properties": [
+        "featuringTitleFontFamily",
+        "featuringTitleColor"
+      ]
+    },
+    {
+      "surface": "work_plate",
+      "properties": []
+    },
+    {
+      "surface": "work_detail_story",
+      "properties": []
+    },
+    {
+      "surface": "series",
+      "properties": []
+    },
+    {
+      "surface": "artist",
+      "properties": []
+    },
+    {
+      "surface": "studio_materials",
+      "properties": []
+    },
+    {
+      "surface": "composer",
+      "properties": []
+    },
+    {
+      "surface": "work_discussion",
+      "properties": []
+    },
+    {
+      "surface": "composition",
+      "properties": []
+    }
+  ]
+}

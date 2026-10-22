@@ -1,0 +1,26 @@
+[
+  {
+    "source": "c9963f5161304e60a89c52dc2b8de4c6da66cfdc",
+    "path": "docs/reports/verse-batch6/server/set12-2026-10-21.md",
+    "local": "received-set12.md",
+    "sha256": "27f0fb0b40e9eb4e56a60fb530f12936acd76a665b8ab1e4dbc3dad91117293c"
+  },
+  {
+    "source": "c9963f5161304e60a89c52dc2b8de4c6da66cfdc",
+    "path": "docs/reports/verse-batch6/server/evidence/set12-track-a-deletion-pgproof.json",
+    "local": "received-pgproof.json",
+    "sha256": "51d3e5edbc8c783c5bd004a52736bb69d41d7132df03899cc61bdeeb5c53f94a"
+  },
+  {
+    "source": "c9963f5161304e60a89c52dc2b8de4c6da66cfdc",
+    "path": "docs/reports/verse-batch6/contracts.md",
+    "local": "received-contracts.md",
+    "sha256": "1c01c2cef4c758df40e6003b1f52d7ddb1e606fc5d944699e2e7de79ad4db355"
+  },
+  {
+    "source": "c9963f5161304e60a89c52dc2b8de4c6da66cfdc",
+    "path": "docs/reports/verse-batch6/server/evidence/set12-tests.txt",
+    "local": "received-tests.txt",
+    "sha256": "e623ef00072b200d16bcd27571d9e97c2971cd749c2b4271b1fd2b78bd613c37"
+  }
+]

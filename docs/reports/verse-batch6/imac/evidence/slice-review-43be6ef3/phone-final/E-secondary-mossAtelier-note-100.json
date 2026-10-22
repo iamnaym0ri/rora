@@ -1,0 +1,66 @@
+{
+  "at": "2026-10-22T04:25:57.953Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v2/feed?sw=materials",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 12,
+    "y": 389.5,
+    "width": 390,
+    "height": 131,
+    "top": 389.5,
+    "right": 402,
+    "bottom": 520.5,
+    "left": 12
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BUTTON",
+    "id": "",
+    "label": "Close Wall Statement",
+    "rect": {
+      "x": 341,
+      "y": 404.5,
+      "width": 44,
+      "height": 44,
+      "top": 404.5,
+      "right": 385,
+      "bottom": 448.5,
+      "left": 341
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Close Wall Statement",
+      "text": "",
+      "rect": {
+        "x": 341,
+        "y": 404.5,
+        "width": 44,
+        "height": 44,
+        "top": 404.5,
+        "right": 385,
+        "bottom": 448.5,
+        "left": 341
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Wall Statement\nStatement body for the wall.",
+  "images": [],
+  "fieldStyles": [],
+  "inert": true
+}

@@ -1,0 +1,37 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "install",
+      "app",
+      "--device",
+      "2DC98319-C439-5E32-8993-AB992FE43FB9",
+      ".b6-builds/containment-33140-artifacts/ordinary.app",
+      "--json-output",
+      "docs/reports/verse-batch6/imac/evidence/slice-review-33140e42/ordinary-install.json"
+    ],
+    "commandType" : "devicectl.device.install.app",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 3,
+    "outcome" : "success",
+    "version" : "506.7"
+  },
+  "result" : {
+    "deviceIdentifier" : "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "installedApplications" : [
+      {
+        "bundleID" : "com.rorasocial.app",
+        "databaseSequenceNumber" : 4300,
+        "databaseUUID" : "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+        "installationURL" : "file:///private/var/containers/Bundle/Application/3F1B2E0C-4B28-4883-B457-A1A4FE55D18A/ordinary.app/",
+        "launchServicesIdentifier" : "unknown",
+        "options" : {
+
+        }
+      }
+    ]
+  }
+}

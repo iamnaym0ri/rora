@@ -1,0 +1,30 @@
+{
+  "at": "2026-10-22T06:50:41.071Z",
+  "path": "/verse/music-verse/feed",
+  "buttons": [
+    {
+      "label": "Exit Verse",
+      "text": "EXIT VERSE"
+    },
+    {
+      "label": "Close Verse menu",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "YOU & THIS VERSE"
+    },
+    {
+      "label": null,
+      "text": "YOUR RESOURCES"
+    },
+    {
+      "label": null,
+      "text": "PEOPLE"
+    },
+    {
+      "label": null,
+      "text": "Leave this Verse"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "path": "/verse/aesthetics",
+  "shell": {
+    "role": "phone-shell",
+    "activeTab": "feed",
+    "keyboardOpen": "false",
+    "postFocusOpen": "false",
+    "composerOpen": "false",
+    "messagesDetailOpen": "false",
+    "phase6FullrouteOpen": "false",
+    "routePhase": "idle",
+    "routeDirection": "forward"
+  },
+  "compose": {
+    "x": 167.1875,
+    "y": 805,
+    "width": 79.609375,
+    "height": 58,
+    "top": 805,
+    "right": 246.796875,
+    "bottom": 863,
+    "left": 167.1875
+  }
+}

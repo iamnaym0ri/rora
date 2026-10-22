@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "69040000-0000-0000-936D-010000000000",
+  "label": "PEOPLE",
+  "rect": {
+   "y": 147,
+   "x": 296,
+   "width": 100,
+   "height": 39
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

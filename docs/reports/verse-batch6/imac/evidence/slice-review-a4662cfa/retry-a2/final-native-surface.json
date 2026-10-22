@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-21T10:54:45.419084+00:00",
+  "capture": {
+    "ok": true,
+    "file": "/Users/josh/Projects/rora-main-b4/.b6-builds/colors-a4662-artifacts/private/final-main-a2.png",
+    "bytes": 673726,
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  },
+  "appState": {
+    "ok": true,
+    "state": 4
+  },
+  "sha256": "0eceede06bb077845cdccab768860af07a30668ccb5da3f06129a46a7c2ee055",
+  "privateCapture": "/Users/josh/Projects/rora-main-b4/.b6-builds/colors-a4662-artifacts/private/final-main-a2.png"
+}

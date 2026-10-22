@@ -1,0 +1,289 @@
+{
+  "at": "2026-10-22T04:38:28.189Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 47.65625,
+      "y": 189,
+      "width": 343.34375,
+      "height": 42,
+      "top": 189,
+      "right": 391,
+      "bottom": 231,
+      "left": 47.65625
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 96,
+        "width": 66,
+        "height": 44,
+        "top": 96,
+        "right": 78,
+        "bottom": 140,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 46,
+        "y": 657.5625,
+        "width": 95.75,
+        "height": 49,
+        "top": 657.5625,
+        "right": 141.75,
+        "bottom": 706.5625,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 46,
+        "y": 931.34375,
+        "width": 95.75,
+        "height": 49,
+        "top": 931.34375,
+        "right": 141.75,
+        "bottom": 980.34375,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 46,
+        "y": 1205.125,
+        "width": 95.75,
+        "height": 49,
+        "top": 1205.125,
+        "right": 141.75,
+        "bottom": 1254.125,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 46,
+        "y": 1478.90625,
+        "width": 95.75,
+        "height": 49,
+        "top": 1478.90625,
+        "right": 141.75,
+        "bottom": 1527.90625,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 46,
+        "y": 1710.6875,
+        "width": 95.75,
+        "height": 49,
+        "top": 1710.6875,
+        "right": 141.75,
+        "bottom": 1759.6875,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 46,
+        "y": 1942.46875,
+        "width": 95.75,
+        "height": 49,
+        "top": 1942.46875,
+        "right": 141.75,
+        "bottom": 1991.46875,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Open",
+      "rect": {
+        "x": 46,
+        "y": 2140.65625,
+        "width": 95.75,
+        "height": 49,
+        "top": 2140.65625,
+        "right": 141.75,
+        "bottom": 2189.65625,
+        "left": 46
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Open setup checklist\nReveal the first-run steps for hanging your Showcase Wall.",
+      "rect": {
+        "x": 35,
+        "y": 2215.65625,
+        "width": 344,
+        "height": 128.1875,
+        "top": 2215.65625,
+        "right": 379,
+        "bottom": 2343.84375,
+        "left": 35
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Moss Atelier homeRail V1\nSetup\nGetting set up\nSteps are checked off only after they are completed.\nTO DO\nAdd a wall statement\nTell visitors what this wall presents.\nOpen\nTO DO\nPublish your first work\nAdd an image work with a title and statement.\nOpen\nTO DO\nAdd work details\nAdd medium, year, credits, or process notes.\nOpen\nTO DO\nFeature one work\nChoose the piece visitors should open first.\nOpen\nTO DO\nAdd a material\nKeep a press note, file, or link near the wall.\nOpen\nTO DO\nCreate a series\nGroup related works under a series name.\nOpen\nTO DO\nShare the wall\nCopy a link to invite visitors into the wall.\nOpen\nOpen setup checklist\nReveal the first-run steps for hanging your Showcase Wall.\nPins\nWhere things are pinned in this Verse.\nNothing is pinned here yet.\nInvites\nInvitations cannot be managed here, and the invite list is unavailable.",
+  "images": [],
+  "fieldStyles": [
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "Search commands",
+      "color": "color(srgb 0.786588 0.797569 0.792627)",
+      "placeholderColor": "color(srgb 0.786588 0.797569 0.792627)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "background": "rgb(29, 40, 34)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-head",
+          "background": "rgb(12, 24, 17)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel v-command-panel--admin",
+          "background": "rgb(12, 24, 17)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-sheet",
+          "background": "rgb(12, 24, 17)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-panel v-overlay-panel--command-panel",
+          "background": "rgb(12, 24, 17)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-root variant-modal rd rd-command-page",
+          "background": "rgb(12, 24, 17)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "inert": true
+}

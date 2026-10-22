@@ -1,0 +1,23 @@
+[2m[WebServer] [22m(node:70118) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:70165) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70165) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 .b6-builds/unit-f-1a41e/rora-frontend/tests/visual/verse-b6-showcase-review-fixes.spec.ts:26:80 › review profile foundry 100 canvas ink and remove targets (37.7s)
+  ✓   2 .b6-builds/unit-f-1a41e/rora-frontend/tests/visual/verse-b6-showcase-review-fixes.spec.ts:26:80 › review profile foundry 200 canvas ink and remove targets (7.4s)
+  ✓   3 .b6-builds/unit-f-1a41e/rora-frontend/tests/visual/verse-b6-showcase-review-fixes.spec.ts:26:80 › review profile porcelain 100 canvas ink and remove targets (7.0s)
+  ✓   4 .b6-builds/unit-f-1a41e/rora-frontend/tests/visual/verse-b6-showcase-review-fixes.spec.ts:26:80 › review profile porcelain 200 canvas ink and remove targets (6.7s)
+  ✓   5 .b6-builds/unit-f-1a41e/rora-frontend/tests/visual/verse-b6-showcase-review-fixes.spec.ts:76:80 › review showcase whiteCube 100 empty placeholders and record (10.2s)
+  ✓   6 .b6-builds/unit-f-1a41e/rora-frontend/tests/visual/verse-b6-showcase-review-fixes.spec.ts:76:80 › review showcase whiteCube 200 empty placeholders and record (7.4s)
+  ✓   7 .b6-builds/unit-f-1a41e/rora-frontend/tests/visual/verse-b6-showcase-review-fixes.spec.ts:76:80 › review showcase mossAtelier 100 empty placeholders and record (7.2s)
+  ✓   8 .b6-builds/unit-f-1a41e/rora-frontend/tests/visual/verse-b6-showcase-review-fixes.spec.ts:76:80 › review showcase mossAtelier 200 empty placeholders and record (6.7s)
+  ✓   9 .b6-builds/unit-f-1a41e/rora-frontend/tests/visual/verse-b6-showcase-review-fixes.spec.ts:103:80 › review menu whiteCube 100 utility and action targets (7.2s)
+  ✓  10 .b6-builds/unit-f-1a41e/rora-frontend/tests/visual/verse-b6-showcase-review-fixes.spec.ts:103:80 › review menu whiteCube 200 utility and action targets (6.9s)
+  ✓  11 .b6-builds/unit-f-1a41e/rora-frontend/tests/visual/verse-b6-showcase-review-fixes.spec.ts:103:80 › review menu mossAtelier 100 utility and action targets (6.8s)
+  ✓  12 .b6-builds/unit-f-1a41e/rora-frontend/tests/visual/verse-b6-showcase-review-fixes.spec.ts:103:80 › review menu mossAtelier 200 utility and action targets (7.5s)
+
+  12 passed (2.1m)

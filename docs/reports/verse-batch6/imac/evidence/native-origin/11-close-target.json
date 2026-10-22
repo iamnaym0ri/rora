@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "elements": [
+  {
+   "id": "5B050000-0000-0000-E56E-010000000000",
+   "label": "Close Verse menu",
+   "rect": {
+    "y": 79,
+    "x": 360,
+    "width": 36,
+    "height": 37
+   }
+  }
+ ]
+}

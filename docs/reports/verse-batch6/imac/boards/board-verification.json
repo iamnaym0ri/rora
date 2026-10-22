@@ -1,0 +1,69 @@
+{
+  "images": [
+    {
+      "src": "../evidence/unit-a-phone/main-hub.png",
+      "loaded": true
+    },
+    {
+      "src": "../evidence/unit-a-phone/aesthetic-arrival.png",
+      "loaded": true
+    },
+    {
+      "src": "../evidence/unit-a-phone/aesthetic-explore.png",
+      "loaded": true
+    }
+  ],
+  "fonts": [
+    {
+      "font": "Spectral",
+      "loaded": true
+    },
+    {
+      "font": "IBM Plex Mono",
+      "loaded": true
+    },
+    {
+      "font": "IBM Plex Sans",
+      "loaded": true
+    },
+    {
+      "font": "Space Grotesk",
+      "loaded": true
+    }
+  ],
+  "phoneOverflow": [
+    {
+      "scroll": 412,
+      "client": 412
+    },
+    {
+      "scroll": 412,
+      "client": 412
+    },
+    {
+      "scroll": 412,
+      "client": 412
+    },
+    {
+      "scroll": 412,
+      "client": 412
+    },
+    {
+      "scroll": 412,
+      "client": 412
+    },
+    {
+      "scroll": 412,
+      "client": 412
+    },
+    {
+      "scroll": 412,
+      "client": 412
+    },
+    {
+      "scroll": 412,
+      "client": 412
+    }
+  ],
+  "console": []
+}

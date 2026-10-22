@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "54020000-0000-0000-936D-010000000000",
+  "label": "Exit Aesthetic verse",
+  "rect": {
+   "y": 52,
+   "x": 357,
+   "width": 42,
+   "height": 41
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

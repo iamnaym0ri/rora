@@ -1,0 +1,31 @@
+Design Studio DS-R4 — authority, dry-run, and Apply
+  ✗ registration alone activates no Verse and issues no Studio command
+      AssertionError [ERR_ASSERTION]: showcase_wall
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/tests/designStudioR4AuthorityApply.mjs:188:12
+    at test (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/tests/designStudioR4AuthorityApply.mjs:35:11)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/tests/designStudioR4AuthorityApply.mjs:178:7
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+  ✓ only an exact active binding resolves
+  ✓ owner descriptor and bootstrap are exact, private, and URL-free
+  ✓ client role spoof, inactive membership, and predefined Verse fail closed
+  ✓ target authority is bounded, cursor-scoped, and adapter-owned
+  ✓ dry-run is zero-mutation and returns authoritative review data
+  ✓ dry-run rejects stale binding and stale revision without mutation
+  ✓ Apply delegates one canonical mutation to Config Core
+  ✓ Config Core rollback concern revalidates the current binding and authority
+  ✓ Resource authority accepts only active same-Verse image IDs and returns no URL
+  ✓ Resource authority batches stable-ID validation without leaking URLs
+  ✓ semantic runtime projection is absent when ineligible and never emits CSS
+
+11 passed, 1 failed
+Failures: registration alone activates no Verse and issues no Studio command
+[20:41:24.958] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+[20:41:24.959] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"

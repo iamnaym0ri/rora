@@ -1,0 +1,30 @@
+{
+  "proof": "tests/verseB6ChannelGrants.pgproof.mjs",
+  "ranAt": "2026-10-21T06:48:38.239Z",
+  "server": "17.11 (Debian 17.11-1.pgdg13+2)",
+  "image": "postgres:17",
+  "migration": {
+    "file": "VERSE_B6_2026-10-21_channel_access_grants.sql",
+    "sha256": "6f383961acd21599ab87c3acd24cfa3180947683f19d925aed9cb0682f2b2d92"
+  },
+  "rollback": {
+    "file": "VERSE_B6_2026-10-21_channel_access_grants.rollback.sql",
+    "sha256": "370c1675ef471b7de270f680290762cf31265e92764651dcea6e3682f53856c1"
+  },
+  "liveFunctionMd5": {
+    "assert_channel_hub_attachment_write_authority(bigint,bigint,bigint,bigint,bigint)": "7775f70432aaef01beeffcce35a0f663",
+    "authorize_owned_media_v4(uuid,bigint)": "89e83a5ba6aea0cbef51894c2e01d556",
+    "purge_account_database_v2(bigint,uuid,jsonb,text)": "9772ff20bb95261259ab035613c2f616"
+  },
+  "cells": [
+    "G0 the disposable authorities are md5-identical to production (the attachment one with its CRLF bytes)",
+    "G1 the migration applies, then applies again without change (idempotent)",
+    "G2 catalog, RLS and grants; D-066 runtime read as service_role; anon/authenticated see nothing; only the function inserts",
+    "G3 approve is atomic; a committed retry answers already_approved; the refusals hold; two concurrent approvals of one request grant once",
+    "G4 revoke → re-request → re-approve re-activates the same grant; repeated denials don't collide; one pending per member and channel",
+    "G5 attachment write authority: an active grant admits (announcements, owner-write); revoked, other-channel, non-member and private-room cases refuse",
+    "G6 channel attachment bytes: the patched clause (verbatim from authorize_owned_media_v4) admits exactly the granted member",
+    "G7 account deletion: the live purge loop with the real manifest deletes a grantee's grants and detaches a former owner from others' grants; every account column is classified",
+    "G8 rollback restores both production md5s exactly, drops the grants table (no account id outlives it), keeps the one-pending index while history needs it; re-apply works"
+  ]
+}

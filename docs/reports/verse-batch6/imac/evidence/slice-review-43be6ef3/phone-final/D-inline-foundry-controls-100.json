@@ -1,0 +1,1391 @@
+{
+  "at": "2026-10-22T04:46:12.471Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "background": "rgb(20, 18, 15)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 52,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "right": 56,
+        "bottom": 96,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 358,
+        "y": 52,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "right": 402,
+        "bottom": 96,
+        "left": 358
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Channels",
+      "rect": {
+        "x": 12,
+        "y": 104,
+        "width": 86.78125,
+        "height": 44,
+        "top": 104,
+        "right": 98.78125,
+        "bottom": 148,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "People",
+      "rect": {
+        "x": 102.78125,
+        "y": 104,
+        "width": 69.984375,
+        "height": 44,
+        "top": 104,
+        "right": 172.765625,
+        "bottom": 148,
+        "left": 102.78125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Material",
+      "rect": {
+        "x": 176.765625,
+        "y": 104,
+        "width": 78.109375,
+        "height": 44,
+        "top": 104,
+        "right": 254.875,
+        "bottom": 148,
+        "left": 176.765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "References",
+      "rect": {
+        "x": 258.875,
+        "y": 104,
+        "width": 99.890625,
+        "height": 44,
+        "top": 104,
+        "right": 358.765625,
+        "bottom": 148,
+        "left": 258.875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Earlier messages",
+      "text": "",
+      "rect": {
+        "x": 185,
+        "y": -2311,
+        "width": 44,
+        "height": 44,
+        "top": -2311,
+        "right": 229,
+        "bottom": -2267,
+        "left": 185
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -2187,
+        "width": 182,
+        "height": 44,
+        "top": -2187,
+        "right": 385,
+        "bottom": -2143,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -2102.40625,
+        "width": 182,
+        "height": 44,
+        "top": -2102.40625,
+        "right": 385,
+        "bottom": -2058.40625,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -2045.8125,
+        "width": 182,
+        "height": 44,
+        "top": -2045.8125,
+        "right": 385,
+        "bottom": -2001.8125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1989.21875,
+        "width": 182,
+        "height": 44,
+        "top": -1989.21875,
+        "right": 385,
+        "bottom": -1945.21875,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1932.625,
+        "width": 182,
+        "height": 44,
+        "top": -1932.625,
+        "right": 385,
+        "bottom": -1888.625,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1876.03125,
+        "width": 182,
+        "height": 44,
+        "top": -1876.03125,
+        "right": 385,
+        "bottom": -1832.03125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1819.4375,
+        "width": 182,
+        "height": 44,
+        "top": -1819.4375,
+        "right": 385,
+        "bottom": -1775.4375,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1762.84375,
+        "width": 182,
+        "height": 44,
+        "top": -1762.84375,
+        "right": 385,
+        "bottom": -1718.84375,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1706.25,
+        "width": 182,
+        "height": 44,
+        "top": -1706.25,
+        "right": 385,
+        "bottom": -1662.25,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1649.65625,
+        "width": 182,
+        "height": 44,
+        "top": -1649.65625,
+        "right": 385,
+        "bottom": -1605.65625,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1593.0625,
+        "width": 182,
+        "height": 44,
+        "top": -1593.0625,
+        "right": 385,
+        "bottom": -1549.0625,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1536.46875,
+        "width": 182,
+        "height": 44,
+        "top": -1536.46875,
+        "right": 385,
+        "bottom": -1492.46875,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1479.875,
+        "width": 182,
+        "height": 44,
+        "top": -1479.875,
+        "right": 385,
+        "bottom": -1435.875,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1423.28125,
+        "width": 182,
+        "height": 44,
+        "top": -1423.28125,
+        "right": 385,
+        "bottom": -1379.28125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1366.6875,
+        "width": 182,
+        "height": 44,
+        "top": -1366.6875,
+        "right": 385,
+        "bottom": -1322.6875,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1310.09375,
+        "width": 182,
+        "height": 44,
+        "top": -1310.09375,
+        "right": 385,
+        "bottom": -1266.09375,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1253.5,
+        "width": 182,
+        "height": 44,
+        "top": -1253.5,
+        "right": 385,
+        "bottom": -1209.5,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1196.90625,
+        "width": 182,
+        "height": 44,
+        "top": -1196.90625,
+        "right": 385,
+        "bottom": -1152.90625,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1140.3125,
+        "width": 182,
+        "height": 44,
+        "top": -1140.3125,
+        "right": 385,
+        "bottom": -1096.3125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1083.71875,
+        "width": 182,
+        "height": 44,
+        "top": -1083.71875,
+        "right": 385,
+        "bottom": -1039.71875,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -1027.125,
+        "width": 182,
+        "height": 44,
+        "top": -1027.125,
+        "right": 385,
+        "bottom": -983.125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -970.53125,
+        "width": 182,
+        "height": 44,
+        "top": -970.53125,
+        "right": 385,
+        "bottom": -926.53125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -913.9375,
+        "width": 182,
+        "height": 44,
+        "top": -913.9375,
+        "right": 385,
+        "bottom": -869.9375,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -857.34375,
+        "width": 182,
+        "height": 44,
+        "top": -857.34375,
+        "right": 385,
+        "bottom": -813.34375,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -800.75,
+        "width": 182,
+        "height": 44,
+        "top": -800.75,
+        "right": 385,
+        "bottom": -756.75,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -744.15625,
+        "width": 182,
+        "height": 44,
+        "top": -744.15625,
+        "right": 385,
+        "bottom": -700.15625,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -687.5625,
+        "width": 182,
+        "height": 44,
+        "top": -687.5625,
+        "right": 385,
+        "bottom": -643.5625,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -630.96875,
+        "width": 182,
+        "height": 44,
+        "top": -630.96875,
+        "right": 385,
+        "bottom": -586.96875,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -574.375,
+        "width": 182,
+        "height": 44,
+        "top": -574.375,
+        "right": 385,
+        "bottom": -530.375,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -517.78125,
+        "width": 182,
+        "height": 44,
+        "top": -517.78125,
+        "right": 385,
+        "bottom": -473.78125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -461.1875,
+        "width": 182,
+        "height": 44,
+        "top": -461.1875,
+        "right": 385,
+        "bottom": -417.1875,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -404.59375,
+        "width": 182,
+        "height": 44,
+        "top": -404.59375,
+        "right": 385,
+        "bottom": -360.59375,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -348,
+        "width": 182,
+        "height": 44,
+        "top": -348,
+        "right": 385,
+        "bottom": -304,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -291.40625,
+        "width": 182,
+        "height": 44,
+        "top": -291.40625,
+        "right": 385,
+        "bottom": -247.40625,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -234.8125,
+        "width": 182,
+        "height": 44,
+        "top": -234.8125,
+        "right": 385,
+        "bottom": -190.8125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -178.21875,
+        "width": 182,
+        "height": 44,
+        "top": -178.21875,
+        "right": 385,
+        "bottom": -134.21875,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -121.625,
+        "width": 182,
+        "height": 44,
+        "top": -121.625,
+        "right": 385,
+        "bottom": -77.625,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -65.03125,
+        "width": 182,
+        "height": 44,
+        "top": -65.03125,
+        "right": 385,
+        "bottom": -21.03125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": -8.4375,
+        "width": 182,
+        "height": 44,
+        "top": -8.4375,
+        "right": 385,
+        "bottom": 35.5625,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": 48.15625,
+        "width": 182,
+        "height": 44,
+        "top": 48.15625,
+        "right": 385,
+        "bottom": 92.15625,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": 104.75,
+        "width": 182,
+        "height": 44,
+        "top": 104.75,
+        "right": 385,
+        "bottom": 148.75,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": 161.34375,
+        "width": 182,
+        "height": 44,
+        "top": 161.34375,
+        "right": 385,
+        "bottom": 205.34375,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": 217.9375,
+        "width": 182,
+        "height": 44,
+        "top": 217.9375,
+        "right": 385,
+        "bottom": 261.9375,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": 274.53125,
+        "width": 182,
+        "height": 44,
+        "top": 274.53125,
+        "right": 385,
+        "bottom": 318.53125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": 331.125,
+        "width": 182,
+        "height": 44,
+        "top": 331.125,
+        "right": 385,
+        "bottom": 375.125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": 387.71875,
+        "width": 182,
+        "height": 44,
+        "top": 387.71875,
+        "right": 385,
+        "bottom": 431.71875,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel edit",
+      "text": "",
+      "rect": {
+        "x": 79,
+        "y": 476.3125,
+        "width": 44,
+        "height": 44,
+        "top": 476.3125,
+        "right": 123,
+        "bottom": 520.3125,
+        "left": 79
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Save edit",
+      "text": "",
+      "rect": {
+        "x": 130,
+        "y": 476.3125,
+        "width": 44,
+        "height": 44,
+        "top": 476.3125,
+        "right": 174,
+        "bottom": 520.3125,
+        "left": 130
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": 444.3125,
+        "width": 182,
+        "height": 44,
+        "top": 444.3125,
+        "right": 385,
+        "bottom": 488.3125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Retry image preview",
+      "text": "",
+      "rect": {
+        "x": 233.09375,
+        "y": 610.109375,
+        "width": 44,
+        "height": 44,
+        "top": 610.109375,
+        "right": 277.09375,
+        "bottom": 654.109375,
+        "left": 233.09375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": 591.3125,
+        "width": 182,
+        "height": 44,
+        "top": 591.3125,
+        "right": 385,
+        "bottom": 635.3125,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Retry image preview",
+      "text": "",
+      "rect": {
+        "x": 233.09375,
+        "y": 722.90625,
+        "width": 44,
+        "height": 44,
+        "top": 722.90625,
+        "right": 277.09375,
+        "bottom": 766.90625,
+        "left": 233.09375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": 732.109375,
+        "width": 182,
+        "height": 44,
+        "top": 732.109375,
+        "right": 385,
+        "bottom": 776.109375,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "",
+      "rect": {
+        "x": 203,
+        "y": 844.90625,
+        "width": 182,
+        "height": 44,
+        "top": 844.90625,
+        "right": 385,
+        "bottom": 888.90625,
+        "left": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Attach a file",
+      "text": "",
+      "rect": {
+        "x": 17,
+        "y": 805,
+        "width": 44,
+        "height": 44,
+        "top": 805,
+        "right": 61,
+        "bottom": 849,
+        "left": 17
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Choose a GIF",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 805,
+        "width": 44,
+        "height": 44,
+        "top": 805,
+        "right": 111,
+        "bottom": 849,
+        "left": 67
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Send message",
+      "text": "",
+      "rect": {
+        "x": 353,
+        "y": 805,
+        "width": 44,
+        "height": 44,
+        "top": 805,
+        "right": 397,
+        "bottom": 849,
+        "left": 353
+      },
+      "disabled": true,
+      "inert": false
+    }
+  ],
+  "text": "Kiln Assembly\nChannels\nPeople\nMaterial\nReferences\nOpen conversation\n\nA place for thoughtful conversation.\n\nLE\nLena\nOct 21 \u00b7 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 \u00b7 02:27 UTC\nLE\nLena\nOct 21 \u00b7 02:28 UTC\nMedia study: authorized\nImage preview unavailable\nMedia study: denied\nImage preview unavailable\nMedia study: withheld",
+  "images": [],
+  "fieldStyles": [
+    {
+      "id": "",
+      "label": "Edit message",
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SPAN",
+          "class": "sbw-msg-edit",
+          "background": "rgb(41, 39, 37)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SPAN",
+          "class": "sbw-msg-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "LI",
+          "class": "rora-msg-swipe sbw-msg is-selected",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "OL",
+          "class": "sbw-msglist",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sbw-stage-scroll",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "MAIN",
+          "class": "sbw-stage sbw-stage-channel",
+          "background": "rgb(20, 18, 15)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(20, 18, 15)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": "Message Open conversation",
+      "placeholder": "Message Open conversation\u2026",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(135, 142, 161)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "TEXTAREA",
+          "class": "sbw-composer-input",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sbw-composer-field",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sbw-composer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sbw-composer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sbw-stage-foot",
+          "background": "rgb(20, 18, 15)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "MAIN",
+          "class": "sbw-stage sbw-stage-channel",
+          "background": "rgb(20, 18, 15)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(20, 18, 15)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "",
+      "color": "rgb(234, 237, 243)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "sbw-visually-hidden",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SPAN",
+          "class": "sbw-composer-tools",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sbw-composer-field",
+          "background": "rgb(32, 30, 27)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sbw-composer-row",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sbw-composer",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sbw-stage-foot",
+          "background": "rgb(20, 18, 15)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "MAIN",
+          "class": "sbw-stage sbw-stage-channel",
+          "background": "rgb(20, 18, 15)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "sbw ch-phone ch-phone-switchboard",
+          "background": "rgb(20, 18, 15)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "verse-surface",
+          "background": "rgb(9, 9, 10)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "inert": false
+}

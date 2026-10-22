@@ -1,0 +1,19 @@
+{
+  "ok": false,
+  "started": {
+    "forward-8100": 43408,
+    "forward-9100": 43409,
+    "wda-runner": 43410
+  },
+  "error": "Timed out while enabling automation mode",
+  "deviceConnected": true,
+  "passcodeRequired": false,
+  "appInspector": {
+    "path": "/main/feed",
+    "visibility": "visible",
+    "origin": "capacitor://app.rorasocial.com",
+    "fixture": false
+  },
+  "noAppInstall": true,
+  "action": "Stopped only this attempt WDA/forwards, retry once; no shared daemon restart."
+}

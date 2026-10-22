@@ -1,0 +1,12 @@
+2026-10-21 04:51:07.407309-0500 WebDriverAgentRunner-Runner[96884:12244964] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+Testing failed:
+	WebDriverAgentRunner-Runner (96884) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-21 04:54:35.974790-0500 WebDriverAgentRunner-Runner[96897:12247002] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+*** If you believe this error represents a bug, please attach the result bundle at /Users/josh/Library/Developer/Xcode/DerivedData/WebDriverAgent-cisckgwwludbkiefupcrgrwzosxf/Logs/Test/Test-WebDriverAgentRunner-2026.10.21_04-53-30--0500.xcresult
+Wrote file to /Users/josh/Library/Developer/Xcode/DerivedData/WebDriverAgent-cisckgwwludbkiefupcrgrwzosxf/Logs/Test/Test-WebDriverAgentRunner-2026.10.21_04-53-30--0500.xcresult/Staging/1_Test/Diagnostics/devicectl_diagnostics.zip
+Partial devicectl diagnose bundle located here: /Users/josh/Library/Developer/Xcode/DerivedData/WebDriverAgent-cisckgwwludbkiefupcrgrwzosxf/Logs/Test/Test-WebDriverAgentRunner-2026.10.21_04-53-30--0500.xcresult/Staging/1_Test/Diagnostics/devicectl_diagnostics.zip
+	/Users/josh/Library/Developer/Xcode/DerivedData/WebDriverAgent-cisckgwwludbkiefupcrgrwzosxf/Logs/Test/Test-WebDriverAgentRunner-2026.10.21_04-53-30--0500.xcresult
+Testing failed:
+	WebDriverAgentRunner-Runner (96897) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **

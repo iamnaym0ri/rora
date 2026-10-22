@@ -1,0 +1,14 @@
+ FOR e IN SELECT value FROM jsonb_array_elements(p_manifest)
+  ORDER BY CASE WHEN value->>'disposition'='anonymise' THEN 0 ELSE 1 END
+ LOOP
+  -- The existing account trigger gathers persona/post IDs before removing
+  -- them. Removing either early would lose non-FK cleanup paths on retry.
+  IF e->>'table' IN ('account_deletion_requests','account_erasure_ledger','verses','rora_posts','verse_sub_accounts') OR e->>'disposition'='cascade' THEN CONTINUE; END IF;
+  IF e->>'disposition'='anonymise' THEN
+   EXECUTE format('UPDATE public.%I SET %I=NULL WHERE %I=$1',e->>'table',e->>'column',e->>'column') USING uid;
+  ELSIF e->>'disposition'='purge' THEN
+   EXECUTE format('DELETE FROM public.%I WHERE %I=$1',e->>'table',e->>'column') USING uid;
+  ELSE RAISE EXCEPTION 'invalid_manifest_disposition'; END IF;
+  GET DIAGNOSTICS n=ROW_COUNT;
+  report:=report||jsonb_build_array(jsonb_build_object('table',e->>'table','column',e->>'column','rows',n));
+ END LOOP;

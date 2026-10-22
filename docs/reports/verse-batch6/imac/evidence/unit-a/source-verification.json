@@ -1,0 +1,45 @@
+{
+  "base": "dec33f2181d378b97cae4d62e7281a672d27692d",
+  "executable": "7e5e51fa99dde20e50f9a0d1945720ea3e38c9da",
+  "trees": {
+    "rora-frontend": {
+      "base": "51f5c585b4bfb7fa25544c07c5a3815a7c08c0a6",
+      "code": "51f5c585b4bfb7fa25544c07c5a3815a7c08c0a6"
+    },
+    "rora-frontend/src": {
+      "base": "1c7c4a59bbdc06d5a056ac23085006593d98d6ad",
+      "code": "1c7c4a59bbdc06d5a056ac23085006593d98d6ad"
+    },
+    "rora-frontend/ios": {
+      "base": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "code": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+    },
+    "rora-frontend/android": {
+      "base": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "code": "406850ec8e4d3f0f1789c454b279e5499e0f20ea"
+    },
+    "backend-logic": {
+      "base": "f294d25656cb1e5129b14b049d3d63490eb20bb8",
+      "code": "f294d25656cb1e5129b14b049d3d63490eb20bb8"
+    },
+    "shared": {
+      "base": "289c7cfd74ab803271f565bd5b43bfbd53395485",
+      "code": "289c7cfd74ab803271f565bd5b43bfbd53395485"
+    }
+  },
+  "historicalComparison": {
+    "base": "ce477fc694f2805db541b2a8eec67dae869cd584",
+    "equalPaths": {
+      "blocks/features/reader/useReaderRuntime.js": true,
+      "blocks/features/reader/presentation": true,
+      "blocks/features/reader/ReaderDialog.jsx": true,
+      "verse-reader.css": true,
+      "verse-reader-ink-archive.css": true,
+      "verse-reader-reading-room.css": true,
+      "verse-reader-broadsheet.css": true,
+      "blocks/features/selfVerseCommandLauncher.jsx": true,
+      "selfVerseCommandLauncher.css": true
+    }
+  },
+  "productChangesThisTurn": false
+}

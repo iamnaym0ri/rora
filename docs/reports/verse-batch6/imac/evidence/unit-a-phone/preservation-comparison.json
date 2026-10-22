@@ -1,0 +1,32 @@
+{
+  "beforeAt": "2026-10-21T00:33:47.735Z",
+  "afterAt": "2026-10-21T00:39:16.361Z",
+  "accountBefore": 28,
+  "accountAfter": 28,
+  "countsBefore": {
+    "drafts": 30,
+    "actions": 3,
+    "mutations": 0
+  },
+  "countsAfter": {
+    "drafts": 30,
+    "actions": 3,
+    "mutations": 0
+  },
+  "journalEqual": true,
+  "rowsEqual": true,
+  "durableEqual": true,
+  "pushEqual": true,
+  "beforeJournal": "f65667464a0f03c3712abd86d0a59a95c3ae26abcc017e58aa73f28bd040c437",
+  "afterJournal": "f65667464a0f03c3712abd86d0a59a95c3ae26abcc017e58aa73f28bd040c437",
+  "finalPath": "/verse/quiet-machines-6n89b/feed",
+  "finalViewport": {
+    "width": 414,
+    "height": 860,
+    "scale": 1,
+    "vvHeight": 508,
+    "offsetTop": 36.5
+  },
+  "finalFocus": "INPUT",
+  "finalDialogs": 2
+}

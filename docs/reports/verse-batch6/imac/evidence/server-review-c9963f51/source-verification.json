@@ -1,0 +1,49 @@
+{
+  "source": "c9963f5161304e60a89c52dc2b8de4c6da66cfdc",
+  "base": "3ea20bb25922dc3d65add57c69979db2ea2953bb",
+  "changedFiles": [
+    "backend-logic/roraArch/contracts/accountDeletion.js",
+    "backend-logic/shared/mediaErrors.js",
+    "backend-logic/shared/stagedMediaUpload.js",
+    "backend-logic/tests/mainBatch4LookIntoMessageAttachments.test.mjs",
+    "backend-logic/tests/mainBatch4MainMessageAttachments.test.mjs",
+    "backend-logic/tests/verseB6Q10ProfileMediaRefusal.test.mjs",
+    "backend-logic/tests/verseB6TrackADeletion.pgproof.mjs",
+    "docs/reports/verse-batch6/contracts.md",
+    "docs/reports/verse-batch6/index.md",
+    "docs/reports/verse-batch6/server/evidence/set12-tests.txt",
+    "docs/reports/verse-batch6/server/evidence/set12-track-a-deletion-pgproof.json",
+    "docs/reports/verse-batch6/server/evidence/set12-wider-census.txt",
+    "docs/reports/verse-batch6/server/set12-2026-10-21.md",
+    "shared/legal/release.json"
+  ],
+  "productFiles": [
+    "backend-logic/roraArch/contracts/accountDeletion.js",
+    "backend-logic/shared/mediaErrors.js",
+    "backend-logic/shared/stagedMediaUpload.js"
+  ],
+  "executableDelta": "one stage error-mapper substitution + one manifest entry; mediaErrors comments only",
+  "snapshotBlobsVerified": 2114,
+  "legalBindingsVerified": 349,
+  "legalBindingsChanged": [
+    "backend-logic/roraArch/contracts/accountDeletion.js",
+    "backend-logic/shared/stagedMediaUpload.js"
+  ],
+  "activationAllowed": false,
+  "unchangedObjects": {
+    "rora-frontend": "51f5c585b4bfb7fa25544c07c5a3815a7c08c0a6",
+    "rora-admin-portal": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+    "backend-logic/scripts/sql": "492da95beceac5360feeb487548849c209a3fda0",
+    "backend-logic/verseArch/verseService.js": "2fa4e6d143f71929f50860db7597cd0de72336be",
+    "backend-logic/verseArch/verseModel.js": "1f621a847f676511e3a7bf824f2297c7f0d7489d",
+    "backend-logic/roraArch/services": "5384a3eab9f3e77fc57817fb223fa6f174b9a8af",
+    "backend-logic/roraArch/mainController.js": "dd352d3173042b91d1f61a570b2cdf9527a38ab2",
+    "backend-logic/middlewares": "14d2dee028c22709931d0f5bef52c41318129acc",
+    "backend-logic/roraArch/reliability": "975d14d6f350bde931c9c1478f00f98916ac0746",
+    "backend-logic/roraArch/models": "4d5f557d9aa99d8933b78718976c4f92f360023c",
+    "backend-logic/verseArch/audience": "bb291121c4a7c3ba732d9dc9b85ee5a9ea8838ab"
+  },
+  "dependencyLocksEqualToPriorInstall": true,
+  "migrationProofSha256": "c144084cb9913cf574332c3c07db21e1af0ab324a8401fcb17dc09c7df68ff57",
+  "pgReceiptVerified": true
+}

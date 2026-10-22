@@ -1,0 +1,451 @@
+{
+  "at": "2026-10-21T05:29:51.033Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/night-margins/feed",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "MAIN",
+    "label": null
+  },
+  "fixture": true,
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-ink",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 5219,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "16px",
+      "bg": "rgb(13, 16, 20)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 157,
+        "w": 414,
+        "h": 705,
+        "bottom": 862
+      },
+      "scrollTop": 0,
+      "clientHeight": 705,
+      "scrollHeight": 5412,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "form",
+      "rect": {
+        "x": 49,
+        "y": 5054.5,
+        "w": 316,
+        "h": 140,
+        "bottom": 5194.5
+      },
+      "scrollTop": 0,
+      "clientHeight": 140,
+      "scrollHeight": 140,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "textarea",
+      "rect": {
+        "x": 49,
+        "y": 5054.5,
+        "w": 316,
+        "h": 88,
+        "bottom": 5142.5
+      },
+      "scrollTop": 0,
+      "clientHeight": 86,
+      "scrollHeight": 86,
+      "inert": false,
+      "font": "Spectral, Georgia, Times New Roman, serif",
+      "fontSize": "16px",
+      "bg": "color(srgb 0.076392 0.096627 0.126431)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "label": null,
+      "text": "Skip to the archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": -52,
+        "w": 180.203125,
+        "h": 44,
+        "bottom": -8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Exit Verse to Rora",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 52,
+        "w": 44,
+        "h": 44,
+        "bottom": 96
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 52,
+        "w": 44,
+        "h": 44,
+        "bottom": 96
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 104,
+        "w": 93.984375,
+        "h": 44,
+        "bottom": 148
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Saved",
+      "placeholder": null,
+      "rect": {
+        "x": 107.984375,
+        "y": 104,
+        "w": 77.78125,
+        "h": 44,
+        "bottom": 148
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "References",
+      "placeholder": null,
+      "rect": {
+        "x": 187.765625,
+        "y": 104,
+        "w": 118.28125,
+        "h": 44,
+        "bottom": 148
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Curator",
+      "placeholder": null,
+      "rect": {
+        "x": 308.046875,
+        "y": 104,
+        "w": 93.984375,
+        "h": 44,
+        "bottom": 148
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 185,
+        "w": 44,
+        "h": 44,
+        "bottom": 229
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Focus",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 254,
+        "y": 185,
+        "w": 44,
+        "h": 44,
+        "bottom": 229
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Discuss",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 302,
+        "y": 185,
+        "w": 44,
+        "h": 44,
+        "bottom": 229
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "More",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 350,
+        "y": 185,
+        "w": 44,
+        "h": 44,
+        "bottom": 229
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 43,
+        "y": 401.59375,
+        "w": 93.609375,
+        "h": 20.140625,
+        "bottom": 421.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "text": "",
+      "placeholder": "Write a thoughtful response\u2026",
+      "rect": {
+        "x": 49,
+        "y": 5054.5,
+        "w": 316,
+        "h": 88,
+        "bottom": 5142.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Send discussion entry",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 321,
+        "y": 5150.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 5194.5
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 89,
+        "y": 5242.96875,
+        "w": 96.203125,
+        "h": 17.046875,
+        "bottom": 5260.015625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Reply",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 49,
+        "y": 5299.25,
+        "w": 46,
+        "h": 44,
+        "bottom": 5343.25
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Report",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 105,
+        "y": 5299.25,
+        "w": 46,
+        "h": 44,
+        "bottom": 5343.25
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reader Guest",
+      "placeholder": null,
+      "rect": {
+        "x": 89,
+        "y": 5383.71875,
+        "w": 96.203125,
+        "h": 17.046875,
+        "bottom": 5400.765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Reply",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 49,
+        "y": 5440,
+        "w": 46,
+        "h": 44,
+        "bottom": 5484
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Report",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 105,
+        "y": 5440,
+        "w": 46,
+        "h": 44,
+        "bottom": 5484
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

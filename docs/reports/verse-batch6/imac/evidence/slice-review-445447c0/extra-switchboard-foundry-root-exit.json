@@ -1,0 +1,16 @@
+{
+  "origin": {
+    "path": "/main/verses",
+    "scroll": 1899
+  },
+  "before": {
+    "path": "/verse/foundry-switchboard/feed",
+    "view": "floor"
+  },
+  "after": {
+    "path": "/main/verses",
+    "scroll": 1899,
+    "outer": 0
+  },
+  "pass": true
+}

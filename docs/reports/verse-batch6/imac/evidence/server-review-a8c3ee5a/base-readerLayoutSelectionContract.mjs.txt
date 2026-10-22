@@ -1,0 +1,37 @@
+  ✓ server and client declare the exact same three ids, in the same order
+  ✓ server and client agree on the canonical default and its user-facing copy
+  ✓ the Reader and Channel Hub vocabularies share no identifier
+  ✓ both sides agree on which ids are registered
+  ✓ the fail-closed sentinel is deliberately NOT a registered layout on either side
+  ✓ absent is the only projection that resolves to canonical on the client
+  ✓ an omitted selection resolves to the canonical Ink Archive
+  ✓ each registered id is accepted exactly as supplied
+  ✓ a layout cannot be applied to another recipe, archetype or recipe version
+  ✓ a CHANNEL HUB layout id is refused for the Reader recipe
+  ✓ a path, module specifier, CSS class, URL or oversized blob is refused
+  ✓ a well-formed but unregistered id is refused
+  ✓ a non-string selection is refused rather than coerced
+  ✓ runtime flags carry the layout under one namespaced coordinate
+  ✓ the two recipes' runtime-flag contributions can never both be non-empty
+  ✓ every lane outside the rule contributes an EMPTY object, never a namespace
+  ✓ an instance with no stored layout resolves to the canonical Ink Archive
+  ✓ a registered stored layout resolves to itself and projects as layoutKey
+  ✓ a tampered durable value fails closed and never crosses the boundary verbatim
+  ✓ a corrupted value is NOT silently repaired to canonical
+  ✓ inactive, other-recipe and absent instances stay outside the rule
+  ✓ the dispatcher returns the Channel Hub result unchanged for a Channel Hub instance
+  ✓ the dispatcher yields null for a recipe that carries no layout
+  ✓ the create boundary validates BEFORE any write and rejects with no partial Verse
+  ✓ the selection reaches the durable row through the EXISTING atomic writer only
+  ✓ the canonical Verse bootstrap projects the stored layout beside the presentation key
+  ✓ the authority module is pure: no I/O, no env, no request, no role
+  ✓ layout selection is not a Design Studio property and rotates no contract
+  ✓ the registry binds three STATIC imports and builds no specifier from data
+  ✓ no layout root imports transport, runtime or persistence code
+  ✓ the host mounts the runtime exactly once, ABOVE layout resolution
+  ✓ the Creator reads the shared catalogue and never hardcodes a layout id
+  ✓ the Reader-only key can never leak into another recipe's payload
+  ✓ the Creator carries the user-facing layout warning verbatim
+  ✓ the Creator persists nothing locally and invents no layout authority
+
+Reader layout selection contract — 35 passed, 0 failed

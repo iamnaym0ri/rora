@@ -1,0 +1,17 @@
+{
+  "codeCommit": "1a00eb448dc2ff5ff0695c1a3799c8689ed527c8",
+  "base": "dec33f2181d378b97cae4d62e7281a672d27692d",
+  "trees": {
+    "rora-frontend": "ecd76df872e57074f0a646ea56b0befd79b161ff",
+    "rora-frontend/src": "1c7c4a59bbdc06d5a056ac23085006593d98d6ad",
+    "rora-frontend/ios": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "backend-logic": "f294d25656cb1e5129b14b049d3d63490eb20bb8",
+    "shared": "289c7cfd74ab803271f565bd5b43bfbd53395485"
+  },
+  "productChangedPaths": [
+    "rora-frontend/ios/App/App/RoraMainScrollPolicy.swift",
+    "rora-frontend/ios/App/App/SceneDelegate.swift",
+    "rora-frontend/ios/App/Tests/MainScrollPolicyFixtures/main.swift"
+  ]
+}

@@ -1,0 +1,19 @@
+[2m[WebServer] [22m(node:38485) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:38497) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38497) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/visual/verse-b6-frame.spec.ts:142:3 › long active visit preserves the Main handoff through root arrow (17.7s)
+  ✓  2 tests/visual/verse-b6-frame.spec.ts:142:3 › long active visit preserves the Main handoff through Menu Exit Verse (7.1s)
+  ✓  3 tests/visual/verse-b6-frame.spec.ts:194:3 › D5 configuration 1: home, work and menu retain projected tokens (16.4s)
+  ✓  4 tests/visual/verse-b6-frame.spec.ts:194:3 › D5 configuration 2: home, work and menu retain projected tokens (18.4s)
+  ✓  5 tests/visual/verse-b6-frame.spec.ts:509:3 › SR6-06 400: typed upload outcome preserves draft and never auto republishes (14.6s)
+  ✓  6 tests/visual/verse-b6-frame.spec.ts:509:3 › SR6-06 410: typed upload outcome preserves draft and never auto republishes (8.2s)
+  ✓  7 tests/visual/verse-b6-frame.spec.ts:509:3 › SR6-06 409: typed upload outcome preserves draft and never auto republishes (7.0s)
+  ✓  8 tests/visual/verse-b6-frame.spec.ts:509:3 › SR6-06 503: typed upload outcome preserves draft and never auto republishes (6.3s)
+
+  8 passed (1.8m)

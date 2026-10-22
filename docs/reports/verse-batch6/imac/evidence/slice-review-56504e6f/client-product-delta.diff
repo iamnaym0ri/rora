@@ -1,0 +1,1540 @@
+diff --git a/rora-frontend/src/Verse.jsx b/rora-frontend/src/Verse.jsx
+index be2f4a0c3..c509e54f7 100644
+--- a/rora-frontend/src/Verse.jsx
++++ b/rora-frontend/src/Verse.jsx
+@@ -135,12 +135,13 @@ export default function Verse({ payload }) {
+     recipeStateStatus,
+     refreshRecipeState,
+     verseId: canonicalVerseId,
++    rawPayload,
+   } = useVerse();
+   const manifest = useVerseManifest();
+   const blockMode = useVerseBlockMode();
+   const { isPhone } = useMobileViewport();
+   const inkPhone = isPhone && manifest?.recipe?.key === 'reader'
+-    && (!recipeState?.layoutKey || recipeState.layoutKey === 'reader.layout.ink_archive.v1');
++    && (!recipeState?.layoutKey || ['reader.layout.ink_archive.v1', 'reader.layout.reading_room.v1', 'reader.layout.broadsheet.v1'].includes(recipeState.layoutKey));
+   const commandBackRef = useRef(null);
+ 
+   const { layout, features, regions } = payload;
+@@ -444,6 +445,9 @@ export default function Verse({ payload }) {
+   // and then steal its focus back to the command launcher.
+   const overlay = routeOverlay || (inkPhone && retainedOverlay?.props?.sheet === 'commandPanel' ? null : retainedOverlay);
+   const commandPage = inkPhone && overlay?.type === 'actionSheet' && overlay?.props?.sheet === 'commandPanel';
++  const readerStudio = inkPhone && overlay?.type === 'designStudioRuntime';
++  const readerDesign = inkPhone && overlay?.type === 'actionSheet' && overlay?.props?.sheet === 'designCustomize';
++  const readerOverlay = commandPage || readerStudio || readerDesign;
+   const dismissOverlay = () => {
+     if (commandPage && commandBackRef.current) commandBackRef.current();
+     else emitIntent({ type: 'CLOSE_OVERLAY', from: 'VerseLayerBack' });
+@@ -452,7 +456,7 @@ export default function Verse({ payload }) {
+   dismissOverlayRef.current = dismissOverlay;
+   const overlayRootRef = useRef(null);
+   const overlayPanelRef = useRef(null);
+-  useVerseFieldReveal(overlayRootRef, commandPage);
++  useVerseFieldReveal(overlayRootRef, readerOverlay);
+   const overlayTriggerRef = useRef(null);
+   const overlayVariant = overlay?.shell?.variant || "modal";
+   const overlayIsModal = Boolean(overlay?.type) && overlayVariant === "modal";
+@@ -571,6 +575,7 @@ export default function Verse({ payload }) {
+       const overlayBlockProps = overlay.type === "designStudioRuntime"
+         ? {
+           ...props,
++          ...(readerStudio ? { verseName: rawPayload?.verse?.name || manifest?.identity?.name || payload.name || features.find(feature => feature.type === "readerArchive")?.props?.ui?.title || "Reader" } : {}),
+           verseId: resolveDesignStudioRuntimeVerseId({
+             currentVerseId: canonicalVerseId,
+             launchVerseId: props.canonicalVerseId,
+@@ -581,14 +586,14 @@ export default function Verse({ payload }) {
+       OverlayNode = (
+         <div
+           ref={overlayRootRef}
+-          data-field-reveal={commandPage ? "contained" : undefined}
+-          className={`v-overlay-root variant-${variant}${commandPage ? ' rd rd-command-page' : ''}`}
++          data-field-reveal={readerOverlay ? "contained" : undefined}
++          className={`v-overlay-root variant-${variant}${commandPage ? ' rd rd-command-page' : readerStudio ? ' rd rd-studio-page' : readerDesign ? ' rd rd-design-page' : ''}`}
+           data-phase={overlayPhase}
+           data-region-policy={isChannelHubSurface ? "four_region_chat" : undefined}
+           role={commandPage ? 'region' : 'dialog'}
+           aria-modal={commandPage ? undefined : variant === "modal" ? "true" : "false"}
+           aria-label={shell.ariaLabel || undefined}
+-          style={commandPage ? { ...designStyle, ...readerPresentationStyle(recipeState?.presentation?.surfaces) } : isChannelHubSurface ? designStyle : undefined}
++          style={readerOverlay ? { ...designStyle, ...readerPresentationStyle(recipeState?.presentation?.surfaces) } : isChannelHubSurface ? designStyle : undefined}
+         >
+           <div
+             className={`v-overlay-backdrop backdrop-${backdrop}`}
+diff --git a/rora-frontend/src/blocks/features/actionSheetBlock.jsx b/rora-frontend/src/blocks/features/actionSheetBlock.jsx
+index 624b1bb41..02fe190f8 100644
+--- a/rora-frontend/src/blocks/features/actionSheetBlock.jsx
++++ b/rora-frontend/src/blocks/features/actionSheetBlock.jsx
+@@ -12,7 +12,8 @@
+ // permission-aware mount. Each implementation owns its form + mutation.
+ // The host emits CLOSE_OVERLAY on success or backdrop-tap. Future recipes
+ // (Aesthetic, Anime, etc.) can register their own sheets the same way.
+-import { useCallback, useMemo, useRef, useState } from "react";
++import { useCallback, useEffect, useMemo, useRef, useState } from "react";
++import { X, RotateCcw } from "lucide-react";
+ import axios from "../../axios.jsx";
+ import { useVerse } from "../../verseContext.js";
+ import { VERSE_ROLE, resolveVerseActor } from "../../commands/verseAuthority.js";
+@@ -1092,10 +1093,15 @@ function PinnedPanelSheet({ payload, ctx, close }) {
+ // verse's builder_config.designProfile through the existing verse-update
+ // endpoint when present; otherwise the sheet surfaces a "preview-only"
+ // message so the contract is honest.
+-function DesignCustomizeSheet({ ctx, close }) {
++function DesignCustomizeSheet({ ctx, close, payload }) {
+   const { verseManifest, refetchVerse } = useVerse();
+   const recipe = verseManifest?.recipe || null;
+-  const allow = (recipe && recipe.allowedDesignControls) || null;
++  // A recipe may narrow this generic editor to the coordinates it paints.
++  // This affects presentation only; the server still validates every write.
++  const declared = (recipe && recipe.allowedDesignControls) || null;
++  const allow = declared && Array.isArray(payload?.designControls)
++    ? Object.fromEntries(Object.entries(declared).filter(([key]) => payload.designControls.includes(key))) : declared;
++  const accentOnly = Boolean(allow?.accent) && Object.keys(allow).length === 1;
+   const current = useMemo(() => (recipe && recipe.designProfile) || {}, [recipe]);
+   // PHASE 11UX Phase 4 — Presets come from the manifest runtime slot
+   // (compiler.cjs emits `runtime.designPresets`). Fallback list keeps
+@@ -1116,6 +1122,7 @@ function DesignCustomizeSheet({ ctx, close }) {
+   const [done, setDone] = useState(false);
+   const [preset, setPreset] = useState("");
+   const [customAccent, setCustomAccent] = useState(false);
++  useEffect(() => { setDone(false); }, [profile, preset]);
+   // Variant Layer Gate J (§15) — one stable client idempotency UUID per SAVE
+   // action, reused on retry (cleared on success so the next distinct edit mints a
+   // fresh one). D-011: a retry of the same action never mints a second revision.
+@@ -1152,8 +1159,9 @@ function DesignCustomizeSheet({ ctx, close }) {
+ 
+   const renderSelect = (key, options, label) => (
+     <div className="v-sheet-row" key={key}>
+-      <label className="v-sheet-label">{label}</label>
++      <label className="v-sheet-label" htmlFor={`legacy-design-${key}`}>{label}</label>
+       <select
++        id={`legacy-design-${key}`}
+         className="v-sheet-input"
+         value={profile[key] || ""}
+         onChange={(e) => setProfile((p) => ({ ...p, [key]: e.target.value || undefined }))}
+@@ -1203,7 +1211,7 @@ function DesignCustomizeSheet({ ctx, close }) {
+       // Keep idempotencyRef so a manual retry of THIS save reuses the same UUID.
+       const code = e?.status || e?.response?.status;
+       if (code === 501 || code === 404) {
+-        setError("Design preview saved locally. Server persistence for design changes lands in the next build.");
++        setError("Design changes could not be saved. Your choices are still here.");
+       } else {
+         setError(e?.message || e?.response?.data?.error || "Couldn't save design.");
+       }
+@@ -1213,6 +1221,11 @@ function DesignCustomizeSheet({ ctx, close }) {
+   };
+ 
+   const onReset = () => {
++    if (accentOnly) {
++      setProfile((previous) => ({ ...previous, accent: undefined }));
++      setPreset("");
++      return;
++    }
+     setProfile({});
+     setPreset("");
+     ctx.emitIntent?.({ type: "RESET_DESIGN_TO_DEFAULT", from: "DesignCustomizeSheet" });
+@@ -1223,7 +1236,7 @@ function DesignCustomizeSheet({ ctx, close }) {
+     <div className="v-sheet-body">
+       <section className="v-design-section" data-section="theme">
+         <div className="v-design-section-title">Theme</div>
+-        <div className="v-sheet-row">
++        {!accentOnly && <div className="v-sheet-row">
+           <label className="v-sheet-label">Apply preset</label>
+           <select
+             className="v-sheet-input"
+@@ -1237,12 +1250,12 @@ function DesignCustomizeSheet({ ctx, close }) {
+               <option key={key} value={key}>{key}</option>
+             ))}
+           </select>
+-        </div>
++        </div>}
+         {Array.isArray(allow.palette)     && renderSelect("palette",     allow.palette,     "Palette")}
+         {Array.isArray(allow.surface)     && renderSelect("surface",     allow.surface,     "Surface")}
+         {allow.accent && allow.accent.type === "hex" && (
+           <div className="v-sheet-row">
+-            <label className="v-sheet-label">Accent override</label>
++            <label className="v-sheet-label" htmlFor="legacy-design-accent">Accent override</label>
+             <div className="v-design-swatches" role="group" aria-label="Accent override">
+               {accentSwatches.map((swatch) => (
+                 <button
+@@ -1271,6 +1284,7 @@ function DesignCustomizeSheet({ ctx, close }) {
+             </div>
+             {customAccent ? (
+               <input
++                id="legacy-design-accent"
+                 type="text"
+                 className="v-sheet-input"
+                 value={profile.accent || ""}
+@@ -1285,16 +1299,16 @@ function DesignCustomizeSheet({ ctx, close }) {
+         )}
+       </section>
+ 
+-      <section className="v-design-section" data-section="layout">
++      {!accentOnly && <section className="v-design-section" data-section="layout">
+         <div className="v-design-section-title">Layout</div>
+         {Array.isArray(allow.density)     && renderSelect("density",     allow.density,     "Density")}
+         {Array.isArray(allow.railStyle)   && renderSelect("railStyle",   allow.railStyle,   "Rail style")}
+         {Array.isArray(allow.channelRowStyle) && renderSelect("channelRowStyle", allow.channelRowStyle, "Channel row")}
+         {Array.isArray(allow.memberRailStyle) && renderSelect("memberRailStyle", allow.memberRailStyle, "Member rail")}
+         {Array.isArray(allow.navigationSkin)  && renderSelect("navigationSkin",  allow.navigationSkin,  "Navigation")}
+-      </section>
++      </section>}
+ 
+-      <section className="v-design-section" data-section="identity">
++      {!accentOnly && <section className="v-design-section" data-section="identity">
+         <div className="v-design-section-title">Identity</div>
+         {Array.isArray(allow.typography)  && renderSelect("typography",  allow.typography,  "Typography")}
+       {/*
+@@ -1310,7 +1324,7 @@ function DesignCustomizeSheet({ ctx, close }) {
+             verseManifest.runtime.channelHubAccount.allowedAccountStyles,
+             "Member card style",
+           )}
+-      </section>
++      </section>}
+       {error && <div className="v-sheet-row" data-role="sheet-error">{error}</div>}
+       {done && <div className="v-sheet-row" data-role="sheet-success">Design updated.</div>}
+       <div className="v-sheet-foot">
+@@ -1320,11 +1334,12 @@ function DesignCustomizeSheet({ ctx, close }) {
+           onClick={onReset}
+           disabled={busy}
+           data-role="design-reset"
++          aria-label={accentOnly ? "Reset accent" : undefined}
+           title="Reset to the variant's design defaults"
+         >
+-          Reset
++          {accentOnly ? <RotateCcw size={18} aria-hidden="true" /> : "Reset"}
+         </button>
+-        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>Cancel</button>
++        <button type="button" className="v-sheet-btn secondary" aria-label={accentOnly ? "Cancel" : undefined} onClick={close} disabled={busy}>{accentOnly ? <X size={18} aria-hidden="true" /> : "Cancel"}</button>
+         <button
+           type="button"
+           className="v-sheet-btn primary"
+diff --git a/rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx b/rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx
+index 8ea1d9630..8a776586c 100644
+--- a/rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx
++++ b/rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx
+@@ -9,7 +9,10 @@ import {
+   Link2,
+   Package,
+   Paperclip,
+-  RefreshCw,
++  RotateCcw,
++  X,
++  Info,
++  Pencil,
+   Save,
+   Search,
+   Trash2,
+@@ -227,23 +230,32 @@ export default function CommandPanelResourcesSection({
+     [scopesWithFocusedPlacement, routeState, initialPlacement],
+   );
+ 
+-  const loadResources = useCallback(async () => {
++  const readGeneration = useRef(0);
++  const cancelReads = useCallback(() => { readGeneration.current++; }, []);
++  const loadResources = useCallback(async ({ quiet = false } = {}) => {
++    const generation = ++readGeneration.current;
+     if (verseId == null) {
+       setStatus("unavailable");
+       setNotice("No Verse is selected for resource management.");
+       return;
+     }
+-    setStatus((prev) => (prev === "ready" ? "refreshing" : "loading"));
+-    setNotice("");
++    if (!quiet) {
++      setStatus((prev) => (prev === "ready" ? "refreshing" : "loading"));
++      setNotice("");
++    }
+     try {
+       const data = await verseResourcesClient.listResources(verseId, {
+         includeArchived: statusFilter !== "active",
+       });
++      if (generation !== readGeneration.current) return;
+       setResources(Array.isArray(data.resources) ? data.resources : []);
+       setViewer(data.viewer || null);
+       setStatus("ready");
+     } catch (error) {
++      if (generation !== readGeneration.current) return;
+       const info = resourceErrorInfo(error);
++      if (quiet && !info.permission) return;
++      if (info.permission) { setResources([]); setDetail(null); setSelectedId(null); setMode(null); setEditOpen(false); }
+       setNotice(info.message);
+       setStatus(info.unavailable ? "unavailable" : "error");
+       if (info.permission) setViewer({ canManage: false, canCreate: false, role });
+@@ -252,7 +264,18 @@ export default function CommandPanelResourcesSection({
+ 
+   useEffect(() => {
+     void loadResources();
+-  }, [loadResources]);
++    return cancelReads;
++  }, [loadResources, cancelReads]);
++
++  useEffect(() => {
++    const refresh = () => {
++      if (document.visibilityState === "visible" && !mode && !editOpen && !busy) void loadResources({ quiet: true });
++    };
++    window.addEventListener("focus", refresh);
++    document.addEventListener("visibilitychange", refresh);
++    const timer = window.setInterval(refresh, 60000);
++    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
++  }, [loadResources, mode, editOpen, busy]);
+ 
+   useEffect(() => {
+     const nextMode = initialMode(initialAction);
+@@ -489,9 +512,15 @@ export default function CommandPanelResourcesSection({
+       notifyResourceChanged();
+       setOperationNotice({
+         tone: "warning",
+-        message: result?.removal?.state === "removed_from_library"
+-          ? "Removed from library. Stored bytes and existing placement links were retained; this panel has no restore control."
+-          : "Removed from the library view.",
++        message: result?.removal?.state !== "removed_from_library"
++          ? "Removed from the library view."
++          : result.removal.storedBytes === "cleanup_retry_required" || result.removal.placementLinks === "cleanup_retry_required"
++            ? "Removed from the library. File and placement cleanup is still pending. This panel has no restore control."
++            : result.removal.storedBytes === "retained_current_reference"
++              ? "Removed from the library and its placements. A file still used elsewhere was kept. This panel has no restore control."
++              : result.removal.storedBytes === "deleted" && result.removal.placementLinks === "deleted"
++                ? "Removed from the library and its placements. Its stored file was deleted. This panel has no restore control."
++                : "Removed from the library. File cleanup could not be confirmed. This panel has no restore control.",
+         reason: null,
+       });
+     } catch (error) {
+@@ -574,7 +603,7 @@ export default function CommandPanelResourcesSection({
+           <strong>
+             {mode === "link" ? "Add link" : mode === "text" ? "Add text note" : "Upload file"}
+           </strong>
+-          <button type="button" className="v-command-panel-resource-iconbtn" onClick={() => setMode(null)} aria-label="Close create form">Close</button>
++          <button type="button" className="v-command-panel-resource-iconbtn" onClick={() => setMode(null)} aria-label="Close create form"><X size={18} aria-hidden="true" /></button>
+         </div>
+         {isUpload && (
+           <div
+@@ -696,7 +725,7 @@ export default function CommandPanelResourcesSection({
+         </div>
+         {formError && <div className="v-command-panel-resource-error" data-role="resource-form-error">{formError}</div>}
+         <div className="v-command-panel-resource-actions">
+-          <button type="button" className="v-command-panel-resource-btn" onClick={() => setMode(null)} disabled={busy}>Cancel</button>
++          <button type="button" className="v-command-panel-resource-btn" onClick={() => setMode(null)} disabled={busy} aria-label="Cancel"><X size={18} aria-hidden="true" /></button>
+           <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy} data-role="resource-form-submit">
+             {busy ? "Saving..." : isUpload ? "Upload resource" : "Create resource"}
+           </button>
+@@ -783,9 +812,9 @@ export default function CommandPanelResourcesSection({
+             </label>
+             {formError && <div className="v-command-panel-resource-error">{formError}</div>}
+             <div className="v-command-panel-resource-actions">
+-              <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(false)} disabled={busy}>Cancel</button>
+-              <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy} data-role="resource-edit-save">
+-                <Save size={14} strokeWidth={2} aria-hidden="true" /> Save
++              <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(false)} disabled={busy} aria-label="Cancel editing"><X size={18} aria-hidden="true" /></button>
++              <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy} data-role="resource-edit-save" aria-label="Save resource">
++                <Save size={18} strokeWidth={2} aria-hidden="true" />
+               </button>
+             </div>
+           </form>
+@@ -820,13 +849,10 @@ export default function CommandPanelResourcesSection({
+                     data-role="resource-open-file"
+                     onClick={() => openFile(selected)}
+                     disabled={fileBusy}
++                    aria-label={fileBusy ? "Opening file" : "Open file"}
++                    aria-busy={fileBusy}
+                   >
+-                    <ExternalLink size={14} strokeWidth={2} aria-hidden="true" />
+-                    {fileBusy
+-                      ? "Opening…"
+-                      : resourceAccessMode(selected) === "private"
+-                        ? "Open with signed link"
+-                        : "Open file"}
++                    <ExternalLink size={18} strokeWidth={2} aria-hidden="true" />
+                   </button>
+                 </div>
+                 {fileNotice && (
+@@ -883,8 +909,8 @@ export default function CommandPanelResourcesSection({
+                 {scope.label}
+               </button>
+             ))}
+-            <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(true)} disabled={busy} data-role="resource-edit-open">
+-              Edit
++            <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(true)} disabled={busy} data-role="resource-edit-open" aria-label="Edit resource">
++              <Pencil size={18} aria-hidden="true" />
+             </button>
+             {selected.status !== "archived" && (
+               <button type="button" className="v-command-panel-resource-btn danger" onClick={onArchive} disabled={busy} data-role="resource-archive">
+@@ -909,9 +935,9 @@ export default function CommandPanelResourcesSection({
+               onClick={reportSelected}
+               disabled={busy}
+               data-role="resource-report"
+-              title="Report this resource to the verse moderators"
++              aria-label="Report resource" title="Report this resource to the verse moderators"
+             >
+-              <Flag size={14} strokeWidth={2} aria-hidden="true" /> Report resource
++              <Flag size={18} strokeWidth={2} aria-hidden="true" />
+             </button>
+           </div>
+         )}
+@@ -956,9 +982,7 @@ export default function CommandPanelResourcesSection({
+           <option value="active">Active</option>
+           <option value="archived">Archived</option>
+         </select>
+-        <button type="button" className="v-command-panel-resource-iconbtn" onClick={loadResources} disabled={status === "loading"} data-role="resource-refresh">
+-          <RefreshCw size={15} strokeWidth={2} aria-hidden="true" /> Refresh
+-        </button>
++
+       </div>
+ 
+       <div className="v-command-panel-resource-provenance" data-role="resource-data-provenance">
+@@ -996,8 +1020,8 @@ export default function CommandPanelResourcesSection({
+             {mineOnly ? "Resources added from your account in this Verse." : "Shared resources available in this Verse."}
+           </span>
+         )}
+-        <button type="button" className="ghost" onClick={() => setShowStorageNote((v) => !v)} data-role="resource-storage-note-toggle">
+-          Storage note
++        <button type="button" className="ghost" onClick={() => setShowStorageNote((v) => !v)} data-role="resource-storage-note-toggle" aria-label="About resource storage" aria-expanded={showStorageNote}>
++          <Info size={18} aria-hidden="true" />
+         </button>
+       </div>
+ 
+@@ -1025,14 +1049,14 @@ export default function CommandPanelResourcesSection({
+         <div className="v-command-panel-resources-state" data-role="resource-library-unavailable">
+           <strong>Your shared things could not be loaded.</strong>
+           <span>{notice || "Your shared things could not be reached just now."}</span>
+-          <button type="button" onClick={loadResources}>Retry</button>
++          <button type="button" onClick={() => loadResources()} aria-label="Try again"><RotateCcw size={18} aria-hidden="true" /></button>
+         </div>
+       )}
+       {status === "error" && (
+         <div className="v-command-panel-resources-state" data-role="resource-library-error">
+           <strong>These could not be loaded just now.</strong>
+           <span>{notice || "Try again in a moment."}</span>
+-          <button type="button" onClick={loadResources}>Retry</button>
++          <button type="button" onClick={() => loadResources()} aria-label="Try again"><RotateCcw size={18} aria-hidden="true" /></button>
+         </div>
+       )}
+ 
+diff --git a/rora-frontend/src/blocks/features/commandPanelTelemetry.jsx b/rora-frontend/src/blocks/features/commandPanelTelemetry.jsx
+index a8d850a01..edcb12151 100644
+--- a/rora-frontend/src/blocks/features/commandPanelTelemetry.jsx
++++ b/rora-frontend/src/blocks/features/commandPanelTelemetry.jsx
+@@ -1,3 +1,4 @@
++import { RotateCcw } from 'lucide-react';
+ // ── NAMING AND TONE PASS — the four kinds of nothing, in the DOM ────────────
+ //
+ // Every phase enforced that a failed read never renders as a zero and that the
+@@ -128,9 +129,7 @@ export function telemetryToneWord(envelope) {
+ export function telemetryReason(envelope) {
+   const reason = envelope?.reason;
+   if (VALUE_REASON_COPY[reason]) return VALUE_REASON_COPY[reason];
+-  // An unknown reason is shown as-is rather than hidden — but de-underscored, so
+-  // it reads as a phrase and not as a key.
+-  if (typeof reason === "string" && reason.trim()) return `${reason.replaceAll("_", " ")}.`;
++  // Unknown server keys remain diagnostic data, never product copy.
+   return "This could not be read just now.";
+ }
+ 
+@@ -204,9 +203,12 @@ export function TelemetryReadState({ status, error, onRetry, label = "this" }) {
+       data-value-tone={TELEMETRY_TONE.FAILED}
+     >
+       <strong>Couldn&apos;t load this</strong>
+-      <span>{error?.message || "A system error interrupted this read. Try again in a moment."}</span>
++      <span>{error?.reason === 'permission_denied'
++        ? "You don't have permission to view this."
++        : error?.reason === 'rate_limited' ? 'Please wait a moment, then try again.'
++          : 'This information could not be loaded. Try again in a moment.'}</span>
+       {typeof onRetry === "function" && (
+-        <button type="button" className="v-command-panel-insights-retry" onClick={onRetry}>Try again</button>
++        <button type="button" className="v-command-panel-insights-retry" onClick={onRetry} aria-label="Try again"><RotateCcw size={18} aria-hidden="true" /></button>
+       )}
+     </div>
+   );
+@@ -235,7 +237,7 @@ export function TelemetryAvailabilityState({ telemetry, onRetry, label = "This"
+       <strong>{heading}</strong>
+       <span>{telemetryReason(envelope)}</span>
+       {typeof onRetry === "function" && tone === TELEMETRY_TONE.FAILED && (
+-        <button type="button" className="v-command-panel-insights-retry" onClick={onRetry}>Try again</button>
++        <button type="button" className="v-command-panel-insights-retry" onClick={onRetry} aria-label="Try again"><RotateCcw size={18} aria-hidden="true" /></button>
+       )}
+     </div>
+   );
+diff --git a/rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx b/rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx
+index ea3f13364..89b1f5d0c 100644
+--- a/rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx
++++ b/rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx
+@@ -11,7 +11,7 @@ import DesignStudioBootFrame from "./designStudioBootFrame.jsx";
+ const LazyDesignStudioRuntime = lazy(() =>
+   import("../../designStudio/runtime/DesignStudioRuntime.jsx"));
+ 
+-export default function DesignStudioRuntimeHost({ verseId, descriptor }) {
++export default function DesignStudioRuntimeHost({ verseId, descriptor, verseName }) {
+   const { emitIntent } = useVerse();
+   const closeAndRestoreCommandFocus = useCallback(() => {
+     emitIntent({
+@@ -39,6 +39,7 @@ export default function DesignStudioRuntimeHost({ verseId, descriptor }) {
+     <Suspense fallback={<DesignStudioBootFrame />}>
+       <LazyDesignStudioRuntime
+         verseId={verseId}
++        verseName={verseName}
+         descriptor={descriptor}
+         descriptorAuthorized={isExactDesignStudioDescriptor(descriptor, verseId)}
+         onClose={closeAndRestoreCommandFocus}
+diff --git a/rora-frontend/src/blocks/features/reader/ReaderDialog.jsx b/rora-frontend/src/blocks/features/reader/ReaderDialog.jsx
+index 49f5588fb..97508dd3d 100644
+--- a/rora-frontend/src/blocks/features/reader/ReaderDialog.jsx
++++ b/rora-frontend/src/blocks/features/reader/ReaderDialog.jsx
+@@ -75,7 +75,7 @@ export default function ReaderDialog({
+     // Only restore what this overlay itself silenced, so a stacked overlay can
+     // never un-silence the archive for the overlay still underneath it.
+     const silenced = [];
+-    const isolateFrame = Boolean(scrim.closest('.rd-ink, .rd-command-page'));
++    const isolateFrame = Boolean(scrim.closest('.rd-ink, .rd-reader-phone, .rd-command-page'));
+     let branch = scrim;
+     do {
+       for (const node of branch.parentElement?.children || []) {
+diff --git a/rora-frontend/src/blocks/features/reader/parts/ReaderOverlays.jsx b/rora-frontend/src/blocks/features/reader/parts/ReaderOverlays.jsx
+index d6b52d606..e37c7da02 100644
+--- a/rora-frontend/src/blocks/features/reader/parts/ReaderOverlays.jsx
++++ b/rora-frontend/src/blocks/features/reader/parts/ReaderOverlays.jsx
+@@ -235,8 +235,8 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
+                   </ol>
+                 ) : <p>No saved works yet.</p>}
+               </section>
+-              {profileOverlay.canEdit ? <button type="button" className="rd-btn" onClick={actions.editOpenProfile}>
+-                <PenLine size={13} aria-hidden="true" /> Edit profile
++              {profileOverlay.canEdit ? <button type="button" className="rd-btn" aria-label="Edit profile" onClick={actions.editOpenProfile}>
++                <PenLine size={18} aria-hidden="true" /><span className="rd-utility-label">Edit profile</span>
+               </button> : null}
+             </div>
+           ) : null}
+diff --git a/rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx b/rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx
+index 89ecbb342..a7c30c9e9 100644
+--- a/rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx
++++ b/rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx
+@@ -98,9 +98,9 @@ export function ReaderAvatarEditor({ id, name, avatar, busy = false, disabled =
+           }} />
+         <div className="rd-avatar-actions">
+           <button type="button" className="rd-btn sm" disabled={disabled || busy}
+-            onClick={() => inputRef.current?.click()}>{src ? "Replace picture" : "Add picture"}</button>
++            aria-label={src ? "Replace picture" : "Add picture"} onClick={() => inputRef.current?.click()}><Plus className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">{src ? "Replace picture" : "Add picture"}</span></button>
+           {src ? <button type="button" className="rd-btn sm" disabled={disabled || busy}
+-            onClick={onRemove}>Remove</button> : null}
++            aria-label="Remove picture" onClick={onRemove}><X className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">Remove</span></button> : null}
+         </div>
+       </div>
+     </div>
+diff --git a/rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx b/rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx
+index 89e7e1851..d3e160207 100644
+--- a/rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx
++++ b/rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx
+@@ -1,3 +1,5 @@
++import useMobileViewport from '../../../../main/mobile/useMobileViewport.js';
++import ReaderPhoneLayout from './ReaderPhoneLayout.jsx';
+ import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
+ // READER LAYOUT — "Broadsheet" (reader.layout.broadsheet.v1).
+ //
+@@ -48,7 +50,7 @@ const ROOM_LABEL = {
+   archived: "Archived",
+ };
+ 
+-export default function ReaderBroadsheetRoot({
++function ReaderBroadsheetDesktopRoot({
+   server, semantic, presentation, actions, derived, identity,
+   paperMode, setPaperMode, resolvedDesignStyle, focusRefs, overlays,
+   setupOpen, onToggleSetupOpen, workRowCtx,
+@@ -726,3 +728,9 @@ export default function ReaderBroadsheetRoot({
+     </section>
+   );
+ }
++
++export default function ReaderBroadsheetRoot(props) {
++  const { isPhone } = useMobileViewport();
++  const preview = useDraftPreview();
++  return isPhone && !preview ? <ReaderPhoneLayout {...props} layout="broadsheet" /> : <ReaderBroadsheetDesktopRoot {...props} />;
++}
+diff --git a/rora-frontend/src/blocks/features/reader/roots/ReaderPhoneLayout.jsx b/rora-frontend/src/blocks/features/reader/roots/ReaderPhoneLayout.jsx
+new file mode 100644
+index 000000000..1e734d4f3
+--- /dev/null
++++ b/rora-frontend/src/blocks/features/reader/roots/ReaderPhoneLayout.jsx
+@@ -0,0 +1,144 @@
++import { useEffect, useRef, useState } from 'react';
++import { ArrowLeft, BookOpen, ChevronRight, Library, Menu } from 'lucide-react';
++import { useVerse } from '../../../../verseContext.js';
++import useDismissLayer from '../../../../platform/useDismissLayer.js';
++import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
++import useVerseSystemBars from '../../../../platform/useVerseSystemBars.js';
++import useReaderPosition from '../useReaderPosition.js';
++import ReaderView from '../ReaderView.jsx';
++import ReaderComposer from '../ReaderComposer.jsx';
++import ReaderReferenceShelf from '../ReaderReferenceShelf.jsx';
++import { formatWorkDate, readingMinutes } from '../readerWork.js';
++import {
++  OfflineStrip, ReaderCuratorPage, ReaderFatal, ReaderNotice,
++  ReaderTopicIndex, ReaderWorkRow, ReaderWorksIndex,
++} from '../parts/ReaderParts.jsx';
++
++// Phone compositions only. The existing host still owns the sole runtime,
++// authority, overlays, design projection and all writes. Ink is unchanged.
++export default function ReaderPhoneLayout({
++  layout, server, semantic, presentation, actions, derived, identity,
++  paperMode, setPaperMode, resolvedDesignStyle, focusRefs, overlays, workRowCtx,
++}) {
++  const verse = useVerse();
++  const frameRef = useRef(null);
++  useVerseFieldReveal(frameRef, true);
++  useVerseSystemBars(frameRef, true, resolvedDesignStyle);
++  const room = layout === 'reading_room';
++  const phoneWorkRowCtx = { ...workRowCtx, compact: true };
++  const [allWorksOpen, setAllWorksOpen] = useState(false);
++  const { nav, activeWork, compose, draft, draftError, pending, discussion, notice, toast } = presentation;
++  useEffect(() => { if (presentation.workListRequest) setAllWorksOpen(true); }, [presentation.workListRequest]);
++  const { capabilities, topicPresets } = semantic;
++  const { works, savedWorks, archivedWorks, resources, online, error, worksError, resourcesError } = server;
++  const { featured, sortedWorks, topics, filteredWorks, attachedResources, worksState,
++    resourcesState, archivedState, fatal, activeMutationPending } = derived;
++  const { verseTitle, archiveTitle, archiveDescription, curator } = identity;
++  const home = nav.section === 'archive' && nav.topic === 'all' && !allWorksOpen;
++  const atRoot = home && !activeWork && !compose;
++  const topicName = topics.find(t => t.topicKey === nav.topic)?.topic || 'All works';
++  const goHome = () => { setAllWorksOpen(false); actions.setTopic('all'); };
++  const openShelf = (topic) => { setAllWorksOpen(topic === 'all'); actions.setTopic(topic); };
++  // A shelf is a page inside Reading Room, not a second global navigation stack.
++  // Work, editor and modal Back retain their existing owners above this layer.
++  useDismissLayer(!activeWork && !compose, atRoot ? actions.exitToMain : goHome);
++  useReaderPosition({ mainRef: focusRefs.mainRef, enabled: true,
++    scope: `${verse.verseId}:${server.runtime?.viewer?.subaccountId || ''}:${layout}`,
++    route: compose ? `compose:${compose.work?.id || 'new'}` : activeWork ? `work:${activeWork.id}`
++      : room && home ? 'rooms' : `list:${nav.section}:${nav.topic}`,
++  });
++  const back = compose ? actions.closeCompose : activeWork ? actions.closeWork
++    : !home ? goHome : actions.exitToMain;
++  const lead = featured[0] || sortedWorks[0];
++  const also = sortedWorks.filter(work => work.id !== lead?.id).slice(0, 3);
++  const destinations = [['saved', 'Saved'], ['references', 'References'], ['curator', 'Curator']];
++  const list = (rows, state, { archived = false, cursor = server.nextCursor, paging = server.paging, more = actions.loadMore } = {}) => (
++    <div className="rd-worklist" data-role="worklist"><ReaderWorksIndex works={rows} state={state}
++      errorMessage={worksError} ctx={phoneWorkRowCtx} topic={nav.topic} archived={archived}
++      emptyKind={archived ? 'archived' : null} onClearTopic={() => openShelf('all')}
++      onCompose={() => actions.beginCompose(null)} nextCursor={cursor} paging={paging} onLoadMore={more} /></div>
++  );
++  const title = (kicker, name) => <header className="rd-phone-heading"><p className="rd-kick">{kicker}</p><h1>{name}</h1></header>;
++  const roomsHome = <>
++    {title('Reading room', archiveTitle)}
++    <p className="rd-phone-description">{archiveDescription}</p>
++    <section className="rd-room-destinations" aria-label="Rooms">
++      <h2>Rooms</h2>
++      <button type="button" onClick={() => openShelf('all')}><Library aria-hidden="true" size={18} /><span>All works</span><ChevronRight aria-hidden="true" size={18} /></button>
++      {destinations.map(([key, label]) => <button type="button" key={key} onClick={() => actions.setSection(key)}>
++        <span className="rd-room-number" aria-hidden="true">{String(destinations.findIndex(([id]) => id === key) + 2).padStart(2, '0')}</span><span>{label}</span><ChevronRight aria-hidden="true" size={18} />
++      </button>)}
++    </section>
++    <section className="rd-room-topics" aria-label="Topics"><h2>Topics</h2>
++      {topics.length ? topics.map(topic => <button type="button" key={topic.topicKey} onClick={() => openShelf(topic.topicKey)}>
++        <span>{topic.topic}</span><small>{topic.count} {topic.count === 1 ? 'work' : 'works'}</small><ChevronRight aria-hidden="true" size={18} />
++      </button>) : <p>{worksState === 'loading' ? 'Loading the shelves…' : 'Topics will appear here as works are published.'}</p>}
++    </section>
++    {lead && <section className="rd-room-desk"><h2>On the desk</h2><ReaderWorkRow work={lead} ctx={phoneWorkRowCtx} /></section>}
++  </>;
++  const editionHome = <>
++    {lead && worksState !== 'failed' ? <section className="rd-edition-lead" aria-labelledby="rd-edition-title">
++      <p className="rd-kick">{lead.featured ? 'Featured' : 'Latest work'} · {lead.topic}</p>
++      <h1 id="rd-edition-title">{lead.title}</h1>
++      {lead.excerpt && <p className="rd-edition-deck">{lead.excerpt}</p>}
++      <p className="rd-edition-byline">{lead.author?.name || curator.displayName}<span aria-hidden="true"> · </span>{formatWorkDate(lead.publishedAt)}<span aria-hidden="true"> · </span>{readingMinutes(lead)} min</p>
++      <button type="button" className="rd-edition-begin" aria-label="Begin reading" onClick={() => actions.openWork(lead)}><BookOpen size={20} aria-hidden="true" /></button>
++    </section> : list([], worksState, { cursor: null })}
++    {also.length > 0 && <section className="rd-edition-also"><h2>Also in this edition</h2>{also.map(work => <button type="button" key={work.id} onClick={() => actions.openWork(work)}>
++      <small>{work.topic}</small><strong>{work.title}</strong><span>{readingMinutes(work)} min <ChevronRight size={16} aria-hidden="true" /></span>
++    </button>)}</section>}
++    <section className="rd-edition-catalogue"><h2>Catalogue</h2>
++      <ReaderTopicIndex topics={topics} totalCount={works.length} activeTopic={nav.topic} onSelect={actions.setTopic} />
++      {list(filteredWorks, worksState)}
++    </section>
++  </>;
++  function body() {
++    if (fatal) return <ReaderFatal message={error} onRetry={actions.retryAll} retrying={pending.retryAll === true} />;
++    if (compose) return <ReaderComposer mode={compose.mode} draft={draft} topicPresets={topicPresets} resources={resources}
++      busy={pending.save === true} offline={!online} error={draftError} onChange={actions.setDraft} onCancel={actions.closeCompose} onSubmit={actions.saveDraft} />;
++    if (activeWork) return <ReaderView work={activeWork} resources={attachedResources} phoneReading
++      resourcesLoading={resourcesState === 'loading'} onBack={actions.closeWork}
++      onShare={activeWork.archivedAt ? null : actions.shareWork} onOpenResource={actions.openResource}
++      paperMode={paperMode} onTogglePaper={setPaperMode} onOpenProfile={actions.openProfile}
++      onEdit={capabilities.canManageWorks ? actions.beginCompose : null} onFeature={capabilities.canManageWorks ? actions.featureWork : null}
++      onArchive={capabilities.canManageWorks ? actions.requestArchive : null} onRestore={capabilities.canManageWorks ? actions.requestRestore : null}
++      onDelete={capabilities.canManageWorks ? actions.requestDelete : null} onToggleSave={actions.toggleSave}
++      savePending={pending[`save-work:${activeWork.id}`] === true} discussion={discussion} mutationPending={activeMutationPending} />;
++    if (nav.section === 'curator') return <ReaderCuratorPage identity={identity} capabilities={capabilities} actions={actions}
++      stats={derived.stats} countsKnown={derived.countsKnown} referenceCountKnown={derived.referenceCountKnown} />;
++    if (nav.section === 'references') return <>{title('Reference shelf', 'References')}
++      <ReaderReferenceShelf resources={resources} state={resourcesState} errorMessage={resourcesError} onRetry={actions.retryResources}
++        retrying={pending.retryResources === true} canManage={capabilities.canManageReferences} onOpenResource={actions.openResource} onAddReference={actions.openAddReference} />
++      {server.resourceCursor && <button type="button" className="rd-ghostbtn" aria-label="Load more references" disabled={server.resourcesPaging} onClick={actions.loadMoreResources}><ChevronRight aria-hidden="true" size={20} /></button>}</>;
++    if (nav.section === 'saved') return <>{title('Your shelf', 'Saved works')}{savedWorks.length
++      ? savedWorks.map(work => <ReaderWorkRow key={work.id} work={work} ctx={phoneWorkRowCtx} />)
++      : <p>Save a work to keep it on this shelf.</p>}</>;
++    if (nav.section === 'archived') return <>{title('Owner archive', 'Archived works')}{list(archivedWorks, archivedState,
++      { archived: true, cursor: server.archivedCursor, paging: server.archivedPaging, more: actions.loadMoreArchived })}</>;
++    if (room && home) return worksState === 'failed'
++      ? <>{title('Reading room', archiveTitle)}{list([], worksState, { cursor: null })}</> : roomsHome;
++    if (!room && home) return editionHome;
++    return <>{title(room ? 'Shelf' : 'Catalogue', topicName)}{list(filteredWorks, worksState)}</>;
++  }
++  return <section ref={frameRef} className={`rd rd-reader-phone rd-phone-${layout}`} style={resolvedDesignStyle || undefined}
++    data-reader-surface="true" data-reader-layout={layout} data-recipe="reader" data-field-reveal="contained"
++    data-design-bound={resolvedDesignStyle ? 'true' : undefined} data-works-state={worksState}>
++    <header className="rd-chrome">
++      <button type="button" className="rd-phone-exit" aria-label={atRoot ? 'Exit Verse to Rora' : 'Back'} onClick={back}><ArrowLeft size={20} aria-hidden="true" /></button>
++      <span className="nm" title={verseTitle}>{verseTitle}</span>
++      <button type="button" className="rd-phone-menu" data-role="verse-command-launcher" aria-label="Open Verse menu"
++        onClick={() => verse.emitIntent({ type: 'OPEN_COMMAND_PANEL', from: 'ReaderFrame', payload: {} })}><Menu size={20} aria-hidden="true" /></button>
++      {!room && <nav className="rd-nav" aria-label="Reader sections">
++        <button type="button" onClick={goHome} aria-current={home ? 'page' : undefined}>Edition</button>
++        {destinations.map(([key, label]) => <button key={key} type="button" aria-current={nav.section === key ? 'page' : undefined} onClick={() => actions.setSection(key)}>{label}</button>)}
++      </nav>}
++    </header>
++    {!online && <OfflineStrip />}
++    <div className="rd-scroll" role="region" aria-label="Scrollable reader content" tabIndex={0}>
++      <main id="rd-main" className="rd-phone-page" ref={focusRefs.mainRef} tabIndex={-1}>
++        <ReaderNotice notice={notice} onDismiss={actions.clearNotice} />{body()}
++      </main>
++    </div>
++    {toast && <div className="rd-toast" role="status">{toast}</div>}{overlays}
++  </section>;
++}
+diff --git a/rora-frontend/src/blocks/features/reader/roots/ReaderReadingRoomRoot.jsx b/rora-frontend/src/blocks/features/reader/roots/ReaderReadingRoomRoot.jsx
+index aee75b947..08adeba7d 100644
+--- a/rora-frontend/src/blocks/features/reader/roots/ReaderReadingRoomRoot.jsx
++++ b/rora-frontend/src/blocks/features/reader/roots/ReaderReadingRoomRoot.jsx
+@@ -1,3 +1,5 @@
++import useMobileViewport from '../../../../main/mobile/useMobileViewport.js';
++import ReaderPhoneLayout from './ReaderPhoneLayout.jsx';
+ // READER LAYOUT — "Reading Room" (reader.layout.reading_room.v1).
+ //
+ // Thesis: orientation before consumption. A STANDING EDITORIAL INDEX owns the
+@@ -45,7 +47,7 @@ const ROOM_LABEL = {
+   archived: "Archived",
+ };
+ 
+-export default function ReaderReadingRoomRoot({
++function ReaderReadingRoomDesktopRoot({
+   server, semantic, presentation, actions, derived, identity,
+   paperMode, setPaperMode, resolvedDesignStyle, focusRefs, overlays, ui,
+   setupOpen, onToggleSetupOpen, workRowCtx,
+@@ -616,3 +618,9 @@ export default function ReaderReadingRoomRoot({
+     </section>
+   );
+ }
++
++export default function ReaderReadingRoomRoot(props) {
++  const { isPhone } = useMobileViewport();
++  const preview = useDraftPreview();
++  return isPhone && !preview ? <ReaderPhoneLayout {...props} layout="reading_room" /> : <ReaderReadingRoomDesktopRoot {...props} />;
++}
+diff --git a/rora-frontend/src/blocks/features/reader/useReaderRuntime.js b/rora-frontend/src/blocks/features/reader/useReaderRuntime.js
+index cdc78be1a..e105bea53 100644
+--- a/rora-frontend/src/blocks/features/reader/useReaderRuntime.js
++++ b/rora-frontend/src/blocks/features/reader/useReaderRuntime.js
+@@ -103,6 +103,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
+   const generation = generationRef.current.value;
+   const resourceClient = useMemo(() => createVerseResourcesClient(axios), []);
+   const [runtime, setRuntime] = useState(null);
++  const [workListRequest, setWorkListRequest] = useState(0);
+   const [works, setWorks] = useState([]);
+   const [archivedWorks, setArchivedWorks] = useState([]);
+   const [savedWorks, setSavedWorks] = useState([]);
+@@ -1418,7 +1419,10 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
+     generation,
+     actions: {
+       "new-work": () => beginCompose(null),
+-      "feature-work": () => setSection("archive"),
++      "feature-work": () => requestTransition(() => {
++        setSection("archive");
++        setWorkListRequest(value => value + 1);
++      }),
+       "open-references": () => setSection("references"),
+       "add-reference": openAddReference,
+       "edit-profile": openIdentityEditor,
+@@ -1427,7 +1431,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
+       "share-archive": () => { void shareArchive(); },
+       "view-setup": () => emitIntent?.({ type: "OPEN_COMMAND_PANEL", from: "ReaderRuntimeModel", payload: { initialSection: "setup" } }),
+     },
+-  }), [beginCompose, emitIntent, generation, openAddReference, openCuratorEditor, openIdentityEditor, setSection, shareArchive, verseId]);
++  }), [requestTransition, beginCompose, emitIntent, generation, openAddReference, openCuratorEditor, openIdentityEditor, setSection, shareArchive, verseId]);
+ 
+   // A success confirmation is transient; a failure stays until the reader
+   // dismisses it or a newer result replaces it.
+@@ -1460,7 +1464,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
+     },
+     semantic: { capabilities, topicPresets, setupTasks },
+     presentation: {
+-      nav, activeWork, compose, draft, dirty, draftError, pending, discard, confirmAction,
++      nav, workListRequest, activeWork, compose, draft, dirty, draftError, pending, discard, confirmAction,
+       identityEditor, curatorEditor, profileOverlay, discussion, setupVisible, textNote, toast, notice,
+     },
+     actions: {
+diff --git a/rora-frontend/src/blocks/features/readerArchiveBlock.jsx b/rora-frontend/src/blocks/features/readerArchiveBlock.jsx
+index fbdb1f3d9..9da56a88e 100644
+--- a/rora-frontend/src/blocks/features/readerArchiveBlock.jsx
++++ b/rora-frontend/src/blocks/features/readerArchiveBlock.jsx
+@@ -48,6 +48,7 @@ import "../../verse-reader-ink-archive.css";
+ import "../../verse-reader-reading-room.css";
+ import "../../verse-reader-broadsheet.css";
+ import "../../verse-reader-phone.css";
++import "../../verse-reader-secondary-phone.css";
+ 
+ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data = {}, behavior = {} }) {
+   const verse = useVerse();
+diff --git a/rora-frontend/src/commands/commandTerminal.js b/rora-frontend/src/commands/commandTerminal.js
+index a7d27f170..8ea41f98e 100644
+--- a/rora-frontend/src/commands/commandTerminal.js
++++ b/rora-frontend/src/commands/commandTerminal.js
+@@ -452,7 +452,7 @@ function fallbackMessage(result, label, handler) {
+     case COMMAND_RESULT_STATE.ACCEPTED:
+       return handler?.shape === DESTINATION_SHAPE.EMBEDDED
+         ? `${label} is ready in this panel.`
+-        : `${label} was handed off to the surface now in view.`;
++        : `${label} is open.`;
+     case COMMAND_RESULT_STATE.CANCELLED:
+       return `${label} was cancelled. Nothing was changed.`;
+     case COMMAND_RESULT_STATE.FAILED:
+diff --git a/rora-frontend/src/commands/providers/readerCommands.js b/rora-frontend/src/commands/providers/readerCommands.js
+index 8a3768926..af33ac811 100644
+--- a/rora-frontend/src/commands/providers/readerCommands.js
++++ b/rora-frontend/src/commands/providers/readerCommands.js
+@@ -167,9 +167,9 @@ export function buildCommands(ctx) {
+   //
+   // The real Shape Contract now supersedes all eight for a BOUND archive, so
+   // this legacy sheet is withdrawn exactly when the Studio becomes available —
+-  // the same rule Channel Hub uses. An UNBOUND archive is untouched: it keeps
+-  // the legacy route, `accent` keeps working through `--rora-accent`, and no
+-  // behaviour changes until an operator binds the instance. Two design surfaces
++  // the same rule Channel Hub uses. An UNBOUND archive keeps its legacy route
++  // and working `accent` through `--rora-accent`. The command limits its editor
++  // to that painted coordinate; hidden stored values survive. Two design surfaces
+   // are therefore never offered at once, and none is removed before its
+   // replacement exists.
+   const legacyDesignRetired = isLegacyRecipeDesignRetired({
+@@ -184,7 +184,7 @@ export function buildCommands(ctx) {
+       group: GROUP_KEYS.DESIGN,
+       keywords: ["design", "theme", "palette", "accent", "appearance", "customize"],
+       intent: "OPEN_DESIGN_CUSTOMIZE_SHEET",
+-      payload: { recipe: "reader" },
++      payload: { recipe: "reader", designControls: ["accent"] },
+       enabled: true,
+       requiredRole: "owner",
+       requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
+diff --git a/rora-frontend/src/designStudio/Inspector.jsx b/rora-frontend/src/designStudio/Inspector.jsx
+index b4d84d61e..f89542ee5 100644
+--- a/rora-frontend/src/designStudio/Inspector.jsx
++++ b/rora-frontend/src/designStudio/Inspector.jsx
+@@ -220,7 +220,7 @@ export function TargetAuthorityRow({
+   }
+ 
+   const emptyNote = status === TARGET_AUTHORITY_STATUS.EMPTY
+-    ? (authorityState?.message || "The server returned no narrower targets.")
++    ? (authorityState?.message || "No individual items are available here.")
+     : null;
+ 
+   return (
+@@ -232,7 +232,7 @@ export function TargetAuthorityRow({
+       </span>
+       <p>
+         {only.consequence}
+-        {emptyNote ? ` ${emptyNote}` : " This contract declares no narrower target."}
++        {emptyNote ? ` ${emptyNote}` : " No individual items are available here."}
+       </p>
+     </div>
+   );
+diff --git a/rora-frontend/src/designStudio/StudioHeader.jsx b/rora-frontend/src/designStudio/StudioHeader.jsx
+index eebaec334..e6f44ab9a 100644
+--- a/rora-frontend/src/designStudio/StudioHeader.jsx
++++ b/rora-frontend/src/designStudio/StudioHeader.jsx
+@@ -128,7 +128,7 @@ export function StudioHeader({
+         </svg>
+       </span>
+       {flow ? (
+-        <h1 id={headingId} className="dsx-sr">Design Studio</h1>
++        <><h1 id={headingId} className="dsx-sr">Design Studio</h1><span className="dsx-verse-name">{verseName}</span></>
+       ) : (
+         // Identity reads as identity: the title carries the weight, the Verse
+         // name is prose rather than a machine string, and the recipe is a chip
+diff --git a/rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx b/rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx
+index e17bc9472..190f34333 100644
+--- a/rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx
++++ b/rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx
+@@ -1,3 +1,4 @@
++import { RefreshCw, X } from "lucide-react";
+ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+ 
+ import {
+@@ -34,16 +35,16 @@ function classify(error) {
+ 
+ // A notice still fills the plate, so it inherits the Studio's own chrome rather
+ // than rendering unstyled inside a Command-shaped panel.
+-function RuntimeNotice({ message, onClose, onRetry }) {
++function RuntimeNotice({ message, onClose, onRetry, title = "Design Studio is unavailable" }) {
+   return (
+     <div className="dsx" data-studio-runtime-notice>
+       <div className="st-canvasmsg full" role="status">
+         <div className="g" aria-hidden="true">◫</div>
+-        <h2>Design Studio is unavailable</h2>
++        <h2>{title}</h2>
+         <p>{message}</p>
+         <div className="row">
+-          {onRetry && <button type="button" className="st-barbtn" onClick={onRetry}>Retry</button>}
+-          <button type="button" className="st-barbtn" onClick={onClose}>Close</button>
++          {onRetry && <button type="button" className="st-barbtn" onClick={onRetry} aria-label="Retry"><RefreshCw size={20} aria-hidden="true" /></button>}
++          <button type="button" className="st-barbtn" onClick={onClose} aria-label="Close"><X size={20} aria-hidden="true" /></button>
+         </div>
+       </div>
+     </div>
+@@ -52,6 +53,7 @@ function RuntimeNotice({ message, onClose, onRetry }) {
+ 
+ export default function DesignStudioRuntime({
+   verseId,
++  verseName,
+   descriptor,
+   descriptorAuthorized = false,
+   onClose,
+@@ -214,7 +216,7 @@ export default function DesignStudioRuntime({
+     );
+   }
+   if (!bootstrap) {
+-    return <RuntimeNotice message="Loading the authorized design contract…" onClose={onClose} />;
++    return <RuntimeNotice title="Opening Design Studio" message="Loading your design settings…" onClose={onClose} />;
+   }
+   if (!contract || !materialized) {
+     return (
+@@ -275,7 +277,7 @@ export default function DesignStudioRuntime({
+       copy={copy}
+       previewContent={null}
+       compositionPreviewKey={compositionPreviewKey}
+-      verseName={`Verse ${verseId}`}
++      verseName={verseName || `Verse ${verseId}`}
+       eligibility="production"
+       initialOverrideDocument={bootstrap.overrideDocument}
+       persistence={persistence}
+diff --git a/rora-frontend/src/designStudio/state/designStudioProvenance.js b/rora-frontend/src/designStudio/state/designStudioProvenance.js
+index d7822c475..ecda72e26 100644
+--- a/rora-frontend/src/designStudio/state/designStudioProvenance.js
++++ b/rora-frontend/src/designStudio/state/designStudioProvenance.js
+@@ -84,8 +84,8 @@ export function describeTarget({ target, sectionLabel, isGlobalSurface, entityLa
+     return {
+       label: isGlobalSurface ? "Entire Verse" : `All ${sectionLabel.toLowerCase()} in this Verse`,
+       consequence: isGlobalSurface
+-        ? "Sets the Verse-wide layer — every surface inherits it unless something closer overrides it."
+-        : `Sets the Verse layer for ${sectionLabel.toLowerCase()}. New ones inherit it.`,
++        ? "Every page uses this setting unless it has its own."
++        : `Applies to all ${sectionLabel.toLowerCase()}, including new ones.`,
+     };
+   }
+   if (target.scopeKind === "surface") {
+diff --git a/rora-frontend/src/main/messages/MessagesSection.jsx b/rora-frontend/src/main/messages/MessagesSection.jsx
+index d336adf7e..1e8c39e85 100644
+--- a/rora-frontend/src/main/messages/MessagesSection.jsx
++++ b/rora-frontend/src/main/messages/MessagesSection.jsx
+@@ -1,3 +1,4 @@
++import { UNUSABLE_FILE_MESSAGE } from '../../platform/mediaRefusal.js';
+ import { openSharedVersePost } from '../components/SharedVersePostDialog.jsx';
+ import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
+ import { verseDisplayPacket } from '../utils/verseDisplay.js';
+@@ -3019,6 +3020,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+         // "Not confirmed": the menu offers "Remove from this phone" (the server is asked to cancel it).
+         pending: false, failed: true, failUnknown: stopped.outcome === "unknown",
+         failLabel: stoppedSendLabel(stopped.outcome, stopped.reason),
++        ...(stopped.retry === false ? { failRetry: false } : {}),
+         ...(released ? { postedAfter: null } : {}),
+       };
+       // "Not sent": never posted again by itself, and kept past this screen
+@@ -3247,6 +3249,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+   // Retry always uses the retained operation. An older unsent row without its
+   // original operation cannot safely be resent. Missing files are reselected.
+   const retryFailedMainMessage = useCallback(async (message) => {
++    if (message.failRetry === false) return;
+     const job = failedSendsRef.current.get(String(message.id));
+     if (!job || job.final) return;
+     if (job.actions?.get()?.removal || job.actions?.get()?.state === "remove_pending") {
+@@ -3365,7 +3368,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+       const saved = actions?.get();
+       const removing = saved?.removal || saved?.state === "remove_pending";
+       const shown = unsentRow(entry, user.id, { retry: recovering && !removing });
+-      if (recovering && !removing && entry.files.length) Object.assign(shown, { failRetry: true, failLabel: 'Reselect the same files to retry. The original message is kept.' });
++      if (recovering && !removing && entry.files.length && entry.reason !== UNUSABLE_FILE_MESSAGE) Object.assign(shown, { failRetry: true, failLabel: 'Reselect the same files to retry. The original message is kept.' });
+       if (removing) Object.assign(shown, { failRetry: false, failUnknown: true, failLabel: saved.message || "Removal is pending. Sending stays stopped." });
+       failedSendsRef.current.set(entry.id, {
+         optimisticId: entry.id, threadId, payload: unsentPayload(entry), files: [],
+diff --git a/rora-frontend/src/main/messages/components/GroupCreateModal.jsx b/rora-frontend/src/main/messages/components/GroupCreateModal.jsx
+index 5d2a0ff6c..6f005160d 100644
+--- a/rora-frontend/src/main/messages/components/GroupCreateModal.jsx
++++ b/rora-frontend/src/main/messages/components/GroupCreateModal.jsx
+@@ -1,3 +1,5 @@
++import toast from 'react-hot-toast';
++import { unusableFileError, unusableFileCode, UNUSABLE_FILE_MESSAGE } from '../../../platform/mediaRefusal.js';
+ import NativeFileInput from "../../../platform/NativeFileInput.jsx";
+ import useDismissLayer from "../../../platform/useDismissLayer.js";
+ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+@@ -100,9 +102,14 @@ export default function GroupCreateModal({ open, contacts = [], onClose, onCreat
+       const res = await axios.post("/rora/main/messages/group", form, {
+         headers: { "Content-Type": "multipart/form-data" },
+       });
++      if (unusableFileCode(res.data?.avatar?.admission?.reasonCode)) toast.error(UNUSABLE_FILE_MESSAGE);
+       await onCreated?.(res.data?.threadId || res.data?.thread?.id || null);
+     } catch (err) {
+-      setError(err?.response?.data?.message || "Could not create the group.");
++      if (unusableFileError(err)) {
++        setAvatarFile(null);
++        setAvatarPreview(current => { if (current) URL.revokeObjectURL(current); return ''; });
++        setError(UNUSABLE_FILE_MESSAGE);
++      } else setError(err?.response?.data?.message || "Could not create the group.");
+     } finally {
+       setBusy(false);
+     }
+diff --git a/rora-frontend/src/main/messages/components/GroupManageModal.jsx b/rora-frontend/src/main/messages/components/GroupManageModal.jsx
+index 809e3ce8c..befdf030f 100644
+--- a/rora-frontend/src/main/messages/components/GroupManageModal.jsx
++++ b/rora-frontend/src/main/messages/components/GroupManageModal.jsx
+@@ -1,3 +1,4 @@
++import { unusableFileError, UNUSABLE_FILE_MESSAGE } from '../../../platform/mediaRefusal.js';
+ import NativeFileInput from "../../../platform/NativeFileInput.jsx";
+ import useDismissLayer from "../../../platform/useDismissLayer.js";
+ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+@@ -136,7 +137,19 @@ export default function GroupManageModal({ open, threadId, viewerId, onClose, on
+     try {
+       await fn();
+     } catch (err) {
+-      setError(err?.response?.data?.message || "That didn't go through.");
++      if (unusableFileError(err)) {
++        setAvatarFile(null);
++        setAvatarPreview(current => { if (current) URL.revokeObjectURL(current); return ''; });
++        // Q10: metadata may already be committed when only the avatar is refused.
++        // Re-read once; never replay the multipart write or imply a rollback.
++        if (key === 'edit') {
++          try {
++            const res = await axios.get(`/rora/main/messages/threads/${threadId}/group`);
++            refresh(res.data?.thread);
++          } catch { onChanged?.(); /* keep the entered metadata for a later read */ }
++        }
++        setError(UNUSABLE_FILE_MESSAGE);
++      } else setError(err?.response?.data?.message || "That didn't go through.");
+     } finally {
+       setBusy("");
+     }
+diff --git a/rora-frontend/src/main/messages/lib/unsentSends.js b/rora-frontend/src/main/messages/lib/unsentSends.js
+index b7380bea9..6cb2d8aea 100644
+--- a/rora-frontend/src/main/messages/lib/unsentSends.js
++++ b/rora-frontend/src/main/messages/lib/unsentSends.js
+@@ -1,3 +1,4 @@
++import { UNUSABLE_FILE_MESSAGE } from '../../../platform/mediaRefusal.js';
+ import { stoppedSendLabel } from "../../../platform/reliableSendPolicy.js";
+ 
+ /**
+@@ -131,7 +132,7 @@ export function unsentMeta(entry) {
+  */
+ export function unsentRow(entry, senderId, { retry = true } = {}) {
+   const filesLost = entry.files.length > 0;
+-  const canRetry = retry && !filesLost;
++  const canRetry = retry && !filesLost && entry.reason !== UNUSABLE_FILE_MESSAGE;
+   return {
+     id: entry.id,
+     threadId: entry.threadId,
+@@ -140,7 +141,7 @@ export function unsentRow(entry, senderId, { retry = true } = {}) {
+     createdAt: entry.createdAt,
+     pending: false,
+     failed: true,
+-    failLabel: filesLost
++    failLabel: filesLost && entry.reason !== UNUSABLE_FILE_MESSAGE
+       ? stoppedSendLabel("refused", FILES_NOT_KEPT, { retry: false })
+       : stoppedSendLabel(entry.outcome, entry.reason, { retry: canRetry }),
+     failRetry: canRetry,
+diff --git a/rora-frontend/src/main/sections/ProfileSection.jsx b/rora-frontend/src/main/sections/ProfileSection.jsx
+index 22878af77..7adc03fe1 100644
+--- a/rora-frontend/src/main/sections/ProfileSection.jsx
++++ b/rora-frontend/src/main/sections/ProfileSection.jsx
+@@ -1,3 +1,4 @@
++import { unusableFileError, UNUSABLE_FILE_MESSAGE } from '../../platform/mediaRefusal.js';
+ import useProfilePullRefresh from '../mobile/useProfilePullRefresh.js';
+ import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
+ import NativeFileInput from "../../platform/NativeFileInput.jsx";
+@@ -2718,9 +2719,7 @@ export default function ProfileSection() {
+     profileEditDraft.backgroundUrl,
+     profileEditDraft.bannerUrl,
+     profileEditDraft.pfpUrl,
+-    profileEditFiles.background,
+-    profileEditFiles.banner,
+-    profileEditFiles.pfp,
++    profileEditFiles,
+   ]);
+ 
+   const cleanupEditSheetMouseDrag = useCallback(() => {
+@@ -2941,12 +2940,20 @@ export default function ProfileSection() {
+       // "Make your profile yours" is one of the first steps.
+       announceFirstStepProgress();
+     } catch (err) {
+-      toast.error(err?.response?.data?.message || "Could not update profile visuals.");
++      if (unusableFileError(err)) {
++        // The API rejected the upload before changing the profile. Remove only
++        // these local selections; retained profile URLs and text stay intact.
++        for (const field of ['pfp', 'banner', 'background']) {
++          if (profileEditFiles[field]) updateProfileEditFile(field, null);
++        }
++        toast.error(UNUSABLE_FILE_MESSAGE);
++      } else toast.error(err?.response?.data?.message || "Could not update profile visuals.");
+     } finally {
+       setProfileEditSaving(false);
+     }
+   }, [
+     closeProfileEditOverlay,
++    updateProfileEditFile,
+     isSelf,
+     profile?.core?.bio,
+     profile?.core?.name,
+@@ -2954,9 +2961,7 @@ export default function ProfileSection() {
+     profileEditDraft.backgroundUrl,
+     profileEditDraft.bannerUrl,
+     profileEditDraft.pfpUrl,
+-    profileEditFiles.background,
+-    profileEditFiles.banner,
+-    profileEditFiles.pfp,
++    profileEditFiles,
+     profileEditSaving,
+     refreshUser,
+     reloadProfileSurface,
+diff --git a/rora-frontend/src/platform/mediaRefusal.js b/rora-frontend/src/platform/mediaRefusal.js
+new file mode 100644
+index 000000000..92c095143
+--- /dev/null
++++ b/rora-frontend/src/platform/mediaRefusal.js
+@@ -0,0 +1,8 @@
++// Owner Q10, 21 Oct. Only definite file refusals receive this outcome.
++export const UNUSABLE_FILE_MESSAGE = "this file can't be used";
++const CODES = new Set(['invalid_media_bytes', 'unsupported_media_type', 'file_too_large']);
++export function unusableFileCode(code) { return CODES.has(String(code || '').toLowerCase()); }
++export function unusableFileError(error) {
++  return Number(error?.response?.status) === 400 && unusableFileCode(error?.response?.data?.code)
++    && error?.response?.data?.reason !== 'request_body_too_large';
++}
+diff --git a/rora-frontend/src/platform/mediaRefusal.test.mjs b/rora-frontend/src/platform/mediaRefusal.test.mjs
+new file mode 100644
+index 000000000..e3ad79aac
+--- /dev/null
++++ b/rora-frontend/src/platform/mediaRefusal.test.mjs
+@@ -0,0 +1,27 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { unusableFileError, UNUSABLE_FILE_MESSAGE } from './mediaRefusal.js';
++import { sendFailureDecision, stoppedSendLabel, uploadRequestFailureReason } from './reliableSendPolicy.js';
++import { unsentRow } from '../main/messages/lib/unsentSends.js';
++for (const code of ['invalid_media_bytes', 'unsupported_media_type', 'file_too_large']) {
++  test(`${code}: definite refusal, no same-file retry now or after recovery`, () => {
++    const error = { response: { status: 400, data: { code, reason: 'content_inspection' } } };
++    assert.equal(unusableFileError(error), true);
++    const result = sendFailureDecision(error, 0);
++    assert.equal(result.action, 'stop');
++    assert.equal(result.retry, false);
++    assert.equal(uploadRequestFailureReason(error), UNUSABLE_FILE_MESSAGE);
++    assert.doesNotMatch(stoppedSendLabel(result.outcome, result.reason), /Tap|retry/);
++    const row = unsentRow({ id: 'test', threadId: 1, text: 'kept', files: [{ name: 'bad.png' }], outcome: result.outcome, reason: result.reason }, 30);
++    assert.equal(row.body, 'kept');
++    assert.equal(row.failRetry, false);
++    assert.match(row.failLabel, /this file can't be used/);
++  });
++}
++test('unknown/transient failures and whole-body size retain their separate policies', () => {
++  for (const status of [0, 409, 500, 503]) assert.equal(unusableFileError({ response: { status, data: { code: 'invalid_media_bytes' } } }), false);
++  const transient = sendFailureDecision({ response: { status: 503, data: { code: 'media_upload_transient' }, headers: { 'retry-after': '3' } } }, 0);
++  assert.equal(transient.action, 'retry');
++  assert.equal(transient.delayMs, 3000);
++  assert.equal(uploadRequestFailureReason({ response: { status: 400, data: { code: 'file_too_large', reason: 'request_body_too_large' } } }), 'This message is too large to send.');
++});
+diff --git a/rora-frontend/src/platform/messageUploadRequest.test.mjs b/rora-frontend/src/platform/messageUploadRequest.test.mjs
+index c52f18634..ef8fdaad0 100644
+--- a/rora-frontend/src/platform/messageUploadRequest.test.mjs
++++ b/rora-frontend/src/platform/messageUploadRequest.test.mjs
+@@ -23,7 +23,7 @@ function setup(http) {
+ test('C-8.1b whole-body rejection does not blame a single attachment', () => {
+   const result = policy.sendFailureDecision(bodyTooLarge(), 0, { operationState: 'failed' });
+   assert.deepEqual(result, { action: 'stop', outcome: 'refused', reason: 'This message is too large to send.' });
+-  assert.equal(policy.sendFailureDecision(answered(400, { code: 'file_too_large' }), 0).reason, 'An attachment is over the 12 MB limit.');
++  assert.equal(policy.sendFailureDecision(answered(400, { code: 'file_too_large' }), 0).reason, "this file can't be used");
+ });
+ 
+ test('C-8.1b error copy matches only the published status/code/reason tuple', () => {
+diff --git a/rora-frontend/src/platform/nativeKeyboard.js b/rora-frontend/src/platform/nativeKeyboard.js
+index a5f76a868..7d75c5e18 100644
+--- a/rora-frontend/src/platform/nativeKeyboard.js
++++ b/rora-frontend/src/platform/nativeKeyboard.js
+@@ -72,7 +72,7 @@ function revealFocusedField() {
+       // Ink's phone frame already subtracts the native cover. Reveal within
+       // that live scrollport without adding the same keyboard space twice.
+       // Main retains its existing anchored-sheet policy.
+-      if (field.closest('.rd-ink, .rd-command-page')
++      if (field.closest('.rd-ink, .rd-reader-phone, .rd-command-page')
+         && scroller.getBoundingClientRect().bottom <= window.innerHeight - cover + 1) {
+         undoReveal();
+         scroller.scrollBy({ top: hidden, behavior: 'auto' });
+diff --git a/rora-frontend/src/platform/reliableSendPolicy.js b/rora-frontend/src/platform/reliableSendPolicy.js
+index b9b866b93..6cc80ed08 100644
+--- a/rora-frontend/src/platform/reliableSendPolicy.js
++++ b/rora-frontend/src/platform/reliableSendPolicy.js
+@@ -1,3 +1,4 @@
++import { unusableFileError, UNUSABLE_FILE_MESSAGE } from './mediaRefusal.js';
+ /**
+  * What the DM send queue does after one failed attempt (MessagesSection; owner,
+  * 8B: a message shows at once, greyed, and turns normal when the server has it).
+@@ -70,6 +71,7 @@ function retryAfterMs(error, fallback) {
+ // C-8.1b distinguishes the complete multipart body from an individual file.
+ // Keep legacy per-file copy and unrelated errors on their existing paths.
+ export function uploadRequestFailureReason(error) {
++  if (unusableFileError(error)) return UNUSABLE_FILE_MESSAGE;
+   const { status, data } = error?.response || {};
+   if (status === 400 && data?.code === "file_too_large" && data?.reason === "request_body_too_large") {
+     return "This message is too large to send.";
+@@ -120,6 +122,7 @@ export function sendFailureDecision(error, attempt, { operationState } = {}) {
+     const unknown = operationState === "unknown" || (operationState == null && attempt > 0 && !definite);
+     return { action: "stop", outcome: unknown ? "unknown" : "refused", reason: uploadRequestFailureReason(error) };
+   }
++  if (unusableFileError(error)) return { action: 'stop', outcome: 'refused', reason: UNUSABLE_FILE_MESSAGE, retry: false };
+   if (REFUSED_STATUSES.has(status)) {
+     return {
+       action: "stop",
+@@ -142,7 +145,7 @@ export function stoppedSendLabel(outcome, reason, { retry = true } = {}) {
+   if (outcome === "cancelled") return reason || "Removed before it was sent.";
+   const words = [];
+   if (reason) words.push(String(reason).trim().replace(/([^.!?…])$/u, "$1."));
+-  if (retry) words.push(outcome === "unknown" ? "Tap to retry" : "Tap to try again");
++  if (retry && reason !== UNUSABLE_FILE_MESSAGE) words.push(outcome === "unknown" ? "Tap to retry" : "Tap to try again");
+   const head = outcome === "unknown" ? "Not confirmed" : "Not sent";
+   return words.length ? `${head} · ${words.join(" ")}` : head;
+ }
+diff --git a/rora-frontend/src/platform/reliableSendPolicy.test.mjs b/rora-frontend/src/platform/reliableSendPolicy.test.mjs
+index 2d165ee03..da75ee85b 100644
+--- a/rora-frontend/src/platform/reliableSendPolicy.test.mjs
++++ b/rora-frontend/src/platform/reliableSendPolicy.test.mjs
+@@ -52,7 +52,7 @@ test("a 413 says why: the server's words, or the status's when a proxy answers w
+ test("known refusal codes are worded for people", () => {
+   assert.equal(sendFailureDecision(answered(400, { code: "invalid_gif" }), 0).reason, "That GIF couldn’t be sent. Try another.");
+   assert.equal(sendFailureDecision(answered(400, { code: "too_many_files", message: "Too many attachments uploaded." }), 0).reason, "Up to 3 attachments can go in one message.");
+-  assert.equal(sendFailureDecision(answered(400, { code: "file_too_large" }), 0).reason, "An attachment is over the 12 MB limit.");
++  assert.equal(sendFailureDecision(answered(400, { code: "file_too_large" }), 0).reason, "this file can't be used");
+ });
+ 
+ test("a committed answer settles, whatever its status", () => {
+diff --git a/rora-frontend/src/verse-channel-hub.css b/rora-frontend/src/verse-channel-hub.css
+index 72e5253dc..17c4c513e 100644
+--- a/rora-frontend/src/verse-channel-hub.css
++++ b/rora-frontend/src/verse-channel-hub.css
+@@ -7804,3 +7804,8 @@ select.v-sheet-input {
+     opacity: 1;
+   }
+ }
++
++/* Verse task utilities remain touchable without repeating their labels. */
++.rd-command-page :is(.v-command-panel-resource-iconbtn,.v-command-panel-resource-btn,.v-command-panel-resource-createbar button,.v-command-panel-resources-state button) { min-width: 44px; min-height: 44px; }
++.rd-command-page .v-command-panel-resource-form-head .v-command-panel-resource-iconbtn { flex: 0 0 44px; width: 44px; }
++.rd-command-page .v-command-panel-resource-form-head strong { flex: 1 1 auto; min-width: 0; }
+diff --git a/rora-frontend/src/verse-reader-phone.css b/rora-frontend/src/verse-reader-phone.css
+index baf729510..4468813ae 100644
+--- a/rora-frontend/src/verse-reader-phone.css
++++ b/rora-frontend/src/verse-reader-phone.css
+@@ -1,9 +1,9 @@
+ .rd-compose-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+ 
+-/* B6's first vertical slice. Behaviour is scoped to Ink Archive phones;
++/* B6's proven Reader phone behaviour, reused by the layout compositions;
+  * every colour/type role still comes from this Verse's Reader projection. */
+ @media (max-width: 599.98px) {
+-  .rd.rd-ink {
++  .rd:is(.rd-ink, .rd-reader-phone) {
+     box-sizing: border-box;
+     position: relative; top: var(--mobile-visible-top, 0px);
+     height: var(--mobile-visible-height, 100%); min-height: 0; max-height: var(--mobile-visible-height, 100%);
+@@ -11,20 +11,20 @@
+     padding-top: var(--verse-safe-top, env(safe-area-inset-top, 0px));
+     padding-bottom: var(--rd-phone-bottom);
+   }
+-  .rd-ink .rd-chrome {
++  :is(.rd-ink, .rd-reader-phone) .rd-chrome {
+     display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px;
+     align-items: center; gap: 4px; padding: 4px 12px 0;
+     flex: none; background: var(--rdz-mast-bg, var(--rd-bg));
+   }
+-  .rd-ink .rd-chrome > .nm { grid-column: 2; grid-row: 1; width: 100%; text-align: center; margin: 0; font-family: var(--rora-font-display, var(--rd-italic)); white-space: normal; overflow-wrap: anywhere; }
++  :is(.rd-ink, .rd-reader-phone) .rd-chrome > .nm { grid-column: 2; grid-row: 1; width: 100%; text-align: center; margin: 0; font-family: var(--rora-font-display, var(--rd-italic)); white-space: normal; overflow-wrap: anywhere; }
+   .rd-phone-exit, .rd-phone-menu {
+     min-width: 44px; min-height: 44px; display: grid; place-items: center;
+     padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--rd-tx);
+   }
+   .rd-phone-exit { grid-column: 1; grid-row: 1; }
+   .rd-phone-menu { grid-column: 3; grid-row: 1; }
+-  .rd-ink .rd-chrome .rd-nav { grid-row: 2; grid-column: 1 / -1; width: 100%; max-width: none; overflow-x: auto; padding: 4px 0; gap: 2px; }
+-  .rd-ink .rd-chrome .rd-nav button { min-height: 44px; flex: 1 0 auto; padding-inline: 10px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-chrome .rd-nav { grid-row: 2; grid-column: 1 / -1; width: 100%; max-width: none; overflow-x: auto; padding: 4px 0; gap: 2px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-chrome .rd-nav button { min-height: 44px; flex: 1 0 auto; padding-inline: 10px; }
+   .rd.rd-ink .rd-chrome .rd-mast-acts { display: none; }
+   .verse-surface:has(.rd-ink) > .rora-cmd-launcher { display: none; }
+   .rd-ink .rd-scroll { min-height: 0; overscroll-behavior: contain; scroll-padding-block: 16px; }
+@@ -48,53 +48,53 @@
+   .rd-ink .rd-work h3 { font-size: 22px; }
+   .rd-ink .rd-work-open { min-height: 44px; }
+   .rd-ink .rd-work .excerpt { font-size: 15px; line-height: 1.55; margin: 0; }
+-  .rd-ink .rd-work .foot { gap: 7px; }
+-  .rd-ink .rd-work .rd-profile-link { min-height: 44px; }
+-  .rd-ink .rd-topics button { min-height: 44px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-work .foot { gap: 7px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-work .rd-profile-link { min-height: 44px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-topics button { min-height: 44px; }
+ 
+-  .rd-ink .rd-note-scrim, .rd-command-page .rd-note-scrim {
++  :is(.rd-ink, .rd-reader-phone) .rd-note-scrim, .rd-command-page .rd-note-scrim {
+     top: var(--mobile-visible-top, 0px); bottom: auto;
+     height: var(--mobile-visible-height, 100%); box-sizing: border-box;
+     padding: var(--verse-safe-top, env(safe-area-inset-top, 0px)) 0 var(--rd-phone-bottom);
+     align-items: end;
+   }
+-  .rd-ink .rd-note, .rd-command-page .rd-note {
++  :is(.rd-ink, .rd-reader-phone) .rd-note, .rd-command-page .rd-note {
+     max-height: 100%; width: 100%; margin: 0; min-height: 0;
+   }
+-  .rd-ink .rd-note-body, .rd-command-page .rd-note-body { min-height: 0; overscroll-behavior: contain; }
+-  .rd-ink :is(input, textarea, select) { scroll-margin-block: 20px; }
+-  .rd-ink .rd-note .rd-cmsg.warn, .rd-command-page .rd-note .rd-cmsg.warn { color: var(--rd-tx); }
+-  .rd-ink .rd-note .rd-cmsg.warn svg, .rd-command-page .rd-note .rd-cmsg.warn svg { color: var(--rd-brass); }
++  :is(.rd-ink, .rd-reader-phone) .rd-note-body, .rd-command-page .rd-note-body { min-height: 0; overscroll-behavior: contain; }
++  :is(.rd-ink, .rd-reader-phone) :is(input, textarea, select) { scroll-margin-block: 20px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-note .rd-cmsg.warn, .rd-command-page .rd-note .rd-cmsg.warn { color: var(--rd-tx); }
++  :is(.rd-ink, .rd-reader-phone) .rd-note .rd-cmsg.warn svg, .rd-command-page .rd-note .rd-cmsg.warn svg { color: var(--rd-brass); }
+ 
+   /* Continuous text belongs to the live Reader scroll owner, with no nested
+    * horizontal gestures. The existing paged implementation remains in Focus. */
+-  .rd-ink .rd-readerview[data-phone-reading] { width: 100%; padding: 8px 0 24px; }
+-  .rd-ink .rd-readerview[data-phone-reading].paper { padding: 16px; }
+-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-topline { display: flex; flex-direction: column; gap: 24px; }
+-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-bar { order: 0; display: flex; width: 100%; max-width: none; gap: 4px; flex-wrap: wrap; padding: 0; margin: 0; }
+-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-bar :is(button, .rd-ghostbtn) { min-height: 44px; padding-inline: 8px; font-size: 13px; }
+-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-head { order: 1; width: 100%; }
+-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-head h1 { font-size: clamp(28px, 8vw, 38px); overflow-wrap: anywhere; }
+-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-byline { display: flex; flex-direction: column; align-items: start; gap: 12px; }
+-  .rd-ink .rd-readerview[data-phone-reading] .rd-rv-page { margin-top: 24px; padding: 0; border: 0; box-shadow: none; background: transparent; }
+-  .rd-ink .rd-rv-body.rd-continuous { width: 100%; max-width: 68ch; min-height: 0; height: auto; overflow: visible; columns: auto; font-size: 18px; line-height: 1.75; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] { width: 100%; padding: 8px 0 24px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].paper { padding: 16px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-topline { display: flex; flex-direction: column; gap: 24px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-bar { order: 0; display: flex; width: 100%; max-width: none; gap: 4px; flex-wrap: wrap; padding: 0; margin: 0; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-bar :is(button, .rd-ghostbtn) { min-height: 44px; padding-inline: 8px; font-size: 13px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-head { order: 1; width: 100%; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-head h1 { font-size: clamp(28px, 8vw, 38px); overflow-wrap: anywhere; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-byline { display: flex; flex-direction: column; align-items: start; gap: 12px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-page { margin-top: 24px; padding: 0; border: 0; box-shadow: none; background: transparent; }
++  :is(.rd-ink, .rd-reader-phone) .rd-rv-body.rd-continuous { width: 100%; max-width: 68ch; min-height: 0; height: auto; overflow: visible; columns: auto; font-size: 18px; line-height: 1.75; }
+   .rd-reading-options { display: grid; gap: 12px; margin-top: 20px; }
+-  .rd-ink .rd-readerview[data-phone-reading].focus {
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus {
+     display: flex; flex-direction: column; gap: 12px; overflow: hidden; top: var(--mobile-visible-top, 0px); bottom: auto; height: var(--mobile-visible-height, 100%);
+     padding: calc(var(--verse-safe-top, env(safe-area-inset-top, 0px)) + 8px) 20px
+       calc(var(--rd-phone-bottom) + 12px);
+   }
+-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-topline { display: contents; }
+-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-bar { position: static; flex: none; }
+-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-bar > :not([data-role="reader-back"]):not([data-role="reader-focus-toggle"]) { display: none; }
+-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-head { order: 0; flex: none; }
+-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-head :is(.topic, .deck, .rd-rv-meta) { display: none; }
+-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-head h1 { font-size: 20px; margin: 0 0 8px; }
+-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-byline { padding: 0; border: 0; }
+-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-page-turner { display: flex; justify-content: space-between; width: 100%; gap: 8px; font-size: 12px; }
+-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-page-turner button { min-height: 44px; font-size: 12px; padding-inline: 6px; }
+-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-page { flex: 1; min-height: 0; width: 100%; margin: 0; display: block; }
+-  .rd-ink .rd-readerview[data-phone-reading].focus .rd-rv-body.rd-paged { width: 100%; height: 100%; block-size: 100%; min-height: 0; font-size: 18px; line-height: 1.75; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-topline { display: contents; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-bar { position: static; flex: none; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-bar > :not([data-role="reader-back"]):not([data-role="reader-focus-toggle"]) { display: none; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-head { order: 0; flex: none; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-head :is(.topic, .deck, .rd-rv-meta) { display: none; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-head h1 { font-size: 20px; margin: 0 0 8px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-byline { padding: 0; border: 0; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-page-turner { display: flex; justify-content: space-between; width: 100%; gap: 8px; font-size: 12px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-page-turner button { min-height: 44px; font-size: 12px; padding-inline: 6px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-page { flex: 1; min-height: 0; width: 100%; margin: 0; display: block; }
++  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-body.rd-paged { width: 100%; height: 100%; block-size: 100%; min-height: 0; font-size: 18px; line-height: 1.75; }
+ 
+   /* The existing command providers and forms now occupy a phone page. It
+    * covers the frame, retains the underlying live list, and owns nested Back. */
+@@ -188,12 +188,12 @@
+  * Destination rows and consequence/mode choices retain their labels. */
+ .rd-phone-icon { display: none; }
+ @media (max-width: 599.98px) {
+-  .rd-ink .rd-utility-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+-  .rd-ink .rd-phone-icon { display: inline-block; }
+-  .rd-ink :is(.rd-rv-bar button, .rd-page-turner button, .rd-reading-options button, .rd-iconbtn, .rd-note-close, .rd-comment-actions button, .rora-native-compose button, .rd-cactions button, .rd-ghostbtn, .rd-alink, .rd-scoped-error button, .rd-block .more, .rd-empty button),
++  :is(.rd-ink, .rd-reader-phone) .rd-utility-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
++  :is(.rd-ink, .rd-reader-phone) .rd-phone-icon { display: inline-block; }
++  :is(.rd-ink, .rd-reader-phone) :is(.rd-rv-bar button, .rd-page-turner button, .rd-reading-options button, .rd-iconbtn, .rd-note-close, .rd-comment-actions button, .rora-native-compose button, .rd-cactions button, .rd-ghostbtn, .rd-alink, .rd-scoped-error button, .rd-block .more, .rd-empty button),
+   .rd-command-page .v-command-panel-head > button { min-width: 44px; min-height: 44px; }
+-  .rd-ink .rd-reading-options { display: flex; flex-wrap: wrap; gap: 12px; }
+-  .rd-ink .rd-reading-options button { display: inline-flex; align-items: center; justify-content: center; padding: 10px; }
+-  .rd-ink .rora-native-compose > button { width: 44px; padding: 10px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-reading-options { display: flex; flex-wrap: wrap; gap: 12px; }
++  :is(.rd-ink, .rd-reader-phone) .rd-reading-options button { display: inline-flex; align-items: center; justify-content: center; padding: 10px; }
++  :is(.rd-ink, .rd-reader-phone) .rora-native-compose > button { width: 44px; padding: 10px; }
+   .rd-command-page .v-command-panel-index-exit { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-shrink: 0; text-align: left; color: var(--rd-tx); }
+ }
+diff --git a/rora-frontend/src/verse-reader-secondary-phone.css b/rora-frontend/src/verse-reader-secondary-phone.css
+new file mode 100644
+index 000000000..51b65af56
+--- /dev/null
++++ b/rora-frontend/src/verse-reader-secondary-phone.css
+@@ -0,0 +1,140 @@
++/* Two phone homes, dressed only by the current Reader presentation. */
++@media (max-width: 599.98px) {
++  .verse-surface:has(.rd-reader-phone) > .rora-cmd-launcher { display: none; }
++  .rd-reader-phone { display: flex; flex-direction: column; overflow: hidden; }
++  .rd-reader-phone .rd-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 16px; }
++  .rd-reader-phone .rd-phone-page { padding: 20px 20px 32px; min-width: 0; }
++  .rd-reader-phone .rd-phone-page > * { min-width: 0; max-width: 100%; }
++  .rd-reader-phone :is(h1,h2,h3,p,strong,small,button) { overflow-wrap: anywhere; }
++  .rd-reader-phone h1 { font: 400 calc(30px * var(--rdz-archive-name-scale, 1))/1.2 var(--rdz-archive-name-font, var(--rd-italic)); margin: 8px 0 12px; color: var(--rdz-archive-name-color, var(--rd-tx)); }
++  .rd-reader-phone h2 { font: 500 21px/1.3 var(--rd-italic); margin: 0 0 12px; color: var(--rd-tx); }
++  .rd-reader-phone .rd-phone-description { font: 15px/1.65 var(--rd-ui); color: var(--rd-dim); margin: 0 0 28px; }
++  .rd-reader-phone .rd-phone-heading { margin-bottom: 20px; }
++  .rd-reader-phone :is(.rd-room-destinations,.rd-room-topics,.rd-room-desk) { margin-block: 24px; }
++  .rd-reader-phone .rd-room-destinations > button { display: grid; grid-template-columns: minmax(24px,max-content) minmax(0,1fr) 20px; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--rd-line); background: transparent; color: var(--rd-tx); text-align: start; font: 500 17px/1.5 var(--rd-ui); }
++  .rd-reader-phone .rd-room-number { font: 12px/1.5 var(--rd-mono); color: var(--rd-dim); white-space: nowrap; }
++  .rd-reader-phone .rd-room-topics > button { display: grid; grid-template-columns: minmax(0,1fr) 20px; width: 100%; min-height: 64px; gap: 4px 12px; margin-block: 8px; padding: 16px; text-align: start; border: 1px solid var(--rd-line); border-radius: 6px; background: var(--rdz-topicrail-bed, var(--rd-panel)); color: var(--rdz-topicrail-ink, var(--rd-tx)); font: 500 20px/1.35 var(--rd-italic); }
++  .rd-reader-phone .rd-room-topics small { grid-column: 1; color: var(--rdz-topicrail-dim, var(--rd-dim)); font: 13px/1.5 var(--rd-ui); }
++  .rd-reader-phone .rd-room-topics svg { grid-column: 2; grid-row: 1 / 3; align-self: center; }
++  .rd-reader-phone .rd-room-desk { border-top: 1px solid var(--rd-line-s); padding-top: 24px; }
++  .rd-reader-phone .rd-edition-lead { padding: 4px 0 24px; border-bottom: 3px double var(--rd-line-s); }
++  .rd-reader-phone .rd-edition-lead h1 { font-family: var(--rdz-work-title-font, var(--rd-italic)); color: var(--rd-tx); font-size: 36px; line-height: 1.12; }
++  .rd-reader-phone .rd-edition-deck { font: 18px/1.55 var(--rd-serif); color: var(--rd-tx); margin: 12px 0; }
++  .rd-reader-phone .rd-edition-byline { font: 12px/1.7 var(--rd-mono); color: var(--rd-dim); }
++  .rd-reader-phone .rd-edition-begin { display: grid; place-items: center; min-width: 48px; min-height: 48px; margin-top: 16px; border: 1px solid var(--rd-line-s); border-radius: 50%; background: var(--rd-elev); color: var(--rd-tx); }
++  .rd-reader-phone .rd-edition-also { margin-block: 24px; }
++  .rd-reader-phone .rd-edition-also > button { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; min-height: 64px; width: 100%; padding: 16px 0; text-align: start; border: 0; border-bottom: 1px solid var(--rd-line); background: transparent; color: var(--rd-tx); }
++  .rd-reader-phone .rd-edition-also strong { font: 400 22px/1.3 var(--rdz-work-title-font, var(--rd-italic)); }
++  .rd-reader-phone .rd-edition-also :is(small,span) { font: 12px/1.5 var(--rd-mono); color: var(--rd-dim); }
++  .rd-reader-phone .rd-edition-also span { display: flex; align-items: center; justify-content: space-between; }
++  .rd-reader-phone .rd-edition-catalogue { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--rd-line-s); }
++  .rd-reader-phone .rd-topics { flex-wrap: wrap; border-radius: 12px; }
++  .rd-reader-phone .rd-nav { flex-wrap: wrap; }
++  .rd-reader-phone .rd-topics-scroll { min-width: 0; flex-wrap: wrap; overflow: visible; }
++  .rd-reader-phone .rd-work { padding: 18px 0; gap: 8px; min-height: 0; }
++  .rd-reader-phone .rd-work h3 { font-size: 22px; }
++  .rd-reader-phone .rd-work .excerpt { font-size: 15px; line-height: 1.55; }
++  .rd-reader-phone :is(.rd-work-open,.rd-profile-link,.rd-topics button) { min-height: 44px; }
++  .rd-reader-phone .rd-work .foot { flex-wrap: wrap; gap: 8px; }
++  .rd-reader-phone :is(.rd-kick, .rd-work .topic, .rd-featmark, .rd-rv-head .topic, .rd-compose .ct) { color: var(--rd-dim); }
++  .rd-reader-phone :is(input,textarea)::placeholder { color: var(--rd-dim); opacity: 1; }
++  .rd-reader-phone .rd-seg button.on { color: var(--rd-bg); background: var(--rd-tx); }
++  .rd-reader-phone .rd-compose .rd-seg { flex-wrap: wrap; max-width: 100%; }
++}
++
++/* Reader's design tools use the same visible viewport and its own palette.
++ * Preview specimens retain their actual draft colours; only tool chrome maps
++ * to the current Verse. Other recipes and Main do not match these selectors. */
++@media (max-width: 599.98px) {
++  .rora-verse-runtime.is-phone .v-overlay-root.rd:is(.rd-studio-page,.rd-design-page) {
++    position: fixed; inset: var(--mobile-visible-top, 0px) 0 auto;
++    height: var(--mobile-visible-height, 100%); min-height: 0; display: flex;
++    padding: var(--verse-safe-top, env(safe-area-inset-top, 0px)) 0 max(0px, calc(var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)) - var(--mobile-keyboard-inset, 0px)));
++    box-sizing: border-box; background: var(--rd-bg);
++  }
++  .rd:is(.rd-studio-page,.rd-design-page) > .v-overlay-backdrop { display: none; }
++  .rora-verse-runtime.is-phone .rd:is(.rd-studio-page,.rd-design-page) > .v-overlay-panel {
++    width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important;
++    min-height: 0; margin: 0 !important; border: 0; border-radius: 0 !important; padding: 0;
++    background: var(--rd-bg); transform: none !important;
++  }
++  .rd-studio-page .dsx {
++    --dsx-plate: var(--rd-bg); --dsx-rail: var(--rd-panel); --dsx-panel: var(--rd-panel);
++    --dsx-raised: var(--rd-elev); --dsx-bench: var(--rd-bg); --dsx-head: var(--rdz-mast-bg,var(--rd-bg));
++    --dsx-text: var(--rd-tx); --dsx-dim: var(--rd-dim); --dsx-mute: var(--rd-dim); --dsx-faint: var(--rd-dim);
++    --dsx-hair: var(--rd-line); --dsx-line-soft: var(--rd-line-xs); --dsx-line: var(--rd-line); --dsx-line-hard: var(--rd-line-s);
++    --dsx-ember: var(--rd-tx); --dsx-ember-text: var(--rd-tx); --dsx-ember-ink: var(--rd-bg);
++    --dsx-rose: var(--rd-tx); --dsx-rose-text: var(--rd-tx); --dsx-gold: var(--rd-tx); --dsx-gold-text: var(--rd-tx);
++    --dsx-green: var(--rd-tx); --dsx-green-text: var(--rd-tx); --dsx-iris: var(--rd-tx);
++    font-family: var(--rdz-ui-font,var(--rd-sans));
++  }
++  .rd-studio-page .dsx :is(.dsx-item[aria-current="true"],.dsx-opt[aria-selected="true"],.dsx-msg.bad,.dsx-btn.danger:hover,.dsx-ico.close:hover) { color: var(--rd-tx); background: var(--rd-elev); }
++  .rd-studio-page .dsx .dsx-item[aria-current="true"] .ib > span { color: var(--rd-dim); }
++  .rd-studio-page .dsx :is(.dsx-btn.primary,.dsx-btn.primary:hover) { background: var(--rd-tx); color: var(--rd-bg); border-color: var(--rd-tx); }
++  .rd-studio-page .dsx :is(.stc-hex,.stc-select,.stc-select option,.dsx-target,.dsx-menu-pop) { background: var(--rd-panel); color: var(--rd-tx); }
++  .rd-studio-page .dsx :is(button,input,select) { min-height: 44px; }
++  .rd-studio-page .dsx button { min-width: 44px; }
++  .rd-studio-page .dsx :is(.dsx-inspector,.dsx-map-list,.dsx-dialog) { overscroll-behavior: contain; scroll-padding-block: 12px; }
++  .rd-studio-page .dsx :is(.dsx-prop,.dsx-ctx,.dsx-bar,.dsx-dialog) { min-width: 0; overflow-wrap: anywhere; }
++  .rd-design-page .v-sheet { height: 100%; min-height: 0; display: flex; flex-direction: column; background: var(--rd-bg); color: var(--rd-tx); }
++  .rd-design-page .v-sheet-head { flex: none; background: var(--rdz-mast-bg,var(--rd-bg)); color: var(--rd-tx); }
++  .rd-design-page .v-sheet-body { flex: 1; min-height: 0; overflow: auto; padding: 20px; overscroll-behavior: contain; }
++  .rd-design-page :is(.v-sheet-row,.v-sheet-label,.v-design-section-title) { color: var(--rd-tx); }
++  .rd-design-page :is(.v-sheet-input,.v-sheet-btn,.v-sheet-close) { background: var(--rd-panel); color: var(--rd-tx); border-color: var(--rd-line-s); min-height: 44px; min-width: 44px; }
++  .rd-design-page .v-sheet-input::placeholder { color: var(--rd-dim); opacity: 1; }
++  .rd-design-page .v-design-swatches { flex-wrap: wrap; }
++  .rd-design-page .v-design-swatch { min-width: 44px; min-height: 44px; }
++  .rd-design-page .v-sheet-foot { flex-wrap: wrap; }
++}
++
++@media (max-width: 599.98px) {
++  .rd-studio-page .dsx :is(.dsx-tool .ch,.dsx-pcard .arr,.dsx-prop.off) { opacity: 1; }
++  .rd-studio-page .dsx :is(.dsx-tools,.dsx-ctx,.dsx-bar,.stc-swr,.stc-rng,.stc-fontrow) { flex-wrap: wrap; min-width: 0; }
++  .rd-studio-page .dsx :is(.dsx-tool,.dsx-ctxbtn,.stc-hex,.stc-num,.stc-bounds,.dsx-item .ib,.dsx-pcard) { min-width: 0; max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
++  .rd-studio-page .dsx :is(.dsx-msg,.st-vmsg,.dsx-target.bad,.dsx-res,.stc-res,.dsx-issue,.dsx-glyph,.dsx-flag,.dsx-tab,.dsx-btn:not(.primary),.stc-hex,.stc-num,.dsx-menu,.stc-pending,.stc-paint) { color: var(--rd-tx); background: var(--rd-panel); border-color: var(--rd-line-s); }
++  .rd-studio-page .dsx :is(.dsx-ico:hover,.dsx-tool:hover,.dsx-opt:hover,.stc-seg button.on,.stc-fontrow.on,.dsx-pcard:hover,.dsx-pcard.on) { background: var(--rd-elev); color: var(--rd-tx); border-color: var(--rd-line-s); }
++  .rd-studio-page .dsx .dsx-tool .ch { color: var(--rd-dim); }
++  .rd-studio-page .dsx .dsx-head { background: var(--rd-bg); }
++  .rd-studio-page .dsx :is(.dsx-insp,.dsx-inspbody,.dsx-props,.dsx-prop,.dsx-phead,.dsx-dlgcard,.dsx-dlgrow,.dsx-barmsg) { min-width: 0; overflow-wrap: anywhere; }
++  .rd-studio-page .dsx .dsx-dlgrow { flex-wrap: wrap; }
++  .rd-studio-page .dsx .dsx-dlgrow .v { margin-left: 0; white-space: normal; overflow-wrap: anywhere; }
++  .rd-studio-page .dsx .dsx-insp { scroll-padding-block: 16px; overscroll-behavior: contain; }
++  .rd-design-page :is(.v-sheet-error,.v-sheet-hint,.v-design-hint) { color: var(--rd-tx); background: var(--rd-panel); }
++}
++
++.dsx .dsx-verse-name { display: none; }
++@media (max-width:599.98px) {
++  .rora-verse-runtime .rd-studio-page .dsx .dsx-head { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; gap: 4px 8px; height: auto; padding: 8px; }
++  .rd-studio-page .dsx-head > :is(.dsx-mark,.dsx-hsp) { display: none; }
++  .rd-studio-page .dsx-head > .dsx-ico { grid-column: 1; grid-row: 1 / 3; }
++  .rd-studio-page .dsx-head > .dsx-ico.close { grid-column: 3; }
++  .rd-studio-page .dsx .dsx-verse-name { display: block; grid-column: 2; font: 500 18px/1.2 var(--rora-font-display,var(--rd-italic)); color: var(--rdz-verse-title,var(--rd-tx)); overflow-wrap: anywhere; text-align: center; }
++  .rd-studio-page .dsx-head > .dsx-pill { grid-column: 2; grid-row: 2; justify-self: center; white-space: normal; height: auto; }
++}
++
++@media (max-width:599.98px) {
++  .rd-studio-page .dsx .dsx-bench { background: var(--rd-bg); }
++  .rd-studio-page .dsx .dsx-bench::after { display: none; }
++  .rd-studio-page .dsx[data-short="1"] .dsx-head .dsx-pill { display: none; }
++  .rd-studio-page .dsx[data-short="1"] .dsx-ctx { display: none; }
++  .rd-studio-page .dsx .dsx-insphead p { display: none; }
++  .rd-studio-page .dsx[data-short="1"] .dsx-head .dsx-verse-name { align-self: center; grid-row: 1 / 3; }
++  .rd-studio-page .dsx .dsx-barmsg span { display: none; }
++}
++
++@media (max-width:599.98px) {
++  .rora-verse-runtime .rd-design-page .v-sheet :is(.v-sheet-btn,.v-sheet-close,.v-sheet-input) { color: var(--rd-tx); background: var(--rd-panel); border-color: var(--rd-line-s); }
++  .rora-verse-runtime .rd-design-page .v-sheet .v-sheet-btn:hover { color: var(--rd-tx); background: var(--rd-elev); }
++  .rd-design-page .v-sheet .v-design-custom-accent { height: auto; min-height: 44px; max-width: 100%; white-space: normal; }
++  .rd-design-page .v-design-swatch[data-selected="true"] { box-shadow: 0 0 0 2px var(--rd-bg), 0 0 0 4px var(--rd-tx); }
++  /* Outrank the generic action-sheet phone selector, including its exclusions. */
++  .rora-verse-runtime.is-phone .v-overlay-root.rd.rd-design-page.variant-modal > .v-overlay-panel:not(.v-overlay-ch-account):not(.v-overlay-panel--verse-owner):not(.v-overlay-panel--command-panel):not(.v-overlay-panel--design-studio) {
++    height: 100% !important; max-height: none !important; padding: 0 !important;
++    border-radius: 0 !important; overflow: hidden; box-shadow: none;
++  }
++  .rd-design-page .v-sheet { max-height: none; }
++  .rd-design-page .v-sheet-head { padding-block: 6px; gap: 8px; }
++  .rd-design-page .v-sheet-title { min-width: 0; overflow-wrap: anywhere; }
++  .rd-design-page .v-sheet .v-sheet-close { flex: none; width: 44px; height: auto; line-height: 1.3; padding: 0; }
++  .rd-design-page .v-sheet-foot { background: var(--rd-panel); border-color: var(--rd-line); }
++}
+diff --git a/rora-frontend/src/verseNav.jsx b/rora-frontend/src/verseNav.jsx
+index 49dd4cdc8..9cc3add21 100644
+--- a/rora-frontend/src/verseNav.jsx
++++ b/rora-frontend/src/verseNav.jsx
+@@ -3964,6 +3964,12 @@ export default function VerseNav() {
+           if (!resolvedVerseId) {
+             return unavailable(COMMAND_REASON.DEPENDENCY_DOWN, "This Verse isn't fully loaded yet. Try again in a moment.");
+           }
++          if (readerAction === "add-reference" && typeof intent.onPanelNavigate === "function") {
++            // This task belongs to the current panel. Reopening the same overlay
++            // keeps its old search state and hides the newly requested form.
++            intent.onPanelNavigate({ initialSection: "resources", resourceAction: "create" });
++            return accepted({ ownsOverlay: true, message: null });
++          }
+           const result = dispatchRecipeRuntimeAction({
+             recipeKey: "reader",
+             verseId: resolvedVerseId,

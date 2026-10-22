@@ -1,0 +1,49 @@
+{
+  "client": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "previous": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "b55c637f34361cdcfb3f6f3101cd379568d8f44e",
+  "manifestEntries": 1225,
+  "manifestFailures": [],
+  "androidChecks": 340,
+  "androidFailures": [],
+  "delta": [
+    "rora-frontend/src/blocks/features/channel-hub/profile/profile.css",
+    "rora-frontend/src/blocks/features/channel-hub/profile/profileEdit.css",
+    "rora-frontend/src/blocks/features/commandPanelInsightsSection.jsx",
+    "rora-frontend/src/blocks/features/commandPanelMembersSection.jsx",
+    "rora-frontend/src/blocks/features/commandPanelOperationalSections.jsx",
+    "rora-frontend/src/blocks/features/commandPanelWindowPicker.jsx",
+    "rora-frontend/src/verse-channel-hub.css",
+    "rora-frontend/src/verse-showcase-phone.css"
+  ],
+  "trees": {
+    "rora-frontend/src": {
+      "client": "dada31bf23da2962eb8e4e59df14b640b8734c2f",
+      "previous": "6436d83fef6dea55903d69acfdfd4afa3b692d28"
+    },
+    "rora-frontend/src/main": {
+      "client": "3cb4798b1feedd70f621f5c5dce0c65e96f1b4d9",
+      "previous": "3cb4798b1feedd70f621f5c5dce0c65e96f1b4d9"
+    },
+    "rora-frontend/src/designStudio": {
+      "client": "6d894dd735736adade7edad8680642ec9d0d499e",
+      "previous": "6d894dd735736adade7edad8680642ec9d0d499e"
+    },
+    "rora-frontend/src/pages": {
+      "client": "06b2c427e7d362d875aeec74272dc1aaa4c91be5",
+      "previous": "06b2c427e7d362d875aeec74272dc1aaa4c91be5"
+    },
+    "rora-frontend/ios": {
+      "client": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "previous": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+    },
+    "backend-logic": {
+      "client": "b461fb63e163939dc40b3198433ea65573ebd460",
+      "previous": "b461fb63e163939dc40b3198433ea65573ebd460"
+    },
+    "shared": {
+      "client": "5511a59ea48b1902afaf71cabc6110ce87c023ae",
+      "previous": "5511a59ea48b1902afaf71cabc6110ce87c023ae"
+    }
+  }
+}

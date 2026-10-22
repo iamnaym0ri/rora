@@ -1,0 +1,31 @@
+{
+  "base": "dec33f2181d378b97cae4d62e7281a672d27692d",
+  "equalToAndroid": "736c13753891f187ce48c38ac81c56ca24b7e0f1",
+  "paths": {
+    "rora-frontend/src/blocks/features/showcase/showcaseMedia.js": "8a24ea628fbddedde2a0b953781a01c70fc9166c87c62349e4e6edf5d1275c6a",
+    "rora-frontend/src/blocks/features/showcase/showcasePresentationTokens.js": "14863f4226c9cb12909948bacdc74b1221fe2df0384adfdb3493e466903d6c4b",
+    "rora-frontend/src/blocks/features/showcase/presentation/ShowcaseDialog.jsx": "d111ef678e3955c6f759ff115848209f1754060267580bc7a402cc6fc8ee7841",
+    "rora-frontend/src/blocks/features/showcase/presentation/showcaseLayoutCatalog.js": "b31e55a5dcd1535f928cf04f66b228795014cdb09da4bfb1c9d6fb2ee6258c4e",
+    "rora-frontend/src/blocks/features/showcase/presentation/ShowcaseLayoutParts.jsx": "0eaa14a32db53d73248a210244e11c4bec8e12cb355e5f5541f0462934ee0d92",
+    "rora-frontend/src/blocks/features/showcase/presentation/showcaseLayoutRegistry.js": "96135c53c842870d0b0721e25c7b1b9ff7b3b14c419e8868e920ab3e707f49cb",
+    "rora-frontend/src/blocks/features/showcase/presentation/ShowcaseLayoutUnavailable.jsx": "70c24339ccd0866719b44f98a341f5b6426a6469193750de30051188b0a1d063",
+    "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js": "ba4f73841e3c3936192bfde28512e780567f54f23fa602e4db384223379a78e1",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx": "ff8e58952ddbd565f01cfa19ffd563f6d8fd5f6f27cee1a671c49a8e5d85a42d",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseMaterialsShelf.jsx": "6910bf4d1d7ca78add1abefb9a43ca1c9597dcc62248e540d512f54666612620",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseAbout.jsx": "b550c2bdbef8772e1e19994320ff10b03201eaec28b8d4acce98e86e0ffb7e38",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseWorkView.jsx": "350057ca0b7415c4d01c87fa888f9629175cdf279cf45b98d729cbac7b2b1075",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseWorkPlate.jsx": "ed6a862ae5a1a1f09597f671140859fd5cf1129f202244d503dfd272744ebbb3",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseDiscussion.jsx": "a1535a29de365475ff1e3994f22af38e2a1653083121a22ef64f708eedddca05",
+    "rora-frontend/src/blocks/features/showcase/showcaseWork.js": "e1a15a8d06472c9f9ed69f2b0d450b723548959076227da2dfcaa527e53e355d",
+    "rora-frontend/src/blocks/features/showcase/showcaseRuntimeModel.js": "1920e634c010b1092a5d849b61087a8353334d8336930e39beb0136dfe19c153",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx": "055d34fde43afab8e86538733f52ab89f47404806ff2238436c996f65509dc15",
+    "rora-frontend/src/blocks/features/showcase/roots/ShowcaseHomeRailRoot.jsx": "57b21da4bc4d529dc5d2a902759911dee8f9441124fc20e2a3f0f2f18e152eed",
+    "rora-frontend/src/blocks/features/showcase/roots/ShowcaseCabinetRoot.jsx": "83fa46b14da9cfe33d0582e2ee3f0fde629e8399ac43557b07e67628151b01c1",
+    "rora-frontend/src/blocks/features/showcase/roots/ShowcasePromenadeRoot.jsx": "6d7b86a79bfc5a65a0eab169c8ee6f9128ce092819eaad484fe1c576861c31b6",
+    "rora-frontend/src/blocks/features/showcase/showcaseImage.js": "71965c8a246ed548c6e09623a4b6bc6e247034323e29b96c7898214044b05f92",
+    "rora-frontend/src/designStudio/core/recipes/showcase/showcasePresetCatalog.mjs": "cd253af7c055ef99289b8b9d12fe66d742976dd8b6cdedae014f392a9b8ae862",
+    "rora-frontend/src/designStudio/core/recipes/showcase/showcaseTokenProjection.mjs": "dbde3bfb268fc3b2e7e07bac2e03b60f63b51f8d6e87a84ce5a9a196cbd6afb6",
+    "rora-frontend/src/designStudio/core/recipes/showcase/showcaseShapeContract.mjs": "a82aeebc878eac367c6a076034ddeba0d3840f5cecd62cdff35cf4b544374fb9",
+    "rora-frontend/src/designStudio/core/recipes/showcase/showcaseShapeContractV2.mjs": "9c65cf45977c5ed8a76fc7a0486aeaaf126002f9ba9eb5751700ab1c8934e961"
+  }
+}

@@ -1,0 +1,10 @@
+{
+ "ok": false,
+ "started": {
+  "forward-8100": 46956,
+  "forward-9100": 46957,
+  "wda-runner": 46958
+ },
+ "wda": null,
+ "log": "/Users/josh/.local/share/rora-ios-device/logs/wda-runner.log"
+}

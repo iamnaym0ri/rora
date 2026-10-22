@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "D2010000-0000-0000-E56E-010000000000",
+  "label": "Open Search users",
+  "rect": {
+   "y": 56,
+   "x": 229,
+   "width": 40,
+   "height": 40
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

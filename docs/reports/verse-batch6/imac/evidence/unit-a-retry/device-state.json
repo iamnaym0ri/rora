@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-10-21T00:20Z",
+  "device": "iPhone 11",
+  "OS": "27.0",
+  "OSBuild": "24A437",
+  "pairing": "paired",
+  "transport": "wired",
+  "tunnel": "connected",
+  "passcodeRequired": false,
+  "unlockedSinceBoot": true,
+  "lockStateMethod": "devicectl device info lockState",
+  "app": {
+    "bundle": "com.rorasocial.app",
+    "version": "1.0.0",
+    "build": "1"
+  },
+  "nativeExecutableHash": "not freshly read; no install in either attempt"
+}

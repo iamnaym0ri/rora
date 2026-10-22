@@ -1,0 +1,40 @@
+{
+  "missing": [
+    {
+      "account": 28,
+      "key": "draft:comment:237:reader:2937",
+      "type": "draft",
+      "at": 1791937842765,
+      "state": null,
+      "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "rowHash": "c106276a4b6485e7e153fb25785cb485ecc4733385a52cde9e9d21dd78cc6b2a",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:comment:237:reader:2937:reply",
+      "type": "draft",
+      "at": 1791937842765,
+      "state": null,
+      "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+      "rowHash": "a987e0696563cb20f8681d3e995813383513075cb165fc401939df1936985ef8",
+      "textChars": null,
+      "files": 0
+    }
+  ],
+  "added": [],
+  "changed": [],
+  "durableBefore": {
+    "present": true,
+    "recordPresent": true,
+    "matchesWorking": true,
+    "hash": "f65667464a0f03c3712abd86d0a59a95c3ae26abcc017e58aa73f28bd040c437"
+  },
+  "durableAfter": {
+    "present": true,
+    "recordPresent": true,
+    "matchesWorking": true,
+    "hash": "0ff31d78669cf46835838cfa819323c50aef1098d97c9371021a10e0a23e6419"
+  }
+}

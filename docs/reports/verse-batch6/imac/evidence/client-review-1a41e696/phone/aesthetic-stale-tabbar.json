@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-22T06:49:33.183Z",
+  "path": "/verse/aesthetics/explore",
+  "outer": 0,
+  "visible": 896,
+  "top": 0,
+  "active": "BODY",
+  "shell": {
+    "role": "phone-shell",
+    "activeTab": "explore",
+    "keyboardOpen": "true",
+    "postFocusOpen": "false",
+    "composerOpen": "false",
+    "messagesDetailOpen": "false",
+    "phase6FullrouteOpen": "false",
+    "routePhase": "idle",
+    "routeDirection": "forward"
+  },
+  "bar": {
+    "role": "tabbar",
+    "hidden": "true"
+  },
+  "barRect": {
+    "x": 0,
+    "y": 896,
+    "width": 414,
+    "height": 92,
+    "top": 896,
+    "right": 414,
+    "bottom": 988,
+    "left": 0
+  },
+  "barOpacity": "0",
+  "inset": "0px"
+}

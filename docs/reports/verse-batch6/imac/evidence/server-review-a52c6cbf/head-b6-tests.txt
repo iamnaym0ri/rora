@@ -1,0 +1,141 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a52c6cbf/backend-logic
+
+[21:46:33.085] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "storage.b6-panel.invalid"
+    requestTimeoutMs: 10000
+[21:46:34.042] WARN: report duplicate check failed; nothing filed
+    service: "rora-backend"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[21:46:34.045] WARN: report conflict could not be resolved; nothing filed
+    service: "rora-backend"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[21:46:34.432] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[21:46:34.432] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[21:46:34.993] WARN: Reader reference probe failed
+    service: "rora-backend"
+    verseId: 41
+    where: "reader.setup.resources"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Proxy.<anonymous> (verseB6ReaderSetupWiring.test.mjs:246:70)",
+        "at Proxy.Mock (index.js:332:34)",
+        "at readReaderSetup (readerRuntimeService.js:382:24)",
+        "at Module.readerSetupProgress (readerRuntimeService.js:417:22)",
+        "at progress (verseB6ReaderSetupWiring.test.mjs:202:52)",
+        "at <anonymous> (verseB6ReaderSetupWiring.test.mjs:249:12)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[21:46:34.994] WARN: Reader setup record read failed
+    service: "rora-backend"
+    verseId: 41
+    where: "reader.setup.persisted"
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[21:46:36.006] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.008] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.014] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.016] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.020] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.023] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.031] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.034] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.036] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.039] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.076] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at fail (operationIdentity.js:14:45)",
+        "at operationReceipt (operationIdentity.js:46:63)",
+        "at readOperationResult (operationIdentity.js:52:17)",
+        "at insertOperationRow (operationIdentity.js:66:20)",
+        "at Module.createVersePost (sharedModels.js:357:17)",
+        "at Proxy.createVersePost (verseModel.js:2126:10)",
+        "at Module.createAestheticPost (verseService.js:13935:18)",
+        "at create (verseB6ReaderCreateReplay.test.mjs:125:3)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:296:21)"
+      ]
+    }
+[21:46:36.079] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[21:46:36.079] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.081] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[21:46:36.083] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.085] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.087] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.088] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[21:46:36.090] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+
+ Test Files  4 passed (4)
+      Tests  75 passed (75)
+   Start at  21:46:31
+   Duration  4.41s (transform 6.07s, setup 0ms, import 10.52s, tests 284ms, environment 0ms)

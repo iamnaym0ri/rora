@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: Retry-After seconds and dates are respected without granting resend
+ok 1 - Retry-After seconds and dates are respected without granting resend
+  ---
+  duration_ms: 2.023965
+  type: 'test'
+  ...
+# Subtest: only definite typed noncommit permits correcting a rejected upload
+ok 2 - only definite typed noncommit permits correcting a rejected upload
+  ---
+  duration_ms: 0.255487
+  type: 'test'
+  ...
+# Subtest: Verse writing depends on server access, and refresh keeps that decision
+ok 3 - Verse writing depends on server access, and refresh keeps that decision
+  ---
+  duration_ms: 3.130494
+  type: 'test'
+  ...
+# Subtest: Q5 Main mute survives refresh; old and Main-native API responses stay writable
+ok 4 - Q5 Main mute survives refresh; old and Main-native API responses stay writable
+  ---
+  duration_ms: 0.574263
+  type: 'test'
+  ...
+# Subtest: an active visit returns its exact origin after 28 minutes, once, with a fresh restoration timestamp
+ok 5 - an active visit returns its exact origin after 28 minutes, once, with a fresh restoration timestamp
+  ---
+  duration_ms: 2.648791
+  type: 'test'
+  ...
+# Subtest: ten-minute admission boundary remains exact; a new mount cannot revive a stale handoff
+ok 6 - ten-minute admission boundary remains exact; a new mount cannot revive a stale handoff
+  ---
+  duration_ms: 0.526937
+  type: 'test'
+  ...
+# Subtest: stale pending handoffs are removed even while a captured visit remains usable
+ok 7 - stale pending handoffs are removed even while a captured visit remains usable
+  ---
+  duration_ms: 3.296662
+  type: 'test'
+  ...
+# Subtest: capture retains path validation, strips recursive handoffs and cannot relabel the origin account
+ok 8 - capture retains path validation, strips recursive handoffs and cannot relabel the origin account
+  ---
+  duration_ms: 0.42906
+  type: 'test'
+  ...
+# Subtest: conversation state and focus target survive a long visit without changing pending-link semantics
+ok 9 - conversation state and focus target survive a long visit without changing pending-link semantics
+  ---
+  duration_ms: 0.341415
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 188.651834

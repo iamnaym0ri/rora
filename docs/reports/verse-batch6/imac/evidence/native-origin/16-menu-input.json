@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "D6040000-0000-0000-E56E-010000000000",
+  "label": "Open Verse menu",
+  "rect": {
+   "y": 285,
+   "x": 358,
+   "width": 45,
+   "height": 45
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

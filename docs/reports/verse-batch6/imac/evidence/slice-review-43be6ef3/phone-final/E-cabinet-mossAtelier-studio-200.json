@@ -1,0 +1,258 @@
+{
+  "at": "2026-10-22T04:17:17.180Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-cabinet-mossatelier-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BUTTON",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 10,
+      "y": 197.71875,
+      "width": 238,
+      "height": 44,
+      "top": 197.71875,
+      "right": 248,
+      "bottom": 241.71875,
+      "left": 10
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Open design map",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 96.859375,
+        "width": 44,
+        "height": 44,
+        "top": 96.859375,
+        "right": 52,
+        "bottom": 140.859375,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Close Design Studio",
+      "text": "",
+      "rect": {
+        "x": 362,
+        "y": 96.859375,
+        "width": 44,
+        "height": 44,
+        "top": 96.859375,
+        "right": 406,
+        "bottom": 140.859375,
+        "left": 362
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Presets",
+      "rect": {
+        "x": 10,
+        "y": 197.71875,
+        "width": 238,
+        "height": 44,
+        "top": 197.71875,
+        "right": 248,
+        "bottom": 241.71875,
+        "left": 10
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Undo last change",
+      "text": "",
+      "rect": {
+        "x": 256,
+        "y": 197.71875,
+        "width": 44,
+        "height": 44,
+        "top": 197.71875,
+        "right": 300,
+        "bottom": 241.71875,
+        "left": 256
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "label": "Redo last undone change",
+      "text": "",
+      "rect": {
+        "x": 308,
+        "y": 197.71875,
+        "width": 44,
+        "height": 44,
+        "top": 197.71875,
+        "right": 352,
+        "bottom": 241.71875,
+        "left": 308
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "label": "Compare the recipe base and your preview",
+      "text": "",
+      "rect": {
+        "x": 360,
+        "y": 197.71875,
+        "width": 44,
+        "height": 44,
+        "top": 197.71875,
+        "right": 404,
+        "bottom": 241.71875,
+        "left": 360
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Preview",
+      "rect": {
+        "x": 8,
+        "y": 255.71875,
+        "width": 197.5,
+        "height": 44,
+        "top": 255.71875,
+        "right": 205.5,
+        "bottom": 299.71875,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Presets",
+      "rect": {
+        "x": 208.5,
+        "y": 255.71875,
+        "width": 197.5,
+        "height": 44,
+        "top": 255.71875,
+        "right": 406,
+        "bottom": 299.71875,
+        "left": 208.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Desktop 1440\n\u25be",
+      "rect": {
+        "x": 12,
+        "y": 314.71875,
+        "width": 184.984375,
+        "height": 44,
+        "top": 314.71875,
+        "right": 196.984375,
+        "bottom": 358.71875,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Default\n\u25be",
+      "rect": {
+        "x": 202.984375,
+        "y": 314.71875,
+        "width": 112.4375,
+        "height": 44,
+        "top": 314.71875,
+        "right": 315.421875,
+        "bottom": 358.71875,
+        "left": 202.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Fit 28%\n\u25be",
+      "rect": {
+        "x": 12,
+        "y": 364.71875,
+        "width": 117.828125,
+        "height": 44,
+        "top": 364.71875,
+        "right": 129.828125,
+        "bottom": 408.71875,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Add a Work",
+      "rect": {
+        "x": 198.00750732421875,
+        "y": 681.1581420898438,
+        "width": 36.92498779296875,
+        "height": 12.32000732421875,
+        "top": 681.1581420898438,
+        "right": 234.9324951171875,
+        "bottom": 693.4781494140625,
+        "left": 198.00750732421875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Review",
+      "rect": {
+        "x": 287.796875,
+        "y": 799.5,
+        "width": 114.203125,
+        "height": 44,
+        "top": 799.5,
+        "right": 402,
+        "bottom": 843.5,
+        "left": 287.796875
+      },
+      "disabled": true,
+      "inert": false
+    }
+  ],
+  "text": "Design Studio\nMoss Atelier cabinet V2\nRecipe default\nPresets\nPreview\nPresets\nDesktop 1440\n\u25be\nDefault\n\u25be\nFit 28%\n\u25be\nWHOLE COMPOSITION \u00b7 SPECIMEN\nRECIPE DEFAULT\nHome Rail\nWall\nWorks\nSeries\nStudio Materials\nArtist / About\nSYNTHETIC GALLERY \u00b7 OPEN\nSHOWCASE \u00b7 WALL\nLumen Studies\nFeaturing\nSTUDY IN AMBER \u00b7 SYNTHETIC PLATE\nWorks\nFIELD I\nFIELD II\nFIELD III\nWork detail & Story\n\nA fixed reading surface inherits the wall without exposing its prose face.\n\nSeries\nThree studies\nArtist / About\nSynthetic profile copy\nStudio Materials\nReference \u00b7 Process\nCOMPOSER\nAdd a Work\nWork discussion\nA synthetic comment specimen\nPreview \u00b7 not applied\nPreviewing: Entire Verse\nRecipe default\nReview",
+  "images": [],
+  "fieldStyles": [],
+  "inert": true
+}

@@ -1,0 +1,483 @@
+{
+  "at": "2026-10-21T10:55:11.632413+00:00",
+  "source": "a4662cfa6fda4b5117abdebb01bfd3ccd45fb9e2",
+  "composition": "b77481c66b2d55e2f8064bde799d6760c5d2048b",
+  "scaleMethod": "isolated CSS webkitTextSizeAdjust 100/200 on physical iPhone; pageZoom1; not OS font gesture",
+  "surfaces": [
+    {
+      "file": "iphone-daylight-100-insights.json",
+      "capture": "iphone-daylight-100-insights.png",
+      "sha256": "d3ab165263c7f93559b9bdd24861de276287384f81da8355e7f6c73f6c1cd054",
+      "path": "/verse/daylight-letters/feed",
+      "adjust": "",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 9,
+      "minRatio": 9.317371456163064,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": null
+    },
+    {
+      "file": "iphone-daylight-100-moderation-clean.json",
+      "capture": "iphone-daylight-100-moderation-clean.png",
+      "sha256": "f35fd10eccfb3eec485c6edd656a3947ddd695c15203a34eabcadac2d588afd5",
+      "path": "/verse/daylight-letters/feed",
+      "adjust": "",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 16,
+      "minRatio": 9.317371456163064,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": null
+    },
+    {
+      "file": "iphone-daylight-100-states-disabled.json",
+      "capture": "iphone-daylight-100-states-disabled.png",
+      "sha256": "521259d7bbf48c1e50212ae52cc55aeb0010768444f7cc4bd17b6c3936719f3d",
+      "path": "/verse/daylight-letters/feed",
+      "adjust": "",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 68,
+      "minRatio": 8.666053775913966,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Sora, Space Grotesk, system-ui, sans-serif",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": {
+        "scrollTop": 2071,
+        "clientHeight": 665,
+        "scrollHeight": 2986
+      }
+    },
+    {
+      "file": "iphone-daylight-100-states-scroll-0.json",
+      "capture": "iphone-daylight-100-states-scroll-0.png",
+      "sha256": "c602c89571e6e6d97b0ff069232d69b3db405ab4ae3e6a10866b08b165ef373e",
+      "path": "/verse/daylight-letters/feed",
+      "adjust": "",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 68,
+      "minRatio": 8.666053775913966,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Sora, Space Grotesk, system-ui, sans-serif",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": {
+        "scrollTop": 1023,
+        "clientHeight": 665,
+        "scrollHeight": 2986
+      }
+    },
+    {
+      "file": "iphone-daylight-100-states.json",
+      "capture": "iphone-daylight-100-states.png",
+      "sha256": "e0aa4d642e5f130043ea3f8a75fc06bfa575d8239876f1933dce4e78c78b8c55",
+      "path": "/verse/daylight-letters/feed",
+      "adjust": "",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 68,
+      "minRatio": 8.666053775913966,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Sora, Space Grotesk, system-ui, sans-serif",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": {
+        "scrollTop": 0,
+        "clientHeight": 665,
+        "scrollHeight": 2986
+      }
+    },
+    {
+      "file": "iphone-daylight-200-insights.json",
+      "capture": "iphone-daylight-200-insights.png",
+      "sha256": "ac251c690e362be81ac0e540e1538478293dccfc08f3ef4d1add15f1c5ff581c",
+      "path": "/verse/daylight-letters/feed",
+      "adjust": "200%",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 9,
+      "minRatio": 9.317371456163064,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": null
+    },
+    {
+      "file": "iphone-daylight-200-moderation.json",
+      "capture": "iphone-daylight-200-moderation.png",
+      "sha256": "06a92675bef927f07a3e8743cf35d507e04c685d683eb2c6124bd316e057d1a8",
+      "path": "/verse/daylight-letters/feed",
+      "adjust": "200%",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 16,
+      "minRatio": 9.317371456163064,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": null
+    },
+    {
+      "file": "iphone-daylight-200-states-meta.json",
+      "capture": "iphone-daylight-200-states-meta.png",
+      "sha256": "5b4bcc22954f9e543a2f06514730fa9349cb0760ec6752474f96b7696a59fc08",
+      "path": "/verse/daylight-letters/feed",
+      "adjust": "200%",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 68,
+      "minRatio": 8.666053775913966,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Sora, Space Grotesk, system-ui, sans-serif",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": {
+        "scrollTop": 4380,
+        "clientHeight": 647,
+        "scrollHeight": 5027
+      }
+    },
+    {
+      "file": "iphone-daylight-200-states-scroll-2.json",
+      "capture": "iphone-daylight-200-states-scroll-2.png",
+      "sha256": "5437d7b315e2548a6068c84d4634c520a75d9f3c59e2dafd3b1baef7bf92328c",
+      "path": "/verse/daylight-letters/feed",
+      "adjust": "200%",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 68,
+      "minRatio": 8.666053775913966,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Sora, Space Grotesk, system-ui, sans-serif",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": {
+        "scrollTop": 2990,
+        "clientHeight": 647,
+        "scrollHeight": 5027
+      }
+    },
+    {
+      "file": "iphone-daylight-200-states.json",
+      "capture": "iphone-daylight-200-states.png",
+      "sha256": "c88daef87eb7be2f8831ed061704f2b067f932feaee11da64b8d8070f7bcc7b6",
+      "path": "/verse/daylight-letters/feed",
+      "adjust": "200%",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 68,
+      "minRatio": 8.666053775913966,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Sora, Space Grotesk, system-ui, sans-serif",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": {
+        "scrollTop": 0,
+        "clientHeight": 647,
+        "scrollHeight": 5027
+      }
+    },
+    {
+      "file": "iphone-night-100-insights.json",
+      "capture": "iphone-night-100-insights.png",
+      "sha256": "4c8fe611a8926141210e71b94ecad82dfcd0a042cd29ee51f03e911576ed8893",
+      "path": "/verse/night-margins/feed",
+      "adjust": "",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 9,
+      "minRatio": 10.922996040503687,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": null
+    },
+    {
+      "file": "iphone-night-100-moderation.json",
+      "capture": "iphone-night-100-moderation.png",
+      "sha256": "a67f673578e62eb8b40927e30334b8e11b75e1a9e517c3779cabd78b544beeb7",
+      "path": "/verse/night-margins/feed",
+      "adjust": "",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 16,
+      "minRatio": 10.922996040503687,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": null
+    },
+    {
+      "file": "iphone-night-100-states.json",
+      "capture": "iphone-night-100-states.png",
+      "sha256": "40fc7c65a65bc34f040169a320666f37068e9dfeef174ede9f2d778433817771",
+      "path": "/verse/night-margins/feed",
+      "adjust": "",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 68,
+      "minRatio": 9.668377634305491,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Sora, Space Grotesk, system-ui, sans-serif",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": {
+        "scrollTop": 0,
+        "clientHeight": 665,
+        "scrollHeight": 3080
+      }
+    },
+    {
+      "file": "iphone-night-200-insights.json",
+      "capture": "iphone-night-200-insights.png",
+      "sha256": "28318313c80ee384e9a77638751e88dddb355d0a481a5d5816b5b1be9345d4cf",
+      "path": "/verse/night-margins/feed",
+      "adjust": "200%",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 9,
+      "minRatio": 10.922996040503687,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": null
+    },
+    {
+      "file": "iphone-night-200-moderation.json",
+      "capture": "iphone-night-200-moderation.png",
+      "sha256": "9eb89d58df5f458e31331ec509a30f1dd4b905b42c53bf050ebe35523a07e5ff",
+      "path": "/verse/night-margins/feed",
+      "adjust": "200%",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 16,
+      "minRatio": 10.922996040503687,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": null
+    },
+    {
+      "file": "iphone-night-200-states.json",
+      "capture": "iphone-night-200-states.png",
+      "sha256": "ff6e00acac296362a6f46ea44ed484157fc3d25706d8c586d5a0f03cf6724935",
+      "path": "/verse/night-margins/feed",
+      "adjust": "200%",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "vvHeight": 896,
+        "zoom": 1
+      },
+      "outerY": 0,
+      "roles": 68,
+      "minRatio": 9.668377634305491,
+      "contrastFailures": [],
+      "unsupported": [],
+      "geometryScope": "unchanged source; prior containment pass carried; native screenshot inspection this round",
+      "fonts": [
+        "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "JetBrains Mono, ui-monospace, monospace",
+        "Sora, Space Grotesk, system-ui, sans-serif",
+        "Source Serif Pro, Georgia, serif",
+        "system-ui",
+        "ui-monospace, JetBrains Mono, monospace"
+      ],
+      "stateScroll": {
+        "scrollTop": 0,
+        "clientHeight": 647,
+        "scrollHeight": 5448
+      }
+    }
+  ],
+  "captureCount": 16,
+  "allRoleSamples": 644,
+  "minRatio": 8.666053775913966
+}

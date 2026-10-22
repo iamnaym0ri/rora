@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-22T06:47:20.587Z",
+  "route": "/verse/aesthetics/explore",
+  "origin": "capacitor://app.rorasocial.com",
+  "outer": 0,
+  "viewport": {
+    "height": 896,
+    "visible": 896,
+    "top": 0,
+    "scale": 1
+  },
+  "field": {
+    "id": "",
+    "label": "Search aesthetics",
+    "active": false,
+    "rect": {
+      "x": 52,
+      "y": 115,
+      "width": 288.625,
+      "height": 42,
+      "top": 115,
+      "right": 340.625,
+      "bottom": 157,
+      "left": 52
+    },
+    "valueLength": 0
+  },
+  "primary": {
+    "label": "Close search",
+    "text": "",
+    "disabled": false,
+    "rect": {
+      "x": 348.625,
+      "y": 121,
+      "width": 38.375,
+      "height": 30,
+      "top": 121,
+      "right": 387,
+      "bottom": 151,
+      "left": 348.625
+    }
+  },
+  "method": "native WDA input/capture + read-only Inspector geometry; no DOM focus/click",
+  "client": "1a41e69613a1d44c3db769445d5ff09d554f3991",
+  "composition": "b55c637f34361cdcfb3f6f3101cd379568d8f44e",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-f-review-artifacts/private/aesthetic-search-dismissed.png",
+  "screenshotSha256": "5465363f8860d9b5366b09492331863dd331396e26491f3f4ec1391c6cce43ea"
+}

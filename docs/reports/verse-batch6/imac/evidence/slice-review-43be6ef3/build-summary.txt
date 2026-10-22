@@ -1,0 +1,9 @@
+mobile-build.log
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9603/9603 passed
+Private-data-plane bundle assertion passed: 67 text assets, 8260372 bytes, 0 forbidden findings.
+xcode-build.log
+** BUILD SUCCEEDED **
+fixture-xcode.log
+** BUILD SUCCEEDED **

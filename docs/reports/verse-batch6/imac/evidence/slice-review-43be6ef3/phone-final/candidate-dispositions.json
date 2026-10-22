@@ -1,0 +1,12 @@
+{
+  "unnamedButtonGeometryCandidates": {
+    "count": 52,
+    "closedDetailsCount": 52,
+    "source": "D-inline-foundry-button-audit.json",
+    "disposition": "Closed message action menus retain descendant geometry but are not visible or actionable. Their textContent supplies the name when opened. Do not classify these as unlabeled live buttons."
+  },
+  "smallStudioAddWork": {
+    "disposition": "Scaled noninteractive Studio preview specimen, not an actionable 20px button. Real native controls are checked separately."
+  },
+  "realSmallTargets": "I6-E-COMMAND-01 plus named F6-D-TARGET-01"
+}

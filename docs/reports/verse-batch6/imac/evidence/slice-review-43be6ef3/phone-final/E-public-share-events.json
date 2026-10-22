@@ -1,0 +1,34 @@
+{
+  "input": [
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "Share work",
+      "at": "2026-10-22T05:02:49.479Z"
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "Share work",
+      "at": "2026-10-22T05:02:49.556Z"
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "target": "Share work",
+      "at": "2026-10-22T05:02:49.573Z"
+    }
+  ],
+  "share": [
+    {
+      "phase": "called",
+      "at": "2026-10-22T05:02:49.576Z",
+      "data": {
+        "title": "Tidewrack No. 3",
+        "url": "https://rorasocial.com/s/verse-post/8101"
+      },
+      "userActivation": true
+    }
+  ],
+  "text": "White Cube homeRail visitor\nFEATURED WORK\nTidewrack No. 3\n\nMara Vale\n\nOIL ON LINEN \u00b7 2024\nTIDEWRACK\n17 VIEWS\nSTORY\n\nA study of salt and erosion along the north jetty, made across three winters.\n\nCREDITS\nStudio Vey\nPUBLISHED\nJul 31, 2026"
+}

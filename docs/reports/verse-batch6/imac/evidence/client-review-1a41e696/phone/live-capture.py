@@ -1,0 +1,5 @@
+from phone import *
+def snapshot(name,field,primary):
+ p=A/'private'/(name+'.png');run(I,'screenshot',str(p))
+ v=read('const f='+field+',p='+primary+';return {at:new Date().toISOString(),route:location.pathname,origin:location.origin,outer:scrollY,viewport:{height:innerHeight,visible:visualViewport.height,top:visualViewport.offsetTop,scale:visualViewport.scale},field:f?{id:f.id,label:f.getAttribute("aria-label"),active:document.activeElement===f,rect:f.getBoundingClientRect().toJSON(),valueLength:f.value?.length}:null,primary:p?{label:p.getAttribute("aria-label"),text:p.innerText,disabled:p.disabled,rect:p.getBoundingClientRect().toJSON()}:null};')
+ v.update({'method':'native WDA input/capture + read-only Inspector geometry; no DOM focus/click','client':'1a41e69613a1d44c3db769445d5ff09d554f3991','composition':'b55c637f34361cdcfb3f6f3101cd379568d8f44e','privateScreenshot':str(p),'screenshotSha256':hashlib.sha256(p.read_bytes()).hexdigest()});(E/(name+'.json')).write_text(json.dumps(v,indent=2));print(json.dumps(v),flush=True);return v

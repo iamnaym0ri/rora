@@ -1,0 +1,50 @@
+Design Studio DS-R4 — production isolation and anti-hardcoding
+  ✗ one sanctioned production host imports the lazy Studio and nothing imports its harness
+      AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    'rora-frontend/src/blocks/features/channel-hub/profile/profilePaintClient.js',
+    'rora-frontend/src/blocks/features/channel-hub/runtime/channelHubPresentationTokens.js',
+    'rora-frontend/src/blocks/features/designStudioBootFrame.jsx',
+    'rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx',
+    'rora-frontend/src/blocks/features/reader/readerPresentationTokens.js',
+    'rora-frontend/src/blocks/features/showcase/showcasePresentationTokens.js',
++   'rora-frontend/src/commands/__tests__/designStudioCommand.contract.mjs'
+  ]
+
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/designStudioProductionIsolation.mjs:153:10
+    at test (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/designStudioProductionIsolation.mjs:26:5)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/designStudioProductionIsolation.mjs:147:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+  ✗ only the sanctioned Command/runtime host exposes the Studio; Creator remains isolated
+      AssertionError [ERR_ASSERTION]: rora-frontend/src/commands/commandHandlerRegistry.js, rora-frontend/src/commands/providers/runtimeCommands.js, rora-frontend/src/blocks/blockPayload.js, rora-frontend/src/blocks/features/channel-hub/profile/profilePaintClient.js, rora-frontend/src/blocks/features/channel-hub/runtime/channelHubPresentationTokens.js, rora-frontend/src/blocks/features/designStudioBootFrame.jsx, rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx, rora-frontend/src/blocks/features/reader/readerPresentationTokens.js, rora-frontend/src/blocks/features/showcase/showcasePresentationTokens.js
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/designStudioProductionIsolation.mjs:231:10
+    at test (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/designStudioProductionIsolation.mjs:26:5)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/designStudioProductionIsolation.mjs:217:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+  ✗ backend Studio endpoints are confined to the sanctioned DS-R4 boundary
+      AssertionError [ERR_ASSERTION]: backend-logic/verseArch/designStudio/designStudioRoutes.js, backend-logic/verseArch/shared/recipeCompatibilityGate.js
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/designStudioProductionIsolation.mjs:260:10
+    at test (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/designStudioProductionIsolation.mjs:26:5)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/designStudioProductionIsolation.mjs:249:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+  ✓ the harness page exists and is not a Vite production input
+  ✓ the Studio creates no route, mount or feature flag in production source
+  ✓ Studio transport is confined to its Axios client and no Studio uses storage, polling, or clocks
+  ✓ loader maps use literal specifiers only — a contract can never supply a path
+  ✓ the generic Studio shell names no recipe, surface, property or preset
+  ✓ the shell contains no recipe-key conditional
+  ✓ recipe-owned previews import no transport, account model or Command handler
+  ✓ preview components receive no real identity or private field
+      (dist absent — run `npm run build` for the bundle gate)
+  ✓ the production bundle contains one lazy Studio edge and no fixture or synthetic identity
+
+9 passed, 3 failed
+Failures: one sanctioned production host imports the lazy Studio and nothing imports its harness, only the sanctioned Command/runtime host exposes the Studio; Creator remains isolated, backend Studio endpoints are confined to the sanctioned DS-R4 boundary

@@ -1,0 +1,30 @@
+{
+  "ordinary": {
+    "zipSha256": "a9ab4471df225c81af31e2c463001627e8f75f59fcd6e63a86b3d456ec23d18f",
+    "certificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "host": "app.rorasocial.com",
+    "fixtureMarkers": []
+  },
+  "fixture": {
+    "zipSha256": "97d5afb62e61d2c8ef87941a6ebce194f0b6f8c4df40c72de88e42ebdaa4bc23",
+    "certificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "host": "b6-reader-fixture.local",
+    "fixtureMarkers": [
+      "b6-reader-fixture.local",
+      "__B6_DEVICE_FIXTURE__",
+      "Writes are disabled in this phone fixture.",
+      "Advance fixture time 28 minutes"
+    ]
+  },
+  "profile-fixture": {
+    "zipSha256": "611872b710b0637f9e42cb0ac31c32c4f83a8cd1bd883f0e3ba33b30287eaf32",
+    "certificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "host": "b6-reader-fixture.local",
+    "fixtureMarkers": [
+      "b6-reader-fixture.local",
+      "__B6_DEVICE_FIXTURE__",
+      "Writes are disabled in this phone fixture.",
+      "Advance fixture time 28 minutes"
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "restored": true,
+  "changes": [
+    {
+      "path": "/verses/9708/recipeState",
+      "beforePresentation": null,
+      "afterPresentation": {
+        "surfaces": {
+          "featuring_heading": {
+            "featuringTitleColor": "#17191D",
+            "featuringTitleFontFamily": "ibmPlexSans"
+          },
+          "home_rail": {
+            "railBackground": "#F3F5F7",
+            "railTitleFontFamily": "spaceGrotesk"
+          },
+          "rail_sections": {
+            "sectionBackground": "#FFFFFF",
+            "sectionTitleColor": "#17191D",
+            "sectionTitleFontFamily": "archivo"
+          },
+          "showcase_shell": {
+            "interfaceFontFamily": "archivo"
+          },
+          "verse_identity": {
+            "verseTitleColor": "#17191D",
+            "verseTitleFontFamily": "spaceGrotesk"
+          },
+          "wall_canvas": {
+            "wallBackground": "#EAEEF2"
+          },
+          "works_heading": {
+            "worksTitleColor": "#17191D",
+            "worksTitleFontFamily": "archivo"
+          }
+        }
+      },
+      "designStudioAuthorityUnchanged": true
+    },
+    {
+      "path": "/verses/9708/design/visuals",
+      "before": {
+        "hero": {
+          "status": "in_review"
+        }
+      },
+      "after": {
+        "hero": {
+          "admission": {
+            "state": "awaiting_review"
+          }
+        }
+      }
+    },
+    {
+      "path": "/verses/9709/recipeState",
+      "beforePresentation": null,
+      "afterPresentation": {
+        "surfaces": {
+          "featuring_heading": {
+            "featuringTitleColor": "#EDF6EE",
+            "featuringTitleFontFamily": "spaceGrotesk"
+          },
+          "home_rail": {
+            "railBackground": "#14251C",
+            "railTitleFontFamily": "spectral"
+          },
+          "rail_sections": {
+            "sectionBackground": "#1C3527",
+            "sectionTitleColor": "#EDF6EE",
+            "sectionTitleFontFamily": "archivo"
+          },
+          "showcase_shell": {
+            "interfaceFontFamily": "archivo"
+          },
+          "verse_identity": {
+            "verseTitleColor": "#EDF6EE",
+            "verseTitleFontFamily": "spectral"
+          },
+          "wall_canvas": {
+            "wallBackground": "#0C1811"
+          },
+          "works_heading": {
+            "worksTitleColor": "#EDF6EE",
+            "worksTitleFontFamily": "newsreader"
+          }
+        }
+      },
+      "designStudioAuthorityUnchanged": true
+    },
+    {
+      "path": "/verses/9709/design/visuals",
+      "before": {
+        "hero": {
+          "status": "in_review"
+        }
+      },
+      "after": {
+        "hero": {
+          "admission": {
+            "state": "awaiting_review"
+          }
+        }
+      }
+    }
+  ]
+}

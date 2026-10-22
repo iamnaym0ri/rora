@@ -1,0 +1,799 @@
+{
+  "at": "2026-10-22T02:16:44.436Z",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "fixture": true,
+  "count": 158,
+  "matching": 158,
+  "results": [
+    {
+      "path": "assets/1-C5gXzlRd.png",
+      "hash": "50e00a1fbfb81bf032f85692d1788bd3e55e633cbc08c1f0710c9b6186937e1f",
+      "ok": true
+    },
+    {
+      "path": "assets/DesignStudioRuntime-DU0xRgKT.js",
+      "hash": "0e773b5413277d75ff72b0eb12badf331726b014e6b154fbbdddf36523e4eba3",
+      "ok": true
+    },
+    {
+      "path": "assets/DesignStudioRuntime-s-_s0vOR.css",
+      "hash": "e90d8a949c9defa6ff5c0683b6ed457c8b573a93d1557df7f2d2411479774c5d",
+      "ok": true
+    },
+    {
+      "path": "assets/DraftPreviewRoute-Bsjbej7u.js",
+      "hash": "6d56cf889849bf13f98bc22f7ece4b958fa159c8dfd8221ed931be9743f4de8d",
+      "ok": true
+    },
+    {
+      "path": "assets/RoraSM-BKTRAio9.png",
+      "hash": "73101a2fcbf60cbe869a7b47ba3f14ad266358e13bb5e095bae8d518b72be952",
+      "ok": true
+    },
+    {
+      "path": "assets/artistPreview-B4ZwkMQc.js",
+      "hash": "5871a6fdb776cf7f544972b77900534df663fef29bde4f8565c97201734da172",
+      "ok": true
+    },
+    {
+      "path": "assets/boolean.toggle.v1-D8v0muyk.js",
+      "hash": "64a176528355d0b1dcca8a8245abb927bd7e16b3ae859bd8c05ad9e00170fd92",
+      "ok": true
+    },
+    {
+      "path": "assets/channelHubPreviewPrimitives-azvuWRY9.js",
+      "hash": "7c840fb050b7f6abceb344b48b244b58d0b39b2b27923606115d4a45e0195688",
+      "ok": true
+    },
+    {
+      "path": "assets/channelNodePreview-FsMKXXdM.js",
+      "hash": "fcdeb43c836d59a7c1b3dd674c52379a2973b0bc65cd6274e79b4c6c5d577908",
+      "ok": true
+    },
+    {
+      "path": "assets/color.palette.v1-BANOuD2g.js",
+      "hash": "e77b2cfb113c40138958674cbaaaf4bff25728d5f0843deea7488a3f8c08e810",
+      "ok": true
+    },
+    {
+      "path": "assets/color.solid.v1-sQ-NYYqn.js",
+      "hash": "e53a0b19893ad87ff3d9250bc6535278ce75828ddab8b760fcb7135d683f1b88",
+      "ok": true
+    },
+    {
+      "path": "assets/colorControls-CbapUDm4.js",
+      "hash": "0e05602565f5048a2b065dadf867952fd35fb5cd945731a5a46353da3eeadcca",
+      "ok": true
+    },
+    {
+      "path": "assets/composerPreview-B1DivjO8.js",
+      "hash": "135d8769dd4c0055d81b1405f68267590635fec9df167e37b2097b6294654146",
+      "ok": true
+    },
+    {
+      "path": "assets/composerPreview-BJmSm0YG.js",
+      "hash": "bcfcaea86e81a1ddfcaae5adc5c7d555030624fdfdf385e378d638ca1b920ce9",
+      "ok": true
+    },
+    {
+      "path": "assets/compositionPreview-CLuPcLAL.js",
+      "hash": "ab219593f00337081a31b394fc08fb3bf9b79a652f90004a6138d1524caeef3c",
+      "ok": true
+    },
+    {
+      "path": "assets/compositionPreview-DbCqvbXr.js",
+      "hash": "c927bd88cda3cdedde865210f79c55d42bf1540d10ad3d44ab6cbef63be894b3",
+      "ok": true
+    },
+    {
+      "path": "assets/compositionSurfacePreview-Ds70YH9o.js",
+      "hash": "f34ed9bcadbb724ec59f487a4492ae1c03f7c5720e0eda97ee1a0d0a870eafe1",
+      "ok": true
+    },
+    {
+      "path": "assets/contextPanePreview-CACuu8CV.js",
+      "hash": "ceec4c8db6a74d0fbf605f93b7bdc02e01bddfc3078319b9cbba51ed3c89cd4d",
+      "ok": true
+    },
+    {
+      "path": "assets/controlPrimitives-DY8FnGTo.js",
+      "hash": "c53fd81a2299d1e64f37e3ee289e3e08c72bd6a440db45fdbc1d6ba817510f01",
+      "ok": true
+    },
+    {
+      "path": "assets/domainMastPreview-CdLUyHnD.js",
+      "hash": "d49000ad4acb9e655a3739be7ffef5343b7e17b17b5a192d0a9ebfd0e136e908",
+      "ok": true
+    },
+    {
+      "path": "assets/enum.segmented.v1-ByGzOfpx.js",
+      "hash": "49c910fa08ea75fc4d57f2325f6a00d58866bed2354d2dbadc7168ceb9175cee",
+      "ok": true
+    },
+    {
+      "path": "assets/enum.select.v1-73d-dISv.js",
+      "hash": "f0a8be64bb9d8da5d113d5dcc28e997e0ecae475e723aac6fb1e2cda4b24d85b",
+      "ok": true
+    },
+    {
+      "path": "assets/enumControls-BUtYnzIG.js",
+      "hash": "892ef31108666ebab06bd493635a2342e30e6fb6f2f7e3385140383d7ee34a4f",
+      "ok": true
+    },
+    {
+      "path": "assets/featuringHeadingPreview-D0bcG4fQ.js",
+      "hash": "8769e30856f69e164459419e76dc2a8e908b5aae5308b6759a215625faa855eb",
+      "ok": true
+    },
+    {
+      "path": "assets/feed-msBbOH2-.png",
+      "hash": "273c9601e81c3855c198fc0032fa88c3e20b250d2e4daff21a2aebcf08cc5cc9",
+      "ok": true
+    },
+    {
+      "path": "assets/floorPreview-m_d_O9Ew.js",
+      "hash": "3ff716e737d3f7ece858779e855277daba165a9c84c68c55a997a1356b8356a3",
+      "ok": true
+    },
+    {
+      "path": "assets/homeRailPreview-DM-r8UOy.js",
+      "hash": "28f085880b6a587ccffd74f7a008e82f27b1ffd4d2351bd0fdbfe4213e4e354f",
+      "ok": true
+    },
+    {
+      "path": "assets/index-DP0ids28.js",
+      "hash": "2f517907c652f2e13113e0655444b2a708c1b6906ec27ae133e10fb45fb08f8f",
+      "ok": true
+    },
+    {
+      "path": "assets/inherit.reset.v1-DsxXADiu.js",
+      "hash": "5ab7f8b6b648d446946b333c5e53dc25a0e563d8eaaee97a6b2eaa65c20197f1",
+      "ok": true
+    },
+    {
+      "path": "assets/length.range.v1-CZLa6Ow3.js",
+      "hash": "a448e0c2aa5aa43d4182ed32f5774b0cdcb43f75a1bec11794e0d36823671b97",
+      "ok": true
+    },
+    {
+      "path": "assets/main-Bk2lmtB1.js",
+      "hash": "3067b9d2d01e0db096adbf6d5df61e1fa6070d52ad05d2db094bee2a04780bc2",
+      "ok": true
+    },
+    {
+      "path": "assets/main-D1rH3-25.css",
+      "hash": "00f33458f519357706c15f47cd36a126e738050badc3db675667e99f51c97e87",
+      "ok": true
+    },
+    {
+      "path": "assets/messages-pOMm6UA2.png",
+      "hash": "575b2a074942c4d6d83d20c042e34b0c7dddd2144568edb944eba001ed61de9b",
+      "ok": true
+    },
+    {
+      "path": "assets/number.range.v1-DL1wlCw5.js",
+      "hash": "089f6a8867c3adc638be83c498f0c030d56d6d52ba6aff8238f50a955f976be7",
+      "ok": true
+    },
+    {
+      "path": "assets/overview-BaVPC4ei.png",
+      "hash": "d02fdfebbd5363030522b071838ac5e18deb5cb388203fbca09f97df693d15b3",
+      "ok": true
+    },
+    {
+      "path": "assets/paint.surface.v1-Cnk7wwaN.js",
+      "hash": "b2492b83d53697235be025fd31a8638c4d6396d08ded0eaa1ea2652633017cd9",
+      "ok": true
+    },
+    {
+      "path": "assets/profile-D4f79lfP.png",
+      "hash": "098ab5054f6655b47e07e0626ffb54242fc0c919fe652fa99584eee2c06a55ec",
+      "ok": true
+    },
+    {
+      "path": "assets/profileOverlayPreview-6h7kDxAH.js",
+      "hash": "5322b3fb8a412de85d4ecf94545e6dd3e1fb6e7734fd1cb75263a87e783378f5",
+      "ok": true
+    },
+    {
+      "path": "assets/radius.range.v1-Bby0RP_B.js",
+      "hash": "1495180e9b5928549ac728b33622b3a33f76efaeb277dfb0359b52f92efcf901",
+      "ok": true
+    },
+    {
+      "path": "assets/railSectionsPreview-u6ikx7JZ.js",
+      "hash": "23f39fbac20e20a4c2e4bcf34b5bbfb75289cbf2b5e636e077c0887ff7b334fe",
+      "ok": true
+    },
+    {
+      "path": "assets/rangeControls-DNh-bbq0.js",
+      "hash": "8e271c7252c8697c915218eefa445d3aa2731ed809075ba3f76c140fb4da63d7",
+      "ok": true
+    },
+    {
+      "path": "assets/readerCompositionPreview-DEKxVOYD.js",
+      "hash": "071b2d1cf5a398a168cbeb741a4db2e7a0f1f0165c8ea016671245cf4ffafb34",
+      "ok": true
+    },
+    {
+      "path": "assets/readerCuratorPreview-4uCAYVwJ.js",
+      "hash": "603bb517860cc7de2982c5f49902749d54dc05d91017dd27b554183517087bef",
+      "ok": true
+    },
+    {
+      "path": "assets/readerDiscussionPreview-CriIpkVY.js",
+      "hash": "dcfd93f1cf1af5b647d2a22015ccbf048ec60cd8767f005efc1e5574bb5aeafe",
+      "ok": true
+    },
+    {
+      "path": "assets/readerFeaturedPreview-jMQIdEeG.js",
+      "hash": "f455e508bbfcff7ce8585b1e51e1b3ceb5859b4394d1d58f9fe49ffec1c91190",
+      "ok": true
+    },
+    {
+      "path": "assets/readerIdentityPreview-MerUXKjx.js",
+      "hash": "a0a1f94086745b40283b051caa11356c509a7cab66eb0f87eb4949d3d0546785",
+      "ok": true
+    },
+    {
+      "path": "assets/readerMastPreview-C9INqiBh.js",
+      "hash": "bdaee3fc6713a12f6d5c559040ae89f3708d734888288f0f35610d266ce362bb",
+      "ok": true
+    },
+    {
+      "path": "assets/readerPreviewPrimitives-DwkT1TSa.js",
+      "hash": "8793eebc24ba740286da267757ee70e7241c9ca5be65c26bb5e8579e13988e23",
+      "ok": true
+    },
+    {
+      "path": "assets/readerShellPreview-CuPZpJd0.js",
+      "hash": "1e8976551d54aac4f94e2399f65db3aa7d50fd8e1cf2e81f0bdff8f22d08ef6b",
+      "ok": true
+    },
+    {
+      "path": "assets/readerTopicRailPreview-Bmcx-2X8.js",
+      "hash": "fc933f5a62d5e46bf0217c99aa3ce712f1227e9bb3dc927d741d4eb07f4242c0",
+      "ok": true
+    },
+    {
+      "path": "assets/readerWorksPreview-ydM0fB07.js",
+      "hash": "83ec315e5821629a599cb48768ccd74fdcdf66cd9647cdcbab08f83a7bc09ec9",
+      "ok": true
+    },
+    {
+      "path": "assets/resource.image.v1-D407G9PI.js",
+      "hash": "b47667fcc90e4faffd8cd8217171b06d4bc3913ee4d59279ae29ffea3d540296",
+      "ok": true
+    },
+    {
+      "path": "assets/seriesPreview-BwDElioH.js",
+      "hash": "5aa18a39fc2fdced001fe81305292eddf1c3397987b6c9ac0f7c98225edaf92f",
+      "ok": true
+    },
+    {
+      "path": "assets/shadow.preset.v1-DFnCJxt6.js",
+      "hash": "12aa42cfdb8e95820aeccd0e7c0be2bfe1a60fd7f92a037e645bb353988ddb81",
+      "ok": true
+    },
+    {
+      "path": "assets/showcasePreviewPrimitives-TYukN6UH.js",
+      "hash": "8e2fb8c909edd4c06ed80668a4f278fd4055a9f44f842f8c927d6957e066070f",
+      "ok": true
+    },
+    {
+      "path": "assets/showcaseShellPreview-CliMa1nq.js",
+      "hash": "76dacee8a20607e44df2ee7d9919be3b94cebd0a37ccdb42624ceec656cb4a19",
+      "ok": true
+    },
+    {
+      "path": "assets/spacing.range.v1-D8cEPucQ.js",
+      "hash": "9ae472ddfcc51331fc2de01070511e4fbf93d3c5abafca624256303b4b730193",
+      "ok": true
+    },
+    {
+      "path": "assets/stagePreview-uErdxnwu.js",
+      "hash": "ba2a5387cd725d4417cb0b033fb5cd54ecbb45e7f075938cf91433e32ada1ffe",
+      "ok": true
+    },
+    {
+      "path": "assets/star-Dh0mySMb.png",
+      "hash": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3",
+      "ok": true
+    },
+    {
+      "path": "assets/studioMaterialsPreview-KcEKWHnh.js",
+      "hash": "69590f60cb6fb0eb270518634f1399f64bb5fd20f1f014107dac6852d75b65f9",
+      "ok": true
+    },
+    {
+      "path": "assets/tiktok-CcPZyqEj.png",
+      "hash": "e8013e14350422f54f4b61735d91e232bf02972f6156d979cd82905559f5ee2e",
+      "ok": true
+    },
+    {
+      "path": "assets/typography.family.v1-DxB1yVR0.js",
+      "hash": "789d5fc5d9538448b4d9eabfea93c6b4dd40e43230e1c545726f723240b40705",
+      "ok": true
+    },
+    {
+      "path": "assets/typography.weight.v1-zF3EG9wD.js",
+      "hash": "a08842d26038cfceba6ee87608b38629e44da2ba70778d5ecc8da7d1903fba04",
+      "ok": true
+    },
+    {
+      "path": "assets/typographyControls-D8eCMjQw.js",
+      "hash": "2f364b0795c43f04e918b728eecff4fa0aa2d82110b8c7301033016b88e18b26",
+      "ok": true
+    },
+    {
+      "path": "assets/vendor-CxHVryf5.js",
+      "hash": "2745cd2923c257653059596533ed318db3cf5a813ded2c3d98714796145a2065",
+      "ok": true
+    },
+    {
+      "path": "assets/verseIdentityPreview-BX9-WJov.js",
+      "hash": "8e639cb1dd5c72afc854113880e4fcede7e37f3a69dfd0fa24431b6f4d5c0d4b",
+      "ok": true
+    },
+    {
+      "path": "assets/verseShellPreview-DPOb_gk5.js",
+      "hash": "566674c84ca2094578c6d39853e202e74da2f4f0cd54c8315b312ed293ba6675",
+      "ok": true
+    },
+    {
+      "path": "assets/verses-6fkRDvQJ.png",
+      "hash": "fac3b54ec86d74c68553011acf0107ec91c581f77127292b3c8a30f63b836da8",
+      "ok": true
+    },
+    {
+      "path": "assets/wallCanvasPreview-C-z-2LNv.js",
+      "hash": "58f3fba34a71097b5188ad65b5b53e64cadfcd8c0f49db700a79145a3dbc73db",
+      "ok": true
+    },
+    {
+      "path": "assets/workDetailStoryPreview-BoviA0yv.js",
+      "hash": "4eee465287032ac55ed4902a0f4d9d4677f7a1d45962672154cb0ea05ec450c3",
+      "ok": true
+    },
+    {
+      "path": "assets/workDiscussionPreview-DKUiC383.js",
+      "hash": "5d5e060f1af569d48ed82e3f3edf8f8494958a14f06daf596db16f4bf26e4f12",
+      "ok": true
+    },
+    {
+      "path": "assets/workPlatePreview-Ds26IqY4.js",
+      "hash": "dc0a038a71c5802277d13d72989a68d86c21770793c74080285db534ce8d4257",
+      "ok": true
+    },
+    {
+      "path": "assets/worksHeadingPreview-MpJzZFIq.js",
+      "hash": "8c096427cc239a0424901e2ecde1af8a329e4237b5687d86e80bec502ea788ce",
+      "ok": true
+    },
+    {
+      "path": "brand/default-avatar.png",
+      "hash": "6bddad6ba68da94502dd0cfdcc14fa111d2a31357d10801ab8fb6804bf0967d1",
+      "ok": true
+    },
+    {
+      "path": "cordova.js",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "path": "cordova_plugins.js",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "path": "favi1.png",
+      "hash": "f55aebd4985d6996aa0669ef70ea3100c399f53d3b203e470fa3b3617ce52ed8",
+      "ok": true
+    },
+    {
+      "path": "fixture-art/I-1600x900.svg",
+      "hash": "10a12e709a59cdd461fffdf66699e3ed014c9abeea3da6aaf004e8f9002b144c",
+      "ok": true
+    },
+    {
+      "path": "fixture-art/II-900x1400.svg",
+      "hash": "ae63276b870fae9f9a873957904b1539b4ec8bd97d80fa8161230b1b85e4547e",
+      "ok": true
+    },
+    {
+      "path": "fixture-art/III-1200x1200.svg",
+      "hash": "5b1bf3a2d2f06f705cbf537856beaa788cd638d1c94e07d47e50a5a24e976baf",
+      "ok": true
+    },
+    {
+      "path": "fixture-art/IV-1400x1000.svg",
+      "hash": "b357830bf6612d6cc22973d138342d0c3c5251902aa4a02e6cadd4a541a0092a",
+      "ok": true
+    },
+    {
+      "path": "fixture-art/X-1000x1250.svg",
+      "hash": "30f70294b00151d364906ad6e91ad0c8aa794ae4fc724b0fdebf55e4485705e8",
+      "ok": true
+    },
+    {
+      "path": "fonts/archivo-latin-ext-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLyTOxK-vA.woff2",
+      "hash": "ff4f17d21930e36d6d93baba663e624cb767afc3feebf7adaebd82242638de05",
+      "ok": true
+    },
+    {
+      "path": "fonts/archivo-latin-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+      "hash": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967",
+      "ok": true
+    },
+    {
+      "path": "fonts/cormorant-garamond-latin-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2",
+      "hash": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55",
+      "ok": true
+    },
+    {
+      "path": "fonts/cormorant-garamond-latin-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2",
+      "hash": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235",
+      "ok": true
+    },
+    {
+      "path": "fonts/cormorant-garamond-latin-ext-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtGmSq17w.woff2",
+      "hash": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415",
+      "ok": true
+    },
+    {
+      "path": "fonts/cormorant-garamond-latin-ext-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKgS4.woff2",
+      "hash": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d",
+      "ok": true
+    },
+    {
+      "path": "fonts/courgette-latin-ext-wEO_EBrAnc9BLjLQAUk1WPoK7Es.woff2",
+      "hash": "a84585ac0d44e4360d098762f3de16e9aa2faa370741ac3a61d366f8e3742b05",
+      "ok": true
+    },
+    {
+      "path": "fonts/courgette-latin-wEO_EBrAnc9BLjLQAUk1VvoK.woff2",
+      "hash": "405773c896e1955562d347744121c4bdfb078188d311b13fcb6471444d191400",
+      "ok": true
+    },
+    {
+      "path": "fonts/delius-swash-caps-latin-oY1E8fPLr7v4JWCExZpWebxVKORpXUeaIGY.woff2",
+      "hash": "781420e7df26291f584fa1d2f2f51caf69f96f2af87cb3b4616022d621c34722",
+      "ok": true
+    },
+    {
+      "path": "fonts/edu-au-vic-wa-nt-pre-latin-ext-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwK3zFPJA.woff2",
+      "hash": "07b6bdeac36b7a56ead0670f931dc137766255f4e31eb2c31ecfb01941830ad1",
+      "ok": true
+    },
+    {
+      "path": "fonts/edu-au-vic-wa-nt-pre-latin-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwE3zE.woff2",
+      "hash": "1d6611dd2098babd1555667016171f22eaa72601eceb448f9e59293c05627a98",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-mono-latin--F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+      "hash": "08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+      "hash": "01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2",
+      "hash": "0d1f0b8d0722224e32e9f28261bdc86c79115be73444ae5eceb73976a1bcdf83",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-mono-latin-ext--F63fjptAgt5VM-kVkqdyU8n1iEq129k.woff2",
+      "hash": "6bc0f226a5b7884a8170e3f62c63d7675609d4631bdc5931b5cdab81821f00eb",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2",
+      "hash": "6bb06407c97584b0867a959e05e8874693bfeb8c317de190811c51598f2d99ea",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2",
+      "hash": "32057cf50dd14bdb21a2c93766c4a2c43e4abe688ea3922df3203cac7751a98b",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-sans-latin-ext-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2",
+      "hash": "d160e20920ae4d6556518d352d3af27a74e9b0de3d8fe17b1c1044fc75aa2f81",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-sans-latin-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+      "hash": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470",
+      "ok": true
+    },
+    {
+      "path": "fonts/inter-latin-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "hash": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "ok": true
+    },
+    {
+      "path": "fonts/inter-latin-ext-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+      "hash": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
+      "ok": true
+    },
+    {
+      "path": "fonts/jetbrains-mono-latin-ext-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx7cwhsk.woff2",
+      "hash": "db5ff4db83e580426280e9337a58dc57d3a83784a1b03ad80914651594441d52",
+      "ok": true
+    },
+    {
+      "path": "fonts/jetbrains-mono-latin-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2",
+      "hash": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/archivo.OFL.txt",
+      "hash": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/cormorant-garamond.OFL.txt",
+      "hash": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/courgette.OFL.txt",
+      "hash": "0836fd874230b17f840efcf7d3bb529f5a7b5befbfeef94478519cfe2d8551c2",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/delius-swash-caps.OFL.txt",
+      "hash": "d8eb8611f8c98d20cbf18a28425652d6022dc2a5cca15026b920f1f2bc92a612",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/edu-au-vic-wa-nt-pre.OFL.txt",
+      "hash": "11a98fa66908aa244c7608443d945dd50e2821d879bb25b5897ffc8f94712688",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/ibm-plex-mono.OFL.txt",
+      "hash": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/ibm-plex-sans.OFL.txt",
+      "hash": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/inter.OFL.txt",
+      "hash": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/jetbrains-mono.OFL.txt",
+      "hash": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/montserrat.OFL.txt",
+      "hash": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/newsreader.OFL.txt",
+      "hash": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/pacifico.OFL.txt",
+      "hash": "a47e5daeda73568969395c656823102678f2eefb0d7d7ecb47aac4cc17e42204",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/playwrite-is.OFL.txt",
+      "hash": "0370f5946020846b0ca65e44950d11411ea3bd3c4c0d755916470f9f96cd8cb8",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/sora.OFL.txt",
+      "hash": "ba0b9729c9428ba79a0459ab8ec575791b51509dbec213e383d0316d37fec299",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/space-grotesk.OFL.txt",
+      "hash": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/space-mono.OFL.txt",
+      "hash": "8e4ee42b2553e1e01504e61cb0d46d148cd8c9e5eacaa3622a7df2d4f2955b9f",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/spectral.OFL.txt",
+      "hash": "501d6ceca8e552630fe3aa9442b9a818565680a1a2f79f3fb8c13d6f309a9e98",
+      "ok": true
+    },
+    {
+      "path": "fonts/montserrat-latin-JTUQjIg1_i6t8kCHKm459WxRyS7m.woff2",
+      "hash": "0eb22e3d769a66a92dbd82e3aefa5740e5bc21afa4485f62f92b22656d49182a",
+      "ok": true
+    },
+    {
+      "path": "fonts/montserrat-latin-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2",
+      "hash": "06b16db7a969135d48d38c49183be7fb88d4452e2a3011957c7851941f4e4879",
+      "ok": true
+    },
+    {
+      "path": "fonts/montserrat-latin-ext-JTUQjIg1_i6t8kCHKm459WxRxy7mw9c.woff2",
+      "hash": "9f7c3dc0c1fdbc8b09d53d1beb4aca048a5aff376ac5423878e03e83e89a7fe8",
+      "ok": true
+    },
+    {
+      "path": "fonts/montserrat-latin-ext-JTUSjIg1_i6t8kCHKm459Wdhyzbi.woff2",
+      "hash": "54d9a78b7ff60b689ad9f3017ffac8547b5d871afec733f6c1c3ae36577ee504",
+      "ok": true
+    },
+    {
+      "path": "fonts/newsreader-latin-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbNJYQ.woff2",
+      "hash": "62981321d9a3cc7a61a73792729043703fd6112da86e8ec848bb57f088578757",
+      "ok": true
+    },
+    {
+      "path": "fonts/newsreader-latin-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYYzbA.woff2",
+      "hash": "48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509",
+      "ok": true
+    },
+    {
+      "path": "fonts/newsreader-latin-ext-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbDJYQraA.woff2",
+      "hash": "ac6fa9ed533278f4c8fd3ae44a1fc78c7df736040237ab86fc1160d020af0af2",
+      "ok": true
+    },
+    {
+      "path": "fonts/newsreader-latin-ext-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYgzbBZD.woff2",
+      "hash": "d8c263970d52e0b94b3d5d4250d5962fe39f8f3b6fa9ad13b406d73ff3f4b036",
+      "ok": true
+    },
+    {
+      "path": "fonts/pacifico-latin-FwZY7-Qmy14u9lezJ-6H6Mk.woff2",
+      "hash": "99ec044ad9040a708e38f90ebd5984ca03fc46afeee26d5c77c4769c66ed89e2",
+      "ok": true
+    },
+    {
+      "path": "fonts/pacifico-latin-ext-FwZY7-Qmy14u9lezJ-6J6MmTpA.woff2",
+      "hash": "0e2fe23a0a87bf572e6463b29ea7782e1898d87d6399698ad9fb40b676e13758",
+      "ok": true
+    },
+    {
+      "path": "fonts/playwrite-is-fallback-JTUQjI4o_SGg9lecLGptrD1hyw.woff2",
+      "hash": "6ca245c3989f1f3dd08e2937727c0a4722e74b1d32869151a3241a32e11f0f05",
+      "ok": true
+    },
+    {
+      "path": "fonts/rora-fonts.css",
+      "hash": "86c2d9846914a122102eaabcaf03216e4a0ba8d9f121f43390e491e673ea7a2b",
+      "ok": true
+    },
+    {
+      "path": "fonts/sora-latin-ext-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwWa-xsaQ.woff2",
+      "hash": "08e1ba85bcb55277782f56766af09467dfe18cbeea49704203100c5797ac4cc5",
+      "ok": true
+    },
+    {
+      "path": "fonts/sora-latin-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-x.woff2",
+      "hash": "811e11966d29f3a01fcb19b087b61ac067d380665a55aebb7fcdf2cda95e4a93",
+      "ok": true
+    },
+    {
+      "path": "fonts/space-grotesk-latin-V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2",
+      "hash": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+      "ok": true
+    },
+    {
+      "path": "fonts/space-grotesk-latin-ext-V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2",
+      "hash": "952dddb45d2f96f71cbf3b7f510b24379afc3c89ea02fcf89d377b45d62c0166",
+      "ok": true
+    },
+    {
+      "path": "fonts/space-mono-latin-ext-i7dMIFZifjKcF5UAWdDRaPpZUFuaHjyV.woff2",
+      "hash": "52edd9a8959ec3e68d618e2a4757182c0e61bfeea61679850cad8744a68cadf3",
+      "ok": true
+    },
+    {
+      "path": "fonts/space-mono-latin-ext-i7dPIFZifjKcF5UAWdDRYE98RWq7.woff2",
+      "hash": "44ad50c760fa8f5b62da3d489edb40adebabaf97988b9b0adbbc3f0be859050a",
+      "ok": true
+    },
+    {
+      "path": "fonts/space-mono-latin-i7dMIFZifjKcF5UAWdDRaPpZUFWaHg.woff2",
+      "hash": "2d46bd159b53f55c41167a4f1540a074649464194fd1e416f5b4694a6c0f282c",
+      "ok": true
+    },
+    {
+      "path": "fonts/space-mono-latin-i7dPIFZifjKcF5UAWdDRYEF8RQ.woff2",
+      "hash": "fb4a81a2d0a893e5c38c394a7e716a1cef0b24610a0af49c96f6d529bd66bf2b",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-ext-rnCr-xNNww_2s0amA9M3knj-SA.woff2",
+      "hash": "fc4b2566ccd9714a72c2137f822311cb0131296c83c8ee93848ae6f887969e85",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9uSsG3PafadWQ.woff2",
+      "hash": "1760bea6409f3d1a95f6c68fc3cacabc61f327753870556c826371011d998b15",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9vKsW3PafadWQ.woff2",
+      "hash": "747fb031bc07d1d88891efbab9d64ec5106407499fe8eb227c9bc47b3e5f77cd",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-ext-rnCt-xNNww_2s0amA9M8onTmTMuk.woff2",
+      "hash": "f554218b51a0eadc0709d6027e684ad9b5b21ddc4f3dfd4ba171ba2b41b0c99f",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-ext-rnCu-xNNww_2s0amA9M8qtHEWfqFXUIJ.woff2",
+      "hash": "594e939d7fa93c67ef7be055df03a141e917f2ff816a0c91a48d68dd78edfa15",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-rnCr-xNNww_2s0amA9M5kng.woff2",
+      "hash": "cf8daee3b83c1e662196c6e34e444bc41344d54bfeb4fb5351e197de6ce94539",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-rnCs-xNNww_2s0amA9uSsG3BafY.woff2",
+      "hash": "3ff652c63672dac64699f04465d7e679045d8cdddfb2a2a1a8762d28866e2891",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-rnCs-xNNww_2s0amA9vKsW3BafY.woff2",
+      "hash": "2b70215ed40f2c73bbc7bb53cff9c8975a244c8462569e60989c77b8c5a87a00",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-rnCt-xNNww_2s0amA9M8onrmTA.woff2",
+      "hash": "db397149a9f73fd6a41dd2fdf3314cf8a9daf0485134465cc268cac578766b71",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-rnCu-xNNww_2s0amA9M8qtHEWfSFXQ.woff2",
+      "hash": "b1dc3c4e4bebc0768c8bc9b4662ea2ad7f9fb2b19f98b3b023cf2fbb6e8e362e",
+      "ok": true
+    },
+    {
+      "path": "index.html",
+      "hash": "e621264314462fc16dd3ea48549b97a82ed287322ea446314c9d8c4e37f13602",
+      "ok": true
+    },
+    {
+      "path": "licenses/react-bits.txt",
+      "hash": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9",
+      "ok": true
+    },
+    {
+      "path": "media-unavailable.svg",
+      "hash": "fd68af28ed6c056db0ccc52b2467c210a05d57f00eb1bee7f8da3b350409903a",
+      "ok": true
+    },
+    {
+      "path": "rora-i.png",
+      "hash": "0af815eeb89a05c1fb019cd2e710a64bec5fa3172314c1261f6da442635e9703",
+      "ok": true
+    },
+    {
+      "path": "rora-iconn.png",
+      "hash": "7ca3447321ea2e75ffdfd5ff5f69aa078b28fc4d2242a1c8fd234f4b01a88f1e",
+      "ok": true
+    },
+    {
+      "path": "vite.svg",
+      "hash": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb",
+      "ok": true
+    }
+  ]
+}

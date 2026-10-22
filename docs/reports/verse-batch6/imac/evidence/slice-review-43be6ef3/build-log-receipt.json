@@ -1,0 +1,37 @@
+{
+  "npm-ci.log": {
+    "sha256": "5c42327eddc1b809c19cae348eff404c606eac88f85ac9e7578132835feb56bc",
+    "bytes": 243,
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-review-artifacts/npm-ci.log"
+  },
+  "backend-npm-ci.log": {
+    "sha256": "a4c903558af4944a82f0871b4909cf8fed47a8c3a11e70fa818b6786246c4dfc",
+    "bytes": 26,
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-review-artifacts/backend-npm-ci.log"
+  },
+  "mobile-build.log": {
+    "sha256": "f832d3e3b9f57a7f8f6c35473cf706aaa8af54b1686a3915ff31e5d7d700c310",
+    "bytes": 9258,
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-review-artifacts/mobile-build.log"
+  },
+  "fixture-vite.log": {
+    "sha256": "3929c92806423a9e7bfbee47b0c9c58315972c8ced93555353d0a609ee9681f6",
+    "bytes": 7892,
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-review-artifacts/fixture-vite.log"
+  },
+  "xcode-build.log": {
+    "sha256": "1eba423cd2b0507a48f565b213f75ef077108964485779eb6ac23e76d94b8915",
+    "bytes": 498811,
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-review-artifacts/xcode-build.log"
+  },
+  "fixture-xcode.log": {
+    "sha256": "2044c4262fad7e4f2c50c57b840468fb41b520062aef1adc912e94b055878267",
+    "bytes": 29054,
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-review-artifacts/fixture-xcode.log"
+  },
+  "fixture-absence.json": {
+    "sha256": "a7a34909f5f61ffcf02df2980506c50ee538d525a9381439a2da78c796d73171",
+    "bytes": 10053,
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-review-artifacts/fixture-absence.json"
+  }
+}

@@ -1,0 +1,204 @@
+  ✓ [gates] the request schema, the target map and the object-id list all admit twelve types
+  ✓ [gates] the FIRST gate — an HTTP report about a Hearth drop is no longer refused 422
+[20:41:05.172] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+[20:41:05.301] WARN: prompt target lookup failed for report
+    service: "rora-backend"
+    id: "obj-1"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.304] WARN: prompt target lookup failed for report
+    service: "rora-backend"
+    id: "obj-1"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.310] WARN: prompt target lookup failed for report
+    service: "rora-backend"
+    id: "obj-1"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.315] WARN: prompt target lookup failed for report
+    service: "rora-backend"
+    id: "obj-1"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.320] WARN: presence_trace target lookup failed for report
+    service: "rora-backend"
+    id: "obj-1"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.323] WARN: presence_trace target lookup failed for report
+    service: "rora-backend"
+    id: "obj-1"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.326] WARN: hearth_drop target lookup failed for report
+    service: "rora-backend"
+    id: "obj-1"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.329] WARN: hearth_drop target lookup failed for report
+    service: "rora-backend"
+    id: "obj-1"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.333] WARN: cadence target lookup failed for report
+    service: "rora-backend"
+    id: "obj-1"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.336] WARN: cadence target lookup failed for report
+    service: "rora-backend"
+    id: "obj-1"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.339] WARN: open_hours_featured_response target lookup failed for report
+    service: "rora-backend"
+    id: "obj-1"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+  ✓ [gates] the object id lands in message_id for EVERY object-carrying target
+  ✓ [reporter] createReport writes a machine reporter with no person named
+  ✓ [reporter] a human report is unchanged — the default keeps every existing caller working
+  ✓ [reporter] an incoherent call is refused with a 400 that names the problem
+  ✗ [reporter] EVERY read path of a reporter or actor id was found and handled
+      AssertionError [ERR_ASSERTION]: the queue must render an attribution for every report
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/moderationPlaneHardeningContract.mjs:283:10
+    at test (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/moderationPlaneHardeningContract.mjs:66:11)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/moderationPlaneHardeningContract.mjs:266:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+  ✓ [workaround] the env var is gone from the source, not merely unused
+  ✓ [workaround] with an empty environment a finding still files
+  ✓ [kinds] every emitted kind has a report target, and every target is schema-admitted
+  ✓ [kinds] none of the new kinds claims a platform media verdict it cannot have
+  ✓ [kinds] the resolver reads each new kind Verse-scoped, and reports gone rather than leaking
+  ✓ [kinds] a removed or expired item resolves GONE, and a failed read does NOT
+  ✓ [kinds] each new emitter sits on its module's ONE existing audit seam, guarded
+  ✓ [scheduler] the debounce is DERIVED from the outlet, not guessed
+[20:41:05.341] WARN: open_hours_featured_response target lookup failed for report
+    service: "rora-backend"
+    id: "obj-1"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+  ✗ [scheduler] a content emission schedules exactly ONE pass per Verse, and a burst collapses
+      AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   900,
+-   901
+- ]
+
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/moderationPlaneHardeningContract.mjs:503:12
+    at async test (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/moderationPlaneHardeningContract.mjs:66:5)
+    at async file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/moderationPlaneHardeningContract.mjs:472:1
+  ✓ [scheduler] starting twice attaches one listener, not two
+  ✓ [scheduler] an emission for an UNBOUND Verse costs one refused pull, not a binding read
+[20:41:05.355] WARN: Failed to read system setting — using default
+    service: "rora-backend"
+    key: "scheduler_pause.moderation_review"
+    context: "systemSettings.getSetting"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.355] WARN: Failed to read system setting — using default
+    service: "rora-backend"
+    key: "scheduler_pause.moderation_review"
+    context: "systemSettings.getSetting"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.356] WARN: Failed to read system setting — using default
+    service: "rora-backend"
+    key: "scheduler_pause.moderation_review"
+    context: "systemSettings.getSetting"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+  ✓ [scheduler] a Verse with more than one batch waiting is scheduled again
+[20:41:05.358] WARN: Failed to read system setting — using default
+    service: "rora-backend"
+    key: "scheduler_pause.moderation_review"
+    context: "systemSettings.getSetting"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[20:41:05.361] WARN: Failed to read system setting — using default
+    service: "rora-backend"
+    key: "scheduler_pause.moderation_review"
+    context: "systemSettings.getSetting"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+  ✓ [scheduler] the durable sweep walks active bindings only
+  ✓ [scheduler] a failed binding list is reported, never silently 'nothing to do'
+[20:41:05.364] WARN: Failed to read system setting — using default
+    service: "rora-backend"
+    key: "scheduler_pause.moderation_review"
+    context: "systemSettings.getSetting"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+  ✓ [scheduler] a review that throws is contained — the scheduler survives it
+  ✓ [scheduler] the emitter announces without importing anything — no module cycle
+  ✓ [isolation] the new service modules name no recipe and no service key in panel code
+
+Moderation plane hardening (Phase 5b.1) — 22/24 passed
+
+Failures:
+  - [reporter] EVERY read path of a reporter or actor id was found and handled
+  - [scheduler] a content emission schedules exactly ONE pass per Verse, and a burst collapses
+[20:41:05.366] WARN: Failed to read system setting — using default
+    service: "rora-backend"
+    key: "scheduler_pause.moderation_review"
+    context: "systemSettings.getSetting"
+    err: {
+      "type": "Error",
+      "frames": []
+    }

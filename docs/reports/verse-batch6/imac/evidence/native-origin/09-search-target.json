@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "elements": [
+  {
+   "id": "B1050000-0000-0000-E56E-010000000000",
+   "label": "Search people in this Verse",
+   "rect": {
+    "y": 270,
+    "x": 26,
+    "width": 270,
+    "height": 41
+   }
+  }
+ ]
+}

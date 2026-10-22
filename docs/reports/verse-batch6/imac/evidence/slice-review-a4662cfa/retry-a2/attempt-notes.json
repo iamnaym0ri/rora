@@ -1,0 +1,18 @@
+{
+  "attempt": "imac-mvhxjj43-9fzbt.a2",
+  "scope": "color-only Unit B delta 33140e42..a4662cfa; native1a00 combined",
+  "tooling": [
+    "WDA reconnect succeeded with existing test-without-building runner; no rebuild.",
+    "Large combined Inspector compositor timed out twice and diagnostic once. Short read remained responsive; replaced by compact read-only computed-style collection and offline alpha composition.",
+    "A swipe returned nonzero after actually scrolling. Stopped; fresh native capture and DOM showed scrollTop2071 from1023. No blind retry.",
+    "Close sample locator used innerText while CSS uppercased it. No target tap occurred; fixed to textContent and re-read target.",
+    "Fixture clock overlay occluded a 200% menu target. Stopped observation script, freshly located and tapped its dev-only clock control once to remove it. No lifecycle/long-visit claim is added.",
+    "An unrelated incoming notification covered one native capture. It and intermediate before-action captures are private and excluded from publication; clean moderation capture replaces it. No notification interaction.",
+    "A second swipe response timed out after scrollTop2990->4012; fresh screenshot/DOM confirmed completion. Further native scrolls use fresh state and, on response error, inspect actual movement rather than resending.",
+    "Ordinary launch restored the same Profile route as the prior 33140 restoration helper. Exact data checks passed; one freshly located native Feed tap returned safely, then final verification continued.",
+    "Current Menu Exit label is Exit Verse; earlier root-label locator found an occluded background control and sent no tap. Used the visible Menu Exit after fresh inspection."
+  ],
+  "preservationBaseline": "Account28,26drafts+3failed; prior two empty TTL expiries are already adjudicated in 33140e42 evidence, not this attempt. Exact journal30318975 before retry.",
+  "unchangedEvidence": "SLICE01-04,Reader/Focus,NR1,nested/rootBack,Mainreturn,Exit,set8/Q5 carry by exact color-only source delta. Q10 absent from this client.",
+  "nonblockingUnitC": "I6-C-CMD-01 engineering failure copy and legacy utility labels"
+}

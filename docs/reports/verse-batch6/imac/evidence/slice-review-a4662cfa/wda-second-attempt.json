@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "started": {
+    "forward-8100": 44341,
+    "forward-9100": 44342,
+    "wda-runner": 44343
+  },
+  "wda": null,
+  "error": "Timed out while enabling automation mode",
+  "noAppInstall": true
+}

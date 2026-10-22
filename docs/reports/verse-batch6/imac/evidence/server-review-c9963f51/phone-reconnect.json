@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-21T10:10:44.697300+00:00",
+  "ownerRequest": "reconnect to The phonev as well",
+  "lockBefore": "no holder",
+  "coreDevice": "passcodeRequired false; unlockedSinceBoot true",
+  "wda": "ready",
+  "roraAppState": 4,
+  "nativeScreenshotSha256": "b48d54e18c03dffe4789d349e27e09f557620c4405a6146ff5a719603b3054ce",
+  "nativeTreeSha256": "20b1066b1f1ba235cbc7d503dc175bd4f7758139d7214ebc371aa1c6feb8df20",
+  "observedScreen": "Rora Main Joined Feed; no keyboard or OS prompt",
+  "nativeTaps": 0,
+  "buildsOrInstalls": 0,
+  "claimLimit": "connection and current screen only; no fresh preservation audit or a466 colour verification",
+  "cleanup": "WDA and USB forwards stopped; device lock released per skill; phone remains Main Feed"
+}

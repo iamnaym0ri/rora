@@ -1,0 +1,41 @@
+[
+  {
+    "label": "Attach a file",
+    "rect": {
+      "x": 17,
+      "y": 805,
+      "width": 44,
+      "height": 44,
+      "top": 805,
+      "right": 61,
+      "bottom": 849,
+      "left": 17
+    }
+  },
+  {
+    "label": "Choose a GIF",
+    "rect": {
+      "x": 67,
+      "y": 805,
+      "width": 44,
+      "height": 44,
+      "top": 805,
+      "right": 111,
+      "bottom": 849,
+      "left": 67
+    }
+  },
+  {
+    "label": "Send message",
+    "rect": {
+      "x": 353,
+      "y": 805,
+      "width": 44,
+      "height": 44,
+      "top": 805,
+      "right": 397,
+      "bottom": 849,
+      "left": 353
+    }
+  }
+]

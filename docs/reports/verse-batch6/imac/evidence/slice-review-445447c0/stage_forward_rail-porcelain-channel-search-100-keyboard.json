@@ -1,0 +1,322 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T21:57:18.086Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-stage-forward-rail/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 20,
+      "y": 166,
+      "width": 374,
+      "height": 44,
+      "top": 166,
+      "right": 394,
+      "bottom": 210,
+      "left": 20
+    },
+    "label": "Search loaded channels",
+    "value": ""
+  },
+  "rows": [
+    {
+      "text": "Back",
+      "r": {
+        "x": 12,
+        "y": 52,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "right": 56,
+        "bottom": 96,
+        "left": 12
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Back"
+    },
+    {
+      "text": "Open Verse menu",
+      "r": {
+        "x": 358,
+        "y": 52,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "right": 402,
+        "bottom": 96,
+        "left": 358
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Open Verse menu"
+    },
+    {
+      "text": "Conversations",
+      "r": {
+        "x": 20,
+        "y": 115.203125,
+        "width": 196.1875,
+        "height": 33.59375,
+        "top": 115.203125,
+        "right": 216.1875,
+        "bottom": 148.796875,
+        "left": 20
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Close search",
+      "r": {
+        "x": 350,
+        "y": 110,
+        "width": 44,
+        "height": 44,
+        "top": 110,
+        "right": 394,
+        "bottom": 154,
+        "left": 350
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Close search"
+    },
+    {
+      "text": "Search loaded channels",
+      "r": {
+        "x": 20,
+        "y": 166,
+        "width": 374,
+        "height": 44,
+        "top": 166,
+        "right": 394,
+        "bottom": 210,
+        "left": 20
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": "Search loaded channels"
+    },
+    {
+      "text": "Welcome",
+      "r": {
+        "x": 61.5,
+        "y": 302.5,
+        "width": 91.296875,
+        "height": 30,
+        "top": 302.5,
+        "right": 152.796875,
+        "bottom": 332.5,
+        "left": 61.5
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Open conversation",
+      "r": {
+        "x": 36,
+        "y": 340.5,
+        "width": 358,
+        "height": 47.5,
+        "top": 340.5,
+        "right": 394,
+        "bottom": 388,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 2",
+      "r": {
+        "x": 36,
+        "y": 388,
+        "width": 358,
+        "height": 47.5,
+        "top": 388,
+        "right": 394,
+        "bottom": 435.5,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 3",
+      "r": {
+        "x": 36,
+        "y": 435.5,
+        "width": 358,
+        "height": 47.5,
+        "top": 435.5,
+        "right": 394,
+        "bottom": 483,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 4",
+      "r": {
+        "x": 36,
+        "y": 483,
+        "width": 358,
+        "height": 47.5,
+        "top": 483,
+        "right": 394,
+        "bottom": 530.5,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 5",
+      "r": {
+        "x": 36,
+        "y": 530.5,
+        "width": 358,
+        "height": 47.5,
+        "top": 530.5,
+        "right": 394,
+        "bottom": 578,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 6",
+      "r": {
+        "x": 36,
+        "y": 578,
+        "width": 358,
+        "height": 47.5,
+        "top": 578,
+        "right": 394,
+        "bottom": 625.5,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 7",
+      "r": {
+        "x": 36,
+        "y": 625.5,
+        "width": 358,
+        "height": 47.5,
+        "top": 625.5,
+        "right": 394,
+        "bottom": 673,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 8",
+      "r": {
+        "x": 36,
+        "y": 673,
+        "width": 358,
+        "height": 47.5,
+        "top": 673,
+        "right": 394,
+        "bottom": 720.5,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Community",
+      "r": {
+        "x": 64.140625,
+        "y": 744.5,
+        "width": 113.6875,
+        "height": 30,
+        "top": 744.5,
+        "right": 177.828125,
+        "bottom": 774.5,
+        "left": 64.140625
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Open conversation",
+      "r": {
+        "x": 36,
+        "y": 782.5,
+        "width": 358,
+        "height": 47.5,
+        "top": 782.5,
+        "right": 394,
+        "bottom": 830,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 2",
+      "r": {
+        "x": 36,
+        "y": 830,
+        "width": 358,
+        "height": 47.5,
+        "top": 830,
+        "right": 394,
+        "bottom": 877.5,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    },
+    {
+      "text": "Shared observations 3",
+      "r": {
+        "x": 36,
+        "y": 877.5,
+        "width": 358,
+        "height": 47.5,
+        "top": 877.5,
+        "right": 394,
+        "bottom": 925,
+        "left": 36
+      },
+      "font": "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "floor": 0,
+  "inert": false,
+  "controlsCSS": [],
+  "text": "Open Bench\nConversations\n\nA community of makers, conversations and shared discoveries.\n\n01\nWelcome\nOpen conversation\nShared observations 2\nShared observations 3\nShared observations 4\nShared observations 5\nShared observations 6\nShared observations 7\nShared observations 8\n02\nCommunity\nOpen conversation\nShared observations 2\nShared observations 3\nShared observations 4\nShared observations 5\nShared observations 6\nShared observations 7\nShared observations 8\n03\nMedia\nOpen conversation\nShared observations 2\nShared observations 3\nShared observations 4\nShared observations 5\nShared observations 6\nShared observations 7\nShared observations 8"
+}

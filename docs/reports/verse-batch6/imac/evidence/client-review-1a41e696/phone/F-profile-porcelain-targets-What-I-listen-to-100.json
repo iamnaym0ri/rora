@@ -1,0 +1,28 @@
+[
+  {
+    "label": null,
+    "rect": {
+      "x": 339,
+      "y": 408.75,
+      "width": 44,
+      "height": 44,
+      "top": 408.75,
+      "right": 383,
+      "bottom": 452.75,
+      "left": 339
+    }
+  },
+  {
+    "label": null,
+    "rect": {
+      "x": 339,
+      "y": 548.75,
+      "width": 44,
+      "height": 44,
+      "top": 548.75,
+      "right": 383,
+      "bottom": 592.75,
+      "left": 339
+    }
+  }
+]

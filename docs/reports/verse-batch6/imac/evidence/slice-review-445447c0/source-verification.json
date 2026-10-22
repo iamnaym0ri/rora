@@ -1,0 +1,61 @@
+{
+  "source": "445447c031fa76975965d89659258683d954075d",
+  "product": "bd9b9c9e0d2a222de8ab7f28aa38e15823ef69b6",
+  "composition": "53a5b800fd63f66220cfc8f811ef4a253e915ca8",
+  "trees": {
+    "rora-frontend/src": {
+      "source": "842a050ddec04a7ce8feef73e0c7d9ead304fe6c",
+      "product": "842a050ddec04a7ce8feef73e0c7d9ead304fe6c"
+    },
+    "rora-frontend/ios": {
+      "source": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "product": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+    },
+    "rora-frontend/android": {
+      "source": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "product": "406850ec8e4d3f0f1789c454b279e5499e0f20ea"
+    },
+    "backend-logic": {
+      "source": "64665a1fc248b07af8212c527647b3694a814da8",
+      "product": "64665a1fc248b07af8212c527647b3694a814da8"
+    },
+    "shared": {
+      "source": "bcea16ca7dd0878cd847f6233c7d2765706fb4a0",
+      "product": "bcea16ca7dd0878cd847f6233c7d2765706fb4a0"
+    }
+  },
+  "unchangedSince689": {
+    "rora-frontend/src/blocks/features/reader": {
+      "prior": "ba24fa49393161a7ed7036732f9b4cba5ba745a8",
+      "current": "ba24fa49393161a7ed7036732f9b4cba5ba745a8"
+    },
+    "rora-frontend/src/verse-reader-phone.css": {
+      "prior": "4468813ae9ed8eca2a97cac1f846e6e54a2beae1",
+      "current": "4468813ae9ed8eca2a97cac1f846e6e54a2beae1"
+    },
+    "rora-frontend/src/components/discussion": {
+      "prior": "86cd3d9c0ede698374b5c6ea14b92f1734bfaa88",
+      "current": "86cd3d9c0ede698374b5c6ea14b92f1734bfaa88"
+    },
+    "rora-frontend/src/main/sections": {
+      "prior": "afc0a762cf331ee305f073d4419d88d85cf9a133",
+      "current": "afc0a762cf331ee305f073d4419d88d85cf9a133"
+    },
+    "rora-frontend/src/main/feed": {
+      "prior": "1f778099e752e9a1d8a3e8ba9969e4540c0d62f9",
+      "current": "1f778099e752e9a1d8a3e8ba9969e4540c0d62f9"
+    },
+    "rora-frontend/src/pages/VerseCreatorFlow.jsx": {
+      "prior": "0f455832d41b89cadf620e1bca53e23f46b8cd0f",
+      "current": "0f455832d41b89cadf620e1bca53e23f46b8cd0f"
+    }
+  },
+  "manifestFilesVerified": 866,
+  "validatedArtifacts": {
+    "docs/reports/verse-batch6/android/unit-d-complete-2026-10-21.md": "1e64cd21ddf5fc1d95121e46ec4b3f6db92f83bfbaa4965cf594110858a72d52",
+    "docs/reports/verse-batch6/android/evidence/unit-d-complete/verification.json": "42bcee2397a19f4e824d939e74556abd9424d3bb3894afc9beb00884458b3987",
+    "docs/reports/verse-batch6/android/evidence/unit-d-complete/evidence-manifest.json": "0bbe2750302031f8bb396192e22733232a087b7a5203222c049bfa8596300b94",
+    "docs/batch6/agent-context/android.md": "989d35ad7c3da4370d57d86904468c50dd98a8ab9fbd6e1bb4dd7ef77bfdece4"
+  },
+  "pass": true
+}

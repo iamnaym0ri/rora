@@ -1,0 +1,457 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:23:13.930Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/porcelain-switchboard/feed?room=1000&channel=2001",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 20,
+      "y": 291.75,
+      "width": 374,
+      "height": 44,
+      "top": 291.75,
+      "right": 394,
+      "bottom": 335.75,
+      "left": 20
+    },
+    "label": null,
+    "value": ""
+  },
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "v-sheet-close",
+      "text": "\u00d7",
+      "r": {
+        "x": 354,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 398,
+        "bottom": 98,
+        "left": 354
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": "Close"
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-sheet-input",
+      "text": null,
+      "r": {
+        "x": 20,
+        "y": 210.4375,
+        "width": 374,
+        "height": 44,
+        "top": 210.4375,
+        "right": 394,
+        "bottom": 254.4375,
+        "left": 20
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-sheet-input",
+      "text": null,
+      "r": {
+        "x": 20,
+        "y": 291.75,
+        "width": 374,
+        "height": 44,
+        "top": 291.75,
+        "right": 394,
+        "bottom": 335.75,
+        "left": 20
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "INPUT",
+      "class": "v-sheet-input",
+      "text": null,
+      "r": {
+        "x": 20,
+        "y": 373.0625,
+        "width": 374,
+        "height": 44,
+        "top": 373.0625,
+        "right": 394,
+        "bottom": 417.0625,
+        "left": 20
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "SELECT",
+      "class": "v-sheet-input",
+      "text": "text\nannouncements\nrules\nmedia",
+      "r": {
+        "x": 140,
+        "y": 429.0625,
+        "width": 254,
+        "height": 44,
+        "top": 429.0625,
+        "right": 394,
+        "bottom": 473.0625,
+        "left": 140
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "SELECT",
+      "class": "v-sheet-input",
+      "text": "members\nmods only\nowner only",
+      "r": {
+        "x": 140,
+        "y": 485.0625,
+        "width": 254,
+        "height": 44,
+        "top": 485.0625,
+        "right": 394,
+        "bottom": 529.0625,
+        "left": 140
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "SELECT",
+      "class": "v-sheet-input",
+      "text": "members\nmods only\nowner only",
+      "r": {
+        "x": 140,
+        "y": 541.0625,
+        "width": 254,
+        "height": 44,
+        "top": 541.0625,
+        "right": 394,
+        "bottom": 585.0625,
+        "left": 140
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "SELECT",
+      "class": "v-sheet-input",
+      "text": "free\nslow\nannouncements",
+      "r": {
+        "x": 140,
+        "y": 597.0625,
+        "width": 254,
+        "height": 44,
+        "top": 597.0625,
+        "right": 394,
+        "bottom": 641.0625,
+        "left": 140
+      },
+      "font": "system-ui",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-sheet-btn secondary",
+      "text": "Cancel",
+      "r": {
+        "x": 148.140625,
+        "y": 666.0625,
+        "width": 81,
+        "height": 44,
+        "top": 666.0625,
+        "right": 229.140625,
+        "bottom": 710.0625,
+        "left": 148.140625
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-sheet-btn primary",
+      "text": "Create channel",
+      "r": {
+        "x": 237.140625,
+        "y": 666.0625,
+        "width": 140.859375,
+        "height": 44,
+        "top": 666.0625,
+        "right": 378,
+        "bottom": 710.0625,
+        "left": 237.140625
+      },
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "New channel\n\u00d7\nIn room:\n#Welcome\nNAME\nSLUG\nTOPIC\nKIND\nWHO CAN POST\nWHO CAN READ\nPOSTING MODE\nCancel\nCreate channel",
+  "formTargets": [
+    {
+      "tag": "BUTTON",
+      "type": "button",
+      "id": "",
+      "labels": [],
+      "text": "\u00d7",
+      "label": "Close",
+      "rect": {
+        "x": 354,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 398,
+        "bottom": 98,
+        "left": 354
+      }
+    },
+    {
+      "tag": "LABEL",
+      "id": "",
+      "for": "",
+      "labels": null,
+      "text": "Name",
+      "label": null,
+      "rect": {
+        "x": 20,
+        "y": 185.125,
+        "width": 374,
+        "height": 19.3125,
+        "top": 185.125,
+        "right": 394,
+        "bottom": 204.4375,
+        "left": 20
+      }
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "id": "",
+      "labels": [],
+      "text": "",
+      "label": null,
+      "rect": {
+        "x": 20,
+        "y": 210.4375,
+        "width": 374,
+        "height": 44,
+        "top": 210.4375,
+        "right": 394,
+        "bottom": 254.4375,
+        "left": 20
+      }
+    },
+    {
+      "tag": "LABEL",
+      "id": "",
+      "for": "",
+      "labels": null,
+      "text": "Slug",
+      "label": null,
+      "rect": {
+        "x": 20,
+        "y": 266.4375,
+        "width": 374,
+        "height": 19.3125,
+        "top": 266.4375,
+        "right": 394,
+        "bottom": 285.75,
+        "left": 20
+      }
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "id": "",
+      "labels": [],
+      "text": "",
+      "label": null,
+      "rect": {
+        "x": 20,
+        "y": 291.75,
+        "width": 374,
+        "height": 44,
+        "top": 291.75,
+        "right": 394,
+        "bottom": 335.75,
+        "left": 20
+      }
+    },
+    {
+      "tag": "LABEL",
+      "id": "",
+      "for": "",
+      "labels": null,
+      "text": "Topic",
+      "label": null,
+      "rect": {
+        "x": 20,
+        "y": 347.75,
+        "width": 374,
+        "height": 19.3125,
+        "top": 347.75,
+        "right": 394,
+        "bottom": 367.0625,
+        "left": 20
+      }
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "id": "",
+      "labels": [],
+      "text": "",
+      "label": null,
+      "rect": {
+        "x": 20,
+        "y": 373.0625,
+        "width": 374,
+        "height": 44,
+        "top": 373.0625,
+        "right": 394,
+        "bottom": 417.0625,
+        "left": 20
+      }
+    },
+    {
+      "tag": "LABEL",
+      "id": "",
+      "for": "",
+      "labels": null,
+      "text": "Kind",
+      "label": null,
+      "rect": {
+        "x": 20,
+        "y": 441.40625,
+        "width": 110,
+        "height": 19.3125,
+        "top": 441.40625,
+        "right": 130,
+        "bottom": 460.71875,
+        "left": 20
+      }
+    },
+    {
+      "tag": "LABEL",
+      "id": "",
+      "for": "",
+      "labels": null,
+      "text": "Who can post",
+      "label": null,
+      "rect": {
+        "x": 20,
+        "y": 497.40625,
+        "width": 110,
+        "height": 19.3125,
+        "top": 497.40625,
+        "right": 130,
+        "bottom": 516.71875,
+        "left": 20
+      }
+    },
+    {
+      "tag": "LABEL",
+      "id": "",
+      "for": "",
+      "labels": null,
+      "text": "Who can read",
+      "label": null,
+      "rect": {
+        "x": 20,
+        "y": 553.40625,
+        "width": 110,
+        "height": 19.3125,
+        "top": 553.40625,
+        "right": 130,
+        "bottom": 572.71875,
+        "left": 20
+      }
+    },
+    {
+      "tag": "LABEL",
+      "id": "",
+      "for": "",
+      "labels": null,
+      "text": "Posting mode",
+      "label": null,
+      "rect": {
+        "x": 20,
+        "y": 609.40625,
+        "width": 110,
+        "height": 19.3125,
+        "top": 609.40625,
+        "right": 130,
+        "bottom": 628.71875,
+        "left": 20
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "type": "button",
+      "id": "",
+      "labels": [],
+      "text": "Cancel",
+      "label": null,
+      "rect": {
+        "x": 148.140625,
+        "y": 666.0625,
+        "width": 81,
+        "height": 44,
+        "top": 666.0625,
+        "right": 229.140625,
+        "bottom": 710.0625,
+        "left": 148.140625
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "type": "button",
+      "id": "",
+      "labels": [],
+      "text": "Create channel",
+      "label": null,
+      "rect": {
+        "x": 237.140625,
+        "y": 666.0625,
+        "width": 140.859375,
+        "height": 44,
+        "top": 666.0625,
+        "right": 378,
+        "bottom": 710.0625,
+        "left": 237.140625
+      }
+    }
+  ]
+}

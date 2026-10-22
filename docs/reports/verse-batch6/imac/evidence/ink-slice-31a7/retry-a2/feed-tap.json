@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "41000000-0000-0000-FC76-010000000000",
+  "label": "Feed",
+  "rect": {
+   "y": 806,
+   "x": 45,
+   "width": 42,
+   "height": 42
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

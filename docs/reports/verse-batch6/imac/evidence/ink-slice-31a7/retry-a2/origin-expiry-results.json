@@ -1,0 +1,60 @@
+{
+  "commit": "31a7b2f3cc27b0d4e2c753d8d82aa286717763b8",
+  "path": "rora-frontend/src/main/utils/deepLinkReturn.js",
+  "method": "isolated clock boundary against exact source; confirmed defect, not a passing product regression",
+  "expected": "An active Verse visit retains its own account-bound Main origin beyond ten minutes",
+  "cases": [
+    {
+      "elapsedMs": 0,
+      "restore": {
+        "tab": "joined",
+        "roraDeepLinkRestore": {
+          "focusId": null,
+          "scrollY": 220,
+          "scrollOwner": "verseHub",
+          "accountId": "1001",
+          "createdAt": 1800000000000
+        }
+      },
+      "retainsExpectedScroll": true
+    },
+    {
+      "elapsedMs": 540000,
+      "restore": {
+        "tab": "joined",
+        "roraDeepLinkRestore": {
+          "focusId": null,
+          "scrollY": 220,
+          "scrollOwner": "verseHub",
+          "accountId": "1001",
+          "createdAt": 1800000540000
+        }
+      },
+      "retainsExpectedScroll": true
+    },
+    {
+      "elapsedMs": 600000,
+      "restore": {
+        "tab": "joined",
+        "roraDeepLinkRestore": {
+          "focusId": null,
+          "scrollY": 220,
+          "scrollOwner": "verseHub",
+          "accountId": "1001",
+          "createdAt": 1800000600000
+        }
+      },
+      "retainsExpectedScroll": true
+    },
+    {
+      "elapsedMs": 600001,
+      "restore": null,
+      "retainsExpectedScroll": false
+    },
+    {
+      "elapsedMs": 1680000,
+      "restore": null,
+      "retainsExpectedScroll": false
+    }
+  ]
+}

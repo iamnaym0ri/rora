@@ -1,0 +1,1290 @@
+{
+  "at": "2026-10-21T18:28:53.401Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/main/verses",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BODY",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 414,
+      "h": 896,
+      "bottom": 896
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "main-shell-viewport-lock",
+  "elements": [
+    {
+      "selector": ".main-verses-mobile-stage",
+      "rect": {
+        "x": 0,
+        "y": 170,
+        "w": 414,
+        "h": 726,
+        "bottom": 896
+      },
+      "text": "Daylight EditionNo description yetEnter\u2013\u2013\u2013Daylight LettersNo description yetEnter\u2013\u2013\u2013Daylight RoomsNo description yetEnter\u2013\u2013\u2013Daylight unbound",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 734,
+      "clientHeight": 726,
+      "scrollHeight": 3154,
+      "inert": false,
+      "font": "Sora, Space Grotesk, Trebuchet MS, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "",
+        "--verse-safe-bottom": "",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "form",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "text": "",
+      "clientWidth": 0,
+      "scrollWidth": 0,
+      "scrollTop": 0,
+      "clientHeight": 0,
+      "scrollHeight": 0,
+      "inert": false,
+      "font": "Sora, Space Grotesk, Trebuchet MS, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0.4)",
+      "vars": {
+        "--verse-safe-top": "",
+        "--verse-safe-bottom": "",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "text": "",
+      "clientWidth": 0,
+      "scrollWidth": 0,
+      "scrollTop": 0,
+      "clientHeight": 0,
+      "scrollHeight": 0,
+      "inert": false,
+      "font": "Sora, Space Grotesk, Trebuchet MS, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "",
+        "--verse-safe-bottom": "",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Open Search your joined verses",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 274,
+        "y": 56,
+        "w": 40,
+        "h": 40,
+        "bottom": 96
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open inbox",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 319,
+        "y": 56,
+        "w": 40,
+        "h": 40,
+        "bottom": 96
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 364,
+        "y": 56,
+        "w": 40,
+        "h": 40,
+        "bottom": 96
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Joined",
+      "placeholder": null,
+      "rect": {
+        "x": 15,
+        "y": 121,
+        "w": 96,
+        "h": 34,
+        "bottom": 155
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Library",
+      "placeholder": null,
+      "rect": {
+        "x": 111,
+        "y": 121,
+        "w": 96,
+        "h": 34,
+        "bottom": 155
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Owned",
+      "placeholder": null,
+      "rect": {
+        "x": 207,
+        "y": 121,
+        "w": 96,
+        "h": 34,
+        "bottom": 155
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Create",
+      "placeholder": null,
+      "rect": {
+        "x": 303,
+        "y": 121,
+        "w": 96,
+        "h": 34,
+        "bottom": 155
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open details for Daylight Edition",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 11,
+        "y": -551,
+        "w": 392,
+        "h": 202,
+        "bottom": -349
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Favourite verse",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": -545,
+        "w": 44,
+        "h": 44,
+        "bottom": -501
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Enter",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": -336,
+        "w": 104,
+        "h": 34,
+        "bottom": -302
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 257.53125,
+        "y": -339,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": -299
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 305.6875,
+        "y": -339,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": -299
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 353.84375,
+        "y": -339,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": -299
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open details for Daylight Letters",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 11,
+        "y": -275,
+        "w": 392,
+        "h": 202,
+        "bottom": -73
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Favourite verse",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": -269,
+        "w": 44,
+        "h": 44,
+        "bottom": -225
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Enter",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": -60,
+        "w": 104,
+        "h": 34,
+        "bottom": -26
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 257.53125,
+        "y": -63,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": -23
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 305.6875,
+        "y": -63,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": -23
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 353.84375,
+        "y": -63,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": -23
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open details for Daylight Rooms",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 11,
+        "y": 1,
+        "w": 392,
+        "h": 202,
+        "bottom": 203
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Favourite verse",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": 7,
+        "w": 44,
+        "h": 44,
+        "bottom": 51
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Enter",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 216,
+        "w": 104,
+        "h": 34,
+        "bottom": 250
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 257.53125,
+        "y": 213,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 253
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 305.6875,
+        "y": 213,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 253
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 353.84375,
+        "y": 213,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 253
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open details for Daylight unbound",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 11,
+        "y": 277,
+        "w": 392,
+        "h": 202,
+        "bottom": 479
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Favourite verse",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": 283,
+        "w": 44,
+        "h": 44,
+        "bottom": 327
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Enter",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 492,
+        "w": 104,
+        "h": 34,
+        "bottom": 526
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 257.53125,
+        "y": 489,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 529
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 305.6875,
+        "y": 489,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 529
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 353.84375,
+        "y": 489,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 529
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open details for Daylight V1",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 11,
+        "y": 553,
+        "w": 392,
+        "h": 202,
+        "bottom": 755
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Favourite verse",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": 559,
+        "w": 44,
+        "h": 44,
+        "bottom": 603
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Enter",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 768,
+        "w": 104,
+        "h": 34,
+        "bottom": 802
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 257.53125,
+        "y": 765,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 805
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 305.6875,
+        "y": 765,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 805
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 353.84375,
+        "y": 765,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 805
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open details for Field Notebook",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 11,
+        "y": 829,
+        "w": 392,
+        "h": 202,
+        "bottom": 1031
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Favourite verse",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": 835,
+        "w": 44,
+        "h": 44,
+        "bottom": 879
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Enter",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 1044,
+        "w": 104,
+        "h": 34,
+        "bottom": 1078
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 257.53125,
+        "y": 1041,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 1081
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 305.6875,
+        "y": 1041,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 1081
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 353.84375,
+        "y": 1041,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 1081
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open details for Night Edition",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 11,
+        "y": 1105,
+        "w": 392,
+        "h": 202,
+        "bottom": 1307
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Favourite verse",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": 1111,
+        "w": 44,
+        "h": 44,
+        "bottom": 1155
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Enter",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 1320,
+        "w": 104,
+        "h": 34,
+        "bottom": 1354
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 257.53125,
+        "y": 1317,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 1357
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 305.6875,
+        "y": 1317,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 1357
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 353.84375,
+        "y": 1317,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 1357
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open details for Night Margins",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 11,
+        "y": 1381,
+        "w": 392,
+        "h": 202,
+        "bottom": 1583
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Favourite verse",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": 1387,
+        "w": 44,
+        "h": 44,
+        "bottom": 1431
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Enter",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 1596,
+        "w": 104,
+        "h": 34,
+        "bottom": 1630
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 257.53125,
+        "y": 1593,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 1633
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 305.6875,
+        "y": 1593,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 1633
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 353.84375,
+        "y": 1593,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 1633
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open details for Night Rooms",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 11,
+        "y": 1657,
+        "w": 392,
+        "h": 202,
+        "bottom": 1859
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Favourite verse",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": 1663,
+        "w": 44,
+        "h": 44,
+        "bottom": 1707
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Enter",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 1872,
+        "w": 104,
+        "h": 34,
+        "bottom": 1906
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 257.53125,
+        "y": 1869,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 1909
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 305.6875,
+        "y": 1869,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 1909
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 353.84375,
+        "y": 1869,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 1909
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open details for Night unbound",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 11,
+        "y": 1933,
+        "w": 392,
+        "h": 202,
+        "bottom": 2135
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Favourite verse",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": 1939,
+        "w": 44,
+        "h": 44,
+        "bottom": 1983
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Enter",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 2148,
+        "w": 104,
+        "h": 34,
+        "bottom": 2182
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 257.53125,
+        "y": 2145,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 2185
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 305.6875,
+        "y": 2145,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 2185
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 353.84375,
+        "y": 2145,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 2185
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open details for Night V1",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 11,
+        "y": 2209,
+        "w": 392,
+        "h": 202,
+        "bottom": 2411
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Favourite verse",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": 2215,
+        "w": 44,
+        "h": 44,
+        "bottom": 2259
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Enter",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 2424,
+        "w": 104,
+        "h": 34,
+        "bottom": 2458
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Like Verse, \u2013 likes",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 257.53125,
+        "y": 2421,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 2461
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "\u2013 comments, open Verse comments",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 305.6875,
+        "y": 2421,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 2461
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share Verse, \u2013 shares",
+      "text": "\u2013",
+      "placeholder": null,
+      "rect": {
+        "x": 353.84375,
+        "y": 2421,
+        "w": 35.15625,
+        "h": 40,
+        "bottom": 2461
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Feed",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 45,
+        "y": 806,
+        "w": 42,
+        "h": 42,
+        "bottom": 848
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Messages",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 114.5,
+        "y": 806,
+        "w": 42,
+        "h": 42,
+        "bottom": 848
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Verse Hub",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 184,
+        "y": 804,
+        "w": 46,
+        "h": 46,
+        "bottom": 850
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Overview",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 257.5,
+        "y": 806,
+        "w": 42,
+        "h": 42,
+        "bottom": 848
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Profile",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 327,
+        "y": 806,
+        "w": 42,
+        "h": 42,
+        "bottom": 848
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

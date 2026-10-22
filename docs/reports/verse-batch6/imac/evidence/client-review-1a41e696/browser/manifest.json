@@ -1,0 +1,166 @@
+[
+  {
+    "path": ".last-run.json",
+    "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-7aa18-pty-placeholders-and-record/reply-placeholder.json",
+    "sha256": "f4c88174aba32d74859f6f76da659e048bcb69eb7b2be91b0f463e0e42e8cd52"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-7aa18-pty-placeholders-and-record/record.json",
+    "sha256": "96d8d2acded9500ee18d54c1c07e6c9b4808646e02773e02183fae1f29eb7b7f"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-7aa18-pty-placeholders-and-record/edit-placeholder.json",
+    "sha256": "268a0c9aaf5989d6ce81277763bfefb22ada7970ed6b71f78e3ccc1020287411"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-7aa18-pty-placeholders-and-record/empty-editor.png",
+    "sha256": "0d7f98c94def4495a45b3a570a7a52a49ec71f5eb67cfae4ef24d6e5848ab4d2"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-7aa18-pty-placeholders-and-record/discussion-placeholder.json",
+    "sha256": "268a0c9aaf5989d6ce81277763bfefb22ada7970ed6b71f78e3ccc1020287411"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-7aa18-pty-placeholders-and-record/empty-statement.json",
+    "sha256": "7321c16fc7762874fc71ecd8b639f740c266523424eab309382a27ab373fea26"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-7aa18-pty-placeholders-and-record/empty-editor.json",
+    "sha256": "414752b465c4831bc88e68b6ce01c1dde94400b298aeffd4473afec7064ab372"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-36e12--utility-and-action-targets/menu-targets.json",
+    "sha256": "1fad62f84b0b6bc094918db7cf42216f7139967e5fa050d46a7f984e6e82a005"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-55b0d--utility-and-action-targets/menu-targets.json",
+    "sha256": "1fad62f84b0b6bc094918db7cf42216f7139967e5fa050d46a7f984e6e82a005"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-3bd3a-pty-placeholders-and-record/reply-placeholder.json",
+    "sha256": "cd9cf2e877d188de2e08241f36835e7980346a4b4cfe885256d25e25dadfb965"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-3bd3a-pty-placeholders-and-record/record.json",
+    "sha256": "7d0c25e3c3be9e5ca5c970224601d1837d4816347245af0cc0e05a267bcc6414"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-3bd3a-pty-placeholders-and-record/edit-placeholder.json",
+    "sha256": "295862f34bb8440b7a64037761482f6a6e07b659c1a2c9e46a15128e3cf46ba7"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-3bd3a-pty-placeholders-and-record/empty-editor.png",
+    "sha256": "a12a90afbaa6cd81ae7a7b5c8223e7ab1ac2957ca75f2b73a3cd720b5a768ac1"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-3bd3a-pty-placeholders-and-record/discussion-placeholder.json",
+    "sha256": "295862f34bb8440b7a64037761482f6a6e07b659c1a2c9e46a15128e3cf46ba7"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-3bd3a-pty-placeholders-and-record/empty-statement.json",
+    "sha256": "f05724c7aac985e3704068d03f8eb3902a9ef308ae6567eea6e8555d7fc40e77"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-3bd3a-pty-placeholders-and-record/empty-editor.json",
+    "sha256": "44e980409d80a0f690d2f39da50b347406feb8dff12c5d308f64bae6c5f580e4"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-287f7-nvas-ink-and-remove-targets/profile-read.png",
+    "sha256": "10b149aa13b5cdf6ae4103489b263a8d195501d55343fcf95d2aecd0800bee30"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-287f7-nvas-ink-and-remove-targets/canvas-composite.json",
+    "sha256": "e3e5dea37cfdfe9c91177a005bf97b264f23acbcd859589a3acbb47dd0d56ef7"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-78f2b--utility-and-action-targets/menu-targets.json",
+    "sha256": "1fad62f84b0b6bc094918db7cf42216f7139967e5fa050d46a7f984e6e82a005"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-8b5c6-pty-placeholders-and-record/reply-placeholder.json",
+    "sha256": "f4c88174aba32d74859f6f76da659e048bcb69eb7b2be91b0f463e0e42e8cd52"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-8b5c6-pty-placeholders-and-record/record.json",
+    "sha256": "96d8d2acded9500ee18d54c1c07e6c9b4808646e02773e02183fae1f29eb7b7f"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-8b5c6-pty-placeholders-and-record/edit-placeholder.json",
+    "sha256": "268a0c9aaf5989d6ce81277763bfefb22ada7970ed6b71f78e3ccc1020287411"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-8b5c6-pty-placeholders-and-record/empty-editor.png",
+    "sha256": "1e132304584b47e4aa2a21f8e5f3e09cb9918b4c82f9f9e79faea50c0da9fefd"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-8b5c6-pty-placeholders-and-record/discussion-placeholder.json",
+    "sha256": "268a0c9aaf5989d6ce81277763bfefb22ada7970ed6b71f78e3ccc1020287411"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-8b5c6-pty-placeholders-and-record/empty-statement.json",
+    "sha256": "7321c16fc7762874fc71ecd8b639f740c266523424eab309382a27ab373fea26"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-8b5c6-pty-placeholders-and-record/empty-editor.json",
+    "sha256": "414752b465c4831bc88e68b6ce01c1dde94400b298aeffd4473afec7064ab372"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-7c016--utility-and-action-targets/menu-targets.json",
+    "sha256": "1fad62f84b0b6bc094918db7cf42216f7139967e5fa050d46a7f984e6e82a005"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-15f28-pty-placeholders-and-record/reply-placeholder.json",
+    "sha256": "cd9cf2e877d188de2e08241f36835e7980346a4b4cfe885256d25e25dadfb965"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-15f28-pty-placeholders-and-record/record.json",
+    "sha256": "7d0c25e3c3be9e5ca5c970224601d1837d4816347245af0cc0e05a267bcc6414"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-15f28-pty-placeholders-and-record/edit-placeholder.json",
+    "sha256": "295862f34bb8440b7a64037761482f6a6e07b659c1a2c9e46a15128e3cf46ba7"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-15f28-pty-placeholders-and-record/empty-editor.png",
+    "sha256": "555f541f6cdd1e1bd36b81acef8bcefdb0eca1b836a040bf399591e0a1ea0acd"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-15f28-pty-placeholders-and-record/discussion-placeholder.json",
+    "sha256": "295862f34bb8440b7a64037761482f6a6e07b659c1a2c9e46a15128e3cf46ba7"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-15f28-pty-placeholders-and-record/empty-statement.json",
+    "sha256": "f05724c7aac985e3704068d03f8eb3902a9ef308ae6567eea6e8555d7fc40e77"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-15f28-pty-placeholders-and-record/empty-editor.json",
+    "sha256": "44e980409d80a0f690d2f39da50b347406feb8dff12c5d308f64bae6c5f580e4"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-2902a-nvas-ink-and-remove-targets/profile-read.png",
+    "sha256": "10b149aa13b5cdf6ae4103489b263a8d195501d55343fcf95d2aecd0800bee30"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-2902a-nvas-ink-and-remove-targets/canvas-composite.json",
+    "sha256": "e3e5dea37cfdfe9c91177a005bf97b264f23acbcd859589a3acbb47dd0d56ef7"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-034ad-nvas-ink-and-remove-targets/profile-read.png",
+    "sha256": "9d1dfa723845871734df8ed89c562bc8e870a9192214a028979a479bc2f17844"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-034ad-nvas-ink-and-remove-targets/canvas-composite.json",
+    "sha256": "7473d69b4b32c2f0c3edb3d4ad1125bf729912d39635e162aedbbd2eeefd631c"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-43f19-nvas-ink-and-remove-targets/profile-read.png",
+    "sha256": "9d1dfa723845871734df8ed89c562bc8e870a9192214a028979a479bc2f17844"
+  },
+  {
+    "path": "verse-b6-showcase-review-f-43f19-nvas-ink-and-remove-targets/canvas-composite.json",
+    "sha256": "7473d69b4b32c2f0c3edb3d4ad1125bf729912d39635e162aedbbd2eeefd631c"
+  }
+]

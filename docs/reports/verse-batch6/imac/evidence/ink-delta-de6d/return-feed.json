@@ -1,0 +1,20 @@
+{
+  "target": {
+    "ok": true,
+    "label": "Feed",
+    "x": 66,
+    "y": 827
+  },
+  "state": {
+    "ok": true,
+    "state": 4
+  },
+  "native": {
+    "ok": true,
+    "tap": [
+      66.0,
+      827.0
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  }
+}

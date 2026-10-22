@@ -1,0 +1,14 @@
+[
+  {
+    "source": "3ea20bb25922dc3d65add57c69979db2ea2953bb",
+    "sourcePath": "docs/reports/verse-batch6/server/set11-2026-10-21.md",
+    "localPath": "docs/reports/verse-batch6/imac/evidence/server-review-3ea20bb2/set11-2026-10-21.md",
+    "sha256": "611670fd7f357143d24fb85c1df6fd44b30771af3fefd0e580c73c44b821fcfb"
+  },
+  {
+    "source": "3ea20bb25922dc3d65add57c69979db2ea2953bb",
+    "sourcePath": "docs/reports/verse-batch6/server/evidence/set11-tests.txt",
+    "localPath": "docs/reports/verse-batch6/imac/evidence/server-review-3ea20bb2/set11-tests.txt",
+    "sha256": "24d07ffb4a8051d2ac1154b6723aa0729d755c3a85cc79a5e8f61a5922dc326c"
+  }
+]

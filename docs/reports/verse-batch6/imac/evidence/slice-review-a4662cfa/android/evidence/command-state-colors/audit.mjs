@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url),postcss=require('../../../../../../rora-frontend/node_modules/postcss');
+const base='33140e421e87ad3996753f6cf3daf07f6f0194b3',file='rora-frontend/src/verse-channel-hub.css';
+const prior=execFileSync('git',['show',`${base}:${file}`],{encoding:'utf8'});
+const current=fs.readFileSync(file,'utf8');const map=JSON.parse(fs.readFileSync(new URL('color-map.json',import.meta.url),'utf8'));
+const ast=postcss.parse(current);let i=0;
+ast.walkDecls(d=>{const row=map[i];if(row&&d.parent.selector===row.selector&&d.prop===row.prop&&d.value===row.after){d.value=row.before;i++;}});
+if(i!==map.length||ast.toString().replace(/\r\n/g,'\n')!==prior)throw Error('Fallback CSS differs from reviewed source');
+const tokens=[...new Set(map.flatMap(r=>[...r.after.matchAll(/--cmd-scheme-[\w-]+/g)].map(m=>m[0])))];
+const reader=fs.readFileSync('rora-frontend/src/verse-reader-phone.css','utf8');for(const t of tokens)if(!reader.includes(t+':'))throw Error('Missing Reader token '+t);
+const report={base,declarations:map.length,colorDeclarations:map.filter(r=>r.prop!=='opacity').length,opacityDeclarations:map.filter(r=>r.prop==='opacity').length,fallbackCssEqual:true,tokens,scope:'.rd-command-page .v-command-panel inside max-width:599.98px',geometryChanged:false,fontsChanged:false};
+fs.writeFileSync(new URL('static-audit.json',import.meta.url),JSON.stringify(report,null,2)+'\n');process.stdout.write(JSON.stringify(report));

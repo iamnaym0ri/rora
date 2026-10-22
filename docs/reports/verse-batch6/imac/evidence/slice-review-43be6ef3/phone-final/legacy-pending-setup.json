@@ -1,0 +1,13 @@
+{
+  "installed": true,
+  "exactEntry": "capacitor://b6-reader-fixture.local/assets/index-DP0ids28.js",
+  "paths": [
+    "/verses/9708/design/visuals",
+    "/verses/9709/design/visuals",
+    "/verses/9708/recipeState",
+    "/verses/9709/recipeState"
+  ],
+  "method": "GET only",
+  "originalTransportGuardRetained": true,
+  "bindingNotAdded": true
+}

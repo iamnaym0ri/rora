@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "started": {
+  "forward-8100": 45162,
+  "forward-9100": 45163,
+  "wda-runner": 45164
+ },
+ "wda": {
+  "ready": true,
+  "ios": {
+   "ip": "192.168.88.163"
+  },
+  "build": "16.15.0"
+ },
+ "log": "/Users/josh/.local/share/rora-ios-device/logs/wda-runner.log"
+}

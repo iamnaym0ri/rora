@@ -1,0 +1,21 @@
+{
+  "androidDirectlyViewed": [
+    "daylight-100-insights",
+    "daylight-100-moderation",
+    "daylight-200-insights",
+    "daylight-200-moderation",
+    "night-100-insights",
+    "night-100-moderation",
+    "night-200-insights",
+    "night-200-moderation",
+    "daylight-100-states-scroll-2",
+    "daylight-200-states-scroll-6",
+    "night-200-states-scroll-4",
+    "night-100-state-samples"
+  ],
+  "all76CaptureHashesChecked": true,
+  "all56SurfaceMetricsChecked": true,
+  "observed": "Error explanation readable in both schemes at both scales; empty/notice/disabled/meta samples remain scheme-aware. Vertical crops are scroll positions, not horizontal clipping.",
+  "freshIPhone": false,
+  "limitation": "UI automation timed out twice; no iPhone install or physical colour capture."
+}

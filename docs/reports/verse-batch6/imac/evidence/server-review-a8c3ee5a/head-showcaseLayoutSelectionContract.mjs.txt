@@ -1,0 +1,11 @@
+  ✓ server and client register the exact same three layouts
+  ✓ only absence compatibility-defaults to Home Rail
+  ✓ all registered ids validate and all other semantic ids fail closed
+  ✓ a Showcase layout cannot be applied to another recipe
+  ✓ the existing runtime_flags coordinate persists only active Showcase instances
+  ✓ durable reads default absent values and bound corrupt values
+  ✓ one host owns runtime and roots contain presentation only
+  ✓ Creator, create writer, generic projection, and public wall use the durable coordinate
+  ✓ discussion capabilities, canonical public query, and generation guards reach the surface
+
+Showcase layout selection contract — 9/9 passed

@@ -1,0 +1,96 @@
+TAP version 13
+# Subtest: inspect is public-safe and reports an eligible unbound canary
+ok 1 - inspect is public-safe and reports an eligible unbound canary
+  ---
+  duration_ms: 2.386369
+  type: 'test'
+  ...
+# Subtest: bind derives the exact final contract, preserves sibling flags, and replays once
+ok 2 - bind derives the exact final contract, preserves sibling flags, and replays once
+  ---
+  duration_ms: 2.966459
+  type: 'test'
+  ...
+# Subtest: unknown, provisional, wrong-schema, draft, deprecated, and test-only contracts fail closed
+ok 3 - unknown, provisional, wrong-schema, draft, deprecated, and test-only contracts fail closed
+  ---
+  duration_ms: 1.422619
+  type: 'test'
+  ...
+# Subtest: wrong Verse classes and recipe identities refuse before mutation
+ok 4 - wrong Verse classes and recipe identities refuse before mutation
+  ---
+  duration_ms: 1.294337
+  type: 'test'
+  ...
+# Subtest: compatible dormant values require acknowledgement; unbind preserves their Config Core region
+ok 5 - compatible dormant values require acknowledgement; unbind preserves their Config Core region
+  ---
+  duration_ms: 2.83929
+  type: 'test'
+  ...
+# Subtest: seal, suspend, and resume preserve coordinates and seal lineage; ordinary unbind stays forbidden
+ok 6 - seal, suspend, and resume preserve coordinates and seal lineage; ordinary unbind stays forbidden
+  ---
+  duration_ms: 1.647905
+  type: 'test'
+  ...
+# Subtest: rotation is sealed-only, stale-safe, successor-registered, and returns to testing
+ok 7 - rotation is sealed-only, stale-safe, successor-registered, and returns to testing
+  ---
+  duration_ms: 0.826858
+  type: 'test'
+  ...
+# Subtest: incompatible durable overrides block rotation with zero mutation
+ok 8 - incompatible durable overrides block rotation with zero mutation
+  ---
+  duration_ms: 0.504149
+  type: 'test'
+  ...
+# Subtest: concurrent changed seal contenders produce one winner
+ok 9 - concurrent changed seal contenders produce one winner
+  ---
+  duration_ms: 0.917434
+  type: 'test'
+  ...
+# Subtest: audit failure creates no partial lifecycle mutation
+ok 10 - audit failure creates no partial lifecycle mutation
+  ---
+  duration_ms: 2.327643
+  type: 'test'
+  ...
+# Subtest: production Command/runtime resolution treats testing and sealed as live, suspended and unbound as absent
+ok 11 - production Command/runtime resolution treats testing and sealed as live, suspended and unbound as absent
+  ---
+  duration_ms: 8.762045
+  type: 'test'
+  ...
+# Subtest: the public recipe projection and CLI contain no client binding writer
+ok 12 - the public recipe projection and CLI contain no client binding writer
+  ---
+  duration_ms: 7.95402
+  type: 'test'
+  ...
+# Subtest: the current persisted binding is numeric while the contract-facing binding remains unchanged
+ok 13 - the current persisted binding is numeric while the contract-facing binding remains unchanged
+  ---
+  duration_ms: 0.127857
+  type: 'test'
+  ...
+[20:41:07.890] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "b6-review.invalid"
+    requestTimeoutMs: 10000
+[20:41:08.007] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58.446799

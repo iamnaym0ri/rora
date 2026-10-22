@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "elements": [
+  {
+   "id": "BC050000-0000-0000-E56E-010000000000",
+   "label": "Back to archive",
+   "rect": {
+    "y": 84,
+    "x": 16,
+    "width": 139,
+    "height": 44
+   }
+  }
+ ]
+}

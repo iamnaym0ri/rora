@@ -1,0 +1,23 @@
+from matrix import *
+layout,palette='cabinet','whiteCube';prefix='E-'+layout+'-'+palette
+origin=json.loads((E/(prefix+'-origin.json')).read_text());position=json.loads((E/(prefix+'-gallery-before.json')).read_text())
+assert read("return location.pathname.includes('gallery-cabinet-whitecube')&&new URLSearchParams(location.search).get('work')==='8102'&&visualViewport.height===innerHeight;")
+scale(200);keyboard(prefix+'-discussion-200',selector('textarea[aria-label="Add to the discussion"]'),'.sw-phone')
+tap(selector('[data-role=showcase-discussion] button[aria-label="Reply"]'));keyboard(prefix+'-reply-200',selector('textarea[aria-label="Write a reply"]'),'.sw-phone');tap(label('Cancel reply'))
+scale(100);tap(label('Manage work'));snap(prefix+'-manage','[role=dialog]');tap(label('Close Manage work'))
+tap(selector('.sw-phone-chrome button'));time.sleep(.3)
+restored=read('return {vertical:document.querySelector("[data-showcase-scroll-owner]").scrollTop,horizontal:document.querySelector(".sw-phone-works")?.scrollLeft};');save(prefix+'-gallery-return',{'before':position,'after':restored})
+cmd('showcase:new-work','Add a new work');tap(tb('Advanced details'))
+for size in [100,200]:
+ scale(size);snap(prefix+'-editor-'+str(size),'.sw-compose')
+ fields=read('return [...document.querySelectorAll(".sw-compose input:not([type=file]):not([type=checkbox]),.sw-compose textarea")].map(e=>e.id);')
+ for id in fields if layout=='homeRail' else [x for x in fields if x in ['sw-compose-title','sw-compose-process']]:keyboard(prefix+'-'+id+'-'+str(size),'document.getElementById('+json.dumps(id)+')','.sw-phone')
+tap(label('Close editor and keep draft'));scale(100)
+cmd('showcase:edit-statement','Edit wall statement')
+for size in [100,200]:scale(size);keyboard(prefix+'-statement-'+str(size),selector('#sw-wall-statement'),'.sw-phone')
+tap(label('Close statement and keep draft'));scale(100)
+cmd('design:studio','Design Studio')
+for size in [100,200]:scale(size);snap(prefix+'-studio-'+str(size),'.rd-studio-page')
+scale(100);tap(label('Open design map'));tap(selector('button[data-section="wall_canvas"]'));tap(tb('Edit'))
+for size in [100,200]:scale(size);keyboard(prefix+'-studio-color-'+str(size),selector('.dsx-prop[data-property="wallBackground"] .stc-hex input'),'.rd-studio-page')
+tap(label('Close Design Studio'));leave(prefix,origin)

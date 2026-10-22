@@ -1,0 +1,13 @@
+{
+  "reviewed": "a4662cfa6fda4b5117abdebb01bfd3ccd45fb9e2",
+  "product": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+  "native": "1a00eb448dc2ff5ff0695c1a3799c8689ed527c8",
+  "composition": "b77481c66b2d55e2f8064bde799d6760c5d2048b",
+  "trees": {
+    "rora-frontend/src": "e55be25b317d39e270f998c810a935618beb7458",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "backend-logic": "531a72a7569ee33a07e92eb770fb3a400d9c6396",
+    "shared": "2085d9d06945939de40b2b2005f0ec8b1937a4cf"
+  },
+  "nativeEqual": true
+}

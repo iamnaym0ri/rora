@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-c9963f51
+
+{"surface":"Main DM inline","status":400,"body":{"code":"invalid_media_bytes","message":"This file could not be safely processed. Use a supported image or attachment.","reason":"content_inspection","definite":true,"operation":{"state":"not_committed"}}}
+{"surface":"Look Into inline","status":400,"body":{"code":"invalid_media_bytes","message":"This file could not be safely processed. Use a supported image or attachment.","reason":"content_inspection","error":"This file could not be safely processed. Use a supported image or attachment."}}
+{"surface":"group avatar update","status":400,"body":{"code":"invalid_media_bytes","message":"This file could not be safely processed. Use a supported image or attachment.","reason":"content_inspection"},"metadataWrites":[{"threadId":"77","title":"Renamed fixture"}]}
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  05:11:58
+   Duration  2.58s (transform 1.61s, setup 0ms, import 1.23s, tests 1.13s, environment 0ms)

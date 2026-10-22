@@ -1,0 +1,264 @@
+  ✓ server and client register the exact same three layouts
+  ✓ only absence compatibility-defaults to Home Rail
+  ✓ all registered ids validate and all other semantic ids fail closed
+  ✓ a Showcase layout cannot be applied to another recipe
+  ✓ the existing runtime_flags coordinate persists only active Showcase instances
+  ✓ durable reads default absent values and bound corrupt values
+  ✓ one host owns runtime and roots contain presentation only
+  ✓ Creator, create writer, generic projection, and public wall use the durable coordinate
+  ✗ discussion capabilities, canonical public query, and generation guards reach the surface
+      AssertionError [ERR_ASSERTION]: The input did not match the regular expression /canComment: data\.capabilities\?\.canComment === true/. Input:
+
+'// SHOWCASE — runtime hook (gallery_showcase.showcase_wall).\n' +
+  '//\n' +
+  '// The single place the wall talks to the server. It consumes the canonical\n' +
+  '// Showcase runtime boundary and nothing else: no personalized social feed, no\n' +
+  '// generic post writer, no client-side authority inference. Management actions\n' +
+  '// come from `runtime.capabilities`, the lead Work comes from\n' +
+  '// `runtime.summary.featuredWorkId`, and Work media is whatever descriptor the\n' +
+  '// server projected — this module never builds a media URL of its own.\n' +
+  '\n' +
+  'import { useCallback, useEffect, useMemo, useRef, useState } from "react";\n' +
+  'import axios from "../../../axios.jsx";\n' +
+  'import {\n' +
+  '  canonicalShowcaseSection,\n' +
+  '  mergeShowcasePages,\n' +
+  '  nextShowcaseHistoryState,\n' +
+  '  normalizeRuntimeWork,\n' +
+  '  normalizeRuntimeWorks,\n' +
+  '  parseShowcaseUrl,\n' +
+  '  writeShowcaseUrl,\n' +
+  '} from "./showcaseRuntimeModel.js";\n' +
+  '\n' +
+  'const PAGE_SIZE = 24;\n' +
+  '\n' +
+  'function uuid() {\n' +
+  '  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();\n' +
+  '  // Deterministic-shape fallback for environments without crypto.randomUUID.\n' +
+  '  const hex = "0123456789abcdef";\n' +
+  '  let out = "";\n' +
+  '  for (let i = 0; i < 36; i += 1) {\n' +
+  '    if (i === 8 || i === 13 || i === 18 || i === 23) out += "-";\n' +
+  '    else if (i === 14) out += "4";\n' +
+  '    else if (i === 19) out += hex[(Math.floor(Math.random() * 16) & 0x3) | 0x8];\n' +
+  '    else out += hex[Math.floor(Math.random() * 16)];\n' +
+  '  }\n' +
+  '  return out;\n' +
+  '}\n' +
+  '\n' +
+  'function errorMessage(err, fallback) {\n' +
+  '  return err?.response?.data?.error || err?.message || fallback;\n' +
+  '}\n' +
+  '\n' +
+  'function errorCode(err) {\n' +
+  '  return err?.response?.data?.code || "";\n' +
+  '}\n' +
+  '\n' +
+  'function isCancelledRequest(err) {\n' +
+  '  return err?.name === "CanceledError" || err?.name === "AbortError" || err?.code === "ERR_CANCELED";\n' +
+  '}\n' +
+  '\n' +
+  '/**\n' +
+  ' * @param {object} options\n' +
+  ' * @param {number|string|null} options.verseId  authenticated Verse coordinate\n' +
+  ' * @param {string|null} options.publicSlug      public wall slug (read-only mode)\n' +
+  ' */\n' +
+  'export default function useShowcaseRuntime({ verseId = null, publicSlug = null } = {}) {\n' +
+  '  const isPublic = Boolean(publicSlug);\n' +
+  '  const base = isPublic\n' +
+  '    ? `/verses/showcase/public/${encodeURIComponent(String(publicSlug))}`\n' +
+  '    : `/verses/${encodeURIComponent(String(verseId ?? ""))}/showcase`;\n' +
+  '  const ready = isPublic ? Boolean(publicSlug) : Boolean(verseId);\n' +
+  '\n' +
+  '  const [runtime, setRuntime] = useState(null);\n' +
+  '  const [works, setWorks] = useState([]);\n' +
+  '  const [cursor, setCursor] = useState(null);\n' +
+  '  const [loading, setLoading] = useState(true);\n' +
+  '  const [loadingMore, setLoadingMore] = useState(false);\n' +
+  '  const [error, setError] = useState("");\n' +
+  '  const collectionGenerationRef = useRef(0);\n' +
+  '  const collectionAbortRef = useRef(null);\n' +
+  '\n' +
+  '  const beginCollectionRequest = useCallback(() => {\n' +
+  '    collectionGenerationRef.current += 1;\n' +
+  '    collectionAbortRef.current?.abort();\n' +
+  '    const controller = new AbortController();\n' +
+  '    collectionAbortRef.current = controller;\n' +
+  '    return { controller, generation: collectionGenerationRef.current };\n' +
+  '  }, []);\n' +
+  '\n' +
+  '  const isCurrentCollectionRequest = useCallback(\n' +
+  '    ({ controller, generation }) => !controller.signal.aborted && generation === collectionGenerationRef.current,\n' +
+  '    [],\n' +
+  '  );\n' +
+  '\n' +
+  '  // ── URL-owned navigation state ────────────────────────────────────────────\n' +
+  '  const initialUrl = useMemo(\n' +
+  '    () => parseShowcaseUrl(typeof window === "undefined" ? "" : window.location.search),\n' +
+  '    [],\n' +
+  '  );\n' +
+  '  const [section, setSectionState] = useState(initialUrl.section);\n' +
+  '  const [seriesKey, setSeriesKeyState] = useState(initialUrl.seriesKey);\n' +
+  '  const [workId, setWorkIdState] = useState(initialUrl.workId);\n' +
+  '  const [composer, setComposer] = useState(null);\n' +
+  '\n' +
+  '  const navRef = useRef({ section: initialUrl.section, seriesKey: initialUrl.seriesKey, workId: initialUrl.workId });\n' +
+  '  navRef.current = { section, seriesKey, workId };\n' +
+  '\n' +
+  '  const applyUrl = useCallback((next, { replace = false } = {}) => {\n' +
+  '    if (typeof window === "undefined") return;\n' +
+  '    const target = writeShowcaseUrl(window.location.href, next);\n' +
+  '    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;\n' +
+  '    if (target === current && !replace) return;\n' +
+  '    const state = nextShowcaseHistoryState(window.history.state, replace);\n' +
+  '    try {\n' +
+  '      if (replace) window.history.replaceState(state, "", target);\n' +
+  '      else window.history.pushState(state, "", target);\n' +
+  '    } catch {\n' +
+  '      /* history API unavailable — navigation stays in-memory only */\n' +
+  '    }\n' +
+  '  }, []);\n' +
+  '\n' +
+  '  // Canonicalize the entry URL once, so a `?focusPostId=` share link and a\n' +
+  '  // legacy `?section=sets` both become the durable coordinates immediately.\n' +
+  '  useEffect(() => {\n' +
+  '    applyUrl(navRef.current, { replace: true });\n' +
+  '  }, [applyUrl]);\n' +
+  '\n' +
+  '  useEffect(() => {\n' +
+  '    if (typeof window === "undefined") return undefined;\n' +
+  '    const onPopState = () => {\n' +
+  '      const parsed = parseShowcaseUrl(window.location.search);\n' +
+  '      setSectionState(parsed.section);\n' +
+  '      setSeriesKeyState(parsed.seriesKey);\n' +
+  '      setWorkIdState(parsed.workId);\n' +
+  '      setComposer(null);\n' +
+  '    };\n' +
+  '    window.addEventListener("popstate", onPopState);\n' +
+  '    return () => window.removeEventListener("popstate", onPopState);\n' +
+  '  }, []);\n' +
+  '\n' +
+  '  const navigate = useCallback((patch, { replace = false } = {}) => {\n' +
+  '    const next = { ...navRef.current, ...patch };\n' +
+  '    next.section = canonicalShowcaseSection(next.section) || "wall";\n' +
+  '    navRef.current = next;\n' +
+  '    setSectionState(next.section);\n' +
+  '    setSeriesKeyState(next.seriesKey || "all");\n' +
+  '    setWorkIdState(next.workId || null);\n' +
+  '    applyUrl(next, { replace });\n' +
+  '  }, [applyUrl]);\n' +
+  '\n' +
+  '  // ── Reads ─────────────────────────────────────────────────────────────────\n' +
+  '  const seriesLabel = useMemo(() => {\n' +
+  '    if (!seriesKey || seriesKey === "all") return null;\n' +
+  '    const facet = (runtime?.summary?.series || []).find(\n' +
+  '      (row) => String(row?.series || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") === seriesKey,\n' +
+  '    );\n' +
+  '    return facet ? String(facet.series) : null;\n' +
+  '  }, [seriesKey, runtime?.summary?.series]);\n' +
+  '\n' +
+  '  const load = useCallback(async () => {\n' +
+  '    if (!ready) return;\n' +
+  '    const request = beginCollectionRequest();\n' +
+  '    setLoading(true);\n' +
+  '    setError("");\n' +
+  '    try {\n' +
+  '      if (isPublic) {\n' +
+  '        const res = await axios.get(`${base}/wall`, {\n' +
+  '          params: { limit: PAGE_SIZE }, signal: request.controller.signal,\n' +
+  '        });\n' +
+  '        if (!isCurrentCollectionRequest(request)) return;\n' +
+  '        const data = res.data || {};\n' +
+  '        setRuntime({\n' +
+  '          identity: data.identity, summary: data.summary,\n' +
+  '          capabilities: data.capabilities, viewer: data.viewer,\n' +
+  '          presentation: data.presentation || null,\n' +
+  '          layoutKey: data.layoutKey || null,\n' +
+  '          share: { slug: data.verseSlug, wallPath: `/showcase/${data.verseSlug}`, publiclyReadable: true },\n' +
+  '          setup: [],\n' +
+  '        });\n' +
+  '        setWorks(normalizeRuntimeWorks(data.works));\n' +
+  '        setCursor(data.nextCursor || null);\n' +
+  '      } else {\n' +
+  '        const [runtimeRes, worksRes] = await Promise.all([\n' +
+  '          axios.get(`${base}/runtime`, { signal: request.controller.signal }),\n' +
+  '          axios.get(`${base}/works`, { params: { limit: PAGE_SIZE }, signal: request.controller.signal }),\n' +
+  '        ]);\n' +
+  '        if (!isCurrentCollectionRequest(request)) return;\n' +
+  '        setRuntime(runtimeRes.data?.runtime || null);\n' +
+  '        setWorks(normalizeRuntimeWorks(worksRes.data?.works));\n' +
+  '        setCursor(worksRes.data?.nextCursor || null);\n' +
+  '      }\n' +
+  '    } catch (err) {\n' +
+  '      if (isCurrentCollectionRequest(request) && !isCancelledRequest(err)) {\n' +
+  '        setError(errorMessage(err, "Could not load this wall."));\n' +
+  '      }\n' +
+  '    } finally {\n' +
+  '      if (isCurrentCollectionRequest(request)) setLoading(false);\n' +
+  '    }\n' +
+  '  }, [ready, isPublic, base, beginCollectionRequest, isCurrentCollectionRequest]);\n' +
+  '\n' +
+  '  useEffect(() => {\n' +
+  '    void load();\n' +
+  '    return () => {\n' +
+  '      collectionGenerationRef.current += 1;\n' +
+  '      collectionAbortRef.current?.abort();\n' +
+  '    };\n' +
+  '  }, [load]);\n' +
+  '\n' +
+  '  // A series filter is a server query, not a client slice, so a filtered view is\n' +
+  '  // complete across the whole Verse rather than only across loaded works.\n' +
+  '  const applySeriesFilter = useCallback(async (nextKey, label) => {\n' +
+  '    navigate({ seriesKey: nextKey, workId: null });\n' +
+  '    if (!ready) return;\n' +
+  '    const request = beginCollectionRequest();\n' +
+  '    setLoading(true);\n' +
+  '    setError("");\n' +
+  '    try {\n' +
+  '      const path = isPublic ? `${base}/wall` : `${base}/works`;\n' +
+  '      const res = await axios.get(path, {\n' +
+  '        params: { limit: PAGE_SIZE, ...(nextKey && nextKey !== "all" && label ? { series: label } : {}) },\n' +
+  '        signal: request.controller.signal,\n' +
+  '      });\n' +
+  '      if (!isCurrentCollectionRequest(request)) return;\n' +
+  '      setWorks(normalizeRuntimeWorks(res.data?.works));\n' +
+  '      setCursor(res.data?.nextCursor || null);\n' +
+  '    } catch (err) {\n' +
+  '      if (isCurrentCollectionRequest(request) && !isCancelledRequest(err)) {\n' +
+  '        setError(errorMessage(err, "Could not load this set of works."));\n' +
+  '      }\n' +
+  '    } finally {\n' +
+  '      if (isCurrentCollectionRequest(request)) setLoading(false);\n' +
+  '    }\n' +
+  '  }, [navigate, ready, isPublic, base, beginCollectionRequest, isCurrentCollectionRequest]);\n' +
+  '\n' +
+  '  const loadMore = useCallback(async () => {\n' +
+  '    if (!cursor || loadingMore) return;\n' +
+  '    const request = beginCollectionRequest();\n' +
+  '    setLoadingMore(true);\n' +
+  '    try {\n' +
+  '      const path = isPublic ? `${base}/wall` : `${base}/works`;\n' +
+  '      const res = await axios.get(path, {\n' +
+  '        params: { limit: PAGE_SIZE, cursor, ...(seriesLabel ? { series: seriesLabel } : {}) },\n' +
+  '        signal: request.controller.signal,\n' +
+  '      });\n' +
+  '      if (!isCurrentCollectionRequest(request)) return;\n' +
+  '      setWorks((prev) => mergeShowcasePages(prev, normalizeRuntimeWorks(res.data?.works)));\n' +
+  '      setCursor(res.data?.nextCursor || null);\n' +
+  '    } catch (err) {\n' +
+  '      if (isCurrentCollectionRequest(request) && !isCancelledRequest(err)) {\n' +
+  '        setError(errorMessage(err, "Could not load more works."));\n' +
+  '      }\n' +
+  '    } finally {\n' +
+  '      if (isCurrentCollectionRequest(request)) setLoadingMore(false);\n' +
+  '    }\n' +
+  '  }, [cursor, loadingMore, isPublic, base, seriesLabel, begin'... 8751 more characters
+
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/showcaseLayoutSelectionContract.mjs:139:10
+    at test (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/showcaseLayoutSelectionContract.mjs:47:9)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-dec33f21/backend-logic/tests/showcaseLayoutSelectionContract.mjs:136:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Showcase layout selection contract — 8/9 passed

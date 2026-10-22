@@ -1,0 +1,153 @@
+{
+  "contrastMeasured": false,
+  "at": "2026-10-21T22:25:25.583Z",
+  "method": "Native screenshot and touch; Inspector measurements",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard-member/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "overlays": [],
+  "field": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    },
+    "label": "Verse menu"
+  },
+  "rows": [
+    {
+      "tag": "BUTTON",
+      "class": "rd-btn",
+      "text": "Back to Verse",
+      "r": {
+        "x": 12,
+        "y": 65,
+        "width": 66,
+        "height": 44,
+        "top": 65,
+        "right": 78,
+        "bottom": 109,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Back to Verse"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-section-btn is-active",
+      "text": "You & this Verse",
+      "r": {
+        "x": 12,
+        "y": 139,
+        "width": 390,
+        "height": 68.796875,
+        "top": 139,
+        "right": 402,
+        "bottom": 207.796875,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-section-btn ",
+      "text": "Your resources",
+      "r": {
+        "x": 12,
+        "y": 211.796875,
+        "width": 390,
+        "height": 68.796875,
+        "top": 211.796875,
+        "right": 402,
+        "bottom": 280.59375,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-section-btn ",
+      "text": "People",
+      "r": {
+        "x": 12,
+        "y": 284.59375,
+        "width": 390,
+        "height": 68.796875,
+        "top": 284.59375,
+        "right": 402,
+        "bottom": 353.390625,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-section-btn v-command-panel-index-exit",
+      "text": "Exit Verse",
+      "r": {
+        "x": 12,
+        "y": 369.390625,
+        "width": 390,
+        "height": 68.796875,
+        "top": 369.390625,
+        "right": 402,
+        "bottom": 438.1875,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": "Exit Verse"
+    },
+    {
+      "tag": "BUTTON",
+      "class": "v-command-panel-section-btn",
+      "text": "Colour state samples",
+      "r": {
+        "x": 12,
+        "y": 442.1875,
+        "width": 390,
+        "height": 68.796875,
+        "top": 442.1875,
+        "right": 402,
+        "bottom": 510.984375,
+        "left": 12
+      },
+      "font": "Archivo, system-ui, sans-serif",
+      "label": null
+    }
+  ],
+  "overflow": [],
+  "contrast": [],
+  "contrastRows": [],
+  "images": [],
+  "inert": true,
+  "controlsCSS": [],
+  "text": "Kiln Assembly\nYou & this Verse\nYour resources\nPeople\nExit Verse\nColour state samples",
+  "formTargets": []
+}

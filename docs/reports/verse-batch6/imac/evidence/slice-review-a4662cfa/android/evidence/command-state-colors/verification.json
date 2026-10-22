@@ -1,0 +1,2077 @@
+{
+  "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+  "reviewedSource": "33140e421e87ad3996753f6cf3daf07f6f0194b3",
+  "reviewSource": "b10e91595f59b9116263533ead6d753304254073",
+  "trees": {
+    "rora-frontend": "900d0bd6475fadd55124524ee8463fe2eb4c0961",
+    "rora-frontend/src": "e55be25b317d39e270f998c810a935618beb7458",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "531a72a7569ee33a07e92eb770fb3a400d9c6396",
+    "shared": "2085d9d06945939de40b2b2005f0ec8b1937a4cf"
+  },
+  "productDelta": [
+    "rora-frontend/src/verse-channel-hub.css",
+    "rora-frontend/src/verse-reader-phone.css"
+  ],
+  "staticAudit": {
+    "base": "33140e421e87ad3996753f6cf3daf07f6f0194b3",
+    "declarations": 362,
+    "colorDeclarations": 348,
+    "opacityDeclarations": 14,
+    "fallbackCssEqual": true,
+    "tokens": [
+      "--cmd-scheme-danger-text",
+      "--cmd-scheme-danger-line",
+      "--cmd-scheme-danger-surface",
+      "--cmd-scheme-panel",
+      "--cmd-scheme-elevated",
+      "--cmd-scheme-info-text",
+      "--cmd-scheme-info-line",
+      "--cmd-scheme-text-opacity",
+      "--cmd-scheme-line",
+      "--cmd-scheme-success-line",
+      "--cmd-scheme-success-surface",
+      "--cmd-scheme-success-text",
+      "--cmd-scheme-warning-line",
+      "--cmd-scheme-warning-surface",
+      "--cmd-scheme-info-surface",
+      "--cmd-scheme-text",
+      "--cmd-scheme-meta",
+      "--cmd-scheme-warning-text",
+      "--cmd-scheme-shadow",
+      "--cmd-scheme-wash-0_035",
+      "--cmd-scheme-shade-0_62",
+      "--cmd-scheme-wash-0_055",
+      "--cmd-scheme-shade-0_08",
+      "--cmd-scheme-shade-0_68",
+      "--cmd-scheme-wash-0_075",
+      "--cmd-scheme-shade-0_88",
+      "--cmd-scheme-shade-0_84",
+      "--cmd-scheme-shade-0_74",
+      "--cmd-scheme-shade-0_72"
+    ],
+    "scope": ".rd-command-page .v-command-panel inside max-width:599.98px",
+    "geometryChanged": false,
+    "fontsChanged": false
+  },
+  "sweeps": [
+    {
+      "palette": "night",
+      "scale": 100,
+      "browser": {
+        "surfaces": 14,
+        "textRoles": 292,
+        "minimumContrast": 7.588171509718246,
+        "stateMinimum": 9.679464529046758,
+        "failedBodies": [
+          {
+            "page": "insights",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 14.05785362001469
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 11.955584988039138
+              },
+              {
+                "text": "Try again",
+                "ratio": 15.271975918448973
+              }
+            ]
+          },
+          {
+            "page": "moderation",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 14.05785362001469
+              },
+              {
+                "text": "The service read returned an invalid response.",
+                "ratio": 11.955584988039138
+              },
+              {
+                "text": "Try again",
+                "ratio": 15.271975918448973
+              }
+            ]
+          },
+          {
+            "page": "diagnostics",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 14.05785362001469
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 11.955584988039138
+              },
+              {
+                "text": "Try again",
+                "ratio": 15.271975918448973
+              }
+            ]
+          }
+        ]
+      },
+      "A16": {
+        "surfaces": 14,
+        "textRoles": 292,
+        "minimumContrast": 7.588171509718246,
+        "stateMinimum": 9.679464529046758,
+        "failedBodies": [
+          {
+            "page": "insights",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 14.05785362001469
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 11.955584988039138
+              },
+              {
+                "text": "Try again",
+                "ratio": 15.271975918448973
+              }
+            ]
+          },
+          {
+            "page": "moderation",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 14.05785362001469
+              },
+              {
+                "text": "The service read returned an invalid response.",
+                "ratio": 11.955584988039138
+              },
+              {
+                "text": "Try again",
+                "ratio": 15.271975918448973
+              }
+            ]
+          },
+          {
+            "page": "diagnostics",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 14.05785362001469
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 11.955584988039138
+              },
+              {
+                "text": "Try again",
+                "ratio": 15.271975918448973
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "palette": "night",
+      "scale": 200,
+      "browser": {
+        "surfaces": 14,
+        "textRoles": 292,
+        "minimumContrast": 7.588171509718246,
+        "stateMinimum": 9.679464529046758,
+        "failedBodies": [
+          {
+            "page": "insights",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 14.05785362001469
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 11.955584988039138
+              },
+              {
+                "text": "Try again",
+                "ratio": 15.271975918448973
+              }
+            ]
+          },
+          {
+            "page": "moderation",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 14.05785362001469
+              },
+              {
+                "text": "The service read returned an invalid response.",
+                "ratio": 11.955584988039138
+              },
+              {
+                "text": "Try again",
+                "ratio": 15.271975918448973
+              }
+            ]
+          },
+          {
+            "page": "diagnostics",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 14.05785362001469
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 11.955584988039138
+              },
+              {
+                "text": "Try again",
+                "ratio": 15.271975918448973
+              }
+            ]
+          }
+        ]
+      },
+      "A16": {
+        "surfaces": 14,
+        "textRoles": 292,
+        "minimumContrast": 7.588171509718246,
+        "stateMinimum": 9.679464529046758,
+        "failedBodies": [
+          {
+            "page": "insights",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 14.05785362001469
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 11.955584988039138
+              },
+              {
+                "text": "Try again",
+                "ratio": 15.271975918448973
+              }
+            ]
+          },
+          {
+            "page": "moderation",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 14.05785362001469
+              },
+              {
+                "text": "The service read returned an invalid response.",
+                "ratio": 11.955584988039138
+              },
+              {
+                "text": "Try again",
+                "ratio": 15.271975918448973
+              }
+            ]
+          },
+          {
+            "page": "diagnostics",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 14.05785362001469
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 11.955584988039138
+              },
+              {
+                "text": "Try again",
+                "ratio": 15.271975918448973
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "palette": "daylight",
+      "scale": 100,
+      "browser": {
+        "surfaces": 14,
+        "textRoles": 292,
+        "minimumContrast": 6.335254920229143,
+        "stateMinimum": 8.732044284818445,
+        "failedBodies": [
+          {
+            "page": "insights",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 13.4395585001354
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 12.370246552124275
+              },
+              {
+                "text": "Try again",
+                "ratio": 14.379232392616274
+              }
+            ]
+          },
+          {
+            "page": "moderation",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 13.4395585001354
+              },
+              {
+                "text": "The service read returned an invalid response.",
+                "ratio": 12.370246552124275
+              },
+              {
+                "text": "Try again",
+                "ratio": 14.379232392616274
+              }
+            ]
+          },
+          {
+            "page": "diagnostics",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 13.4395585001354
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 12.370246552124275
+              },
+              {
+                "text": "Try again",
+                "ratio": 14.379232392616274
+              }
+            ]
+          }
+        ]
+      },
+      "A16": {
+        "surfaces": 14,
+        "textRoles": 292,
+        "minimumContrast": 6.335254920229143,
+        "stateMinimum": 8.732044284818445,
+        "failedBodies": [
+          {
+            "page": "insights",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 13.4395585001354
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 12.370246552124275
+              },
+              {
+                "text": "Try again",
+                "ratio": 14.379232392616274
+              }
+            ]
+          },
+          {
+            "page": "moderation",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 13.4395585001354
+              },
+              {
+                "text": "The service read returned an invalid response.",
+                "ratio": 12.370246552124275
+              },
+              {
+                "text": "Try again",
+                "ratio": 14.379232392616274
+              }
+            ]
+          },
+          {
+            "page": "diagnostics",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 13.4395585001354
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 12.370246552124275
+              },
+              {
+                "text": "Try again",
+                "ratio": 14.379232392616274
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "palette": "daylight",
+      "scale": 200,
+      "browser": {
+        "surfaces": 14,
+        "textRoles": 292,
+        "minimumContrast": 6.335254920229143,
+        "stateMinimum": 8.732044284818445,
+        "failedBodies": [
+          {
+            "page": "insights",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 13.4395585001354
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 12.370246552124275
+              },
+              {
+                "text": "Try again",
+                "ratio": 14.379232392616274
+              }
+            ]
+          },
+          {
+            "page": "moderation",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 13.4395585001354
+              },
+              {
+                "text": "The service read returned an invalid response.",
+                "ratio": 12.370246552124275
+              },
+              {
+                "text": "Try again",
+                "ratio": 14.379232392616274
+              }
+            ]
+          },
+          {
+            "page": "diagnostics",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 13.4395585001354
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 12.370246552124275
+              },
+              {
+                "text": "Try again",
+                "ratio": 14.379232392616274
+              }
+            ]
+          }
+        ]
+      },
+      "A16": {
+        "surfaces": 14,
+        "textRoles": 292,
+        "minimumContrast": 6.335254920229143,
+        "stateMinimum": 8.732044284818445,
+        "failedBodies": [
+          {
+            "page": "insights",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 13.4395585001354
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 12.370246552124275
+              },
+              {
+                "text": "Try again",
+                "ratio": 14.379232392616274
+              }
+            ]
+          },
+          {
+            "page": "moderation",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 13.4395585001354
+              },
+              {
+                "text": "The service read returned an invalid response.",
+                "ratio": 12.370246552124275
+              },
+              {
+                "text": "Try again",
+                "ratio": 14.379232392616274
+              }
+            ]
+          },
+          {
+            "page": "diagnostics",
+            "roles": [
+              {
+                "text": "Couldn't load this",
+                "ratio": 13.4395585001354
+              },
+              {
+                "text": "Telemetry returned an invalid response.",
+                "ratio": 12.370246552124275
+              },
+              {
+                "text": "Try again",
+                "ratio": 14.379232392616274
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "captureProvenance": {
+    "night-100-index.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:34:35.672Z"
+    },
+    "night-100-overview.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:34:39.415Z"
+    },
+    "night-100-insights.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:34:45.288Z"
+    },
+    "night-100-logs.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:34:50.933Z"
+    },
+    "night-100-resources.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:34:56.795Z"
+    },
+    "night-100-recipe.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:35:02.453Z"
+    },
+    "night-100-analytics.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:35:08.102Z"
+    },
+    "night-100-members.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:35:13.679Z"
+    },
+    "night-100-moderation.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:35:19.267Z"
+    },
+    "night-100-design.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:35:24.827Z"
+    },
+    "night-100-setup.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:35:30.361Z"
+    },
+    "night-100-diagnostics.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:35:37.695Z"
+    },
+    "night-100-state-samples.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:35:43.730Z"
+    },
+    "night-100-states-scroll-1.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:35:46.782Z"
+    },
+    "night-100-states-scroll-2.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:35:49.710Z"
+    },
+    "night-100-states-scroll-3.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:35:52.683Z"
+    },
+    "night-100-identity-editor.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:36:00.531Z"
+    },
+    "night-200-index.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:36:14.410Z"
+    },
+    "night-200-overview.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:36:18.065Z"
+    },
+    "night-200-insights.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:36:23.870Z"
+    },
+    "night-200-logs.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:36:29.525Z"
+    },
+    "night-200-resources.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:36:35.167Z"
+    },
+    "night-200-recipe.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:36:40.615Z"
+    },
+    "night-200-analytics.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:36:45.993Z"
+    },
+    "night-200-members.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:36:51.859Z"
+    },
+    "night-200-moderation.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:36:57.692Z"
+    },
+    "night-200-design.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:37:05.018Z"
+    },
+    "night-200-setup.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:37:10.442Z"
+    },
+    "night-200-diagnostics.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:37:15.894Z"
+    },
+    "night-200-state-samples.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:37:21.745Z"
+    },
+    "night-200-states-scroll-1.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:37:24.684Z"
+    },
+    "night-200-states-scroll-2.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:37:27.589Z"
+    },
+    "night-200-states-scroll-3.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:37:30.435Z"
+    },
+    "night-200-states-scroll-4.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:37:33.392Z"
+    },
+    "night-200-states-scroll-5.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:37:36.452Z"
+    },
+    "night-200-states-scroll-6.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:37:39.376Z"
+    },
+    "night-200-states-scroll-7.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:37:42.277Z"
+    },
+    "night-200-identity-editor.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:37:53.625Z"
+    },
+    "daylight-100-index.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:38:09.208Z"
+    },
+    "daylight-100-overview.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:38:12.893Z"
+    },
+    "daylight-100-insights.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:38:18.288Z"
+    },
+    "daylight-100-logs.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:38:24.050Z"
+    },
+    "daylight-100-resources.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:38:30.030Z"
+    },
+    "daylight-100-recipe.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:38:35.575Z"
+    },
+    "daylight-100-analytics.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:38:41.273Z"
+    },
+    "daylight-100-members.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:38:46.841Z"
+    },
+    "daylight-100-moderation.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:38:52.241Z"
+    },
+    "daylight-100-design.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:38:58.020Z"
+    },
+    "daylight-100-setup.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:39:03.675Z"
+    },
+    "daylight-100-diagnostics.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:39:11.141Z"
+    },
+    "daylight-100-state-samples.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:39:17.261Z"
+    },
+    "daylight-100-states-scroll-1.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:39:20.140Z"
+    },
+    "daylight-100-states-scroll-2.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:39:23.195Z"
+    },
+    "daylight-100-states-scroll-3.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:39:26.086Z"
+    },
+    "daylight-100-identity-editor.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:39:33.790Z"
+    },
+    "daylight-200-index.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:39:47.889Z"
+    },
+    "daylight-200-overview.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:39:51.732Z"
+    },
+    "daylight-200-insights.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:39:57.241Z"
+    },
+    "daylight-200-logs.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:40:02.756Z"
+    },
+    "daylight-200-resources.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:40:08.231Z"
+    },
+    "daylight-200-recipe.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:40:13.759Z"
+    },
+    "daylight-200-analytics.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:40:19.207Z"
+    },
+    "daylight-200-members.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:40:24.622Z"
+    },
+    "daylight-200-moderation.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:40:32.224Z"
+    },
+    "daylight-200-design.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:40:37.672Z"
+    },
+    "daylight-200-setup.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:40:43.205Z"
+    },
+    "daylight-200-diagnostics.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:40:48.717Z"
+    },
+    "daylight-200-state-samples.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:40:54.582Z"
+    },
+    "daylight-200-states-scroll-1.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:40:57.575Z"
+    },
+    "daylight-200-states-scroll-2.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:41:00.538Z"
+    },
+    "daylight-200-states-scroll-3.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:41:03.587Z"
+    },
+    "daylight-200-states-scroll-4.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:41:06.936Z"
+    },
+    "daylight-200-states-scroll-5.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:41:09.914Z"
+    },
+    "daylight-200-states-scroll-6.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:41:12.871Z"
+    },
+    "daylight-200-states-scroll-7.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:41:15.772Z"
+    },
+    "daylight-200-identity-editor.png": {
+      "source": "f5e58bc76cb78325fad2ad48547226fac0f3d7e6",
+      "artifact": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+      "at": "2026-10-21T09:41:27.173Z"
+    }
+  },
+  "artifacts": {
+    "ordinarySha": "786497d376c46c9170efbffb01fec15821a34f7dced1bfc64c3b86cbee6ab404",
+    "fixtureSha": "5adf92ff6341fc01990d6843bb0b913fe220027042e5640b5568a6fd87266589",
+    "installedSha": "786497d376c46c9170efbffb01fec15821a34f7dced1bfc64c3b86cbee6ab404"
+  },
+  "checks": {
+    "passed": 394,
+    "names": [
+      "slice-review-33140e42.md validated",
+      "evidence/slice-review-33140e42/review-verification.json validated",
+      "evidence/slice-review-33140e42/expiry-verification.json validated",
+      "rora-frontend matches build",
+      "rora-frontend/src matches build",
+      "rora-frontend/android matches build",
+      "rora-frontend/ios matches build",
+      "backend-logic matches build",
+      "shared matches build",
+      "only two CSS product files",
+      "all Command literals mapped and fallback equal",
+      "night/100/browser all surfaces",
+      "night/100/browser/index containment",
+      "night/100/browser/index every text AA",
+      "night/100/browser/overview containment",
+      "night/100/browser/overview every text AA",
+      "night/100/browser/insights containment",
+      "night/100/browser/insights every text AA",
+      "night/100/browser/logs containment",
+      "night/100/browser/logs every text AA",
+      "night/100/browser/resources containment",
+      "night/100/browser/resources every text AA",
+      "night/100/browser/recipe containment",
+      "night/100/browser/recipe every text AA",
+      "night/100/browser/analytics containment",
+      "night/100/browser/analytics every text AA",
+      "night/100/browser/members containment",
+      "night/100/browser/members every text AA",
+      "night/100/browser/moderation containment",
+      "night/100/browser/moderation every text AA",
+      "night/100/browser/design containment",
+      "night/100/browser/design every text AA",
+      "night/100/browser/setup containment",
+      "night/100/browser/setup every text AA",
+      "night/100/browser/diagnostics containment",
+      "night/100/browser/diagnostics every text AA",
+      "night/100/browser/state-samples containment",
+      "night/100/browser/state-samples every text AA",
+      "night/100/browser/identity-editor containment",
+      "night/100/browser/identity-editor every text AA",
+      "night/100/A16 all surfaces",
+      "night/100/A16/index containment",
+      "night/100/A16/index every text AA",
+      "night/100/A16/overview containment",
+      "night/100/A16/overview every text AA",
+      "night/100/A16/insights containment",
+      "night/100/A16/insights every text AA",
+      "night/100/A16/logs containment",
+      "night/100/A16/logs every text AA",
+      "night/100/A16/resources containment",
+      "night/100/A16/resources every text AA",
+      "night/100/A16/recipe containment",
+      "night/100/A16/recipe every text AA",
+      "night/100/A16/analytics containment",
+      "night/100/A16/analytics every text AA",
+      "night/100/A16/members containment",
+      "night/100/A16/members every text AA",
+      "night/100/A16/moderation containment",
+      "night/100/A16/moderation every text AA",
+      "night/100/A16/design containment",
+      "night/100/A16/design every text AA",
+      "night/100/A16/setup containment",
+      "night/100/A16/setup every text AA",
+      "night/100/A16/diagnostics containment",
+      "night/100/A16/diagnostics every text AA",
+      "night/100/A16/state-samples containment",
+      "night/100/A16/state-samples every text AA",
+      "night/100/A16/identity-editor containment",
+      "night/100/A16/identity-editor every text AA",
+      "night/100/index A16 screenshot",
+      "night/100/overview A16 screenshot",
+      "night/100/insights A16 screenshot",
+      "night/100/logs A16 screenshot",
+      "night/100/resources A16 screenshot",
+      "night/100/recipe A16 screenshot",
+      "night/100/analytics A16 screenshot",
+      "night/100/members A16 screenshot",
+      "night/100/moderation A16 screenshot",
+      "night/100/design A16 screenshot",
+      "night/100/setup A16 screenshot",
+      "night/100/diagnostics A16 screenshot",
+      "night/100/state-samples A16 screenshot",
+      "night/100/identity-editor A16 screenshot",
+      "night/100 measured text scale and unchanged system",
+      "night/100 scale restored",
+      "night/200/browser all surfaces",
+      "night/200/browser/index containment",
+      "night/200/browser/index every text AA",
+      "night/200/browser/overview containment",
+      "night/200/browser/overview every text AA",
+      "night/200/browser/insights containment",
+      "night/200/browser/insights every text AA",
+      "night/200/browser/logs containment",
+      "night/200/browser/logs every text AA",
+      "night/200/browser/resources containment",
+      "night/200/browser/resources every text AA",
+      "night/200/browser/recipe containment",
+      "night/200/browser/recipe every text AA",
+      "night/200/browser/analytics containment",
+      "night/200/browser/analytics every text AA",
+      "night/200/browser/members containment",
+      "night/200/browser/members every text AA",
+      "night/200/browser/moderation containment",
+      "night/200/browser/moderation every text AA",
+      "night/200/browser/design containment",
+      "night/200/browser/design every text AA",
+      "night/200/browser/setup containment",
+      "night/200/browser/setup every text AA",
+      "night/200/browser/diagnostics containment",
+      "night/200/browser/diagnostics every text AA",
+      "night/200/browser/state-samples containment",
+      "night/200/browser/state-samples every text AA",
+      "night/200/browser/identity-editor containment",
+      "night/200/browser/identity-editor every text AA",
+      "night/200/A16 all surfaces",
+      "night/200/A16/index containment",
+      "night/200/A16/index every text AA",
+      "night/200/A16/overview containment",
+      "night/200/A16/overview every text AA",
+      "night/200/A16/insights containment",
+      "night/200/A16/insights every text AA",
+      "night/200/A16/logs containment",
+      "night/200/A16/logs every text AA",
+      "night/200/A16/resources containment",
+      "night/200/A16/resources every text AA",
+      "night/200/A16/recipe containment",
+      "night/200/A16/recipe every text AA",
+      "night/200/A16/analytics containment",
+      "night/200/A16/analytics every text AA",
+      "night/200/A16/members containment",
+      "night/200/A16/members every text AA",
+      "night/200/A16/moderation containment",
+      "night/200/A16/moderation every text AA",
+      "night/200/A16/design containment",
+      "night/200/A16/design every text AA",
+      "night/200/A16/setup containment",
+      "night/200/A16/setup every text AA",
+      "night/200/A16/diagnostics containment",
+      "night/200/A16/diagnostics every text AA",
+      "night/200/A16/state-samples containment",
+      "night/200/A16/state-samples every text AA",
+      "night/200/A16/identity-editor containment",
+      "night/200/A16/identity-editor every text AA",
+      "night/200/index A16 screenshot",
+      "night/200/overview A16 screenshot",
+      "night/200/insights A16 screenshot",
+      "night/200/logs A16 screenshot",
+      "night/200/resources A16 screenshot",
+      "night/200/recipe A16 screenshot",
+      "night/200/analytics A16 screenshot",
+      "night/200/members A16 screenshot",
+      "night/200/moderation A16 screenshot",
+      "night/200/design A16 screenshot",
+      "night/200/setup A16 screenshot",
+      "night/200/diagnostics A16 screenshot",
+      "night/200/state-samples A16 screenshot",
+      "night/200/identity-editor A16 screenshot",
+      "night/200 measured text scale and unchanged system",
+      "night/200 scale restored",
+      "daylight/100/browser all surfaces",
+      "daylight/100/browser/index containment",
+      "daylight/100/browser/index every text AA",
+      "daylight/100/browser/overview containment",
+      "daylight/100/browser/overview every text AA",
+      "daylight/100/browser/insights containment",
+      "daylight/100/browser/insights every text AA",
+      "daylight/100/browser/logs containment",
+      "daylight/100/browser/logs every text AA",
+      "daylight/100/browser/resources containment",
+      "daylight/100/browser/resources every text AA",
+      "daylight/100/browser/recipe containment",
+      "daylight/100/browser/recipe every text AA",
+      "daylight/100/browser/analytics containment",
+      "daylight/100/browser/analytics every text AA",
+      "daylight/100/browser/members containment",
+      "daylight/100/browser/members every text AA",
+      "daylight/100/browser/moderation containment",
+      "daylight/100/browser/moderation every text AA",
+      "daylight/100/browser/design containment",
+      "daylight/100/browser/design every text AA",
+      "daylight/100/browser/setup containment",
+      "daylight/100/browser/setup every text AA",
+      "daylight/100/browser/diagnostics containment",
+      "daylight/100/browser/diagnostics every text AA",
+      "daylight/100/browser/state-samples containment",
+      "daylight/100/browser/state-samples every text AA",
+      "daylight/100/browser/identity-editor containment",
+      "daylight/100/browser/identity-editor every text AA",
+      "daylight/100/A16 all surfaces",
+      "daylight/100/A16/index containment",
+      "daylight/100/A16/index every text AA",
+      "daylight/100/A16/overview containment",
+      "daylight/100/A16/overview every text AA",
+      "daylight/100/A16/insights containment",
+      "daylight/100/A16/insights every text AA",
+      "daylight/100/A16/logs containment",
+      "daylight/100/A16/logs every text AA",
+      "daylight/100/A16/resources containment",
+      "daylight/100/A16/resources every text AA",
+      "daylight/100/A16/recipe containment",
+      "daylight/100/A16/recipe every text AA",
+      "daylight/100/A16/analytics containment",
+      "daylight/100/A16/analytics every text AA",
+      "daylight/100/A16/members containment",
+      "daylight/100/A16/members every text AA",
+      "daylight/100/A16/moderation containment",
+      "daylight/100/A16/moderation every text AA",
+      "daylight/100/A16/design containment",
+      "daylight/100/A16/design every text AA",
+      "daylight/100/A16/setup containment",
+      "daylight/100/A16/setup every text AA",
+      "daylight/100/A16/diagnostics containment",
+      "daylight/100/A16/diagnostics every text AA",
+      "daylight/100/A16/state-samples containment",
+      "daylight/100/A16/state-samples every text AA",
+      "daylight/100/A16/identity-editor containment",
+      "daylight/100/A16/identity-editor every text AA",
+      "daylight/100/index A16 screenshot",
+      "daylight/100/overview A16 screenshot",
+      "daylight/100/insights A16 screenshot",
+      "daylight/100/logs A16 screenshot",
+      "daylight/100/resources A16 screenshot",
+      "daylight/100/recipe A16 screenshot",
+      "daylight/100/analytics A16 screenshot",
+      "daylight/100/members A16 screenshot",
+      "daylight/100/moderation A16 screenshot",
+      "daylight/100/design A16 screenshot",
+      "daylight/100/setup A16 screenshot",
+      "daylight/100/diagnostics A16 screenshot",
+      "daylight/100/state-samples A16 screenshot",
+      "daylight/100/identity-editor A16 screenshot",
+      "daylight/100 measured text scale and unchanged system",
+      "daylight/100 scale restored",
+      "daylight/200/browser all surfaces",
+      "daylight/200/browser/index containment",
+      "daylight/200/browser/index every text AA",
+      "daylight/200/browser/overview containment",
+      "daylight/200/browser/overview every text AA",
+      "daylight/200/browser/insights containment",
+      "daylight/200/browser/insights every text AA",
+      "daylight/200/browser/logs containment",
+      "daylight/200/browser/logs every text AA",
+      "daylight/200/browser/resources containment",
+      "daylight/200/browser/resources every text AA",
+      "daylight/200/browser/recipe containment",
+      "daylight/200/browser/recipe every text AA",
+      "daylight/200/browser/analytics containment",
+      "daylight/200/browser/analytics every text AA",
+      "daylight/200/browser/members containment",
+      "daylight/200/browser/members every text AA",
+      "daylight/200/browser/moderation containment",
+      "daylight/200/browser/moderation every text AA",
+      "daylight/200/browser/design containment",
+      "daylight/200/browser/design every text AA",
+      "daylight/200/browser/setup containment",
+      "daylight/200/browser/setup every text AA",
+      "daylight/200/browser/diagnostics containment",
+      "daylight/200/browser/diagnostics every text AA",
+      "daylight/200/browser/state-samples containment",
+      "daylight/200/browser/state-samples every text AA",
+      "daylight/200/browser/identity-editor containment",
+      "daylight/200/browser/identity-editor every text AA",
+      "daylight/200/A16 all surfaces",
+      "daylight/200/A16/index containment",
+      "daylight/200/A16/index every text AA",
+      "daylight/200/A16/overview containment",
+      "daylight/200/A16/overview every text AA",
+      "daylight/200/A16/insights containment",
+      "daylight/200/A16/insights every text AA",
+      "daylight/200/A16/logs containment",
+      "daylight/200/A16/logs every text AA",
+      "daylight/200/A16/resources containment",
+      "daylight/200/A16/resources every text AA",
+      "daylight/200/A16/recipe containment",
+      "daylight/200/A16/recipe every text AA",
+      "daylight/200/A16/analytics containment",
+      "daylight/200/A16/analytics every text AA",
+      "daylight/200/A16/members containment",
+      "daylight/200/A16/members every text AA",
+      "daylight/200/A16/moderation containment",
+      "daylight/200/A16/moderation every text AA",
+      "daylight/200/A16/design containment",
+      "daylight/200/A16/design every text AA",
+      "daylight/200/A16/setup containment",
+      "daylight/200/A16/setup every text AA",
+      "daylight/200/A16/diagnostics containment",
+      "daylight/200/A16/diagnostics every text AA",
+      "daylight/200/A16/state-samples containment",
+      "daylight/200/A16/state-samples every text AA",
+      "daylight/200/A16/identity-editor containment",
+      "daylight/200/A16/identity-editor every text AA",
+      "daylight/200/index A16 screenshot",
+      "daylight/200/overview A16 screenshot",
+      "daylight/200/insights A16 screenshot",
+      "daylight/200/logs A16 screenshot",
+      "daylight/200/resources A16 screenshot",
+      "daylight/200/recipe A16 screenshot",
+      "daylight/200/analytics A16 screenshot",
+      "daylight/200/members A16 screenshot",
+      "daylight/200/moderation A16 screenshot",
+      "daylight/200/design A16 screenshot",
+      "daylight/200/setup A16 screenshot",
+      "daylight/200/diagnostics A16 screenshot",
+      "daylight/200/state-samples A16 screenshot",
+      "daylight/200/identity-editor A16 screenshot",
+      "daylight/200 measured text scale and unchanged system",
+      "daylight/200 scale restored",
+      "ordinary installed exact artifact",
+      "build-fixture.txt mandatory checks",
+      "build-ordinary.txt mandatory checks",
+      "signer unchanged",
+      "ordinary fixture absent",
+      "four final-source native capture configurations",
+      "daylight-100-analytics.png exact capture source",
+      "daylight-100-design.png exact capture source",
+      "daylight-100-diagnostics.png exact capture source",
+      "daylight-100-identity-editor.png exact capture source",
+      "daylight-100-index.png exact capture source",
+      "daylight-100-insights.png exact capture source",
+      "daylight-100-logs.png exact capture source",
+      "daylight-100-members.png exact capture source",
+      "daylight-100-moderation.png exact capture source",
+      "daylight-100-overview.png exact capture source",
+      "daylight-100-recipe.png exact capture source",
+      "daylight-100-resources.png exact capture source",
+      "daylight-100-setup.png exact capture source",
+      "daylight-100-state-samples.png exact capture source",
+      "daylight-100-states-scroll-1.png exact capture source",
+      "daylight-100-states-scroll-2.png exact capture source",
+      "daylight-100-states-scroll-3.png exact capture source",
+      "daylight-200-analytics.png exact capture source",
+      "daylight-200-design.png exact capture source",
+      "daylight-200-diagnostics.png exact capture source",
+      "daylight-200-identity-editor.png exact capture source",
+      "daylight-200-index.png exact capture source",
+      "daylight-200-insights.png exact capture source",
+      "daylight-200-logs.png exact capture source",
+      "daylight-200-members.png exact capture source",
+      "daylight-200-moderation.png exact capture source",
+      "daylight-200-overview.png exact capture source",
+      "daylight-200-recipe.png exact capture source",
+      "daylight-200-resources.png exact capture source",
+      "daylight-200-setup.png exact capture source",
+      "daylight-200-state-samples.png exact capture source",
+      "daylight-200-states-scroll-1.png exact capture source",
+      "daylight-200-states-scroll-2.png exact capture source",
+      "daylight-200-states-scroll-3.png exact capture source",
+      "daylight-200-states-scroll-4.png exact capture source",
+      "daylight-200-states-scroll-5.png exact capture source",
+      "daylight-200-states-scroll-6.png exact capture source",
+      "daylight-200-states-scroll-7.png exact capture source",
+      "night-100-analytics.png exact capture source",
+      "night-100-design.png exact capture source",
+      "night-100-diagnostics.png exact capture source",
+      "night-100-identity-editor.png exact capture source",
+      "night-100-index.png exact capture source",
+      "night-100-insights.png exact capture source",
+      "night-100-logs.png exact capture source",
+      "night-100-members.png exact capture source",
+      "night-100-moderation.png exact capture source",
+      "night-100-overview.png exact capture source",
+      "night-100-recipe.png exact capture source",
+      "night-100-resources.png exact capture source",
+      "night-100-setup.png exact capture source",
+      "night-100-state-samples.png exact capture source",
+      "night-100-states-scroll-1.png exact capture source",
+      "night-100-states-scroll-2.png exact capture source",
+      "night-100-states-scroll-3.png exact capture source",
+      "night-200-analytics.png exact capture source",
+      "night-200-design.png exact capture source",
+      "night-200-diagnostics.png exact capture source",
+      "night-200-identity-editor.png exact capture source",
+      "night-200-index.png exact capture source",
+      "night-200-insights.png exact capture source",
+      "night-200-logs.png exact capture source",
+      "night-200-members.png exact capture source",
+      "night-200-moderation.png exact capture source",
+      "night-200-overview.png exact capture source",
+      "night-200-recipe.png exact capture source",
+      "night-200-resources.png exact capture source",
+      "night-200-setup.png exact capture source",
+      "night-200-state-samples.png exact capture source",
+      "night-200-states-scroll-1.png exact capture source",
+      "night-200-states-scroll-2.png exact capture source",
+      "night-200-states-scroll-3.png exact capture source",
+      "night-200-states-scroll-4.png exact capture source",
+      "night-200-states-scroll-5.png exact capture source",
+      "night-200-states-scroll-6.png exact capture source",
+      "night-200-states-scroll-7.png exact capture source",
+      "pre-fixture-preservation.json whole journal/account/durable equality",
+      "interim-preservation.json whole journal/account/durable equality",
+      "after.json whole journal/account/durable equality",
+      "ordinary clean origin and scale",
+      "launcher lock and forwards clear"
+    ]
+  },
+  "preservation": {
+    "before": {
+      "at": "2026-10-21T09:15:12.356Z",
+      "accountIds": [
+        "30"
+      ],
+      "drafts": 12,
+      "actions": 0,
+      "journalHash": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304"
+    },
+    "after": {
+      "at": "2026-10-21T09:42:50.585Z",
+      "accountIds": [
+        "30"
+      ],
+      "drafts": 12,
+      "actions": 0,
+      "journalHash": "3ad100fcecea82067a53344afc70f6c4bfe55591dee44b1b9844ca9b7e722304"
+    }
+  },
+  "finalSurface": "com.sec.android.app.launcher/.activities.LauncherActivity",
+  "limits": [
+    "Isolated CSS text scaling, not system font settings",
+    "Telemetry components plus isolated CSS state specimens; not all command operation contracts",
+    "Configured cream/dark fixtures without arbitrary uploaded media behind text",
+    "Current iPhone colour-delta review pending; prior SLICE-01 through SLICE-04 passes carried"
+  ],
+  "followUp": "I6-C-CMD-01 engineering copy and legacy worded controls remain Unit C",
+  "ownerAccepted": false,
+  "files": [
+    {
+      "name": "after.json",
+      "sha256": "5a838a5bb0274ad114dd3ab6c0cc1c5130507d9c90e9b79a9d8e19af356a7c38"
+    },
+    {
+      "name": "artifact-scan.json",
+      "sha256": "e4a2a2c851775ed06c182ee11bd4eb6fdb20b5fff91f12fc09e890906e6b3218"
+    },
+    {
+      "name": "audit.mjs",
+      "sha256": "60960491cf08bf6ff22dd403fc4f9a051b29fb1a0f6e2b1bd9784c125b0645c4"
+    },
+    {
+      "name": "before.json",
+      "sha256": "0624c7e10ed4a3083e55d13222a3233d82f5b52e5f4dc91eef911ecb22723c7a"
+    },
+    {
+      "name": "browser-daylight-100.json",
+      "sha256": "f0bdac71301d2faf88fd3c28b0bdd8ad17f1a98a669f6cd00b36606fc75915d8"
+    },
+    {
+      "name": "browser-daylight-200.json",
+      "sha256": "e90d8b05af331468e9caaafc70da250add299dbc254f1ed527c3206146ab2ca6"
+    },
+    {
+      "name": "browser-initial.txt",
+      "sha256": "1c536f260195f8be2cdefe32832fa3efd42cd16e24c1dcb04c55420136228eea"
+    },
+    {
+      "name": "browser-night-100.json",
+      "sha256": "e019706652a413f136cf8676710dadce8ec97a8bb052e54e54bda3f4273f25c1"
+    },
+    {
+      "name": "browser-night-200.json",
+      "sha256": "de915eac1bbd86bf5138360fdff3f15f6f13b0c932d3028bed9e73ae3bd05c72"
+    },
+    {
+      "name": "browser-pass.txt",
+      "sha256": "f1a91bf55e51c7d8f55b23a46063e41310b61f850601802966a5f6fc2e4c7478"
+    },
+    {
+      "name": "build-fixture.txt",
+      "sha256": "e18139b5397cca46588e40c7960901c7bfd66436153bee0333ccc07bad4613d3"
+    },
+    {
+      "name": "build-ordinary.txt",
+      "sha256": "f646d5fe76dfee8c4f0af4ef4052841641a9ab4bdfa8dd68143b28ae3269fd12"
+    },
+    {
+      "name": "capture.mjs",
+      "sha256": "69ba4198c80e3964161f0927f3f74644233c6eb8a0858ec88c1f67e13e7a3396"
+    },
+    {
+      "name": "color-map.json",
+      "sha256": "5fea5742687a88f3f80e9133346ac7d0c84537371bd7ad392b8684d007e1abc9"
+    },
+    {
+      "name": "daylight-100-analytics.json",
+      "sha256": "ce2cf98a917f43ed973f323dc183684712d31b2cb532ea6348340858ace19e42"
+    },
+    {
+      "name": "daylight-100-analytics.png",
+      "sha256": "09d0c6f74147f5d571facd1461342d7a695e3a57bc51c68fd3aebc9b00f67a8c"
+    },
+    {
+      "name": "daylight-100-design.json",
+      "sha256": "21d5420fced0f54d61e4fe2dc807fa2a783e95e9787ae04f0a1efc97934fda52"
+    },
+    {
+      "name": "daylight-100-design.png",
+      "sha256": "1855d3d9f29eab7c829933240aef38c3e6e7765a8eae15288062f088f51fd9d2"
+    },
+    {
+      "name": "daylight-100-diagnostics.json",
+      "sha256": "7d314d50d1084a8c3fb603c1c1e9d37494b014d125c1d5218e9a04713eec6c06"
+    },
+    {
+      "name": "daylight-100-diagnostics.png",
+      "sha256": "156388ecc914a7c1d81c934862f2ab33aa6a59fbf5a608817e4cebad77440bd0"
+    },
+    {
+      "name": "daylight-100-identity-editor.json",
+      "sha256": "b8a022cf263e7c1cad6c6cbe81dadf706e35687c40099d1fee32cf374068de48"
+    },
+    {
+      "name": "daylight-100-identity-editor.png",
+      "sha256": "6d12c7eb67c5f12287a687b96c372509f002214e902e27b798df49f1e8fcca67"
+    },
+    {
+      "name": "daylight-100-index.json",
+      "sha256": "2678b6869a67dd017c0a379c0ad5ab12a494e57b777576145edb38f2876d0882"
+    },
+    {
+      "name": "daylight-100-index.png",
+      "sha256": "a9aa75715855a32e90ce4ef1f585de1f77d7b3ac9718489b2f87f8d2c653d338"
+    },
+    {
+      "name": "daylight-100-insights.json",
+      "sha256": "ac5398f4a90cff93737c94dbebd9cc4490958b503ee0acaa100c5e2deb61ec34"
+    },
+    {
+      "name": "daylight-100-insights.png",
+      "sha256": "5a2177f8fd3e7f6709ecc3732d66df5eb163e7945d2ba26b54d2bac1d478ed4f"
+    },
+    {
+      "name": "daylight-100-logs.json",
+      "sha256": "6e3fefbf9b6a17d1ff8687b238684938a3f7fe5932f802284e3ba22a6b4219f7"
+    },
+    {
+      "name": "daylight-100-logs.png",
+      "sha256": "76a24b9cd805e14bd4d4c7400fad42351f4770ba273fe2f9f46b1de9263560fb"
+    },
+    {
+      "name": "daylight-100-members.json",
+      "sha256": "8051d9a015239d04bbfc0dd6da8927f5fb8835e9a6a9a24fdb6b8fa322cf104b"
+    },
+    {
+      "name": "daylight-100-members.png",
+      "sha256": "b3922389123b67b258a651fbd368afcc62c4db8eac6a10530430d8954ccca763"
+    },
+    {
+      "name": "daylight-100-moderation.json",
+      "sha256": "7ba7850fc2d5dee496d262d48e974fc81a7e90455b3d77835fb294300e2d56bc"
+    },
+    {
+      "name": "daylight-100-moderation.png",
+      "sha256": "20930bf53d5e2e26b0814125801ebbdc6c846f8a52ecac3d443a79abd03a6b6e"
+    },
+    {
+      "name": "daylight-100-overview.json",
+      "sha256": "88f0fdf85bb5c4a8c1c29c18243921c99cb223c8f02fb667d74bda5a6eb0d877"
+    },
+    {
+      "name": "daylight-100-overview.png",
+      "sha256": "a9a0ba7f41903d964866a8a0dc2c0fccd32bee0254e2030d56dd14155020bda1"
+    },
+    {
+      "name": "daylight-100-recipe.json",
+      "sha256": "bf4da41fb06208ec18a74a226eff560ed31e37574a5b0a2519e52e3cc9c7e49f"
+    },
+    {
+      "name": "daylight-100-recipe.png",
+      "sha256": "17fb8eb68ce6310bcd6b442892fa926d80322a69c62b27d6b540b198608e942e"
+    },
+    {
+      "name": "daylight-100-resources.json",
+      "sha256": "25db70d193d58c21ed3f7f0c3f47195b49c9a618fcc1353836ac07e534610942"
+    },
+    {
+      "name": "daylight-100-resources.png",
+      "sha256": "da7b29311e4126ac7c306f4240a704fca6d1fa5ab52ad86f5cf3441146b87695"
+    },
+    {
+      "name": "daylight-100-scale-100.json",
+      "sha256": "8c6f47f36af1faa505d49faa74390fb6aa6a919f982439db8f0401a16bafad5a"
+    },
+    {
+      "name": "daylight-100-scale-restore.json",
+      "sha256": "88b9c5676fbdbb81540c260f3339557d8290d893dd8aaf6838c2a9cd768abd66"
+    },
+    {
+      "name": "daylight-100-setup.json",
+      "sha256": "f3dd534d1cd97dc3234a3b1440871b63f260adcb85a550cf1e74d5d04412ce2d"
+    },
+    {
+      "name": "daylight-100-setup.png",
+      "sha256": "64963400e4dc5281f8bbff7bca4e0b4beb4f6ed5da1a10f07fccaa8e49c5b7ad"
+    },
+    {
+      "name": "daylight-100-state-samples.json",
+      "sha256": "d46d5ea2e654288bbdc03a12909305f6ace834e794cf2fb6d9eaab69e2cbde69"
+    },
+    {
+      "name": "daylight-100-state-samples.png",
+      "sha256": "0db7d04ac99d4bdf1eceb5281259063d984556c8b145eb4363f84fee0bb1e959"
+    },
+    {
+      "name": "daylight-100-states-scroll-1.png",
+      "sha256": "44d43824b82fb38393fc1383f8bbb69e740ce163e0ff1bc82e24047a86f6dd6d"
+    },
+    {
+      "name": "daylight-100-states-scroll-2.png",
+      "sha256": "7585383cd781499214997c247b25735f372746c066bd417937ce6c4e7c950810"
+    },
+    {
+      "name": "daylight-100-states-scroll-3.png",
+      "sha256": "e1ec4a8e3019f51e7a5a5b37e629243eb1994e01fc881626d7ddea7e3df61aa5"
+    },
+    {
+      "name": "daylight-100-sweep.json",
+      "sha256": "9c7b3ba78b8e36fe548f50b83b7b7045820e6b2b8ec3d2a4c9b14f6d5cdb03bc"
+    },
+    {
+      "name": "daylight-200-analytics.json",
+      "sha256": "cf215a3652d150d1ad87015fade5fd5840a93321945939e3c5b6978db1692073"
+    },
+    {
+      "name": "daylight-200-analytics.png",
+      "sha256": "0cdbe1dc19bcc44b3964dcf2671902f7a802437a1147171debf5650de3e011b1"
+    },
+    {
+      "name": "daylight-200-design.json",
+      "sha256": "f243170c21284d2c1edec22179c1bf8e01b5ffbf0c00721a1ed3b330b180143f"
+    },
+    {
+      "name": "daylight-200-design.png",
+      "sha256": "746abc6d059b88217f4445a807a37759bcaaf159687cd04ff9b697dcdc41b7e0"
+    },
+    {
+      "name": "daylight-200-diagnostics.json",
+      "sha256": "595d7115a398b65aad326d48019b1ab46f275c61bc7d7c69f16ae1ace34d2aff"
+    },
+    {
+      "name": "daylight-200-diagnostics.png",
+      "sha256": "9a18552d749c113f2fb57bfb75c26bcc75888039f6934b5e531b3033c996da24"
+    },
+    {
+      "name": "daylight-200-identity-editor.json",
+      "sha256": "d2031ecba5c522943c675af8eefc62df4c1586af09a66eb6a9b54e7160ec7ece"
+    },
+    {
+      "name": "daylight-200-identity-editor.png",
+      "sha256": "d42abd9b601238818fb62d6b6c364c0b619677963d1d917367ef70de2c4c75d7"
+    },
+    {
+      "name": "daylight-200-index.json",
+      "sha256": "ac0c1c4c3640798a1f5ee824f3491768d23dfa8559dba83f9fc3e4f4075e1548"
+    },
+    {
+      "name": "daylight-200-index.png",
+      "sha256": "18ca6dd17b3c5ddcb6d896ba484cceb48379d84fff12bf835289a32833e1ad99"
+    },
+    {
+      "name": "daylight-200-insights.json",
+      "sha256": "14de3470db010b5d26897ee71c1f01b1e2da579d019aa2b3b188bfa60945498f"
+    },
+    {
+      "name": "daylight-200-insights.png",
+      "sha256": "9b41241c3173a26d47d959a2a07db50d84c5cf83f0e7ac40ad9285f6ff661b21"
+    },
+    {
+      "name": "daylight-200-logs.json",
+      "sha256": "a30b73006dd3820dd963c09d4dc5f6b84f88896053cb4bb03270132213c22d15"
+    },
+    {
+      "name": "daylight-200-logs.png",
+      "sha256": "99608b9d54a21bdb7c08cfe930e28ef4d426beb50fa669c75d7714a236e9706c"
+    },
+    {
+      "name": "daylight-200-members.json",
+      "sha256": "66f9e59e89d8831454d115955e7fce94da0376711d20b40c85dbccddd30f2ab2"
+    },
+    {
+      "name": "daylight-200-members.png",
+      "sha256": "b082c5d921c1230c2038a5cbb1be2c06f1ed054528033d6fc87a9c28a154bdb7"
+    },
+    {
+      "name": "daylight-200-moderation.json",
+      "sha256": "3b63a8d675409dbba83238ffbd25240c89db8210a48217b90ef8965d4d1060ee"
+    },
+    {
+      "name": "daylight-200-moderation.png",
+      "sha256": "b9c7563b798d57bb644570d99092f8004ef1902ceb07a449a9be7c90651bff2c"
+    },
+    {
+      "name": "daylight-200-overview.json",
+      "sha256": "17c883efcf264657da3fdf04c4125aaabe9a51878face329807ce6a089369e36"
+    },
+    {
+      "name": "daylight-200-overview.png",
+      "sha256": "96dd50bdc8366c6de5ff07f48f550bce16d57225d2e7586d056851463e20f304"
+    },
+    {
+      "name": "daylight-200-recipe.json",
+      "sha256": "9fc9856f179ac7195899a3ade37b67ea73e72690505378ed959076047ec9c5f6"
+    },
+    {
+      "name": "daylight-200-recipe.png",
+      "sha256": "b051039d284e4128e4911c7c7372776d8c442bf235ebf8652859684f3ce349d6"
+    },
+    {
+      "name": "daylight-200-resources.json",
+      "sha256": "2c6ee4c3e9eba90a65b6c151177487d47c3214f46e4ce5e71e4154330ed5e64e"
+    },
+    {
+      "name": "daylight-200-resources.png",
+      "sha256": "33278f71fcd3bccd9bddd8c55ee4274e873a01bdc903d442ae6ad93428a5fd91"
+    },
+    {
+      "name": "daylight-200-scale-100.json",
+      "sha256": "f723bd743766cef0f5c137e2212fe5e7b136d10b2bb09df1b53a34f88cb029b7"
+    },
+    {
+      "name": "daylight-200-scale-200.json",
+      "sha256": "db536f020d461619e2c0d5db8f5066f59b8ba1bcc13ad538adfca3aa8220e996"
+    },
+    {
+      "name": "daylight-200-scale-restore.json",
+      "sha256": "7ec143ea8d9f0f92bda30c37b7bba4e1ccc70fa07bf35c1e9ece8decc5186c83"
+    },
+    {
+      "name": "daylight-200-setup.json",
+      "sha256": "2a0daaea08e844df311ed6fe395fb53fb96ac5424258bab6e9208558a81c2a6a"
+    },
+    {
+      "name": "daylight-200-setup.png",
+      "sha256": "d07c3ee14d8f67b37961b7d3911fef6f6714f7426c9be6c4cf3d9f1ca049faea"
+    },
+    {
+      "name": "daylight-200-state-samples.json",
+      "sha256": "607d75a873799750aa84040305f82d3729a13b2e2c6bf940b01f8d0e61b0b83d"
+    },
+    {
+      "name": "daylight-200-state-samples.png",
+      "sha256": "75603b29f61a7a5c7c1704bf1e702d90fb64baffe65c6accd2fd1967c251665b"
+    },
+    {
+      "name": "daylight-200-states-scroll-1.png",
+      "sha256": "cb7244720de5b7a166d124a658da868f19119586fc5ba3d70ca7bff714fc492e"
+    },
+    {
+      "name": "daylight-200-states-scroll-2.png",
+      "sha256": "3e4ac844381e140dd9a1afde9c48ef432b204e6801b3138b15238481984906f5"
+    },
+    {
+      "name": "daylight-200-states-scroll-3.png",
+      "sha256": "a0f9d266e51121a2553dd5d679f8e0faeeb3ed02ce998e821a60386f6c6a6e92"
+    },
+    {
+      "name": "daylight-200-states-scroll-4.png",
+      "sha256": "5a7b2748804249c89bd51a952327f76e534925f6f66710fa6955df733508e83f"
+    },
+    {
+      "name": "daylight-200-states-scroll-5.png",
+      "sha256": "b69dfdb7e88612c6a9dd55b0ecc4b08fdcbe15d99c2407cfe0ba816ad33942ee"
+    },
+    {
+      "name": "daylight-200-states-scroll-6.png",
+      "sha256": "bcea863e6e8aa9ff245d0c1deca75bea2d7502a6515b1a88741ba508e165c617"
+    },
+    {
+      "name": "daylight-200-states-scroll-7.png",
+      "sha256": "f61d302e3a83d97a03cd5e09217d73f68434f975b739e04f4ae190391ddba67f"
+    },
+    {
+      "name": "daylight-200-sweep.json",
+      "sha256": "e602d640ae0b6104c40fad7b049df0eccb4fb535a1858a6bdcb315f3a2b3e198"
+    },
+    {
+      "name": "final-status.json",
+      "sha256": "04d58e720eb90cc06e13fdb120b585d720d0f92296db929be6b90afd09b0016b"
+    },
+    {
+      "name": "fixture-final-readback.json",
+      "sha256": "9050eedaff47b420e132e5acf4fcfb101c19c3493bfd70e983411462e3a6d28a"
+    },
+    {
+      "name": "fixture-text-scale.mjs",
+      "sha256": "22b940d5b51b718a59f03b49f2f7355796082977f9617d65589c5f3e38853437"
+    },
+    {
+      "name": "interim-preservation.json",
+      "sha256": "729140c54046e069627801614390005d9f7d54d1e0a9aaea3e2ac88e3f5f3caf"
+    },
+    {
+      "name": "legal-readiness.txt",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b"
+    },
+    {
+      "name": "lint.txt",
+      "sha256": "f5f15846c04d78d0c4d62b97f9c8c36abbf9d8f395e341a3b0f794f039b38bcd"
+    },
+    {
+      "name": "literals-before.json",
+      "sha256": "9d9aeeb27f4c412d3905561fe5e9551c2e6f44caf8de33d6f2284072c721df99"
+    },
+    {
+      "name": "night-100-analytics.json",
+      "sha256": "a9041ffdfbaf16c58cac1e26e3ef710667c6f335138193e4a8832210c4ac71a1"
+    },
+    {
+      "name": "night-100-analytics.png",
+      "sha256": "69df6139316fd9094a288c91cf4d4e8bca1e482cfd6a93ebb118622e7bddbb64"
+    },
+    {
+      "name": "night-100-design.json",
+      "sha256": "d591501e78c3714e198bb6921cbe5edfa94fda8dad3a865614e8d1708001a197"
+    },
+    {
+      "name": "night-100-design.png",
+      "sha256": "0b0b7054103955c351868171b39ecbaef2f3566f9a2e29200c65cf7858765cae"
+    },
+    {
+      "name": "night-100-diagnostics.json",
+      "sha256": "e5864bdaef7c51b6dfae6eeed9c68eb88720a8dbabae53cffd0671417f872116"
+    },
+    {
+      "name": "night-100-diagnostics.png",
+      "sha256": "87ab63de66bde6a1ed5b18c0e2ac7218cc048aebf125a6643024df4d1eea734a"
+    },
+    {
+      "name": "night-100-identity-editor.json",
+      "sha256": "476fc8b3ebb682e641b6d983ee6489aebe14f942255108238aaab831cfc67de5"
+    },
+    {
+      "name": "night-100-identity-editor.png",
+      "sha256": "e48ab10cde907068220e010bc1aede9fa6da9cb2ed76105a241ea7bd51f14908"
+    },
+    {
+      "name": "night-100-index.json",
+      "sha256": "3d666f4ef39213990c73d47da44976f2c1471ff4f0d431bd9117349d877774f8"
+    },
+    {
+      "name": "night-100-index.png",
+      "sha256": "58d8d8961a62b8942fe692ccb41d2b551d653234250aff8afb2dd624c3f9558d"
+    },
+    {
+      "name": "night-100-insights.json",
+      "sha256": "29d09b29d41b50b2cf97841149c0baac27c24c0e76c5f3b723b9f7ae29c312e6"
+    },
+    {
+      "name": "night-100-insights.png",
+      "sha256": "a95efc9d3d7916510c4ee93087da99c108f6d1f1d82d094a461b3e6d579ee894"
+    },
+    {
+      "name": "night-100-logs.json",
+      "sha256": "982b9742ccf9163f22637d0502ec64c531ba65a9a02a3ede69d10289e91935d3"
+    },
+    {
+      "name": "night-100-logs.png",
+      "sha256": "f7afc2a1313709ff846634dce050c5f8b1da6a6baf265bc776d354e9825313bb"
+    },
+    {
+      "name": "night-100-members.json",
+      "sha256": "44b261aabbbc2d191d067ecc0a93771895538157417d1ce1b909163521840f45"
+    },
+    {
+      "name": "night-100-members.png",
+      "sha256": "e8f566a357217ac79c81cf2a0447638ca5d9ca3faea0142da71430035bbb4142"
+    },
+    {
+      "name": "night-100-moderation.json",
+      "sha256": "f68d0c0c017192618ce326542666efc9e226a7ba25e9c9af6ff32a5da8ec9261"
+    },
+    {
+      "name": "night-100-moderation.png",
+      "sha256": "8fb1f585dcc82da0f2b803f7a4e4f5ea7fe8c71900d9486dfaf9a97d582a3e2b"
+    },
+    {
+      "name": "night-100-overview.json",
+      "sha256": "2d358be294a0b6e02864e473565d4ce8ad2dbe32602eccb11b52cb79ac7465c8"
+    },
+    {
+      "name": "night-100-overview.png",
+      "sha256": "a6b757a03821cc2467e7ab8815306ebab3a8bcf6d8647d452cfd1ac6e7fec6c0"
+    },
+    {
+      "name": "night-100-recipe.json",
+      "sha256": "f585601567790dbc46f6475d8e7807ff5a97595fd81b1733a0e5f5e8eda6574e"
+    },
+    {
+      "name": "night-100-recipe.png",
+      "sha256": "5b6b1c1fe1d1deca292dbbdf5f2847400be6293c16e83d0d4e596b880ed5c499"
+    },
+    {
+      "name": "night-100-resources.json",
+      "sha256": "7d32e096ced68b6005cfe9133f661dbf1fddcf9e7041b3c6daf390f7741d8fbf"
+    },
+    {
+      "name": "night-100-resources.png",
+      "sha256": "edc8ced6536fbd29eb87d66fd5fffd826a6c0ffa9750ac2997da880d0b88a9dd"
+    },
+    {
+      "name": "night-100-scale-100.json",
+      "sha256": "0552840c64148529ca06ce91b25c8272edffe46c041954e24f017f1b615fe3fa"
+    },
+    {
+      "name": "night-100-scale-restore.json",
+      "sha256": "a115d079a1d0b8045f233d7896e4820a3ccce04a3ee4c08d5703c75d7db5e891"
+    },
+    {
+      "name": "night-100-setup.json",
+      "sha256": "d0177e5a4846044ec8c080b1d98bacb0cd819fcfdda6cad2c31025f92ea73afb"
+    },
+    {
+      "name": "night-100-setup.png",
+      "sha256": "2c6ea3d315c0c8cd8d4efe222e51a2123ba2975806b6ad93d749abf3a7fd1205"
+    },
+    {
+      "name": "night-100-state-samples.json",
+      "sha256": "bf02259af146fa880535e0207977847240ab984348efece08101639d3e28314b"
+    },
+    {
+      "name": "night-100-state-samples.png",
+      "sha256": "76ae6af4f2069e3f0a188dd46ad04741a425182d4f73882f8b1c5a04368d2215"
+    },
+    {
+      "name": "night-100-states-scroll-1.png",
+      "sha256": "b97b693cd4df23422cac4799b4293d999cff6433b5f6722b5c1be60086005eee"
+    },
+    {
+      "name": "night-100-states-scroll-2.png",
+      "sha256": "bc7da3d38494eb303d4230124d373f2540b1d0047c9899b7dc6c6c47abc9d3b5"
+    },
+    {
+      "name": "night-100-states-scroll-3.png",
+      "sha256": "639290d0b033589782c0da2c3186f0deae76a1084afe9a50d227f4a5864e64af"
+    },
+    {
+      "name": "night-100-sweep.json",
+      "sha256": "fd6dd56aacff16241f46fbb454d0e1cbe606f0e1d0a10e6e5bc9254fc1c0c59a"
+    },
+    {
+      "name": "night-200-analytics.json",
+      "sha256": "0fe28fcbe38058fc6700212882fc6b7a9323de34d98bdcf00d7154cd93d38f8d"
+    },
+    {
+      "name": "night-200-analytics.png",
+      "sha256": "136e81ab70d860e74cfc1fe9e8ea8fad4982842047b33647df0ce28abd3f7590"
+    },
+    {
+      "name": "night-200-design.json",
+      "sha256": "376ccf13705cd3210285bb40398059d5f6e3512bc20bc5f3fea3b1feecf62245"
+    },
+    {
+      "name": "night-200-design.png",
+      "sha256": "5fecfeb5bb9530f3425bfbf3356af63be777fd0f75ddf42e7363be5081a2c187"
+    },
+    {
+      "name": "night-200-diagnostics.json",
+      "sha256": "b3c02d6131bb56b250d590b094847bf6aa648c0af5ca74a1e85aabdaeb397bb9"
+    },
+    {
+      "name": "night-200-diagnostics.png",
+      "sha256": "60585da26fe3f6e440b69dad134e6ec12d010635499af20760e2fbb6f287f960"
+    },
+    {
+      "name": "night-200-identity-editor.json",
+      "sha256": "2a045b38b00356201bb70be08a6a33e121c8c5e56b9e0b5c3d7637043abbe9d9"
+    },
+    {
+      "name": "night-200-identity-editor.png",
+      "sha256": "ed9c749365d5b79f2119f4f0a3116d847d2af5fb7a17bb7295d1605a052f0b7e"
+    },
+    {
+      "name": "night-200-index.json",
+      "sha256": "cad37c9ba9c0315a8348fa2a00bfe87ff86907dfa0f41397c4b5a028b144b393"
+    },
+    {
+      "name": "night-200-index.png",
+      "sha256": "74f3615ff45b9d669e6fea0c9839c6889e15054fa9b8afc1b3bda7ebc84609e3"
+    },
+    {
+      "name": "night-200-insights.json",
+      "sha256": "f90d367af744d4f71efd3ede27e0d9072decfee8eca4df3e0e2290d564b198cb"
+    },
+    {
+      "name": "night-200-insights.png",
+      "sha256": "e2a59091619e240dd3661c9206096c06db5f6beca58499b2f19d54437b30b101"
+    },
+    {
+      "name": "night-200-logs.json",
+      "sha256": "6259f389a6a6d378d4263c787f8f884ff3e70d0ae1991141933e6d1a788be9cf"
+    },
+    {
+      "name": "night-200-logs.png",
+      "sha256": "385de2ac4220d3d7a52184a671061d945b49b4f90b3616eb4c341ca43e2e1b53"
+    },
+    {
+      "name": "night-200-members.json",
+      "sha256": "90590433919cf562bff2083a70adff9f9633907a4e2072af7461543617f68199"
+    },
+    {
+      "name": "night-200-members.png",
+      "sha256": "b3fe5e407d7cef2a363c88f5261bd5807fa2e774196a8cb77d297ab5cc2e346b"
+    },
+    {
+      "name": "night-200-moderation.json",
+      "sha256": "fe0aa55352acd6a4a4e1a68aec4f8b4dda74e3771b44405829bf677fdfe5fcf3"
+    },
+    {
+      "name": "night-200-moderation.png",
+      "sha256": "9a3e9332b5aa2921db8bb3438500c68aff630baa8e4dec95a860326798d04863"
+    },
+    {
+      "name": "night-200-overview.json",
+      "sha256": "54d7505099e3aa0d59d480fb6c06ba9ebb515ecebf2df76046c0ca588b3287ab"
+    },
+    {
+      "name": "night-200-overview.png",
+      "sha256": "53dbeae496227a82ba5fba80b8a45a4e5b7cd7cd3ce2fc9bf62ab5c344264259"
+    },
+    {
+      "name": "night-200-recipe.json",
+      "sha256": "77ddf07754c53f2cf9666c9877eca4db00d176fdee16a39d0c1fff47edc3214a"
+    },
+    {
+      "name": "night-200-recipe.png",
+      "sha256": "7f83ab7f4c954397ff4189307cd96c5d57f06ddcfc6b4641d1f23d508dd9a7de"
+    },
+    {
+      "name": "night-200-resources.json",
+      "sha256": "b597f867a1dfa53b1552b631dc8d1b44d7d28c6e37c2b23d255df2ce0e8daf0d"
+    },
+    {
+      "name": "night-200-resources.png",
+      "sha256": "adc8b87d0150aef1c8b93bb5f4ff46c52e3a2e1810262b233da063b36112d237"
+    },
+    {
+      "name": "night-200-scale-100.json",
+      "sha256": "87027a288e027ad4de9b4ad6b3cf746fbb6e53b985bc74ff248c223d4e695dd8"
+    },
+    {
+      "name": "night-200-scale-200.json",
+      "sha256": "3ffb2ad7f0f08999c3a210e824c4acfa74f03e4d9898ac6f8422f6569b8756ad"
+    },
+    {
+      "name": "night-200-scale-restore.json",
+      "sha256": "ca95d38f03374f53f8dcd3de20e12c58673d8dd3e3a6fd4e7de4df6a688a2053"
+    },
+    {
+      "name": "night-200-setup.json",
+      "sha256": "a1c3e9644537a83cb0e5dd4ee4de8a8145fb22c398586a77855b6e66d84d3ca1"
+    },
+    {
+      "name": "night-200-setup.png",
+      "sha256": "5f8c6592fe123654eb44c9acd97d3e3fe18ce58a4ffd09a8f06d4f9de85838ec"
+    },
+    {
+      "name": "night-200-state-samples.json",
+      "sha256": "2076cb7baa8acc16cc872c251a1a0ce00955e3356ea095c2c66dc29ca23d080c"
+    },
+    {
+      "name": "night-200-state-samples.png",
+      "sha256": "bd27a0826b4e267eef9a9277997271f45fbd1dc6b950fee371999cb3ddcfd289"
+    },
+    {
+      "name": "night-200-states-scroll-1.png",
+      "sha256": "3737d3282f708944b912b61eda2246bc310df2b33d0ed3b40cab8dc4ae083ba2"
+    },
+    {
+      "name": "night-200-states-scroll-2.png",
+      "sha256": "7d6cbc925db2a0470b4d1fce524007923ee1d6bdc5640b02f5aed66b722f4a4e"
+    },
+    {
+      "name": "night-200-states-scroll-3.png",
+      "sha256": "c87228087d0b6447eb6d94aa082d57563b26921d33431093430bcbbc730ce689"
+    },
+    {
+      "name": "night-200-states-scroll-4.png",
+      "sha256": "d94c1af822ac55cb28ba10ab3cae19b011b08561ed7f0fb2af4535bce27a36c2"
+    },
+    {
+      "name": "night-200-states-scroll-5.png",
+      "sha256": "01eff78e127ca721d5e0de02ae2e34e5d103e23eaf2d3ab09e3b4a716b213661"
+    },
+    {
+      "name": "night-200-states-scroll-6.png",
+      "sha256": "015ab50c92ead06dac638237ca69b7f586e094185eba6166a517049ff4ccb4e7"
+    },
+    {
+      "name": "night-200-states-scroll-7.png",
+      "sha256": "6c6852f63f28c38d26e843e8e0e81e2bf3ecc99664f32a7a1b77972254268026"
+    },
+    {
+      "name": "night-200-sweep.json",
+      "sha256": "d149c3b7743943ebb9246d5a129313161520518842d3cfc4685722aec9600d1f"
+    },
+    {
+      "name": "ordinary-readback.json",
+      "sha256": "6dcc87b14842c3e4dc99b0d9b9a6f270a61a2f310a9901b6bf19116711215839"
+    },
+    {
+      "name": "phone-events.jsonl",
+      "sha256": "93a798077346b06be7a0f2014a0b5cbecff512a1011fcda39e03f920057b8f0e"
+    },
+    {
+      "name": "pre-final-fixture-status.json",
+      "sha256": "d9822735697092a5540262e42c34f86282cbb779b86f688af3ea8c6e293323da"
+    },
+    {
+      "name": "pre-fixture-preservation.json",
+      "sha256": "4812959f90811e78d1753adf7761d96ea85c9ca08ebd3c87f402faa4e6172bcc"
+    },
+    {
+      "name": "pre-install-status.json",
+      "sha256": "9d158611d8c7b82733e4ea279430efb11d13ece2db786cde2a8fc6a9d1ba2d19"
+    },
+    {
+      "name": "pre-interim-status.json",
+      "sha256": "89d16ce5d63e05d85a93724bbab300f969338dcd80aed51b576a25d0a14144cc"
+    },
+    {
+      "name": "pre-restore-status.json",
+      "sha256": "6915aafa40969c6189659baf6f36e33730af99c00bd0abbcb578b824b3b254a4"
+    },
+    {
+      "name": "signer.txt",
+      "sha256": "5431a3052fbab26da742bc13d17fa0bc9611e63b53e22e899451b6e56826feac"
+    },
+    {
+      "name": "static-audit.json",
+      "sha256": "58ba62e0137aefd8c0eb841f2b659e36c1d3623b17bb1a4b1b5a5c53b1f2e0c6"
+    },
+    {
+      "name": "verify.mjs",
+      "sha256": "9ce423e2f56409e1496653be9b2edcf5c9cc167b0629952c3ef986014f752057"
+    },
+    {
+      "name": "webview.txt",
+      "sha256": "3e215ca54e9fc29b59b894e0a7d62dae906095e23390c3c96072ab2a175c71b1"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "freshTarget": {
+    "at": "2026-10-21T22:44:32.680Z",
+    "origin": "capacitor://app.rorasocial.com",
+    "label": "Feed",
+    "x": 66,
+    "y": 827,
+    "ok": true,
+    "fixture": false
+  },
+  "nativeInput": {
+    "ok": true,
+    "tap": [
+      66.0,
+      827.0
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  }
+}

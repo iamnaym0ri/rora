@@ -1,0 +1,12 @@
+[
+  {
+    "path": "docs/reports/verse-batch6/android/long-visit-slice-2026-10-21.md",
+    "gitSha256": "7fc2f363e32e00161a22b8709438e1b1e787a32bb51f1ed18bca091da32f106b",
+    "crlfSha256": "3d5beb26737885c3305234cac1eef9dd75c122ce600ffadeca767c1a25283eb5"
+  },
+  {
+    "path": "docs/reports/verse-batch6/android/evidence/long-visit/verification.json",
+    "gitSha256": "b96792214fb49ff90fb94bfc43c1b6d159b636aa1cf1f92929c3adebab94f516",
+    "crlfSha256": "ac1b4d2eff8b871aaaa76a449c20899c6c919508799d3562ce3a823f8b9eeaa1"
+  }
+]

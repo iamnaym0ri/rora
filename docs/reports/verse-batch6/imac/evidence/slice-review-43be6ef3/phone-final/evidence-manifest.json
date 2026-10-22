@@ -1,0 +1,1506 @@
+{
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "scope": "a2 partial native review checkpoint; prepared scripts are not execution claims",
+  "files": [
+    {
+      "path": "D-switchboard-foundry-Create-channel-100-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100-0-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100-0-keyboard.json",
+      "sha256": "4bfa07fc42b026427baddb4d834a7aab67812ca05386f1c296f33ffe335b3436"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100-0-keyboard.png",
+      "sha256": "82f2ee711ff257482035da043c1439539fcd360f09a26d3916c941076c63fe52"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100-1-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100-1-keyboard.json",
+      "sha256": "15596c4772832ebde5efd6a9a5be76f75a7bf7f06532b5da6dd579705c3c0f2f"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100-1-keyboard.png",
+      "sha256": "8778bdf053a8a4f8e768057e90861b3a81a0c0501134830f4624f63e5b87a7f6"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100-2-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100-2-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100-2-keyboard.json",
+      "sha256": "ab19f69ca072d53f55a99985958bce208d2373b36ae4d52e9550aa56d0d291b0"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100-2-keyboard.png",
+      "sha256": "7b5b32f025c5d8da337e72a339a3f729f2cbeb92f62157004e3ac149a4e4c8bc"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100.json",
+      "sha256": "faaa6ad9ac3e0531b90bf0b506d485a51e11bc954c8650f847cc720c7f73d22a"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-100.png",
+      "sha256": "7df34937458dd520070cb3b68a2476981ed3c22321909b19a83fd1bd501ddedc"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200-0-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200-0-keyboard.json",
+      "sha256": "7cf5a329002843a7ef212b71dec3fea69054c10729abcddff19fc29ead78545d"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200-0-keyboard.png",
+      "sha256": "63b22f88bda69e28a513d5bda106ec6c045dc8f02811d4a5699c79a4166061dd"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200-1-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200-1-keyboard.json",
+      "sha256": "1e0b3bdb03adbe815f05fbaf322fd36c1325e94b08b3f0a0b871d7e61f505396"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200-1-keyboard.png",
+      "sha256": "76fc4e930fe8329b652d5beee033748eace9ca12f89463ba46eb78bfb15f137c"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200-2-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200-2-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200-2-keyboard.json",
+      "sha256": "8e9f1183a12c7989b504790d4d762ed3f3899c53ee052efecc05f35fc861d895"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200-2-keyboard.png",
+      "sha256": "7b1a29e42adaa909e817e69ab60d016733d041b23c6091ebb100b74d52387b53"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200.json",
+      "sha256": "82aa18527aa1fed638b46c63458bfb1e21c00c5d2bf077ec1604879589b6e376"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-channel-200.png",
+      "sha256": "92f517e8fbaeb395b94c06b73e9050b513a45e07d44bccece5fe86343321e4a1"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-100-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-100-0-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-100-0-keyboard.json",
+      "sha256": "88a7e5625dcc8dc8a7e1be228a60dfae6a49ff5392a743d28e1fbedb30f4e0e8"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-100-0-keyboard.png",
+      "sha256": "d367fa05956cf31607b3aac02d166a9a4dbc88bb51de06f4226728a685570142"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-100-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-100-1-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-100-1-keyboard.json",
+      "sha256": "a87f631c2502104b1073bb142b70469718c09b8e3cb844c80686f70a2b51ed49"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-100-1-keyboard.png",
+      "sha256": "68490e60fbd79709988d89c27c6c4eda6b31aed53956d61649bc0f487b48a68c"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-100.json",
+      "sha256": "0d4b9b61110f68a7b054baad3a4c441e93c29156b707ef2112de2c66ef6f4833"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-100.png",
+      "sha256": "8537e8d093ade79780acd2224f5b71ae05d38f79754cd1070e5587fd49800920"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-200-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-200-0-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-200-0-keyboard.json",
+      "sha256": "4d400b2ffa349a96f91a3ed6230cb5b2d825083a8556591aa741ba2e4d9f6a39"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-200-0-keyboard.png",
+      "sha256": "6fdd4bdab13ee5ac73d2872390ed5d38a30dd3b9affedeb2cf77a85b812d1a68"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-200-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-200-1-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-200-1-keyboard.json",
+      "sha256": "77f763cb01aa6db9af7b163fd23a4b22659f540b0c860c5d168efd32710cf616"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-200-1-keyboard.png",
+      "sha256": "657373612a2b8f94c73834f1e1916f395abaa7cfecb770e7bca3c2ada9ebcd74"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-200.json",
+      "sha256": "efe4d37e46f28707e46365fbc20a3117d45715ce72b5a0608b591ae98bdaf4ea"
+    },
+    {
+      "path": "D-switchboard-foundry-Create-room-200.png",
+      "sha256": "cad6b2bc1e313d633f76cafcd9513e7f3224af46b4199763c7da27f7f1d45a19"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-100-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-100-0-dismissed.json",
+      "sha256": "3fb29f4f97428f13c570a918dad087d66e73b951758fddd1f265b0ad90152c52"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-100-0-keyboard.json",
+      "sha256": "b79ffc1bc615bec02887d42bbe1d80f169a2611be3dc9c052057d74c5fabd2ab"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-100-0-keyboard.png",
+      "sha256": "10dd49207ff8d3ce11c532b7f7f7f21635144cc5fed1cc90938eedc3e96f6f69"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-100-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-100-1-dismissed.json",
+      "sha256": "aae77c7e5037153697c125f3fc93d060b4629ab579352dd36e030196ca79862f"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-100-1-keyboard.json",
+      "sha256": "05ae8242ca371fe68b8bb938eb5371dfab724ba9d36b47a17e6e8a3267cf8ead"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-100-1-keyboard.png",
+      "sha256": "12998c39e03914ebee33fde54ffbe5e075df87d8925e9e6b76451e58cd7bb973"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-100.json",
+      "sha256": "062b2f684d6c82aef4a3e902bc6831bbfc555d4fe83b3ecc2f2119a8e67db477"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-100.png",
+      "sha256": "07dec24ad357b6c4a3c5951360d2eac99347170e374d077cca62d903fad1387c"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-200-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-200-0-dismissed.json",
+      "sha256": "3fb29f4f97428f13c570a918dad087d66e73b951758fddd1f265b0ad90152c52"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-200-0-keyboard.json",
+      "sha256": "abe034af5b4b0d8366e3f27dbb8b3eaf2be21c7420a97b6fa3f02ff721376187"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-200-0-keyboard.png",
+      "sha256": "16d3ef9195f685887854d70d99d77d00a7516399593941e5b6c369e80fd56c78"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-200-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-200-1-dismissed.json",
+      "sha256": "aae77c7e5037153697c125f3fc93d060b4629ab579352dd36e030196ca79862f"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-200-1-keyboard.json",
+      "sha256": "ca42253afc37f00be7d4f0175b190ec0822b6951398c4ac8a8c71cfa22842911"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-200-1-keyboard.png",
+      "sha256": "51a5ac44dd4c346ed0c67325161fe3a964599c8ac07eecc673230259ef107a33"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-200.json",
+      "sha256": "c0a30e6d289236acc1d91db545334a138197c0cca07b5c05fe024f84e1e1ee6b"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-channel-200.png",
+      "sha256": "1e804e0a2c8ce6edf53f5858c3fb205583a14c1895d2b7e0b2f63116155f645e"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-100-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-100-0-dismissed.json",
+      "sha256": "520f3801c3838f956b7539536d0536cae21dc1e95de600d6b18202c5188b0c75"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-100-0-keyboard.json",
+      "sha256": "d82702ca980b5547591afd190b6254122dbcbfa315d226f027de224342d8e999"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-100-0-keyboard.png",
+      "sha256": "29ccdc5a200bce207e40b7b8c8a4f95711e301af87a2170483661df0d2f4525a"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-100-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-100-1-dismissed.json",
+      "sha256": "0437f7d7c169226b82d1b953b49dbb29fe84e463393b7d8c3cd42811e397c11c"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-100-1-keyboard.json",
+      "sha256": "3156a424ce28829392eef0d14399f8d07ed626ffd7547eeb17ab0b077b49e398"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-100-1-keyboard.png",
+      "sha256": "8661e275544a25ee881aa48860e22297dcfa768b6b72876ba9fc5b7732c66799"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-100.json",
+      "sha256": "9c7ad0d05b115557de8e5f26673de2425f569423fbecb4f2cc593d3ade5b154a"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-100.png",
+      "sha256": "c660ac28a9546b927863d8d499afb816fd316eef328a6f18fd0e7fdcd72af337"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-200-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-200-0-dismissed.json",
+      "sha256": "520f3801c3838f956b7539536d0536cae21dc1e95de600d6b18202c5188b0c75"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-200-0-keyboard.json",
+      "sha256": "ad3fdbdf942fdc27475f23a9a32fb9a1f8be576b87dcb2b3ab3a625ae2bfafe3"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-200-0-keyboard.png",
+      "sha256": "b4ad0cf5f1d679cb58bf602d59b45820c96164fa656af823057444e4708bc18b"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-200-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-200-1-dismissed.json",
+      "sha256": "0437f7d7c169226b82d1b953b49dbb29fe84e463393b7d8c3cd42811e397c11c"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-200-1-keyboard.json",
+      "sha256": "3a8ae19dc3a3448da916f1dd4d573fe959244533557c84bf6f58a19d19ca5cef"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-200-1-keyboard.png",
+      "sha256": "0fae934488ca26593b1c3747acc7f3c53cf7f20a4c883c0e44a1253c14213f75"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-200.json",
+      "sha256": "ddb3a0700c762b3747f3a6a26491cd53863b0f099127d1c358fa34d1f5a37b2a"
+    },
+    {
+      "path": "D-switchboard-foundry-Edit-room-200.png",
+      "sha256": "e4d395c998c85e6ac7f32dd6a05c7b9ae0b2246c504c10cf0fec71db67548132"
+    },
+    {
+      "path": "D-switchboard-foundry-buttons-100.json",
+      "sha256": "b780a84e06ba71827ad15a2a972d28596f41ae4d36fab2bae38e90e279b26133"
+    },
+    {
+      "path": "D-switchboard-foundry-buttons-200.json",
+      "sha256": "b780a84e06ba71827ad15a2a972d28596f41ae4d36fab2bae38e90e279b26133"
+    },
+    {
+      "path": "D-switchboard-foundry-composer-100-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-composer-100-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-composer-100-keyboard.json",
+      "sha256": "c6cefd646631f51455b79e999b05785f317659e5144e8f4acc39d415617967f7"
+    },
+    {
+      "path": "D-switchboard-foundry-composer-100-keyboard.png",
+      "sha256": "18f1c41185e572b92d72ecd137afd98df637ee69d42d0776f1a0af6fe043a96b"
+    },
+    {
+      "path": "D-switchboard-foundry-composer-100.json",
+      "sha256": "25b5da597ab884da5075de4b518affc710e9595c49ad17ea849c5c9875b3fd3d"
+    },
+    {
+      "path": "D-switchboard-foundry-composer-100.png",
+      "sha256": "4100af04290b67efcecdbc28dd715fb6c1b2c99aedd6f2ce7fffa11c18c0a46d"
+    },
+    {
+      "path": "D-switchboard-foundry-composer-200-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-composer-200-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-composer-200-keyboard.json",
+      "sha256": "fee7e9c1e8df723afc6deacab438b8216cdd804743466eb124065787c6d8355a"
+    },
+    {
+      "path": "D-switchboard-foundry-composer-200-keyboard.png",
+      "sha256": "8e07ec052cb92751e846d2c641371c9263dc7e94b39a101171b00b989dca1235"
+    },
+    {
+      "path": "D-switchboard-foundry-composer-200.json",
+      "sha256": "b95677b3e54444e4a291357ddfe62cfed8d895223a4b69b65332fdf5fc4667ca"
+    },
+    {
+      "path": "D-switchboard-foundry-composer-200.png",
+      "sha256": "56277626ba49d6653f17daa384dfa62c525161954418f042dd3716ef32694412"
+    },
+    {
+      "path": "D-switchboard-foundry-dirty.json",
+      "sha256": "dd303a8ff0c4677bdf8525de5e9ebe418c172861fc4eb145c9a6d7119045f1a1"
+    },
+    {
+      "path": "D-switchboard-foundry-dirty.png",
+      "sha256": "2d75fd260a907f9ec23e9eb566f616bdd2ddeb054324c8c5a62d2b035b964dd3"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-100-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-100-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-100-keyboard.json",
+      "sha256": "f7e5490bc3eabd11719672587369034b8b2b46b698f996a59bd68213a1c254f6"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-100-keyboard.png",
+      "sha256": "54e7aad97ee2448d4d02d241d709b77a7801ffac2dc6f61592e6b511161279d3"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-100.json",
+      "sha256": "ca30ef2bfc773c92c95c5c8cb4182a039bd6ead81e8b9b9d2c00c5fd5d25227a"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-100.png",
+      "sha256": "ccb103027fceb35184a63bc3830484eb0d5ef8e9212723c850713b5dab364a0b"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-200-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-200-dismissed.json",
+      "sha256": "c371f3d8165ff4bb3c34cf643831b1fc66f1401977642b443aba6e86b94f30af"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-200-keyboard.json",
+      "sha256": "fc5c42f06b7d556204f68848c796de8db7eda0db7eec5bd2ea2e4e4e7d52eab1"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-200-keyboard.png",
+      "sha256": "30c8bbe90c71c41527585f9939a75b8af13b272233effe4946133ee92fa4881f"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-200.json",
+      "sha256": "50fdb11aed37d3b5b763073c50c39283fe1e9c42c94fc361abd908bc2dee5685"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-200.png",
+      "sha256": "27fef360f95d66c6f030d83ee53191da9ef3f2f82099a0859b28837813f10580"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-color-100.json",
+      "sha256": "29f93be1842b6f571ddbe96f8c70d3570c098173171001024e355545a3911b34"
+    },
+    {
+      "path": "D-switchboard-foundry-gif-color-200.json",
+      "sha256": "accb20321b49a2348b9b324e66fb06873a74ab408a78bd1095674cb9e10ff9d0"
+    },
+    {
+      "path": "D-switchboard-foundry-origin.json",
+      "sha256": "58314049a66ba408322351effd82300d0a4bc6597476d926d8491fa173610d9f"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-About-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-About-0-dismissed.json",
+      "sha256": "6adbc5f7bdec947d3baa4b57c6696feac76691644302f4e8bfc6cd2c7612bd0e"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-About-0-keyboard.json",
+      "sha256": "cd418bd1376a2cf2e929a5b7af83757c60cb7b24d79345082513ed245773db93"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-About-0-keyboard.png",
+      "sha256": "4887ac396c64a14e746c045c675cb98f3f7fe6c322c6ec603458a1d2a51ffaca"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Identity-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Identity-0-dismissed.json",
+      "sha256": "250d17911ec1ea31eb522e478e16feef9205fd4d42938ce51afadb6d7f53f7b7"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Identity-0-keyboard.json",
+      "sha256": "9854e1644ef18c9ac10c7e08040072cac4432b4c673060b2498af3b96bf624c7"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Identity-0-keyboard.png",
+      "sha256": "7245c7a7af202894b6c142984fa3eb8332e60b8408a0b000ac5386e4a0889c50"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-0-dismissed.json",
+      "sha256": "9f72e9491d15a937befb184325e55ed599d020744efcb5147454aa528cf6cb87"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-0-keyboard.json",
+      "sha256": "05332c0e71efe7146e50f99a9b96187ba0494b74d89a5b45d9e11dd75369f61b"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-0-keyboard.png",
+      "sha256": "75a77fe031b03d72692eb105131c4997ed8ebebaf690417f9b52e76363010ee3"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-1-dismissed.json",
+      "sha256": "d989506ffa4fec97f2307fbdde720c09ac8a73156a301bb08c18846d3f86ab68"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-1-keyboard.json",
+      "sha256": "9a3a1eec22e3715f126234bc2fd3f8435fc2280e05bd0d57c99b76238d5bba79"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-1-keyboard.png",
+      "sha256": "a95df558c66b144a12d0d4ced9b86c1ed32e10938af3b6a22521d51e5b6849bc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-2-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-2-dismissed.json",
+      "sha256": "2cd2b2176e1fbe9a46f31058c283600d09c674dd6a4f814efdac8292709644d4"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-2-keyboard.json",
+      "sha256": "bb3e42ae02cf469189bdb104c5fa93c4632b494083776864fc8c470ad8cd52a5"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-2-keyboard.png",
+      "sha256": "8fd5ab6054ae8bb46277d4c87e53011977fbd32e4a8978e337cfc3e0dca5e503"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-3-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-3-dismissed.json",
+      "sha256": "f6008b3fceaa7644f25fe4d3249596db55c9212c0e3493d796432bb5d42306ea"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-3-keyboard.json",
+      "sha256": "d5d3670c9753c2a74795f4016733ee57c4d189c03c8df337eb1efe0ff0a53c20"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-3-keyboard.png",
+      "sha256": "be86dee437e0ed0e02cb9eed9cf880007f07ff6f4dadd2e4363e34df64465ce8"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-4-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-4-dismissed.json",
+      "sha256": "40c828fe3c3aca084bd794ec6f40f849de388e0fc41011773af1483be4631314"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-4-keyboard.json",
+      "sha256": "da6692b039147983a2e49047e44236530d0fb62a644cc6416f3736000b920b07"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-Profile-canvas-4-keyboard.png",
+      "sha256": "0b40b04fd96324527d91fc0fbd755eb32d8aab9a99b63a2f5fc65beaf6c325be"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-What-I-listen-to-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-What-I-listen-to-0-dismissed.json",
+      "sha256": "37f680b7b6ca5d01abf6a933d07ebc26cc35ad7c7938d121649583c2483ba9ca"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-What-I-listen-to-0-keyboard.json",
+      "sha256": "d13222d520b0572d43f12470d15ca0544556653f8ac678f06e8ea67a531847db"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-What-I-listen-to-0-keyboard.png",
+      "sha256": "8d90c98e50a9cd474e7b58880098b585fa4a105f1dc857e4ead19fac7cbdc9de"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-What-I-listen-to-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-What-I-listen-to-1-dismissed.json",
+      "sha256": "30a7b20674a6a4252cd52fe28b37c647b680a48da1021525f029e8b893629f83"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-What-I-listen-to-1-keyboard.json",
+      "sha256": "06853b65ead6cde2de4e2e76095d06c24766bf7c0396fbfabd05a6472b28cc0c"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-What-I-listen-to-1-keyboard.png",
+      "sha256": "d18945b428e6c45060da7f4dc132e73cd1bd0c89501c069309b024081597c854"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-What-I-listen-to-2-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-What-I-listen-to-2-dismissed.json",
+      "sha256": "bdf08cac357887f8aed9acffe030d7c7c78e60cca385ed1c4f52c9e2345e6231"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-What-I-listen-to-2-keyboard.json",
+      "sha256": "e68df47beae3b9fb5446745998f1ff273ddba484a4f5e7c2ce153382e1e74b8d"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-100-What-I-listen-to-2-keyboard.png",
+      "sha256": "eda9020de65e65fc0ccdff29218c8300036e2e5eeba0db1b1bd7f44be6b1fea6"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-About-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-About-0-dismissed.json",
+      "sha256": "6adbc5f7bdec947d3baa4b57c6696feac76691644302f4e8bfc6cd2c7612bd0e"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-About-0-keyboard.json",
+      "sha256": "578dfe45ae79429f7846d8e54d7c2a6c1013dfe0870e7fdefc7bc16c4f47ec6a"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-About-0-keyboard.png",
+      "sha256": "0b1f9ac84c403783226e730696a3efd6dc1693a76019fab0e15bb6b3d1627217"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Identity-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Identity-0-dismissed.json",
+      "sha256": "250d17911ec1ea31eb522e478e16feef9205fd4d42938ce51afadb6d7f53f7b7"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Identity-0-keyboard.json",
+      "sha256": "1f59dde5a4e7699f64d81c769a8f72dca1e1fbca8411f8a9bb78e87c0dce272b"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Identity-0-keyboard.png",
+      "sha256": "8736f6210f3ddc92a3e51b16eead2ec9a973ace78a0ad4a4b384d313d23afbab"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-0-dismissed.json",
+      "sha256": "9f72e9491d15a937befb184325e55ed599d020744efcb5147454aa528cf6cb87"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-0-keyboard.json",
+      "sha256": "bc2c03da97d69ecd79f350e894321eb12ee17ea44c4e91f1c18ddfcdb0734f07"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-0-keyboard.png",
+      "sha256": "d6e05cd379ac3febe075b1eeb313dad82bd7d2e04c77cff027ddcf95352fca17"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-1-dismissed.json",
+      "sha256": "d989506ffa4fec97f2307fbdde720c09ac8a73156a301bb08c18846d3f86ab68"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-1-keyboard.json",
+      "sha256": "f71aab732056a768919da2d1fb71ecd82b0448de7ced0b54d8c68613ed7ee49e"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-1-keyboard.png",
+      "sha256": "8c09420670686252902fb41ecef0ebfd2dc3ad1f4f75d0233fb49183aa8a8aba"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-2-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-2-dismissed.json",
+      "sha256": "2cd2b2176e1fbe9a46f31058c283600d09c674dd6a4f814efdac8292709644d4"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-2-keyboard.json",
+      "sha256": "bfe6df142ef05902ce4afb2de569aefb2581c91617d04694aa1fd6195c82b8e1"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-2-keyboard.png",
+      "sha256": "141de23266fc73434ab9236b72cda4a5c193b8edf8504ac5a95abd195213d50e"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-3-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-3-dismissed.json",
+      "sha256": "f6008b3fceaa7644f25fe4d3249596db55c9212c0e3493d796432bb5d42306ea"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-3-keyboard.json",
+      "sha256": "0345584d2e6f56ffb373e3a5c980344a191b2b7fc1fd6aa6309c6b88382a76d3"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-3-keyboard.png",
+      "sha256": "60207506030bdc36e1d1aeb1e1ccf7c0e07418e5ea16aeb39f512c136772afd1"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-4-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-4-dismissed.json",
+      "sha256": "40c828fe3c3aca084bd794ec6f40f849de388e0fc41011773af1483be4631314"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-4-keyboard.json",
+      "sha256": "139ee7b1f0b81c3c70f651f6ca588ad5d7e3492ce49991847a51174c566d6ba0"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-Profile-canvas-4-keyboard.png",
+      "sha256": "dce34e7d4ef8146451f4e11e82531ff0447b31b586d3cba552b93d0a538f5dd6"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-What-I-listen-to-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-What-I-listen-to-0-dismissed.json",
+      "sha256": "37f680b7b6ca5d01abf6a933d07ebc26cc35ad7c7938d121649583c2483ba9ca"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-What-I-listen-to-0-keyboard.json",
+      "sha256": "1314174d9648a941d185d81f35bb11075e25fae279d461330e50232df3436d9b"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-What-I-listen-to-0-keyboard.png",
+      "sha256": "7bf167ea1f61e1a724d69a3861aa1d60ef1246a2b82dc49231d659b40d3ece06"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-What-I-listen-to-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-What-I-listen-to-1-dismissed.json",
+      "sha256": "30a7b20674a6a4252cd52fe28b37c647b680a48da1021525f029e8b893629f83"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-What-I-listen-to-1-keyboard.json",
+      "sha256": "e8af2dc7c1d4eb760689c92e4181d9af130109d78923deab3dedd73e551d7a3d"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-What-I-listen-to-1-keyboard.png",
+      "sha256": "6947ae389e52eb3a67d4f316725a39ac04ca0bd7f45f04577a0d26fc4e9c2dfd"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-What-I-listen-to-2-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-What-I-listen-to-2-dismissed.json",
+      "sha256": "bdf08cac357887f8aed9acffe030d7c7c78e60cca385ed1c4f52c9e2345e6231"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-What-I-listen-to-2-keyboard.json",
+      "sha256": "754d1df68f3acdb0b21371689702a9125db8b98bff94d5315e920115905ecf0f"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-200-What-I-listen-to-2-keyboard.png",
+      "sha256": "914d1eb7ca33758caad26ad82cb493efe1660a94439e8218ad0062969c78eb2b"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-edit-100.json",
+      "sha256": "3bf1e0b638b6155864d132310c2927bb38609adaf3b94f0134617fbfc39362ea"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-edit-100.png",
+      "sha256": "4a7f4023c506bc131da21e774abb55825fca010fa4e1333a8ea3a1eeb23b2672"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-edit-200.json",
+      "sha256": "3d2633b7b7acae0c669382344bdc90ace62cea696c129e0526aa85f6d89ee16e"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-edit-200.png",
+      "sha256": "7bd2857e64361c3b3bcea0534935a0259a3b708e0919ab2f1fa87053c7f472cc"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-view-100.json",
+      "sha256": "6d3b77141169c47ca57319314fa43016167125a09d877e272b17ddcfe44bf126"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-view-100.png",
+      "sha256": "8eb064e606f2612c64fd9aad4ae3a2a1cee453912cc778828f008dd2f86ff1ee"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-view-200.json",
+      "sha256": "3e3b96f10dec0b9f0dbfc24e058a2c1e83c0f637f1c0d60a9f9d67ef0d3fb520"
+    },
+    {
+      "path": "D-switchboard-foundry-profile-view-200.png",
+      "sha256": "bcbac2a30662159ee5cca4ecc4f0db617244bc384c8f210800d71fd30b54edf1"
+    },
+    {
+      "path": "D-switchboard-foundry-return.json",
+      "sha256": "9a5d29493f36e16c0a5fbff8b8fac552bf03b0d0c473e159d444f70b26bf7eda"
+    },
+    {
+      "path": "D-switchboard-porcelain-buttons-100.json",
+      "sha256": "b780a84e06ba71827ad15a2a972d28596f41ae4d36fab2bae38e90e279b26133"
+    },
+    {
+      "path": "D-switchboard-porcelain-buttons-200.json",
+      "sha256": "b780a84e06ba71827ad15a2a972d28596f41ae4d36fab2bae38e90e279b26133"
+    },
+    {
+      "path": "D-switchboard-porcelain-composer-100-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-composer-100-dismissed.json",
+      "sha256": "7ba10935d1a6b201a74748fd0dcc4040868325bd099d8b772a8493081d3ea7c4"
+    },
+    {
+      "path": "D-switchboard-porcelain-composer-100-keyboard.json",
+      "sha256": "6008413914784b0dbc34298645c8094d830f3f93b0523ec7af6e7087b96418c5"
+    },
+    {
+      "path": "D-switchboard-porcelain-composer-100-keyboard.png",
+      "sha256": "3a4b835838b00a3eda260d688f7843ce016b7977e9cf89e9f3c8cd884f4a3db7"
+    },
+    {
+      "path": "D-switchboard-porcelain-composer-100.json",
+      "sha256": "46a28c5242a3fa7117ae0d6f8989891e6368b6bb545d4dc19d6f79f1d2905f4e"
+    },
+    {
+      "path": "D-switchboard-porcelain-composer-100.png",
+      "sha256": "01e7ac1c4293be64f9083790a7a30b28a9d155d0c383b5c332c5ae7805637f57"
+    },
+    {
+      "path": "D-switchboard-porcelain-composer-200-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-composer-200-dismissed.json",
+      "sha256": "7ba10935d1a6b201a74748fd0dcc4040868325bd099d8b772a8493081d3ea7c4"
+    },
+    {
+      "path": "D-switchboard-porcelain-composer-200-keyboard.json",
+      "sha256": "d4ec0c911072ca7d709d4f91fd29d595f81d6ed9900a3057963cf888e9fdca71"
+    },
+    {
+      "path": "D-switchboard-porcelain-composer-200-keyboard.png",
+      "sha256": "d5d9cc53b826d5bf643b3068a6977d8657e45d9018ef695a33f5a2f052489c86"
+    },
+    {
+      "path": "D-switchboard-porcelain-composer-200.json",
+      "sha256": "ef5930ea24bc90629e39aef7e8a558aec03d46a42cbcbb4fc45ad0ee6b91c051"
+    },
+    {
+      "path": "D-switchboard-porcelain-composer-200.png",
+      "sha256": "5ab21e0c0c8b332e17b6ab9a8d43d9839c30ac21211028db9e2bc101d428a1a3"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-100-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-100-dismissed.json",
+      "sha256": "7ba10935d1a6b201a74748fd0dcc4040868325bd099d8b772a8493081d3ea7c4"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-100-keyboard.json",
+      "sha256": "1a9a84aa678a9d3d60458957b61a22022f2de4eeb63578b3ea59bc15c3246537"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-100-keyboard.png",
+      "sha256": "39eb4bf2a3b80c3cd9b91920ff0c60dff0540fa2737c32c3d023d377ef32545e"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-100.json",
+      "sha256": "b85aee67ecf48f02f5d6df8f13b00568db0673def497b4197be0d4165ae346dd"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-100.png",
+      "sha256": "5660f5246d320d2f6b21aaa57720b0b588648f84d329ef13184eed3240a1f4a1"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-200-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-200-dismissed.json",
+      "sha256": "7ba10935d1a6b201a74748fd0dcc4040868325bd099d8b772a8493081d3ea7c4"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-200-keyboard.json",
+      "sha256": "66a3d0d53053f4ece454c125a412f8c87f5f30c4cd5a133e1dcf430bcaee7649"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-200-keyboard.png",
+      "sha256": "d8db9f3165dc8da11848dcd9a9f6f952e23b892e664da7c806edb75ea474589b"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-200.json",
+      "sha256": "9cc856ea96145ed7fb48db0d8c7a8c94c60bef4b9494c6ab8a5fd5b24145d1cc"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-200.png",
+      "sha256": "c0205dd9e9e0b13d478f675874b3256d1531f58b9328b8fee2cc9e05b6663ba0"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-color-100.json",
+      "sha256": "a4aad7503b2ac0981efd6883856394d22bfa45e9cc2cdb2ec8c61b7721eda933"
+    },
+    {
+      "path": "D-switchboard-porcelain-gif-color-200.json",
+      "sha256": "172b3356175e64465b991fa21fc8528457b0b948efc2cf7ba6acb9e656d1ed10"
+    },
+    {
+      "path": "D-switchboard-porcelain-origin.json",
+      "sha256": "7ab549624879e4d080c49e825ed5ee0c69ff01caf10c2178c6c69d9641198f9d"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-About-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-About-0-dismissed.json",
+      "sha256": "9857633858a8a6393568b0ff3b09a4e46bd01c21d091e0ea96a48f0abb44db7a"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-About-0-keyboard.json",
+      "sha256": "487f1aff25c39b37ee5841a8d5cb4f457561954fd814ed325b630d8bbe3dd11d"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-About-0-keyboard.png",
+      "sha256": "d4cae15ad02bd657de12bcabe33048d0415551fd886c09947cdb38c72fa3a9d7"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Identity-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Identity-0-dismissed.json",
+      "sha256": "4257b731875ed55c2cfc73de1fb141770e25564a4d9ae828b232e162e8d54cd0"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Identity-0-keyboard.json",
+      "sha256": "24df62e4e401b741e599f5bc8ec26968d988f8df6a71ac596da12a7e6eb240c0"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Identity-0-keyboard.png",
+      "sha256": "92a749cca1c7f30f6f172e4a14e228298d86d969923db4e6835705596463ee01"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-0-dismissed.json",
+      "sha256": "f9560a27bd871e59db8c9513a16fa1c554b45bef2a81e9cc865759ba5f9df70b"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-0-keyboard.json",
+      "sha256": "56aba41f014d57aa55ed02ea240180c9ff434127cc9f5e76ce3d57fcd93b1435"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-0-keyboard.png",
+      "sha256": "7399a07018d2d23461601dc82db1ed9ada1d9ea62340e4019771c6ae8b3b1aba"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-1-dismissed.json",
+      "sha256": "285cd5e902951141535ec857253ac0daa79952a9773bb7f0dd7bfd8eb41a6b95"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-1-keyboard.json",
+      "sha256": "2aa1d9292395a8b37b55c5ecb71804771b466daf39036f83dddca045659c0a99"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-1-keyboard.png",
+      "sha256": "7aaa1e2e5dd7d5e10a37e3ce41377ef94decc4181ccbd80cce1b762b2d7cd89a"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-2-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-2-dismissed.json",
+      "sha256": "50310a7b9e1f401e64e6396e19fb20561e9e249366aa70662fe4e40ae0440d0f"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-2-keyboard.json",
+      "sha256": "6203b64a048934bb147b09d66b11d7854ae534154a41dcc818f8968b2e5fe526"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-2-keyboard.png",
+      "sha256": "c2ba12e7649bd9229e40a15c29daa7c9e4afff28f8872cb80411f998deb68ee0"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-3-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-3-dismissed.json",
+      "sha256": "aaef0fb98d420903964d69ffdf94342dc8b88062e172c648a632ba96d1159a9c"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-3-keyboard.json",
+      "sha256": "98da3a02d60f3bf159354bde1c50dc2b4f93c1da367fc2359f0532e787bfe6ff"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-3-keyboard.png",
+      "sha256": "29a6ea85e51834b505024ae3f41b1acc8cd82d74be1d401cf2ca81732289a8be"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-4-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-4-dismissed.json",
+      "sha256": "3bea5d3f1c179490c2ea9e6d505db0c9438526f9d007a16a9aaf2e58e6f8de9c"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-4-keyboard.json",
+      "sha256": "14c024449d185bf427e26d658c2f460afffb61b7d5e4b92ce806896fd170a371"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-Profile-canvas-4-keyboard.png",
+      "sha256": "116047b3f16aba7650f69a89136da13c2f5f6cf56aa58615418a69118a8d1c4f"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-What-I-listen-to-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-What-I-listen-to-0-dismissed.json",
+      "sha256": "24c1ccc2bfa6972dc89fb0bcf649ade1fe36d718315f719869df39581e884d9c"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-What-I-listen-to-0-keyboard.json",
+      "sha256": "79d92bc646e415a2694213d09149b2a647ac4ff96e4c2dccf6eb50de07ec50ae"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-What-I-listen-to-0-keyboard.png",
+      "sha256": "9a0c4b3045f3ed396119567db4517cf947aef7d5887dc2e9b773bcf92593e49a"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-What-I-listen-to-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-What-I-listen-to-1-dismissed.json",
+      "sha256": "7ccd74a27f48e883ba1f9c5a0dc882315b52c055cf622f3c8c660ad6069a6559"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-What-I-listen-to-1-keyboard.json",
+      "sha256": "0fe81a2f3b5ed45aea68933a7be3ad724a0af5f0795f8c1c30c72a2d233ad881"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-What-I-listen-to-1-keyboard.png",
+      "sha256": "776dbfa24a76a09c8516ffcd8792b51e9f7317854332b58d0a3f89e76573acc5"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-What-I-listen-to-2-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-What-I-listen-to-2-dismissed.json",
+      "sha256": "1adb186169eb6b44511bd8b175b86eb176835bdc45a1322a53562740b7d70385"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-What-I-listen-to-2-keyboard.json",
+      "sha256": "8cce4003449304ce77e4bcc8f9dd6014599ace65046b5851f41a925ec5f39cf8"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-100-What-I-listen-to-2-keyboard.png",
+      "sha256": "712c402ddf4729c6250c2ac2199ebb5658b84c94c66f87b5539e20ae87a5c8ed"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-About-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-About-0-dismissed.json",
+      "sha256": "9857633858a8a6393568b0ff3b09a4e46bd01c21d091e0ea96a48f0abb44db7a"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-About-0-keyboard.json",
+      "sha256": "f5c16d7b6b44dea2f2c726fc64fed0cbe740f2be8c746fb32e40e4031bf7c241"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-About-0-keyboard.png",
+      "sha256": "cce6006e207a7ad049360f3d53362b240af0c996c659fd10b1cfa9ed0d83d56f"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Identity-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Identity-0-dismissed.json",
+      "sha256": "4257b731875ed55c2cfc73de1fb141770e25564a4d9ae828b232e162e8d54cd0"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Identity-0-keyboard.json",
+      "sha256": "2913d6eb22fb8859ae85fe08d121016376b1bee1d20d4acacec74c02bc4e1681"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Identity-0-keyboard.png",
+      "sha256": "e1e44fafe8b391c494930b417174580b933aa654932f8bbdfd5ac562b7757b0a"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-0-dismissed.json",
+      "sha256": "f9560a27bd871e59db8c9513a16fa1c554b45bef2a81e9cc865759ba5f9df70b"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-0-keyboard.json",
+      "sha256": "fb540d290d0e0cabeac59086627feb402a8e8a7d3d396b96aab3aae26911ea8b"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-0-keyboard.png",
+      "sha256": "52fa0f9638a1cdfc2672b5c98552829c56f57803220136461c6128e5ac841b47"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-1-dismissed.json",
+      "sha256": "285cd5e902951141535ec857253ac0daa79952a9773bb7f0dd7bfd8eb41a6b95"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-1-keyboard.json",
+      "sha256": "5978ad8a8faa9406d0f3e64ecc2eed09c42c5d93d0df15e1e5e3631330366ae2"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-1-keyboard.png",
+      "sha256": "595dd901f8e0d6fc0182b9b3bd2d3fdef8956e42167899ed333e2e8cdd9ce2c9"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-2-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-2-dismissed.json",
+      "sha256": "50310a7b9e1f401e64e6396e19fb20561e9e249366aa70662fe4e40ae0440d0f"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-2-keyboard.json",
+      "sha256": "2c639b2ea812dfd31eda5b71fd400006a2f0d200183962801a22723c29968d48"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-2-keyboard.png",
+      "sha256": "be78223396d84ec1fe3d303727211a8b395db8c1f119d2de59fc1757b25a2152"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-3-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-3-dismissed.json",
+      "sha256": "aaef0fb98d420903964d69ffdf94342dc8b88062e172c648a632ba96d1159a9c"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-3-keyboard.json",
+      "sha256": "3bf02c3e67c59b53dc9fb50db9ee6f364ec5f0c72b704ad4eed8286e6df41519"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-3-keyboard.png",
+      "sha256": "b03403b7074f2a5d52f8b491157aa82bafcb50f1044b404229efb809c20fddaf"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-4-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-4-dismissed.json",
+      "sha256": "3bea5d3f1c179490c2ea9e6d505db0c9438526f9d007a16a9aaf2e58e6f8de9c"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-4-keyboard.json",
+      "sha256": "fe1d87d4f5a9108291f5069a56646a511e52ed17c14c871da86b207fb3ab473c"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-Profile-canvas-4-keyboard.png",
+      "sha256": "8a27bef59b9c9c06b8e6a424256bf89be173afad64a76f4ab464032df18ed6cd"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-What-I-listen-to-0-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-What-I-listen-to-0-dismissed.json",
+      "sha256": "24c1ccc2bfa6972dc89fb0bcf649ade1fe36d718315f719869df39581e884d9c"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-What-I-listen-to-0-keyboard.json",
+      "sha256": "75b2ed5b6c7149938ac9c96da45d21d7ff659f64a0469aaad2644d11bebe6019"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-What-I-listen-to-0-keyboard.png",
+      "sha256": "e2cb39f1c0f5f23ed9b60c9e85a36514e9875040e80a570a8f9158b2eff5d588"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-What-I-listen-to-1-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-What-I-listen-to-1-dismissed.json",
+      "sha256": "7ccd74a27f48e883ba1f9c5a0dc882315b52c055cf622f3c8c660ad6069a6559"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-What-I-listen-to-1-keyboard.json",
+      "sha256": "4439323a271eaefe6d2fef2c5f3d501fbc2039448cc25c352461e8631cdf7d15"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-What-I-listen-to-1-keyboard.png",
+      "sha256": "1abbcd7e66961ad7be62ddea635d8c62487e0e0f5deab9f1bdb4e8479016159c"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-What-I-listen-to-2-check.json",
+      "sha256": "134b2d4218b84ff6698ced00f03f37dcb8e4e768e04b1a7e549578726c87ccbc"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-What-I-listen-to-2-dismissed.json",
+      "sha256": "1adb186169eb6b44511bd8b175b86eb176835bdc45a1322a53562740b7d70385"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-What-I-listen-to-2-keyboard.json",
+      "sha256": "b47f1a39448d09ec1cb8eb109ed8be0665507d198e32d05e7a5705faff557271"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-200-What-I-listen-to-2-keyboard.png",
+      "sha256": "b02dcb4a50361beb732701e311f505e97872ddb9dc93bd5cd92fd0c401b0d44d"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-edit-100.json",
+      "sha256": "529dd363060973395a880e0435098a944b449abf3a1b7daa064fb6abf4a6473f"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-edit-100.png",
+      "sha256": "a3ce1fb4a14d98e2a9d430bbd8fe0a32f621da9eb58a306f8b203b26a2fb1a42"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-edit-200.json",
+      "sha256": "9022d3127ece9203905c4ac7efc309338deb0c3de51b85a2b9b72eceaf823c6b"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-edit-200.png",
+      "sha256": "8ce897eac3bf8a04d26e2d74f47daf6ed312e05eda83d0a429da7653e1984b10"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-view-100.json",
+      "sha256": "e331f714c932d0c7c42a1dd039531cb28aca8b234a91f278ea15dfb3bf254be7"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-view-100.png",
+      "sha256": "31c4b0c8530416fa8ce73a7a3dcaf366059d77a367b4395e0b5dd217970d87d7"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-view-200.json",
+      "sha256": "cc1e30b462a5a82165cf2c8f06992611570d03456fba1db6088be48f1a529e58"
+    },
+    {
+      "path": "D-switchboard-porcelain-profile-view-200.png",
+      "sha256": "5a19a8f5046c1a8eb7e8e021905b91b422c4a557a50dc7b9d25eb54c2f51336c"
+    },
+    {
+      "path": "automation-stopped.json",
+      "sha256": "9ad0fdad7f20f91ff2d8cffa27fe88302a1db971a47fb94899586f499fafea3d"
+    },
+    {
+      "path": "copy-at-stop.json",
+      "sha256": "0fa0a31a0e33bf040a73ea437cb428cea28b3198d9f4f0c319bc0ad0d158e7b3"
+    },
+    {
+      "path": "d-foundry-complete.log",
+      "sha256": "fa802fdd0ae3ab1dd9a7a0765a09095a0cb4cc2eb17282b8ec26b75851cbeab7"
+    },
+    {
+      "path": "d-foundry-profile.log",
+      "sha256": "00366f8f67373247d3afccf212ff83ad00892a59276b2ab8fc0712a33f50e2f2"
+    },
+    {
+      "path": "d-review-porcelain-switchboard.log",
+      "sha256": "57a427ae8c89a8b4f12b3637e3cd6df89d25350825e49caaa1c170751ab97b30"
+    },
+    {
+      "path": "d-review.py",
+      "sha256": "f48af13a4afe340082910efecef82dfa91767538b72c576bc2390b49f93f48bf"
+    },
+    {
+      "path": "e-extras.py",
+      "sha256": "6428d18a588a34d598b5f441e8ac3f46b48284dfed715e73d4d3fd74b13ff6b7"
+    },
+    {
+      "path": "e-media.py",
+      "sha256": "e8179a9244e3afae333e5377b730e636d1f1f7a48e03b5fecfa7a067d3d3711a"
+    },
+    {
+      "path": "e-public.py",
+      "sha256": "6239b7936a4b89f3b1f72ccbcd2f4bfac0c39be26946633a0fa7c93ddb41b55c"
+    },
+    {
+      "path": "e-review.py",
+      "sha256": "ceceed729a70047fc6db4ba1b2290a6e866bc1019d21661b26be0329c7d67856"
+    },
+    {
+      "path": "e-roles.py",
+      "sha256": "1b8f06a759658a9561724e995c68f800de6d0a6e4dc970189e444d188e4ec8c6"
+    },
+    {
+      "path": "e-secondary.py",
+      "sha256": "1c7c7e50d9b859104497a438a8189e46d983fd26be20a369feaf4cdccf7e6dbc"
+    },
+    {
+      "path": "e-tasks.py",
+      "sha256": "2ad7868ea7315e53fe856cdde761890eddaa846480e39931d1e88637da5c90bd"
+    },
+    {
+      "path": "fixture-assets-0.json",
+      "sha256": "7ad6828a0b526fbb37f5072b5a146b75e9a431abbbe3b0f401a32a43370d7843"
+    },
+    {
+      "path": "fixture-assets-108.json",
+      "sha256": "9d5bc0af524f95e0f3e5a77376b9a78653bc46cf63664c5b64555db901fc684b"
+    },
+    {
+      "path": "fixture-assets-12.json",
+      "sha256": "6d4c0f68a4f1db79b10e91d992aa03e24c1b635e9a34efad78a095a18db5f260"
+    },
+    {
+      "path": "fixture-assets-120.json",
+      "sha256": "b2a1b691f63279549360dde81d4e4019250ca675e67266623a50bc70f6e6030d"
+    },
+    {
+      "path": "fixture-assets-132.json",
+      "sha256": "5bf881261642ea521f85d5268d49547354235865112e9a5f53272363d5b1f4f3"
+    },
+    {
+      "path": "fixture-assets-144.json",
+      "sha256": "e05da8c522e6f4b907b8cdccf6b84c3e5d6e4e280922492a5f51068bdeb60929"
+    },
+    {
+      "path": "fixture-assets-156.json",
+      "sha256": "a8030b32f82fc9c1d343702841979103838dc6b9b8b459bd781d26eb6d1132f5"
+    },
+    {
+      "path": "fixture-assets-24.json",
+      "sha256": "7e91779d64a7be7f261983e8dc2454a8653456a683c9f65f3995213a61d7e1bc"
+    },
+    {
+      "path": "fixture-assets-36.json",
+      "sha256": "884c4c65360481150e661091af029f3b1eec60bc92caf0ddf3b2be01c6c4b515"
+    },
+    {
+      "path": "fixture-assets-48.json",
+      "sha256": "41bb0ad73f8cc8755aeab055527ea2e764876392229c4fe402742ce6b0cc55fc"
+    },
+    {
+      "path": "fixture-assets-60.json",
+      "sha256": "419d0c196026cef121d1de55d36919c5409ea1d470d12c4cf6192a36b9add5b6"
+    },
+    {
+      "path": "fixture-assets-72.json",
+      "sha256": "7995499484b10fefd94a34ef060120982c80d5b8d6cc0545860c5c1377ba8b67"
+    },
+    {
+      "path": "fixture-assets-84.json",
+      "sha256": "31a93c6c2cff19f3f618c935178f9bac611471454ef12de1a0c6ccbdc3ba77eb"
+    },
+    {
+      "path": "fixture-assets-96.json",
+      "sha256": "5c3d81f92c6b2bf1299c3f1f6789856cd655404b43df4a69914d7b0c11e85bc4"
+    },
+    {
+      "path": "fixture-install.json",
+      "sha256": "e056171fada5a904f83835d064039f7740299696336bcd59f8f235d602af4060"
+    },
+    {
+      "path": "fixture-installed-assets.json",
+      "sha256": "70cfec2dc33eb7db603edc2763f18edd9762080c3669e3514f485acb8fb06621"
+    },
+    {
+      "path": "foreground-stop.json",
+      "sha256": "74dbd76aac636a5b33a520a87b6b24de17db72bae362d0042732222c7e47baf9"
+    },
+    {
+      "path": "geometry.js",
+      "sha256": "2e43ef7d457f7f48368c362301f7f2d3de71aa099071454e7d4bf2bca785dae8"
+    },
+    {
+      "path": "hub-geometry.js",
+      "sha256": "89203be030d743da0f5d1184ed9ca57e6a056cbc411e873f6242cc6e9876c91e"
+    },
+    {
+      "path": "inspector-stream.py",
+      "sha256": "822b0e0e16ec8d377d468f73d52e6d3e70b9c6f62ddfd9152b100a4c729932e4"
+    },
+    {
+      "path": "interruption-receipt.json",
+      "sha256": "1201200da716f69e92ed3ecac64b897a7f2f5cdf9e8f3960e86c42e2636344ce"
+    },
+    {
+      "path": "matrix.py",
+      "sha256": "49c2359d5f1ca7421872cffbace2919234863da0889aaed6939e213af1dedfd1"
+    },
+    {
+      "path": "native-events.jsonl",
+      "sha256": "8d9dd5e00605ac1ff07ff1c5a1538fbc183d2bfc0b250e101101e779fca4f9ce"
+    },
+    {
+      "path": "partial-verification.json",
+      "sha256": "0ca08bf4df0154f2b81b121e6bd53b5f47815ecf9051d4e308b7fac23468c37d"
+    },
+    {
+      "path": "phone.py",
+      "sha256": "a2102a4f781c0cb6dc2dfa5828b017d693161a2dfcd5258ba88ab5759f2f1575"
+    },
+    {
+      "path": "preservation-at-stop.json",
+      "sha256": "5c3b185704876cf46601b6a3774a36830a865b5e0be8db5916f7e84541b1730b"
+    },
+    {
+      "path": "preservation.js",
+      "sha256": "365b67031a31637d1d127986eafecf3dec6f4feefa5bfd67e5c904a27d3563b1"
+    },
+    {
+      "path": "profile-contrast.py",
+      "sha256": "77d0fa3e5d7ead6a3f09ab514597a2062871d8657741296490a422ceea4a047d"
+    },
+    {
+      "path": "retry-preservation-boundary.json",
+      "sha256": "fb90401ed79021e0392ee9aa8a41af20c3fbdcbb0edbd79f42884e7eef0dd94e"
+    },
+    {
+      "path": "return-feed.py",
+      "sha256": "868f14870f75711ac1ccab65cac345fd5b2e15dcc0a0100b25f7ef0e7053a062"
+    },
+    {
+      "path": "run-log.jsonl",
+      "sha256": "8e59a4391f142dae89ba9b8428039c954904ca372aadb311cae7fccaedb443b3"
+    },
+    {
+      "path": "run-matrix.py",
+      "sha256": "af1a5372d1f20acaef5c46d26984ef363e23e5a59d1a75eb8afe26fe0546174e"
+    },
+    {
+      "path": "verify-installed.py",
+      "sha256": "9cd1078189207829ff416e9ad68d5404ce4bdb1074d04f9d6e1a34ebe59ebbd8"
+    },
+    {
+      "path": "verify-preservation.py",
+      "sha256": "8ab0690d910e502e5d0318d693a29c60e969fbdda65f471450f9b6ff83c638b7"
+    },
+    {
+      "path": "verify-storage-copy.py",
+      "sha256": "06e107b833e2098c9e87433f41e747fa83d92fb446639f70aee8bc93fb8c1a61"
+    },
+    {
+      "path": "wda-settings.json",
+      "sha256": "3a0040dc55abb6fb56bd46fef2e26e2990795068e8fbc7a3a4129498de8a696f"
+    },
+    {
+      "path": "wda-settings.py",
+      "sha256": "23a0889bf40347f7452aa8cd61bd37ba479ae3be3b5394cbaa54ab97757a7440"
+    }
+  ]
+}

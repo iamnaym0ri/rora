@@ -1,0 +1,15 @@
+{
+  "from": "a4662cfa6fda4b5117abdebb01bfd3ccd45fb9e2",
+  "to": "56504e6f18b1e0e69a543ab235a31d847904b66e",
+  "inspectedGitDiffSha256": "77b7bbcf39b74550390aff5192590da9e0b0199b6c13eb9cf47b33ba2df97d2a",
+  "files": [
+    "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "rora-frontend/src/main/messages/components/GroupCreateModal.jsx",
+    "rora-frontend/src/main/messages/components/GroupManageModal.jsx",
+    "rora-frontend/src/main/messages/lib/unsentSends.js",
+    "rora-frontend/src/main/sections/ProfileSection.jsx"
+  ],
+  "approval": "owner Q10 21 Oct; Q5 source carried",
+  "result": "typed definite-refusal copy/retry mapping; partial group metadata readback; no unapproved Main style/layout change",
+  "mainCreatorContrastProposal": "I6-C-MAIN-01 unshipped"
+}

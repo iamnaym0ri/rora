@@ -1,0 +1,55 @@
+{
+  "events": [
+    {
+      "phase": "called",
+      "at": "2026-10-22T05:02:49.576Z",
+      "data": {
+        "title": "Tidewrack No. 3",
+        "url": "https://rorasocial.com/s/verse-post/8101"
+      },
+      "userActivation": true
+    },
+    {
+      "phase": "rejected",
+      "name": "AbortError",
+      "message": "Abort due to cancellation of share.",
+      "at": "2026-10-22T05:03:42.141Z"
+    }
+  ],
+  "input": [
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "Share work",
+      "at": "2026-10-22T05:02:49.479Z"
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "Share work",
+      "at": "2026-10-22T05:02:49.556Z"
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "target": "Share work",
+      "at": "2026-10-22T05:02:49.573Z"
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "at": "2026-10-22T05:03:41.517Z"
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "at": "2026-10-22T05:03:41.585Z"
+    }
+  ],
+  "observerRemoved": true,
+  "fixture": true,
+  "legacyWrapper": false,
+  "route": "/showcase/gallery-homerail-whitecube-visitor-v2?work=8101",
+  "scale": "auto",
+  "zoom": 1
+}

@@ -1,0 +1,222 @@
+[2m[WebServer] [22m(node:60174) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 78 tests using 2 workers
+
+(node:60177) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60177) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/visual/verse-b6-channel-corrections.spec.ts:31:82 › switchboard foundry composer and GIF icon at 100/200 (23.1s)
+  ✓   2 tests/visual/verse-b6-showcase-device-chooser.spec.ts:6:50 › whiteCube attachment chooser belongs to the Verse and Back retains the editor (23.3s)
+  ✓   4 tests/visual/verse-b6-showcase-device-chooser.spec.ts:6:50 › mossAtelier attachment chooser belongs to the Verse and Back retains the editor (8.7s)
+  ✓   3 tests/visual/verse-b6-channel-corrections.spec.ts:31:82 › switchboard porcelain composer and GIF icon at 100/200 (8.9s)
+  ✓   5 tests/visual/verse-b6-showcase-device-chooser.spec.ts:24:1 › Main attachment chooser keeps its existing colours and Cancel wording (7.6s)
+  ✓   6 tests/visual/verse-b6-channel-corrections.spec.ts:31:82 › stage_forward_rail foundry composer and GIF icon at 100/200 (8.3s)
+  ✓   8 tests/visual/verse-b6-channel-corrections.spec.ts:31:82 › stage_forward_rail porcelain composer and GIF icon at 100/200 (8.4s)
+  ✘   7 tests/visual/verse-b6-showcase-operations.spec.ts:32:1 › SC-3 statement uses only tagline, keeps a dirty draft, retries the exact keyed request (12.7s)
+(node:60244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 tests/visual/verse-b6-channel-corrections.spec.ts:31:82 › community_map foundry composer and GIF icon at 100/200 (7.6s)
+  ✓  11 tests/visual/verse-b6-channel-corrections.spec.ts:31:82 › community_map porcelain composer and GIF icon at 100/200 (9.3s)
+  ✘  10 tests/visual/verse-b6-showcase-operations.spec.ts:58:1 › unconfirmed create locks exact payload and staged image across close and reload; Check never resends (14.2s)
+(node:60274) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60274) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  12 tests/visual/verse-b6-channel-corrections.spec.ts:55:78 › profile foundry 100 host, every field, dismissal (12.6s)
+  ✓  14 tests/visual/verse-b6-channel-corrections.spec.ts:55:78 › profile foundry 200 host, every field, dismissal (9.5s)
+  ✘  13 tests/visual/verse-b6-showcase-operations.spec.ts:78:1 › leaving during staging preserves newer draft text and never starts publication (13.5s)
+(node:60333) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60333) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  15 tests/visual/verse-b6-channel-corrections.spec.ts:55:78 › profile porcelain 100 host, every field, dismissal (13.4s)
+  ✘  16 tests/visual/verse-b6-showcase-operations.spec.ts:97:1 › leaving an in-flight save retains its receipt without stealing the newer route (14.6s)
+(node:60440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  18 tests/visual/verse-b6-showcase-operations.spec.ts:119:48 › create in_review is kept distinct from plain success (1.0s)
+  ✘  17 tests/visual/verse-b6-channel-corrections.spec.ts:55:78 › profile porcelain 200 host, every field, dismissal (10.3s)
+
+
+  1) tests/visual/verse-b6-showcase-operations.spec.ts:32:1 › SC-3 statement uses only tagline, keeps a dirty draft, retries the exact keyed request 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('.sw-phone-home')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('.sw-phone-home')[22m
+
+
+      15 |   await mockShowcaseApi(page, { role: 'owner', onboarding: false, works: UNFEATURED_WORKS, layoutKey: 'showcase.layout.homeRail.v1', presentationSurfaces: surfaces, ...options });
+      16 |   await page.goto(options.anonymous ? `/showcase/${SHOWCASE_SLUG}` : `/verse/${SHOWCASE_SLUG}/feed`);
+    > 17 |   await expect(page.locator('.sw-phone-home')).toBeVisible();
+         |                                                ^
+      18 | }
+      19 | async function command(page, label) {
+      20 |   await page.getByRole('button', { name: 'Open Verse menu' }).click();
+        at open (/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-43be6/rora-frontend/tests/visual/verse-b6-showcase-operations.spec.ts:17:48)
+        at /Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-43be6/rora-frontend/tests/visual/verse-b6-showcase-operations.spec.ts:33:3
+
+    Error Context: test-results/verse-b6-showcase-operatio-c731c-ies-the-exact-keyed-request/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/verse-b6-showcase-operatio-c731c-ies-the-exact-keyed-request/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/verse-b6-showcase-operatio-c731c-ies-the-exact-keyed-request/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/visual/verse-b6-showcase-operations.spec.ts:58:1 › unconfirmed create locks exact payload and staged image across close and reload; Check never resends 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('.sw-phone-home')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('.sw-phone-home')[22m
+
+
+      15 |   await mockShowcaseApi(page, { role: 'owner', onboarding: false, works: UNFEATURED_WORKS, layoutKey: 'showcase.layout.homeRail.v1', presentationSurfaces: surfaces, ...options });
+      16 |   await page.goto(options.anonymous ? `/showcase/${SHOWCASE_SLUG}` : `/verse/${SHOWCASE_SLUG}/feed`);
+    > 17 |   await expect(page.locator('.sw-phone-home')).toBeVisible();
+         |                                                ^
+      18 | }
+      19 | async function command(page, label) {
+      20 |   await page.getByRole('button', { name: 'Open Verse menu' }).click();
+        at open (/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-43be6/rora-frontend/tests/visual/verse-b6-showcase-operations.spec.ts:17:48)
+        at /Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-43be6/rora-frontend/tests/visual/verse-b6-showcase-operations.spec.ts:59:3
+
+    Error Context: test-results/verse-b6-showcase-operatio-c5d06--reload-Check-never-resends/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/verse-b6-showcase-operatio-c5d06--reload-Check-never-resends/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/verse-b6-showcase-operatio-c5d06--reload-Check-never-resends/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/visual/verse-b6-showcase-operations.spec.ts:78:1 › leaving during staging preserves newer draft text and never starts publication 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('.sw-phone-home')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('.sw-phone-home')[22m
+
+
+      15 |   await mockShowcaseApi(page, { role: 'owner', onboarding: false, works: UNFEATURED_WORKS, layoutKey: 'showcase.layout.homeRail.v1', presentationSurfaces: surfaces, ...options });
+      16 |   await page.goto(options.anonymous ? `/showcase/${SHOWCASE_SLUG}` : `/verse/${SHOWCASE_SLUG}/feed`);
+    > 17 |   await expect(page.locator('.sw-phone-home')).toBeVisible();
+         |                                                ^
+      18 | }
+      19 | async function command(page, label) {
+      20 |   await page.getByRole('button', { name: 'Open Verse menu' }).click();
+        at open (/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-43be6/rora-frontend/tests/visual/verse-b6-showcase-operations.spec.ts:17:48)
+        at /Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-43be6/rora-frontend/tests/visual/verse-b6-showcase-operations.spec.ts:79:3
+
+    Error Context: test-results/verse-b6-showcase-operatio-7ee2a-nd-never-starts-publication/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/verse-b6-showcase-operatio-7ee2a-nd-never-starts-publication/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/verse-b6-showcase-operatio-7ee2a-nd-never-starts-publication/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests/visual/verse-b6-showcase-operations.spec.ts:97:1 › leaving an in-flight save retains its receipt without stealing the newer route 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('.sw-phone-home')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('.sw-phone-home')[22m
+
+
+      15 |   await mockShowcaseApi(page, { role: 'owner', onboarding: false, works: UNFEATURED_WORKS, layoutKey: 'showcase.layout.homeRail.v1', presentationSurfaces: surfaces, ...options });
+      16 |   await page.goto(options.anonymous ? `/showcase/${SHOWCASE_SLUG}` : `/verse/${SHOWCASE_SLUG}/feed`);
+    > 17 |   await expect(page.locator('.sw-phone-home')).toBeVisible();
+         |                                                ^
+      18 | }
+      19 | async function command(page, label) {
+      20 |   await page.getByRole('button', { name: 'Open Verse menu' }).click();
+        at open (/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-43be6/rora-frontend/tests/visual/verse-b6-showcase-operations.spec.ts:17:48)
+        at /Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-43be6/rora-frontend/tests/visual/verse-b6-showcase-operations.spec.ts:98:3
+
+    Error Context: test-results/verse-b6-showcase-operatio-f5335-ut-stealing-the-newer-route/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/verse-b6-showcase-operatio-f5335-ut-stealing-the-newer-route/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/verse-b6-showcase-operatio-f5335-ut-stealing-the-newer-route/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) tests/visual/verse-b6-showcase-operations.spec.ts:119:48 › create in_review is kept distinct from plain success 
+
+    Test was interrupted.
+
+    Error: page.goto: Test ended.
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:4196/verse/showcase-owner-polish-r1/feed", waiting until "load"[22m
+
+
+      14 |   await page.route('**/rora/main/actions/main_post/*', route => route.fulfill({status:404,json:{code:'operation_not_found'}}));
+      15 |   await mockShowcaseApi(page, { role: 'owner', onboarding: false, works: UNFEATURED_WORKS, layoutKey: 'showcase.layout.homeRail.v1', presentationSurfaces: surfaces, ...options });
+    > 16 |   await page.goto(options.anonymous ? `/showcase/${SHOWCASE_SLUG}` : `/verse/${SHOWCASE_SLUG}/feed`);
+         |              ^
+      17 |   await expect(page.locator('.sw-phone-home')).toBeVisible();
+      18 | }
+      19 | async function command(page, label) {
+        at open (/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-43be6/rora-frontend/tests/visual/verse-b6-showcase-operations.spec.ts:16:14)
+        at /Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-43be6/rora-frontend/tests/visual/verse-b6-showcase-operations.spec.ts:120:3
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/verse-b6-showcase-operatio-3b001-distinct-from-plain-success/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/verse-b6-showcase-operatio-3b001-distinct-from-plain-success/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    tests/visual/verse-b6-showcase-operations.spec.ts:32:1 › SC-3 statement uses only tagline, keeps a dirty draft, retries the exact keyed request 
+    tests/visual/verse-b6-showcase-operations.spec.ts:58:1 › unconfirmed create locks exact payload and staged image across close and reload; Check never resends 
+    tests/visual/verse-b6-showcase-operations.spec.ts:78:1 › leaving during staging preserves newer draft text and never starts publication 
+    tests/visual/verse-b6-showcase-operations.spec.ts:97:1 › leaving an in-flight save retains its receipt without stealing the newer route 
+  2 interrupted
+    tests/visual/verse-b6-channel-corrections.spec.ts:55:78 › profile porcelain 200 host, every field, dismissal 
+    tests/visual/verse-b6-showcase-operations.spec.ts:119:48 › create in_review is kept distinct from plain success 
+  60 did not run
+  12 passed (2.0m)

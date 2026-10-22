@@ -1,0 +1,96 @@
+{
+  "at": "2026-10-22T02:30:54.398Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/feed?room=1000&channel=2000",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 814,
+    "top": 48,
+    "right": 414,
+    "bottom": 862,
+    "left": 0
+  },
+  "background": "rgb(20, 18, 15)",
+  "font": "system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Close",
+      "text": "\u00d7",
+      "rect": {
+        "x": 354,
+        "y": 54,
+        "width": 44,
+        "height": 58.234375,
+        "top": 54,
+        "right": 398,
+        "bottom": 112.234375,
+        "left": 354
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 74.296875,
+        "y": 1023.40625,
+        "width": 44,
+        "height": 44,
+        "top": 1023.40625,
+        "right": 118.296875,
+        "bottom": 1067.40625,
+        "left": 74.296875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Create channel",
+      "rect": {
+        "x": 126.296875,
+        "y": 1017.90625,
+        "width": 251.703125,
+        "height": 55,
+        "top": 1017.90625,
+        "right": 378,
+        "bottom": 1072.90625,
+        "left": 126.296875
+      },
+      "disabled": true,
+      "inert": false
+    }
+  ],
+  "text": "New channel\n\u00d7\nIn room:\n#Welcome\nNAME\nSLUG\nTOPIC\nKIND\nWHO CAN POST\nWHO CAN READ\nPOSTING MODE\nCreate channel",
+  "images": [],
+  "inert": true
+}

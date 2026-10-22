@@ -1,0 +1,26 @@
+{
+  "id": "I6-D-PROFILE-01",
+  "method": "computed iPhone colors and explicit alpha compositing; capture remains physical visual evidence",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "underScrim": [
+    73.04,
+    73.04,
+    72.92000000000002
+  ],
+  "musicPanel": [
+    41.816,
+    41.816,
+    42.36800000000001
+  ],
+  "ratios": {
+    "bio": 1.035872076505127,
+    "sectionLabel": 1.297910175916226,
+    "name": 2.0127838420304998,
+    "musicNote": 1.542821734166962
+  },
+  "sourceLocations": [
+    "rora-frontend/src/blocks/features/channel-hub/profile/profile.css:212",
+    "rora-frontend/src/blocks/features/channel-hub/profile/profile.css:374"
+  ],
+  "correctionConstraint": "Retain server-validated profile paint/scrim contract; choose an adequate foreground for the actual composited canvas or deliberately revise both contract and presentation together. Do not simply remove the scrim."
+}

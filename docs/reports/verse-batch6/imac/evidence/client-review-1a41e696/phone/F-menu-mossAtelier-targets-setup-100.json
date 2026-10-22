@@ -1,0 +1,107 @@
+[
+  {
+    "label": "Open Add a wall statement",
+    "text": "",
+    "utility": true,
+    "rect": {
+      "x": 46,
+      "y": 387.1875,
+      "width": 44,
+      "height": 44,
+      "top": 387.1875,
+      "right": 90,
+      "bottom": 431.1875,
+      "left": 46
+    }
+  },
+  {
+    "label": "Open Publish your first work",
+    "text": "",
+    "utility": true,
+    "rect": {
+      "x": 46,
+      "y": 508.984375,
+      "width": 44,
+      "height": 44,
+      "top": 508.984375,
+      "right": 90,
+      "bottom": 552.984375,
+      "left": 46
+    }
+  },
+  {
+    "label": "Open Add work details",
+    "text": "",
+    "utility": true,
+    "rect": {
+      "x": 46,
+      "y": 630.78125,
+      "width": 44,
+      "height": 44,
+      "top": 630.78125,
+      "right": 90,
+      "bottom": 674.78125,
+      "left": 46
+    }
+  },
+  {
+    "label": "Open Feature one work",
+    "text": "",
+    "utility": true,
+    "rect": {
+      "x": 46,
+      "y": 752.578125,
+      "width": 44,
+      "height": 44,
+      "top": 752.578125,
+      "right": 90,
+      "bottom": 796.578125,
+      "left": 46
+    }
+  },
+  {
+    "label": "Open Add a material",
+    "text": "",
+    "utility": true,
+    "rect": {
+      "x": 46,
+      "y": 874.375,
+      "width": 44,
+      "height": 44,
+      "top": 874.375,
+      "right": 90,
+      "bottom": 918.375,
+      "left": 46
+    }
+  },
+  {
+    "label": "Open Create a series",
+    "text": "",
+    "utility": true,
+    "rect": {
+      "x": 46,
+      "y": 996.171875,
+      "width": 44,
+      "height": 44,
+      "top": 996.171875,
+      "right": 90,
+      "bottom": 1040.171875,
+      "left": 46
+    }
+  },
+  {
+    "label": "Open Share the wall",
+    "text": "",
+    "utility": true,
+    "rect": {
+      "x": 46,
+      "y": 1117.96875,
+      "width": 44,
+      "height": 44,
+      "top": 1117.96875,
+      "right": 90,
+      "bottom": 1161.96875,
+      "left": 46
+    }
+  }
+]

@@ -1,0 +1,29 @@
+Design Studio DS-R5 closure — C-1 · C-2 · C-3 · C-4
+  ✓ C-1: unbound is null, and null is the ONLY unbound signal
+  ✓ C-1: bound-clean is a complete, non-empty style that unbound can never be
+  ✓ C-1: every emitted name is on the recipe's own allowlist
+  ✓ C-1: a bound override replaces base only for its own coordinate
+  ✓ C-1: every mutable base coordinate is consumed by the bound renderer
+  ✓ C-3: the ledger, the Shape Contract and the registry catalog agree exactly
+  ✓ C-3: the safe vocabulary knows every declared field and refuses the rest
+  ✓ C-3: the declared surface EQUALS what the serializer can emit, for every viewer
+  ✓ C-3: every REQUIRED field is present on every branch, tombstone included
+  ✓ C-3: every OPTIONAL field really is omittable
+  ✓ C-3: banner and music survive — the descriptor is not an avatar/bio fragment
+  ✓ C-3: nothing private reaches the wire, for any viewer
+  ✓ C-3: a restricted viewer receives identity only; a tombstone receives nothing
+  ✓ C-3: only self is editable, and no moderator or owner may edit another profile
+  ✓ C-3: an unknown or private field injected into the payload is dropped
+  ✓ C-3: the renderer-consumed field set equals the declared payload compatibility
+  ✓ C-3: the member canvas stays profile state — no Config Core operation names it
+  ✓ hash: the closure resealed, and the provisional digest is superseded
+  ✓ hash: exactly one contract is registered, and the old digest resolves nothing
+  ✓ hash: the superseded provisional digest is refused as a self-hash
+  ✓ C-4: exactly 45 unordered pairs are compared
+  ✓ C-4: no two presets resolve to the same semantic OR rendered presentation
+  ✓ C-4: every pair differs on at least four owner-approved coordinates
+  ✓ C-4: no pair differs only by one insignificant hexadecimal value
+  ✓ C-4: all ten presets retain their accepted named character
+  ✓ C-4: the pairwise matrix is written out as evidence
+
+26 passed, 0 failed

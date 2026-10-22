@@ -1,0 +1,455 @@
+{
+  "source": "dec33f2181d378b97cae4d62e7281a672d27692d; these directories equal android736c1375",
+  "method": "actual production V1 preset and token projection; no round-trip or physical claim",
+  "rows": [
+    {
+      "name": "nocturneGallery",
+      "presetKey": "showcase.preset.nocturneGallery.v1",
+      "version": "1.0.0",
+      "entries": [
+        {
+          "surfaceKey": "featuring_heading",
+          "propertyKey": "featuringTitleColor",
+          "value": "#F2F0E8"
+        },
+        {
+          "surfaceKey": "featuring_heading",
+          "propertyKey": "featuringTitleFontFamily",
+          "value": "spectral"
+        },
+        {
+          "surfaceKey": "home_rail",
+          "propertyKey": "railBackground",
+          "value": "#101014"
+        },
+        {
+          "surfaceKey": "home_rail",
+          "propertyKey": "railTitleFontFamily",
+          "value": "cormorantGaramond"
+        },
+        {
+          "surfaceKey": "rail_sections",
+          "propertyKey": "sectionBackground",
+          "value": "#1A1A22"
+        },
+        {
+          "surfaceKey": "rail_sections",
+          "propertyKey": "sectionTitleColor",
+          "value": "#F2F0E8"
+        },
+        {
+          "surfaceKey": "rail_sections",
+          "propertyKey": "sectionTitleFontFamily",
+          "value": "ibmPlexSans"
+        },
+        {
+          "surfaceKey": "showcase_shell",
+          "propertyKey": "interfaceFontFamily",
+          "value": "inter"
+        },
+        {
+          "surfaceKey": "verse_identity",
+          "propertyKey": "verseTitleColor",
+          "value": "#F2F0E8"
+        },
+        {
+          "surfaceKey": "verse_identity",
+          "propertyKey": "verseTitleFontFamily",
+          "value": "cormorantGaramond"
+        },
+        {
+          "surfaceKey": "wall_canvas",
+          "propertyKey": "wallBackground",
+          "value": "#09090C"
+        },
+        {
+          "surfaceKey": "works_heading",
+          "propertyKey": "worksTitleColor",
+          "value": "#F2F0E8"
+        },
+        {
+          "surfaceKey": "works_heading",
+          "propertyKey": "worksTitleFontFamily",
+          "value": "cormorantGaramond"
+        }
+      ],
+      "tokens": {
+        "--swz-interface-font": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "--swz-rail-bg": "#101014",
+        "--swz-rail-title-font": "\"Cormorant Garamond\", \"Times New Roman\", Georgia, serif",
+        "--swz-section-bg": "#1A1A22",
+        "--swz-section-title-font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "--swz-section-title-color": "#F2F0E8",
+        "--swz-wall-bg": "#09090C",
+        "--swz-verse-title-font": "\"Cormorant Garamond\", \"Times New Roman\", Georgia, serif",
+        "--swz-verse-title-color": "#F2F0E8",
+        "--swz-works-title-font": "\"Cormorant Garamond\", \"Times New Roman\", Georgia, serif",
+        "--swz-works-title-color": "#F2F0E8",
+        "--swz-featuring-title-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--swz-featuring-title-color": "#F2F0E8",
+        "--swz-rail-ink": "#F1F1F1",
+        "--swz-rail-dim": "#B3B3B4",
+        "--swz-rail-faint": "#969698",
+        "--swz-rail-line": "rgba(255, 255, 255, 0.12)",
+        "--swz-rail-line-strong": "rgba(255, 255, 255, 0.22)",
+        "--swz-compact-rail-bg": "#101014",
+        "--swz-section-dim": "#B6B6B8",
+        "--swz-section-faint": "#9A9A9E",
+        "--swz-section-line": "rgba(255, 255, 255, 0.12)",
+        "--swz-section-line-strong": "rgba(255, 255, 255, 0.22)",
+        "--swz-section-elevated": "#2A2A31",
+        "--swz-section-selected": "#D6D6D7",
+        "--swz-section-artist-bg": "#1A1A22",
+        "--swz-compact-section-bg": "#1A1A22",
+        "--swz-compact-section-title-color": "#F2F0E8",
+        "--swz-works-destination-color": "#F2F0E8",
+        "--swz-wall-ink": "#F0F0F0",
+        "--swz-wall-dim": "#B0B0B1",
+        "--swz-wall-faint": "#939394",
+        "--swz-wall-line": "rgba(255, 255, 255, 0.12)",
+        "--swz-wall-line-strong": "rgba(255, 255, 255, 0.22)",
+        "--swz-wall-panel": "#121215",
+        "--swz-wall-elevated": "#1A1A1D"
+      }
+    },
+    {
+      "name": "whiteCube",
+      "presetKey": "showcase.preset.whiteCube.v1",
+      "version": "1.0.0",
+      "entries": [
+        {
+          "surfaceKey": "featuring_heading",
+          "propertyKey": "featuringTitleColor",
+          "value": "#17191D"
+        },
+        {
+          "surfaceKey": "featuring_heading",
+          "propertyKey": "featuringTitleFontFamily",
+          "value": "ibmPlexSans"
+        },
+        {
+          "surfaceKey": "home_rail",
+          "propertyKey": "railBackground",
+          "value": "#F3F5F7"
+        },
+        {
+          "surfaceKey": "home_rail",
+          "propertyKey": "railTitleFontFamily",
+          "value": "spaceGrotesk"
+        },
+        {
+          "surfaceKey": "rail_sections",
+          "propertyKey": "sectionBackground",
+          "value": "#FFFFFF"
+        },
+        {
+          "surfaceKey": "rail_sections",
+          "propertyKey": "sectionTitleColor",
+          "value": "#17191D"
+        },
+        {
+          "surfaceKey": "rail_sections",
+          "propertyKey": "sectionTitleFontFamily",
+          "value": "archivo"
+        },
+        {
+          "surfaceKey": "showcase_shell",
+          "propertyKey": "interfaceFontFamily",
+          "value": "archivo"
+        },
+        {
+          "surfaceKey": "verse_identity",
+          "propertyKey": "verseTitleColor",
+          "value": "#17191D"
+        },
+        {
+          "surfaceKey": "verse_identity",
+          "propertyKey": "verseTitleFontFamily",
+          "value": "spaceGrotesk"
+        },
+        {
+          "surfaceKey": "wall_canvas",
+          "propertyKey": "wallBackground",
+          "value": "#EAEEF2"
+        },
+        {
+          "surfaceKey": "works_heading",
+          "propertyKey": "worksTitleColor",
+          "value": "#17191D"
+        },
+        {
+          "surfaceKey": "works_heading",
+          "propertyKey": "worksTitleFontFamily",
+          "value": "archivo"
+        }
+      ],
+      "tokens": {
+        "--swz-interface-font": "\"Archivo\", system-ui, sans-serif",
+        "--swz-rail-bg": "#F3F5F7",
+        "--swz-rail-title-font": "\"Space Grotesk\", \"Segoe UI\", system-ui, sans-serif",
+        "--swz-section-bg": "#FFFFFF",
+        "--swz-section-title-font": "\"Archivo\", system-ui, sans-serif",
+        "--swz-section-title-color": "#17191D",
+        "--swz-wall-bg": "#EAEEF2",
+        "--swz-verse-title-font": "\"Space Grotesk\", \"Segoe UI\", system-ui, sans-serif",
+        "--swz-verse-title-color": "#17191D",
+        "--swz-works-title-font": "\"Archivo\", system-ui, sans-serif",
+        "--swz-works-title-color": "#17191D",
+        "--swz-featuring-title-font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "--swz-featuring-title-color": "#17191D",
+        "--swz-interface-nav-font": "\"Archivo\", system-ui, sans-serif",
+        "--swz-rail-ink": "#0F0F0F",
+        "--swz-rail-dim": "#4E4E4F",
+        "--swz-rail-faint": "#6B6C6D",
+        "--swz-rail-line": "rgba(24, 22, 18, 0.12)",
+        "--swz-rail-line-strong": "rgba(24, 22, 18, 0.22)",
+        "--swz-compact-rail-bg": "#F3F5F7",
+        "--swz-section-dim": "#525252",
+        "--swz-section-faint": "#707070",
+        "--swz-section-line": "rgba(24, 22, 18, 0.12)",
+        "--swz-section-line-strong": "rgba(24, 22, 18, 0.22)",
+        "--swz-section-elevated": "#EDEDED",
+        "--swz-section-selected": "#2E2E2E",
+        "--swz-section-artist-bg": "#FFFFFF",
+        "--swz-compact-section-bg": "#FFFFFF",
+        "--swz-compact-section-title-font": "\"Archivo\", system-ui, sans-serif",
+        "--swz-compact-section-title-color": "#17191D",
+        "--swz-works-destination-font": "\"Archivo\", system-ui, sans-serif",
+        "--swz-works-destination-color": "#17191D",
+        "--swz-wall-ink": "#0E0E0F",
+        "--swz-wall-dim": "#4B4C4D",
+        "--swz-wall-faint": "#67696A",
+        "--swz-wall-line": "rgba(24, 22, 18, 0.12)",
+        "--swz-wall-line-strong": "rgba(24, 22, 18, 0.22)",
+        "--swz-wall-panel": "#E2E6EA",
+        "--swz-wall-elevated": "#DADDE1"
+      }
+    },
+    {
+      "name": "paperArchive",
+      "presetKey": "showcase.preset.paperArchive.v1",
+      "version": "1.0.0",
+      "entries": [
+        {
+          "surfaceKey": "featuring_heading",
+          "propertyKey": "featuringTitleColor",
+          "value": "#241E16"
+        },
+        {
+          "surfaceKey": "featuring_heading",
+          "propertyKey": "featuringTitleFontFamily",
+          "value": "cormorantGaramond"
+        },
+        {
+          "surfaceKey": "home_rail",
+          "propertyKey": "railBackground",
+          "value": "#E9DFC9"
+        },
+        {
+          "surfaceKey": "home_rail",
+          "propertyKey": "railTitleFontFamily",
+          "value": "newsreader"
+        },
+        {
+          "surfaceKey": "rail_sections",
+          "propertyKey": "sectionBackground",
+          "value": "#F7F0E2"
+        },
+        {
+          "surfaceKey": "rail_sections",
+          "propertyKey": "sectionTitleColor",
+          "value": "#241E16"
+        },
+        {
+          "surfaceKey": "rail_sections",
+          "propertyKey": "sectionTitleFontFamily",
+          "value": "spectral"
+        },
+        {
+          "surfaceKey": "showcase_shell",
+          "propertyKey": "interfaceFontFamily",
+          "value": "ibmPlexSans"
+        },
+        {
+          "surfaceKey": "verse_identity",
+          "propertyKey": "verseTitleColor",
+          "value": "#241E16"
+        },
+        {
+          "surfaceKey": "verse_identity",
+          "propertyKey": "verseTitleFontFamily",
+          "value": "newsreader"
+        },
+        {
+          "surfaceKey": "wall_canvas",
+          "propertyKey": "wallBackground",
+          "value": "#F2E9D7"
+        },
+        {
+          "surfaceKey": "works_heading",
+          "propertyKey": "worksTitleColor",
+          "value": "#241E16"
+        },
+        {
+          "surfaceKey": "works_heading",
+          "propertyKey": "worksTitleFontFamily",
+          "value": "spectral"
+        }
+      ],
+      "tokens": {
+        "--swz-interface-font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "--swz-rail-bg": "#E9DFC9",
+        "--swz-rail-title-font": "\"Newsreader\", Georgia, \"Times New Roman\", serif",
+        "--swz-section-bg": "#F7F0E2",
+        "--swz-section-title-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--swz-section-title-color": "#241E16",
+        "--swz-wall-bg": "#F2E9D7",
+        "--swz-verse-title-font": "\"Newsreader\", Georgia, \"Times New Roman\", serif",
+        "--swz-verse-title-color": "#241E16",
+        "--swz-works-title-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--swz-works-title-color": "#241E16",
+        "--swz-featuring-title-font": "\"Cormorant Garamond\", \"Times New Roman\", Georgia, serif",
+        "--swz-featuring-title-color": "#241E16",
+        "--swz-interface-nav-font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "--swz-rail-ink": "#0E0D0C",
+        "--swz-rail-dim": "#4B4740",
+        "--swz-rail-faint": "#676258",
+        "--swz-rail-line": "rgba(24, 22, 18, 0.12)",
+        "--swz-rail-line-strong": "rgba(24, 22, 18, 0.22)",
+        "--swz-compact-rail-bg": "#E9DFC9",
+        "--swz-section-dim": "#4F4D48",
+        "--swz-section-faint": "#6D6A63",
+        "--swz-section-line": "rgba(24, 22, 18, 0.12)",
+        "--swz-section-line-strong": "rgba(24, 22, 18, 0.22)",
+        "--swz-section-elevated": "#E6DFD2",
+        "--swz-section-selected": "#2C2B29",
+        "--swz-section-artist-bg": "#F7F0E2",
+        "--swz-compact-section-bg": "#F7F0E2",
+        "--swz-compact-section-title-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--swz-compact-section-title-color": "#241E16",
+        "--swz-works-destination-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--swz-works-destination-color": "#241E16",
+        "--swz-wall-ink": "#0F0E0D",
+        "--swz-wall-dim": "#4D4B45",
+        "--swz-wall-faint": "#6A675F",
+        "--swz-wall-line": "rgba(24, 22, 18, 0.12)",
+        "--swz-wall-line-strong": "rgba(24, 22, 18, 0.22)",
+        "--swz-wall-panel": "#EAE1CF",
+        "--swz-wall-elevated": "#E1D9C8"
+      }
+    },
+    {
+      "name": "mossAtelier",
+      "presetKey": "showcase.preset.mossAtelier.v1",
+      "version": "1.0.0",
+      "entries": [
+        {
+          "surfaceKey": "featuring_heading",
+          "propertyKey": "featuringTitleColor",
+          "value": "#EDF6EE"
+        },
+        {
+          "surfaceKey": "featuring_heading",
+          "propertyKey": "featuringTitleFontFamily",
+          "value": "spaceGrotesk"
+        },
+        {
+          "surfaceKey": "home_rail",
+          "propertyKey": "railBackground",
+          "value": "#14251C"
+        },
+        {
+          "surfaceKey": "home_rail",
+          "propertyKey": "railTitleFontFamily",
+          "value": "spectral"
+        },
+        {
+          "surfaceKey": "rail_sections",
+          "propertyKey": "sectionBackground",
+          "value": "#1C3527"
+        },
+        {
+          "surfaceKey": "rail_sections",
+          "propertyKey": "sectionTitleColor",
+          "value": "#EDF6EE"
+        },
+        {
+          "surfaceKey": "rail_sections",
+          "propertyKey": "sectionTitleFontFamily",
+          "value": "archivo"
+        },
+        {
+          "surfaceKey": "showcase_shell",
+          "propertyKey": "interfaceFontFamily",
+          "value": "archivo"
+        },
+        {
+          "surfaceKey": "verse_identity",
+          "propertyKey": "verseTitleColor",
+          "value": "#EDF6EE"
+        },
+        {
+          "surfaceKey": "verse_identity",
+          "propertyKey": "verseTitleFontFamily",
+          "value": "spectral"
+        },
+        {
+          "surfaceKey": "wall_canvas",
+          "propertyKey": "wallBackground",
+          "value": "#0C1811"
+        },
+        {
+          "surfaceKey": "works_heading",
+          "propertyKey": "worksTitleColor",
+          "value": "#EDF6EE"
+        },
+        {
+          "surfaceKey": "works_heading",
+          "propertyKey": "worksTitleFontFamily",
+          "value": "newsreader"
+        }
+      ],
+      "tokens": {
+        "--swz-interface-font": "\"Archivo\", system-ui, sans-serif",
+        "--swz-rail-bg": "#14251C",
+        "--swz-rail-title-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--swz-section-bg": "#1C3527",
+        "--swz-section-title-font": "\"Archivo\", system-ui, sans-serif",
+        "--swz-section-title-color": "#EDF6EE",
+        "--swz-wall-bg": "#0C1811",
+        "--swz-verse-title-font": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+        "--swz-verse-title-color": "#EDF6EE",
+        "--swz-works-title-font": "\"Newsreader\", Georgia, \"Times New Roman\", serif",
+        "--swz-works-title-color": "#EDF6EE",
+        "--swz-featuring-title-font": "\"Space Grotesk\", \"Segoe UI\", system-ui, sans-serif",
+        "--swz-featuring-title-color": "#EDF6EE",
+        "--swz-interface-nav-font": "\"Archivo\", system-ui, sans-serif",
+        "--swz-rail-ink": "#F1F2F1",
+        "--swz-rail-dim": "#B4B9B6",
+        "--swz-rail-faint": "#989F9B",
+        "--swz-rail-line": "rgba(255, 255, 255, 0.12)",
+        "--swz-rail-line-strong": "rgba(255, 255, 255, 0.22)",
+        "--swz-compact-rail-bg": "#14251C",
+        "--swz-section-dim": "#B6BEBA",
+        "--swz-section-faint": "#9BA6A0",
+        "--swz-section-line": "rgba(255, 255, 255, 0.12)",
+        "--swz-section-line-strong": "rgba(255, 255, 255, 0.22)",
+        "--swz-section-elevated": "#2C4336",
+        "--swz-section-selected": "#D6DBD8",
+        "--swz-section-artist-bg": "#1C3527",
+        "--swz-compact-section-bg": "#1C3527",
+        "--swz-compact-section-title-font": "\"Archivo\", system-ui, sans-serif",
+        "--swz-compact-section-title-color": "#EDF6EE",
+        "--swz-works-destination-font": "\"Newsreader\", Georgia, \"Times New Roman\", serif",
+        "--swz-works-destination-color": "#EDF6EE",
+        "--swz-wall-ink": "#F0F1F1",
+        "--swz-wall-dim": "#B1B5B3",
+        "--swz-wall-faint": "#949996",
+        "--swz-wall-line": "rgba(255, 255, 255, 0.12)",
+        "--swz-wall-line-strong": "rgba(255, 255, 255, 0.22)",
+        "--swz-wall-panel": "#152019",
+        "--swz-wall-elevated": "#1D2822"
+      }
+    }
+  ]
+}

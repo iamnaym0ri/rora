@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-10-22T05:05:43.338931+00:00",
+  "execution": "imac-mviw1khe-uwqks",
+  "attempt": "a4",
+  "ios-build": {
+    "go": true,
+    "reason": "not paused, batch active, action allowed for this task",
+    "disposition": "Reuse previously built and reverified ordinary artifact; no new build"
+  },
+  "ios-install": {
+    "go": true,
+    "reason": "not paused, batch active, action allowed for this task"
+  },
+  "freshState": "pre-restore-installed-state.json and preservation-before-restore-a4.json",
+  "installReceipt": "ordinary-install-a4.json",
+  "ordinaryZipSha256": "9c3892278319b38f880e45f20fc67f82087ab7c9b821e5e1d85f65cc1dff57ef",
+  "remotePinsVerified": "client43be6ef3/compositionbd27d66e/own34b2ef80",
+  "boardLastSequence": 717
+}

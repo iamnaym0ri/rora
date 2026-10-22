@@ -1,0 +1,114 @@
+{
+  "at": "2026-10-22T03:46:52.984Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v2/feed?work=8102",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 28,
+    "y": 737,
+    "width": 358,
+    "height": 236,
+    "top": 737,
+    "right": 386,
+    "bottom": 973,
+    "left": 28
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BUTTON",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 41,
+      "y": 823,
+      "width": 134.703125,
+      "height": 46,
+      "top": 823,
+      "right": 175.703125,
+      "bottom": 869,
+      "left": 41
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Close Manage work",
+      "text": "",
+      "rect": {
+        "x": 325,
+        "y": 752,
+        "width": 44,
+        "height": 44,
+        "top": 752,
+        "right": 369,
+        "bottom": 796,
+        "left": 325
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Edit work",
+      "rect": {
+        "x": 41,
+        "y": 823,
+        "width": 134.703125,
+        "height": 46,
+        "top": 823,
+        "right": 175.703125,
+        "bottom": 869,
+        "left": 41
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Feature work",
+      "rect": {
+        "x": 41,
+        "y": 869,
+        "width": 163.640625,
+        "height": 46,
+        "top": 869,
+        "right": 204.640625,
+        "bottom": 915,
+        "left": 41
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Delete work",
+      "rect": {
+        "x": 41,
+        "y": 915,
+        "width": 156.015625,
+        "height": 46,
+        "top": 915,
+        "right": 197.015625,
+        "bottom": 961,
+        "left": 41
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Manage work\nEdit work\nFeature work\nDelete work",
+  "images": [],
+  "fieldStyles": [],
+  "inert": true
+}

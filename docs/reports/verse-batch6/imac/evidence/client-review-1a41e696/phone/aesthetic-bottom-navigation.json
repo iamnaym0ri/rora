@@ -1,0 +1,232 @@
+{
+  "path": "/verse/aesthetics/explore",
+  "outer": 0,
+  "vv": {
+    "height": 896,
+    "top": 0
+  },
+  "html": "",
+  "props": [
+    {
+      "class": "",
+      "id": "root",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "top": 0,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "height": "896px",
+      "minHeight": "0px",
+      "padding": "0px"
+    },
+    {
+      "class": "av-phone-shell",
+      "id": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "top": 0,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "height": "896px",
+      "minHeight": "896px",
+      "padding": "0px"
+    },
+    {
+      "class": "av-phone-tabbar",
+      "id": "",
+      "rect": {
+        "x": 0,
+        "y": 896,
+        "width": 414,
+        "height": 92,
+        "top": 896,
+        "right": 414,
+        "bottom": 988,
+        "left": 0
+      },
+      "height": "92px",
+      "minHeight": "auto",
+      "padding": "0px 8px 34px"
+    }
+  ],
+  "composeAncestors": [
+    {
+      "class": "av-phone-tabbar__btn",
+      "rect": {
+        "x": 167.1875,
+        "y": 897,
+        "width": 79.609375,
+        "height": 58,
+        "top": 897,
+        "right": 246.796875,
+        "bottom": 955,
+        "left": 167.1875
+      },
+      "position": "relative",
+      "height": "58px"
+    },
+    {
+      "class": "av-phone-tabbar__item av-phone-tabbar__item--elevated",
+      "rect": {
+        "x": 167.1875,
+        "y": 897,
+        "width": 79.609375,
+        "height": 58,
+        "top": 897,
+        "right": 246.796875,
+        "bottom": 955,
+        "left": 167.1875
+      },
+      "position": "static",
+      "height": "58px"
+    },
+    {
+      "class": "av-phone-tabbar__list",
+      "rect": {
+        "x": 8,
+        "y": 897,
+        "width": 398,
+        "height": 58,
+        "top": 897,
+        "right": 406,
+        "bottom": 955,
+        "left": 8
+      },
+      "position": "static",
+      "height": "58px"
+    },
+    {
+      "class": "av-phone-tabbar",
+      "rect": {
+        "x": 0,
+        "y": 896,
+        "width": 414,
+        "height": 92,
+        "top": 896,
+        "right": 414,
+        "bottom": 988,
+        "left": 0
+      },
+      "position": "sticky",
+      "height": "92px"
+    },
+    {
+      "class": "av-phone-shell",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "top": 0,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "position": "relative",
+      "height": "896px"
+    },
+    {
+      "class": "rora-verse-runtime is-phone is-aesthetic-phone",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "top": 0,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "position": "relative",
+      "height": "896px"
+    },
+    {
+      "class": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "top": 0,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "position": "static",
+      "height": "896px"
+    },
+    {
+      "class": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "top": 0,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "position": "static",
+      "height": "896px"
+    },
+    {
+      "class": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "top": 0,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "position": "static",
+      "height": "896px"
+    },
+    {
+      "class": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "top": 0,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "position": "static",
+      "height": "896px"
+    }
+  ],
+  "vars": [
+    {
+      "k": "--mobile-visible-height",
+      "v": ""
+    },
+    {
+      "k": "--mobile-visible-top",
+      "v": ""
+    },
+    {
+      "k": "--mobile-keyboard-inset",
+      "v": ""
+    },
+    {
+      "k": "--app-height",
+      "v": ""
+    }
+  ]
+}

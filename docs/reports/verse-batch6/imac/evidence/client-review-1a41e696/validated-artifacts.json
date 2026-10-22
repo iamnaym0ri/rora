@@ -1,0 +1,38 @@
+[
+  {
+    "path": "docs/reports/verse-batch6/android/unit-f-candidate-2026-10-22.md",
+    "expected": "22d7fff004516c34f5da1310b791210d639b5e57b2913cfae031d837bd7ae871",
+    "actual": "22d7fff004516c34f5da1310b791210d639b5e57b2913cfae031d837bd7ae871",
+    "pass": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/android/unit-f-integration-2026-10-22.md",
+    "expected": "cbb7d91291dd9ce3f3f1b1a9ec2f27624ab13ece4a512b219b796b6a76a40349",
+    "actual": "cbb7d91291dd9ce3f3f1b1a9ec2f27624ab13ece4a512b219b796b6a76a40349",
+    "pass": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/android/evidence/unit-f-candidate/verification.json",
+    "expected": "02976bd647528a245ff396be13cab8a1ceb67c8b3c98769c2caf0101cded4f3e",
+    "actual": "02976bd647528a245ff396be13cab8a1ceb67c8b3c98769c2caf0101cded4f3e",
+    "pass": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/android/evidence/unit-f-candidate/expiry-proof.json",
+    "expected": "d6173fd6ed2e964fc5cf23d21b415e7793a75c8643c3136cb4d842707f42c7af",
+    "actual": "d6173fd6ed2e964fc5cf23d21b415e7793a75c8643c3136cb4d842707f42c7af",
+    "pass": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/android/evidence/unit-f-candidate/evidence-manifest.json",
+    "expected": "86e79a919e5ae44e17c943b4b04932028c85b335b1e19d3f57df9bbe52ae7166",
+    "actual": "86e79a919e5ae44e17c943b4b04932028c85b335b1e19d3f57df9bbe52ae7166",
+    "pass": true
+  },
+  {
+    "path": "docs/batch6/agent-context/android.md",
+    "expected": "552d4bb8763d54fd1e75ee81fd741205ddd9c54292cfc7f92792f8d2b412f469",
+    "actual": "552d4bb8763d54fd1e75ee81fd741205ddd9c54292cfc7f92792f8d2b412f469",
+    "pass": true
+  }
+]

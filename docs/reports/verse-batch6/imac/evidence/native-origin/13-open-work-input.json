@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "17050000-0000-0000-E56E-010000000000",
+  "label": "On-Call Notebooks, 2009\u20132024",
+  "rect": {
+   "y": 491,
+   "x": 16,
+   "width": 382,
+   "height": 45
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

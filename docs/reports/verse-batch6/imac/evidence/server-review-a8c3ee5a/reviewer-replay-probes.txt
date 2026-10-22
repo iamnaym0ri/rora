@@ -1,0 +1,51 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a
+
+[20:39:54.946] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+PROBE overlap: same key/request, two committed rows, different postIds, both HTTP 200
+PROBE reference: one committed work; identical retry -> 400 READER_RESOURCE_INVALID, no committed/replay result
+PROBE approval: canonical decision approved/visible; retry resurrects stale stored hold as in_review
+PROBE review unavailable: canonical read throws; retry -> 200 ok/replayed with no review indication
+[20:39:56.546] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[20:39:56.547] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[20:39:56.550] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[20:39:56.554] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[20:39:56.556] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[20:39:56.558] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[20:39:56.559] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[20:39:56.563] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[20:39:56.564] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[20:39:56.566] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[20:39:56.567] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[20:39:56.568] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  20:39:52
+   Duration  4.54s (transform 3.10s, setup 0ms, import 4.24s, tests 32ms, environment 0ms)

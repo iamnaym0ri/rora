@@ -1,0 +1,20 @@
+[2m[WebServer] [22m(node:38879) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:38897) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38897) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/batch5-review.spec.mjs:126:3 › Q5 standard: muted refresh closes composer, keeps draft and delete, fresh permission restores it (4.2s)
+  ✓  2 tests/batch5-review.spec.mjs:140:40 › Q5 standard: 403 during send retains operation and forbids blind replay (2.0s)
+  ✓  3 tests/batch5-review.spec.mjs:140:40 › Q5 standard: 403 during edit retains operation and forbids blind replay (2.7s)
+  ✓  4 tests/batch5-review.spec.mjs:126:3 › Q5 reader: muted refresh closes composer, keeps draft and delete, fresh permission restores it (2.6s)
+  ✓  5 tests/batch5-review.spec.mjs:140:40 › Q5 reader: 403 during send retains operation and forbids blind replay (2.7s)
+  ✓  6 tests/batch5-review.spec.mjs:140:40 › Q5 reader: 403 during edit retains operation and forbids blind replay (2.5s)
+  ✓  7 tests/batch5-review.spec.mjs:126:3 › Q5 showcase_wall: muted refresh closes composer, keeps draft and delete, fresh permission restores it (2.0s)
+  ✓  8 tests/batch5-review.spec.mjs:140:40 › Q5 showcase_wall: 403 during send retains operation and forbids blind replay (1.9s)
+  ✓  9 tests/batch5-review.spec.mjs:140:40 › Q5 showcase_wall: 403 during edit retains operation and forbids blind replay (2.6s)
+
+  9 passed (30.7s)

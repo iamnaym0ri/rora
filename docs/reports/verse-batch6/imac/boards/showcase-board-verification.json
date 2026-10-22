@@ -1,0 +1,188 @@
+{
+  "method": "Chromium documentation rendering only, not app or physical proof",
+  "errors": [],
+  "frames": [
+    {
+      "theme": "nocturneGallery",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "content": [
+        {
+          "height": 697,
+          "scrollHeight": 765,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "whiteCube",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 699,
+          "scrollHeight": 734,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "paperArchive",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "content": [
+        {
+          "height": 699,
+          "scrollHeight": 911,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "whiteCube",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 699,
+          "scrollHeight": 734,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "whiteCube",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 238,
+          "scrollHeight": 238,
+          "overflow": "auto"
+        }
+      ],
+      "composer": 66
+    },
+    {
+      "theme": "whiteCube",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 697,
+          "scrollHeight": 765,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "mossAtelier",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 697,
+          "scrollHeight": 765,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "whiteCube",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 699,
+          "scrollHeight": 753,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "mossAtelier",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 699,
+          "scrollHeight": 753,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "whiteCube",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 699,
+          "scrollHeight": 699,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "mossAtelier",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 699,
+          "scrollHeight": 699,
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "theme": "whiteCube",
+      "width": 412,
+      "height": 894,
+      "scrollWidth": 412,
+      "font": "Archivo, system-ui, sans-serif",
+      "content": [
+        {
+          "height": 238,
+          "scrollHeight": 238,
+          "overflow": "auto"
+        }
+      ],
+      "composer": 66
+    }
+  ],
+  "fonts": [
+    "Cormorant Garamond",
+    "Inter",
+    "Inter",
+    "Spectral",
+    "Space Grotesk",
+    "IBM Plex Sans",
+    "Newsreader",
+    "Archivo",
+    "Archivo",
+    "Space Grotesk"
+  ]
+}
