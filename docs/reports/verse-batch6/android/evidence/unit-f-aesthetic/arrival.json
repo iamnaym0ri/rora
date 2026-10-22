@@ -1,0 +1,972 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T07:17:15.280Z",
+  "ok": true,
+  "pid": "21759",
+  "value": {
+    "route": "/verse/aesthetics",
+    "outerY": 0,
+    "viewport": {
+      "height": 832,
+      "top": 0,
+      "scale": 1
+    },
+    "inset": "0px",
+    "shell": {
+      "role": "phone-shell",
+      "activeTab": "feed",
+      "keyboardOpen": "false",
+      "postFocusOpen": "false",
+      "composerOpen": "false",
+      "messagesDetailOpen": "false",
+      "phase6FullrouteOpen": "false",
+      "routePhase": "idle",
+      "routeDirection": "forward"
+    },
+    "bar": {
+      "hidden": "false",
+      "inert": false,
+      "opacity": "1",
+      "rect": {
+        "x": 0,
+        "y": 726,
+        "width": 384,
+        "height": 106,
+        "bottom": 832
+      }
+    },
+    "focus": "BODY",
+    "inputs": [],
+    "buttons": [
+      {
+        "label": "Search the Aesthetic verse",
+        "disabled": false,
+        "rect": {
+          "x": 240,
+          "y": 40.644447326660156,
+          "width": 40,
+          "height": 40,
+          "bottom": 80.64444732666016
+        }
+      },
+      {
+        "label": "Open activity",
+        "disabled": false,
+        "rect": {
+          "x": 284,
+          "y": 40.644447326660156,
+          "width": 40,
+          "height": 40,
+          "bottom": 80.64444732666016
+        }
+      },
+      {
+        "label": "Exit Aesthetic verse",
+        "disabled": false,
+        "rect": {
+          "x": 328,
+          "y": 40.644447326660156,
+          "width": 40,
+          "height": 40,
+          "bottom": 80.64444732666016
+        }
+      },
+      {
+        "label": "Toggle hide mode",
+        "disabled": false,
+        "rect": {
+          "x": 282.3555603027344,
+          "y": 142.94444274902344,
+          "width": 39.82222366333008,
+          "height": 38,
+          "bottom": 180.94444274902344
+        }
+      },
+      {
+        "label": "Toggle compact masonry",
+        "disabled": false,
+        "rect": {
+          "x": 328.17779541015625,
+          "y": 142.94444274902344,
+          "width": 39.82222366333008,
+          "height": 38,
+          "bottom": 180.94444274902344
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 16,
+          "y": 197.44444274902344,
+          "width": 116,
+          "height": 32,
+          "bottom": 229.44444274902344
+        }
+      },
+      {
+        "label": "Open “A gothic woman dressed in black holding a candle in a moody, artistic setting.”",
+        "disabled": false,
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 245.6555633544922,
+          "width": 169.57778930664062,
+          "height": 211.97222900390625,
+          "bottom": 457.62779235839844
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 23.711111068725586,
+          "y": 252.6555633544922,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 276.6555633544922
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 89.7388916015625,
+          "y": 253.00555419921875,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 281.00555419921875
+        }
+      },
+      {
+        "label": "Open “Close-up of a woman with bold makeup and nose rings, holding a cigarette.”",
+        "disabled": false,
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 469.0500183105469,
+          "width": 169.57778930664062,
+          "height": 169.57778930664062,
+          "bottom": 638.6278076171875
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 23.711111068725586,
+          "y": 476.0500183105469,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 500.0500183105469
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 89.7388916015625,
+          "y": 476.4000244140625,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 504.4000244140625
+        }
+      },
+      {
+        "label": "Open “A woman in a dark, eerie Halloween costume posing with mystical makeup.”",
+        "disabled": false,
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 650.0499877929688,
+          "width": 169.57778930664062,
+          "height": 226.10000610351562,
+          "bottom": 876.1499938964844
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 23.711111068725586,
+          "y": 657.0499877929688,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 681.0499877929688
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 89.7388916015625,
+          "y": 657.4000244140625,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 685.4000244140625
+        }
+      },
+      {
+        "label": "Open “monster scene girly raawwwwwrrr!!! its soooo cute”",
+        "disabled": false,
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 887.572265625,
+          "width": 169.57778930664062,
+          "height": 237.4055633544922,
+          "bottom": 1124.9778289794922
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 23.711111068725586,
+          "y": 894.572265625,
+          "width": 52.57777786254883,
+          "height": 24,
+          "bottom": 918.572265625
+        }
+      },
+      {
+        "label": "Like post, 1 like",
+        "disabled": false,
+        "rect": {
+          "x": 94.97222137451172,
+          "y": 894.9222412109375,
+          "width": 39.2055549621582,
+          "height": 28,
+          "bottom": 922.9222412109375
+        }
+      },
+      {
+        "label": "Open “Artistic portrait focused on unique makeup and style of two women in São Paulo, Brazil.”",
+        "disabled": false,
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 1136.4000244140625,
+          "width": 169.57778930664062,
+          "height": 211.97222900390625,
+          "bottom": 1348.3722534179688
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 23.711111068725586,
+          "y": 1143.4000244140625,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 1167.4000244140625
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 89.7388916015625,
+          "y": 1143.75,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 1171.75
+        }
+      },
+      {
+        "label": "Open “i love scenee styless\n(❁´◡`❁)(❁´◡`❁)”",
+        "disabled": false,
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 1359.79443359375,
+          "width": 169.57778930664062,
+          "height": 169.57778930664062,
+          "bottom": 1529.3722229003906
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 23.711111068725586,
+          "y": 1366.79443359375,
+          "width": 52.57777786254883,
+          "height": 24,
+          "bottom": 1390.79443359375
+        }
+      },
+      {
+        "label": "Unlike post, 1 like",
+        "disabled": false,
+        "rect": {
+          "x": 92.39444732666016,
+          "y": 1367.14453125,
+          "width": 39.2055549621582,
+          "height": 28,
+          "bottom": 1395.14453125
+        }
+      },
+      {
+        "label": "Open “Portrait of a woman in gothic attire and makeup, posing near a tree outdoors.”",
+        "disabled": false,
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 1540.79443359375,
+          "width": 169.57778930664062,
+          "height": 226.10000610351562,
+          "bottom": 1766.8944396972656
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 23.711111068725586,
+          "y": 1547.79443359375,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 1571.79443359375
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 89.7388916015625,
+          "y": 1548.14453125,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 1576.14453125
+        }
+      },
+      {
+        "label": "Open “Gothic portrait featuring artistic makeup with black lipstick and braided hair against a red background.”",
+        "disabled": false,
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 1778.316650390625,
+          "width": 169.57778930664062,
+          "height": 237.4055633544922,
+          "bottom": 2015.7222137451172
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 23.711111068725586,
+          "y": 1785.316650390625,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 1809.316650390625
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 89.7388916015625,
+          "y": 1785.666748046875,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 1813.666748046875
+        }
+      },
+      {
+        "label": "Open “Woman in gothic costume with purple hair and corset posing outdoors.”",
+        "disabled": false,
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 2027.14453125,
+          "width": 169.57778930664062,
+          "height": 211.97222900390625,
+          "bottom": 2239.1167602539062
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 23.711111068725586,
+          "y": 2034.14453125,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 2058.14453125
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 89.7388916015625,
+          "y": 2034.4945068359375,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 2062.4945068359375
+        }
+      },
+      {
+        "label": "Open “Gothic woman with black hair and jewelry poses in a striking black outfit.”",
+        "disabled": false,
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 2250.5390625,
+          "width": 169.57778930664062,
+          "height": 169.57778930664062,
+          "bottom": 2420.1168518066406
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 23.711111068725586,
+          "y": 2257.5390625,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 2281.5390625
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 89.7388916015625,
+          "y": 2257.888916015625,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 2285.888916015625
+        }
+      },
+      {
+        "label": "Open “Capture of a model in edgy alternative fashion, posed against a graffiti backdrop in Birmingham, UK.”",
+        "disabled": false,
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 2431.5390625,
+          "width": 169.57778930664062,
+          "height": 226.10000610351562,
+          "bottom": 2657.6390686035156
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 23.711111068725586,
+          "y": 2438.5390625,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 2462.5390625
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 89.7388916015625,
+          "y": 2438.888916015625,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 2466.888916015625
+        }
+      },
+      {
+        "label": "Open “Extravagant crop female with smokey eye among flowers in blossom looking at camera in modern apartment”",
+        "disabled": false,
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 2669.061279296875,
+          "width": 169.57778930664062,
+          "height": 237.4055633544922,
+          "bottom": 2906.466842651367
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 23.711111068725586,
+          "y": 2676.061279296875,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 2700.061279296875
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 89.7388916015625,
+          "y": 2676.4111328125,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 2704.4111328125
+        }
+      },
+      {
+        "label": "Open “A striking portrait of a tattooed woman with bold makeup and gothic style.”",
+        "disabled": false,
+        "rect": {
+          "x": 197.71112060546875,
+          "y": 245.6555633544922,
+          "width": 169.57778930664062,
+          "height": 211.97222900390625,
+          "bottom": 457.62779235839844
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 204.71112060546875,
+          "y": 252.6555633544922,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 276.6555633544922
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 270.7388916015625,
+          "y": 253.00555419921875,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 281.00555419921875
+        }
+      },
+      {
+        "label": "Open “A striking portrait of a woman in dark fantasy makeup and attire, perfect for Halloween themes.”",
+        "disabled": false,
+        "rect": {
+          "x": 197.71112060546875,
+          "y": 469.0500183105469,
+          "width": 169.57778930664062,
+          "height": 169.57778930664062,
+          "bottom": 638.6278076171875
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 204.71112060546875,
+          "y": 476.0500183105469,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 500.0500183105469
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 270.7388916015625,
+          "y": 476.4000244140625,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 504.4000244140625
+        }
+      },
+      {
+        "label": "Open “Stunning portrait of a woman in gothic style with blue hair and corset, highlighted by dramatic lighting.”",
+        "disabled": false,
+        "rect": {
+          "x": 197.71112060546875,
+          "y": 650.0499877929688,
+          "width": 169.57778930664062,
+          "height": 226.10000610351562,
+          "bottom": 876.1499938964844
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 204.71112060546875,
+          "y": 657.0499877929688,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 681.0499877929688
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 270.7388916015625,
+          "y": 657.4000244140625,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 685.4000244140625
+        }
+      },
+      {
+        "label": "Open “Gothic-style portrait of a woman with artistic makeup holding a pet rat, perfect for Halloween themes.”",
+        "disabled": false,
+        "rect": {
+          "x": 197.71112060546875,
+          "y": 887.572265625,
+          "width": 169.57778930664062,
+          "height": 237.4055633544922,
+          "bottom": 1124.9778289794922
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 204.71112060546875,
+          "y": 894.572265625,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 918.572265625
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 270.7388916015625,
+          "y": 894.9222412109375,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 922.9222412109375
+        }
+      },
+      {
+        "label": "Open “Stylish portrait of a young woman in black leather jacket, with tattoos and dyed hair, standing against ornate gate.”",
+        "disabled": false,
+        "rect": {
+          "x": 197.71112060546875,
+          "y": 1136.4000244140625,
+          "width": 169.57778930664062,
+          "height": 211.97222900390625,
+          "bottom": 1348.3722534179688
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 204.71112060546875,
+          "y": 1143.4000244140625,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 1167.4000244140625
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 270.7388916015625,
+          "y": 1143.75,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 1171.75
+        }
+      },
+      {
+        "label": "Open “Stunning portrait of a woman in gothic attire with vivid red and black tones.”",
+        "disabled": false,
+        "rect": {
+          "x": 197.71112060546875,
+          "y": 1359.79443359375,
+          "width": 169.57778930664062,
+          "height": 169.57778930664062,
+          "bottom": 1529.3722229003906
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 204.71112060546875,
+          "y": 1366.79443359375,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 1390.79443359375
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 270.7388916015625,
+          "y": 1367.14453125,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 1395.14453125
+        }
+      },
+      {
+        "label": "Open “A gothic dressed woman poses outdoors in Lima with elaborate face paint.”",
+        "disabled": false,
+        "rect": {
+          "x": 197.71112060546875,
+          "y": 1540.79443359375,
+          "width": 169.57778930664062,
+          "height": 226.10000610351562,
+          "bottom": 1766.8944396972656
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 204.71112060546875,
+          "y": 1547.79443359375,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 1571.79443359375
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 270.7388916015625,
+          "y": 1548.14453125,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 1576.14453125
+        }
+      },
+      {
+        "label": "Open “Close-up portrait showcasing vibrant glitter makeup on a woman with artistic flair.”",
+        "disabled": false,
+        "rect": {
+          "x": 197.71112060546875,
+          "y": 1778.316650390625,
+          "width": 169.57778930664062,
+          "height": 237.4055633544922,
+          "bottom": 2015.7222137451172
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 204.71112060546875,
+          "y": 1785.316650390625,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 1809.316650390625
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 270.7388916015625,
+          "y": 1785.666748046875,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 1813.666748046875
+        }
+      },
+      {
+        "label": "Open “Dramatic gothic fashion portrait of a young woman in a decaying urban setting.”",
+        "disabled": false,
+        "rect": {
+          "x": 197.71112060546875,
+          "y": 2027.14453125,
+          "width": 169.57778930664062,
+          "height": 211.97222900390625,
+          "bottom": 2239.1167602539062
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 204.71112060546875,
+          "y": 2034.14453125,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 2058.14453125
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 270.7388916015625,
+          "y": 2034.4945068359375,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 2062.4945068359375
+        }
+      },
+      {
+        "label": "Open “Young woman with punk style in front of a grunge wall, hiding face.”",
+        "disabled": false,
+        "rect": {
+          "x": 197.71112060546875,
+          "y": 2250.5390625,
+          "width": 169.57778930664062,
+          "height": 169.57778930664062,
+          "bottom": 2420.1168518066406
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 204.71112060546875,
+          "y": 2257.5390625,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 2281.5390625
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 270.7388916015625,
+          "y": 2257.888916015625,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 2285.888916015625
+        }
+      },
+      {
+        "label": "Open “A mystical portrait of an elf in a green, floral costume amidst a serene forest backdrop.”",
+        "disabled": false,
+        "rect": {
+          "x": 197.71112060546875,
+          "y": 2431.5390625,
+          "width": 169.57778930664062,
+          "height": 226.10000610351562,
+          "bottom": 2657.6390686035156
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 204.71112060546875,
+          "y": 2438.5390625,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 2462.5390625
+        }
+      },
+      {
+        "label": "Like post, 0 likes",
+        "disabled": false,
+        "rect": {
+          "x": 270.7388916015625,
+          "y": 2438.888916015625,
+          "width": 41.86111068725586,
+          "height": 28,
+          "bottom": 2466.888916015625
+        }
+      },
+      {
+        "label": "Open “Portrait of a woman with intricate Halloween makeup and gothic attire.”",
+        "disabled": false,
+        "rect": {
+          "x": 197.71112060546875,
+          "y": 2669.061279296875,
+          "width": 169.57778930664062,
+          "height": 237.4055633544922,
+          "bottom": 2906.466842651367
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 204.71112060546875,
+          "y": 2676.061279296875,
+          "width": 46.9444465637207,
+          "height": 24,
+          "bottom": 2700.061279296875
+        }
+      },
+      {
+        "label": "Like post, 1 like",
+        "disabled": false,
+        "rect": {
+          "x": 273.3944396972656,
+          "y": 2676.4111328125,
+          "width": 39.2055549621582,
+          "height": 28,
+          "bottom": 2704.4111328125
+        }
+      },
+      {
+        "label": "Feed",
+        "tab": "feed",
+        "disabled": false,
+        "rect": {
+          "x": 8,
+          "y": 726.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 784.7111206054688
+        }
+      },
+      {
+        "label": "Explore",
+        "tab": "explore",
+        "disabled": false,
+        "rect": {
+          "x": 81.5999984741211,
+          "y": 726.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 784.7111206054688
+        }
+      },
+      {
+        "label": "Compose",
+        "tab": "compose",
+        "disabled": false,
+        "rect": {
+          "x": 155.1999969482422,
+          "y": 726.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 784.7111206054688
+        }
+      },
+      {
+        "label": "Messages",
+        "tab": "messages",
+        "disabled": false,
+        "rect": {
+          "x": 228.8000030517578,
+          "y": 726.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 784.7111206054688
+        }
+      },
+      {
+        "label": "You",
+        "tab": "you",
+        "disabled": false,
+        "rect": {
+          "x": 302.3999938964844,
+          "y": 726.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 784.7111206054688
+        }
+      }
+    ]
+  },
+  "screen": {
+    "awake": true,
+    "keyguard": false,
+    "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "keyboardShown": false,
+    "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+  },
+  "screenshot": {
+    "path": "C:/rw/main-b4/output/b6-aesthetic-native/arrival.png",
+    "sha256": "c111c36eab00a9bd65a224a3f0c798815c03c879348eda43005e17d1152bee83"
+  }
+}

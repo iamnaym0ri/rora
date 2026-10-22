@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
-  testDir: './visual', testMatch: 'aesthetic-phone-phase7-keyboard-overflow.spec.ts',
+  testDir: './visual', testMatch: ['aesthetic-phone-phase7-keyboard-overflow.spec.ts',
+    'aesthetic-phone-shell-phase1.spec.ts'],
   grep: /keyboard inset/, timeout: 60000, workers: 1, retries: 0, reporter: 'list',
   outputDir: '../test-results/verse-b6-aesthetic-keyboard',
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } },

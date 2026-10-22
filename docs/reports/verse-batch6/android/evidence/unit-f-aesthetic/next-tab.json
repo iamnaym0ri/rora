@@ -1,0 +1,181 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T07:18:10.595Z",
+  "ok": true,
+  "pid": "21759",
+  "value": {
+    "route": "/verse/aesthetics/feed",
+    "outerY": 0,
+    "viewport": {
+      "height": 832,
+      "top": 0,
+      "scale": 1
+    },
+    "nativeCover": 0,
+    "inset": "0px",
+    "shell": {
+      "role": "phone-shell",
+      "activeTab": "feed",
+      "keyboardOpen": "false",
+      "postFocusOpen": "false",
+      "composerOpen": "false",
+      "messagesDetailOpen": "false",
+      "phase6FullrouteOpen": "false",
+      "routePhase": "idle",
+      "routeDirection": "back"
+    },
+    "bar": {
+      "hidden": "false",
+      "inert": false,
+      "opacity": "1",
+      "rect": {
+        "x": 0,
+        "y": 726,
+        "width": 384,
+        "height": 106,
+        "bottom": 832
+      }
+    },
+    "focus": "BUTTON",
+    "inputs": [],
+    "buttons": [
+      {
+        "label": "Search the Aesthetic verse",
+        "disabled": false,
+        "rect": {
+          "x": 240,
+          "y": 40.644447326660156,
+          "width": 40,
+          "height": 40,
+          "bottom": 80.64444732666016
+        }
+      },
+      {
+        "label": "Open activity",
+        "disabled": false,
+        "rect": {
+          "x": 284,
+          "y": 40.644447326660156,
+          "width": 40,
+          "height": 40,
+          "bottom": 80.64444732666016
+        }
+      },
+      {
+        "label": "Exit Aesthetic verse",
+        "disabled": false,
+        "rect": {
+          "x": 328,
+          "y": 40.644447326660156,
+          "width": 40,
+          "height": 40,
+          "bottom": 80.64444732666016
+        }
+      },
+      {
+        "label": "Toggle hide mode",
+        "disabled": false,
+        "rect": {
+          "x": 282.3555603027344,
+          "y": 142.94444274902344,
+          "width": 39.82222366333008,
+          "height": 38,
+          "bottom": 180.94444274902344
+        }
+      },
+      {
+        "label": "Toggle compact masonry",
+        "disabled": false,
+        "rect": {
+          "x": 328.17779541015625,
+          "y": 142.94444274902344,
+          "width": 39.82222366333008,
+          "height": 38,
+          "bottom": 180.94444274902344
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 16,
+          "y": 197.44444274902344,
+          "width": 116,
+          "height": 32,
+          "bottom": 229.44444274902344
+        }
+      },
+      {
+        "label": "Feed",
+        "tab": "feed",
+        "disabled": false,
+        "rect": {
+          "x": 8,
+          "y": 726.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 784.7111206054688
+        }
+      },
+      {
+        "label": "Explore",
+        "tab": "explore",
+        "disabled": false,
+        "rect": {
+          "x": 81.5999984741211,
+          "y": 726.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 784.7111206054688
+        }
+      },
+      {
+        "label": "Compose",
+        "tab": "compose",
+        "disabled": false,
+        "rect": {
+          "x": 155.1999969482422,
+          "y": 726.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 784.7111206054688
+        }
+      },
+      {
+        "label": "Messages",
+        "tab": "messages",
+        "disabled": false,
+        "rect": {
+          "x": 228.8000030517578,
+          "y": 726.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 784.7111206054688
+        }
+      },
+      {
+        "label": "You",
+        "tab": "you",
+        "disabled": false,
+        "rect": {
+          "x": 302.3999938964844,
+          "y": 726.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 784.7111206054688
+        }
+      }
+    ]
+  },
+  "screen": {
+    "awake": true,
+    "keyguard": false,
+    "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "keyboardShown": false,
+    "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+  },
+  "screenshot": {
+    "path": "C:/rw/main-b4/output/b6-aesthetic-native/next-tab.png",
+    "sha256": "e421f3db36bdb46d8a5aa69f7dfb3bee79e74b01c33eddcee12f5b66617d5656"
+  }
+}

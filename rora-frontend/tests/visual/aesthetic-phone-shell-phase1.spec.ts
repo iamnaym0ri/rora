@@ -220,18 +220,13 @@ test.describe("aesthetic-phone-shell-phase1", () => {
     const tabbar = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="tabbar"]`);
     await expect(tabbar).toHaveAttribute("data-hidden", "false");
 
-    // Simulate a soft-keyboard rise by writing the same CSS var the hook
-    // publishes, then firing the visualViewport resize the shell listens to.
-    await page.evaluate((rootSel) => {
-      const root = document.querySelector(rootSel) as HTMLElement | null;
-      if (root) {
-        root.style.setProperty("--mobile-keyboard-inset", "320px");
-      }
-      window.dispatchEvent(new Event("resize"));
-      if (window.visualViewport) {
-        window.visualViewport.dispatchEvent(new Event("resize"));
-      }
-    }, PHONE_ROOT_SELECTOR);
+    // Drive the real publisher, not its CSS output (I6-F-AESTHETIC-01).
+    await page.evaluate(() => {
+      Object.defineProperty(window.visualViewport, "height", {
+        configurable: true, value: document.documentElement.clientHeight - 320,
+      });
+      window.visualViewport!.dispatchEvent(new Event("resize"));
+    });
     await expect(tabbar).toHaveAttribute("data-hidden", "true");
   });
 

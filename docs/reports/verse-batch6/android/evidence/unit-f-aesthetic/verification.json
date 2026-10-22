@@ -1,0 +1,329 @@
+{
+  "checks": [
+    {
+      "name": "account30 before and after",
+      "pass": true
+    },
+    {
+      "name": "all six draft rows unchanged",
+      "pass": true
+    },
+    {
+      "name": "whole durable journal unchanged",
+      "pass": true
+    },
+    {
+      "name": "all existing local storage values unchanged",
+      "pass": true
+    },
+    {
+      "name": "connect.sid hash unchanged",
+      "pass": true
+    },
+    {
+      "name": "rora_push_install hash unchanged",
+      "pass": true
+    },
+    {
+      "name": "arrival native IME",
+      "pass": true
+    },
+    {
+      "name": "arrival published/shell state",
+      "pass": true
+    },
+    {
+      "name": "arrival bar isolation",
+      "pass": true
+    },
+    {
+      "name": "arrival outer page still",
+      "pass": true
+    },
+    {
+      "name": "arrival screenshot digest",
+      "pass": true
+    },
+    {
+      "name": "arrival bar on screen",
+      "pass": true
+    },
+    {
+      "name": "search-focused native IME",
+      "pass": true
+    },
+    {
+      "name": "search-focused published/shell state",
+      "pass": true
+    },
+    {
+      "name": "search-focused bar isolation",
+      "pass": true
+    },
+    {
+      "name": "search-focused outer page still",
+      "pass": true
+    },
+    {
+      "name": "search-focused screenshot digest",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed native IME",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed published/shell state",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed bar isolation",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed outer page still",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed screenshot digest",
+      "pass": true
+    },
+    {
+      "name": "search-dismissed bar on screen",
+      "pass": true
+    },
+    {
+      "name": "search-closed native IME",
+      "pass": true
+    },
+    {
+      "name": "search-closed published/shell state",
+      "pass": true
+    },
+    {
+      "name": "search-closed bar isolation",
+      "pass": true
+    },
+    {
+      "name": "search-closed outer page still",
+      "pass": true
+    },
+    {
+      "name": "search-closed screenshot digest",
+      "pass": true
+    },
+    {
+      "name": "search-closed bar on screen",
+      "pass": true
+    },
+    {
+      "name": "next-tab native IME",
+      "pass": true
+    },
+    {
+      "name": "next-tab published/shell state",
+      "pass": true
+    },
+    {
+      "name": "next-tab bar isolation",
+      "pass": true
+    },
+    {
+      "name": "next-tab outer page still",
+      "pass": true
+    },
+    {
+      "name": "next-tab screenshot digest",
+      "pass": true
+    },
+    {
+      "name": "next-tab bar on screen",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable native IME",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable published/shell state",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable bar isolation",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable outer page still",
+      "pass": true
+    },
+    {
+      "name": "compose-reachable screenshot digest",
+      "pass": true
+    },
+    {
+      "name": "compose-focused native IME",
+      "pass": true
+    },
+    {
+      "name": "compose-focused published/shell state",
+      "pass": true
+    },
+    {
+      "name": "compose-focused bar isolation",
+      "pass": true
+    },
+    {
+      "name": "compose-focused outer page still",
+      "pass": true
+    },
+    {
+      "name": "compose-focused screenshot digest",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed native IME",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed published/shell state",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed bar isolation",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed outer page still",
+      "pass": true
+    },
+    {
+      "name": "compose-dismissed screenshot digest",
+      "pass": true
+    },
+    {
+      "name": "compose-closed native IME",
+      "pass": true
+    },
+    {
+      "name": "compose-closed published/shell state",
+      "pass": true
+    },
+    {
+      "name": "compose-closed bar isolation",
+      "pass": true
+    },
+    {
+      "name": "compose-closed outer page still",
+      "pass": true
+    },
+    {
+      "name": "compose-closed screenshot digest",
+      "pass": true
+    },
+    {
+      "name": "compose-closed bar on screen",
+      "pass": true
+    },
+    {
+      "name": "search-focused empty field above IME",
+      "pass": true
+    },
+    {
+      "name": "compose-focused empty field above IME",
+      "pass": true
+    },
+    {
+      "name": "next tab Feed",
+      "pass": true
+    },
+    {
+      "name": "Compose reached without reentry",
+      "pass": true
+    },
+    {
+      "name": "explicit exit restores Main origin",
+      "pass": true
+    },
+    {
+      "name": "launcher keyboard off unlocked no forwards no lock",
+      "pass": true
+    },
+    {
+      "name": "only two consumer source files changed",
+      "pass": true
+    },
+    {
+      "name": "rora-frontend/src/main exact reviewed tree equality",
+      "pass": true
+    },
+    {
+      "name": "rora-frontend/src/platform exact reviewed tree equality",
+      "pass": true
+    },
+    {
+      "name": "rora-frontend/src/blocks exact reviewed tree equality",
+      "pass": true
+    },
+    {
+      "name": "rora-frontend/src/commands exact reviewed tree equality",
+      "pass": true
+    },
+    {
+      "name": "rora-frontend/src/designStudio exact reviewed tree equality",
+      "pass": true
+    },
+    {
+      "name": "rora-frontend/ios exact reviewed tree equality",
+      "pass": true
+    },
+    {
+      "name": "rora-frontend/android exact reviewed tree equality",
+      "pass": true
+    },
+    {
+      "name": "backend-logic exact reviewed tree equality",
+      "pass": true
+    },
+    {
+      "name": "only existing legal binding changed in shared",
+      "pass": true
+    },
+    {
+      "name": "exact legal binding",
+      "pass": true
+    },
+    {
+      "name": "activationAllowed remains false",
+      "pass": true
+    },
+    {
+      "name": "pulled installed APK matches built artifact",
+      "pass": true
+    },
+    {
+      "name": "same signer",
+      "pass": true
+    },
+    {
+      "name": "ordinary hostname",
+      "pass": true
+    },
+    {
+      "name": "no fixture markers",
+      "pass": true
+    }
+  ],
+  "passed": 78,
+  "physicalScope": "Android component only; iPhone corrected-source dismissal pending",
+  "browser": "6/6 Chromium/WebKit + one shell compatibility case",
+  "ordinaryAssets": 152,
+  "preservation": {
+    "account": 30,
+    "drafts": 6,
+    "actions": 0,
+    "journalHash": "2b90d9826c3e69fa5d9bee674c02623c65f74b517f752f8dd77e40c639587740",
+    "allRowsEqual": true,
+    "signInPushEqual": true,
+    "cookieDeltas": "XSRF changed; Pexels cookies added on media read; no inference of cause"
+  }
+}

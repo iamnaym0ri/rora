@@ -1,0 +1,436 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-22T07:17:49.296Z",
+  "ok": true,
+  "pid": "21759",
+  "value": {
+    "route": "/verse/aesthetics/explore",
+    "outerY": 0,
+    "viewport": {
+      "height": 832,
+      "top": 0,
+      "scale": 1
+    },
+    "nativeCover": 358,
+    "inset": "358px",
+    "shell": {
+      "role": "phone-shell",
+      "activeTab": "explore",
+      "keyboardOpen": "true",
+      "postFocusOpen": "false",
+      "composerOpen": "false",
+      "messagesDetailOpen": "false",
+      "phase6FullrouteOpen": "false",
+      "routePhase": "idle",
+      "routeDirection": "forward"
+    },
+    "bar": {
+      "hidden": "true",
+      "inert": true,
+      "opacity": "0",
+      "rect": {
+        "x": 0,
+        "y": 832,
+        "width": 384,
+        "height": 106,
+        "bottom": 938
+      }
+    },
+    "focus": "INPUT",
+    "inputs": [
+      {
+        "label": "Search aesthetics",
+        "placeholder": "Search aesthetics, posts, @people",
+        "length": 0,
+        "rect": {
+          "x": 51.71111297607422,
+          "y": 103,
+          "width": 259.17779541015625,
+          "height": 42,
+          "bottom": 145
+        }
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Search the Aesthetic verse",
+        "disabled": false,
+        "rect": {
+          "x": 240,
+          "y": 40.644447326660156,
+          "width": 40,
+          "height": 40,
+          "bottom": 80.64444732666016
+        }
+      },
+      {
+        "label": "Open activity",
+        "disabled": false,
+        "rect": {
+          "x": 284,
+          "y": 40.644447326660156,
+          "width": 40,
+          "height": 40,
+          "bottom": 80.64444732666016
+        }
+      },
+      {
+        "label": "Exit Aesthetic verse",
+        "disabled": false,
+        "rect": {
+          "x": 328,
+          "y": 40.644447326660156,
+          "width": 40,
+          "height": 40,
+          "bottom": 80.64444732666016
+        }
+      },
+      {
+        "label": "Close search",
+        "disabled": false,
+        "rect": {
+          "x": 318.8888854980469,
+          "y": 109,
+          "width": 38.400001525878906,
+          "height": 30,
+          "bottom": 139
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 32.91666793823242,
+          "y": 160.71112060546875,
+          "width": 143.87777709960938,
+          "height": 38.755558013916016,
+          "bottom": 199.46667861938477
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 207.20556640625,
+          "y": 160.71112060546875,
+          "width": 143.87777709960938,
+          "height": 38.755558013916016,
+          "bottom": 199.46667861938477
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 16,
+          "y": 243.93333435058594,
+          "width": 170,
+          "height": 132,
+          "bottom": 375.93333435058594
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 198,
+          "y": 243.93333435058594,
+          "width": 170,
+          "height": 132,
+          "bottom": 375.93333435058594
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 16,
+          "y": 387.933349609375,
+          "width": 170,
+          "height": 132,
+          "bottom": 519.933349609375
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 198,
+          "y": 387.933349609375,
+          "width": 170,
+          "height": 132,
+          "bottom": 519.933349609375
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 16,
+          "y": 531.933349609375,
+          "width": 170,
+          "height": 132,
+          "bottom": 663.933349609375
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 198,
+          "y": 531.933349609375,
+          "width": 170,
+          "height": 132,
+          "bottom": 663.933349609375
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 16,
+          "y": 675.933349609375,
+          "width": 170,
+          "height": 132,
+          "bottom": 807.933349609375
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 198,
+          "y": 675.933349609375,
+          "width": 170,
+          "height": 132,
+          "bottom": 807.933349609375
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 16,
+          "y": 819.933349609375,
+          "width": 170,
+          "height": 132,
+          "bottom": 951.933349609375
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 198,
+          "y": 819.933349609375,
+          "width": 170,
+          "height": 132,
+          "bottom": 951.933349609375
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 16,
+          "y": 963.933349609375,
+          "width": 170,
+          "height": 132,
+          "bottom": 1095.933349609375
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 198,
+          "y": 963.933349609375,
+          "width": 170,
+          "height": 132,
+          "bottom": 1095.933349609375
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 13.866666793823242,
+          "y": 1259.4444580078125,
+          "width": 156,
+          "height": 132,
+          "bottom": 1391.4444580078125
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 179.86666870117188,
+          "y": 1259.4444580078125,
+          "width": 156,
+          "height": 132,
+          "bottom": 1391.4444580078125
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 345.8666687011719,
+          "y": 1259.4444580078125,
+          "width": 156,
+          "height": 132,
+          "bottom": 1391.4444580078125
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 511.8666687011719,
+          "y": 1259.4444580078125,
+          "width": 156,
+          "height": 132,
+          "bottom": 1391.4444580078125
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 677.86669921875,
+          "y": 1259.4444580078125,
+          "width": 156,
+          "height": 132,
+          "bottom": 1391.4444580078125
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 843.86669921875,
+          "y": 1259.4444580078125,
+          "width": 156,
+          "height": 132,
+          "bottom": 1391.4444580078125
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 1009.86669921875,
+          "y": 1259.4444580078125,
+          "width": 156,
+          "height": 132,
+          "bottom": 1391.4444580078125
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 1175.86669921875,
+          "y": 1259.4444580078125,
+          "width": 156,
+          "height": 132,
+          "bottom": 1391.4444580078125
+        }
+      },
+      {
+        "label": null,
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 286.8888854980469,
+          "width": 83.8499984741211,
+          "height": 38,
+          "bottom": 324.8888854980469
+        }
+      },
+      {
+        "label": "Remove search: Lucia",
+        "disabled": false,
+        "rect": {
+          "x": 317.2889099121094,
+          "y": 286.8888854980469,
+          "width": 51.400001525878906,
+          "height": 38,
+          "bottom": 324.8888854980469
+        }
+      },
+      {
+        "label": "Feed",
+        "tab": "feed",
+        "disabled": false,
+        "rect": {
+          "x": 8,
+          "y": 832.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 890.7111206054688
+        }
+      },
+      {
+        "label": "Explore",
+        "tab": "explore",
+        "disabled": false,
+        "rect": {
+          "x": 81.5999984741211,
+          "y": 832.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 890.7111206054688
+        }
+      },
+      {
+        "label": "Compose",
+        "tab": "compose",
+        "disabled": false,
+        "rect": {
+          "x": 155.1999969482422,
+          "y": 832.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 890.7111206054688
+        }
+      },
+      {
+        "label": "Messages",
+        "tab": "messages",
+        "disabled": false,
+        "rect": {
+          "x": 228.8000030517578,
+          "y": 832.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 890.7111206054688
+        }
+      },
+      {
+        "label": "You",
+        "tab": "you",
+        "disabled": false,
+        "rect": {
+          "x": 302.3999938964844,
+          "y": 832.7111206054688,
+          "width": 73.5999984741211,
+          "height": 58,
+          "bottom": 890.7111206054688
+        }
+      }
+    ]
+  },
+  "screen": {
+    "awake": true,
+    "keyguard": false,
+    "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "keyboardShown": true,
+    "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+  },
+  "screenshot": {
+    "path": "C:/rw/main-b4/output/b6-aesthetic-native/search-focused.png",
+    "sha256": "4cca95c5890872a6a39f22693b2fb9fee09cc57f98199dc8b7115a9dce4a4ccc"
+  }
+}
