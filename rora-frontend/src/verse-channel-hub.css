@@ -7816,3 +7816,17 @@ select.v-sheet-input {
 .rd-command-page :is(.v-command-panel-resource-iconbtn,.v-command-panel-resource-btn,.v-command-panel-resource-createbar button,.v-command-panel-resources-state button) { min-width: 44px; min-height: 44px; }
 .rd-command-page .v-command-panel-resource-form-head .v-command-panel-resource-iconbtn { flex: 0 0 44px; width: 44px; }
 .rd-command-page .v-command-panel-resource-form-head strong { flex: 1 1 auto; min-width: 0; }
+
+/* Phone Menu targets belong to the behavioral frame; their paint still comes
+   from the current Verse. Leave desktop/tablet and Studio preview specimens alone. */
+.v-command-panel-phone-icon { display: none; }
+.v-command-panel[data-phone-page="true"] :is(.v-command-panel-insights-refresh,
+  .v-command-panel-insights-retry, .v-command-panel-members button,
+  [data-role="command-panel-setup-open"], .v-command-panel-lifecycle button,
+  .v-command-panel-window-select select) { min-width: 44px; min-height: 44px; }
+.v-command-panel[data-phone-page="true"] .v-command-panel-utility {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0; flex-shrink: 0;
+}
+.v-command-panel[data-phone-page="true"] .v-command-panel-phone-icon { display: block; }
+.v-command-panel[data-phone-page="true"] .v-command-panel-utility-label { display: none; }

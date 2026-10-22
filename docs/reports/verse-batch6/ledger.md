@@ -1,6 +1,10 @@
 # VERSE-B6 Stage 1 live ledger
 
-## Current: final D corrections and E slice — 21–22 October
+## Current: Unit F final review corrections — 22 October
+
+I6-D-PROFILE-01 / I6-E-TEXT-01 / I6-E-COMMAND-01 and F6-D-TARGET-01 / F6-E-META-01 implemented in this commit; F6-E-FIXTURE-01 synthetic data corrected. Focused isolated12/12, Node28/28, lint clean, legal4 inherited only; physical correction evidence and final candidate receipt follow in the same task. No Main UI delta. [Unit F report](android/unit-f-candidate-2026-10-22.md). Exact independent review remains #718 on43be6ef3, requiring these corrections.
+
+## Prior: final D corrections and E slice — 21–22 October
 
 [Final D/E report](android/unit-de-final-2026-10-21.md), product `446e324bd4deb6f2bdfd99f6392bb4dfb05dcc49`, server `8a35c21636cc57000b6c6449eec06c7c839ed00c`, fixture-only `157166a77a93549642dc7d6e9447f4f23538e6f9`. This supersedes earlier D/E freeze/replay blockers. Gate17/18/9603; C6 fresh-runtime strict true before exact create replay. Four D findings plus profile-status and chooser-palette deltas; all three Showcase experiences. Exact Android matrix and fresh preservation are in the final receipt; independent paired review and owner acceptance remain separate. Unit F/candidate/combined-R release still follow. MAIN UI TOUCHED: none this turn; approved Q5/Q10/Q12 carried. NEW SYSTEM: none.
 

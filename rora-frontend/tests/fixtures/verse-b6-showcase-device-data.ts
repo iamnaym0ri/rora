@@ -30,7 +30,7 @@ for(const [index,v]of variants.entries()){
   const preset=SHOWCASE_PRESETS.find(p=>p.presetKey.includes(`.${v.palette}.`));
   for(const e of preset.entries)(surfaces[e.surfaceKey]||={})[e.propertyKey]=e.value;
   await mockFixtureArt(page);
-  await mockShowcaseApi(page,{role:v.role,onboarding:false,verseTitle:name,layoutKey:`showcase.layout.${v.layout}.v1`,presentationSurfaces:v.version==='unbound'?null:surfaces,
+  await mockShowcaseApi(page,{role:v.role,onboarding:false,verseTitle:name,layoutKey:`showcase.layout.${v.layout}.v1`,presentationSurfaces:surfaces,
     discussion:[{id:'721',parentId:null,text:'A careful look at this work.',createdAt:'2026-10-21T12:00:00Z',canManage:true,author:{subaccountId:'9601',displayName:'Mara Vale',avatar:null,isOwner:true}},
       {id:'722',parentId:null,text:'Another perspective.',createdAt:'2026-10-21T12:01:00Z',author:{subaccountId:'9602',displayName:'Gallery member',avatar:null,isOwner:false}}]});
   async function read(path){
@@ -58,7 +58,7 @@ for(const [index,v]of variants.entries()){
       registryCompatibility:{controlRegistryVersion:'1',previewRegistryVersion:'1'},targetAuthority:{version:'presentation_target_authority_v1',pageLimit:50},resourceAuthority:{controlKey:'resource.image.v1',descriptor:'stable_resource_id_only',listPath:`/verses/${oldId}/resources`}}};
     responses[`/verses/${oldId}/design-studio/targets`]={status:200,data:{version:'presentation_target_page_v1',items:[],nextCursor:null}};
   }
-  responses[`/verses/${oldId}/design/visuals`]={status:200,data:{showcase:{heroImageUrl:'/fixture-art/I-1600x900.svg',backgroundImageUrl:'/fixture-art/I-1600x900.svg'},pending:{hero:{status:'in_review'}}}};
+  responses[`/verses/${oldId}/design/visuals`]={status:200,data:{showcase:{heroImageUrl:'/fixture-art/I-1600x900.svg',backgroundImageUrl:'/fixture-art/I-1600x900.svg'},pending:{hero:{admission:{state:'awaiting_review'}}}}};
   out.variants.push({...v,id,slug,name,preset:v.palette==='mossAtelier'?1:0,showcase:true,responses:JSON.parse(JSON.stringify(responses).replaceAll(String(oldId),String(id)).replaceAll(oldSlug,slug))});
 }
 writeFileSync('tests/fixtures/verse-b6-de-data.json',JSON.stringify(out));

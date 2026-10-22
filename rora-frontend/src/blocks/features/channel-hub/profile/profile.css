@@ -211,6 +211,16 @@
    renders. */
 .chp-canvas-scrim { background: rgba(12, 12, 13, 0.72); }
 
+/* Text on the fixed dark scrim needs on-canvas ink, independently of the
+   surrounding Verse chrome. These are brighter than the server's validated
+   body/dim foregrounds, including when no member paint covers a light panel.
+   Keep the recipe tokens on buttons, avatars and the editor's own surfaces. */
+.chp-root .chp-plate-body :is(.chp-name, .chp-music-artist) { color: #eaedf3; }
+.chp-root .chp-plate-body :is(.chp-bio, .chp-music-note, .chp-section-label, .chp-identifier,
+  .chp-meta, .chp-meta-sep, .chp-meta-fact, .chp-fact, .chp-ordinal, .chp-shelf,
+  .chp-strip-word, .chp-strip-text, .chp-quiet, .chp-rail-coord) { color: #d0d5df; }
+.chp-root .chp-plate-body .chp-inline-btn { color: color-mix(in srgb, var(--sbw-ember) 25%, #eaedf3); }
+
 .chp-plate-body {
   position: relative;
   display: flex;

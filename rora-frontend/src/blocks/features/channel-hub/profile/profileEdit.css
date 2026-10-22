@@ -662,6 +662,7 @@
   .chpe-savebar-actions { flex-direction: row; flex-shrink: 0; }
   .chpe-input, .chpe-textarea { font-size: 16px; min-width: 0; }
   .chpe-list-row { grid-template-columns: 22px minmax(0, 1fr) auto; }
+  .chpe-list-row > button, .chpe-stop button { min-width: 44px; min-height: 44px; flex-shrink: 0; }
   .chpe-locked, .chpe-media, .chpe-stop, .chpe-banner, .chpe-accordion-btn { background: var(--sbw-panel); }
   .chpe-tab[data-active="true"], .chpe-segment-btn[data-active="true"] { background: var(--sbw-elevated); }
 }

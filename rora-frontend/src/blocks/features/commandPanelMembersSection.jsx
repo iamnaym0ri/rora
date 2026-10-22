@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { RotateCcw } from "lucide-react";
 
 import axios from "../../axios.jsx";
 import {
@@ -528,8 +529,8 @@ export default function CommandPanelMembersSection({
           spellCheck={false}
           aria-label="Search people in this Verse"
         />
-        <button type="button" className="v-command-panel-members-refresh" onClick={() => { void loadRoster(); }}>
-          Refresh
+        <button type="button" className="v-command-panel-members-refresh v-command-panel-utility" onClick={() => { void loadRoster(); }} aria-label="Refresh members">
+          <RotateCcw className="v-command-panel-phone-icon" size={18} aria-hidden="true" /><span className="v-command-panel-utility-label">Refresh</span>
         </button>
         {isOwner && (
           <button

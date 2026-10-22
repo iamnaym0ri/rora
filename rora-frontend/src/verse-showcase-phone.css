@@ -76,6 +76,8 @@
 .sw.sw-phone .sw-phone-task-list { display: flex; flex-direction: column; padding: 12px; }
 .sw.sw-phone .sw-phone-task-list > button { display: flex; align-items: center; gap: 14px; padding: 12px; color: var(--tx); background: var(--panel); border: 0; border-bottom: 1px solid var(--lineS); text-align: left; }
 .sw.sw-phone :is(input, textarea, select) { font-size: 16px; }
+.sw.sw-phone :is(input, textarea)::placeholder { color: var(--dim); opacity: 1; -webkit-text-fill-color: var(--dim); }
+.sw.sw-phone .sw-lbl.steel { color: var(--dim); }
 @container sw-phone (max-height: 560px) {
   .sw.sw-phone :is(.sw-tabbar, .sp-phone-bar, .sc-strip) { display: none; }
 }
