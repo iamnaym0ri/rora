@@ -1,0 +1,197 @@
+{
+  "at": "2026-10-22T04:39:40.389Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-whitecube-member-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "DIV",
+    "id": "",
+    "label": "Verse menu",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 56,
+        "width": 66,
+        "height": 44,
+        "top": 56,
+        "right": 78,
+        "bottom": 100,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "About resource storage",
+      "text": "",
+      "rect": {
+        "x": 18,
+        "y": 453.796875,
+        "width": 44,
+        "height": 44,
+        "top": 453.796875,
+        "right": 62,
+        "bottom": 497.796875,
+        "left": 18
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube homeRail member\nYour resources\nSizes, dates and placements come from the files themselves.\nRESOURCES ADDED FROM YOUR ACCOUNT IN THIS VERSE.\nNothing here yet.\nYou haven\u2019t added any resources here yet.\n\nPick something to see its details and what you can do with it.",
+  "images": [],
+  "fieldStyles": [
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "Search resources...",
+      "color": "rgb(14, 14, 15)",
+      "placeholderColor": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-resource-search",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-resources-toolbar",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-resources",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-content",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel v-command-panel--admin",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-sheet",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-panel v-overlay-panel--command-panel",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-root variant-modal rd rd-command-page",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "inert": true
+}

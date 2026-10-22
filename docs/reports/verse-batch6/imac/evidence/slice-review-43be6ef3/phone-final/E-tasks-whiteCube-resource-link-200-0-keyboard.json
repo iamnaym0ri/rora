@@ -1,0 +1,935 @@
+{
+  "at": "2026-10-22T04:28:46.905Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-whitecube-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 33,
+      "y": 437.171875,
+      "width": 348,
+      "height": 50,
+      "top": 437.171875,
+      "right": 381,
+      "bottom": 487.171875,
+      "left": 33
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 96,
+        "width": 66,
+        "height": 44,
+        "top": 96,
+        "right": 78,
+        "bottom": 140,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "LINK",
+      "rect": {
+        "x": 18,
+        "y": 147.1875,
+        "width": 115.03125,
+        "height": 44,
+        "top": 147.1875,
+        "right": 133.03125,
+        "bottom": 191.1875,
+        "left": 18
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "TEXT",
+      "rect": {
+        "x": 141.03125,
+        "y": 147.1875,
+        "width": 115.03125,
+        "height": 44,
+        "top": 147.1875,
+        "right": 256.0625,
+        "bottom": 191.1875,
+        "left": 141.03125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "FILE",
+      "rect": {
+        "x": 264.0625,
+        "y": 147.1875,
+        "width": 115.03125,
+        "height": 44,
+        "top": 147.1875,
+        "right": 379.09375,
+        "bottom": 191.1875,
+        "left": 264.0625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "IMPORT STARTER PACK",
+      "rect": {
+        "x": 18,
+        "y": 199.1875,
+        "width": 366.375,
+        "height": 44,
+        "top": 199.1875,
+        "right": 384.375,
+        "bottom": 243.1875,
+        "left": 18
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "About resource storage",
+      "text": "",
+      "rect": {
+        "x": 18,
+        "y": 251.1875,
+        "width": 44,
+        "height": 44,
+        "top": 251.1875,
+        "right": 62,
+        "bottom": 295.1875,
+        "left": 18
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Close create form",
+      "text": "",
+      "rect": {
+        "x": 337,
+        "y": 332.375,
+        "width": 44,
+        "height": 44,
+        "top": 332.375,
+        "right": 381,
+        "bottom": 376.375,
+        "left": 337
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 957.609375,
+        "width": 44,
+        "height": 44,
+        "top": 957.609375,
+        "right": 77,
+        "bottom": 1001.609375,
+        "left": 33
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "CREATE RESOURCE",
+      "rect": {
+        "x": 85,
+        "y": 957.609375,
+        "width": 247.1875,
+        "height": 44,
+        "top": 957.609375,
+        "right": 332.1875,
+        "bottom": 1001.609375,
+        "left": 85
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Wall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 1028.609375,
+        "width": 378,
+        "height": 228.375,
+        "top": 1028.609375,
+        "right": 396,
+        "bottom": 1256.984375,
+        "left": 18
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Press Link\nexample.com\nLINK\nPUBLIC\nACTIVE",
+      "rect": {
+        "x": 18,
+        "y": 1264.984375,
+        "width": 378,
+        "height": 187.78125,
+        "top": 1264.984375,
+        "right": 396,
+        "bottom": 1452.765625,
+        "left": 18
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Press Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 1460.765625,
+        "width": 378,
+        "height": 187.78125,
+        "top": 1460.765625,
+        "right": 396,
+        "bottom": 1648.546875,
+        "left": 18
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Credits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE",
+      "rect": {
+        "x": 18,
+        "y": 1656.546875,
+        "width": 378,
+        "height": 187.78125,
+        "top": 1656.546875,
+        "right": 396,
+        "bottom": 1844.328125,
+        "left": 18
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube homeRail V1\nResources\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nAdd link\nTITLE\nURL\nDESCRIPTION\nVISIBILITY\nAttach to Verse library\nCREATE RESOURCE\nWall Statement\nExhibition statement.\nTEXT NOTE\nOWNER ONLY\nACTIVE\nPress Link\nexample.com\nLINK\nPUBLIC\nACTIVE\nPress Kit\nImages, captions and a short biography.\nPDF\nPUBLIC\nACTIVE\nPUBLIC FILE\nCredits.txt\nFull credit list.\nFILE\nFOLLOWERS\nACTIVE\nPUBLIC FILE\n\nPick something to see its details and what you can do with it.",
+  "images": [],
+  "fieldStyles": [
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "Search commands",
+      "color": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderColor": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-head",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel v-command-panel--admin",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-sheet",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-panel v-overlay-panel--command-panel",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-root variant-modal rd rd-command-page",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "Search resources...",
+      "color": "rgb(14, 14, 15)",
+      "placeholderColor": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-resource-search",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-resources-toolbar",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-resources",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-content",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel v-command-panel--admin",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-sheet",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-panel v-overlay-panel--command-panel",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-root variant-modal rd rd-command-page",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "",
+      "color": "rgb(14, 14, 15)",
+      "placeholderColor": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "",
+          "background": "rgb(218, 221, 225)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-resource-field",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "FORM",
+          "class": "v-command-panel-resource-form",
+          "background": "rgb(226, 230, 234)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-resources",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-content",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel v-command-panel--admin",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-sheet",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-panel v-overlay-panel--command-panel",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-root variant-modal rd rd-command-page",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "https://...",
+      "color": "rgb(14, 14, 15)",
+      "placeholderColor": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "",
+          "background": "rgb(226, 230, 234)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-resource-field",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "FORM",
+          "class": "v-command-panel-resource-form",
+          "background": "rgb(226, 230, 234)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-resources",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-content",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel v-command-panel--admin",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-sheet",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-panel v-overlay-panel--command-panel",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-root variant-modal rd rd-command-page",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "",
+      "color": "rgb(14, 14, 15)",
+      "placeholderColor": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "TEXTAREA",
+          "class": "",
+          "background": "rgb(226, 230, 234)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-resource-field",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "FORM",
+          "class": "v-command-panel-resource-form",
+          "background": "rgb(226, 230, 234)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-resources",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-content",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel v-command-panel--admin",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-sheet",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-panel v-overlay-panel--command-panel",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-root variant-modal rd rd-command-page",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "",
+      "color": "rgb(255, 255, 255)",
+      "placeholderColor": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "",
+          "background": "rgba(255, 255, 255, 0.01)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-resource-check",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-resource-form-grid",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "FORM",
+          "class": "v-command-panel-resource-form",
+          "background": "rgb(226, 230, 234)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-resources",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-content",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel v-command-panel--admin",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-sheet",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-panel v-overlay-panel--command-panel",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-root variant-modal rd rd-command-page",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "inert": true
+}

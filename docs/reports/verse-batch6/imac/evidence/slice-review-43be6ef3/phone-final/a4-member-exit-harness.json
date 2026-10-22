@@ -1,0 +1,6 @@
+{
+  "classification": "harness hidden-element precondition, not product failure",
+  "observed": "Resource subpage preserves hidden Menu index in DOM. leave helper mistook existence for visibility and stopped before tapping zero-size Exit.",
+  "nativeFreshCapture": "a4-member-exit-harness.png",
+  "resumption": "Fresh visible Back to Verse menu, then visible Exit. Origin6341 derived from two fresh native Enter target records at04:39:20/21UTC."
+}

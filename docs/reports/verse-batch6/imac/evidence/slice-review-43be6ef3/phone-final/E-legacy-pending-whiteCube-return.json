@@ -1,0 +1,12 @@
+{
+  "origin": {
+    "path": "/main/verses",
+    "scroll": 6551
+  },
+  "finish": {
+    "path": "/main/verses",
+    "scroll": 6551,
+    "outer": 0
+  },
+  "pass": true
+}

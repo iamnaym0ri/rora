@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { createRecoveryStore, RECOVERY_TTL, RECOVERY_KEY } from '/Users/josh/Projects/rora-main-b4/.b6-builds/unit-e-43be6/rora-frontend/src/platform/recoveryStore.js';
+const base='/Users/josh/Projects/rora-main-b4/';
+const input=JSON.parse(fs.readFileSync(base+'.b6-builds/unit-e-review-artifacts/private/expiry-input.json','utf8'));
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+let working=input.raw;
+const now=Date.parse(input.after.at);
+const storage={getItem:k=>k===RECOVERY_KEY?working:null,setItem:(k,v)=>{if(k!==RECOVERY_KEY)throw Error('Unexpected key');working=v;}};
+const store=createRecoveryStore({storage,now:()=>now});
+if(!store.retainAccount(28))throw Error('Memory-only pruning failed');
+const rows=JSON.parse(input.raw).rows, kept=JSON.parse(working).rows, keys=new Set(kept.map(r=>r.key));
+const removed=rows.filter(r=>!keys.has(r.key));
+const checks={exactObservedJournal:sha(working)===input.after.journalHash,sevenExpiredDrafts:removed.length===7&&removed.every(r=>r.type==='draft'&&r.at+RECOVERY_TTL<=now),expiredDuringReview:removed.every(r=>r.at+RECOVERY_TTL>Date.parse(input.before.at)),allSurvivorRowHashes:kept.every(r=>input.after.rows.some(a=>a.key===r.key&&a.rowHash===sha(JSON.stringify(r)))),allThreeActionsRetained:kept.filter(r=>r.type==='action').length===3,noMutationRows:kept.every(r=>r.type!=='mutation')};
+const result={source:'43be6ef3c6d98ee10ac11123b3d631e0105ab8c1',method:'Exact source createRecoveryStore.retainAccount(28), memory-only copy; no phone storage write',sourcePath:'rora-frontend/src/platform/recoveryStore.js',sourceUnchangedSinceB6Base:true,beforeAt:input.before.at,afterAt:input.after.at,ttlMs:RECOVERY_TTL,beforeJournal:sha(input.raw),afterJournal:sha(working),beforeCounts:input.before.counts,afterCounts:input.after.counts,checks,pass:Object.values(checks).every(Boolean),removed:removed.map(r=>({keySha256:sha(r.key),rowSha256:sha(JSON.stringify(r)),type:r.type,at:new Date(r.at).toISOString(),expiredAt:new Date(r.at+RECOVERY_TTL).toISOString()})),nextDraftExpiry:new Date(Math.min(...kept.filter(r=>r.type==='draft').map(r=>r.at+RECOVERY_TTL))).toISOString(),privateRawSnapshotRetainedOutsideGit:true};
+fs.writeFileSync(base+'docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/expiry-receipt.json',JSON.stringify(result,null,2)+'\n');
+console.log(JSON.stringify({checks,pass:result.pass,nextDraftExpiry:result.nextDraftExpiry,afterJournal:result.afterJournal},null,2));
+if(!result.pass)process.exitCode=1;

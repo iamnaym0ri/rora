@@ -1,0 +1,267 @@
+{
+  "at": "2026-10-22T03:52:56.591Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-promenade-whitecube-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Exit Verse",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 53,
+        "width": 98.78125,
+        "height": 60.375,
+        "top": 53,
+        "right": 106.78125,
+        "bottom": 113.375,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 307.21875,
+        "y": 53,
+        "width": 98.78125,
+        "height": 60.375,
+        "top": 53,
+        "right": 406,
+        "bottom": 113.375,
+        "left": 307.21875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Tidewrack No. 3",
+      "text": "Featured work\nTidewrack No. 3\nOil on linen \u00b7 2024\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 423.96875,
+        "width": 382,
+        "height": 403.140625,
+        "top": 423.96875,
+        "right": 398,
+        "bottom": 827.109375,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "All works",
+      "text": "",
+      "rect": {
+        "x": 299.21875,
+        "y": 863.71875,
+        "width": 98.78125,
+        "height": 60.375,
+        "top": 863.71875,
+        "right": 398,
+        "bottom": 924.09375,
+        "left": 299.21875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+      "text": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel \u00b7 2025\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 956.703125,
+        "width": 236.828125,
+        "height": 852.078125,
+        "top": 956.703125,
+        "right": 252.828125,
+        "bottom": 1808.78125,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Untitled (Green Field)",
+      "text": "Untitled (Green Field)\nGouache \u00b7 2025\nMara Vale",
+      "rect": {
+        "x": 270.828125,
+        "y": 956.703125,
+        "width": 236.828125,
+        "height": 852.078125,
+        "top": 956.703125,
+        "right": 507.65625,
+        "bottom": 1808.78125,
+        "left": 270.828125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Winter Ledger",
+      "text": "This work's image is being moved to protected storage.\nWinter Ledger\nInk on paper \u00b7 2023\nMara Vale",
+      "rect": {
+        "x": 525.65625,
+        "y": 956.703125,
+        "width": 236.828125,
+        "height": 852.078125,
+        "top": 956.703125,
+        "right": 762.484375,
+        "bottom": 1808.78125,
+        "left": 525.65625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Members Preview",
+      "text": "Members Preview\nGouache \u00b7 2025\nMara Vale",
+      "rect": {
+        "x": 780.484375,
+        "y": 956.703125,
+        "width": 236.828125,
+        "height": 852.078125,
+        "top": 956.703125,
+        "right": 1017.3125,
+        "bottom": 1808.78125,
+        "left": 780.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Unreleased Draft",
+      "text": "Unreleased Draft\nInk \u00b7 2025\nMara Vale",
+      "rect": {
+        "x": 1035.3125,
+        "y": 956.703125,
+        "width": 236.828125,
+        "height": 852.078125,
+        "top": 956.703125,
+        "right": 1272.140625,
+        "bottom": 1808.78125,
+        "left": 1035.3125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Tidewrack\n2 works",
+      "rect": {
+        "x": 16,
+        "y": 1885.578125,
+        "width": 382,
+        "height": 67,
+        "top": 1885.578125,
+        "right": 398,
+        "bottom": 1952.578125,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Long Horizons\n1 works",
+      "rect": {
+        "x": 16,
+        "y": 1952.578125,
+        "width": 382,
+        "height": 67,
+        "top": 1952.578125,
+        "right": 398,
+        "bottom": 2019.578125,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Rooms",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 802.296875,
+        "width": 44,
+        "height": 44,
+        "top": 802.296875,
+        "right": 56,
+        "bottom": 846.296875,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube promenade V2\nWhite Cube promenade V2\n\nPaintings and works on paper from a coastal studio.\n\nFeatured work\nTidewrack No. 3\nOil on linen \u00b7 2024\nMara Vale\nIn this exhibition\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel \u00b7 2025\nMara Vale\nUntitled (Green Field)\nGouache \u00b7 2025\nMara Vale\nThis work's image is being moved to protected storage.\nWinter Ledger\nInk on paper \u00b7 2023\nMara Vale\nMembers Preview\nGouache \u00b7 2025\nMara Vale\nUnreleased Draft\nInk \u00b7 2025\nMara Vale\nSeries\nTidewrack\n2 works\nLong Horizons\n1 works\nNow showing\nTidewrack No. 3",
+  "images": [
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/23f78198-70f9-43cf-81fe-be3f303d4a56",
+      "w": 1600,
+      "h": 900
+    },
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/10b2c925-4941-4483-9816-2d5e4cc01dfe",
+      "w": 900,
+      "h": 1400
+    },
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/7220b440-686b-4563-8596-c2672b46ee0a",
+      "w": 1200,
+      "h": 1200
+    },
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/e642c48b-378a-4776-ab5c-dab63f9faf9f",
+      "w": 1400,
+      "h": 1000
+    },
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/a42d53d7-ec56-4556-8665-ebe62026507f",
+      "w": 1000,
+      "h": 1250
+    }
+  ],
+  "fieldStyles": [],
+  "inert": false
+}

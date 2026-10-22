@@ -1,0 +1,333 @@
+{
+  "at": "2026-10-22T04:31:26.318Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-whitecube-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 47.65625,
+      "y": 189,
+      "width": 343.34375,
+      "height": 42,
+      "top": 189,
+      "right": 391,
+      "bottom": 231,
+      "left": 47.65625
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse menu",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 96,
+        "width": 66,
+        "height": 44,
+        "top": 96,
+        "right": 78,
+        "bottom": 140,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "REFRESH",
+      "rect": {
+        "x": 18,
+        "y": 374,
+        "width": 141.296875,
+        "height": 40,
+        "top": 374,
+        "right": 159.296875,
+        "bottom": 414,
+        "left": 18
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "ROLES",
+      "rect": {
+        "x": 169.296875,
+        "y": 374,
+        "width": 107.78125,
+        "height": 40,
+        "top": 374,
+        "right": 277.078125,
+        "bottom": 414,
+        "left": 169.296875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "M\nMara Vale \u00b7 you\n@mara_vale\nOWNER",
+      "rect": {
+        "x": 18,
+        "y": 471.59375,
+        "width": 378,
+        "height": 61.59375,
+        "top": 471.59375,
+        "right": 396,
+        "bottom": 533.1875,
+        "left": 18
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "A\nAda Member\n@ada",
+      "rect": {
+        "x": 18,
+        "y": 541.1875,
+        "width": 378,
+        "height": 53.59375,
+        "top": 541.1875,
+        "right": 396,
+        "bottom": 594.78125,
+        "left": 18
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube homeRail V1\nMembers\nREFRESH\nROLES\n2 PEOPLE\nM\nMara Vale \u00b7 you\n@mara_vale\nOWNER\nA\nAda Member\n@ada",
+  "images": [],
+  "fieldStyles": [
+    {
+      "id": "",
+      "label": null,
+      "placeholder": "Search commands",
+      "color": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderColor": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-input",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "LABEL",
+          "class": "v-command-panel-search",
+          "background": "rgb(218, 221, 225)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-head",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel v-command-panel--admin",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-sheet",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-panel v-overlay-panel--command-panel",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-root variant-modal rd rd-command-page",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "label": "Search people in this Verse",
+      "placeholder": "Search people\u2026",
+      "color": "rgb(14, 14, 15)",
+      "placeholderColor": "color(srgb 0.204549 0.207373 0.213412)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "v-command-panel-members-search",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-members-head",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-members",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-content",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-command-panel v-command-panel--admin",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-sheet",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-panel v-overlay-panel--command-panel",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-root variant-modal rd rd-command-page",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "inert": true
+}

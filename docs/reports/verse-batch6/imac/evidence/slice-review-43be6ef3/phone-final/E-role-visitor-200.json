@@ -1,0 +1,113 @@
+{
+  "at": "2026-10-22T04:41:04.608Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-whitecube-visitor-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "DIV",
+    "id": "",
+    "label": "Verse menu",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 96,
+        "width": 66,
+        "height": 44,
+        "top": 96,
+        "right": 78,
+        "bottom": 140,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "About this Verse",
+      "rect": {
+        "x": 12,
+        "y": 201,
+        "width": 390,
+        "height": 68.796875,
+        "top": 201,
+        "right": 402,
+        "bottom": 269.796875,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Exit Verse",
+      "text": "Exit Verse",
+      "rect": {
+        "x": 12,
+        "y": 285.796875,
+        "width": 390,
+        "height": 68.796875,
+        "top": 285.796875,
+        "right": 402,
+        "bottom": 354.59375,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Colour state samples",
+      "rect": {
+        "x": 12,
+        "y": 358.59375,
+        "width": 390,
+        "height": 68.796875,
+        "top": 358.59375,
+        "right": 402,
+        "bottom": 427.390625,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube homeRail visitor\nAbout this Verse\nExit Verse\nColour state samples",
+  "images": [],
+  "fieldStyles": [],
+  "inert": true
+}

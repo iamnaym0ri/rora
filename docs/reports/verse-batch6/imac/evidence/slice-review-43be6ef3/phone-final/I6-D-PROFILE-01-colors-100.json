@@ -1,0 +1,146 @@
+[
+  {
+    "class": "chp-panel",
+    "text": null,
+    "color": "rgb(20, 22, 26)",
+    "background": "rgb(230, 230, 227)",
+    "image": "none",
+    "opacity": "1",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    }
+  },
+  {
+    "class": "chp-canvas-scrim",
+    "text": "",
+    "color": "rgb(20, 22, 26)",
+    "background": "rgba(12, 12, 13, 0.72)",
+    "image": "none",
+    "opacity": "1",
+    "rect": {
+      "x": 0,
+      "y": 194,
+      "width": 414,
+      "height": 668,
+      "top": 194,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    }
+  },
+  {
+    "class": "chp-name",
+    "text": "Fixture Curator",
+    "color": "rgb(20, 22, 26)",
+    "background": "rgba(0, 0, 0, 0)",
+    "image": "none",
+    "opacity": "1",
+    "rect": {
+      "x": 119,
+      "y": 179.015625,
+      "width": 277,
+      "height": 30.234375,
+      "top": 179.015625,
+      "right": 396,
+      "bottom": 209.25,
+      "left": 119
+    }
+  },
+  {
+    "class": "chp-section-label",
+    "text": "About",
+    "color": "rgb(85, 90, 99)",
+    "background": "rgba(0, 0, 0, 0)",
+    "image": "none",
+    "opacity": "1",
+    "rect": {
+      "x": 18,
+      "y": 264,
+      "width": 378,
+      "height": 18,
+      "top": 264,
+      "right": 396,
+      "bottom": 282,
+      "left": 18
+    }
+  },
+  {
+    "class": "chp-bio",
+    "text": "A careful observer.",
+    "color": "rgb(67, 71, 79)",
+    "background": "rgba(0, 0, 0, 0)",
+    "image": "none",
+    "opacity": "1",
+    "rect": {
+      "x": 18,
+      "y": 291,
+      "width": 378,
+      "height": 23.484375,
+      "top": 291,
+      "right": 396,
+      "bottom": 314.484375,
+      "left": 18
+    }
+  },
+  {
+    "class": "chp-music",
+    "text": null,
+    "color": "rgb(20, 22, 26)",
+    "background": "rgba(21, 21, 22, 0.6)",
+    "image": "none",
+    "opacity": "1",
+    "rect": {
+      "x": 18,
+      "y": 334.484375,
+      "width": 378,
+      "height": 156.921875,
+      "top": 334.484375,
+      "right": 396,
+      "bottom": 491.40625,
+      "left": 18
+    }
+  },
+  {
+    "class": "chp-section-label",
+    "text": "Listening to",
+    "color": "rgb(85, 90, 99)",
+    "background": "rgba(0, 0, 0, 0)",
+    "image": "none",
+    "opacity": "1",
+    "rect": {
+      "x": 35,
+      "y": 351.484375,
+      "width": 344,
+      "height": 18,
+      "top": 351.484375,
+      "right": 379,
+      "bottom": 369.484375,
+      "left": 35
+    }
+  },
+  {
+    "class": "chp-music-note",
+    "text": "Quiet tunes",
+    "color": "rgb(67, 71, 79)",
+    "background": "rgba(0, 0, 0, 0)",
+    "image": "none",
+    "opacity": "1",
+    "rect": {
+      "x": 35,
+      "y": 378.484375,
+      "width": 344,
+      "height": 23.921875,
+      "top": 378.484375,
+      "right": 379,
+      "bottom": 402.40625,
+      "left": 35
+    }
+  }
+]

@@ -1,0 +1,145 @@
+{
+  "at": "2026-10-22T04:39:35.828Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-whitecube-member-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "DIV",
+    "id": "",
+    "label": "Verse menu",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back to Verse",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 56,
+        "width": 66,
+        "height": 44,
+        "top": 56,
+        "right": 78,
+        "bottom": 100,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "You & this Verse",
+      "rect": {
+        "x": 12,
+        "y": 121,
+        "width": 390,
+        "height": 56,
+        "top": 121,
+        "right": 402,
+        "bottom": 177,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Your resources",
+      "rect": {
+        "x": 12,
+        "y": 181,
+        "width": 390,
+        "height": 56,
+        "top": 181,
+        "right": 402,
+        "bottom": 237,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "People",
+      "rect": {
+        "x": 12,
+        "y": 241,
+        "width": 390,
+        "height": 56,
+        "top": 241,
+        "right": 402,
+        "bottom": 297,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Exit Verse",
+      "text": "Exit Verse",
+      "rect": {
+        "x": 12,
+        "y": 313,
+        "width": 390,
+        "height": 56,
+        "top": 313,
+        "right": 402,
+        "bottom": 369,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Colour state samples",
+      "rect": {
+        "x": 12,
+        "y": 373,
+        "width": 390,
+        "height": 56,
+        "top": 373,
+        "right": 402,
+        "bottom": 429,
+        "left": 12
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube homeRail member\nYou & this Verse\nYour resources\nPeople\nExit Verse\nColour state samples",
+  "images": [],
+  "fieldStyles": [],
+  "inert": true
+}

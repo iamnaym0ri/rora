@@ -1,0 +1,355 @@
+{
+  "at": "2026-10-22T03:53:43.874Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-promenade-whitecube-owner-v2/feed?work=8103",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "",
+    "label": "Write a reply",
+    "rect": {
+      "x": 31,
+      "y": 273.0625,
+      "width": 352,
+      "height": 127.1875,
+      "top": 273.0625,
+      "right": 383,
+      "bottom": 400.25,
+      "left": 31
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 53,
+        "width": 98.78125,
+        "height": 60.375,
+        "top": 53,
+        "right": 106.78125,
+        "bottom": 113.375,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 307.21875,
+        "y": 53,
+        "width": 98.78125,
+        "height": 60.375,
+        "top": 53,
+        "right": 406,
+        "bottom": 113.375,
+        "left": 307.21875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Share work",
+      "text": "",
+      "rect": {
+        "x": 192.4375,
+        "y": -826.625,
+        "width": 98.78125,
+        "height": 60.375,
+        "top": -826.625,
+        "right": 291.21875,
+        "bottom": -766.25,
+        "left": 192.4375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Manage work",
+      "text": "",
+      "rect": {
+        "x": 299.21875,
+        "y": -826.625,
+        "width": 98.78125,
+        "height": 60.375,
+        "top": -826.625,
+        "right": 398,
+        "bottom": -766.25,
+        "left": 299.21875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel reply",
+      "text": "",
+      "rect": {
+        "x": 31,
+        "y": 211.0625,
+        "width": 44,
+        "height": 44,
+        "top": 211.0625,
+        "right": 75,
+        "bottom": 255.0625,
+        "left": 31
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Send discussion entry",
+      "text": "",
+      "rect": {
+        "x": 339,
+        "y": 408.25,
+        "width": 44,
+        "height": 44,
+        "top": 408.25,
+        "right": 383,
+        "bottom": 452.25,
+        "left": 339
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 653.921875,
+        "width": 44,
+        "height": 44,
+        "top": 653.921875,
+        "right": 60,
+        "bottom": 697.921875,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Report",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 653.921875,
+        "width": 44,
+        "height": 44,
+        "top": 653.921875,
+        "right": 111,
+        "bottom": 697.921875,
+        "left": 67
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 843.15625,
+        "width": 44,
+        "height": 44,
+        "top": 843.15625,
+        "right": 60,
+        "bottom": 887.15625,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Edit",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 843.15625,
+        "width": 44,
+        "height": 44,
+        "top": 843.15625,
+        "right": 111,
+        "bottom": 887.15625,
+        "left": 67
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Delete",
+      "text": "",
+      "rect": {
+        "x": 118,
+        "y": 843.15625,
+        "width": 44,
+        "height": 44,
+        "top": 843.15625,
+        "right": 162,
+        "bottom": 887.15625,
+        "left": 118
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube promenade V2\nUntitled (Green Field)\n\nMara Vale\n\nGOUACHE \u00b7 2025\n17 VIEWS\nPUBLISHED\nJul 31, 2026\nDiscussion\nReplying to Gallery member\nG\nGallery member\nOct 21, 2026\n\nAnother perspective.\n\nM\nMara Vale\nOct 21, 2026\n\nA careful look at this work.",
+  "images": [
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/7220b440-686b-4563-8596-c2672b46ee0a",
+      "w": 1200,
+      "h": 1200
+    }
+  ],
+  "fieldStyles": [
+    {
+      "id": "",
+      "label": "Write a reply",
+      "placeholder": "Write a reply\u2026",
+      "color": "rgb(14, 14, 15)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "TEXTAREA",
+          "class": "sw-cinput disc",
+          "background": "rgb(218, 221, 225)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "FORM",
+          "class": "sw-disc-compose rora-native-compose",
+          "background": "rgb(226, 230, 234)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "sw-disc rora-native-discussion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sw-work",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sp-pad",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sp-room-canvas",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "MAIN",
+          "class": "sp-main",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sp-root",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "sw sw-phone",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "layout-stack",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "verse-surface",
+          "background": "rgb(11, 11, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "inert": false
+}

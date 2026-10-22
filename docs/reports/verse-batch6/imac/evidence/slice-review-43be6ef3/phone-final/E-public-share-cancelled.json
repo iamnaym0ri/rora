@@ -1,0 +1,167 @@
+{
+  "at": "2026-10-22T05:03:43.257Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/showcase/gallery-homerail-whitecube-visitor-v2?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 53,
+        "width": 60.375,
+        "height": 44,
+        "top": 53,
+        "right": 68.375,
+        "bottom": 97,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Share wall",
+      "text": "",
+      "rect": {
+        "x": 345.625,
+        "y": 53,
+        "width": 60.375,
+        "height": 44,
+        "top": 53,
+        "right": 406,
+        "bottom": 97,
+        "left": 345.625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Share work",
+      "text": "",
+      "rect": {
+        "x": 337.625,
+        "y": 125,
+        "width": 60.375,
+        "height": 44,
+        "top": 125,
+        "right": 398,
+        "bottom": 169,
+        "left": 337.625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 814,
+        "width": 99.5,
+        "height": 44,
+        "top": 814,
+        "right": 107.5,
+        "bottom": 858,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 107.5,
+        "y": 814,
+        "width": 99.5,
+        "height": 44,
+        "top": 814,
+        "right": 207,
+        "bottom": 858,
+        "left": 107.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 207,
+        "y": 814,
+        "width": 99.5,
+        "height": 44,
+        "top": 814,
+        "right": 306.5,
+        "bottom": 858,
+        "left": 207
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 306.5,
+        "y": 814,
+        "width": 99.5,
+        "height": 44,
+        "top": 814,
+        "right": 406,
+        "bottom": 858,
+        "left": 306.5
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube homeRail visitor\nFEATURED WORK\nTidewrack No. 3\n\nMara Vale\n\nOIL ON LINEN \u00b7 2024\nTIDEWRACK\n17 VIEWS\nSTORY\n\nA study of salt and erosion along the north jetty, made across three winters.\n\nCREDITS\nStudio Vey\nPUBLISHED\nJul 31, 2026",
+  "images": [
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/aa800f18-b53a-43e0-94c1-56c57dd4dcee",
+      "w": 1600,
+      "h": 900
+    }
+  ],
+  "fieldStyles": [],
+  "inert": false
+}

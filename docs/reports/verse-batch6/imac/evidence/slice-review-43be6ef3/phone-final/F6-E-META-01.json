@@ -1,0 +1,15 @@
+{
+  "id": "F6-E-META-01",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "scope": "Minor ancillary Cabinet record identifier; fold into light-scheme contrast fix, not a separate convergence blocker",
+  "foreground": "rgb(185, 194, 203)",
+  "background": "rgb(234, 238, 242)",
+  "ratio": 1.547033687425733,
+  "font": "9.5px",
+  "evidence": [
+    "E-cabinet-text-100.png",
+    "E-cabinet-text-200.png",
+    "E-cabinet-text-colors-100.json",
+    "E-cabinet-text-colors-200.json"
+  ]
+}

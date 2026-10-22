@@ -1,0 +1,128 @@
+{
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "phone": "iPhone11/iOS27",
+  "method": "native capture plus read-only computed pseudo-style alpha composition",
+  "fields": [
+    {
+      "field": "sw-compose-title",
+      "foreground": "rgb(169, 169, 169)",
+      "background": [
+        218.0,
+        221.0,
+        225.0
+      ],
+      "ratio": 1.7247603732129628,
+      "evidence": "E-homeRail-whiteCube-sw-compose-location-100-keyboard.json"
+    },
+    {
+      "field": "sw-compose-statement",
+      "foreground": "rgb(169, 169, 169)",
+      "background": [
+        218.0,
+        221.0,
+        225.0
+      ],
+      "ratio": 1.7247603732129628,
+      "evidence": "E-homeRail-whiteCube-sw-compose-location-100-keyboard.json"
+    },
+    {
+      "field": "sw-compose-medium",
+      "foreground": "rgb(169, 169, 169)",
+      "background": [
+        218.0,
+        221.0,
+        225.0
+      ],
+      "ratio": 1.7247603732129628,
+      "evidence": "E-homeRail-whiteCube-sw-compose-location-100-keyboard.json"
+    },
+    {
+      "field": "sw-compose-year",
+      "foreground": "rgb(169, 169, 169)",
+      "background": [
+        218.0,
+        221.0,
+        225.0
+      ],
+      "ratio": 1.7247603732129628,
+      "evidence": "E-homeRail-whiteCube-sw-compose-location-100-keyboard.json"
+    },
+    {
+      "field": "sw-compose-series",
+      "foreground": "rgb(169, 169, 169)",
+      "background": [
+        218.0,
+        221.0,
+        225.0
+      ],
+      "ratio": 1.7247603732129628,
+      "evidence": "E-homeRail-whiteCube-sw-compose-location-100-keyboard.json"
+    },
+    {
+      "field": "sw-compose-credits",
+      "foreground": "rgb(169, 169, 169)",
+      "background": [
+        218.0,
+        221.0,
+        225.0
+      ],
+      "ratio": 1.7247603732129628,
+      "evidence": "E-homeRail-whiteCube-sw-compose-location-100-keyboard.json"
+    },
+    {
+      "field": "sw-compose-client",
+      "foreground": "rgb(169, 169, 169)",
+      "background": [
+        218.0,
+        221.0,
+        225.0
+      ],
+      "ratio": 1.7247603732129628,
+      "evidence": "E-homeRail-whiteCube-sw-compose-location-100-keyboard.json"
+    },
+    {
+      "field": "sw-compose-location",
+      "foreground": "rgb(169, 169, 169)",
+      "background": [
+        218.0,
+        221.0,
+        225.0
+      ],
+      "ratio": 1.7247603732129628,
+      "evidence": "E-homeRail-whiteCube-sw-compose-location-100-keyboard.json"
+    },
+    {
+      "field": "sw-compose-dimensions",
+      "foreground": "rgb(169, 169, 169)",
+      "background": [
+        218.0,
+        221.0,
+        225.0
+      ],
+      "ratio": 1.7247603732129628,
+      "evidence": "E-homeRail-whiteCube-sw-compose-location-100-keyboard.json"
+    },
+    {
+      "field": "sw-compose-order",
+      "foreground": "rgb(169, 169, 169)",
+      "background": [
+        218.0,
+        221.0,
+        225.0
+      ],
+      "ratio": 1.7247603732129628,
+      "evidence": "E-homeRail-whiteCube-sw-compose-location-100-keyboard.json"
+    },
+    {
+      "field": "sw-compose-process",
+      "foreground": "rgb(169, 169, 169)",
+      "background": [
+        218.0,
+        221.0,
+        225.0
+      ],
+      "ratio": 1.7247603732129628,
+      "evidence": "E-homeRail-whiteCube-sw-compose-location-100-keyboard.json"
+    }
+  ]
+}

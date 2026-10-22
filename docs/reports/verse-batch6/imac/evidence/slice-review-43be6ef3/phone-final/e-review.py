@@ -1,9 +1,17 @@
 from matrix import *
 import sys
 layout,palette=sys.argv[1:3];prefix='E-'+layout+'-'+palette;name=('White Cube' if palette=='whiteCube' else 'Moss Atelier')+' '+layout+' V2'
-origin=enter(name);reset_bridge();save(prefix+'-origin',origin)
+origin=json.loads((E/(prefix+'-origin.json')).read_text()) if '--resume' in sys.argv else enter(name);reset_bridge();save(prefix+'-origin',origin)
+if '--resume' in sys.argv:
+ if read("return new URLSearchParams(location.search).has('work');"):tap(selector('.sw-phone-chrome button'))
+ run(I,'screenshot',str(A/'private/fresh-resume-root.png'));assert run(I,'app-state')['state']==4
+ log({'nativeResetGallery':run(I,'swipe','269','300','269','700','--ms','550')});time.sleep(.4)
+
 for size in [100,200]:scale(size);snap(prefix+'-home-'+str(size),'.sw-phone')
 scale(100)
+run(I,'screenshot',str(A/'private/fresh-gallery-scroll.png'))
+assert run(I,'app-state')['state']==4
+log({'nativeGalleryScroll':run(I,'swipe','269','640','269','470','--ms','650','--hold-ms','180')});time.sleep(.4)
 work='document.querySelectorAll(".sw-phone-piece")[1]';tap(work,False)
 if layout=='promenade':
  run(I,'screenshot',str(A/'private/fresh-horizontal.png'))

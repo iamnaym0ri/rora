@@ -1,0 +1,473 @@
+{
+  "at": "2026-10-22T04:20:10.912Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v1/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "INPUT",
+    "id": "",
+    "label": "Hex value",
+    "rect": {
+      "x": 306,
+      "y": 410.125,
+      "width": 75,
+      "height": 44,
+      "top": 410.125,
+      "right": 381,
+      "bottom": 454.125,
+      "left": 306
+    },
+    "value": "#0C1811"
+  },
+  "buttons": [
+    {
+      "label": "Open design map",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 52,
+        "bottom": 100,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Close Design Studio",
+      "text": "",
+      "rect": {
+        "x": 362,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 406,
+        "bottom": 100,
+        "left": 362
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Preview",
+      "rect": {
+        "x": 8,
+        "y": 115,
+        "width": 197.5,
+        "height": 44,
+        "top": 115,
+        "right": 205.5,
+        "bottom": 159,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Edit",
+      "rect": {
+        "x": 208.5,
+        "y": 115,
+        "width": 197.5,
+        "height": 44,
+        "top": 115,
+        "right": 406,
+        "bottom": 159,
+        "left": 208.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "#0D0D10",
+      "text": "",
+      "rect": {
+        "x": 24,
+        "y": 359.125,
+        "width": 44,
+        "height": 44,
+        "top": 359.125,
+        "right": 68,
+        "bottom": 403.125,
+        "left": 24
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "#111115",
+      "text": "",
+      "rect": {
+        "x": 74,
+        "y": 359.125,
+        "width": 44,
+        "height": 44,
+        "top": 359.125,
+        "right": 118,
+        "bottom": 403.125,
+        "left": 74
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "#17171C",
+      "text": "",
+      "rect": {
+        "x": 124,
+        "y": 359.125,
+        "width": 44,
+        "height": 44,
+        "top": 359.125,
+        "right": 168,
+        "bottom": 403.125,
+        "left": 124
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "#ECEBE6",
+      "text": "",
+      "rect": {
+        "x": 174,
+        "y": 359.125,
+        "width": 44,
+        "height": 44,
+        "top": 359.125,
+        "right": 218,
+        "bottom": 403.125,
+        "left": 174
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "#FFFFFF",
+      "text": "",
+      "rect": {
+        "x": 224,
+        "y": 359.125,
+        "width": 44,
+        "height": 44,
+        "top": 359.125,
+        "right": 268,
+        "bottom": 403.125,
+        "left": 224
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "#000000",
+      "text": "",
+      "rect": {
+        "x": 274,
+        "y": 359.125,
+        "width": 44,
+        "height": 44,
+        "top": 359.125,
+        "right": 318,
+        "bottom": 403.125,
+        "left": 274
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "#F2E9D7",
+      "text": "",
+      "rect": {
+        "x": 324,
+        "y": 359.125,
+        "width": 44,
+        "height": 44,
+        "top": 359.125,
+        "right": 368,
+        "bottom": 403.125,
+        "left": 324
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "#241E16",
+      "text": "",
+      "rect": {
+        "x": 24,
+        "y": 410.125,
+        "width": 44,
+        "height": 44,
+        "top": 410.125,
+        "right": 68,
+        "bottom": 454.125,
+        "left": 24
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "#541719",
+      "text": "",
+      "rect": {
+        "x": 74,
+        "y": 410.125,
+        "width": 44,
+        "height": 44,
+        "top": 410.125,
+        "right": 118,
+        "bottom": 454.125,
+        "left": 74
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "#162B55",
+      "text": "",
+      "rect": {
+        "x": 124,
+        "y": 410.125,
+        "width": 44,
+        "height": 44,
+        "top": 410.125,
+        "right": 168,
+        "bottom": 454.125,
+        "left": 124
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "#1C3527",
+      "text": "",
+      "rect": {
+        "x": 174,
+        "y": 410.125,
+        "width": 44,
+        "height": 44,
+        "top": 410.125,
+        "right": 218,
+        "bottom": 454.125,
+        "left": 174
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "#3A2D4E",
+      "text": "",
+      "rect": {
+        "x": 224,
+        "y": 410.125,
+        "width": 44,
+        "height": 44,
+        "top": 410.125,
+        "right": 268,
+        "bottom": 454.125,
+        "left": 224
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Review",
+      "rect": {
+        "x": 329.890625,
+        "y": 463.5,
+        "width": 72.109375,
+        "height": 44,
+        "top": 463.5,
+        "right": 402,
+        "bottom": 507.5,
+        "left": 329.890625
+      },
+      "disabled": true,
+      "inert": false
+    }
+  ],
+  "text": "Design Studio\nMoss Atelier homeRail V1\nPreview\nEdit\nWall canvas\n1 VALUE\nAPPLIES TO\nEntire Verse\n1 OF 1\n\nEvery page uses this setting unless it has its own. No individual items are available here.\n\nWall background\nINHERITED\nThe canvas behind main destinations; media pixels are never recoloured.\nRecipe default\nReview",
+  "images": [],
+  "fieldStyles": [
+    {
+      "id": "",
+      "label": "Hex value",
+      "placeholder": "",
+      "color": "rgb(240, 241, 241)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "INPUT",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SPAN",
+          "class": "stc-hex",
+          "background": "rgb(21, 32, 25)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "stc-swr",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "dsx-propbody",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "dsx-prop",
+          "background": "rgba(255, 255, 255, 0.016)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "dsx-propgroup",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "dsx-inspscroll",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "ASIDE",
+          "class": "dsx-insp",
+          "background": "rgb(21, 32, 25)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "dsx-work",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "dsx-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "dsx",
+          "background": "rgb(12, 24, 17)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-panel v-overlay-panel--design-studio",
+          "background": "rgb(12, 24, 17)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "v-overlay-root variant-modal rd rd-studio-page",
+          "background": "rgb(12, 24, 17)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "inert": true
+}

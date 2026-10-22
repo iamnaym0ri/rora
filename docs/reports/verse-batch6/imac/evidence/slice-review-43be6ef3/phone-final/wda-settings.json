@@ -37,7 +37,7 @@
       "maxTypingFrequency": 60,
       "includeNativeFrameInPageSource": false
     },
-    "sessionId": "79EBF81F-5F95-4864-BE29-E2F57CC4B4A2"
+    "sessionId": "D932FA57-A3FD-4499-B0F4-E8B0C740BC96"
   },
   "result": {
     "value": {
@@ -77,7 +77,7 @@
       "maxTypingFrequency": 60,
       "includeNativeFrameInPageSource": false
     },
-    "sessionId": "79EBF81F-5F95-4864-BE29-E2F57CC4B4A2"
+    "sessionId": "D932FA57-A3FD-4499-B0F4-E8B0C740BC96"
   },
   "after": {
     "value": {
@@ -117,7 +117,7 @@
       "maxTypingFrequency": 60,
       "includeNativeFrameInPageSource": false
     },
-    "sessionId": "79EBF81F-5F95-4864-BE29-E2F57CC4B4A2"
+    "sessionId": "D932FA57-A3FD-4499-B0F4-E8B0C740BC96"
   },
   "scope": "Owned WDA session only. No Rora/device setting changed. Native screenshots and target/hit tests still precede every touch."
 }

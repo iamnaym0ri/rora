@@ -1,0 +1,28 @@
+{
+  "label": "RECORD 8101",
+  "color": "rgb(185, 194, 203)",
+  "font": "19px",
+  "weight": "500",
+  "background": "rgb(234, 238, 242)",
+  "recordRect": {
+    "x": 16,
+    "y": 232.8125,
+    "width": 160.9375,
+    "height": 29.4375,
+    "top": 232.8125,
+    "right": 176.9375,
+    "bottom": 262.25,
+    "left": 16
+  },
+  "barRect": {
+    "x": 0,
+    "y": 172.375,
+    "width": 414,
+    "height": 161.3125,
+    "top": 172.375,
+    "right": 414,
+    "bottom": 333.6875,
+    "left": 0
+  },
+  "steel": "#b9c2cb"
+}

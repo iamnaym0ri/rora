@@ -1,0 +1,46 @@
+{
+  "method": "Native outside-popover dismissal on freshly located noninteractive heading",
+  "freshHeading": [
+    {
+      "id": "834E0000-0000-0000-FF00-000000000000",
+      "label": "Hang a new work",
+      "rect": {
+        "y": 177,
+        "x": 16,
+        "width": 382,
+        "height": 145
+      }
+    },
+    {
+      "id": "894E0000-0000-0000-FF00-000000000000",
+      "label": "Hang a new work",
+      "rect": {
+        "y": 177,
+        "x": 16,
+        "width": 351,
+        "height": 145
+      }
+    }
+  ],
+  "freshMenu": [
+    {
+      "id": "90260000-0000-0000-FC00-000000000000",
+      "label": "Photo Library",
+      "rect": {
+        "y": 616,
+        "x": 82,
+        "width": 250,
+        "height": 42
+      }
+    }
+  ],
+  "input": {
+    "ok": true,
+    "tap": [
+      207.0,
+      249.5
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  },
+  "noFileSelected": true
+}

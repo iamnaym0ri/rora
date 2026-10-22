@@ -28,19 +28,20 @@ def tap(expression, perform=True):
   screen=A/'private'/('pre-tap-'+str(time.time_ns())+'.png')
   run(I,'screenshot',str(screen))
   log({'privateFreshScreen':str(screen),'sha256':hashlib.sha256(screen.read_bytes()).hexdigest()})
-  target=read("const e="+expression+";if(!e)return {ok:false,missing:true};const r=e.getBoundingClientRect();let p=e.parentElement;while(p&&!(p.scrollHeight>p.clientHeight+2&&/auto|scroll/.test(getComputedStyle(p).overflowY)))p=p.parentElement;const s=p?.getBoundingClientRect();const top=Math.max(80,s?.top||0);const visible=Math.min(visualViewport.height,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rora-keyboard-cover'))||0));let bottom=Math.min(visible-24,s?.bottom||visible);while(p&&bottom>top+80&&!p.contains(document.elementFromPoint(innerWidth*.65,bottom-20)))bottom-=20;const x=r.x+r.width/2,y=r.y+r.height/2,t=document.elementFromPoint(x,y);return {ok:!!t&&(e===t||e.contains(t))&&!e.disabled&&!e.closest('[inert]')&&x>0&&x<innerWidth&&y>44&&y<bottom,missing:!r.width||!r.height,x,y,top,bottom,width:innerWidth,scroller:p?.className,scrollTop:p?.scrollTop,disabled:!!e.disabled,text:e.textContent?.trim().slice(0,70),label:e.getAttribute('aria-label'),origin:location.origin,path:location.pathname,rect:r.toJSON()};")
+  target=read("const e="+expression+";if(!e)return {ok:false,missing:true};const r=e.getBoundingClientRect();let p=e.parentElement;while(p&&!(p.scrollHeight>p.clientHeight+2&&/auto|scroll/.test(getComputedStyle(p).overflowY)))p=p.parentElement;const s=p?.getBoundingClientRect();const top=Math.max(80,s?.top||0);const visible=Math.min(visualViewport.height,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rora-keyboard-cover'))||0));let bottom=Math.min(visible-24,s?.bottom||visible);while(p&&bottom>top+80&&!p.contains(document.elementFromPoint(innerWidth*.65,bottom-20)))bottom-=20;let x=r.x+r.width/2,y=r.y+r.height/2;const ymin=Math.max(r.top+8,top+16),ymax=Math.min(r.bottom-8,bottom-16);if(ymin<=ymax)y=Math.max(ymin,Math.min(y,ymax));const t=document.elementFromPoint(x,y);return {ok:!!t&&(e===t||e.contains(t))&&!e.disabled&&!e.closest('[inert]')&&x>0&&x<innerWidth&&y>44&&y<bottom,missing:!r.width||!r.height,x,y,top,bottom,width:innerWidth,scroller:p?.className,scrollTop:p?.scrollTop,disabled:!!e.disabled,text:e.textContent?.trim().slice(0,70),label:e.getAttribute('aria-label'),origin:location.origin,path:location.pathname,rect:r.toJSON()};")
   log({'locate':expression,'target':target})
   if target.get('origin')!='capacitor://b6-reader-fixture.local':raise Exception('fixture required')
   if target.get('missing') or target.get('disabled'):raise Exception('Missing/disabled target '+str(target))
   if run(I,'app-state').get('state')!=4:raise Exception('Rora no longer foreground')
   active=json.load(urllib.request.urlopen('http://127.0.0.1:8100/wda/activeAppInfo',timeout=10)).get('value',{}).get('bundleId')
+  log({'nativeActiveAppBeforeInput':active})
   if active!='com.rorasocial.app':raise Exception('Visible native app is not Rora; no input sent')
   if target['ok']:
 
    if perform:log({'nativeTap':run(I,'tap',str(target['x']),str(target['y']))});time.sleep(.22)
    return target
   if target['bottom']-target['top']<80:raise Exception('No safe scroll region '+str(target))
-  down=target['y']>(target['top']+target['bottom'])/2;x=target['width']*.65;lo=target['bottom']-80;hi=max(target['top']+20,lo-(400 if abs(target['y']-(target['top']+target['bottom'])/2)>350 else 120))
+  down=target['y']>(target['top']+target['bottom'])/2;x=target['width']*.65;lo=target['bottom']-80;hi=max(target['top']+20,lo-(400 if abs(target['y']-(target['top']+target['bottom'])/2)>600 else 100))
   log({'nativeSwipe':run(I,'swipe',str(x),str(lo if down else hi),str(x),str(hi if down else lo),'--ms','300')});time.sleep(.18)
  raise Exception('Target not reached')
 def label(s):return 'document.querySelector('+json.dumps('button[aria-label="'+s+'"]')+')'
@@ -55,7 +56,15 @@ def scale(value):
  log({'isolatedTextScaleNotOS':result});_scale_value=value
  if result['changed']:time.sleep(.6)
 def dismiss():
- log({'nativeKeyboardDone':run(I,'dismiss-keyboard')});time.sleep(.3)
+ try:
+  log({'nativeKeyboardDone':run(I,'dismiss-keyboard')});time.sleep(.3)
+ except subprocess.CalledProcessError as error:
+  # Never replay Done after a failed acknowledgement. Inspect its actual end state.
+  path=A/'private'/('dismiss-ack-'+str(time.time_ns())+'.png');run(I,'screenshot',str(path))
+  active=json.load(urllib.request.urlopen('http://127.0.0.1:8100/wda/activeAppInfo',timeout=10)).get('value',{}).get('bundleId')
+  actual=read('return {origin:location.origin,route:location.pathname+location.search,outer:scrollY,cover:Math.max(innerHeight-visualViewport.height,Number(window.__roraKeyboardCover)||0),activeTag:document.activeElement?.tagName};')
+  log({'nativeDismissAcknowledgementError':str(error.output),'freshNativeScreen':str(path),'activeApp':active,'actual':actual,'noNativeRetry':True})
+  if active!='com.rorasocial.app' or run(I,'app-state').get('state')!=4 or actual['origin']!='capacitor://b6-reader-fixture.local' or actual['cover']!=0 or actual['activeTag'] in ['INPUT','TEXTAREA']:raise
 def type_text(s):
  if read("return !!window.__B6_DEVICE_FIXTURE__;")!=True:raise Exception('fixture only')
  log({'nativeType':run(I,'type',s)});time.sleep(.15)

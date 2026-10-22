@@ -1,0 +1,337 @@
+{
+  "at": "2026-10-22T04:25:02.198Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-mossatelier-owner-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 388,
+  "visible": 508,
+  "viewport": {
+    "height": 896,
+    "vv": 508,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 508,
+    "top": 0,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "background": "rgb(12, 24, 17)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "TEXTAREA",
+    "id": "",
+    "label": "Edit comment",
+    "rect": {
+      "x": 31,
+      "y": 307.28125,
+      "width": 352,
+      "height": 92,
+      "top": 307.28125,
+      "right": 383,
+      "bottom": 399.28125,
+      "left": 31
+    },
+    "value": "A careful look at this work."
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 53,
+        "width": 60.375,
+        "height": 44,
+        "top": 53,
+        "right": 68.375,
+        "bottom": 97,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 345.625,
+        "y": 53,
+        "width": 60.375,
+        "height": 44,
+        "top": 53,
+        "right": 406,
+        "bottom": 97,
+        "left": 345.625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Share work",
+      "text": "",
+      "rect": {
+        "x": 269.25,
+        "y": -698,
+        "width": 60.375,
+        "height": 44,
+        "top": -698,
+        "right": 329.625,
+        "bottom": -654,
+        "left": 269.25
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Manage work",
+      "text": "",
+      "rect": {
+        "x": 337.625,
+        "y": -698,
+        "width": 60.375,
+        "height": 44,
+        "top": -698,
+        "right": 398,
+        "bottom": -654,
+        "left": 337.625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Press Link\nLINK",
+      "rect": {
+        "x": 16,
+        "y": 34.796875,
+        "width": 382,
+        "height": 60.859375,
+        "top": 34.796875,
+        "right": 398,
+        "bottom": 95.65625,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Cancel edit",
+      "text": "",
+      "rect": {
+        "x": 339,
+        "y": 245.28125,
+        "width": 44,
+        "height": 44,
+        "top": 245.28125,
+        "right": 383,
+        "bottom": 289.28125,
+        "left": 339
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Update comment",
+      "text": "",
+      "rect": {
+        "x": 339,
+        "y": 407.28125,
+        "width": 44,
+        "height": 44,
+        "top": 407.28125,
+        "right": 383,
+        "bottom": 451.28125,
+        "left": 339
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 575.46875,
+        "width": 44,
+        "height": 44,
+        "top": 575.46875,
+        "right": 60,
+        "bottom": 619.46875,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Report",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 575.46875,
+        "width": 44,
+        "height": 44,
+        "top": 575.46875,
+        "right": 111,
+        "bottom": 619.46875,
+        "left": 67
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Moss Atelier homeRail V2\nFEATURED WORK\nTidewrack No. 3\n\nMara Vale\n\nOIL ON LINEN \u00b7 2024\nTIDEWRACK\n17 VIEWS\nSTORY\n\nA study of salt and erosion along the north jetty, made across three winters.\n\nCREDITS\nStudio Vey\nPUBLISHED\nJul 31, 2026\nSTUDIO MATERIALS\nPress Link\nLINK\nDiscussion\nEditing your comment.\nG\nGallery member\nOct 21, 2026\n\nAnother perspective.\n\nM\nMara Vale\nOct 21, 2026\n\nA careful look at this work.",
+  "images": [
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/9f40d7d1-f5f2-44ac-af01-54ea90c9fb7f",
+      "w": 1600,
+      "h": 900
+    }
+  ],
+  "fieldStyles": [
+    {
+      "id": "",
+      "label": "Edit comment",
+      "placeholder": "Say something about this work\u2026",
+      "color": "rgb(240, 241, 241)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "TEXTAREA",
+          "class": "sw-cinput disc",
+          "background": "rgb(29, 40, 34)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "FORM",
+          "class": "sw-disc-compose rora-native-compose",
+          "background": "rgb(21, 32, 25)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "sw-disc rora-native-discussion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sw-work",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sw-pad",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sw-wallplane",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sw-page",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sw-scroll",
+          "background": "rgb(12, 24, 17)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sw-stagecol",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sw-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "sw sw-phone",
+          "background": "rgb(12, 24, 17)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "layout-stack",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "verse-surface",
+          "background": "rgb(11, 11, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "inert": false
+}

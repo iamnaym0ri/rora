@@ -1,0 +1,457 @@
+{
+  "at": "2026-10-22T04:50:50.787Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-cabinet-whitecube-owner-v2/feed?work=8101",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 53,
+        "width": 98.78125,
+        "height": 60.375,
+        "top": 53,
+        "right": 106.78125,
+        "bottom": 113.375,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 307.21875,
+        "y": 53,
+        "width": 98.78125,
+        "height": 60.375,
+        "top": 53,
+        "right": 406,
+        "bottom": 113.375,
+        "left": 307.21875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 123.375,
+        "width": 68.40625,
+        "height": 44,
+        "top": 123.375,
+        "right": 76.40625,
+        "bottom": 167.375,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 78.40625,
+        "y": 123.375,
+        "width": 68.40625,
+        "height": 44,
+        "top": 123.375,
+        "right": 146.8125,
+        "bottom": 167.375,
+        "left": 78.40625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 148.8125,
+        "y": 123.375,
+        "width": 68.40625,
+        "height": 44,
+        "top": 123.375,
+        "right": 217.21875,
+        "bottom": 167.375,
+        "left": 148.8125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Studio Materials",
+      "text": "",
+      "rect": {
+        "x": 219.21875,
+        "y": 123.375,
+        "width": 68.40625,
+        "height": 44,
+        "top": 123.375,
+        "right": 287.625,
+        "bottom": 167.375,
+        "left": 219.21875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 289.625,
+        "y": 123.375,
+        "width": 68.40625,
+        "height": 44,
+        "top": 123.375,
+        "right": 358.03125,
+        "bottom": 167.375,
+        "left": 289.625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Index and filters",
+      "text": "",
+      "rect": {
+        "x": 362.03125,
+        "y": 123.375,
+        "width": 44,
+        "height": 44,
+        "top": 123.375,
+        "right": 406.03125,
+        "bottom": 167.375,
+        "left": 362.03125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Share work",
+      "text": "",
+      "rect": {
+        "x": 192.4375,
+        "y": 355.6875,
+        "width": 98.78125,
+        "height": 60.375,
+        "top": 355.6875,
+        "right": 291.21875,
+        "bottom": 416.0625,
+        "left": 192.4375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Manage work",
+      "text": "",
+      "rect": {
+        "x": 299.21875,
+        "y": 355.6875,
+        "width": 98.78125,
+        "height": 60.375,
+        "top": 355.6875,
+        "right": 398,
+        "bottom": 416.0625,
+        "left": 299.21875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Press Link\nLINK",
+      "rect": {
+        "x": 16,
+        "y": 1574.953125,
+        "width": 382,
+        "height": 95.734375,
+        "top": 1574.953125,
+        "right": 398,
+        "bottom": 1670.6875,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Send discussion entry",
+      "text": "",
+      "rect": {
+        "x": 339,
+        "y": 1988.140625,
+        "width": 44,
+        "height": 44,
+        "top": 1988.140625,
+        "right": 383,
+        "bottom": 2032.140625,
+        "left": 339
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2233.8125,
+        "width": 44,
+        "height": 44,
+        "top": 2233.8125,
+        "right": 60,
+        "bottom": 2277.8125,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Report",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 2233.8125,
+        "width": 44,
+        "height": 44,
+        "top": 2233.8125,
+        "right": 111,
+        "bottom": 2277.8125,
+        "left": 67
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Reply",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2423.046875,
+        "width": 44,
+        "height": 44,
+        "top": 2423.046875,
+        "right": 60,
+        "bottom": 2467.046875,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Edit",
+      "text": "",
+      "rect": {
+        "x": 67,
+        "y": 2423.046875,
+        "width": 44,
+        "height": 44,
+        "top": 2423.046875,
+        "right": 111,
+        "bottom": 2467.046875,
+        "left": 67
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Delete",
+      "text": "",
+      "rect": {
+        "x": 118,
+        "y": 2423.046875,
+        "width": 44,
+        "height": 44,
+        "top": 2423.046875,
+        "right": 162,
+        "bottom": 2467.046875,
+        "left": 118
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube cabinet V2\nINSPECTION DESK\nRECORD 8101\nWITHIN THE CATALOGUE\nFEATURED WORK\nTidewrack No. 3\n\nMara Vale\n\nOIL ON LINEN \u00b7 2024\nTIDEWRACK\n17 VIEWS\nSTORY\n\nA study of salt and erosion along the north jetty, made across three winters.\n\nCREDITS\nStudio Vey\nPUBLISHED\nJul 31, 2026\nSTUDIO MATERIALS\nPress Link\nLINK\nDiscussion\nG\nGallery member\nOct 21, 2026\n\nAnother perspective.\n\nM\nMara Vale\nOct 21, 2026\n\nA careful look at this work.",
+  "images": [
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/8ae6d7be-3a98-4784-839a-b7c306e4a9de",
+      "w": 1600,
+      "h": 900
+    }
+  ],
+  "fieldStyles": [
+    {
+      "id": "",
+      "label": "Add to the discussion",
+      "placeholder": "Say something about this work\u2026",
+      "color": "rgb(14, 14, 15)",
+      "placeholderColor": "rgb(169, 169, 169)",
+      "placeholderOpacity": "1",
+      "ancestors": [
+        {
+          "tag": "TEXTAREA",
+          "class": "sw-cinput disc",
+          "background": "rgb(218, 221, 225)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "FORM",
+          "class": "sw-disc-compose rora-native-compose",
+          "background": "rgb(226, 230, 234)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "sw-disc rora-native-discussion",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sw-work",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sc-deskbody",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sc-desk",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "MAIN",
+          "class": "sc-canvas",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sc-body",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "sc-root",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "SECTION",
+          "class": "sw sw-phone",
+          "background": "rgb(234, 238, 242)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "layout-stack",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "verse-surface",
+          "background": "rgb(11, 11, 13)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "rora-verse-runtime is-phone",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "DIV",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "BODY",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        },
+        {
+          "tag": "HTML",
+          "class": "",
+          "background": "rgb(0, 0, 0)",
+          "image": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "inert": false
+}

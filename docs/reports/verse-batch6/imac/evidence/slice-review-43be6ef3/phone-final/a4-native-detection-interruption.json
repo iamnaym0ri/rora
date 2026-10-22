@@ -1,0 +1,6 @@
+{
+  "case": "D-stage_forward_rail-porcelain-composer-100",
+  "observed": "WDA dismiss-keyboard returned dismissed=false/keyboard not visible; subsequent activeApp guard refused GIF tap. No GIF tap sent.",
+  "freshRead": "Native screenshot shows Rora and keyboard; activeAppInfo com.rorasocial.app and app-state4; accessibility tree captured privately.",
+  "cause": "Unknown transient native detection; no product or owner-use attribution. Resume from exact route with read-only fixture, preserve failed attempt."
+}

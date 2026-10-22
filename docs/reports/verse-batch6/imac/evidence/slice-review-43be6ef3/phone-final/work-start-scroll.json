@@ -1,0 +1,69 @@
+{
+  "entries": [
+    {
+      "capture": "E-homeRail-whiteCube-work-100",
+      "at": "2026-10-22T03:31:34.659518+00:00",
+      "firstFieldTarget": "document.querySelector(\"textarea[aria-label=\\\"Add to the discussion\\\"]\")",
+      "scrollOwner": "sw-scroll",
+      "scrollTopBeforeReviewScroll": 0,
+      "route": "/verse/gallery-homerail-whitecube-owner-v2/feed",
+      "disposition": "initial observed work entry"
+    },
+    {
+      "capture": "E-homeRail-whiteCube-work-100",
+      "at": "2026-10-22T03:34:37.080552+00:00",
+      "firstFieldTarget": "document.querySelector(\"textarea[aria-label=\\\"Add to the discussion\\\"]\")",
+      "scrollOwner": "sw-scroll",
+      "scrollTopBeforeReviewScroll": 920,
+      "route": "/verse/gallery-homerail-whitecube-owner-v2/feed",
+      "disposition": "reopened the interrupted work after native Back; retained its own prior work position920, distinct from gallery156. useShowcasePosition saves by account/Verse/layout/route. Not a first-visit zero assertion."
+    },
+    {
+      "capture": "E-homeRail-mossAtelier-work-100",
+      "at": "2026-10-22T03:44:51.433328+00:00",
+      "firstFieldTarget": "document.querySelector(\"textarea[aria-label=\\\"Add to the discussion\\\"]\")",
+      "scrollOwner": "sw-scroll",
+      "scrollTopBeforeReviewScroll": 0,
+      "route": "/verse/gallery-homerail-mossatelier-owner-v2/feed",
+      "disposition": "initial observed work entry"
+    },
+    {
+      "capture": "E-promenade-whiteCube-work-100",
+      "at": "2026-10-22T03:53:05.924985+00:00",
+      "firstFieldTarget": "document.querySelector(\"textarea[aria-label=\\\"Add to the discussion\\\"]\")",
+      "scrollOwner": "sp-room-canvas",
+      "scrollTopBeforeReviewScroll": 0,
+      "route": "/verse/gallery-promenade-whitecube-owner-v2/feed",
+      "disposition": "initial observed work entry"
+    },
+    {
+      "capture": "E-promenade-mossAtelier-work-100",
+      "at": "2026-10-22T03:58:15.084495+00:00",
+      "firstFieldTarget": "document.querySelector(\"textarea[aria-label=\\\"Add to the discussion\\\"]\")",
+      "scrollOwner": "sp-room-canvas",
+      "scrollTopBeforeReviewScroll": 0,
+      "route": "/verse/gallery-promenade-mossatelier-owner-v2/feed",
+      "disposition": "initial observed work entry"
+    },
+    {
+      "capture": "E-cabinet-whiteCube-work-100",
+      "at": "2026-10-22T04:03:04.818925+00:00",
+      "firstFieldTarget": "document.querySelector(\"textarea[aria-label=\\\"Add to the discussion\\\"]\")",
+      "scrollOwner": "sc-canvas",
+      "scrollTopBeforeReviewScroll": 0,
+      "route": "/verse/gallery-cabinet-whitecube-owner-v2/feed",
+      "disposition": "initial observed work entry"
+    },
+    {
+      "capture": "E-cabinet-mossAtelier-work-100",
+      "at": "2026-10-22T04:12:29.999557+00:00",
+      "firstFieldTarget": "document.querySelector(\"textarea[aria-label=\\\"Add to the discussion\\\"]\")",
+      "scrollOwner": "sc-canvas",
+      "scrollTopBeforeReviewScroll": 0,
+      "route": "/verse/gallery-cabinet-mossatelier-owner-v2/feed",
+      "disposition": "initial observed work entry"
+    }
+  ],
+  "initialEntriesAtZero": 6,
+  "source": "useShowcasePosition.js: per mounted account/Verse/layout/URL coordinate; fresh coordinate defaults zero, prior work coordinate restores its saved position"
+}

@@ -1,0 +1,113 @@
+{
+  "at": "2026-10-22T03:36:26.946Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-homerail-whitecube-owner-v2/feed?work=8102",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 28,
+    "y": 730,
+    "width": 358,
+    "height": 236,
+    "top": 730,
+    "right": 386,
+    "bottom": 966,
+    "left": 28
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BUTTON",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 41,
+      "y": 816,
+      "width": 134.703125,
+      "height": 46,
+      "top": 816,
+      "right": 175.703125,
+      "bottom": 862,
+      "left": 41
+    },
+    "value": ""
+  },
+  "buttons": [
+    {
+      "label": "Close Manage work",
+      "text": "",
+      "rect": {
+        "x": 325,
+        "y": 745,
+        "width": 44,
+        "height": 44,
+        "top": 745,
+        "right": 369,
+        "bottom": 789,
+        "left": 325
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Edit work",
+      "rect": {
+        "x": 41,
+        "y": 816,
+        "width": 134.703125,
+        "height": 46,
+        "top": 816,
+        "right": 175.703125,
+        "bottom": 862,
+        "left": 41
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Feature work",
+      "rect": {
+        "x": 41,
+        "y": 862,
+        "width": 163.640625,
+        "height": 46,
+        "top": 862,
+        "right": 204.640625,
+        "bottom": 908,
+        "left": 41
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Delete work",
+      "rect": {
+        "x": 41,
+        "y": 908,
+        "width": 156.015625,
+        "height": 46,
+        "top": 908,
+        "right": 197.015625,
+        "bottom": 954,
+        "left": 41
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "Manage work\nEdit work\nFeature work\nDelete work",
+  "images": [],
+  "inert": true
+}

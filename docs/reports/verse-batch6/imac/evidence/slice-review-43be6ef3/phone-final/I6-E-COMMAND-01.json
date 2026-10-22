@@ -1,0 +1,287 @@
+{
+  "finding": "I6-E-COMMAND-01",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "expected": "44pt minimum touch targets; Verse routine utility buttons icon-only with accessible names; quiet refresh per U2",
+  "observed": "Worded Refresh and undersized task-page controls on both phones. Archive Verse may retain its consequential wording, but must meet target size. Destination rows may retain labels.",
+  "rows": [
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-overview-100.json",
+      "captureSha256": "461b0c5234637974ee6afa09a88ea7fe989290aaeaa9bc23bb6ce7d84be3c81b",
+      "label": "Try again",
+      "width": 44,
+      "height": 37,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-insights-100.json",
+      "captureSha256": "49960038623a18d42a2b1a38f2d299fe774b50da29d04e74085f06179dc88b21",
+      "label": "REFRESH",
+      "width": 86.328125,
+      "height": 31,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-insights-100.json",
+      "captureSha256": "49960038623a18d42a2b1a38f2d299fe774b50da29d04e74085f06179dc88b21",
+      "label": "Try again",
+      "width": 44,
+      "height": 37,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-members-100.json",
+      "captureSha256": "9537143bbe53d361708ad141559c10daf1231b9291b838edebfff7daec0388da",
+      "label": "REFRESH",
+      "width": 82.65625,
+      "height": 40,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-members-100.json",
+      "captureSha256": "9537143bbe53d361708ad141559c10daf1231b9291b838edebfff7daec0388da",
+      "label": "ROLES",
+      "width": 65.890625,
+      "height": 40,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "deaab598291cf0e9befe7be73ea9c384d27e5301522c7d264cf27430c8a2bcd8",
+      "label": "Open",
+      "width": 60.875,
+      "height": 36,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "deaab598291cf0e9befe7be73ea9c384d27e5301522c7d264cf27430c8a2bcd8",
+      "label": "Open",
+      "width": 60.875,
+      "height": 36,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "deaab598291cf0e9befe7be73ea9c384d27e5301522c7d264cf27430c8a2bcd8",
+      "label": "Open",
+      "width": 60.875,
+      "height": 36,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "deaab598291cf0e9befe7be73ea9c384d27e5301522c7d264cf27430c8a2bcd8",
+      "label": "Open",
+      "width": 60.875,
+      "height": 36,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "deaab598291cf0e9befe7be73ea9c384d27e5301522c7d264cf27430c8a2bcd8",
+      "label": "Open",
+      "width": 60.875,
+      "height": 36,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "deaab598291cf0e9befe7be73ea9c384d27e5301522c7d264cf27430c8a2bcd8",
+      "label": "Open",
+      "width": 60.875,
+      "height": 36,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "deaab598291cf0e9befe7be73ea9c384d27e5301522c7d264cf27430c8a2bcd8",
+      "label": "Open",
+      "width": 60.875,
+      "height": 36,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-diagnostics-100.json",
+      "captureSha256": "67ae9f9a250608f265bca5767a9edfb8288a1197de060eba5ebc790655dab695",
+      "label": "REFRESH",
+      "width": 86.328125,
+      "height": 31,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-diagnostics-100.json",
+      "captureSha256": "67ae9f9a250608f265bca5767a9edfb8288a1197de060eba5ebc790655dab695",
+      "label": "Try again",
+      "width": 44,
+      "height": 37,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "iPhone",
+      "capture": "docs/reports/verse-batch6/imac/evidence/slice-review-43be6ef3/phone-final/E-tasks-whiteCube-recipe-100.json",
+      "captureSha256": "b90bbe0f818ba8f2b41f766cd500c7c5b59c7f771262d68066fa43c8d8429669",
+      "label": "Archive Verse",
+      "width": 348,
+      "height": 40,
+      "recordedSource": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-overview-100.json",
+      "captureSha256": "d79bd86848a5964d7fb19f147a20fe94c656299bdf8bdaa7a193be7b35ee0b6f",
+      "label": "Try again",
+      "width": 43.42222213745117,
+      "height": 37.333335876464844,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-insights-100.json",
+      "captureSha256": "42e250e94c959ab02fd5f8880ec320fd2089c89c1edd92a8b67f44a51e422ce7",
+      "label": "REFRESH",
+      "width": 84.227783203125,
+      "height": 31.066667556762695,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-insights-100.json",
+      "captureSha256": "42e250e94c959ab02fd5f8880ec320fd2089c89c1edd92a8b67f44a51e422ce7",
+      "label": "Try again",
+      "width": 43.42222213745117,
+      "height": 37.333335876464844,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-members-100.json",
+      "captureSha256": "b92bd4e4759261157f1256e000d28a572e951684ad51671a1553263e19b9b838",
+      "label": "REFRESH",
+      "width": 80.54444885253906,
+      "height": 40,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-members-100.json",
+      "captureSha256": "b92bd4e4759261157f1256e000d28a572e951684ad51671a1553263e19b9b838",
+      "label": "ROLES",
+      "width": 64.22777557373047,
+      "height": 40,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "39b9bd6ea3aec68dc557d7f880091246a73df4995f4a6ad681e328980b67efa6",
+      "label": "Open",
+      "width": 60.2833366394043,
+      "height": 36,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "39b9bd6ea3aec68dc557d7f880091246a73df4995f4a6ad681e328980b67efa6",
+      "label": "Open",
+      "width": 60.2833366394043,
+      "height": 36,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "39b9bd6ea3aec68dc557d7f880091246a73df4995f4a6ad681e328980b67efa6",
+      "label": "Open",
+      "width": 60.2833366394043,
+      "height": 36,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "39b9bd6ea3aec68dc557d7f880091246a73df4995f4a6ad681e328980b67efa6",
+      "label": "Open",
+      "width": 60.2833366394043,
+      "height": 36,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "39b9bd6ea3aec68dc557d7f880091246a73df4995f4a6ad681e328980b67efa6",
+      "label": "Open",
+      "width": 60.2833366394043,
+      "height": 36,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "39b9bd6ea3aec68dc557d7f880091246a73df4995f4a6ad681e328980b67efa6",
+      "label": "Open",
+      "width": 60.2833366394043,
+      "height": 36,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-setup-100.json",
+      "captureSha256": "39b9bd6ea3aec68dc557d7f880091246a73df4995f4a6ad681e328980b67efa6",
+      "label": "Open",
+      "width": 60.2833366394043,
+      "height": 36,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-diagnostics-100.json",
+      "captureSha256": "4a2ce7276d102fceccb76f5770a927b993b782918768929a663cf16a45a826ce",
+      "label": "REFRESH",
+      "width": 84.227783203125,
+      "height": 31.066667556762695,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-diagnostics-100.json",
+      "captureSha256": "4a2ce7276d102fceccb76f5770a927b993b782918768929a663cf16a45a826ce",
+      "label": "Try again",
+      "width": 43.42222213745117,
+      "height": 37.333335876464844,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    },
+    {
+      "platform": "Android",
+      "capture": ".b6-builds/unit-e-43be6/docs/reports/verse-batch6/android/evidence/unit-de-final/E-tasks-whiteCube-recipe-100.json",
+      "captureSha256": "5e19b05ef186bf9f9c7eacc04c6adab8096695bebbe3162fc43471708cef6624",
+      "label": "Archive Verse",
+      "width": 318.5777893066406,
+      "height": 40,
+      "recordedSource": "fef1ac78d892396a41c318e311586b89a177fbb6"
+    }
+  ],
+  "carriedAndroidRelevantPaths": [
+    "rora-frontend/src/blocks/features/commandPanelInsightsSection.jsx",
+    "rora-frontend/src/blocks/features/commandPanelWindowPicker.jsx",
+    "rora-frontend/src/blocks/features/commandPanelMembersSection.jsx",
+    "rora-frontend/src/blocks/features/commandPanelTelemetry.jsx",
+    "rora-frontend/src/verse-channel-hub.css"
+  ],
+  "changedRelevantPathsSinceRecordedAndroidSource": [],
+  "fixtureLimit": "Overview/Insights read-failed content is fixture-dependent and is not declared a backend/product outage."
+}

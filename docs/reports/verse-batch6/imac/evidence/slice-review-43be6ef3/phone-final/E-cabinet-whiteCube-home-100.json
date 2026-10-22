@@ -1,0 +1,331 @@
+{
+  "at": "2026-10-22T04:02:57.285Z",
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "composition": "bd27d66e8f6f12a5691c9d098e2985d226eff8a7",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-cabinet-whitecube-owner-v2/feed",
+  "outer": 0,
+  "scale": 1,
+  "cover": 0,
+  "visible": 896,
+  "viewport": {
+    "height": 896,
+    "vv": 896,
+    "top": 0
+  },
+  "frame": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "background": "rgb(234, 238, 242)",
+  "font": "Archivo, system-ui, sans-serif",
+  "field": {
+    "tag": "BODY",
+    "id": "",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    }
+  },
+  "buttons": [
+    {
+      "label": "Exit Verse",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 53,
+        "width": 60.375,
+        "height": 44,
+        "top": 53,
+        "right": 68.375,
+        "bottom": 97,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 345.625,
+        "y": 53,
+        "width": 60.375,
+        "height": 44,
+        "top": 53,
+        "right": 406,
+        "bottom": 97,
+        "left": 345.625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 107,
+        "width": 68.40625,
+        "height": 44,
+        "top": 107,
+        "right": 76.40625,
+        "bottom": 151,
+        "left": 8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "rect": {
+        "x": 78.40625,
+        "y": 107,
+        "width": 68.40625,
+        "height": 44,
+        "top": 107,
+        "right": 146.8125,
+        "bottom": 151,
+        "left": 78.40625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "rect": {
+        "x": 148.8125,
+        "y": 107,
+        "width": 68.40625,
+        "height": 44,
+        "top": 107,
+        "right": 217.21875,
+        "bottom": 151,
+        "left": 148.8125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Studio Materials",
+      "text": "",
+      "rect": {
+        "x": 219.21875,
+        "y": 107,
+        "width": 68.40625,
+        "height": 44,
+        "top": 107,
+        "right": 287.625,
+        "bottom": 151,
+        "left": 219.21875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "rect": {
+        "x": 289.625,
+        "y": 107,
+        "width": 68.40625,
+        "height": 44,
+        "top": 107,
+        "right": 358.03125,
+        "bottom": 151,
+        "left": 289.625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Index and filters",
+      "text": "",
+      "rect": {
+        "x": 362.03125,
+        "y": 107,
+        "width": 44,
+        "height": 44,
+        "top": 107,
+        "right": 406.03125,
+        "bottom": 151,
+        "left": 362.03125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Tidewrack No. 3",
+      "text": "Tidewrack No. 3\nOil on linen \u00b7 2024\nTidewrack\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 284.921875,
+        "width": 382,
+        "height": 166.6875,
+        "top": 284.921875,
+        "right": 398,
+        "bottom": 451.609375,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+      "text": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel \u00b7 2025\nLong Horizons\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 451.609375,
+        "width": 382,
+        "height": 224.296875,
+        "top": 451.609375,
+        "right": 398,
+        "bottom": 675.90625,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Untitled (Green Field)",
+      "text": "Untitled (Green Field)\nGouache \u00b7 2025\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 675.90625,
+        "width": 382,
+        "height": 166.6875,
+        "top": 675.90625,
+        "right": 398,
+        "bottom": 842.59375,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Winter Ledger",
+      "text": "This work's image is being moved to protected storage.\nWinter Ledger\nInk on paper \u00b7 2023\nTidewrack\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 842.59375,
+        "width": 382,
+        "height": 166.6875,
+        "top": 842.59375,
+        "right": 398,
+        "bottom": 1009.28125,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Members Preview",
+      "text": "Members Preview\nGouache \u00b7 2025\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 1009.28125,
+        "width": 382,
+        "height": 166.6875,
+        "top": 1009.28125,
+        "right": 398,
+        "bottom": 1175.96875,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": "Open Unreleased Draft",
+      "text": "Unreleased Draft\nInk \u00b7 2025\nMara Vale",
+      "rect": {
+        "x": 16,
+        "y": 1175.96875,
+        "width": 382,
+        "height": 166.6875,
+        "top": 1175.96875,
+        "right": 398,
+        "bottom": 1342.65625,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Tidewrack\n2 works",
+      "rect": {
+        "x": 16,
+        "y": 1393.046875,
+        "width": 382,
+        "height": 46,
+        "top": 1393.046875,
+        "right": 398,
+        "bottom": 1439.046875,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "label": null,
+      "text": "Long Horizons\n1 works",
+      "rect": {
+        "x": 16,
+        "y": 1439.046875,
+        "width": 382,
+        "height": 46,
+        "top": 1439.046875,
+        "right": 398,
+        "bottom": 1485.046875,
+        "left": 16
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ],
+  "text": "White Cube cabinet V2\nWhite Cube cabinet V2\n\nPaintings and works on paper from a coastal studio.\n\nCatalogue\nTidewrack No. 3\nOil on linen \u00b7 2024\nTidewrack\nMara Vale\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel \u00b7 2025\nLong Horizons\nMara Vale\nUntitled (Green Field)\nGouache \u00b7 2025\nMara Vale\nThis work's image is being moved to protected storage.\nWinter Ledger\nInk on paper \u00b7 2023\nTidewrack\nMara Vale\nMembers Preview\nGouache \u00b7 2025\nMara Vale\nUnreleased Draft\nInk \u00b7 2025\nMara Vale\nSeries\nTidewrack\n2 works\nLong Horizons\n1 works",
+  "images": [
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/7da6b311-c638-46ee-9cae-ce8a1000ee06",
+      "w": 1600,
+      "h": 900
+    },
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/2e653663-6755-46b5-a868-3fe94481ce05",
+      "w": 900,
+      "h": 1400
+    },
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/32707f43-bb3d-4981-ab19-987273839f01",
+      "w": 1200,
+      "h": 1200
+    },
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/cd36861b-d34a-40d1-b0de-d2a0f431b565",
+      "w": 1400,
+      "h": 1000
+    },
+    {
+      "src": "blob:capacitor://b6-reader-fixture.local/38e43295-0f8a-469c-87a3-e8353f663b6e",
+      "w": 1000,
+      "h": 1250
+    }
+  ],
+  "fieldStyles": [],
+  "inert": false
+}

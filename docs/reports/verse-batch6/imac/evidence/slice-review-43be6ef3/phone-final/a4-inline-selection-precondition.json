@@ -1,0 +1,6 @@
+{
+  "classification": "harness precondition",
+  "observed": "Message actions are intentionally hidden and pointer-events:none until native row selection. Hit-test guard refused target and sent only bounded locating swipes. Stopped owned script; no action replay.",
+  "source": "components/threadActions/MessageRow.jsx and threadActions.css",
+  "correction": "Select the plain synthetic message row natively, then locate its revealed action trigger afresh."
+}

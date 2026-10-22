@@ -1,0 +1,30 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/verses/showcase/public/gallery-homerail-whitecube-visitor-v2/wall"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/I-1600x900.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/II-900x1400.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/III-1200x1200.svg"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/showcase/public/gallery-homerail-whitecube-visitor-v2/wall"
+    }
+  ],
+  "blocked": [],
+  "clockUsedForVisit": false
+}

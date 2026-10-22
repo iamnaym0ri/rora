@@ -1,0 +1,75 @@
+{
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "variants": [
+    {
+      "name": "White Cube homeRail unbound",
+      "designProfile": {
+        "palette": "mono",
+        "accent": "#cf4a3a",
+        "surface": "dark",
+        "density": "spacious",
+        "typography": "serif",
+        "navigationSkin": "gallery-spine",
+        "emptyState": "minimal"
+      },
+      "designTokens": {
+        "accent": "#cf4a3a",
+        "accentSoft": "rgba(232,234,240,0.16)",
+        "accentStrong": "#C7CCDA",
+        "bgBase": "#0c0d11",
+        "bgRail": "#13141a",
+        "bgStage": "#191b22",
+        "bgElevated": "#22242d",
+        "textBase": "#e8eaf0",
+        "fontDisplay": "\"Source Serif Pro\", Georgia, serif",
+        "fontBody": "\"Source Serif Pro\", Georgia, serif",
+        "densityRow": "40px",
+        "densityRowTouch": "52px",
+        "railBorder": "1px solid var(--rora-hairline)",
+        "railShadow": "none",
+        "channelRowRadius": "8px",
+        "channelRowPad": "6px 10px",
+        "memberRailLayout": "list",
+        "memberRowGap": "6px",
+        "navigationSkin": "rails"
+      },
+      "designStudioEndpointPresent": false
+    },
+    {
+      "name": "Moss Atelier homeRail unbound",
+      "designProfile": {
+        "palette": "mono",
+        "accent": "#cf4a3a",
+        "surface": "dark",
+        "density": "spacious",
+        "typography": "serif",
+        "navigationSkin": "gallery-spine",
+        "emptyState": "minimal"
+      },
+      "designTokens": {
+        "accent": "#cf4a3a",
+        "accentSoft": "rgba(232,234,240,0.16)",
+        "accentStrong": "#C7CCDA",
+        "bgBase": "#0c0d11",
+        "bgRail": "#13141a",
+        "bgStage": "#191b22",
+        "bgElevated": "#22242d",
+        "textBase": "#e8eaf0",
+        "fontDisplay": "\"Source Serif Pro\", Georgia, serif",
+        "fontBody": "\"Source Serif Pro\", Georgia, serif",
+        "densityRow": "40px",
+        "densityRowTouch": "52px",
+        "railBorder": "1px solid var(--rora-hairline)",
+        "railShadow": "none",
+        "channelRowRadius": "8px",
+        "channelRowPad": "6px 10px",
+        "memberRailLayout": "list",
+        "memberRowGap": "6px",
+        "navigationSkin": "rails"
+      },
+      "designStudioEndpointPresent": false
+    }
+  ],
+  "sameActualProfileAndTokens": true,
+  "limit": "White Cube/Moss Atelier are names here; unbound fixtures both use mono/dark/serif defaults. Not two-palette physical proof or evidence of product flattening."
+}

@@ -1,0 +1,68 @@
+{
+  "source": "43be6ef3c6d98ee10ac11123b3d631e0105ab8c1",
+  "provenance": "Exact V1 fixture presentation.surfaces; used without a design_studio binding, matching the supported unbound case in verse-b6-showcase-studio.spec.ts:168. No new setting or product changes.",
+  "appearances": {
+    "9708": {
+      "surfaces": {
+        "featuring_heading": {
+          "featuringTitleColor": "#17191D",
+          "featuringTitleFontFamily": "ibmPlexSans"
+        },
+        "home_rail": {
+          "railBackground": "#F3F5F7",
+          "railTitleFontFamily": "spaceGrotesk"
+        },
+        "rail_sections": {
+          "sectionBackground": "#FFFFFF",
+          "sectionTitleColor": "#17191D",
+          "sectionTitleFontFamily": "archivo"
+        },
+        "showcase_shell": {
+          "interfaceFontFamily": "archivo"
+        },
+        "verse_identity": {
+          "verseTitleColor": "#17191D",
+          "verseTitleFontFamily": "spaceGrotesk"
+        },
+        "wall_canvas": {
+          "wallBackground": "#EAEEF2"
+        },
+        "works_heading": {
+          "worksTitleColor": "#17191D",
+          "worksTitleFontFamily": "archivo"
+        }
+      }
+    },
+    "9709": {
+      "surfaces": {
+        "featuring_heading": {
+          "featuringTitleColor": "#EDF6EE",
+          "featuringTitleFontFamily": "spaceGrotesk"
+        },
+        "home_rail": {
+          "railBackground": "#14251C",
+          "railTitleFontFamily": "spectral"
+        },
+        "rail_sections": {
+          "sectionBackground": "#1C3527",
+          "sectionTitleColor": "#EDF6EE",
+          "sectionTitleFontFamily": "archivo"
+        },
+        "showcase_shell": {
+          "interfaceFontFamily": "archivo"
+        },
+        "verse_identity": {
+          "verseTitleColor": "#EDF6EE",
+          "verseTitleFontFamily": "spectral"
+        },
+        "wall_canvas": {
+          "wallBackground": "#0C1811"
+        },
+        "works_heading": {
+          "worksTitleColor": "#EDF6EE",
+          "worksTitleFontFamily": "newsreader"
+        }
+      }
+    }
+  }
+}
