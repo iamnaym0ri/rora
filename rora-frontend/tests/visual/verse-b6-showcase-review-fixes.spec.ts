@@ -50,6 +50,7 @@ for (const palette of ['foundry', 'porcelain']) for (const size of [100, 200]) t
   expect(measurements.scrim).toEqual([12,12,13,.72]);
   expect(measurements.rows.length).toBeGreaterThanOrEqual(8);
   expect(measurements.rows.filter(r=>r.ratio<4.5)).toEqual([]);
+  expect((await page.locator('.chp-name').boundingBox()).y).toBeGreaterThanOrEqual((await page.locator('.chp-canvas').boundingBox()).y);
   writeFileSync(info.outputPath('canvas-composite.json'),JSON.stringify(measurements));
   await info.attach('canvas-composite',{body:JSON.stringify(measurements),contentType:'application/json'});
   await page.screenshot({path:info.outputPath('profile-read.png')});

@@ -16,3 +16,7 @@ NEW SYSTEM: none.
 
 C:/rw/main-b4/docs/reports/verse-batch6/android/unit-f-candidate-2026-10-22.md
 C:/rw/main-b4/docs/reports/verse-batch6/android/evidence/unit-f-candidate/
+
+## Additional same-finding correction from Android visual inspection
+
+F6-D-IDENTITY-01: the Porcelain name crossed the light banner fade above the validated canvas. Move only the phone read-view identity text below that seam, leaving the avatar overlap and paint/scrim intact. Regression now requires the name to start on the canvas. First-profile measurements certify bio/music, not this overlap; final profile captures supersede them. Showcase/Menu source remains equal to f17667e66.

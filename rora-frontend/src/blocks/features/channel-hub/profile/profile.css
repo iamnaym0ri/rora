@@ -709,6 +709,11 @@
   .chp-plate-body { padding: 0 18px 24px; }
   .chp-identity { grid-template-columns: auto 1fr; gap: 15px; margin-top: -38px; }
   .chp-avatar { width: 86px; height: 86px; }
+  /* Only the avatar crosses the banner seam. The name must stay on the
+     scrimmed canvas whose contrast is validated, including at large text. */
+  .chp-root[data-mode="view"] .chp-identity { margin-top: 0; align-items: start; }
+  .chp-root[data-mode="view"] .chp-identity .chp-avatar { margin-top: -38px; }
+  .chp-root[data-mode="view"] .chp-identity-text { padding-top: 10px; }
   .chp-avatar-letter { font-size: 32px; }
   .chp-presence { width: 17px; height: 17px; border-width: 2.5px; }
   .chp-name { font-size: 27px; }

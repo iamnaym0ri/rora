@@ -2,7 +2,7 @@
 
 ## Current: Unit F final review corrections — 22 October
 
-I6-D-PROFILE-01 / I6-E-TEXT-01 / I6-E-COMMAND-01 and F6-D-TARGET-01 / F6-E-META-01 implemented in this commit; F6-E-FIXTURE-01 synthetic data corrected. Focused isolated12/12, Node28/28, lint clean, legal4 inherited only; physical correction evidence and final candidate receipt follow in the same task. No Main UI delta. [Unit F report](android/unit-f-candidate-2026-10-22.md). Exact independent review remains #718 on43be6ef3, requiring these corrections.
+I6-D-PROFILE-01 / I6-E-TEXT-01 / I6-E-COMMAND-01 and F6-D-TARGET-01 / F6-E-META-01 implemented in this commit; F6-E-FIXTURE-01 synthetic data corrected. Final phone inspection adds F6-D-IDENTITY-01 (name must stay fully on validated canvas); correction and regression included. Focused isolated12/12, Node28/28, lint clean, legal4 inherited only; physical correction evidence and final candidate receipt follow in the same task. No Main UI delta. [Unit F report](android/unit-f-candidate-2026-10-22.md). Exact independent review remains #718 on43be6ef3, requiring these corrections.
 
 ## Prior: final D corrections and E slice — 21–22 October
 
