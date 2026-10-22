@@ -111,3 +111,5 @@ Android D/E final checkpoint: approved server `8a35c216` merged; C6-OP.1 fresh r
 D/E physical supplement: A16 exposed F6-D-STATUS-01 (light profile backdrop dims status icons); phone-only backdrop now uses the Verse panel token, 4/4 isolated profile cases pass. Physical colour delta is pending. Initial A16 fixture c1c039025 records the unchanged input/frame checks separately.
 
 F6-E-DEVICE-01: isolated native-branch tests prove the shared attachment chooser ignored both Showcase palettes. Phone Verse callers now project the nearest painted Verse surface into the existing body portal; Main has no marker and retains its previous colours and Cancel wording. Node2/2 and browser3/3 pass, physical delta pending. See unit-de-final report.
+
+Final Menu correction: Setup Open is a named phone arrow utility; task copy and operation unchanged. Same I6-E-COMMAND-01 scope.

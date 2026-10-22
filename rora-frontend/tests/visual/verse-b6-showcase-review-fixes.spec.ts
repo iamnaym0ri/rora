@@ -108,7 +108,7 @@ for(const palette of ['whiteCube','mossAtelier']) for(const size of [100,200]) t
     const panel=page.locator('.v-command-panel');
     for(const button of await panel.locator('.v-command-panel-utility,.v-command-panel-insights-retry,.v-command-panel-members-refresh,[data-role="command-panel-setup-open"],.v-command-panel-lifecycle button').all()){
       await target(button);measurements.push({section,label:await button.getAttribute('aria-label'),text:await button.innerText(),box:await button.boundingBox()});
-      if(await button.evaluate(el=>el.classList.contains('v-command-panel-utility'))){expect(await button.innerText()).toBe('');expect(await button.getAttribute('aria-label')).toMatch(/^Refresh /);}
+      if(await button.evaluate(el=>el.classList.contains('v-command-panel-utility'))){expect(await button.innerText()).toBe('');expect(await button.getAttribute('aria-label')).toMatch(/^(Refresh|Open) /);}
     }
     await page.getByRole('button',{name:'Back to Verse menu',exact:true}).click();
   }

@@ -1,5 +1,6 @@
 import { usesObservedSetupCompletion } from "../../commands/providers/recipeProviderRegistry.js";
 import { useMemo } from "react";
+import { ChevronRight } from "lucide-react";
 import { CommandPanelControlSurface } from "./commandPanelControlSurface.jsx";
 
 function CommandButton({ command, onRunCommand }) {
@@ -233,13 +234,16 @@ export function CommandPanelSetupSection({
                   {!isDone && !isUnknown && taskCommand && (
                     <button
                       type="button"
+                      className="v-command-panel-utility"
+                      aria-label={`Open ${task.label || task.title || taskCommand.label}`}
                       data-role="command-panel-setup-open"
                       data-command-id={taskCommand.id}
                       disabled={taskCommand.enabled === false}
                       title={taskCommand.disabledReason || taskCommand.description || taskCommand.label}
                       onClick={() => { void onRunCommand?.(taskCommand); }}
                     >
-                      Open
+                      <ChevronRight className="v-command-panel-phone-icon" size={18} aria-hidden="true" />
+                      <span className="v-command-panel-utility-label">Open</span>
                     </button>
                   )}
                 </li>
