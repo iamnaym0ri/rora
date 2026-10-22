@@ -204,3 +204,32 @@ test('create interrupted response recovers by receipt then native work read with
   await expect(page.getByText('Work saved. Its current review status could not be checked.',{exact:true})).toBeVisible();
   expect(writes).toBe(1);await expect(page.getByText('Main projection must never render')).toHaveCount(0);
 });
+
+
+for (const signal of ['true', 'absent', 'failed']) test(`fresh runtime ${signal} gates exact create replay after missing receipt`, async ({ page }) => {
+  await open(page); await newWork(page);
+  const writes = [], order = [];
+  await page.route('**/showcase/works', route => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    order.push('create'); writes.push(route.request().postDataJSON());
+    return writes.length === 1 ? route.fulfill({status:503,json:{code:'SHOWCASE_CREATE_STATE_UNKNOWN'}})
+      : route.fulfill({json:{work:{id:'8102',showcase:writes[0].showcase,visibility:'public',updatedAt:'2026-10-21T00:00:00Z'},review:{status:'in_review'}}});
+  });
+  await page.route('**/rora/main/actions/main_post/*', route => {order.push('status');return route.fulfill({status:404,json:{code:'operation_not_found'}});});
+  await page.route('**/showcase/runtime?recoveryRead=*', route => {
+    order.push('fresh runtime');
+    expect(route.request().headers()['cache-control']).toBe('no-cache');
+    return route.fulfill(signal==='failed'?{status:503,json:{}}:{json:{runtime:signal==='true'?{operations:{keyedCreateReplay:true}}:{}}});
+  });
+  await page.getByRole('button',{name:'Publish work',exact:true}).click();
+  await page.getByRole('button',{name:'Check saved work',exact:true}).click();
+  if(signal==='true') {
+    await expect(page.getByText('Your work is in review. Only you can see it until it’s checked.',{exact:true})).toBeVisible();
+    expect(writes).toHaveLength(2);expect(writes[1]).toEqual(writes[0]);
+    expect(order).toEqual(['create','status','fresh runtime','create']);
+  }else{
+    await expect(page.getByText('Publication is still unconfirmed.',{exact:false})).toBeVisible();
+    expect(writes).toHaveLength(1);expect(order).toEqual(['create','status','fresh runtime']);
+    await expect(page.locator('#sw-compose-title')).toBeDisabled();
+  }
+});

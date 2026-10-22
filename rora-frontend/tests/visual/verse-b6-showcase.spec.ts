@@ -23,7 +23,9 @@ async function open(page, layout, palette, extra = {}) {
 
 for (const layout of layouts) for (const palette of palettes) {
   test(`${layout} ${palette} arrival, work return and Menu`, async ({ page }, info) => {
-    await open(page, layout, palette);
+    // A dense collection makes the return assertion meaningful at tall phone sizes.
+    const denseWorks = [...UNFEATURED_WORKS, ...UNFEATURED_WORKS.map(w => ({ ...w, id: w.id + 100 }))];
+    await open(page, layout, palette, { works: denseWorks });
     const root = page.locator('.sw-phone');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -37,7 +39,9 @@ for (const layout of layouts) for (const palette of palettes) {
     await target.scrollIntoViewIfNeeded();
     const scroller = root.locator('[data-showcase-scroll-owner]');
     const top = await scroller.evaluate(el => el.scrollTop);
-    expect(top).toBeGreaterThan(100);
+    const horizontal = await root.locator('.sw-phone-works').evaluate(el => el.scrollLeft);
+    expect(top).toBeGreaterThan(layout === 'promenade' ? 0 : 100);
+    if (layout === 'promenade') expect(horizontal).toBeGreaterThan(100);
     await target.click();
     await expect(root.locator('[data-role="showcase-workview"]')).toBeVisible();
     await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBe(0);
@@ -50,6 +54,7 @@ for (const layout of layouts) for (const palette of palettes) {
     await root.locator('.sw-phone-chrome button').first().click();
     await expect(root.locator('.sw-phone-home')).toBeVisible();
     await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBeCloseTo(top, 0);
+    if (layout === 'promenade') await expect.poll(() => root.locator('.sw-phone-works').evaluate(el => el.scrollLeft)).toBeCloseTo(horizontal, 0);
     await root.getByRole('button', { name: 'Open Verse menu' }).click();
     await expect(page.locator('.rd-command-page')).toBeVisible();
     await expect(page.locator('.rd-command-page').getByText(palette === 'whiteCube' ? 'White Cube' : 'Moss Atelier', { exact: true })).toBeVisible();

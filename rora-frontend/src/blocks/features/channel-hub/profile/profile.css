@@ -731,6 +731,12 @@
 
 .chp-root[data-reduced-motion="true"] .chp-panel { transition: none; }
 
+/* The phone profile is a page. Its safe areas belong to the same Verse;
+   a dark modal scrim would obscure Android's dark status icons in light schemes. */
+@media (max-width: 767px) {
+  .chp-backdrop { background: var(--sbw-panel, #151516); backdrop-filter: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .chp-root * {
     animation: none !important;

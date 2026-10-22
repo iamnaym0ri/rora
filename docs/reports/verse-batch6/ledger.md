@@ -98,3 +98,5 @@ Server ad661a16398d68ed4161e6e840d2ce7a45274da5 merged; mandatory operations18/f
 Unit C continuation (21 October): server b1ad95e7 merged; mandatory gate9568/9568. Studio colour/containment and official-title changes are under verification; see [current Android report](android/unit-c-finish-2026-10-21.md). Native and final role matrix pending at this implementation checkpoint.
 
 Android D/E final checkpoint: approved server `8a35c216` merged; C6-OP.1 fresh runtime replay gate implemented. C/I: 13 operation tests and mandatory 17/18/9603 gate pass. B6-1.15/.23 remain in progress pending installed matrix. Evidence: android/evidence/unit-de-final/.
+
+D/E physical supplement: A16 exposed F6-D-STATUS-01 (light profile backdrop dims status icons); phone-only backdrop now uses the Verse panel token, 4/4 isolated profile cases pass. Physical colour delta is pending. Initial A16 fixture c1c039025 records the unchanged input/frame checks separately.

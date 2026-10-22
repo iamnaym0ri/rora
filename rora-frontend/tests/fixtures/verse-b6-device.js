@@ -86,6 +86,8 @@ axios.defaults.adapter = async config => {
   if (publicFixture && path === '/rora/main/me') response = { status:401, data:{authenticated:false} };
   if (method !== 'GET' && !/^\/verses\/enter\/\d+$/.test(path)) response = /\/presence(?:\/|$)/.test(path) || /^\/verses\/\d+\/channels\/\d+\/read$/.test(path) || /\/activity/.test(path) || /\/operational-telemetry\/command-results$/.test(path) || path === '/rora/main/verses/event'
     ? { status: 200, data: { ok: true, presence: { total: 0, members: [] } } }
+    : /^\/verses\/\d+\/showcase\/works\/\d+\/view$/.test(path)
+      ? { status: 200, data: { ok:true, counted:true, viewCount:17 } }
     : { status: 503, data: { message: 'Writes are disabled in this phone fixture.' } };
   if (!response) { proof.blocked.push(path); response = { status: 200, data: {} }; }
   const result = { ...response, statusText: '', headers: {}, config };

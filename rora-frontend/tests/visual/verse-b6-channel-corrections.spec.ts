@@ -72,6 +72,7 @@ for (const palette of ['foundry','porcelain']) for (const size of [100,200]) tes
   expect(await profile.evaluate(el=>Boolean(el.closest('.rora-verse-runtime')))).toBe(true);
   expect(await page.locator('.ch-phone').evaluate(el=>Boolean(el.closest('[inert]')))).toBe(true);
   const style=await panel.evaluate(el=>({background:getComputedStyle(el).backgroundColor,font:getComputedStyle(el).fontFamily}));
+  expect(await page.locator('.chp-backdrop').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(style.background);
   expect(style.background).not.toBe('rgb(21, 21, 22)'); expect(style.font).toContain(palette==='foundry'?'Archivo':'Inter');
   await page.getByRole('button',{name:'Edit profile',exact:true}).click();
   if(size===200)await scale(profile);
