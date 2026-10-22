@@ -1,0 +1,72 @@
+{
+  "source": "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc",
+  "method": "P2 iPhone component: native WDA input/screenshots plus separately labelled Inspector readback",
+  "journeys": [
+    {
+      "recipe": "reader",
+      "arrivalPath": "/verse/quiet-machines-6n89b/feed",
+      "root": {
+        "class": "rd rd-reader-phone rd-phone-reading_room",
+        "dataset": {
+          "readerSurface": "true",
+          "readerLayout": "reading_room",
+          "recipe": "reader",
+          "fieldReveal": "contained",
+          "designBound": "true",
+          "worksState": "ready"
+        }
+      },
+      "origin": "/main/verses",
+      "beforeScroll": 1544,
+      "return": "/main/verses",
+      "afterScroll": 1544,
+      "pass": true
+    },
+    {
+      "recipe": "channel-hub",
+      "arrivalPath": "/verse/food-medicine/messages?room=68&channel=90",
+      "root": {
+        "class": "sbw ch-phone ch-phone-switchboard",
+        "dataset": {
+          "phoneLayout": "switchboard",
+          "phoneView": "channel",
+          "fieldReveal": "contained"
+        }
+      },
+      "origin": "/main/verses",
+      "beforeScroll": 779,
+      "return": "/main/verses",
+      "afterScroll": 779,
+      "pass": true
+    },
+    {
+      "recipe": "showcase",
+      "arrivalPath": "/verse/cast-and-weld-g6tmc/feed",
+      "root": {
+        "class": "sw sw-phone",
+        "dataset": {
+          "recipe": "showcase_wall",
+          "showcaseSurface": "true",
+          "showcaseMode": "member",
+          "showcaseLayout": "showcase.layout.promenade.v1",
+          "launcherReserve": "true",
+          "designBound": "true",
+          "fieldReveal": "contained"
+        }
+      },
+      "origin": "/main/verses",
+      "beforeScroll": 750,
+      "return": "/main/verses",
+      "afterScroll": 750,
+      "pass": true
+    }
+  ],
+  "commandPage": "You & this Verse on Food Medicine; index -> page -> nested Back -> Verse -> Menu -> Exit",
+  "mainLaunch": "Signed in on own Main profile; native Feed then Verse Hub",
+  "finalSurface": "/main/feed",
+  "captureHashesVerified": 17,
+  "nativeTapCount": 14,
+  "nativeSwipeAcknowledgements": 2,
+  "allPass": true,
+  "fullClientReviewRepeated": false
+}

@@ -2,13 +2,17 @@
 
 ## iMac
 
+**CURRENT DELIVERY — 22 October2026 17:37UTC: INSTALLED exact combined R9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc on iPhone.** [Release receipt](imac/release-9a2ca7cc.md), [source/build/smoke evidence](imac/evidence/release-9a2ca7cc/), [preservation](imac/evidence/release-9a2ca7cc/phone/preservation-receipt.json), [context](../../batch6/agent-context/imac.md). ZIP2217501f;152/152assets/nohooks/samesigner. Account28/19drafts+3failed/all22rows/journal/durable/push exact from preinstall; MainFeed/no keyboard/dialog/WDAoff. QuietMachines Reader/FoodMedicine Hub/CastandWeld Showcase exact Mainoriginreturns; one CommandPanelpage. B6-1.26 iPhone leg verified; B6-1.25 releasebinding verified. Server pair reconciliation and owner acceptance remain; all prior reviews carry by equality. No new product change or repeated matrix. Source always R; this index/report docs commit is not a new app candidate.
+
+The records below describe prior reviews and development installs, superseded on the iPhone by R above.
+
 Updated22 October2026 UTC. **Corrected client1557ccdd: REVIEW-PASS. I6-F-AESTHETIC-01 CLOSED; NR-1/C6-NATIVE-01 CLEARED for all required surface classes.** [Focused report](imac/client-review-1557ccdd.md), [paired board](imac/evidence/client-review-1557ccdd/review-board.html), [native gate](imac/evidence/client-review-1557ccdd/native-gate.json), [context](../../batch6/agent-context/imac.md).
 
 - **Current iOS publication:** exact79221d4155078dd3d8fad16f86b65fc720256ef2/#733, [source refresh](imac/ios-source-refresh-2026-10-22.md), native tree3c19c167 byte-identical tob4accbf8/native1a00. Server#736 passed. **Formal ios-complete declared for79221d415**, per directive98 and client-review#740. [Completion record](imac/ios-complete-79221d41.md). No native/design implementation remains beforeassembly; no newios-source/build/phonework.
 - **Focused correction:** onlyVerseNav/AestheticPhoneShell consumer state; Main/platform/publisher/recipes/Studio/commands/backend/native unchanged. iPhone10captures/2Done sequences/62assertions; A16peer78checks/60independentlyrecomputed;6inputhashes/51blobs verified. Native Done/Back→Close→Feed→Compose works without reentry; Composeisolation/Close/Mainreturn pass. No repeatedmatrices.
 - **#728 carry:** I6-D-PROFILE-01,I6-E-TEXT-01,I6-E-COMMAND-01 andfivefollowups stayCLOSED. LivelegacyMusic139 class passes; conservativegeometryflag staysRETIRED. [Prior report](imac/client-review-1a41e696.md) is historicalchanges-required, superseded only forAesthetic by currentpass.
 - **Delivery boundary:** ordinarydevelopmentcompositiondbfde832=client1557ccdd+native1a00; ZIP7e3bb6fd,152/152installedassets/nohooks. Account28/me200/19drafts+3failed/all22rows/journals/durable/push exact. MainFeed/keyboardoff/WDAoff/lockfree. XCTestpasscode prerequisite ownerresolved duringturn. No combinedR/B6-1.26 orownerimplementationacceptance.
-- **Next:** server assembles client1557ccdd+server0381fde8+ios79221d415. Ownerproduction/Backend-live/deployverified/exact-Rinstalls remain. L13 andothernamedlimitscarry.
+- **Current next:** server reconciles exact-R installed receipts and final report. Assembly/Backend-live/deployverification and iPhone installation are complete. L13 and other named limits carry; owner acceptance remains.
 
 - **Previous final slice:** [43be6ef3](imac/slice-review-43be6ef3.md), #718. Its three findings are now closed above; all unrelated passes carry by exact source map. Its seven exact-TTL expiries26→19 remain historical; no further expiry this turn.
 

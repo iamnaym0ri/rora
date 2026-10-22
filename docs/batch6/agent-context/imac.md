@@ -2,32 +2,25 @@
 
 ## 1 RESUME HERE
 
-22 October2026: **imac-continue-after-source**, execution `imac-mvj7g4i6-0jzye`, a1. **REVIEW-PASS / ios-complete exact79221d4155078dd3d8fad16f86b65fc720256ef2** (#733), per directive98. This is the complete Stage1 native contribution. Report `docs/reports/verse-batch6/imac/ios-complete-79221d41.md`. No new ios-source/product/build/phone work. Native tree3c19c167 equalsb4accbf8/native1a00; server#736 independentpass carries.
+22 October2026: **ios-release**, execution `imac-mvjtb3ao-c9nmv`, a1. **INSTALLED / ios-installed exact R9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc**. Report `docs/reports/verse-batch6/imac/release-9a2ca7cc.md`; evidence `imac/evidence/release-9a2ca7cc/`. One ordinary signed in-place install17:30Z, no fixture. Publish receipt source=R (server/verse-b6-r); docs commit is current ios/verse-b6 HEAD, not new product source.
 
-**Client-review #740:** exact1557ccdd41e4cea68de20f2ae39e7ece0485ebfe PASS, report `client-review-1557ccdd.md` in docscommitbe9065f906f0c77375173514a61a4cf39d858fca. **I6-F-AESTHETIC-01 CLOSED; NR-1/C6-NATIVE-01 CLEARED for all seven required surface classes** by focused P2 plus earlier exact-source carry. Legacygeometryflag staysRETIRED. Do not repeat matrices.
+**NEXT:** server reconciles independent Android/iPhone exact-R receipts and publishes Stage1 final report. Owner natural recheck/acceptance remains. No new acceptance defect/native work. Do NOT repeat prior passing matrices; release smoke is complete. L13 stored-image position/reselection and prior broader assistive/OS/performance limits carry. No deploy/SQL/environment/website work by imac.
 
-**NEXT:** server-assemble exact client1557ccdd + server0381fde8 + ios79221d415. Formal nativecompletion is now declared; no newnative work. Await assigned release task with combinedR, deploy-verified and phones-available. Then build/install exactR with fresh preservation and short smoke only. B6-1.26 OPEN; ownerproduction/Backend-live gates remain.
+**Authority:** combined#744, ownerBackend-live#745, deploy-verified#747, standingphones#565. ios-build/ios-install check_go both allowed. Exact R fetched into clean detached `.b6-builds/release-9a2ca7cc`, trackedtree clean after build. Native3c19c167=79221d41/native1a00; clientcff5e2ae=1557ccdd; backend equals0381fde8. Three inputartifact hashes checked. Legal untouched; activationfalse carried.
 
-**Current server review:** #737 exact **0381fde8db8534ce417b7d6440653c08803c6242**, cumulative fromad661a16, PASS. `server-review-0381fde8.md`:23targeted+6independent checks;9603freeze/5structures,349legal/3586blobs; serverPG17.11 seven-cell Q11 proof inspected, not rerun. Owner-only migrations/deploy/catalog/Backend-live gates remain. No new backend repair requested.
+**Artifact:** `.b6-builds/release-9a2ca7cc-artifacts/ordinary.zip`, SHA256 **2217501fd282df0a907dbd5ad8ce6ee05b1a67ffc50f637a820cffcb45eacb06**. R4 ordinary Debug/releasechannel, com.rorasocial.app1.0.0(1), siteoriginhttps://rorasocial.com, WebViewhostapp.rorasocial.com. Same signerf71de1df, app/NSEentitlements exact, codesignstrict pass. Mandatory17/18/9603 prebuildgates/Vite/Xcode pass.152/152installedassets match R and prior reviewedcomposition; nohooks.
 
-**Current branch:** ios/verse-b6, startedbe9065f906f0c77375173514a61a4cf39d858fca; final docs commit is HEAD. No product edits. Review composition **dbfde83294eefae24c6ea120d53e7a360a55b8b2**, pushed `ios/review-1557c-combined`, separate `.b6-builds/unit-f-1557c`; adds only three native1a00 files to exact client. Not releaseR.
+**Device FINAL17:37UTC:** account28/me200; **19drafts+3failed,0mutationrows**, all22rows/values/wholejournal/durable/push EXACT preinstall→final. Journal **7cf019f54586aa314eee681546199a7d51d608694feee5e184e6dc95545cc73b**. Initialread lacked pushinstallationhint; it appeared beforeinstall viaexistingregistration, existingpushhashesunchanged. MainFeed/no dialog/keyboard,896/top0/scale1/outer0. WDA/forwards/lockOFF. No ownerpasscode prerequisite this turn. Reopened ownMainprofile afterinstall, nativeFeed reached; no accountchange.
 
-E=`docs/reports/verse-batch6/imac/evidence/client-review-1557ccdd/`; A=`.b6-builds/unit-f-delta-artifacts/`.
-- C: two product paths only (VerseNav/AestheticPhoneShell). Main/publisher/platform/recipes/Studio/commands/backend/native unchanged.6 input hashes+51Android manifest blobs verified. Only VerseNav existing legal binding changes; activationfalse.
-- P2: iPhone10captures,2focus/Done sequences,62assertions; A16 exact receipts78checks,60independently recomputed. Empty Search→Done/Back→Close→Feed→Compose works without re-entry. Compose hidden/inert bar retained until Close; both exact MainHubreturns; allouter0. Field/action physically visible, no real text/send/post/social mutation.
-- I: mandatory17/18/9603 build gates pass. Android6Chromium/WebKit+1compatibility and old negative controls inspected/carried, not rerun.
-- D1/D2/D4–D7/D9 carry#728 and earlier maps; D3/D8 newly passP2, D10sourceequality. No new acceptance defect.
+**Smoke:** one joinedVerse perrecipe: QuietMachines ReadingRoom → exactMainverses1544; FoodMedicine Switchboard/currentruleschannel → exactMain779; CastandWeld Promenade/authorizedemptywall → exactMain750. CommandIndex→You&thisVerse→nestedBack→Verse→MenuExit.17capturehashes/14acknowledgedtaps/2swipes. One additionalswipe timedout afterscroll; freshscreen showed779, no blindreplay. No text/socialwrites. RawlivePNG private; publishedhashes/geometry. D1/D2/D3/D6/D8 sampled; otherDchecks carry; MainonlyapprovedQ5/Q10/Q12 inR, no newchange.
 
-**Device FINAL07:41UTC:** ordinaryZIP **7e3bb6fd93c59cfbbd2a27079d06d95b9676121ac3e9f5e502034e0bb036aa18**, installed once07:37UTC,152/152assets/nohooks. Same signerf71de1df/entitlements. Account28/me200, **19drafts+3failed,0mutations**, all22rows/wholejournal/durable/push EXACTLY unchanged. Journal **7cf019f54586aa314eee681546199a7d51d608694feee5e184e6dc95545cc73b**. MainFeed/no dialog/keyboard,896/top0/scale1. WDA/forwards/lockoff. No fixture this turn. No rebuild or reinstall to resume reports.
+**Passing gates carried:** client#740 exact1557ccdd, I6-F-AESTHETIC-01 CLOSED; NR-1/C6-NATIVE-01 CLEARED allsevenclasses. Native#736 review and#742ios-complete exact79221d415. Backend#737 exact0381fde8 cumulativePASS. No re-review required. Older developmentcompositiondbfde832 is superseded onphone byR; never use it asreleaseidentity.
 
-**Resolved device prerequisite:** first WDA start timed out; physical DVTcapture showed XCTestpasscode. Owner directly replied `passcode entered` during turn; fresh WDA start worked. No input/install before owner resolution. Initialsource helper referenced2nonexistentsharedpaths then corrected. Postinstallactivation opened ownProfile; freshlylocatedFeed returned safely. No cause asserted.
-
-**Remaining limits:** L13 position-only stored-imageAPI/reselection; diagnostics happy-state and broader OSlarge-text/assistive/performance limits retain prior dispositions. No combinedR/production/owner implementation acceptance. Formal ios-complete is declared; release chain remains. Do not reopen the passing client review.
-
-**Unrelated untracked preserve:** `.b6-builds/`; docs/reports/main-batch5/ios/device-readiness-20261020.md; imac/device-reconnect-20261021T050619Z.md,device-reconnect-20261022T013205Z.md,device-reconnect-20261022T031549Z.md. Never stage these, private snapshots or Python caches. This turn's reports/evidence/index/context are committed. No pending product changes.
+**Unrelated untracked preserve:** `.b6-builds/`; docs/reports/main-batch5/ios/device-readiness-20261020.md; imac/device-reconnect-20261021T050619Z.md,device-reconnect-20261022T013205Z.md,device-reconnect-20261022T031549Z.md. Never stage these/privatePNG/artifacts/Pythoncaches. This turn commits onlyrelease report/evidence, ownindex/context. No pending product edits.
 
 ## 2 READ FIRST
 
+- **Current release:** `docs/reports/verse-batch6/imac/release-9a2ca7cc.md`; its evidence/source-verification, build-verification, artifacts, smoke-verification, phone/preservation-receipt and cleanup JSON. ExactsourceR9a2ca7cc.
 - This file and current coordinator note; `docs/reports/verse-batch6/imac/ios-complete-79221d41.md`; exact validated source inputs.
 - `docs/reports/verse-batch6/imac/client-review-1557ccdd.md`; E/native-gate.json, source-verification.json, native-verification.json, android/independent-verification.json, phone/preservation-receipt.json, cleanup.json.
 - ios-source-refresh-2026-10-22.md @79221d415; server#736 equalitypass. Formal completion is for79221d415, not later documentationHEAD.
@@ -53,6 +46,8 @@ Current fixture corrected unbound appearance/admission itself; do not reuse hist
 Live phone scripts use phone.ALLOW_LIVE=True explicitly; typing remains fixture-only. Never use fixture enter()/scale() on ordinary. Aesthetic Search focus no write; native Close/Exit safe with unchanged emptyfields. Legacy Search vibes focus only opens existing suggestions; submitting creates history, prohibited. Do not replay unreachable native targets; Aesthetic stale hiddenbar was identified and script interrupted before any Compose tap. Native screenshots with live content remain private; publish hashes and geometry.
 
 ## 4 TURN LOG
+
+-22Oct release: exactR9a2ca7cc installed/152assets/ZIP2217501f/signerunchanged; 3recipes+Commandpagesmoke/exactoriginreturns;19+3exact/Feed/off. Native/clientpassescarried; serverpairreconciliationnext. No productionaction.
 
 -22Oct completion: ios-complete79221d415 declared after#740clientPASS/allclassNR-1clearance. Docs only;121post-source docpaths/no productdelta; no tests/build/phone. Serverassembly next.
 -22Oct corrected1557ccdd: PASS, I6-F-AESTHETIC-01 closed, allclassNR-1cleared.10iPhonecaptures/62checks+60A16recomputed. Ordinarydbfde832/ZIP7e3bb6fd/152assets,19+3exact/Feed/off. XCTestpasscode ownerresolved inturn. Nextformalios-complete79221d415.

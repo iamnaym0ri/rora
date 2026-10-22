@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-22T17:29:10.473Z",
+  "path": "/main/feed",
+  "origin": "capacitor://app.rorasocial.com",
+  "outer": 0,
+  "viewport": {
+    "height": 896,
+    "visible": 896,
+    "top": 0,
+    "scale": 1
+  },
+  "active": "BODY",
+  "dialogs": 0,
+  "fixture": false,
+  "root": null,
+  "source": "dbfde83294eefae24c6ea120d53e7a360a55b8b2",
+  "method": "native WDA capture and input with separate read-only Inspector geometry",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc-artifacts/private/before-main.png",
+  "screenshotSha256": "49fd212fe90299fdf1b729a95ae415de0a23b462c34d0c530a2125c10da1a9fb",
+  "releaseTarget": "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc"
+}

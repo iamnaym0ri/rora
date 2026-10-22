@@ -1,0 +1,28 @@
+{
+  "source": "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc",
+  "inputs": {
+    "client": "1557ccdd41e4cea68de20f2ae39e7ece0485ebfe",
+    "ios": "79221d4155078dd3d8fad16f86b65fc720256ef2",
+    "server": "0381fde8db8534ce417b7d6440653c08803c6242"
+  },
+  "trees": {
+    "rora-frontend/src": "cff5e2ae128a0dcec3bb1538960071d335292a50",
+    "rora-frontend/ios": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "backend-logic": "0078060d6e9d9c2e7702bfad66586ba0228c7228",
+    "shared": "8c620c0495ded3aa02d45b3fbb3a695c77b8fcef"
+  },
+  "matchesReviewedInputs": {
+    "rora-frontend/src": true,
+    "rora-frontend/ios": true,
+    "rora-frontend/android": true,
+    "backend-logic": true
+  },
+  "validatedArtifacts": {
+    "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc:docs/reports/verse-batch6/server/release-proposal-stage1.md": "ee677efb7cdceaf9c32342bac912859ca62090e207948d46ad65912b65bae439",
+    "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc:docs/reports/verse-batch6/index.md": "a9ecc86f829cd006c35409adce739cac97b7788bbac014c127cb1ab3939d2665",
+    "a304dfef71a2fc3754cc44c765cce3acfa95e663:docs/reports/verse-batch6/server/evidence/release-application-stage1.md": "3c1d6f3536c9c0961c4a3e29e77c97ca3ce64323103d381d7f51eb374936e670"
+  },
+  "cleanBuildSourceBefore": true,
+  "productionActions": false
+}

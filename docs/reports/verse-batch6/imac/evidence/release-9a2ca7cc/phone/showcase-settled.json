@@ -1,0 +1,8 @@
+{
+  "source": "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc",
+  "at": "2026-10-22T17:36:34.598544+00:00",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc-artifacts/private/pre-tap-1792690594189725000.png",
+  "screenshotSha256": "88998e7413eb2c79987114dbb848e7699cbc763f9f8c800f748b4a1eb204b704",
+  "method": "fresh native WDA capture before exit; visually inspected",
+  "observation": "Promenade Cast and Weld renders authorized empty wall: No works on view yet; identity, Rooms and Exit remain visible."
+}

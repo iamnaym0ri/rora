@@ -1,0 +1,30 @@
+{
+  "at": "2026-10-22T17:35:17.695Z",
+  "path": "/verse/quiet-machines-6n89b/feed",
+  "origin": "capacitor://app.rorasocial.com",
+  "outer": 0,
+  "viewport": {
+    "height": 896,
+    "visible": 896,
+    "top": 0,
+    "scale": 1
+  },
+  "active": "BODY",
+  "dialogs": 0,
+  "fixture": false,
+  "root": {
+    "class": "rd rd-reader-phone rd-phone-reading_room",
+    "dataset": {
+      "readerSurface": "true",
+      "readerLayout": "reading_room",
+      "recipe": "reader",
+      "fieldReveal": "contained",
+      "designBound": "true",
+      "worksState": "ready"
+    }
+  },
+  "source": "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc",
+  "method": "native WDA capture and input with separate read-only Inspector geometry",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc-artifacts/private/reader-arrival.png",
+  "screenshotSha256": "cbd53bedf4a479a6b458a9c926359dc51aca9b84f11c3cb8ad0243d87e273a34"
+}

@@ -1,0 +1,31 @@
+{
+  "at": "2026-10-22T17:36:14.307Z",
+  "path": "/verse/cast-and-weld-g6tmc/feed",
+  "origin": "capacitor://app.rorasocial.com",
+  "outer": 0,
+  "viewport": {
+    "height": 896,
+    "visible": 896,
+    "top": 0,
+    "scale": 1
+  },
+  "active": "BODY",
+  "dialogs": 0,
+  "fixture": false,
+  "root": {
+    "class": "sw sw-phone",
+    "dataset": {
+      "recipe": "showcase_wall",
+      "showcaseSurface": "true",
+      "showcaseMode": "member",
+      "showcaseLayout": "showcase.layout.promenade.v1",
+      "launcherReserve": "true",
+      "designBound": "true",
+      "fieldReveal": "contained"
+    }
+  },
+  "source": "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc",
+  "method": "native WDA capture and input with separate read-only Inspector geometry",
+  "privateScreenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc-artifacts/private/showcase-arrival.png",
+  "screenshotSha256": "9261d7a0967ae5a7bcc63c9813da055595d4a15751cf127a18156cccb771a112"
+}

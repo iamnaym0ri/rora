@@ -1,0 +1,11 @@
+{
+  "execution": "imac-mvjtb3ao-c9nmv",
+  "ios-build": {
+    "go": true,
+    "reason": "not paused, batch active, action allowed for this task"
+  },
+  "ios-install": {
+    "go": true,
+    "reason": "not paused, batch active, action allowed for this task"
+  }
+}

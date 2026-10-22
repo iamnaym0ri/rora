@@ -1,0 +1,36 @@
+{
+  "source": "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc",
+  "profile": "ordinary signed Debug, release channel; unchanged R4 profile",
+  "siteOrigin": "https://rorasocial.com",
+  "apiOrigin": "https://api.rorasocial.com",
+  "checks": {
+    "assets152": true,
+    "allAssetsEqualReviewed": true,
+    "signerUnchanged": true,
+    "entitlementsUnchanged": true,
+    "noFixture": true,
+    "buildSuccess": true,
+    "trackedBuildTreeClean": true
+  },
+  "logs": {
+    "cap-sync.log": "49311604722d0149470701ef363f3e7b4919054337b1a274364ac032ccc97e57",
+    "backend-npm-ci.log": "a4c903558af4944a82f0871b4909cf8fed47a8c3a11e70fa818b6786246c4dfc",
+    "npm-ci.log": "55c7dc1196282ca3b97deffc09136ced9237b7534c78dce5265b1a14dd6371ad",
+    "xcode-build.log": "86e1fb1e553a560f9d75560b356b2b4f6c4ff68e228118574952c17b5fe37dcf",
+    "install.log": "9aeec657e831939a9c7bdcb0949b8b1010edaeb1dc3a463fde1d3364cff704fd",
+    "mobile-build.log": "a952ebb041eba5dbc24e0ce7970819c8dc6d59588ec780ca5b2ca816e2c37653"
+  },
+  "archive": "/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc-artifacts/ordinary.zip",
+  "zipSha256": "2217501fd282df0a907dbd5ad8ce6ee05b1a67ffc50f637a820cffcb45eacb06",
+  "identity": {
+    "CFBundleIdentifier": "com.rorasocial.app",
+    "CFBundleShortVersionString": "1.0.0",
+    "CFBundleVersion": "1",
+    "RoraWebViewHost": "app.rorasocial.com"
+  },
+  "notificationExtension": {
+    "bundle": "com.rorasocial.app.NotificationService",
+    "entitlementsUnchanged": true,
+    "binarySha256": "185534760fc0401408d5085264478285143d2ee42082bd8fad0879acec32db6b"
+  }
+}
