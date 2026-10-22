@@ -14,7 +14,14 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
 
 ## server
 
-**Current state (2026-10-22, LIVE and DEPLOY-VERIFIED):**
+**Current state (2026-10-22, BATCH-VERIFIED):**
+- **Final report:** `docs/reports/verse-batch6/final-report-stage1.md`.
+  - R `9a2ca7cc` is live; `/health` = R with 14/14 workers ok (drift is back).
+  - Installed in place on both phones, bound to R: iPhone #750 (receipt `86284074`), Android #751 (receipt `bbb76c20`). Preservation exact on both.
+  - A6-RELEASE-HUB-01: the live Hub smoke is covered on iPhone only.
+  - The one remaining gate is the owner's natural recheck/acceptance (B6-1.26).
+
+**Deploy verified (#747):**
 - **R `9a2ca7cc` is live.** Railway deployment `5a09f517` (SUCCESS, commit `9a2ca7cc`; independent read-only CLI read); `/health` `deployedSha` = R, status ok, all listed workers ok.
 - **Receipt** `server/evidence/release-application-stage1.md` (docs commit `90bd67bd`):
   - step 1 grants migration applied and verified (17/17);
