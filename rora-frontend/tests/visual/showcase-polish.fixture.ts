@@ -556,7 +556,7 @@ export async function mockShowcaseApi(page: Page, opts: MockOpts, log?: RequestL
       if (opts.resourcesFail) {
         return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ ok: false, error: "Could not load materials." }) });
       }
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, resources, viewer: { viewerCanManage: opts.role === "owner" } }) });
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, resources, viewer: { viewerCanManage: opts.role === "owner", canManage: opts.role === "owner", canCreate: opts.role === "owner" } }) });
     }
     if (p.endsWith("/verses/settings")) {
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ settings: {} }) });
