@@ -181,6 +181,8 @@
   .rd-command-page [data-phone-section="true"] .v-command-panel-section-nav { display: none; }
   .rd-command-page .v-command-panel-section-headline { font: 600 20px/1.3 var(--rd-ui); letter-spacing: 0; text-transform: none; color: var(--rd-tx); }
   .rd-command-page :is(input, textarea, select) { font-size: 16px; scroll-margin-block: 16px; }
+  /* Five large-text rows must fit between the Menu header and keyboard. */
+  .rd-command-page [data-role="resource-body-input"] { max-height: calc(var(--mobile-visible-height, 100dvh) * .35); }
   .rd-command-page :is(input, textarea)::placeholder { color: var(--cmd-scheme-meta, var(--rd-dim)); opacity: 1; }
 }
 
