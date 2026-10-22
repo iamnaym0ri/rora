@@ -6,10 +6,10 @@ import { makeShowcaseContractSnapshot } from '../../src/designStudio/core/recipe
 import { makeShowcaseContractV2Snapshot } from '../../src/designStudio/core/recipes/showcase/showcaseShapeContractV2.mjs';
 import { createEmptyPresentationOverrides, applyPresentationOverrideOperations } from '../../src/designStudio/core/logic/presentationOverridesSchema.mjs';
 import { EDITABLE_FIELD } from '../../src/blocks/features/channel-hub/profile/profileContract.js';
-const out = JSON.parse(readFileSync('tests/fixtures/verse-b6-device-data.json','utf8'));
+const out = JSON.parse(readFileSync(process.argv[2] || 'tests/fixtures/verse-b6-device-data.json','utf8'));
 out.variants = out.variants.filter(v => !v.showcase);
 out.assets = {};
-for (const v of out.variants.filter(v=>v.channelHub)) for(const sub of [9001,9002,9003]) {
+for (const v of out.variants.filter(v=>v.channelHub)) for(const sub of [9001,9002,9003,41001]) {
   v.responses[`/verses/${v.id}/channel-hub/profile/${sub}`]={status:200,data:{profile:{
     kind:'channel_hub.member_profile',version:1,verseId:v.id,subaccountId:sub,
     identity:{displayName:'Fixture Curator',avatarAvailability:'absent',bannerAvailability:'absent'},
@@ -58,7 +58,7 @@ for(const [index,v]of variants.entries()){
       registryCompatibility:{controlRegistryVersion:'1',previewRegistryVersion:'1'},targetAuthority:{version:'presentation_target_authority_v1',pageLimit:50},resourceAuthority:{controlKey:'resource.image.v1',descriptor:'stable_resource_id_only',listPath:`/verses/${oldId}/resources`}}};
     responses[`/verses/${oldId}/design-studio/targets`]={status:200,data:{version:'presentation_target_page_v1',items:[],nextCursor:null}};
   }
-  responses[`/verses/${oldId}/design/visuals`]={status:200,data:{visuals:{hero:{url:'/fixture-art/I-1600x900.svg',position:'50% 50%'},background:{url:'/fixture-art/I-1600x900.svg',position:'50% 50%'}}}};
+  responses[`/verses/${oldId}/design/visuals`]={status:200,data:{showcase:{heroImageUrl:'/fixture-art/I-1600x900.svg',backgroundImageUrl:'/fixture-art/I-1600x900.svg'},pending:{hero:{status:'in_review'}}}};
   out.variants.push({...v,id,slug,name,preset:v.palette==='mossAtelier'?1:0,showcase:true,responses:JSON.parse(JSON.stringify(responses).replaceAll(String(oldId),String(id)).replaceAll(oldSlug,slug))});
 }
 writeFileSync('tests/fixtures/verse-b6-de-data.json',JSON.stringify(out));

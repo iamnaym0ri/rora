@@ -5,7 +5,8 @@ import { CHANNEL_HUB_PRESETS } from '../../src/designStudio/core/recipes/channel
 import { makeChannelHubContractV2Snapshot } from '../../src/designStudio/core/recipes/channelHub/channelHubShapeContractV2.mjs';
 import { createEmptyPresentationOverrides, applyPresentationOverrideOperations } from '../../src/designStudio/core/logic/presentationOverridesSchema.mjs';
 import { CHANNEL_HUB_CONTEXT_SCENES as scenes } from '../../src/blocks/features/channel-hub/contracts/fixtures/contextScenes.js';
-const out = JSON.parse(readFileSync('tests/fixtures/verse-b6-device-data.json','utf8'));
+const file = process.argv[2] || 'tests/fixtures/verse-b6-device-data.json';
+const out = JSON.parse(readFileSync(file,'utf8'));
 out.variants = out.variants.filter(v => !v.channelHub);
 for (const layout of hubLayouts) for (const preset of ['foundry','porcelain']) {
   const routes=[];
@@ -86,4 +87,4 @@ for (const layout of hubLayouts) for (const preset of ['foundry','porcelain']) {
   const replaced=JSON.parse(JSON.stringify(responses).replaceAll(String(fixture.id),String(id)).replaceAll(fixture.slug,slug));
   out.variants.push({id,slug,name:`${fixture.name} ${layout==='switchboard'?'':layout==='community_map'?'Terraces':'Rail'}`.trim(),preset:preset==='foundry'?1:0,channelHub:true,layout,responses:replaced});
 }
-writeFileSync('tests/fixtures/verse-b6-device-data.json',JSON.stringify(out));
+writeFileSync(file,JSON.stringify(out));
