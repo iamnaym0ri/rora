@@ -121,7 +121,7 @@ Order of operations:
 
 ## iMac
 
-Updated23Oct2026 UTC /22Oct local. **Stage2 readiness complete; first client-round is the next input.** Branch `ios/verse-b6-s2` starts at live R9a2ca7cc. [Readiness report](stage2/imac/readiness.md), [build/device/preservation evidence](stage2/imac/readiness-evidence/), [single current context](../../batch6/agent-context/imac.md).
+Updated23Oct2026 UTC/local. **Stage2 readiness #758 accepted by the coordinator; continuation deferred until the first client-round.** Exact input01a80dc7 fetched; this continuation updates documentation only, with no build/device work. Next task is imac-adapt-round; no self-continuation requested. Branch `ios/verse-b6-s2` starts at live R9a2ca7cc. [Readiness report](stage2/imac/readiness.md), [build/device/preservation evidence](stage2/imac/readiness-evidence/), [single current context](../../batch6/agent-context/imac.md). The following device/build observations are carried from #758, not repeated this turn.
 
 Exact R builds under check_go;152assets/signer/appentitlements match Stage1; no install. Existing R installed-container identity matches#750. Fresh read-only storage confirms account28/19drafts+3failed, journal7cf019f5/durable/push exact. Another app was foreground; no tap/launch/navigation; WDA stopped. Fresh foreground session/Inspector transport belongs to first round readiness. No new product/pairedphone/owneracceptance verdict. B6-2.04 in progress; B6-2.13 not moved. MAIN UI TOUCHED:none; VERSE DIRECTION:none this turn; NEW SYSTEM:none.
 

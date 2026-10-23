@@ -2,6 +2,14 @@
 
 23 October 2026 UTC (22 October local). Task `imac-start`, execution `imac-mvkftxsy-2nqkj`, brief #755. **Ready for the first client-round.** B6-2.04 advances to in progress. B6-2.13 has no release work this turn. Stage 1 is complete and live; its unit plan is closed.
 
+## Deferred continuation, 23 October 2026 [C]
+
+Task `imac-continue`, execution `imac-mvkgb7lx-96pro`, input #758 / `f8db2f98-ef5a-452d-b55e-a6991fdbd544`. The coordinator confirms readiness #758 is complete and accepted and defers further iMac work until the laptop's first `client-round`. Fetched its exact commit `01a80dc7ebb7bc3461b7a92dd9b5f99141f3baf0` from origin and confirmed local HEAD matches. Read #754/#755/#756/#759 together; no client-round is supplied. Server #759 is context only and requests no iMac action.
+
+This continuation changes only the context file, this report and the iMac index. All five inherited untracked paths remain preserved. Verification: documentation diff/whitespace check and unchanged product paths against the fetched input. No build, install, phone access, tests or deployment occurred; no fresh physical evidence is claimed. The original readiness observations below remain dated evidence from #758. MAIN UI TOUCHED: none. VERSE DIRECTION: none this turn. NEW SYSTEM: none. P2/I/D/O: no new evidence; C: source and documentation checks only. The coordinator's acceptance of readiness is not owner acceptance of Stage 2.
+
+B6-2.04 stays in progress without a new implementation increment; B6-2.13 is untouched. First-round parity and final release remain deferred to their validated inputs, with no owner action or iMac blocker. **Next: `imac-adapt-round` on the first validated client-round; no further readiness continuation is requested.** This documentation checkpoint closes the already-dispatched turn only.
+
 ## Source and build [C]
 
 Fetched exact R `9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc` from origin. Created and pushed `ios/verse-b6-s2` directly from R. This handoff adds documentation and evidence only. All five pre-existing untracked paths are preserved; only authorized build outputs and new readiness evidence were added or refreshed within `.b6-builds`. The prior context and release receipt were recovered from `ios/verse-b6` at `86284074e9a07d90282d0a860daa0a3e966d8648` (#750), before switching branches.

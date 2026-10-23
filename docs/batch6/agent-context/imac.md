@@ -2,7 +2,9 @@
 
 ## 1 RESUME HERE
 
-23Oct2026 UTC /22Oct local: **imac-start**, execution `imac-mvkftxsy-2nqkj`. Stage1 CLOSED and live. Created/pushed **ios/verse-b6-s2 directly from R9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc**. HEAD before this documentation commit=R; published HEAD is the commit containing this context. No product/native edits; native tree3c19c167 unchanged. Readiness complete, publish ios-progress then STOP. **NEXT input: laptop first client-round. No round exists in this dispatch; do not invent work or declare ios-complete.** B6-2.04 in progress; B6-2.13 untouched.
+23Oct2026 UTC/local: **imac-continue**, execution `imac-mvkgb7lx-96pro`. Coordinator explicitly defers further readiness work: #758 accepted, nothing to continue before the laptop's first client-round. Fetched exact input **01a80dc7ebb7bc3461b7a92dd9b5f99141f3baf0** from origin; local HEAD equals it before this documentation commit. Branch **ios/verse-b6-s2**, based directly on live R9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc; published HEAD is the commit containing this context. No product/native edits; native tree3c19c167 unchanged. Context/report/index update only; no build, install, device access or repeated tests. **NEXT: dispatch imac-adapt-round only when a validated client-round arrives; no self-continuation requested. Do not invent work or declare ios-complete.** B6-2.04 remains in progress; B6-2.13 untouched. No owner action or iMac blocker.
+
+Read group updates #754/#755/#756/#759 together. Standing phone availability is retained; server #759 is a server-side push credential issue, explicitly context-only for iMac, not a consumable server-source or review input. No credential/daemon action taken. All five untracked paths below remain preserved; no other uncommitted work introduced. Current handoff is a required administrative closure of this deferred dispatch, not a new implementation increment. Phone facts below are carried from #758, not fresh observations this turn.
 
 **Build only:** check_go ios-build allowed; exact clean detachedR `.b6-builds/release-9a2ca7cc` rebuilt with normalR4 profile. 17/18/9603 mandatory gates/Vite/Cap sync/Xcode pass;152assets equal Stage1; signer/appentitlements equal; codesignstrict/no fixture pass. New uninstalled ZIP `.b6-builds/stage2-readiness/ordinary.zip`, SHA256ed923a8069c93306df0f313db059f268160c6c823ec5fc9671b1e2a08796c82e. Installed remains Stage1ZIP2217501f; native79221d41/native1a00. No install now.
 
@@ -44,5 +46,6 @@ Live phone scripts use phone.ALLOW_LIVE=True explicitly; typing remains fixture-
 
 ## 4 TURN LOG
 
+-23OctUTC/local continue: coordinator deferral reconciled; fetched01a80dc7; four updates read; context/report/index only; no product/build/device work. B6-2.04 remains in progress, B6-2.13 untouched. Next validated client-round only; no self-continuation requested.
 -23OctUTC/22Octlocal S2start: branchfromR; buildonlypassed/152equal/signerunchanged; installedRcontainer/19+3 journal+durable+push confirmed via read-only copy; phoneforegroundotherapp untouched; USBabsent/LANWDAworks/off; ios-progress. Firstclient-round next.
 -22Oct Stage1release (priorbranch86284074): R9a2ca7cc/ZIP2217501f installed/152assets;3recipeCommandpagesmoke;19+3exact/Feed/off;#750. Stage1 subsequentlyclosed/live per S2brief.
