@@ -11,19 +11,24 @@
     padding-top: var(--verse-safe-top, env(safe-area-inset-top, 0px));
     padding-bottom: var(--rd-phone-bottom);
   }
+  /* Stage 2 (owner, 23 Oct): no Back in the Verse header; Exit Verse in the
+   * Command Panel is the only way out. Title leads at the start edge. */
   :is(.rd-ink, .rd-reader-phone) .rd-chrome {
-    display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px;
-    align-items: center; gap: 4px; padding: 4px 12px 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center; gap: 8px; padding: 6px 12px 6px 20px;
     flex: none; background: var(--rdz-mast-bg, var(--rd-bg));
   }
-  :is(.rd-ink, .rd-reader-phone) .rd-chrome > .nm { grid-column: 2; grid-row: 1; width: 100%; text-align: center; margin: 0; font-family: var(--rora-font-display, var(--rd-italic)); white-space: normal; overflow-wrap: anywhere; }
-  .rd-phone-exit, .rd-phone-menu {
-    min-width: 44px; min-height: 44px; display: grid; place-items: center;
-    padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--rd-tx);
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome > .nm { grid-column: 1; grid-row: 1; width: 100%; text-align: start; margin: 0; font-family: var(--rora-font-display, var(--rd-italic)); white-space: normal; overflow-wrap: anywhere; }
+  .rd.rd-reader-phone .rd-chrome > .nm { font-size: 19px; line-height: 1.25; }
+  .rd.rd-ink .rd-chrome > .nm { font-size: 25px; }
+  /* The Command Panel button: the same centred 44px circle in every Verse. */
+  .rd-phone-menu {
+    box-sizing: border-box; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+    display: grid; place-items: center; padding: 0;
+    border: 1px solid var(--rd-line-s); border-radius: 50%; background: var(--rd-panel); color: var(--rd-tx);
+    grid-column: 2; grid-row: 1;
   }
-  .rd-phone-exit { grid-column: 1; grid-row: 1; }
-  .rd-phone-menu { grid-column: 3; grid-row: 1; }
-  :is(.rd-ink, .rd-reader-phone) .rd-chrome .rd-nav { grid-row: 2; grid-column: 1 / -1; width: 100%; max-width: none; overflow-x: auto; padding: 4px 0; gap: 2px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome .rd-nav { grid-row: 2; grid-column: 1 / -1; width: calc(100% + 8px); margin-inline-start: -8px; max-width: none; overflow-x: auto; padding: 4px 0; gap: 2px; }
   :is(.rd-ink, .rd-reader-phone) .rd-chrome .rd-nav button { min-height: 44px; flex: 1 0 auto; padding-inline: 10px; }
   .rd.rd-ink .rd-chrome .rd-mast-acts { display: none; }
   .verse-surface:has(.rd-ink) > .rora-cmd-launcher { display: none; }

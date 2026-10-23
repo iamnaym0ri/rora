@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, ChevronRight, Library, Menu } from 'lucide-react';
+import { BookOpen, ChevronRight, Library } from 'lucide-react';
+import VerseCommandIcon from '../../verseCommandIcon.jsx';
 import { useVerse } from '../../../../verseContext.js';
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
 import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
@@ -47,8 +48,6 @@ export default function ReaderPhoneLayout({
     route: compose ? `compose:${compose.work?.id || 'new'}` : activeWork ? `work:${activeWork.id}`
       : room && home ? 'rooms' : `list:${nav.section}:${nav.topic}`,
   });
-  const back = compose ? actions.closeCompose : activeWork ? actions.closeWork
-    : !home ? goHome : actions.exitToMain;
   const lead = featured[0] || sortedWorks[0];
   const also = sortedWorks.filter(work => work.id !== lead?.id).slice(0, 3);
   const destinations = [['saved', 'Saved'], ['references', 'References'], ['curator', 'Curator']];
@@ -124,10 +123,9 @@ export default function ReaderPhoneLayout({
     data-reader-surface="true" data-reader-layout={layout} data-recipe="reader" data-field-reveal="contained"
     data-design-bound={resolvedDesignStyle ? 'true' : undefined} data-works-state={worksState}>
     <header className="rd-chrome">
-      <button type="button" className="rd-phone-exit" aria-label={atRoot ? 'Exit Verse to Rora' : 'Back'} onClick={back}><ArrowLeft size={20} aria-hidden="true" /></button>
       <span className="nm" title={verseTitle}>{verseTitle}</span>
       <button type="button" className="rd-phone-menu" data-role="verse-command-launcher" aria-label="Open Verse menu"
-        onClick={() => verse.emitIntent({ type: 'OPEN_COMMAND_PANEL', from: 'ReaderFrame', payload: {} })}><Menu size={20} aria-hidden="true" /></button>
+        onClick={() => verse.emitIntent({ type: 'OPEN_COMMAND_PANEL', from: 'ReaderFrame', payload: {} })}><VerseCommandIcon /></button>
       {!room && <nav className="rd-nav" aria-label="Reader sections">
         <button type="button" onClick={goHome} aria-current={home ? 'page' : undefined}>Edition</button>
         {destinations.map(([key, label]) => <button key={key} type="button" aria-current={nav.section === key ? 'page' : undefined} onClick={() => actions.setSection(key)}>{label}</button>)}

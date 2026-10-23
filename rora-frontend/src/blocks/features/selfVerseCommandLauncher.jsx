@@ -17,7 +17,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import FoundingBadge from "../../components/FoundingBadge.jsx";
 import { foundingAtOf } from "../../components/foundingMarker.js";
-import { Settings2, Terminal, X } from "lucide-react";
+import { X } from "lucide-react";
+import VerseCommandIcon from "./verseCommandIcon.jsx";
 import { useVerse } from "../../verseContext.js";
 import { readLayoutViewport, toLayoutLength, toLayoutRect } from "../../displayScale/displayScale.js";
 import {
@@ -203,9 +204,8 @@ export default function SelfVerseCommandLauncher() {
         title={isOperator ? "Open Verse Command Panel · ⌘K" : "Open Verse menu · ⌘K"}
       >
         <span className="rora-cmd-launcher__glyph" aria-hidden="true">
-          {isOperator
-            ? <Terminal size={20} strokeWidth={2} />
-            : <Settings2 size={20} strokeWidth={1.9} />}
+          {/* One Command Panel icon on every Verse and tier (owner, 23 Oct). */}
+          <VerseCommandIcon />
         </span>
         {!collapsed && (
           <>

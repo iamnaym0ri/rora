@@ -1,0 +1,5 @@
+/* Stage 2 (owner, 23 Oct): the >_ glyph centred in its circle. Its box is
+ * centred, but the ink is not: the chevron outweighs the underscore, so the
+ * weight sits about 1.8px left and 1.3px low of the box centre at 20px. The
+ * glyph moves half of that toward its optical centre. */
+.rora-cmd-glyph { display: block; flex: none; transform: translate(1px, -0.5px); }

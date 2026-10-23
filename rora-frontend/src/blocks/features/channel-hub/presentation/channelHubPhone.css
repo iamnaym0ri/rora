@@ -40,9 +40,12 @@
 .ch-phone button:focus-visible, .ch-phone input:focus-visible { outline: 2px solid var(--sbw-ember); outline-offset: -2px; }
 .ch-phone svg { flex-shrink: 0; }
 .ch-phone :is(h1, h2, strong, p, span, small) { min-width: 0; overflow-wrap: anywhere; }
-.ch-phone-chrome { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 4px 12px; flex: none; gap: 4px; }
+/* Stage 2 (owner, 23 Oct): title at the start edge + the Command Panel; no Back (Exit Verse lives in the panel). */
+.ch-phone-chrome { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; padding: 6px 12px 6px 20px; flex: none; gap: 8px; }
 .ch-phone-chrome button, .ch-phone-floor-head > button { display: grid; place-items: center; width: 44px; padding: 0; flex: 0 0 44px; }
-.ch-phone-title { text-align: center; font-family: var(--chdz-verse-title-font, var(--sbw-font-domain)); color: var(--chdz-verse-title-color, var(--sbw-text)); font-size: 20px; line-height: 1.2; }
+/* The Command Panel button: the same centred 44px circle in every Verse. */
+.ch-phone-chrome .ch-phone-menu { height: 44px; border: 1px solid var(--sbw-line-strong); border-radius: 50%; background: var(--sbw-panel); }
+.ch-phone-title { text-align: start; font-family: var(--chdz-verse-title-font, var(--sbw-font-domain)); color: var(--chdz-verse-title-color, var(--sbw-text)); font-size: 23px; line-height: 1.2; }
 .ch-phone-floor-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px 4px; gap: 8px; }
 .ch-phone-floor-head h1 { margin: 0; font: 600 28px/1.2 var(--sbw-font-ui); }
 .ch-phone-floor { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px 20px 24px; background: var(--sbw-wall); }

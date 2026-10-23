@@ -1,4 +1,5 @@
-import { ArrowLeft, Menu, Send as Share } from 'lucide-react';
+import { ArrowLeft, Send as Share } from 'lucide-react';
+import VerseCommandIcon from '../../verseCommandIcon.jsx';
 import { useNavigate } from 'react-router';
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
 
@@ -17,10 +18,10 @@ export default function ShowcasePhoneFrame({ model, emitIntent }) {
   };
   useDismissLayer(true, back);
   return <header className="sw-phone-chrome">
-    <button type="button" aria-label={atRoot ? 'Exit Verse' : 'Back'} onClick={back}><ArrowLeft size={20} aria-hidden="true" /></button>
+    {model.isPublic && <button type="button" aria-label={atRoot ? 'Exit Verse' : 'Back'} onClick={back}><ArrowLeft size={20} aria-hidden="true" /></button>}
     <span className="sw-phone-title">{model.verseName}</span>
     {model.isPublic
       ? model.canShare && <button type="button" aria-label="Share wall" onClick={() => void model.shareWall()}><Share size={20} aria-hidden="true" /></button>
-      : <button type="button" aria-label="Open Verse menu" onClick={() => emitIntent?.({ type: 'OPEN_COMMAND_PANEL', from: 'ShowcaseFrame' })}><Menu size={20} aria-hidden="true" /></button>}
+      : <button type="button" className="sw-phone-menu" aria-label="Open Verse menu" onClick={() => emitIntent?.({ type: 'OPEN_COMMAND_PANEL', from: 'ShowcaseFrame' })}><VerseCommandIcon /></button>}
   </header>;
 }

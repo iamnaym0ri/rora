@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronRight, Hash, Menu, Search, X, RotateCcw, ChevronDown } from 'lucide-react';
+import { ChevronRight, Hash, Search, X, RotateCcw, ChevronDown } from 'lucide-react';
+import VerseCommandIcon from '../../verseCommandIcon.jsx';
 import { useVerse } from '../../../../verseContext.js';
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
 import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
@@ -60,9 +61,8 @@ export default function ChannelHubPhone({ rootRef, session, model, layoutId, des
   return <section ref={rootRef} className={`sbw ch-phone ch-phone-${mode}`} style={designStyle || undefined}
     data-phone-layout={mode} data-phone-view={inChannel ? 'channel' : 'floor'} data-field-reveal="contained">
     <header className="ch-phone-chrome">
-      <button type="button" aria-label={inChannel || searchOpen ? 'Back' : 'Exit Verse'} onClick={back}><ArrowLeft size={20} aria-hidden="true" /></button>
       <span className="ch-phone-title">{domain.name}</span>
-      <button type="button" aria-label="Open Verse menu" onClick={() => onOpenCommand?.()}><Menu size={20} aria-hidden="true" /></button>
+      <button type="button" className="ch-phone-menu" aria-label="Open Verse menu" onClick={() => onOpenCommand?.()}><VerseCommandIcon /></button>
     </header>
     {inChannel ? <>
       <nav className="ch-phone-context-nav" aria-label="Channel pages">

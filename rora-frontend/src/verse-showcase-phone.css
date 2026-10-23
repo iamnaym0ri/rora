@@ -10,10 +10,14 @@
   container-type: size; container-name: sw-phone;
 }
 .verse-surface:has(.sw-phone) > .rora-cmd-launcher { display: none; }
+/* Stage 2 (owner, 23 Oct): Verse header = title at the start edge + the
+   Command Panel; no Back (Exit Verse lives in the panel). A public wall,
+   which has no panel, keeps its Back. */
 .sw.sw-phone .sw-phone-chrome {
-  flex: none; display: flex; align-items: center; gap: 8px; padding: 5px 8px;
+  flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 16px;
   background: var(--wall); border-bottom: 1px solid var(--lineS); min-width: 0;
 }
+.sw.sw-phone .sw-phone-chrome:has(> button:first-child) { padding-inline-start: 8px; }
 .sw.sw-phone button { touch-action: manipulation; }
 .sw.sw-phone :is(button, .sw-iconbtn, .sw-ghostbtn, .sw-btn) { min-width: 44px; min-height: 44px; }
 .sw.sw-phone .sw-phone-chrome button, .sw.sw-phone .sw-phone-work-actions button,
@@ -21,9 +25,13 @@
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   border: 1px solid var(--lineS); border-radius: 12px; background: var(--panel); color: var(--tx);
 }
+/* The Command Panel button: the same centred 44px circle in every Verse. */
+.sw.sw-phone .sw-phone-chrome .sw-phone-menu {
+  box-sizing: border-box; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%;
+}
 .sw.sw-phone .sw-phone-title {
   flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font: 600 20px/1.2 var(--swz-verse-title-font, "Cormorant Garamond", serif);
+  font: 600 23px/1.2 var(--swz-verse-title-font, "Cormorant Garamond", serif);
   color: var(--swz-verse-title-color, var(--tx));
 }
 .sw.sw-phone :is(.sw-body, .sp-root, .sc-root) { flex: 1; min-height: 0; height: auto; overflow: hidden; }

@@ -11,8 +11,9 @@ import { useRef } from 'react';
 import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
 import useVerseSystemBars from '../../../../platform/useVerseSystemBars.js';
 import {
-  Archive, ArrowLeft, Bookmark, Library, ListFilter, Loader2, Menu, PenLine, Send as Share2, Star, User,
+  Archive, Bookmark, Library, ListFilter, Loader2, PenLine, Send as Share2, Star, User,
 } from "lucide-react";
+import VerseCommandIcon from "../../verseCommandIcon.jsx";
 import { useVerse } from "../../../../verseContext.js";
 import useMobileViewport from "../../../../main/mobile/useMobileViewport.js";
 import useReaderPosition from "../useReaderPosition.js";
@@ -87,13 +88,10 @@ export default function ReaderInkArchiveRoot({
   // title is gone — the title itself is now the identity.
   const renderChrome = () => (
     <div className="rd-chrome">
-      {isPhone && <button type="button" className="rd-phone-exit" onClick={actions.exitToMain} aria-label="Exit Verse to Rora">
-        <ArrowLeft size={20} aria-hidden="true" />
-      </button>}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
       {isPhone && <button type="button" className="rd-phone-menu" data-role="verse-command-launcher"
         onClick={() => verse.emitIntent({ type: "OPEN_COMMAND_PANEL", from: "ReaderFrame", payload: {} })} aria-label="Open Verse menu">
-        <Menu size={20} aria-hidden="true" />
+        <VerseCommandIcon />
       </button>}
       <nav className="rd-nav" aria-label="Reader sections">
         {[
