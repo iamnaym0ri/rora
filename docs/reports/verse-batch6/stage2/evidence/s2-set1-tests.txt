@@ -1,0 +1,72 @@
+VERSE-B6S2 server set 1 (server-start) — test evidence, 2026-10-23T04:08:53Z
+Tree: server/verse-b6-s2 on R 9a2ca7cc (uncommitted at capture; the committed files are identical)
+
+== 1. New isolated suite (I): npx vitest run tests/verseB6S2CommandPanelSettings.test.mjs
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > the owner's runtime projects only live favourites, in their stored order 5ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > a member reads the same live list (the Curator page) 1ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > the editor's round trip saves: the projected list passes the write check 1ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > the stored list (what the editor resent before) is still refused, so the projection is what changed 2ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > the stored document is not rewritten: restoring the work brings the favourite back 1ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > a failed check keeps the stored ids instead of handing out an empty list 1ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > the curator save's answer carries the same live list 1ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-NOTES: member-visible notes are screened before they are written > a changed note that fails the screen is refused and nothing is written 2ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-NOTES: member-visible notes are screened before they are written > a new note is screened under its own field; a clean board saves 1ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-NOTES: member-visible notes are screened before they are written > an unchanged note is not re-screened, even beside a refused new one 1ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-NOTES: member-visible notes are screened before they are written > the authority is unchanged: a member cannot write the board 0ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > L13: position-only save for the live hero and background > the planner refuses a search slot, a malformed position and an out-of-range one 1ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > L13: position-only save for the live hero and background > the owner's position is written through the admin-config writer, every other showcase field kept 1ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > L13: position-only save for the live hero and background > a member is refused before anything is read or written 0ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > L13: position-only save for the live hero and background > an empty slot and a replaced image are typed conflicts, not silent writes 1ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > L13: position-only save for the live hero and background > an unexpected field is refused; the same position again is a no-op answer 0ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > L13: position-only save for the live hero and background > the writer's refusal is relayed with its own status and code 0ms
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+
+== 2. Negative control: the same file in git archive 9a2ca7cc (R, unmodified backend)
+ × tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > the owner's runtime projects only live favourites, in their stored order 12ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > a member reads the same live list (the Curator page) 1ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > the editor's round trip saves: the projected list passes the write check 6ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > the stored list (what the editor resent before) is still refused, so the projection is what changed 2ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > the stored document is not rewritten: restoring the work brings the favourite back 2ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > a failed check keeps the stored ids instead of handing out an empty list 0ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > R-FAV: favourites the archive can still save > the curator save's answer carries the same live list 2ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > R-NOTES: member-visible notes are screened before they are written > a changed note that fails the screen is refused and nothing is written 3ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > R-NOTES: member-visible notes are screened before they are written > a new note is screened under its own field; a clean board saves 1ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > R-NOTES: member-visible notes are screened before they are written > an unchanged note is not re-screened, even beside a refused new one 1ms
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs > R-NOTES: member-visible notes are screened before they are written > the authority is unchanged: a member cannot write the board 0ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > L13: position-only save for the live hero and background > the planner refuses a search slot, a malformed position and an out-of-range one 0ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > L13: position-only save for the live hero and background > the owner's position is written through the admin-config writer, every other showcase field kept 1ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > L13: position-only save for the live hero and background > a member is refused before anything is read or written 0ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > L13: position-only save for the live hero and background > an empty slot and a replaced image are typed conflicts, not silent writes 0ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > L13: position-only save for the live hero and background > an unexpected field is refused; the same position again is a no-op answer 0ms
+ × tests/verseB6S2CommandPanelSettings.test.mjs > L13: position-only save for the live hero and background > the writer's refusal is relayed with its own status and code 0ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  14 failed | 3 passed (17)
+
+== 3. Whole backend vitest, both trees (placeholder env SUPABASE_URL=http://127.0.0.1:9; JSON reporter)
+this branch: 239 files, 2507 tests, 2501 passed, 6 failed tests, 60 failed files
+R 9a2ca7cc : 238 files, 2478 tests, 2472 passed, 6 failed tests, 61 failed files
+newly failing files on this branch: none
+failing only on R: ['tests/legalRelease.test.mjs'] (git-archive environment: ENOENT docs/reports/legal-completion-2026-09-06/refinement/release/catalog.next.json, which the backend-only archive omits; not a code difference)
+same failing tests in shared failing files: True
+new file only on this branch: tests/verseB6S2CommandPanelSettings.test.mjs -> passed
+
+== 4. Neighbouring node contract scripts (this branch vs R archive; identical results = inherited)
+-- tests/readerParticipationContract.mjs
+   now : Reader participation contract — 11/14 passed
+   R   : Reader participation contract — 11/14 passed
+-- tests/readerCommandsContract.mjs
+   now : Reader command provider contract — 79/86 passed
+   R   : Reader command provider contract — 79/86 passed
+-- tests/verseNativeVisualSettings.contract.mjs
+   now : Verse native visual settings contract: 7 passed, 0 failed
+   R   : Verse native visual settings contract: 7 passed, 0 failed
+-- tests/commandPanelFreeze.contract.mjs
+   now : Command Panel freeze (Phase 0a) — 9603/9603 passed
+   R   : Command Panel freeze (Phase 0a) — 9603/9603 passed
+-- tests/readerCanonicalRuntimeContract.mjs: throws the same AssertionError on both trees (inherited)
+
+== 5. Legal guard: node scripts/checkLegalRelease.mjs (after re-binding verseController.js and verseService.js)
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+11:  "activationAllowed": false,

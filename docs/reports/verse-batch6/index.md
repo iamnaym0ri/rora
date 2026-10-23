@@ -14,7 +14,17 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
 
 ## server
 
-**Current state (2026-10-22, ASSEMBLED):**
+**Stage 2 (VERSE-B6S2, branch `server/verse-b6-s2` from R `9a2ca7cc`; R is live and installed):**
+- **Set 1** (2026-10-22, `server-start`): the Command Panel settings audit for Reader (B6-2.05) and the shared panel (B6-2.08), in `stage2/cp-settings-audit.md`.
+  - Fixed: S2-R-FAV (live favourites projection), S2-R-NOTES (notes screened), and L13 closed by `PATCH /verses/:id/design/visuals/position` (C6-S2-POS).
+  - Tests: 17/17; the negative control on R fails 14/17; whole vitest has no new failures.
+  - Client findings for the laptop: S2-CF-01..03.
+  - Carried: the latent S2-SH-CFGCORE-01 and, for B6-2.11, S2-DEL-01/02.
+  - Evidence: `stage2/evidence/s2-set1-tests.txt`.
+  - Context file: `docs/batch6/agent-context/server.md`.
+- **Next:** Channel Hub (B6-2.06), Showcase (B6-2.07), then Main integration (B6-2.09 to 2.11).
+
+**Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).
   - Every tree equals its reviewed input; all 349 legal bindings match; `activationAllowed=false`.
   - Client build check: freeze 9603/9603, Vite built. Backend vitest: no new failures.

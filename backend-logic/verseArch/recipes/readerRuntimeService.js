@@ -14,7 +14,7 @@ import { notePostPublication } from "../health/healthSignalRecorder.js";
 
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
-import { filterComments, moderateSharedContent } from "../../moderationArch/moderationHooks.js";
+import { filterComments, moderateSharedContent, moderateVerseIdentityField } from "../../moderationArch/moderationHooks.js";
 import { EDIT_DECISIONS, screenPostEdit } from "../../moderationArch/moderation/publicationEditGate.js";
 import { getBidirectionalBlockedIds } from "../../roraArch/models/blockModel.js";
 import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
@@ -743,6 +743,30 @@ async function loadStableCurator(context) {
   return projectCurator(subaccount, context.verse.compiled_payload?.name);
 }
 
+// VERSE-B6 S2 (B6-2.05, R-FAV): the stored favourites keep a work's id after
+// it is archived or deleted, and the curator editor resubmits what it was
+// given, so one stale id made every later curator save fail its favourites
+// half (409 "A favourite work is unavailable") with no visible row to clear.
+// The projection now carries only ids that pass the exact predicate
+// `updateReaderFavourites` enforces, so the list it hands out can always be
+// saved back. The stored document is not rewritten: a restored work becomes a
+// favourite again. A failed check keeps the stored ids (the previous answer)
+// rather than an empty list an editor could save over the real favourites.
+async function projectLiveFavouriteWorkIds(context, curator) {
+  const ids = Array.isArray(curator?.favouriteWorkIds) ? curator.favouriteWorkIds : [];
+  if (!ids.length) return curator;
+  const { data, error } = await supabase.from("rora_posts").select("id")
+    .eq("verse_id", String(context.verseId)).in("id", ids.map(Number))
+    .contains("metadata", { reader: { kind: "work" } })
+    .is("metadata->reader->>archivedAt", null);
+  if (error) {
+    logger.warn({ err: error, verseId: context.verseId, where: "reader.favourites.project" }, "Reader favourites could not be checked");
+    return curator;
+  }
+  const live = new Set((data || []).map((row) => String(row.id)));
+  return { ...curator, favouriteWorkIds: ids.filter((id) => live.has(String(id))) };
+}
+
 /**
  * Owner-only curator profile write.
  *
@@ -857,7 +881,9 @@ export async function updateReaderCuratorProfile({ verseId, userId, patch }) {
       avatarChange.descriptor,
     );
   }
-  const [curator] = await resolveReaderProfileAvatars(context, [projectCurator(saved, context.verse.compiled_payload?.name)]);
+  const [curator] = await resolveReaderProfileAvatars(context, [
+    await projectLiveFavouriteWorkIds(context, projectCurator(saved, context.verse.compiled_payload?.name)),
+  ]);
   return { curator };
 }
 
@@ -897,6 +923,26 @@ export async function updateReaderNotes({ verseId, userId, notes }) {
     const prior = current.get(id);
     return { id, text, createdAt: prior?.createdAt || now, updatedAt: now };
   });
+  // VERSE-B6 S2 (B6-2.05, R-NOTES): the notes board is archive text every
+  // member reads, like the archive description, which `PATCH /admin/config`
+  // screens before it is written. Notes had no screen at all (the profile
+  // writer's hook covers name, bio and links only). A new or changed note now
+  // passes the same identity-field screen first; an unchanged note is not
+  // re-screened. A refusal writes nothing, so the board keeps its last state.
+  for (const note of normalized) {
+    if (current.get(note.id)?.text === note.text) continue;
+    const screened = await moderateVerseIdentityField({
+      field: `reader.note.${note.id}`,
+      value: note.text,
+      ownerUserId: context.userId,
+      verseType: context.verse.template_key,
+      verseId: context.verseId,
+      metadataSnapshot: { surface: "reader_notes", note_id: note.id },
+    });
+    if (screened?.blocked) {
+      throw new ReaderRuntimeError("content_refused", "This note did not pass our community guidelines.", 422, { noteId: note.id });
+    }
+  }
   const saved = await verseModel.updateProfileDataForSubAccId(context.actorSubaccount.id, { readerNotes: normalized }, {
     verseId: context.verseId, userId: context.userId,
   });
@@ -931,7 +977,7 @@ export async function getReaderRuntimeProjection({ verseId, userId }) {
   const readerFeature = findReaderFeature(context.verse.compiled_payload) || {};
   const configUi = isObject(readerFeature?.props?.ui) ? readerFeature.props.ui : {};
   const ownerSubaccount = await fetchOwnerSubaccount(context);
-  const curator = projectCurator(ownerSubaccount, context.verse.compiled_payload?.name);
+  const curator = await projectLiveFavouriteWorkIds(context, projectCurator(ownerSubaccount, context.verse.compiled_payload?.name));
   const viewer = projectMemberProfile(context.actorSubaccount, context.membership);
   const [[resolvedCurator, resolvedViewer], setupRows] = await Promise.all([
     resolveReaderProfileAvatars(context, [curator, viewer]),

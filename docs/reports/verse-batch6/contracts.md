@@ -663,12 +663,41 @@ Never relax a permission to obtain data for a design.
 
 These are the two migrations written and proven; **neither is applied**. Both go to the single release proposal for the owner's grant, with opposite orders: grants **before** the API, report uniqueness **after**.
 
+## C6-S2: Stage 2 contracts (Command Panel settings audit; server set 1, 22 Oct)
+
+Source: `server/verse-b6-s2`. Audit and evidence: `docs/reports/verse-batch6/stage2/cp-settings-audit.md`. These need the Stage 2 release backend (R2); the live R `9a2ca7cc` answers as before.
+
+### C6-S2-POS Position-only save for a live hero or background (closes L13)
+
+`PATCH /verses/:id/design/visuals/position`, JSON `{ slot: "hero" | "background", imagePosition: "x% y%", expectedUrl?: string }`. The `search` slot has no position.
+
+| Answer | Meaning | Client |
+|---|---|---|
+| `200 {ok, slot, imagePosition, changed: true, verse?}` | written through `PATCH /admin/config`'s writer as the owner; `verse` is the recompiled Verse when the writer returns it; `verse.config` is broadcast | apply `verse` if present, else re-read `GET …/design/visuals` |
+| `200 {…, changed: false}` | already at that position; nothing written | done |
+| `400 INVALID_VISUAL_SLOT` / `INVALID_IMAGE_POSITION` / `INVALID_POSITION_REQUEST` | definite; malformed positions are refused, never centred | fix the input |
+| `403 NOT_VERSE_OWNER` | owner only | hide the control (it already is) |
+| `409 VISUAL_SLOT_EMPTY` | no live image in that slot | position goes with an upload (`POST …/design/visuals`) |
+| `409 VISUAL_SLOT_CHANGED {currentUrl}` | `expectedUrl` is not the live image (released or replaced meanwhile) | re-read the visuals, let the owner position the image they now see |
+| any status the config writer returns (e.g. maintenance) | relayed with its code | as for `PATCH /admin/config` |
+
+The position is normalised to one decimal (`"30.0% 72.3%"`). Class **I**: a resend with the same body is safe. A pending upload's own position still applies at its release; a position-only save never touches the URL fields.
+
+### C6-S2-RNOTES Reader notes are screened
+
+`PUT /verses/:id/reader/notes` screens each new or changed note before writing. A refusal is `422 {ok:false, code:"content_refused", error, details:{noteId}}`: definite, and nothing on the board changed. Unchanged notes are not re-screened. The notes half of "Edit archive identity" can now refuse definitively. Show it as a refusal of that note, not as "could not be confirmed" (finding S2-CF-02).
+
+### C6-S2-RFAV Curator favourites the archive can save back
+
+`runtime.identity.curator.favouriteWorkIds`, and the `curator` returned by `PATCH …/reader/curator/me`, now list only works that `PUT …/reader/curator/favourites` accepts (this Verse, a Reader work, not archived), in stored rank order. The stored list is untouched, so a restored work is a favourite again. If the check itself fails, the stored IDs are returned as before. No client change is needed: resubmitting the projected list always passes.
+
 ---
 
 ## Revision log
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-1 | 2026-10-22 | this revision's commit (`server/verse-b6-s2`) | Stage 2 set 1: C6-S2-POS (L13 closed: position-only visual save), C6-S2-RNOTES (Reader notes screened), C6-S2-RFAV (live favourites projection); Command Panel settings audit for Reader and the shared panel |
 | 1 | 2026-10-20 | `6837a695` | registry and creation (all three recipes), identity projection, Reader Command Panel map, L1–L13 re-trace, Showcase/Channel Hub first pass, split saves, create/edit recovery with the live catalog read, Main consumer pointers, authorization, schema position |
 | 2 | 2026-10-21 | backend `3f048715`, docs `9ef733b7` | server repairs L1/L2/L3/L8/L11, SC-1, SC-2 (new), F1/F3/F4 (F4 new), C6-OP.1 (a) implemented with its client contract; new C6-SETUP; C6-MAIN traced both ways; C6-AUTH.Q1 resolved to an owner question; keyed native create RPC recorded |
 | 3 | 2026-10-21 | backend `2609c1c9` + `db2626d1` (pin 409); docs `c0e456cd` | full C6-CMD.SC and C6-CMD.CH maps; C6-CMD.SH shared sections; SH-1 (mute ignored in Reader/Showcase discussions) fixed; R1 report-queue projection (no reporter id) and R2 report dedupe; CH-1, CH-2, CH-4, SC-3 client contracts; C6-DS (Design Studio check incl. 3 disposable-Postgres proofs); C6-OPS operation map; C6-LIM named limitations (CH-L1 with a NEW SYSTEM proposal); F2 answered (client-only) |

@@ -18427,6 +18427,108 @@ export async function updateVerseDesignVisual(req, res) {
   }
 }
 
+// VERSE-B6 S2 (B6-2.08/2.12, L13): the panel's Move control could only save a
+// position together with a new upload, so repositioning the live hero or
+// background meant re-uploading the same image. This plans a position-only
+// change to the image the owner is looking at. It is pure: the caller supplies
+// the slot, the requested position and the effective showcase, and gets either
+// a typed refusal or the full showcase object to write. Strict, unlike the
+// upload path's normalizer: a malformed position is refused, never reset to
+// the centre. `expectedUrl`, when sent, must equal the live image, so a
+// position never lands on an image released or replaced in the meantime.
+export function planVerseDesignVisualPosition({ slotKey, imagePosition, expectedUrl, currentShowcase } = {}) {
+  const key = String(slotKey || "").trim().toLowerCase();
+  const slot = VERSE_DESIGN_VISUAL_SLOTS[key] || null;
+  if (!slot || !slot.positionField) {
+    return { ok: false, status: 400, code: "INVALID_VISUAL_SLOT", error: "Only the hero and background images have a position" };
+  }
+  const match = typeof imagePosition === "string"
+    ? imagePosition.trim().match(/^(\d{1,3}(?:\.\d+)?)%\s+(\d{1,3}(?:\.\d+)?)%$/)
+    : null;
+  if (!match || Number(match[1]) > 100 || Number(match[2]) > 100) {
+    return { ok: false, status: 400, code: "INVALID_IMAGE_POSITION", error: "Image position must be two percentages, like \"50% 40%\"" };
+  }
+  const showcase = currentShowcase && typeof currentShowcase === "object" && !Array.isArray(currentShowcase)
+    ? currentShowcase : {};
+  const liveUrl = typeof showcase[slot.urlField] === "string" && showcase[slot.urlField] ? showcase[slot.urlField] : null;
+  if (!liveUrl) {
+    return { ok: false, status: 409, code: "VISUAL_SLOT_EMPTY", error: "There is no image in this slot to position yet" };
+  }
+  if (expectedUrl !== undefined && expectedUrl !== null && String(expectedUrl) !== liveUrl) {
+    return { ok: false, status: 409, code: "VISUAL_SLOT_CHANGED", error: "This image changed. Reload the design images and position it again", currentUrl: liveUrl };
+  }
+  const position = normalizeVerseDesignImagePosition(match[0]);
+  return {
+    ok: true,
+    slot: key,
+    positionField: slot.positionField,
+    position,
+    unchanged: showcase[slot.positionField] === position,
+    showcase: { ...showcase, [slot.positionField]: position },
+  };
+}
+
+// PATCH /verses/:id/design/visuals/position — owner only, like the image
+// itself. The write goes through updateVerseAdminConfig in process, exactly as
+// a released image does, so the owner check, the canonical/legacy writer
+// split, the audit event and the `verse.config` broadcast all still decide it.
+// Idempotent by value: resending the same position rewrites the same value.
+export async function updateVerseDesignVisualPosition(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    const verseId = Number(req.params.id);
+    if (!Number.isFinite(verseId) || verseId <= 0) {
+      return res.status(400).json({ error: "A valid Verse id is required", code: "BAD_VERSE_ID", traceId });
+    }
+    const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
+    const extra = Object.keys(body).filter((key) => !["slot", "imagePosition", "expectedUrl"].includes(key));
+    if (extra.length) {
+      return res.status(400).json({ error: "Unexpected fields", code: "INVALID_POSITION_REQUEST", fields: extra, traceId });
+    }
+    const verse = await verseModel.fetchVerseById(verseId);
+    if (!verse) return sendError(res, traceId, 404, "Verse not found");
+    if (Number(verse.owner_user_id) !== Number(userId)) {
+      return res.status(403).json({ error: "Only the verse owner can update design images", code: "NOT_VERSE_OWNER", traceId });
+    }
+    const effectiveBuilder = await readEffectiveVerseBuilderConfig(verse);
+    const plan = planVerseDesignVisualPosition({
+      slotKey: body.slot,
+      imagePosition: body.imagePosition,
+      expectedUrl: body.expectedUrl,
+      currentShowcase: effectiveBuilder?.showcase,
+    });
+    if (!plan.ok) {
+      return res.status(plan.status).json({
+        error: plan.error, code: plan.code, ...(plan.currentUrl ? { currentUrl: plan.currentUrl } : {}), traceId,
+      });
+    }
+    if (plan.unchanged) {
+      return res.json({ ok: true, slot: plan.slot, imagePosition: plan.position, changed: false, traceId });
+    }
+    const result = await callVerseHandlerInProcess(updateVerseAdminConfig, {
+      user: { id: Number(userId) },
+      params: { id: String(verseId) },
+      body: { builder_config: { showcase: plan.showcase } },
+    });
+    if (result.status < 200 || result.status >= 300) {
+      return res.status(result.status).json({ ...(result.body && typeof result.body === "object" ? result.body : {}), traceId });
+    }
+    return res.json({
+      ok: true,
+      slot: plan.slot,
+      imagePosition: plan.position,
+      changed: true,
+      ...(result.body?.verse ? { verse: result.body.verse } : {}),
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "updateVerseDesignVisualPosition", req, err });
+    return sendError(res, traceId, 500, "Failed to update the image position");
+  }
+}
+
 /**
  * Release effect for a Verse design visual (verseArch/services/
  * mediaReleaseEffects.js). Applies the released image through the owner's
