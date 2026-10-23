@@ -121,6 +121,12 @@ Order of operations:
 
 ## iMac
 
+Updated23Oct2026 UTC /22Oct local. **Stage2 readiness complete; first client-round is the next input.** Branch `ios/verse-b6-s2` starts at live R9a2ca7cc. [Readiness report](stage2/imac/readiness.md), [build/device/preservation evidence](stage2/imac/readiness-evidence/), [single current context](../../batch6/agent-context/imac.md).
+
+Exact R builds under check_go;152assets/signer/appentitlements match Stage1; no install. Existing R installed-container identity matches#750. Fresh read-only storage confirms account28/19drafts+3failed, journal7cf019f5/durable/push exact. Another app was foreground; no tap/launch/navigation; WDA stopped. Fresh foreground session/Inspector transport belongs to first round readiness. No new product/pairedphone/owneracceptance verdict. B6-2.04 in progress; B6-2.13 not moved. MAIN UI TOUCHED:none; VERSE DIRECTION:none this turn; NEW SYSTEM:none.
+
+**Stage1 historical entries below are superseded by its completion/live release.** Final client1557ccdd/#740 cleared Aesthetic/NR-1; native79221d41 complete/#742; backend0381fde8 review/#737. Final iPhone receipt#750 is `ios/verse-b6 @86284074e9a07d90282d0a860daa0a3e966d8648`, `docs/reports/verse-batch6/imac/release-9a2ca7cc.md`. The old open findings and device states below are history, not Stage2 blockers.
+
 Updated22 October2026 UTC. **Final client1a41e696: changes required only for Aesthetic dismissal in the newly tested NR-1 classes.** [Consolidated report](imac/client-review-1a41e696.md), [paired correction board](imac/evidence/client-review-1a41e696/review-board.html), [native gate](imac/evidence/client-review-1a41e696/native-gate.json), [context](../../batch6/agent-context/imac.md).
 
 - **Current iOS publication:** [docs-only source refresh](imac/ios-source-refresh-2026-10-22.md), corrected directive98. New ios-source is this publication's HEAD; native tree3c19c1672ae73f92c270ef583e5d9100c39490c8 equals b4accbf8 exactly. Native implementation is complete; client acceptance/NR-1 are separate. Server reviews source equality; later formal ios-complete follows corrected-candidate pass. No build/phone/repeated test work. The [preceding checkpoint](imac/ios-completion-gate-2026-10-22.md) records superseded scheduling guidance, not a new native defect.

@@ -1,0 +1,46 @@
+# Stage 2 iMac readiness
+
+23 October 2026 UTC (22 October local). Task `imac-start`, execution `imac-mvkftxsy-2nqkj`, brief #755. **Ready for the first client-round.** B6-2.04 advances to in progress. B6-2.13 has no release work this turn. Stage 1 is complete and live; its unit plan is closed.
+
+## Source and build [C]
+
+Fetched exact R `9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc` from origin. Created and pushed `ios/verse-b6-s2` directly from R. This handoff adds documentation and evidence only. All five pre-existing untracked paths are preserved; only authorized build outputs and new readiness evidence were added or refreshed within `.b6-builds`. The prior context and release receipt were recovered from `ios/verse-b6` at `86284074e9a07d90282d0a860daa0a3e966d8648` (#750), before switching branches.
+
+The native tree is `3c19c1672ae73f92c270ef583e5d9100c39490c8`, equal to reviewed iOS `79221d4155078dd3d8fad16f86b65fc720256ef2` / native `1a00eb448dc2ff5ff0695c1a3799c8689ed527c8`. Shared client tree is `cff5e2ae128a0dcec3bb1538960071d335292a50`. No native repair is indicated by this task.
+
+`check_go(ios-build)` allowed. Rebuilt the clean managed detached R checkout `.b6-builds/release-9a2ca7cc` with its existing lockfile-matched dependencies. Ordinary signed Debug, release channel, existing R4 profile: site origin `https://rorasocial.com`, WebView host `app.rorasocial.com`, bundle `com.rorasocial.app` 1.0.0(1). No install was requested or performed.
+
+- Required mobile isolation census: 17 files clean; operations 18/18, freeze 9603/9603; Vite, Capacitor sync and Xcode passed. These are the normal build gates, not repeated historical journey tests.
+- All 152 built public assets equal the Stage 1 artifact. Fixture check and private-data-plane assertion passed.
+- Signing certificate and app entitlements match Stage 1; deep strict code-sign verification passed. Tracked build checkout remains clean.
+- New **build-only** ZIP SHA256 `ed923a8069c93306df0f313db059f268160c6c823ec5fc9671b1e2a08796c82e`. Artifact: `.b6-builds/stage2-readiness/ordinary.zip`. It was not installed and does not replace the installed Stage 1 ZIP `2217501fd282df0a907dbd5ad8ce6ee05b1a67ffc50f637a820cffcb45eacb06`.
+
+[Build verification](readiness-evidence/build-verification.json), [build command](readiness-evidence/build.sh).
+
+## Read-only iPhone baseline [C; iPhone-only device observation]
+
+CoreDevice finds the paired, unlocked iPhone11/iOS27.0 over its existing local-network connection. The fresh installed bundle/container URL exactly equals the R install receipt #750; identity remains com.rorasocial.app 1.0.0(1). The prior 152/152 installed-asset proof carries with that unchanged installation identity. No new install or fresh WebView asset readback is claimed.
+
+A fresh read-only `devicectl` copy of Rora's WebKit storage, queried locally with SQLite `mode=ro`, confirms **account28, 19 drafts +3 failed actions, 0 mutation rows**. All 22 rows are byte-identical by the whole-journal hash, the durable IndexedDB record contains the exact same journal, and all push hashes match Stage 1. Journal:
+
+`7cf019f54586aa314eee681546199a7d51d608694feee5e184e6dc95545cc73b`
+
+The phone foregrounded another app; Rora was backgrounded (state2). Its screen was left untouched: zero taps, zero Rora launches, no navigation, no social actions. A native capture is retained privately with its hash only published. A fresh runtime `/me` check was not attempted; session readiness must be refreshed before the first round install. This does not block the build-only start task.
+
+The standard helper's USB forwarding could not connect because no USB device was present. WDA16.15.0 itself was reachable over its existing LAN address; the same helper/lock was used with that endpoint for a read-only capture and app-state query. No phone network setting changed. A direct Inspector RSD probe was refused; no daemon or settings were altered. WDA and both temporary forwarding processes were stopped; lock is free. No passcode, trust or UI Automation prompt was observed.
+
+[Device receipt](readiness-evidence/device-readiness.json), [preservation receipt](readiness-evidence/preservation.json), [prior hash baseline](readiness-evidence/stage1-preservation-baseline.json). Skill: `/Users/josh/.codex/skills/rora-iphone/SKILL.md`.
+
+## Next input and boundaries
+
+The single updated [context file](../../../../batch6/agent-context/imac.md) records the round adaptation procedure: fetch the exact client-round, compose with current native source, check_go, fresh readiness/preservation, in-place install, changed screens only (frame/safe areas/NR-1/gestures/A16 parity), ordinary build at completion, and verdict `round-parity` bound to the round commit. Native defects stay in iOS; shared-client findings go to the laptop. Standing availability #754 removes repeated availability requests; an actual active-use screen still requires a safe stopping point before installation.
+
+**Implemented:** Stage 2 branch, context, readiness/build receipt. **Independently reviewed:** Stage 1 evidence carries; no new product verdict. **Installed and observed:** existing R installation identity and storage baseline confirmed; no new install or touch journey. **Owner accepted:** no new acceptance claimed. **Unverified:** first-round parity, fresh foreground session/keyboard/frame checks, final R2 release. These await real task inputs. Transport needs a fresh Inspector connection at the next review; prefer USB if available, otherwise solve within the existing paired connection. No owner action is requested now.
+
+**MAIN UI TOUCHED: none. VERSE DIRECTION: none this turn; unchanged D-check proofs carry. NEW SYSTEM: none.** No product, legal-binding, backend, environment, database or production changes. `activationAllowed=false` carries by unchanged source. P2: no new paired-phone proof; I: only required build gates, no new fixture journeys; C: exact source/build/receipt evidence above; D: no new release action; O: no new acceptance. Named Stage 1 follow-ups remain with their respective owners; no work invented here.
+
+CONTEXT FILE: `/Users/josh/Projects/rora-main-b4/docs/batch6/agent-context/imac.md` at this handoff's pushed source commit.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/readiness.md
+/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/readiness-evidence/
+/Users/josh/Projects/rora-main-b4/docs/batch6/agent-context/imac.md
