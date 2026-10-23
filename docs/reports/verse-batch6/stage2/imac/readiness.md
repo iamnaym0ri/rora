@@ -2,6 +2,14 @@
 
 23 October 2026 UTC (22 October local). Task `imac-start`, execution `imac-mvkftxsy-2nqkj`, brief #755. **Ready for the first client-round.** B6-2.04 advances to in progress. B6-2.13 has no release work this turn. Stage 1 is complete and live; its unit plan is closed.
 
+## Repeated continuation, 23 October 2026 [C]
+
+Task `imac-continue`, execution `imac-mvks0v76-dw2qy`, input #761 / `cbc0d145-13c7-485e-80aa-16edeeca797e`. Fetched exact commit `f408721ea3621d1e176ac5fba46e2f7f73b182c1`; local HEAD matches and this report's input SHA256 equals `33ddbc6d228f9ab111d5ad5b4244b6aa6abbbf23ff4f03c5e0eb9a142c77132d`. No client-round or group updates supplied. Readiness remains complete; there is no native delta to implement.
+
+**S2-RELAY-IMAC-01 — unresolved scheduling issue, coordinator action:** #761 requested no further readiness continuation, but its required `ios-progress` output triggered this dispatch. The task again requires an `ios-progress` or `ios-source` handoff; documentation is not a consumable native source. Dashboard status is `awaiting_dependency`. Coordinator should defer this continuation chain until a validated `client-round` dispatches `imac-adapt-round`. No relay configuration or daemon was changed; no owner action requested.
+
+Only context and report changed. Documentation whitespace/scope checks pass; five inherited untracked paths remain preserved. No build, install, phone access, repeated tests or production action. No B6-2 requirement advanced: B6-2.04 remains in progress and B6-2.13 open. P2/I/D/O: no new evidence; C: exact input/report and documentation checks. MAIN UI TOUCHED: none. VERSE DIRECTION: none this turn. NEW SYSTEM: none. Existing implementation/review/install evidence carries with its original limits; no Stage 2 owner acceptance claimed.
+
 ## Deferred continuation, 23 October 2026 [C]
 
 Task `imac-continue`, execution `imac-mvkgb7lx-96pro`, input #758 / `f8db2f98-ef5a-452d-b55e-a6991fdbd544`. The coordinator confirms readiness #758 is complete and accepted and defers further iMac work until the laptop's first `client-round`. Fetched its exact commit `01a80dc7ebb7bc3461b7a92dd9b5f99141f3baf0` from origin and confirmed local HEAD matches. Read #754/#755/#756/#759 together; no client-round is supplied. Server #759 is context only and requests no iMac action.
