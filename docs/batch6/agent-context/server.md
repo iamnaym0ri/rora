@@ -14,7 +14,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
   - Contracts C6-S2-POS, C6-S2-RNOTES and C6-S2-RFAV are in `contracts.md`.
   - Tests: `tests/verseB6S2CommandPanelSettings.test.mjs` 17/17 (R: 14/17 fail).
   - Legal: `verseController.js` and `verseService.js` re-bound.
-- **Push state:** at the start of this turn the SSH agent was EMPTY (`ssh-add -l` showed no identities), so fetch and push failed. See the TURN LOG for whether this turn's commit was pushed. If unpushed, the next turn only pushes (`git push -u origin server/verse-b6-s2`) after the owner reloads the agent.
+- **Push state:** the work is commit `4cc22448` (plus this context-file commit), **LOCAL ONLY**. The SSH agent was empty all turn (`ssh-add -l`: no identities), and push failed with publickey. This turn published `blocked`, asking the owner to reload the agent. **Next turn:** `ssh-add -l`, then `git push -u origin server/verse-b6-s2`, then publish this work as `server-source`, citing the audit and C6-S2-*, without redoing it.
 - **Next steps:**
   1. Channel Hub audit (B6-2.06): rooms, channels, pins, access requests and grants, invites, chat moderation, the Channel Hub moderation pages.
   2. Showcase audit (B6-2.07): statement, works, materials, wall share, setup.
@@ -80,4 +80,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 ## 4. TURN LOG
 
 - 10-20 to 10-22, Stage 1 (VERSE-B6): sets 1–21, assembly, deploy verification and the final report. Batch-verified for R `9a2ca7cc`. History: `server/verse-b6-r` `bb3cd846` and this file's Stage 1 version there.
-- 10-22 Stage 2 set 1 (`server-start`): branch `server/verse-b6-s2` from R. CP audit of Reader and the shared panel; S2-R-FAV, S2-R-NOTES and L13 fixed; tests 17/17; contracts C6-S2-*. Commit: see `git log` (the SSH agent was empty at turn start).
+- 10-22 Stage 2 set 1 (`server-start`): branch `server/verse-b6-s2` from R. CP audit of Reader and the shared panel; S2-R-FAV, S2-R-NOTES and L13 fixed; tests 17/17; contracts C6-S2-*. Commit `4cc22448`, local only: the SSH agent was empty, so `blocked` was published.
