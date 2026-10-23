@@ -4,6 +4,8 @@
 
 ## Repeated continuation, 23 October 2026 [C]
 
+**Recurrence:** execution `imac-mvks3jgd-eu2zq` again supplies only the prior closure #763 (`fe2630f1-ba0b-4177-af84-15cba9276612`), with no client-round or updates. Fetched exact `c148402bdf9d840310dd6a6e497037c1edbe9823`; HEAD and input report SHA256 `27beb7fccc39e382d0b0794f161e52b9020dd1550ee2d2bd58336a4e9ba0220b` match. S2-RELAY-IMAC-01 remains unresolved for the coordinator. Context/report only; scope and whitespace checks pass, five untracked paths preserved. No product/build/device work or requirement advancement. Evidence and boundaries below carry unchanged.
+
 Task `imac-continue`, execution `imac-mvks0v76-dw2qy`, input #761 / `cbc0d145-13c7-485e-80aa-16edeeca797e`. Fetched exact commit `f408721ea3621d1e176ac5fba46e2f7f73b182c1`; local HEAD matches and this report's input SHA256 equals `33ddbc6d228f9ab111d5ad5b4244b6aa6abbbf23ff4f03c5e0eb9a142c77132d`. No client-round or group updates supplied. Readiness remains complete; there is no native delta to implement.
 
 **S2-RELAY-IMAC-01 — unresolved scheduling issue, coordinator action:** #761 requested no further readiness continuation, but its required `ios-progress` output triggered this dispatch. The task again requires an `ios-progress` or `ios-source` handoff; documentation is not a consumable native source. Dashboard status is `awaiting_dependency`. Coordinator should defer this continuation chain until a validated `client-round` dispatches `imac-adapt-round`. No relay configuration or daemon was changed; no owner action requested.
