@@ -10,6 +10,7 @@ import ReaderView from '../ReaderView.jsx';
 import ReaderComposer from '../ReaderComposer.jsx';
 import ReaderReferenceShelf from '../ReaderReferenceShelf.jsx';
 import { formatWorkDate, readingMinutes } from '../readerWork.js';
+import { ReaderPaperSwitch, ReaderPhoneBack } from '../parts/ReaderPhoneChrome.jsx';
 import {
   OfflineStrip, ReaderCuratorPage, ReaderFatal, ReaderNotice,
   ReaderTopicIndex, ReaderWorkRow, ReaderWorksIndex,
@@ -41,8 +42,11 @@ export default function ReaderPhoneLayout({
   const goHome = () => { setAllWorksOpen(false); actions.setTopic('all'); };
   const openShelf = (topic) => { setAllWorksOpen(topic === 'all'); actions.setTopic(topic); };
   // A shelf is a page inside Reading Room, not a second global navigation stack.
-  // Work, editor and modal Back retain their existing owners above this layer.
-  useDismissLayer(!activeWork && !compose, atRoot ? actions.exitToMain : goHome);
+  // Back steps one page toward the home and stops there: Exit Verse in the
+  // Command Panel is the only way out (owner, 23 Oct). A work keeps history
+  // Back, so a work opened from Main still returns to Main. The editor and
+  // modals keep their own Back above this layer.
+  useDismissLayer(!compose, activeWork ? () => window.history.back() : atRoot ? null : goHome, atRoot);
   useReaderPosition({ mainRef: focusRefs.mainRef, enabled: true,
     scope: `${verse.verseId}:${server.runtime?.viewer?.subaccountId || ''}:${layout}`,
     route: compose ? `compose:${compose.work?.id || 'new'}` : activeWork ? `work:${activeWork.id}`
@@ -61,6 +65,8 @@ export default function ReaderPhoneLayout({
   const roomsHome = <>
     {title('Reading room', archiveTitle)}
     <p className="rd-phone-description">{archiveDescription}</p>
+    {/* The featured (or latest) work leads the room, above its Rooms (owner, 23 Oct). */}
+    {lead && <section className="rd-room-desk"><h2>On the desk</h2><ReaderWorkRow work={lead} ctx={phoneWorkRowCtx} /></section>}
     <section className="rd-room-destinations" aria-label="Rooms">
       <h2>Rooms</h2>
       <button type="button" onClick={() => openShelf('all')}><Library aria-hidden="true" size={18} /><span>All works</span><ChevronRight aria-hidden="true" size={18} /></button>
@@ -73,7 +79,6 @@ export default function ReaderPhoneLayout({
         <span>{topic.topic}</span><small>{topic.count} {topic.count === 1 ? 'work' : 'works'}</small><ChevronRight aria-hidden="true" size={18} />
       </button>) : <p>{worksState === 'loading' ? 'Loading the shelves…' : 'Topics will appear here as works are published.'}</p>}
     </section>
-    {lead && <section className="rd-room-desk"><h2>On the desk</h2><ReaderWorkRow work={lead} ctx={phoneWorkRowCtx} /></section>}
   </>;
   const editionHome = <>
     {lead && worksState !== 'failed' ? <section className="rd-edition-lead" aria-labelledby="rd-edition-title">
@@ -98,7 +103,7 @@ export default function ReaderPhoneLayout({
     if (activeWork) return <ReaderView work={activeWork} resources={attachedResources} phoneReading
       resourcesLoading={resourcesState === 'loading'} onBack={actions.closeWork}
       onShare={activeWork.archivedAt ? null : actions.shareWork} onOpenResource={actions.openResource}
-      paperMode={paperMode} onTogglePaper={setPaperMode} onOpenProfile={actions.openProfile}
+      paperMode={paperMode} onTogglePaper={setPaperMode} onOpenProfile={actions.openProfile} verseTitle={verseTitle}
       onEdit={capabilities.canManageWorks ? actions.beginCompose : null} onFeature={capabilities.canManageWorks ? actions.featureWork : null}
       onArchive={capabilities.canManageWorks ? actions.requestArchive : null} onRestore={capabilities.canManageWorks ? actions.requestRestore : null}
       onDelete={capabilities.canManageWorks ? actions.requestDelete : null} onToggleSave={actions.toggleSave}
@@ -123,7 +128,9 @@ export default function ReaderPhoneLayout({
     data-reader-surface="true" data-reader-layout={layout} data-recipe="reader" data-field-reveal="contained"
     data-design-bound={resolvedDesignStyle ? 'true' : undefined} data-works-state={worksState}>
     <header className="rd-chrome">
+      {activeWork && !compose && <ReaderPhoneBack onBack={actions.closeWork} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
+      {activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
       <button type="button" className="rd-phone-menu" data-role="verse-command-launcher" aria-label="Open Verse menu"
         onClick={() => verse.emitIntent({ type: 'OPEN_COMMAND_PANEL', from: 'ReaderFrame', payload: {} })}><VerseCommandIcon /></button>
       {!room && <nav className="rd-nav" aria-label="Reader sections">

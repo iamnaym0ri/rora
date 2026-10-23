@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronRight, Hash, Search, X, RotateCcw, ChevronDown } from 'lucide-react';
 import VerseCommandIcon from '../../verseCommandIcon.jsx';
-import { useVerse } from '../../../../verseContext.js';
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
 import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
 import useVerseSystemBars from '../../../../platform/useVerseSystemBars.js';
@@ -19,7 +18,6 @@ import './channelHubPhone.css';
 export default function ChannelHubPhone({ rootRef, session, model, layoutId, designStyle,
   domain, wall, stage, context, composerState, attachmentAccess, messageActions,
   ownerSetupControl, onOpenCommand, onLoadRooms, onRetryRooms, onIntent, nowMs }) {
-  const { emitIntent } = useVerse();
   const scrollRef = useRef(null);
   const floorPosition = useRef(0);
   const [roomId, setRoomId] = useState(null);
@@ -29,10 +27,12 @@ export default function ChannelHubPhone({ rootRef, session, model, layoutId, des
   const inChannel = model.stageView === 'channel';
   const rooms = wall?.rooms || [];
   const selectedRoom = rooms.find(room => room.id === roomId) || rooms[0];
-  const exit = () => emitIntent?.({ type: 'EXIT_VERSE', from: 'ChannelHubPhone' });
+  // Back steps one page toward the floor and stops there: Exit Verse in the
+  // Command Panel is the only way out (owner, 23 Oct).
+  const atHome = !inChannel && !searchOpen;
   const back = () => session.renderedContext ? session.handleContext(null)
-    : searchOpen ? (setSearchOpen(false), setQuery('')) : inChannel ? session.goFloor() : exit();
-  useDismissLayer(!session.renderedContext, back);
+    : searchOpen ? (setSearchOpen(false), setQuery('')) : inChannel ? session.goFloor() : undefined;
+  useDismissLayer(!session.renderedContext, back, atHome);
   useVerseFieldReveal(rootRef, true);
   useVerseSystemBars(rootRef, true, designStyle);
   useLayoutEffect(() => {

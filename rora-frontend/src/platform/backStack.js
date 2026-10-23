@@ -15,10 +15,21 @@
  * a ref instead of re-registering on every render.
  */
 const dismissals = [];
+// A Verse's home is the bottom of its back stack: Back there does nothing,
+// because Exit Verse in the Command Panel is the only way out (owner, 23 Oct).
+// Its layer says so through `atHome`, asked at the moment Back is pressed.
+const homeChecks = new WeakMap();
 
-export function registerNativeDismiss(dismiss) {
+export function registerNativeDismiss(dismiss, atHome = null) {
   dismissals.push(dismiss);
+  if (atHome) homeChecks.set(dismiss, atHome);
   return () => { const i = dismissals.lastIndexOf(dismiss); if (i >= 0) dismissals.splice(i, 1); };
+}
+
+/** Whether a back press would go back a page: a layer is open and it is not a Verse home. */
+export function nativeBackGoesBack() {
+  const top = dismissals.at(-1);
+  return Boolean(top) && !homeChecks.get(top)?.();
 }
 
 export function dismissNativeTop() {

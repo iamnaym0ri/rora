@@ -8,17 +8,20 @@ import useDismissLayer from '../../../../platform/useDismissLayer.js';
 export default function ShowcasePhoneFrame({ model, emitIntent }) {
   const navigate = useNavigate();
   const atRoot = !model.workId && !model.composer && model.section === 'wall' && model.seriesKey === 'all';
+  // Back steps one page toward the wall and stops there: Exit Verse in the
+  // Command Panel is the only way out (owner, 23 Oct). A public wall has no
+  // panel, so its Back still returns to Main.
+  const atHome = atRoot && !model.isPublic;
   const back = () => {
     if (model.composer) model.closeCompose();
     else if (model.workId) model.backToWall();
     else if (model.seriesKey !== 'all') model.selectSeries(null);
     else if (!atRoot) model.goSection('wall');
     else if (model.isPublic) navigate('/main');
-    else emitIntent?.({ type: 'EXIT_VERSE', from: 'ShowcaseFrame' });
   };
-  useDismissLayer(true, back);
+  useDismissLayer(true, back, atHome);
   return <header className="sw-phone-chrome">
-    {model.isPublic && <button type="button" aria-label={atRoot ? 'Exit Verse' : 'Back'} onClick={back}><ArrowLeft size={20} aria-hidden="true" /></button>}
+    {model.isPublic && <button type="button" aria-label={atRoot ? 'Back to Main' : 'Back'} onClick={back}><ArrowLeft size={20} aria-hidden="true" /></button>}
     <span className="sw-phone-title">{model.verseName}</span>
     {model.isPublic
       ? model.canShare && <button type="button" aria-label="Share wall" onClick={() => void model.shareWall()}><Share size={20} aria-hidden="true" /></button>

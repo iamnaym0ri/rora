@@ -1500,6 +1500,7 @@
 .rd-threads { display: grid; gap: 16px; }
 .rd-thread { border-top: 1px solid var(--rdz-discussion-line, var(--rd-line)); padding-top: 16px; }
 .rd-thread header, .rd-reply header { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--rdz-discussion-dim, var(--rd-faint)); }
+:is(.rd-thread, .rd-reply) .rora-comment-edited { color: var(--rdz-discussion-dim, var(--rd-faint)); }
 .rd-comment-author { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .rd-comment-avatar { display: inline-grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: var(--rd-line); }
 .rd-comment-avatar img { width: 100%; height: 100%; object-fit: cover; }

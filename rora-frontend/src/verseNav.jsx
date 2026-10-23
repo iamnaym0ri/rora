@@ -34,6 +34,9 @@ import {
 import useMobileViewport from "./main/mobile/useMobileViewport.js";
 import useKeyboardInset from "./main/mobile/useKeyboardInset.js";
 import useBodyScrollLock from "./main/mobile/useBodyScrollLock.js";
+import { useSwipeBack } from "./main/mobile/swipeGestures.js";
+import { dismissNativeTop, nativeBackGoesBack } from "./platform/backStack.js";
+import { rememberVerseLeft, verseEntryIndex } from "./platform/verseHistory.js";
 // AESTHETIC PHONE — Phase 1. Runtime-owned phone shell for the Aesthetic
 // Verse. Mounted ONLY when `normalizedVerseName === "aesthetics"` and the
 // phone viewport hook reports a phone. It does not import Main chrome, the
@@ -551,6 +554,13 @@ export default function VerseNav() {
   const overviewIntentHandledRef = useRef("");
   const prevTabletSectionRef = useRef(null);
   const explicitVerseExitRef = useRef(false);
+  // Where this Verse began in history. Once it is left, Back on the screen it
+  // left to skips every entry it added (platform/verseHistory.js).
+  const verseEntryIndexRef = useRef(undefined);
+  if (verseEntryIndexRef.current === undefined) verseEntryIndexRef.current = verseEntryIndex();
+  useEffect(() => () => {
+    if (explicitVerseExitRef.current) rememberVerseLeft(verseEntryIndexRef.current);
+  }, []);
   const deepLinkReturnRef = useRef(createActiveDeepLinkReturn(resolveDeepLinkOrigin(state)));
 
   // Keep local routeState in sync when navigation updates location.state
@@ -787,6 +797,7 @@ export default function VerseNav() {
 
   const exitFailedVerseEntry = useCallback(() => {
     if (returnToDeepLinkOrigin()) return;
+    explicitVerseExitRef.current = true;
     navigate("/main/verses", {
       replace: true,
       state: { entryFailed: true, fromVerse: verseName },
@@ -1040,6 +1051,20 @@ export default function VerseNav() {
       window.removeEventListener("popstate", onPopState);
     };
   }, [commandPanelRouteLockEnabled, returnToDeepLinkOrigin]);
+
+  // Owner, 23 Oct: on a phone, a swipe right from the left edge of a
+  // self-Verse page is its Back, one page at a time exactly as the hardware
+  // Back steps, and it stops at the Verse's home, where Exit Verse in the
+  // Command Panel is the only way out. The page follows the finger, slides
+  // away, and the page before it returns from the left (swipeGestures.js).
+  // Overlays and Focus reading are dialogs, so a swipe never starts on them.
+  const verseSwipePage = useCallback(() => (nativeBackGoesBack() ? verseRuntimeRef.current : null), []);
+  useSwipeBack({
+    enabled: isVersePhone && commandPanelRouteLockEnabled,
+    element: verseSwipePage,
+    onBack: dismissNativeTop,
+    stays: () => true,
+  });
 
   // ── Verse settings (theme, accent, feed defaults, etc.) ──
   const [verseSettings, setVerseSettings] = useState({});

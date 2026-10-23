@@ -36,6 +36,7 @@ import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { dismissNativeTop, escapeTopModal } from './backStack.js';
 import { historyBackAction } from './historyBack.js';
+import { backPastLeftVerse } from './verseHistory.js';
 import { createFullscreenBackDismiss } from './fullscreenBack.js';
 import { suspendRealtime, resumeRealtime } from '../main/lib/roraRealtimeAdapter.js';
 
@@ -336,6 +337,11 @@ export default function NativePlatformBridge() {
       // Only when nothing is open does back mean "one step of history".
       if (dismissNativeTop()) return;
       if (escapeTopModal()) return;
+      // The screen a Verse was left to steps back past that Verse's entries,
+      // never into it again (verseHistory.js, owner 23 Oct).
+      const pastVerse = backPastLeftVerse();
+      if (pastVerse?.delta) { window.history.go(pastVerse.delta); return; }
+      if (pastVerse?.minimize) { void App.minimizeApp(); return; }
       // An entry with no history index (a self-Verse's back guard) is not the
       // start of history (historyBack.js): it minimized Rora from every Verse.
       if (historyBackAction(window.history.state, window.history.length) === "back") current.current.navigate(-1);

@@ -8,6 +8,7 @@
 // It receives the already-authorized grouped model from `ReaderArchiveHost`.
 
 import { useRef } from 'react';
+import useDismissLayer from '../../../../platform/useDismissLayer.js';
 import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
 import useVerseSystemBars from '../../../../platform/useVerseSystemBars.js';
 import {
@@ -21,6 +22,7 @@ import useReaderPosition from "../useReaderPosition.js";
 import ReaderComposer from "../ReaderComposer.jsx";
 import ReaderReferenceShelf from "../ReaderReferenceShelf.jsx";
 import ReaderView from "../ReaderView.jsx";
+import { ReaderPaperSwitch, ReaderPhoneBack } from "../parts/ReaderPhoneChrome.jsx";
 import {
   OfflineStrip, ReaderCuratorCard, ReaderCuratorPage, ReaderFatal, ReaderFeaturedCard,
   ReaderNoteBoard, ReaderNotice, ReaderSetupPanel, ReaderTopicIndex, ReaderWorkRow,
@@ -77,6 +79,11 @@ export default function ReaderInkArchiveRoot({
   const isFirstRun = !preview && nav.section === "archive" && nav.topic === "all"
     && worksState === "empty" && works.length === 0;
   const suggestedTopics = topicPresets.slice(0, 3);
+  // On a phone, Back steps one page toward the archive home through Reader's
+  // own history and stops there: Exit Verse in the Command Panel is the only
+  // way out (owner, 23 Oct). The editor and modals keep their own Back.
+  const atHome = nav.section === "archive" && nav.topic === "all" && !activeWork;
+  useDismissLayer(isPhone && !compose, atHome ? null : () => window.history.back(), atHome);
 
   const focusMain = () => {
     const node = focusRefs.mainRef.current;
@@ -88,7 +95,9 @@ export default function ReaderInkArchiveRoot({
   // title is gone — the title itself is now the identity.
   const renderChrome = () => (
     <div className="rd-chrome">
+      {isPhone && activeWork && !compose && <ReaderPhoneBack onBack={actions.closeWork} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
+      {isPhone && activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
       {isPhone && <button type="button" className="rd-phone-menu" data-role="verse-command-launcher"
         onClick={() => verse.emitIntent({ type: "OPEN_COMMAND_PANEL", from: "ReaderFrame", payload: {} })} aria-label="Open Verse menu">
         <VerseCommandIcon />
@@ -402,6 +411,7 @@ export default function ReaderInkArchiveRoot({
           onDelete={capabilities.canManageWorks ? actions.requestDelete : null}
           onOpenProfile={actions.openProfile}
           onToggleSave={actions.toggleSave}
+          verseTitle={verseTitle}
           savePending={pending[`save-work:${activeWork.id}`] === true}
           discussion={discussion}
           mutationPending={activeMutationPending} />
