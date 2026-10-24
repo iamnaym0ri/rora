@@ -455,8 +455,10 @@ export default function Verse({ payload }) {
     && (channelPhone || showcasePhone || (inkPhone && overlay?.props?.sheet === 'designCustomize'));
   const readerOverlay = commandPage || readerStudio || readerDesign;
   const dismissOverlay = () => {
-    if (commandPage && commandBackRef.current) commandBackRef.current();
-    else emitIntent({ type: 'CLOSE_OVERLAY', from: 'VerseLayerBack' });
+    if (commandPage && commandBackRef.current) {
+      // The phone Command Panel's index is left only by its own button.
+      if (!commandBackRef.current.atIndex) commandBackRef.current();
+    } else emitIntent({ type: 'CLOSE_OVERLAY', from: 'VerseLayerBack' });
   };
   const dismissOverlayRef = useRef(dismissOverlay);
   dismissOverlayRef.current = dismissOverlay;
@@ -538,7 +540,8 @@ export default function Verse({ payload }) {
   // A hardware back press closes the open overlay (Command Panel, Design
   // Studio, an action sheet) through the same intent Escape and the backdrop
   // use, before the router is asked to leave the Verse.
-  useDismissLayer(Boolean(overlay?.type), () => dismissOverlayRef.current());
+  useDismissLayer(Boolean(overlay?.type), () => dismissOverlayRef.current(),
+    () => commandPage && commandBackRef.current?.atIndex === true);
 
   let OverlayNode = null;
 

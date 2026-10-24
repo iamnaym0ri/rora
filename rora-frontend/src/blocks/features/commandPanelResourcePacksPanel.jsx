@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
-  ArrowLeft,
+  ChevronLeft,
   CheckCircle2,
   Download,
   File as FileIcon,
@@ -209,7 +209,7 @@ export default function CommandPanelResourcePacksPanel({ onClose, onImported }) 
         <div className="v-command-panel-resource-pack-preview" data-role="resource-pack-preview" data-pack-slug={selectedSlug}>
           <div className="v-command-panel-resource-pack-preview-head">
             <button type="button" className="v-command-panel-resource-iconbtn" onClick={backToList} data-role="resource-pack-back">
-              <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" /> All packs
+              <ChevronLeft size={14} strokeWidth={2} aria-hidden="true" /> All packs
             </button>
           </div>
 

@@ -42,7 +42,6 @@
   .rd-ink .rd-block { margin-bottom: 28px; }
   .rd-ink .rd-sec.major h2 { font-size: 24px; }
   .rd-ink .rd-feat-heading { margin-bottom: 12px; }
-  .rd-ink .rd-feat-heading .mk { display: none; }
   .rd-ink .rd-feat { grid-template-columns: 1fr; gap: 12px; }
   .rd-ink .rd-featc { min-height: 0; padding: 18px; }
   .rd-ink .rd-featc .star { display: none; }
@@ -313,4 +312,65 @@
 @media (max-width: 599.98px) and (prefers-reduced-motion: reduce) {
   :is(.rd-ink, .rd-reader-phone) .main-mobile-sheet.rd-discussion-sheet,
   :is(.rd-ink, .rd-reader-phone) .main-mobile-sheet-layer > .main-mobile-scrim { animation: none; }
+}
+
+/* Stage 2 (owner, 23 Oct): the phone Command Panel in every Verse, and the
+ * Ink Archive's own notes. */
+@media (max-width: 599.98px) {
+  /* "Command Panel" in the panel's own title type, centred. Its >_ button
+   * stands where the Verse header's does, lit while the panel is open, and is
+   * the only way in or out; a page inside the panel adds a bare < at the
+   * start. */
+  .rd-command-page .v-command-panel-head {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px;
+    box-sizing: border-box; min-height: 56px; padding: 6px 12px;
+  }
+  .rd-command-page .v-command-panel-head > .rd-command-name {
+    grid-column: 2; grid-row: 1; text-align: center; color: var(--rd-tx);
+    font: 600 21px/1.2 "Space Grotesk", "Inter", system-ui, sans-serif; letter-spacing: -.01em;
+  }
+  .rd-command-page .v-command-panel-head > .rd-command-back {
+    grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 0; background: transparent; color: var(--rd-tx); cursor: pointer;
+  }
+  .rd-command-page .v-command-panel-head > .rd-command-toggle {
+    grid-column: 3; grid-row: 1; box-sizing: border-box; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--rd-tx); border-radius: 50%; background: var(--rd-tx); color: var(--rd-bg); cursor: pointer;
+  }
+  .rd-command-page .v-command-panel-head > .v-command-panel-search { grid-column: 1 / -1; grid-row: 2; }
+  /* Exit Verse leaves the Verse: a danger border says so. */
+  .rd-command-page .v-command-panel-section-btn.v-command-panel-index-exit { border: 1px solid color-mix(in srgb, var(--rora-danger, #d14b4b) 42%, transparent); }
+
+  /* Focus: the page-turn chevrons sit in the middle of their buttons. */
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-page-turner button {
+    justify-content: center; width: 44px; min-width: 44px; padding: 0; gap: 0;
+  }
+
+  /* Ink Archive: the curator's notes fill the room beside the archive's
+   * title, subtitle and curator, as tall as they are, with a clean gap. */
+  .rd-ink .rd-mast:has(> .rd-note-square) { display: grid; grid-template-columns: minmax(0, max-content) minmax(112px, 1fr); column-gap: 20px; align-content: start; }
+  .rd-ink .rd-mast:has(> .rd-note-square) > :not(.rd-note-square) { grid-column: 1; justify-self: start; }
+  .rd-ink .rd-mast > .rd-note-square { grid-column: 2; grid-row: 1 / span 3; justify-self: stretch; width: 100%; }
+  .rd-note-square {
+    box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; align-self: stretch; gap: 6px;
+    min-width: 0; min-height: 112px; margin: 0; padding: 10px 12px; overflow: hidden;
+    border: 1px solid var(--rd-line-s); border-radius: 12px; background: var(--rd-panel); color: var(--rd-tx);
+    text-align: center; font: inherit;
+  }
+  /* Its title heads the box; only the note is centred in the room below. */
+  .rd-note-square-label {
+    display: flex; align-items: center; gap: 5px; padding-bottom: 7px; border-bottom: 1px solid var(--rd-line);
+    color: var(--rd-brass); font: 600 10px/1 var(--rd-mono); letter-spacing: .12em; text-transform: uppercase;
+  }
+  .rd-note-square > p {
+    margin: auto 0; color: var(--rd-tx); font: 13px/1.4 var(--rd-serif);
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  }
+  .rd-note-square.is-empty { gap: 8px; }
+  .rd-note-square.is-empty > p { color: var(--rd-dim); font: 12px/1.35 var(--rd-ui); -webkit-line-clamp: 3; }
+
+  /* Featured carries its yellow star. */
+  .rd-ink .rd-feat-heading .mk { display: inline-grid; place-items: center; order: 1; color: #f5c542; }
+  .rd-ink .rd-feat-heading .mk svg { width: 20px; height: 20px; }
+  .rd-ink .rd-feat-heading h2 { gap: 10px; }
 }

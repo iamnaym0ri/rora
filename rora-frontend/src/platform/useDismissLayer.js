@@ -15,6 +15,8 @@ import { registerNativeDismiss } from "./backStack.js";
  *
  * `atHome` marks a Verse frame's layer while it stands on the Verse's home:
  * Back is absorbed there, and the edge swipe does not start (backStack.js).
+ * It may be a function, asked when Back is pressed, for a home whose state
+ * lives in a child (the phone Command Panel's index).
  */
 export function useDismissLayer(open, onDismiss, atHome = false) {
   const handlerRef = useRef(onDismiss);
@@ -23,7 +25,8 @@ export function useDismissLayer(open, onDismiss, atHome = false) {
   homeRef.current = atHome;
   useEffect(() => {
     if (!open) return undefined;
-    return registerNativeDismiss(() => { handlerRef.current?.(); }, () => homeRef.current);
+    return registerNativeDismiss(() => { handlerRef.current?.(); },
+      () => (typeof homeRef.current === "function" ? homeRef.current() : homeRef.current));
   }, [open]);
 }
 

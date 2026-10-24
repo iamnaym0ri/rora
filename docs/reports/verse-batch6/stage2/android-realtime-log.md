@@ -47,3 +47,21 @@ Each entry: the ask (owner's words), the change, the files, the APK sha256, the 
 **APK.** `s2-r3-reader-work-e.apk` sha256 `98f31a39a0ac7fcb9b751e7878b6d0c27d8c0d85b46be9a463fb8fd2c5a47a79`, in place; account 30, 7 drafts / 0 actions, journal exact across every install.
 
 **Owner verdict.** Accepted by moving on to the next round.
+
+## Round 3
+
+### 3.1 The phone Command Panel, Reader chevrons, MyArchive notes (23 Oct)
+
+**Ask.** "replace all back buttons in reader verse regardless of layout from the '<-' icon to just '<'"; in the Command Panel, in every Verse, "instead of displaying the verse title it should say command panel ... in its native command panel font ... always centered", no Back or swipe out of it, "the command panel button should act as the entry and exit ... heighlight to light", "when in a page within the command panel the add a back button and the swipe right"; Exit Verse "a danger red border" ("make the border subtler"); Focus: "the < and > icons arent centered inside their buttons"; MyArchive: the notes "only shown in the curator profile" move into the Verse info beside the subtitle and metadata, "symetrical ... a nice empty state", then "rectangular to take up as much space ... a nice clean gap", "center the contents", "have the notes title ... uptop, only the notes content gets centered", "dont make the notse square clickable"; "a yellow star icon next to the Featured title", then "on the right side"; "add a word limit to the note ... just a sentance".
+
+**Change.**
+- Reader: every `ArrowLeft` back is `ChevronLeft` (work bar, Broadsheet back, Command Panel "All packs").
+- Phone Command Panel (`commandPanelBlock.jsx`, shared by Reader, Showcase and Channel Hub phone pages): "Command Panel" centred in Space Grotesk; the `>_` toggle (`VerseCommandIcon`) at the Verse header's position, lit (the Verse text colour), closes it; no Back on the index; a bare `<` on a page inside it. The index is the panel's home: `commandBackRef.current.atIndex`, read by `Verse.jsx` for Back and for the edge swipe (`useDismissLayer`'s `atHome` may be a function). Exit Verse has a 42% danger border.
+- Focus page-turn chevrons are centred (44px, no padding).
+- Ink Archive phone: `ReaderNoteSquare` (static `<aside>`, first note, centred, "Notes" header with a hairline; empty: "No notes from the curator yet" / "Pin a note for your readers") fills the masthead's free width with a 20px gap; the Curator page no longer carries the phone notes. The Featured star shows, yellow, after the title. Notes are written up to 90 characters (`READER_NOTE_MAX`, client only; the server bound is unchanged).
+
+**Checks.** Freeze 9603/9603, CP contract 18/18, legal integrity, bundle guard 0 findings; platform and contract suites unchanged from the baseline. On the A16: panel name 64,51 256×25 centred, toggle 328,42 44×44 lit; index holds on Back and swipe; a section shows `<` 12,42; swipe returns to the index; the toggle closes the panel; Artwork (light) the same; Focus chevrons dx 0 dy 0; notes box 183–364 × 181–293 beside "Curated by" (163), static; star 103–123 after "Featured" (20–93).
+
+**APK.** `s2-r4-panel-h.apk` sha256 `aa9c13b0d93705d9d3e9789cf9226667f12cea6e545f1e31d033f69801aa15eb`, in place; account 30, 7 drafts / 0 actions, journal exact.
+
+**Owner verdict.** Accepted by moving on to the Broadsheet round.

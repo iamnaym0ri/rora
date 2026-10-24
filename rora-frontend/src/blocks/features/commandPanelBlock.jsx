@@ -28,7 +28,7 @@ import {
 } from "../../commandRegistry.js";
 import {
   Activity,
-  ArrowLeft,
+  ChevronLeft,
   BarChart3,
   FolderOpen,
   Gauge,
@@ -60,6 +60,7 @@ import {
   normalizeCommandResult,
 } from "../../commands/commandResult.js";
 import { emitResultSignal, reportCommandResult } from "../../commands/commandResultReporter.jsx";
+import VerseCommandIcon from "./verseCommandIcon.jsx";
 import { emitCommandResultTelemetry } from "../../commands/operationalTelemetry.js";
 import {
   handlerFor,
@@ -560,9 +561,13 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   }, [emitIntent, guardPage, phonePage, phoneSection]);
   useEffect(() => {
     if (!phonePage || !commandBackRef) return undefined;
-    commandBackRef.current = goBack;
+    // The panel's index is its own home: Back and the edge swipe stop there,
+    // and only the Command Panel button closes it (owner, 23 Oct).
+    const back = () => goBack();
+    back.atIndex = !phoneSection;
+    commandBackRef.current = back;
     return () => { commandBackRef.current = null; };
-  }, [phonePage, commandBackRef, goBack]);
+  }, [phonePage, commandBackRef, goBack, phoneSection]);
 
   const exitVerse = useCallback(() => {
     guardPage(() => emitIntent({
@@ -898,8 +903,12 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       aria-label={panelTier === PANEL_TIER.OPERATOR ? "Verse command panel" : "Verse menu"}
     >
       <div className="v-command-panel-head">
-        {phonePage && <button type="button" className="rd-btn" onClick={goBack} aria-label={phoneSection ? 'Back to Verse menu' : 'Back to Verse'}><ArrowLeft size={20} aria-hidden="true" /></button>}
-        {phonePage && <div className="rd-command-name">{rawPayload?.verse?.name || rawPayload?.verse?.compiled_payload?.name || 'Verse menu'}</div>}
+        {/* Stage 2 (owner, 23 Oct): on a phone the page is named Command Panel
+            in every Verse, centred. Its index has no Back; a page inside it
+            has a bare <. The lit >_ button at the far right closes it. */}
+        {phonePage && phoneSection && <button type="button" className="rd-command-back" onClick={goBack} aria-label="Back to Command Panel"><ChevronLeft size={28} strokeWidth={2} aria-hidden="true" /></button>}
+        {phonePage && <div className="rd-command-name">Command Panel</div>}
+        {phonePage && <button type="button" className="rd-command-toggle" onClick={close} aria-pressed="true" aria-label="Close Command Panel"><VerseCommandIcon /></button>}
         <span className="v-command-panel-head-glyph" aria-hidden="true">
           {panelTier === PANEL_TIER.OPERATOR
             ? <Terminal size={17} strokeWidth={2} />

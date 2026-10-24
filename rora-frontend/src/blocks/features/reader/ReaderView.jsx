@@ -18,7 +18,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft, Send as Share2, BookOpen, ExternalLink, FileText, Link2, File, Image as ImageIcon,
+  Send as Share2, BookOpen, ExternalLink, FileText, Link2, File, Image as ImageIcon,
   Newspaper, Quote, Lock, Users,
   PenLine, Archive, RotateCcw, Loader2, Bookmark, ChevronLeft, ChevronRight,
   MessageCircle, Trash2, User, MoreHorizontal, Star, X, Flag,
@@ -502,7 +502,7 @@ export default function ReaderView({
             scroll depth rather than only at the top of the reading surface. */}
         {!phoneReading && <div className="rd-rv-bar" data-role="reader-view-bar">
           <button type="button" className="rd-rv-back" data-role="reader-back" aria-label={phoneReading ? "Back" : undefined} onClick={() => focusMode ? changeFocus(false) : onBack?.()}>
-            <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" /> {!phoneReading && backLabel}
+            <ChevronLeft size={15} strokeWidth={1.8} aria-hidden="true" /> {!phoneReading && backLabel}
           </button>
           <span className="sp" />
           {work.archivedAt ? <span className="rd-vis private rd-rv-archived">

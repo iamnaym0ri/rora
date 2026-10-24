@@ -17,6 +17,9 @@ import { ExternalLink, Loader2, PenLine, Plus, X, Check } from "lucide-react";
 import ReaderDialog from "../ReaderDialog.jsx";
 import { READER_CURATOR_LIMITS } from "../useReaderRuntime.js";
 import { ReaderAvatarEditor, linkHost, readerAvatarSrc } from "./ReaderParts.jsx";
+// A curator note is one sentence: it has to read whole in the phone archive's
+// notes box beside the title (owner, 23 Oct).
+const READER_NOTE_MAX = 90;
 
 export default function ReaderOverlays({ presentation, actions, works, verseTitle }) {
   const { discard, confirmAction, identityEditor, curatorEditor, profileOverlay, textNote } = presentation;
@@ -64,10 +67,11 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
               onChange={(event) => actions.setIdentityEditor({ ...identityEditor, title: event.target.value })} />
           </div>
           <fieldset className="rd-cattach">
-            <legend className="cl">Notes <span className="opt">up to 7 short notes</span></legend>
+            {/* One sentence each, so a note reads whole in the phone's notes box (owner, 23 Oct). */}
+            <legend className="cl">Notes <span className="opt">up to 7, one sentence each</span></legend>
             {(identityEditor.notes || []).map((note, index) => (
               <div className="rd-clinkrow" key={note.id || index}>
-                <textarea className="rd-cinput" maxLength={500} value={note.text} disabled={identityEditor.busy}
+                <textarea className="rd-cinput" maxLength={READER_NOTE_MAX} value={note.text} disabled={identityEditor.busy}
                   aria-label={`Note ${index + 1}`}
                   onChange={(event) => actions.setIdentityEditor({ ...identityEditor,
                     notes: identityEditor.notes.map((row, i) => i === index ? { ...row, text: event.target.value } : row),

@@ -25,7 +25,7 @@ import ReaderView from "../ReaderView.jsx";
 import { ReaderPaperSwitch, ReaderPhoneBack } from "../parts/ReaderPhoneChrome.jsx";
 import {
   OfflineStrip, ReaderCuratorCard, ReaderCuratorPage, ReaderFatal, ReaderFeaturedCard,
-  ReaderNoteBoard, ReaderNotice, ReaderSetupPanel, ReaderTopicIndex, ReaderWorkRow,
+  ReaderNoteBoard, ReaderNoteSquare, ReaderNotice, ReaderSetupPanel, ReaderTopicIndex, ReaderWorkRow,
   ReaderWorksIndex,
 } from "../parts/ReaderParts.jsx";
 // Track A / A2a — outreach draft preview mode (null for every live archive).
@@ -246,6 +246,7 @@ export default function ReaderInkArchiveRoot({
             <span className="sep" aria-hidden="true" /><span>{referenceCountKnown ? `${stats.references} references loaded` : "Counting references…"}</span>
           </p>
         )}
+        {isPhone && <ReaderNoteSquare notes={notes} canEditNotes={capabilities.canEditNotes} />}
       </header>
       {isFirstRun ? (
         <section className="rd-first rd-ink-first" data-role="reader-first-run" data-owner={capabilities.canManageWorks ? "true" : "false"}
@@ -325,7 +326,6 @@ export default function ReaderInkArchiveRoot({
         countsKnown={countsKnown}
         referenceCountKnown={referenceCountKnown}
       />
-      {isPhone && <ReaderNoteBoard notes={notes} canEditNotes={capabilities.canEditNotes} onEdit={actions.openIdentityEditor} />}
     </div>
   );
 
