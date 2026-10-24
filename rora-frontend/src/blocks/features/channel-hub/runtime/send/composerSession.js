@@ -121,8 +121,8 @@ export function createComposerSession({
     cancel() { return controller.cancel(); },
     abandon() { return controller.abandon(); },
     selectFiles(files) { return controller.selectAttachments(files); },
-    removeAttachment() { return controller.removeAttachment(); },
-    retryAttachment() { return controller.retryAttachment(); },
+    removeAttachment(id) { return controller.removeAttachment(id); },
+    retryAttachment(id) { return controller.retryAttachment(id); },
 
     dispose() {
       if (disposed) return;

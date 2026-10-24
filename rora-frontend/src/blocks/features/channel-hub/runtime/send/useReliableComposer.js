@@ -89,8 +89,8 @@ export function useReliableComposer({
       }
       return sessionRef.current?.selectFiles([file]);
     },
-    removeAttachment: () => sessionRef.current?.removeAttachment(),
-    retryAttachment: () => sessionRef.current?.retryAttachment(),
+    removeAttachment: (id) => sessionRef.current?.removeAttachment(id),
+    retryAttachment: (id) => sessionRef.current?.retryAttachment(id),
   }), []);
 
   return { composer: snapshot, actions, observeCanonicalStage };

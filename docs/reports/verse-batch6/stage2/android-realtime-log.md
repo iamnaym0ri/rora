@@ -83,3 +83,37 @@ Each entry: the ask (owner's words), the change, the files, the APK sha256, the 
 **APK.** `s2-r5-broadsheet.apk` sha256 `4baeb9949eb6e453a8ef79552daf966bb9a18d312389ae2c3be6baa4dcd106e4`, in place; account 30, 7 drafts / 0 actions, journal exact.
 
 **Owner verdict.** Accepted by moving on to Channel Hub.
+
+## Round 5
+
+### 5.1 Channel Hub: the Floor, the channel row, the composer and the GIF sheet (24 Oct)
+
+**Ask.** On MY HANGOUT SPOT's Floor: "center those rooms on the x axis and allow for swiping left and right on the floor to switch between rooms". In a channel, the row of Channels, People, Material and References "in its own container, thin border and border radius to make the container a pill", "each an icon prepended", "the highlighted one should be in its own container, same pill like shape", spaced "to cleanly separate all 4", like Main's Joined / Library / Owned / Create, following the Verse's Studio colours. The input: "when selected it should highlight the entire container that holds the input feild, photo picker and gif selector and the send button in a thin border". The GIF picker: height kept to 80%, centred, the GIFs "even 2 row squares", then "instead of an overlay ... a half overlay that comes from the bottom like a comment section, do this for every verse that has the gif picker".
+
+**Change.**
+- Floor (`presentation/ChannelHubPhone.jsx`, switchboard mode): the room tabs are centred (auto margins, so a long strip still starts at its first room and scrolls). A sideways swipe on the Floor moves to the next or previous room with Main's hub gesture (`trackSidewaysSwipe`: the rooms lean with the finger, 0.12 resistance at the ends, 70px or a 35px flick); the open tab scrolls into view; a new room starts at its top. Off while searching.
+- Channel row: one 1px pill (Verse `--sbw-*` tokens) with Hash, Users, FolderOpen and BookMarked before the labels, spread evenly; the open page has its own pill that slides to the next (measured from the button, like Main's Verse hub tabs). People, Material and References open under the row (the context pane is now `docked`, not a modal sheet, its redundant title hidden); Channels returns to the channel, and from the channel to the Floor. Back and the edge swipe close a page to the channel first.
+- Composer: while the message field has focus, the whole field (text, photo, GIF, Send) takes a 1px border in the Verse text colour.
+- GIF picker (`main/messages/components/GifPickerModal.jsx` opt-in `sheet`, set by `SwitchboardComposerFrame.jsx` on a phone, so every Channel Hub layout): Main's `MobileBottomSheet` at half the screen, its handle lifts it to 80%; searching holds 80% with the field above the keyboard on the sheet's colour. Two even square tiles per row (`grid-auto-rows: max-content`, `object-fit: cover`), no scrollbar gutter. Main's DM picker passes no `sheet` and is unchanged. Only Channel Hub has a GIF picker among the Verses.
+
+**Checks.** Freeze 9603/9603, CP contract 18/18, bundle guard 0 findings; platform 248/249 and contracts 349/364, failures identical to the baseline. On the A16 (MY HANGOUT SPOT, account 30 as member): room tabs L62/R62; swipe Welcome → Media → Community and back, holds at Welcome; vertical scroll and Back on the Floor unchanged; row 12,96 360×51, highlight Channels 16+91 → People 107+76 → Material 183+83 → References 266+102, no label cut; People pane 157–784 under the row, non-modal; Back and edge swipe return to the channel; Channels → Floor; composer border `rgb(54,59,65)` → `rgb(234,237,243)` on focus; GIF sheet 398px (half) → 637px (80%) by the handle and with the keyboard, tiles 171×171 at 17 and 196; Back closes it.
+
+**APK.** `s2-r6-floor-d.apk` sha256 `fb686dbe5ece488ad82034c58155084e123a5dd35b43dd3b13e7c74c22ade088`, in place; account 30, 5 drafts / 0 actions: two Aesthetics comment drafts older than the 7-day recovery TTL expired on the first cold start; journal exact across the following installs.
+
+**Owner verdict.** Refined in 5.2 the same day.
+
+### 5.2 Channel Hub: a thinner channel row, image previews, several images per message (24 Oct)
+
+**Ask.** "The channels/people/material/reference container, make it thinner height wise and each section, when highlighted that container should have more padding on the sides but not enough to collide with the other ones." The input: "add image previews like in rora main and it should also be the same in look into, and also multi image selections as long as it doesnt surpass the limits". Asked how many, the owner chose "Up to 5 in one message", as in Main DMs.
+
+**Change.**
+- Channel row: 51 → 39px (32px pages, each still a 44px tap through `::before`); labels 11px as in Main's hub tabs, so the open page's pill has 11–12px either side and stays 11px clear of the next label.
+- Previews: the send controller keeps a local `blob:` URL per picked image (released on remove, replace and settle; never a server URL), and the composer shows Main's 104px tile: the picture, the upload bar along the bottom clear of the ×, a 32px rose × in the corner (44px tap), Retry centred, the error under the tile. PDFs and text files keep the name chip. Look Into already uses Main's composer, so it already previews.
+- Several images: the Android side is built behind `CHANNEL_HUB_ATTACHMENT_RELEASE.maxFiles` (`main/messages/lib/channelHubAttachmentRelease.js`, 1 until the server takes five; `attachmentRelease.js` is legal-bound and untouched). Once released: up to five picks in one send identity, each staged in its own slot (never reused within a send), previews in a row that scrolls sideways, one message carrying every attachment in order, a two-column grid in the message list, Look Into channel replies the same, and "Up to N attachments per message; X left out." when a pick is clipped. At 1 everything behaves as before (a new pick replaces the attachment; the file input is single).
+- Server contract for the five: `docs/reports/verse-batch6/stage2/contract-channel-hub-multi-attachment.md` (stage slot 0–15, message ordinal 0–4, the two CHECKs, `apply_channel_hub_message_send` taking a stage list, receipts). Its migration replaces the send function with a `DROP FUNCTION`: the owner's gate. Not posted: the relay is paused.
+
+**Checks.** Freeze 9603/9603, CP contract 18/18, bundle guard 0 findings; platform 248/249 and contracts 349/364, failures identical to the baseline; Channel Hub contracts 43/43 with the new `reliableMultiAttachment.contract.mjs` 7/7 (at a limit of five, plus the released hold at one). On the A16 (MY HANGOUT SPOT): row 39px, highlight 11–12px either side, the neighbour label 11px clear; a probe tile in the composer 104×104 with the × at the corner and the bar clear of it, three probe tiles at x 12/122/232 in a sideways row; the file input single at the released limit. No file was picked from the owner's account (a pick uploads at once).
+
+**APK.** `s2-r7-multi.apk` sha256 `4fccba0637058f64f6ea2e692c6a681802cea4efe80d3a4e7193d8c3f8d5f1c0`, in place; account 30, 6 drafts / 0 actions (the owner's own new #general draft kept, never sent), journal exact.
+
+**Owner verdict.** Accepted by moving on to Channel Hub message fixes.

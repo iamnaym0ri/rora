@@ -50,9 +50,38 @@
 .ch-phone-floor-head h1 { margin: 0; font: 600 28px/1.2 var(--sbw-font-ui); }
 .ch-phone-floor { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px 20px 24px; background: var(--sbw-wall); }
 .ch-phone-description { margin: 8px 0 22px; color: var(--sbw-text-dim); font-size: 15px; line-height: 1.55; }
-.ch-phone-room-tabs, .ch-phone-context-nav { display: flex; overflow-x: auto; flex: none; gap: 4px; padding: 4px 12px; border-bottom: 1px solid var(--sbw-line); }
-.ch-phone-room-tabs button, .ch-phone-context-nav button { flex: 0 0 auto; padding: 8px 12px; font-size: 14px; }
+/* The Floor's rooms sit centred; a strip too long for the screen still starts
+ * at its first room and scrolls. */
+.ch-phone-room-tabs { position: relative; display: flex; overflow-x: auto; flex: none; gap: 4px; padding: 4px 12px; border-bottom: 1px solid var(--sbw-line); }
+.ch-phone-room-tabs > :first-child { margin-inline-start: auto; }
+.ch-phone-room-tabs > :last-child { margin-inline-end: auto; }
+.ch-phone-room-tabs button { flex: 0 0 auto; padding: 8px 12px; font-size: 14px; }
 .ch-phone-room-tabs [aria-current=page] { box-shadow: inset 0 -2px var(--sbw-ember); }
+/* A channel's pages: one thin pill, each page with its icon, spread evenly;
+ * the open page has its own pill, which slides to the next (Main's Verse hub
+ * tabs). Painted from the Verse's own Studio colours. */
+.ch-phone .ch-phone-context-nav {
+  position: relative; isolation: isolate; flex: none; display: flex; align-items: center; justify-content: space-around; gap: 0;
+  margin: 4px 12px 10px; padding: 3px;
+  border: 1px solid var(--sbw-line-strong); border-radius: 999px;
+  background: color-mix(in srgb, var(--sbw-text) 3%, transparent);
+}
+.ch-phone .ch-phone-context-nav > button {
+  position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; height: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 0 10px; border-radius: 999px; color: var(--sbw-text-dim); font: 600 11px/1 var(--sbw-font-ui);
+  transition: color .24s ease;
+}
+/* The row is 40px tall; each page still takes a 44px tap. */
+.ch-phone .ch-phone-context-nav > button::before { content: ""; position: absolute; inset: -6px 0; }
+.ch-phone .ch-phone-context-nav > button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-phone .ch-phone-context-nav > button[aria-current=page] { color: var(--sbw-text); }
+.ch-phone-page-mark {
+  position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; width: var(--ch-page-w, 0px); translate: var(--ch-page-x, 0px) 0;
+  border: 1px solid color-mix(in srgb, var(--sbw-text) 16%, transparent); border-radius: 999px;
+  background: color-mix(in srgb, var(--sbw-text) 9%, transparent);
+  transition: translate .3s cubic-bezier(.32, .72, 0, 1), width .3s cubic-bezier(.32, .72, 0, 1);
+}
+.ch-phone-channel-body { position: relative; flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 .ch-phone-room { min-width: 0; }
 .ch-phone-room > header { display: flex; align-items: baseline; gap: 12px; margin: 20px 0 8px; }
 .ch-phone-room h2 { font-size: 20px; margin: 0; }
@@ -90,7 +119,11 @@
 .ch-phone .sbw-msglist { padding-inline: 16px; }
 .ch-phone .sbw-stage-foot { flex: none; max-height: 52%; overflow: auto; padding: 8px 12px; background: var(--sbw-stage); }
 .ch-phone .sbw-composer { min-width: 0; }
-.ch-phone .sbw-composer-field { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 4px; padding: 4px; border: 1px solid var(--sbw-line); border-radius: 16px; background: var(--sbw-panel); }
+.ch-phone .sbw-composer-field { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 4px; padding: 4px; border: 1px solid var(--sbw-line); border-radius: 16px; background: var(--sbw-panel); transition: border-color .16s ease; }
+/* While the message is being written, the whole field (text, photo, GIF and
+ * Send) takes one thin border in the Verse's text colour. */
+.ch-phone .sbw-composer-field:has(> .sbw-composer-input:focus) { border-color: var(--sbw-text); }
+.ch-phone .sbw-composer-field > .sbw-composer-input:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
 .ch-phone .sbw-composer-input { grid-column: 1 / -1; font-size: 16px; min-height: 44px; max-height: 100px; padding: 8px; border: 0; border-radius: 10px; }
 .ch-phone .sbw-composer-tools { position: static; transform: none; justify-content: flex-start; }
 .ch-phone .sbw-composer-field .sbw-composer-send { position: static; transform: none; width: 44px; height: 44px; }
@@ -99,9 +132,47 @@
   display: grid; place-items: center;
 }
 .ch-phone .sbw-composer-row { min-width: 0; }
+/* Stage 2 (owner, 24 Oct): a picked image previews above the field as Main's
+ * composer does: a 104px square, the image filling it, its remove in the
+ * corner and its upload along the foot. Name and status stay for screen
+ * readers; a failure says why under the square. */
+.ch-phone .sbw-attach-chip.has-preview {
+  position: relative; display: block; width: 104px; height: 104px; margin: 0 0 8px; padding: 0;
+  border: 1px solid var(--sbw-line); border-radius: 10px; overflow: visible; background: var(--sbw-sunken);
+}
+.ch-phone .sbw-attach-chip.has-preview > .sbw-attach-chip-thumb { width: 100%; height: 100%; border: 0; border-radius: 9px; }
+.ch-phone .sbw-attach-chip.has-preview > .sbw-attach-chip-main {
+  position: absolute; inset: auto 0 0; display: block; padding: 0 38px 6px 6px; pointer-events: none;
+}
+.ch-phone .sbw-attach-chip.has-preview :is(.sbw-attach-chip-name, .sbw-attach-chip-meta) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.ch-phone .sbw-attach-chip.has-preview .sbw-attach-chip-progress { height: 4px; margin: 0; background: rgba(0, 0, 0, .45); }
+.ch-phone .sbw-attach-chip.has-preview .sbw-attach-chip-error {
+  position: absolute; top: calc(100% + 10px); left: -6px; width: min(260px, 70vw); font-size: 12px; line-height: 1.35;
+}
+/* Several picks sit in one row that scrolls sideways, as in Main. */
+.ch-phone .sbw-attach-strip { margin: 0 0 8px; }
+.ch-phone .sbw-attach-strip.is-multiple { flex-direction: row; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.ch-phone .sbw-attach-strip.is-multiple::-webkit-scrollbar { display: none; }
+.ch-phone .sbw-attach-strip > .sbw-attach-chip { flex: none; margin: 0; }
+.ch-phone .sbw-attach-strip.is-multiple > .sbw-attach-chip:not(.has-preview) { width: 220px; }
+.ch-phone .sbw-attach-strip:has(.sbw-attach-chip-error) { padding-bottom: 40px; }
+.ch-phone .sbw-attach-chip.has-preview > .sbw-attach-chip-remove {
+  position: absolute; right: 0; bottom: 0; width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 0;
+  border: 0; border-radius: 10px 0 9px 0; background: rgba(0, 0, 0, .6); color: var(--sbw-rose, #d0708a);
+}
+.ch-phone .sbw-attach-chip.has-preview > .sbw-attach-chip-remove::before { content: ""; position: absolute; inset: -12px -12px 0 0; }
+.ch-phone .sbw-attach-chip.has-preview > .sbw-attach-chip-retry {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 44px; height: 44px; min-width: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: rgba(0, 0, 0, .6); color: #fff;
+}
 .ch-phone .sbw-composer-note { color: var(--sbw-text-dim); font-size: 12px; }
 .ch-phone .sbw-msg-media-image img { object-fit: contain; max-width: 100%; }
-.ch-phone .sbw-context { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; z-index: 3; padding-top: var(--verse-safe-top, 0px); background: var(--chdz-island, var(--sbw-panel)); color: var(--sbw-text); border-radius: 0; display: flex; }
+.ch-phone .sbw-msg-media-grid > .sbw-msg-media-image img { object-fit: cover; }
+/* People, Material and References open under the channel's row, which names them. */
+.ch-phone .sbw-context { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; z-index: 3; background: var(--chdz-island, var(--sbw-panel)); color: var(--sbw-text); border: 0; border-top: 1px solid var(--sbw-line); border-radius: 0; display: flex; }
+.ch-phone .sbw-context .sbw-context-head { display: none; }
 .ch-phone .sbw-context-close { min-width: 44px; min-height: 44px; }
 .ch-phone .sbw-context-title { font: 600 20px/1.3 var(--sbw-font-ui); letter-spacing: normal; text-transform: none; }
 .ch-phone .sbw-msg-edit { display: flex; flex-wrap: wrap; min-width: 0; width: 100%; }
@@ -122,15 +193,84 @@
 }
 .ch-phone .rora-msg-actions > summary.rora-msg-actions-trigger,
 .ch-phone .rora-msg-actions.is-compact > summary.rora-msg-actions-trigger { width: 44px; height: 44px; min-width: 44px; }
-.ch-phone .sbw-composer .main-gif-modal { position: fixed; top: var(--mobile-visible-top, 0px); bottom: auto; height: var(--mobile-visible-height, 100dvh); padding: max(8px, var(--verse-safe-top, 0px)) 12px 8px; align-items: center; }
-.ch-phone .sbw-composer .main-gif-modal-card { max-height: 100%; overflow: auto; background: var(--sbw-panel); color: var(--sbw-text); border-color: var(--sbw-line-strong); }
-.ch-phone .sbw-composer .main-gif-modal-card input { background: var(--sbw-sunken); color: var(--sbw-text); border-color: var(--sbw-line-strong); font-size: 16px; min-height: 44px; }
-.ch-phone .sbw-composer .main-gif-modal-card input::placeholder { color: var(--sbw-text-dim); }
-.ch-phone .sbw-composer .main-gif-modal-card header button { min-width: 44px; min-height: 44px; color: var(--sbw-text); background: var(--sbw-elevated); border-color: var(--sbw-line-strong); }
-.ch-phone .sbw-composer .main-gif-modal-card header button svg { color: inherit; stroke: currentColor; }
-.ch-phone .sbw-composer .main-gif-modal-foot small,
-.ch-phone .sbw-composer .main-gif-modal-card .main-empty-state { color: var(--sbw-text-dim); }
-.ch-phone .sbw-composer .main-gif-grid { min-height: 0; }
+/* Stage 2 (owner, 24 Oct): the GIF picker is a half sheet from the bottom,
+ * like a discussion. Its handle lifts it to 80% of the screen, never more; a
+ * search keeps that height while the keyboard is up. The GIFs are even
+ * squares, two to a row. */
+.ch-phone .main-mobile-sheet-layer {
+  position: fixed; inset: 0; z-index: 300; display: flex; align-items: flex-end; justify-content: center;
+  overflow: hidden; overscroll-behavior: none;
+}
+.ch-phone .main-mobile-sheet-layer > .main-mobile-scrim {
+  position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0;
+  background: rgba(0, 0, 0, .6); animation: ch-sheet-scrim .32s ease;
+}
+.ch-phone .main-mobile-sheet-layer.is-closing > .main-mobile-scrim { opacity: 0; animation: none; transition: opacity .18s ease; }
+.ch-phone .main-mobile-sheet-viewport {
+  position: absolute; inset: 0 0 auto; box-sizing: border-box; display: flex; align-items: flex-end; pointer-events: none;
+  height: var(--sheet-layout-height, 100%); padding-top: max(8px, var(--verse-safe-top, env(safe-area-inset-top, 0px)));
+}
+.ch-phone .main-mobile-sheet.main-gif-sheet {
+  pointer-events: auto; position: relative; z-index: 1; box-sizing: border-box;
+  display: flex; flex-direction: column; width: 100%; height: 50%; max-height: 80%; margin: 0;
+  padding: 0 16px max(8px, var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  border: 1px solid var(--sbw-line-strong); border-bottom: 0; border-radius: 22px 22px 0 0;
+  background: var(--sbw-panel); color: var(--sbw-text);
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, .45); overflow: hidden;
+  transition: transform .26s cubic-bezier(.32, .72, 0, 1), height .26s cubic-bezier(.32, .72, 0, 1);
+  animation: ch-sheet-rise .32s cubic-bezier(.32, .72, 0, 1);
+}
+.ch-phone .main-mobile-sheet.main-gif-sheet:is(.is-expanded, .is-keyboard-anchored) { height: 80%; }
+.ch-phone .main-mobile-sheet.main-gif-sheet.is-closing { animation: none; }
+.ch-phone .main-gif-sheet .main-mobile-sheet-handle {
+  align-self: center; display: grid; place-items: center; flex: none; width: 104px; min-width: 0; height: 28px; min-height: 0; padding: 0;
+  border: 0; background: transparent; touch-action: none; cursor: grab;
+}
+.ch-phone .main-gif-sheet .main-mobile-sheet-handle > span { display: block; width: 42px; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--sbw-text) 32%, transparent); }
+.ch-phone .main-gif-sheet .main-mobile-sheet-header { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 2px 8px; }
+.ch-phone .main-gif-sheet .main-mobile-sheet-header h2 { margin: 0; font: 600 17px/1.3 var(--sbw-font-ui); color: var(--sbw-text); }
+.ch-phone .main-gif-sheet .main-mobile-sheet-header .main-mobile-icon-btn {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--sbw-line-strong); border-radius: 50%; background: var(--sbw-elevated); color: var(--sbw-text);
+}
+.ch-phone .main-gif-sheet .main-mobile-sheet-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.ch-phone .main-gif-sheet .main-mobile-sheet-body > input {
+  flex: none; display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 16px;
+  border: 1px solid var(--sbw-line-strong); border-radius: 999px; background: var(--sbw-sunken); color: var(--sbw-text); font: 16px/1.2 var(--sbw-font-ui);
+}
+.ch-phone .main-gif-sheet .main-mobile-sheet-body > input::placeholder { color: var(--sbw-text-dim); opacity: 1; }
+.ch-phone .main-gif-sheet .main-mobile-sheet-body > input:focus { outline: none; border-color: var(--sbw-text); }
+/* Above the keyboard the search sits on the sheet's own colour (Main's
+ * toolbar halo is pure black); the second shadow fills the band beneath it,
+ * so no GIF shows past its rounded ends. */
+.ch-phone .main-gif-sheet .main-mobile-sheet-body > input[data-keyboard-toolbar="true"] { box-shadow: 0 0 0 8px var(--sbw-panel), 0 32px 0 32px var(--sbw-panel); }
+.ch-phone .main-gif-sheet .main-gif-grid {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  /* max-content rows: a scrolling grid has no free height, so auto rows
+   * would collapse to the tiles' minimum and stack them. */
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 8px; padding: 0;
+  scrollbar-width: none;
+}
+.ch-phone .main-gif-sheet .main-gif-grid::-webkit-scrollbar { display: none; }
+.ch-phone .main-gif-sheet .main-gif-tile {
+  display: block; width: 100%; height: auto; aspect-ratio: 1; min-height: 0; padding: 0; overflow: hidden;
+  border: 1px solid var(--sbw-line); border-radius: 12px; background: var(--sbw-sunken);
+}
+.ch-phone .main-gif-sheet .main-gif-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ch-phone .main-gif-sheet .main-empty-state { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; margin: 0; color: var(--sbw-text-dim); text-align: center; }
+.ch-phone .main-gif-sheet .main-gif-modal-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }
+.ch-phone .main-gif-sheet .main-gif-modal-foot button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--sbw-line-strong); border-radius: 50%; background: var(--sbw-elevated); color: var(--sbw-text);
+}
+.ch-phone .main-gif-sheet .main-gif-modal-foot button:disabled { opacity: .45; }
+.ch-phone .main-gif-sheet .main-gif-modal-foot small { color: var(--sbw-text-dim); }
+@keyframes ch-sheet-rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes ch-sheet-scrim { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ch-phone .main-mobile-sheet.main-gif-sheet, .ch-phone .main-mobile-sheet-layer > .main-mobile-scrim { animation: none; }
+  .ch-phone-page-mark, .ch-phone .ch-phone-context-nav > button { transition: none; }
+}
 .ch-phone .sbw-ctx-retry { min-width: 44px; min-height: 44px; padding: 6px; }
 @container ch-phone (max-height: 560px) {
   .ch-phone-context-nav, .sbw-stage-mast-topic { display: none; }

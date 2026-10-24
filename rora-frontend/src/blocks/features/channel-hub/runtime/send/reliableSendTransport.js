@@ -1,6 +1,7 @@
 import { attachmentRules } from "../../../../../main/messages/lib/attachmentTypes.js";
 import { MESSAGE_UPLOAD_TIMEOUT_MS } from "../../../../../main/messages/lib/attachmentRelease.js";
 import {
+  HUB_MAX_STAGE_ORDINAL,
   parseHubAttachmentStageReceipt,
   parseHubReliableSendReceipt,
   validateHubSendAction,
@@ -140,8 +141,10 @@ export function createReliableSendTransport({ client, formDataFactory = () => ne
         verseId: Number(target?.verseId),
         roomId: Number(target?.roomId),
         channelId: Number(target?.channelId),
+        ordinal,
       };
-      if (!/^[0-9a-f-]{36}$/i.test(String(actionKey || "")) || !file || ordinal !== 0) {
+      if (!/^[0-9a-f-]{36}$/i.test(String(actionKey || "")) || !file
+        || !Number.isSafeInteger(ordinal) || ordinal < 0 || ordinal > HUB_MAX_STAGE_ORDINAL) {
         throw new ReliableSendTransportError("attachment_invalid");
       }
       const rule = attachmentRules("channelHub");
@@ -153,7 +156,7 @@ export function createReliableSendTransport({ client, formDataFactory = () => ne
       form.append("actionKey", actionKey);
       form.append("roomId", String(expected.roomId));
       form.append("channelId", String(expected.channelId));
-      form.append("ordinal", "0");
+      form.append("ordinal", String(ordinal));
       form.append("attachment", file, file.name);
       try {
         const response = await client.post(

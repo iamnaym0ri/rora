@@ -201,9 +201,11 @@ export default function SwitchboardMessageList({
 
         const isEditing = String(editingId || "") === String(m.id);
         const isBusy = String(busyId || "") === String(m.id);
-        const previewObjectUrl = m.attachment
-          ? previewState[m.attachment.attachmentId]?.objectUrl
-          : null;
+        // One attachment, or several shown as a two-column grid (Main's).
+        const media = m.attachments || (m.attachment ? [m.attachment] : []);
+        const readyPreviews = media
+          .map((item) => ({ url: previewState[item.attachmentId]?.objectUrl, name: item.name, type: "image/*" }))
+          .filter((item) => item.url);
 
         return (
           <MessageRow
@@ -216,11 +218,7 @@ export default function SwitchboardMessageList({
             canEdit={Boolean(m.isOwn && m.safeText && !m.attachment && !isEditing)}
             canDelete={Boolean(m.isOwn && !isEditing)}
             messageText={m.safeText || ""}
-            attachments={previewObjectUrl ? [{
-              url: previewObjectUrl,
-              name: m.attachment?.name,
-              type: "image/*",
-            }] : []}
+            attachments={readyPreviews}
             confirmingDelete={String(deleteId || "") === String(m.id)}
             busy={isBusy}
             deleteLabel="Delete message"
@@ -280,18 +278,22 @@ export default function SwitchboardMessageList({
                   {m.safeText}{m.editedAt ? <em className="sbw-msg-edited"> (edited)</em> : null}
                 </span>
               ) : null}
-              {m.attachment && (
-                <MessageAttachment
-                  messageId={m.id}
-                  attachment={m.attachment}
-                  onOpenAttachment={onOpenAttachment}
-                  onLoadAttachmentPreview={onLoadAttachmentPreview}
-                  onReleaseAttachmentPreview={onReleaseAttachmentPreview}
-                  accessStatus={accessState[m.attachment.attachmentId]}
-                  preview={previewState[m.attachment.attachmentId]}
-                />
-              )}
-              {m.attachment && accessState[m.attachment.attachmentId] === "error" && (
+              {media.length > 0 && (() => {
+                const views = media.map((item) => (
+                  <MessageAttachment
+                    key={item.attachmentId}
+                    messageId={m.id}
+                    attachment={item}
+                    onOpenAttachment={onOpenAttachment}
+                    onLoadAttachmentPreview={onLoadAttachmentPreview}
+                    onReleaseAttachmentPreview={onReleaseAttachmentPreview}
+                    accessStatus={accessState[item.attachmentId]}
+                    preview={previewState[item.attachmentId]}
+                  />
+                ));
+                return media.length > 1 ? <span className="sbw-msg-media-grid">{views}</span> : views;
+              })()}
+              {media.some((item) => accessState[item.attachmentId] === "error") && (
                 <span className="sbw-msg-attach-error" role="status">Couldn't open — try again.</span>
               )}
               {mutationError && (

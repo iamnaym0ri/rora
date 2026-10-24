@@ -362,6 +362,19 @@
   letter-spacing: 0.04em; text-transform: uppercase; color: var(--sbw-text-mute);
   padding: 3px 6px; border: 1px solid var(--sbw-line); border-radius: 4px;
 }
+.sbw-attach-strip { display: flex; flex-direction: column; min-width: 0; }
+/* Several images in one message: a two-column grid of squares (Main's). */
+.sbw-msg-media-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px;
+  width: min(100%, 360px); margin-top: 6px; border-radius: 10px; overflow: hidden;
+}
+.sbw-msg-media-grid > .sbw-msg-media { width: 100%; min-width: 0; max-width: none; aspect-ratio: 1; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; }
+.sbw-msg-media-grid > .sbw-msg-media-image img { display: block; width: 100%; height: 100%; max-height: none; object-fit: cover; }
+.sbw-attach-chip-thumb {
+  flex-shrink: 0; display: block; width: 40px; height: 40px; overflow: hidden;
+  border: 1px solid var(--sbw-line); border-radius: 6px; background: var(--sbw-panel);
+}
+.sbw-attach-chip-thumb > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sbw-attach-chip-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .sbw-attach-chip-name {
   font-size: 12.5px; color: var(--sbw-text); font-weight: 500;

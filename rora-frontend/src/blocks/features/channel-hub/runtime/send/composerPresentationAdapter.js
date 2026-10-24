@@ -130,10 +130,13 @@ export function describeAttachmentDraft(attachment) {
   const phase = attachment.phase;
   const hasProgress = typeof attachment.progress === "number" && attachment.progress > 0 && attachment.progress < 1;
   const base = {
+    id: typeof attachment.id === "string" ? attachment.id : null,
     name: String(attachment.name || "attachment"),
     mediaClass: derivedMediaClass(attachment),
     mediaLabel: mediaClassLabel(attachment),
     sizeLabel: formatAttachmentBytes(attachment.sizeBytes),
+    // A picked image's local object URL only (blob:), for its preview.
+    previewUrl: typeof attachment.previewUrl === "string" && attachment.previewUrl.startsWith("blob:") ? attachment.previewUrl : null,
     // never surface stageId/expiresAt/hash/object key to presentation
   };
   switch (phase) {
@@ -227,7 +230,8 @@ export function mapComposerViewModel(viewModel) {
   const writable = rawSend.event === "send" || rawSend.truth === "real";
   const postingClosed = !writable && vm.offline !== true;
   const delivery = describeDelivery(vm);
-  const attachment = describeAttachmentDraft(vm.draft?.attachments?.[0] || null);
+  const attachments = (Array.isArray(vm.draft?.attachments) ? vm.draft.attachments : []).map(describeAttachmentDraft).filter(Boolean);
+  const attachment = attachments[0] || null;
   const failure = vm.failure
     ? {
         reason: vm.failure.reason || "The message was not sent.",
@@ -258,6 +262,8 @@ export function mapComposerViewModel(viewModel) {
     retryControl: mapControl(vm.retryControl),
     attachControl: mapControl(vm.attachControl),
     attachment,
+    attachments,
+    attachmentLimit: Number.isSafeInteger(vm.attachmentLimit) && vm.attachmentLimit > 0 ? vm.attachmentLimit : 1,
     pending,
     failure,
     delivery,
