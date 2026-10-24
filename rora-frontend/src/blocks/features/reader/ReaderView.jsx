@@ -21,7 +21,7 @@ import {
   Send as Share2, BookOpen, ExternalLink, FileText, Link2, File, Image as ImageIcon,
   Newspaper, Quote, Lock, Users,
   PenLine, Archive, RotateCcw, Loader2, Bookmark, ChevronLeft, ChevronRight,
-  MessageCircle, Trash2, User, MoreHorizontal, Star, X, Flag,
+  MessageCircle, Trash2, User, X, Flag,
 } from "lucide-react";
 import { formatWorkDate, readingMinutes } from "./readerWork.js";
 import { readerPresenceCopy } from "./readerRuntimeModel.js";
@@ -30,7 +30,6 @@ import ProtectedAvatar from "../../../components/media/ProtectedAvatar.jsx";
 import NativeWorkDiscussion from "../../../components/discussion/NativeWorkDiscussion.jsx";
 import { EditedMark } from "../../../components/discussion/CommentTime.jsx";
 import useDismissLayer from "../../../platform/useDismissLayer.js";
-import ReaderDialog from "./ReaderDialog.jsx";
 
 const TYPE_ICON = {
   pdf: FileText,
@@ -142,7 +141,6 @@ export default function ReaderView({
   const [pageIndex, setPageIndex] = useState(0);
   const [pageCount, setPageCount] = useState(1);
   const [focusMode, setFocusMode] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [discussionOpen, setDiscussionOpen] = useState(false);
   const paged = !phoneReading || focusMode;
   const readingAnchor = useRef(null);
@@ -444,7 +442,6 @@ export default function ReaderView({
   const presenceCopy = readerPresenceCopy(work.presence);
   const canDiscuss = Boolean(work.discussionEnabled && !work.archivedAt && discussion);
   const canSave = Boolean(onToggleSave && !work.archivedAt);
-  const manages = Boolean((onEdit || onFeature || onArchive) && !work.archivedAt) || Boolean(onRestore && work.archivedAt) || Boolean(onDelete);
 
   const focusToggle = (
     <button ref={focusCloseRef} type="button" className={`rd-rv-circle${focusMode ? " on" : ""}`}
@@ -456,8 +453,9 @@ export default function ReaderView({
     </button>
   );
   // Stage 2 (owner, 23 Oct): on a phone the work's controls share the title's
-  // row, all the same circle: Discuss, Save and Share (and the owner's
-  // options) right after the title, Focus set apart at the far end. In Focus
+  // row, all the same circle: Discuss, Save and Share right after the title,
+  // Focus set apart at the far end. The owner's work options sit in the Verse
+  // header (ReaderPhoneChrome.jsx). In Focus
   // the row is the reading toolbar: Back, the title centred, Focus at the end.
   // Back from the work and the Ink/Paper switch live in the Verse header
   // (ReaderPhoneChrome.jsx).
@@ -478,7 +476,6 @@ export default function ReaderView({
             {savePending ? <Loader2 className="rd-skel-spin" size={16} aria-hidden="true" /> : <Bookmark size={16} fill={work.saved ? "currentColor" : "none"} aria-hidden="true" />}
           </button>}
           {onShare && <button type="button" className="rd-rv-circle" aria-label="Share work" onClick={() => onShare(work)}><Share2 size={16} aria-hidden="true" /></button>}
-          {manages && <button type="button" className="rd-rv-circle" aria-label="Work options" onClick={() => setMoreOpen(true)}><MoreHorizontal size={16} aria-hidden="true" /></button>}
         </div>
       )}
       {focusToggle}
@@ -672,15 +669,6 @@ export default function ReaderView({
         renderComment={(entry, props) => (
           <ReaderDiscussionEntry iconButtons entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} />
         )} /> : null}
-      {moreOpen && <ReaderDialog title="Work options" onClose={() => setMoreOpen(false)}>
-        <div className="rd-reading-options">
-          {onEdit && !work.archivedAt && <button className="rd-btn" type="button" aria-label="Edit work" onClick={() => { setMoreOpen(false); onEdit(work); }}><PenLine size={20} aria-hidden="true" /></button>}
-          {onFeature && !work.archivedAt && <button className="rd-btn" type="button" aria-label={work.featured ? "Unfeature work" : "Feature work"} aria-pressed={work.featured} disabled={mutationPending} onClick={() => { setMoreOpen(false); onFeature(work); }}><Star size={20} fill={work.featured ? "currentColor" : "none"} aria-hidden="true" /></button>}
-          {onArchive && !work.archivedAt && <button className="rd-btn" type="button" aria-label="Archive work" disabled={mutationPending} onClick={() => { setMoreOpen(false); onArchive(work); }}><Archive size={20} aria-hidden="true" /></button>}
-          {onRestore && work.archivedAt && <button className="rd-btn" type="button" aria-label="Restore work" disabled={mutationPending} onClick={() => { setMoreOpen(false); onRestore(work); }}><RotateCcw size={20} aria-hidden="true" /></button>}
-          {onDelete && <button className="rd-btn danger" type="button" aria-label="Delete work" disabled={mutationPending} onClick={() => { setMoreOpen(false); onDelete(work); }}><Trash2 size={20} aria-hidden="true" /></button>}
-        </div>
-      </ReaderDialog>}
     </article>
   );
 }

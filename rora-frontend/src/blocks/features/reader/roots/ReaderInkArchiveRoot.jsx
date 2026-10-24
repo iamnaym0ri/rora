@@ -22,7 +22,7 @@ import useReaderPosition from "../useReaderPosition.js";
 import ReaderComposer from "../ReaderComposer.jsx";
 import ReaderReferenceShelf from "../ReaderReferenceShelf.jsx";
 import ReaderView from "../ReaderView.jsx";
-import { ReaderPaperSwitch, ReaderPhoneBack } from "../parts/ReaderPhoneChrome.jsx";
+import { ReaderPaperSwitch, ReaderPhoneBack, ReaderWorkOptions } from "../parts/ReaderPhoneChrome.jsx";
 import {
   OfflineStrip, ReaderCuratorCard, ReaderCuratorPage, ReaderFatal, ReaderFeaturedCard,
   ReaderNoteBoard, ReaderNoteSquare, ReaderNotice, ReaderSetupPanel, ReaderTopicIndex, ReaderWorkRow,
@@ -98,6 +98,9 @@ export default function ReaderInkArchiveRoot({
       {isPhone && activeWork && !compose && <ReaderPhoneBack onBack={actions.closeWork} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
       {isPhone && activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
+      {isPhone && activeWork && !compose && capabilities.canManageWorks && <ReaderWorkOptions work={activeWork} onEdit={actions.beginCompose}
+        onFeature={actions.featureWork} onArchive={actions.requestArchive} onRestore={actions.requestRestore} onDelete={actions.requestDelete}
+        pending={activeMutationPending} />}
       {isPhone && <button type="button" className="rd-phone-menu" data-role="verse-command-launcher"
         onClick={() => verse.emitIntent({ type: "OPEN_COMMAND_PANEL", from: "ReaderFrame", payload: {} })} aria-label="Open Verse menu">
         <VerseCommandIcon />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, ChevronRight, Library } from 'lucide-react';
+import { ChevronRight, Library, ListFilter } from 'lucide-react';
 import VerseCommandIcon from '../../verseCommandIcon.jsx';
 import { useVerse } from '../../../../verseContext.js';
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
@@ -10,10 +10,10 @@ import ReaderView from '../ReaderView.jsx';
 import ReaderComposer from '../ReaderComposer.jsx';
 import ReaderReferenceShelf from '../ReaderReferenceShelf.jsx';
 import { formatWorkDate, readingMinutes } from '../readerWork.js';
-import { ReaderPaperSwitch, ReaderPhoneBack } from '../parts/ReaderPhoneChrome.jsx';
+import { ReaderPaperSwitch, ReaderPhoneBack, ReaderWorkOptions } from '../parts/ReaderPhoneChrome.jsx';
 import {
   OfflineStrip, ReaderCuratorPage, ReaderFatal, ReaderNotice,
-  ReaderTopicIndex, ReaderWorkRow, ReaderWorksIndex,
+  ReaderWorkRow, ReaderWorksIndex,
 } from '../parts/ReaderParts.jsx';
 
 // Phone compositions only. The existing host still owns the sole runtime,
@@ -83,16 +83,26 @@ export default function ReaderPhoneLayout({
   const editionHome = <>
     {lead && worksState !== 'failed' ? <section className="rd-edition-lead" aria-labelledby="rd-edition-title">
       <p className="rd-kick">{lead.featured ? 'Featured' : 'Latest work'} · {lead.topic}</p>
-      <h1 id="rd-edition-title">{lead.title}</h1>
+      {/* The whole lead opens its work, like every row below it (owner, 23 Oct). */}
+      <h1 id="rd-edition-title"><button type="button" className="rd-edition-open" onClick={() => actions.openWork(lead)}>{lead.title}</button></h1>
       {lead.excerpt && <p className="rd-edition-deck">{lead.excerpt}</p>}
       <p className="rd-edition-byline">{lead.author?.name || curator.displayName}<span aria-hidden="true"> · </span>{formatWorkDate(lead.publishedAt)}<span aria-hidden="true"> · </span>{readingMinutes(lead)} min</p>
-      <button type="button" className="rd-edition-begin" aria-label="Begin reading" onClick={() => actions.openWork(lead)}><BookOpen size={20} aria-hidden="true" /></button>
     </section> : list([], worksState, { cursor: null })}
     {also.length > 0 && <section className="rd-edition-also"><h2>Also in this edition</h2>{also.map(work => <button type="button" key={work.id} onClick={() => actions.openWork(work)}>
       <small>{work.topic}</small><strong>{work.title}</strong><span>{readingMinutes(work)} min <ChevronRight size={16} aria-hidden="true" /></span>
     </button>)}</section>}
-    <section className="rd-edition-catalogue"><h2>Catalogue</h2>
-      <ReaderTopicIndex topics={topics} totalCount={works.length} activeTopic={nav.topic} onSelect={actions.setTopic} />
+    <section className="rd-edition-catalogue">
+      {/* A filter beside the title opens the phone's own picker, each topic
+          with its count (owner, 23 Oct). */}
+      <div className="rd-catalogue-head"><h2>Catalogue</h2>
+        {topics.length > 0 && <label className="rd-catalogue-filter">
+          <ListFilter size={16} aria-hidden="true" /><span>Filter</span>
+          <select aria-label="Filter the catalogue by topic" value={nav.topic} onChange={(event) => actions.setTopic(event.target.value)}>
+            <option value="all">All works ({works.length})</option>
+            {topics.map(topic => <option key={topic.topicKey} value={topic.topicKey}>{topic.topic} ({topic.count})</option>)}
+          </select>
+        </label>}
+      </div>
       {list(filteredWorks, worksState)}
     </section>
   </>;
@@ -131,6 +141,9 @@ export default function ReaderPhoneLayout({
       {activeWork && !compose && <ReaderPhoneBack onBack={actions.closeWork} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
       {activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
+      {activeWork && !compose && capabilities.canManageWorks && <ReaderWorkOptions work={activeWork} onEdit={actions.beginCompose}
+        onFeature={actions.featureWork} onArchive={actions.requestArchive} onRestore={actions.requestRestore} onDelete={actions.requestDelete}
+        pending={activeMutationPending} />}
       <button type="button" className="rd-phone-menu" data-role="verse-command-launcher" aria-label="Open Verse menu"
         onClick={() => verse.emitIntent({ type: 'OPEN_COMMAND_PANEL', from: 'ReaderFrame', payload: {} })}><VerseCommandIcon /></button>
       {!room && <nav className="rd-nav" aria-label="Reader sections">

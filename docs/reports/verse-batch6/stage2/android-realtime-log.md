@@ -65,3 +65,21 @@ Each entry: the ask (owner's words), the change, the files, the APK sha256, the 
 **APK.** `s2-r4-panel-h.apk` sha256 `aa9c13b0d93705d9d3e9789cf9226667f12cea6e545f1e31d033f69801aa15eb`, in place; account 30, 7 drafts / 0 actions, journal exact.
 
 **Owner verdict.** Accepted by moving on to the Broadsheet round.
+
+## Round 4
+
+### 4.1 Broadsheet (BroadR) edition, work options, panel search (23 Oct)
+
+**Ask.** On BroadR: the lead work "make it clickable like the rest ... remove that big focus button"; "center the words within their buttons uptop"; the work's ellipsis "moved to the header ... inbetween the switch and the command panel button", "each option in the overlay in the own row and a name"; the catalogue's topic box replaced "with a filter button ... phones native dropdown selector ... numbers"; "Also in this edition" centred, sized to match. Every Verse: the Command Panel search "should highlight the whole" field "in a thin white border".
+
+**Change.**
+- Broadsheet phone (`roots/ReaderPhoneLayout.jsx`): the lead's title is a button whose stretched `::after` covers the whole lead; the BookOpen "Begin reading" button is gone. The catalogue head is the title and a Filter pill holding a transparent native `<select>` ("All works (N)", each topic with its count) that calls `setTopic`, so a topic opens its catalogue page as before; `ReaderTopicIndex` left this page. "Also in this edition" and "Catalogue" are 30px; "Also" is centred.
+- Section tabs are centred in their pills (Broadsheet and Ink Archive phones).
+- Work options (`parts/ReaderPhoneChrome.jsx` `ReaderWorkOptions`): a 44px circle in the header between Ink/Paper and the Command Panel, for managers only; it opens "Work options" with one named row each: Edit work, Feature this work / Remove from Featured, Archive work, Restore work, Delete work (danger). `ReaderView.jsx` lost its title-row options circle and dialog. Ink Archive uses the same header.
+- Phone Command Panel search: the whole field takes a 1px border in the Verse text colour while focused (white in dark Verses, dark in light ones); the input's own outline is off.
+
+**Checks.** Freeze 9603/9603, CP contract 18/18, legal integrity, bundle guard 0 findings; platform 248/249 and contracts 349/364, failures identical to the baseline. On the A16 (BroadR, account 30 as owner): tabs L20/R20; a native tap on the lead's byline opened work 3483; "Also in this edition" centred at 30px; the Filter pill opened Android's dropdown ("All works (4)", "Papers (0)" … "Front Page (1)"); work header back 6, title 48, paper 164–272, options 278, menu 328; options rows 347×52; panel search focused: border `rgb(241,241,242)`, input outline none.
+
+**APK.** `s2-r5-broadsheet.apk` sha256 `4baeb9949eb6e453a8ef79552daf966bb9a18d312389ae2c3be6baa4dcd106e4`, in place; account 30, 7 drafts / 0 actions, journal exact.
+
+**Owner verdict.** Accepted by moving on to Channel Hub.
