@@ -187,101 +187,53 @@ router.put(
       capabilities: [...role.capabilities],
     }));
 
-    // VERSE-B6S2 (LG-ALL-members-04/05; owner decisions O7/O8 defaults): a role's
-    // id is its identity. Its label and capabilities are editable; the id is not.
-    // The list is replaced by id, so "editing an id" arrives here as a removal
-    // plus a creation, which used to take the role from every holder without a
-    // word. Now:
-    //   · removing a role that members hold needs the owner's explicit
-    //     confirmation (`removeRoleIds`); confirmed, the holders keep their
-    //     membership and become members, and the id is cleared from their rows;
-    //   · a new role can't take an id that members still carry from a removed
-    //     role (they would silently gain it).
-    const removedIds = before
-      .map((role) => role.id)
-      .filter((id) => !nextRoles.some((role) => role.id === id));
-    const createdIds = nextRoles
-      .map((role) => role.id)
-      .filter((id) => !before.some((role) => role.id === id));
+    // VERSE-B6S2 (LG-ALL-members-04/05; iMac SR-D55-01/02): a role's id is its
+    // identity; its label and capabilities are editable. An "id edit" is a
+    // removal plus a creation and is treated as both. The change runs in ONE
+    // database transaction (apply_verse_custom_roles_v1): holders are counted
+    // there (no response cap), an unconfirmed removal of a held role is
+    // ROLE_IN_USE, a new id that members still carry is ROLE_ID_HAS_HOLDERS, and
+    // a confirmed removal clears only the `custom_role` key of each holder's
+    // CURRENT row, so a concurrent timeout survives. The membership write refuses
+    // a stale assignment of a removed id (SQLSTATE RL001).
     const confirmRaw = req.body?.removeRoleIds;
     if (confirmRaw !== undefined && (!Array.isArray(confirmRaw) || confirmRaw.length > CUSTOM_ROLE_LIMIT
       || confirmRaw.some((id) => typeof id !== "string"))) {
       return res.status(400).json({ error: "removeRoleIds must be a list of role ids", code: "REMOVE_ROLE_IDS_INVALID", traceId: tid });
     }
-    const confirmed = new Set((confirmRaw || []).map((id) => id.trim().toLowerCase()));
-    const notRemoved = [...confirmed].filter((id) => !removedIds.includes(id));
-    if (notRemoved.length) {
-      return res.status(400).json({
-        error: "removeRoleIds names a role this change keeps", code: "REMOVE_ROLE_ID_NOT_REMOVED",
-        roleIds: notRemoved, traceId: tid,
-      });
-    }
+    const confirmed = [...new Set((confirmRaw || []).map((id) => id.trim().toLowerCase()).filter(Boolean))];
 
-    let holderRows = [];
-    if (removedIds.length || createdIds.length) {
-      try {
-        holderRows = await verseModel.listCustomRoleHolderRows({ verseId, metadataKey: CUSTOM_ROLE_METADATA_KEY });
-      } catch (error) {
-        logger.warn({ err: error, verseId, where: "verseRolesRoutes.holderRows" }, "Role holders unreadable; refusing a change that depends on them");
-        return res.status(503).json({ error: "Roles can't be changed right now. Try again in a moment.", code: "ROLE_HOLDERS_UNAVAILABLE", traceId: tid });
-      }
-    }
-    const activeHolders = (id) => holderRows.filter((row) => row.customRoleId === id && row.status === "active").length;
-    const anyHolders = (id) => holderRows.filter((row) => row.customRoleId === id).length;
-
-    const unconfirmed = removedIds
-      .filter((id) => activeHolders(id) > 0 && !confirmed.has(id))
-      .map((id) => ({ id, label: before.find((role) => role.id === id)?.label || id, holderCount: activeHolders(id) }));
-    if (unconfirmed.length) {
-      return res.status(409).json({
-        error: "Members hold this role. Confirm removing it; they stay in the Verse as members.",
-        code: "ROLE_IN_USE",
-        roles: unconfirmed,
-        traceId: tid,
-      });
-    }
-    const retired = createdIds
-      .filter((id) => anyHolders(id) > 0)
-      .map((id) => ({ id, holderCount: anyHolders(id) }));
-    if (retired.length) {
-      return res.status(409).json({
-        error: "Members still carry this role id from a removed role. Choose another id.",
-        code: "ROLE_ID_HAS_HOLDERS",
-        roles: retired,
-        traceId: tid,
-      });
-    }
-
-    const nextGovernance = mergeVerseGovernance(verse.governance, { roles: nextRoles });
-
-    let updated;
+    let applied;
     try {
-      updated = await verseModel.patchVerseAdminConfig(verseId, { governance: nextGovernance });
+      applied = await verseModel.applyVerseCustomRoles({ verseId, actorUserId: userId, roles: nextRoles, removeRoleIds: confirmed });
     } catch (error) {
-      logger.error({ err: error, verseId, where: "verseRolesRoutes.write" }, "Role definition write failed");
-      return res.status(500).json({ error: "Roles could not be saved", traceId: tid });
+      if (error?.code === "42501") return res.status(403).json({ error: "Only the owner changes role definitions", traceId: tid });
+      if (error?.code === "P0002") return res.status(404).json({ error: "Verse not found", traceId: tid });
+      if (error?.code === "22023") return res.status(400).json({ error: "One or more roles cannot be defined in this Verse", code: "ROLES_INVALID", traceId: tid });
+      if (!verseModel.isMissingDatabaseFunction(error)) {
+        logger.error({ err: error, verseId, where: "verseRolesRoutes.apply" }, "Role definition change failed");
+        return res.status(500).json({ error: "Roles could not be saved", traceId: tid });
+      }
+      // The database function isn't installed yet (an API deployed before the
+      // release migration). The fallback reads every holder (paged to the end)
+      // and clears each from its CURRENT row, but it can't be one transaction.
+      applied = await applyCustomRolesWithoutFunction({ verseId, userId, before, nextRoles, confirmed, verse });
+      if (applied.httpStatus) return res.status(applied.httpStatus).json({ ...applied.body, traceId: tid });
+    }
+    if (applied?.ok === false) {
+      const status = applied.code === "REMOVE_ROLE_ID_NOT_REMOVED" ? 400 : 409;
+      const error = applied.code === "ROLE_IN_USE"
+        ? "Members hold this role. Confirm removing it; they stay in the Verse as members."
+        : applied.code === "ROLE_ID_HAS_HOLDERS"
+          ? "Members still carry this role id from a removed role. Choose another id."
+          : "removeRoleIds names a role this change keeps";
+      return res.status(status).json({ error, code: applied.code, ...(applied.roles ? { roles: applied.roles } : {}),
+        ...(applied.roleIds ? { roleIds: applied.roleIds } : {}), traceId: tid });
     }
 
-    // A removed role's holders are cleared now that the definition is gone
-    // (confirmed above), in every status, so the id can't come back to them.
-    // Each holder keeps their membership and grade (`member`). A failed clear is
-    // reported as a partial outcome, never as done.
-    const cleared = {};
-    const notCleared = {};
-    for (const row of holderRows.filter((entry) => removedIds.includes(entry.customRoleId))) {
-      const metadata = row.metadata && typeof row.metadata === "object" ? { ...row.metadata } : {};
-      delete metadata[CUSTOM_ROLE_METADATA_KEY];
-      metadata.custom_role_previous = row.customRoleId;
-      metadata.role_changed_by = userId;
-      metadata.role_changed_at = new Date().toISOString();
-      try {
-        await verseModel.updateMembershipById({ membershipId: row.id, patch: { metadata } });
-        cleared[row.customRoleId] = (cleared[row.customRoleId] || 0) + 1;
-      } catch (error) {
-        logger.warn({ err: error, verseId, where: "verseRolesRoutes.clearHolder" }, "Removed role could not be cleared from a holder");
-        notCleared[row.customRoleId] = (notCleared[row.customRoleId] || 0) + 1;
-      }
-    }
+    const removedIds = Array.isArray(applied.removedRoleIds) ? applied.removedRoleIds : [];
+    const cleared = applied.clearedHolders && typeof applied.clearedHolders === "object" ? applied.clearedHolders : {};
+    const notCleared = applied.unclearedHolders && typeof applied.unclearedHolders === "object" ? applied.unclearedHolders : {};
     const partial = Object.keys(notCleared).length > 0;
 
     try {
@@ -302,7 +254,7 @@ router.put(
     }
 
     return res.json({
-      roles: normalizeVerseGovernance(updated?.governance ?? nextGovernance).roles,
+      roles: normalizeVerseGovernance({ roles: applied.roles ?? nextRoles }).roles,
       removedRoleIds: removedIds,
       clearedHolders: cleared,
       // C6-S2-RS: `partially_applied` when a holder kept a removed id.
@@ -315,5 +267,53 @@ router.put(
     });
   }),
 );
+
+// The pre-migration path (apply_verse_custom_roles_v1 absent). It keeps the
+// same answers: every holder is read, paged to the end (an incomplete read
+// refuses with 503 rather than guessing), and each holder of a removed role is
+// cleared from its CURRENT row, only if it still carries that id; a clear the
+// database didn't acknowledge is reported as not cleared.
+async function applyCustomRolesWithoutFunction({ verseId, userId, before, nextRoles, confirmed, verse }) {
+  const removedIds = before.map((role) => role.id).filter((id) => !nextRoles.some((role) => role.id === id));
+  const createdIds = nextRoles.map((role) => role.id).filter((id) => !before.some((role) => role.id === id));
+  const notRemoved = confirmed.filter((id) => !removedIds.includes(id));
+  if (notRemoved.length) return { ok: false, code: "REMOVE_ROLE_ID_NOT_REMOVED", roleIds: notRemoved };
+  let holderRows = [];
+  if (removedIds.length || createdIds.length) {
+    try {
+      holderRows = await verseModel.listCustomRoleHolderRows({ verseId, metadataKey: CUSTOM_ROLE_METADATA_KEY });
+    } catch (error) {
+      logger.warn({ err: error, verseId, where: "verseRolesRoutes.holderRows" }, "Role holders unreadable; refusing a change that depends on them");
+      return { httpStatus: 503, body: { error: "Roles can't be changed right now. Try again in a moment.", code: "ROLE_HOLDERS_UNAVAILABLE" } };
+    }
+  }
+  const activeHolders = (id) => holderRows.filter((row) => row.customRoleId === id && row.status === "active").length;
+  const anyHolders = (id) => holderRows.filter((row) => row.customRoleId === id).length;
+  const unconfirmed = removedIds.filter((id) => activeHolders(id) > 0 && !confirmed.includes(id))
+    .map((id) => ({ id, label: before.find((role) => role.id === id)?.label || id, holderCount: activeHolders(id) }));
+  if (unconfirmed.length) return { ok: false, code: "ROLE_IN_USE", roles: unconfirmed };
+  const retired = createdIds.filter((id) => anyHolders(id) > 0).map((id) => ({ id, holderCount: anyHolders(id) }));
+  if (retired.length) return { ok: false, code: "ROLE_ID_HAS_HOLDERS", roles: retired };
+
+  try {
+    await verseModel.patchVerseAdminConfig(verseId, { governance: mergeVerseGovernance(verse.governance, { roles: nextRoles }) });
+  } catch (error) {
+    logger.error({ err: error, verseId, where: "verseRolesRoutes.write" }, "Role definition write failed");
+    return { httpStatus: 500, body: { error: "Roles could not be saved" } };
+  }
+  const cleared = {};
+  const notCleared = {};
+  for (const row of holderRows.filter((entry) => removedIds.includes(entry.customRoleId))) {
+    try {
+      const result = await verseModel.clearCustomRoleFromMembership({ membershipId: row.id, roleId: row.customRoleId, actorUserId: userId });
+      if (result === "cleared") cleared[row.customRoleId] = (cleared[row.customRoleId] || 0) + 1;
+      else if (result !== "not_holder") notCleared[row.customRoleId] = (notCleared[row.customRoleId] || 0) + 1;
+    } catch (error) {
+      logger.warn({ err: error, verseId, where: "verseRolesRoutes.clearHolder" }, "Removed role could not be cleared from a holder");
+      notCleared[row.customRoleId] = (notCleared[row.customRoleId] || 0) + 1;
+    }
+  }
+  return { ok: true, roles: nextRoles, removedRoleIds: removedIds, clearedHolders: cleared, unclearedHolders: notCleared };
+}
 
 export default router;

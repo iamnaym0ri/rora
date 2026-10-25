@@ -246,17 +246,22 @@ export async function listOwnerAuditEvents({ verseId, limit = 25, offset = 0 } =
 // drift reading); their `actor_user_id` is whoever happened to trigger the
 // write (often the owner opening a page), not someone who acted. The Activity
 // page lists `authored` entries; `system` ones belong in a technical view.
+// iMac SR-D55-03: `resource.resource_created` is bookkeeping too (brief CP-06
+// names it with drift and seeding: it is also written by pack imports and
+// creation visuals, and the person-made change is the item itself, which the
+// Resources page shows). And an entry with no actor is never "authored".
 export const SYSTEM_OWNER_AUDIT_ACTIONS = Object.freeze([
   "owner.recipe.drift.detected",
   "owner.recipe.starter.seeded",
   "owner.recipe.instance.created",
   "owner.recipe.instance.migrated",
+  "resource.resource_created",
 ]);
 
 /** The structured Activity fields of one entry (additive). Exported for tests. */
 export function projectAuditActivity(row) {
-  const system = SYSTEM_OWNER_AUDIT_ACTIONS.includes(String(row?.action_type || ""));
   const actorUserId = row?.actor_user_id != null ? Number(row.actor_user_id) : null;
+  const system = actorUserId == null || SYSTEM_OWNER_AUDIT_ACTIONS.includes(String(row?.action_type || ""));
   return {
     kind: system ? "system" : "authored",
     action: String(row?.action_type || ""),

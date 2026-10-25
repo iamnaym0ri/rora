@@ -4,36 +4,29 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source`, revision 2 turn 3, 2026-10-26. Published `server-source` (CP-05/CP-06 server halves, W-2). Earlier: `a18d52ad` (#780), `d55c902b` (#784).
-- **Done this turn** (report `stage2/server/cp-r2-turn3.md`):
-  - Resource Core: `pendingMine` (own held uploads) on the first page; `changedScopes` on attach/detach/create/pack import; paging/search proven (no code needed).
-  - CP-06:
-    - `PLATFORM_METRICS_NOT_APPLICABLE` (Reader/Showcase rooms, pins, access requests) in `operationalMetricSources.js`;
-    - Reader/Showcase runtime markers + `/aesthetic/posts` (DIAG-01) in `operationalTelemetryVocabulary.js`;
-    - `summarizeHealth` → `health.summary` (verdict unknown when monitoring is stale) in `operationalHealthDiagnostics.js`.
-  - W-2:
-    - API: 0–5 attachments, slots 0–15, v1 for 0–1, v2 for 2–5, typed 503 when v2 is absent.
-    - Migration `scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql` + rollback, proven 25/25. **NOT applied.** Ledger `stage2/server/migrations-stage2.md`.
-  - Facts: S4 resolved, S5 answered, S3 refined, TERM-04 confirmed.
-  - Tests: new 18/18 + 9/9 + I-PG 25/25; whole vitest 2655/2661 (the same 6 inherited); freeze 9603/9603.
-  - Legal: re-bound `attachmentSchemas.js`, `verseResourceModel.js`, `verseResourceService.js`.
+- **Last turn:** `server-continue-after-source`, revision 2 turn 4, 2026-10-26. Published `server-source` (SR-D55-01..04 + CP-09 proofs). Earlier: `a18d52ad` (#780), `d55c902b` (#784), `c00ed655` (#788).
+- **Done this turn** (report `stage2/server/cp-r2-turn4.md`):
+  - SR-D55-01/02: migration #2 `B6S2_2026-10-26_verse_custom_role_identity.sql` (`apply_verse_custom_roles_v1`, one transaction; assignment RPC refuses RL001). Proven 15/15. **NOT applied**; auth semantics, named for the owner. API fallback: complete paging, current-row clears. `GET /roles` count complete.
+  - SR-D55-03: `activity.kind` system when actorless and for `resource.resource_created`. SR-D55-04: a `reason` on every moderation refusal; departed kick → `member_not_active`; RL001 → `409 role_removed`.
+  - CP-09: `tests/verseB6S2CommandPanelWritesPgProof.mjs` 22/22 (Leave, archive/restore/enter, roles PUT through the real handlers). Eight existing disposable proofs run. S23 corrected: enter after archive is **400 "Invalid verse name"**.
+  - Tests: governance 60/60 (base fails the 10 new); whole vitest 2665/2671 (same 6 inherited); freeze 9603/9603.
+  - Legal: re-bound `verseModel.js`, `verseService.js`.
 - **Uncommitted:** none after this turn's commit.
 - **Next steps:**
-  1. android's CP-04 contract request (O1/O2/O3 catalog flags + freeze, batched) when it arrives.
-  2. CP-05 server: the orphaned creation visual retirement in `applyReleasedVerseDesignVisual` (deferred-with-disposition); O10 starter-pack compatibility; recipe-aware services offer (S11 + O1).
-  3. Custom roles in resource packs (`resourcePackService.loadContext`: pass `customRoles`).
-  4. The release proposal: start from `migrations-stage2.md` and the O16 reads (`cp-r2-turn1.md` §6 + the S3 `writer_id` read).
-- **Open:**
-  - the PostgREST parse of `not.cs` (release smoke);
-  - the W-2 admission-hold trigger with 2–5 bindings (release smoke);
-  - Phase 4 obsolete assertion; S2-SH-CFGCORE-01; S2-DEL-01/02 (W-5).
+  1. The iMac's re-review of the SR-D55 delta; address only its findings.
+  2. android's CP-04 contract request (O1/O2/O3 catalog flags + freeze) when it arrives.
+  3. CP-05 server: orphaned creation visual retirement (`applyReleasedVerseDesignVisual`); O10 starter-pack compatibility; recipe-aware services offer (S11 + O1).
+  4. Custom roles in resource packs (`resourcePackService.loadContext`: pass `customRoles`).
+  5. Route level not yet run: comments toggle (Main card loader), invites mint/revoke, member actions, resource create.
+  6. Release proposal: `migrations-stage2.md` (#1, #2) + the O16 reads (`cp-r2-turn1.md` §6, S3 `writer_id`, W-1, S9, purge cron).
+- **Open:** the PostgREST parse of `not.cs` (release smoke); the W-2 admission-hold trigger with 2–5 bindings (release smoke); Phase 4 obsolete assertion; S2-SH-CFGCORE-01; S2-DEL-01/02 (W-5).
 - **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
+1. `docs/reports/verse-batch6/stage2/server/cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
-3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (POS, RNOTES, RFAV, bundle v1) and the revision log (S2-2).
+3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-*, ACT, RES-*, W2) and the revision log (S2-5).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
 5. `docs/reports/verse-batch6/stage2/cp-settings-audit.md` (set 1, plus §6 reconciliation).
 6. Stage 1 history: `server/verse-b6-r` @ `bb3cd846` (final report, release proposal).
@@ -77,10 +70,13 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Design kit (text only):** `/home/iamnaym0ri/projects/rora-verse-design-kit-2026-10-18/extracted/rora-verse-claude-design-kit/vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/{clarify,harden}.md` (pin `08d5b470`).
 - **`memoryTables` ignores `select` column lists.** A defect that IS a column list (a missing `metadata`/`governance` column) passes there for the wrong reason. `tests/verseB6S2Governance.test.mjs` wraps it in `projectColumns()` (a Proxy honouring plain lists); reuse that for column-sensitive proofs.
 - **Membership metadata** holds `custom_role` and owner-facing notes. Read it only with `includeMetadata`, never serialize it; `mutate_self_verse_membership_v1` replaces the column whole.
+- **Route-level pg proofs:** `tests/verseB6S2CommandPanelWritesPgProof.mjs` points `shared/db.js` `supabase.from`/`rpc` at `pgRestSubset` and calls each route's last handler (`router.stack` → `route.stack.at(-1).handle`) with a fixed `req.user`. `pgRestSubset` now does `not.in`, JSON-path `not.is.null`, `range`, many-to-one embeds via the FK, and PostgREST rpc shapes (jsonb args as JSON). Main's card loader (`or()` seat filters) is outside it.
+- **Embedded-postgres proofs** need `LD_LIBRARY_PATH=/tmp/b6-pglib`: link EVERY version prefix (`libssl.so.1`, `libssl.so.1.1`, …) of `node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`.
+- **Never run** `verseInviteLinks.pgproof.mjs` / `verseInviteRoleAuthority.pgproof.mjs`: they target the LIVE database.
 - **W-2 proof harness:** `tests/channelHubMultiAttachmentPgProof.mjs` loads BASE_SQL (from the reliable-send proof) + r4a + r4a2 + protected v1 + the access target (protected DROP/CREATE, then the MEDIA_SAFETY_04 body). Statements autocommit there: no SAVEPOINT outside a transaction.
 - **Proof counts must survive additive reads:** state invariants ("every list statement carries X"), not exact statement counts.
 - **Facts worth remembering:**
-  - An archived Verse can't be entered by anyone (404). Restore is in Main's Verse settings.
+  - An archived Verse can't be entered by anyone: 400 "Invalid verse name" (the slug lookup excludes it). Restore is in Main's Verse settings; a repeated restore is a no-op 200.
   - The `/media` gateway serves a public-bucket resource only while its row is public.
   - A drift audit row is written on every owner `recipeState` read.
 - **Lessons:**
@@ -96,3 +92,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-25 r2 turn 1 (`server-start`): pushed set 1; register reconciliation; CP-01 code facts; CP-03 P0 managed-image guard and narrowing refusal with I and I-PG proofs; bundle `cp-v1` with real-code fixtures. Published `server-source` `a18d52ad` (#780).
 - 10-26 r2 turn 2 (`server-continue-after-source`): CP-04/06 server halves: custom roles through HTTP + honoured, the metadata-rewrite fix, O7 rank, restriction projection, role identity, report target summaries, drift on change, activity kind; Showcase wall image proof. Published `server-source` `d55c902b` (#784).
 - 10-26 r2 turn 3 (`server-continue-after-source`): CP-05 pendingMine/paging/changedScopes; CP-06 not_applicable metrics, publication observed, Health summary, S5; W-2 API + additive migration proven 25/25 (not applied); TERM-04 confirmed. Published `server-source`.
+- 10-26 r2 turn 4 (`server-continue-after-source`): the iMac's SR-D55-01..04 (migration #2 proven 15/15, not applied; fallback; system kind; reasons); CP-09 route-level panel-writes proof 22/22 + eight disposable proofs; S23 corrected. Published `server-source`.

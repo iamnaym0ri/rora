@@ -1,0 +1,20 @@
+# SR-D55 custom role identity — disposable PostgreSQL 17 proof (docker postgres:17)
+# node backend-logic/tests/verseCustomRoleIdentityPgProof.mjs   run 2026-10-26 on server/verse-b6-s2 working tree over c00ed65547704e1667e40c4a3dece763d81294a5
+# migration sha256 ef15dec2e54ac1d70087be675ec7810dfe23797a3c84481fd7fe65aa5a8106d0; rollback 0ee8223425b132474cee5a480efaf7f93116d82970728a2fceefe95b375dc8fd
+
+PASS  R1 the migration is idempotent
+PASS  R1 apply_verse_custom_roles_v1: service_role only; the RPC reads the Verse FOR SHARE and refuses an undefined role
+PASS  R2 removing a held role unconfirmed → ROLE_IN_USE with the ACTIVE holder count; nothing written
+PASS  R2 removeRoleIds naming a kept role → REMOVE_ROLE_ID_NOT_REMOVED
+PASS  R2 a new role taking an id a member still carries → ROLE_ID_HAS_HOLDERS
+PASS  R2 a non-owner → 42501
+PASS  R2 confirmed removal: governance keeps its other keys; both holders (active and left) cleared, notes kept
+PASS  R3 the only helper holder sits after 1,001 others: still ROLE_IN_USE (holderCount 1)
+PASS  R3 removing curator clears all 1,002 holders (1,001 + the seed holder)
+PASS  R3 re-creating curator afterwards is allowed (nobody carries it any more)
+PASS  R4 the removal waited for the timeout's row, then kept the timeout and cleared only the role
+PASS  R5 the stale assignment waited, then was refused RL001; nobody carries helper
+PASS  R6 the reassigned holder keeps curator; only the left helper holder was cleared
+PASS  R7 keeping a dangling id is allowed; setting one is refused RL001
+PASS  R8 rollback: the function is gone and the RPC body is the original again
+VERSE-B6S2 SR-D55 custom role identity pgproof: 15/15 passed

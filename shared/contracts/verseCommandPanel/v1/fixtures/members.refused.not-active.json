@@ -1,0 +1,11 @@
+{
+  "contract": "C6-S2-GOV-RANK",
+  "case": "A moderator tries to kick a member who already left.",
+  "resultState": "refused_invalid",
+  "status": 400,
+  "body": {
+    "error": "Member is not active",
+    "reason": "member_not_active",
+    "traceId": "<trace id>"
+  }
+}

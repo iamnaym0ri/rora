@@ -7255,10 +7255,10 @@ export async function moderateChannelHubMember({
   payload = {},
   traceId = null,
 }) {
-  if (!verseId) return { ok: false, code: 400, error: "Missing verseId" };
-  if (!actorUserId) return { ok: false, code: 401, error: "Unauthorized" };
+  if (!verseId) return { ok: false, code: 400, error: "Missing verseId", reason: "invalid_request" };
+  if (!actorUserId) return { ok: false, code: 401, error: "Unauthorized", reason: "unauthenticated" };
   if (!targetSubAccId) {
-    return { ok: false, code: 400, error: "Missing target subaccount id" };
+    return { ok: false, code: 400, error: "Missing target subaccount id", reason: "invalid_request" };
   }
 
   // The actor's row carries their custom role (VERSE-B6S2: without metadata a
@@ -7283,7 +7283,7 @@ export async function moderateChannelHubMember({
   const actorIsOwner = actor.role === VERSE_ROLE.OWNER;
   const actorRole = actor.role;
   if (!can(actor, VERSE_CAPABILITY.MEMBERS_MODERATE)) {
-    return { ok: false, code: 403, error: "Not authorized to moderate members" };
+    return { ok: false, code: 403, error: "Not authorized to moderate members", reason: "not_authorized" };
   }
 
   const ownerOnlyCapability = action === "set_role"
@@ -7294,6 +7294,7 @@ export async function moderateChannelHubMember({
       ok: false,
       code: 403,
       error: "Only the owner can perform this action",
+      reason: "owner_only",
     };
   }
 
@@ -7314,11 +7315,11 @@ export async function moderateChannelHubMember({
       : null);
 
   if (!targetMembership) {
-    return { ok: false, code: 404, error: "Target membership not found" };
+    return { ok: false, code: 404, error: "Target membership not found", reason: "target_not_found" };
   }
 
   if (Number(targetMembership.user_id) === Number(actorUserId)) {
-    return { ok: false, code: 400, error: "Cannot moderate yourself" };
+    return { ok: false, code: 400, error: "Cannot moderate yourself", reason: "self" };
   }
 
   // Owner-untouchable guard. The verse.owner_user_id is the canonical
@@ -7330,7 +7331,7 @@ export async function moderateChannelHubMember({
     Number(targetMembership.user_id) === Number(access.verse?.owner_user_id)
     && Number(access.verse?.owner_user_id) > 0
   ) {
-    return { ok: false, code: 403, error: "Cannot moderate the verse owner" };
+    return { ok: false, code: 403, error: "Cannot moderate the verse owner", reason: "owner_untouchable" };
   }
 
   // VERSE-B6S2 O7 (owner, 25 Oct): a moderator can't act on a peer or anyone
@@ -7391,7 +7392,7 @@ export async function moderateChannelHubMember({
     }
     case "kick": {
       if (previousStatus !== "active") {
-        return { ok: false, code: 400, error: "Member is not active" };
+        return { ok: false, code: 400, error: "Member is not active", reason: "member_not_active" };
       }
       update.status = "left";
       nextMetadata.removed_by = actorUserId;
@@ -7411,7 +7412,7 @@ export async function moderateChannelHubMember({
     }
     case "unban": {
       if (previousStatus !== "banned") {
-        return { ok: false, code: 400, error: "Member is not banned" };
+        return { ok: false, code: 400, error: "Member is not banned", reason: "member_not_banned" };
       }
       update.status = "active";
       delete nextMetadata.banned_by;
@@ -7452,7 +7453,7 @@ export async function moderateChannelHubMember({
       const previousCustomRole = String(baseMetadata?.[CUSTOM_ROLE_METADATA_KEY] ?? "").trim().toLowerCase() || null;
       const nextCustomRole = assignment.customRoleId || null;
       if (assignment.grade === previousRole && nextCustomRole === previousCustomRole) {
-        return { ok: false, code: 400, error: "Member already has that role" };
+        return { ok: false, code: 400, error: "Member already has that role", reason: "role_unchanged" };
       }
       update.role = assignment.grade;
       if (nextCustomRole) nextMetadata[CUSTOM_ROLE_METADATA_KEY] = nextCustomRole;
@@ -7465,7 +7466,7 @@ export async function moderateChannelHubMember({
       break;
     }
     default:
-      return { ok: false, code: 400, error: "Unsupported action" };
+      return { ok: false, code: 400, error: "Unsupported action", reason: "invalid_request" };
   }
 
   let updatedRow;
@@ -7475,13 +7476,18 @@ export async function moderateChannelHubMember({
       patch: update,
     });
   } catch (err) {
+    // VERSE-B6S2 (SR-D55-01): the membership write refuses a custom role the
+    // Verse no longer defines (the owner removed it while this was in flight).
+    if (err?.code === "RL001") {
+      return { ok: false, code: 409, error: "That role was just removed. Reload the roles and choose again.", reason: "role_removed" };
+    }
     logError({
       traceId,
       where: "moderateChannelHubMember.updateMembershipById",
       extra: { verseId, targetSubAccId, action },
       err,
     });
-    return { ok: false, code: 500, error: "Failed to apply moderation action" };
+    return { ok: false, code: 500, error: "Failed to apply moderation action", reason: "apply_failed" };
   }
 
   try {

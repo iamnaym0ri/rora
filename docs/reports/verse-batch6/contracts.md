@@ -754,7 +754,8 @@ A request can't set `metadata.authority`, `mediaAdmission`, `bindingStatus`, `pr
 `POST /verses/:verseId/members/:subaccountId/moderate {action:"set_role", targetRole}`: `targetRole` is `member`, `mod` or a custom role id this Verse defines (shape `^[a-z][a-z0-9_]{0,31}$`, trimmed and lower-cased). Owner only.
 - A custom role is stored as `metadata.custom_role` on the membership; the row's `role` stays `member`.
 - `400 {reason:"unknown_role"}` for an id the Verse doesn't define; `400 {reason:"reserved_id"}` for `owner`, `guest`, etc.; `400 {reason:"invalid_field", field:"targetRole"}` for a malformed id; `400 "Member already has that role"`.
-- Every refusal from this route now carries `reason` (additive).
+- Every refusal from this route carries `reason` (additive; S2-5 completes it): `invalid_request`, `unauthenticated` (401), `not_authorized`, `owner_only`, `owner_untouchable`, `rank_peer_or_higher` (403), `target_not_found` (404), `self`, `member_not_active`, `member_not_banned`, `role_unchanged`, `unknown_role`, `reserved_id`, `invalid_field` (400), `role_removed` (409), `apply_failed` (500). The client words a refusal from `reason`, never from `error`.
+- `409 {reason:"role_removed"}` (S2-5, with migration #2): the role was removed while the assignment was on its way (the database refuses RL001). Reload `GET /roles` and choose again; nothing was written.
 - The answer's `membership.metadata` keeps its earlier contract, the keys this action wrote (e.g. `muted_until`, `mute_note`; `ban_note`; `role_previous`; `removal_reason`), plus `custom_role`. Notes already stored on the row by an earlier action are not returned.
 - **Fixed with it (proposed LG-ALL-members-14):** every action on this route used to rewrite the member's metadata from `{}` (the row was read without it and the RPC replaces the column), so a timeout removed a custom role. Each action now starts from the stored metadata.
 - **Custom roles are honoured** where the membership is read for authority: member moderation, the reports queue and its analytics/audit routes, operational telemetry, services, the roles route and Resource Core (which also didn't load the role definitions). Not yet: resource packs and the Hybrid Club recipes.
@@ -768,7 +769,7 @@ A request can't set `metadata.authority`, `mediaAdmission`, `bindingStatus`, `pr
 | member | 403 | 403 | 403 | 400 |
 
 - Rank is the authority the target holds now; a member who left or was banned ranks as a member.
-- `mute` and `kick` need an active target (`400 {reason:"member_not_active"}`); `ban` works on a departed member (it stops a rejoin); `unban` needs a banned one.
+- `mute` and `kick` need an active target (`400 {reason:"member_not_active"}`, also for kicking a member who already left: SR-D55-04); `ban` works on a departed member (it stops a rejoin); `unban` needs a banned one (`400 {reason:"member_not_banned"}`).
 - ban, unban and set_role stay owner-only. When the owner removes a custom role, its holders stop being moderators at once (revoked).
 
 #### C6-S2-GOV-RESTRICTION A running timeout, for operators (S20)
@@ -785,11 +786,16 @@ A request can't set `metadata.authority`, `mediaAdmission`, `bindingStatus`, `pr
 | confirmed in `removeRoleIds` | `200`; holders keep their membership as members; the id is cleared from their rows (any status) with `custom_role_previous`; `clearedHolders:{id:n}` |
 | a new role reuses an id former holders still carry | `409 {code:"ROLE_ID_HAS_HOLDERS", roles:[{id,holderCount}]}`: pick another id |
 | `removeRoleIds` names a role the change keeps | `400 REMOVE_ROLE_ID_NOT_REMOVED` |
-| holders can't be read | `503 ROLE_HOLDERS_UNAVAILABLE`, nothing written |
+| holders can't be read (API-side path only) | `503 ROLE_HOLDERS_UNAVAILABLE`, nothing written |
 | a holder couldn't be cleared | `200` with `outcome.state:"partially_applied"`, `notApplied:["removed_role_cleared_from_holders"]`, `uncleared:{id:n}` |
 | otherwise | `200 {roles, removedRoleIds, clearedHolders, outcome:{state:"completed"}, …}` |
 
 Client: lock the id field after creation; edit the label instead. Before saving a removal, show `holderCount` (GET `/roles`) and ask; send `removeRoleIds` only after the owner confirms.
+
+**How it's enforced (S2-5, iMac SR-D55-01/02):**
+- With migration #2 (`apply_verse_custom_roles_v1`) the checks, the role save and the holder clears are **one database transaction**. Holders are counted inside it (any number of rows; no response cap). A confirmed removal deletes only the `custom_role` key from rows that still carry that id, so a timeout, a note or a reassignment written meanwhile is kept. An assignment of the removed id arriving during the removal is refused (`409 role_removed`, C6-S2-GOV-ASSIGN).
+- Without the migration (an API deployed first) the API path keeps the same answers: it reads every holder page by page in id order, and clears each holder from its current row only if it still carries the removed id. A clear the database didn't acknowledge is counted in `uncleared`, never as done.
+- `GET /roles` `holderCount` is counted from the same complete read (it was capped at 1,000 rows); `null` still means "couldn't count".
 
 #### C6-S2-GOV-REPORTS What each report is about (S20, LG-C-mod-02)
 
@@ -817,7 +823,7 @@ The approve/deny tool is the canonical one (it matches the server since C6-CH-GR
 
 #### C6-S2-ACT Activity entries (LG-ALL-LOG-01/02)
 
-Every entry of `GET /verses/:id/admin/audit` carries `activity` (additive): `{kind:"authored"|"system", action, actor:{kind:"person", userId, subaccountId} | {kind:"system"}, target:{type,id}, at}`. `system` = Rora's own bookkeeping: `owner.recipe.drift.detected`, `owner.recipe.starter.seeded`, `owner.recipe.instance.created`, `owner.recipe.instance.migrated`. The Activity page lists `authored` entries; `system` ones belong in a technical view. An entry without an actor is `system`.
+Every entry of `GET /verses/:id/admin/audit` carries `activity` (additive): `{kind:"authored"|"system", action, actor:{kind:"person", userId, subaccountId} | {kind:"system"}, target:{type,id}, at}`. `system` = Rora's own bookkeeping: `owner.recipe.drift.detected`, `owner.recipe.starter.seeded`, `owner.recipe.instance.created`, `owner.recipe.instance.migrated`, and (S2-5, SR-D55-03) `resource.resource_created`, with or without an actor (brief CP-06 places it in the technical view). **Every entry without an actor is `system`** with `actor:{kind:"system"}`, whatever its action (S2-5; it used to be `authored`). The Activity page lists `authored` entries; `system` ones belong in a technical view.
 
 #### C6-S2-DRIFT Drift is recorded when it changes (S26)
 
@@ -880,6 +886,7 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-5 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 4, the iMac's SR-D55-01..04: C6-S2-GOV-ROLES enforced in one transaction (migration #2, written and proven, not applied) with a complete API-side fallback; complete `holderCount`; C6-S2-GOV-ASSIGN `409 role_removed` and the full `reason` list; C6-S2-GOV-RANK kick of a departed member → `member_not_active`; C6-S2-ACT actorless and `resource.resource_created` are `system`; fixture `members.refused.not-active` |
 | S2-4 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 3: C6-S2-RES-PENDING, -PAGING, -SCOPES; C6-S2-METRIC-NA, -PUBLISH, -HEALTH, -ABOUT; C6-S2-W2 (migration written and proven, not applied); bundle parts 3, 4 and 6 published |
 | S2-3 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 2: bundle part 2 governance (C6-S2-GOV-ASSIGN, -RANK, -RESTRICTION, -ROLES, -REPORTS, -ACCESS), C6-S2-ACT, C6-S2-DRIFT, C6-S2-SETUP-SCOPE; fixtures for each (governance, reports, Showcase wall image) |
 | S2-2 | 2026-10-25 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 1: bundle `cp-v1` (C6-S2-RS result states; C6-S2-RES-MANAGED, -NARROW, -RESERVED; C6-S2-CHA) with real-code fixtures in `shared/contracts/verseCommandPanel/v1/`; set 1 (S2-1) pushed |

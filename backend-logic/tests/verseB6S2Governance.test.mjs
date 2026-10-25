@@ -43,12 +43,19 @@ const { createMemoryTables } = await import("./helpers/memoryTables.mjs");
 // defect class IS a column list (the membership read without `metadata`), so
 // here a plain column list is honoured the way PostgREST honours it: only the
 // named columns come back. Embedded or aliased selects pass through unchanged.
+// PostgREST also caps a response (max-rows, 1,000 by default, as
+// tests/helpers/currentSchemaProofDatabase.mjs configures): a read that asks for
+// no range gets at most 1,000 rows. iMac SR-D55-02 is exactly that cap.
+const RESPONSE_CAP = 1000;
 function projectColumns(builder) {
   let columns = null;
+  let ranged = false;
   const pick = (result) => {
-    if (!columns || !result || result.error || result.data == null) return result;
+    if (!result || result.error || result.data == null) return result;
+    const capped = Array.isArray(result.data) && !ranged ? result.data.slice(0, RESPONSE_CAP) : result.data;
+    if (!columns) return { ...result, data: capped };
     const keep = (rowValue) => Object.fromEntries(columns.filter((c) => c in rowValue).map((c) => [c, rowValue[c]]));
-    return { ...result, data: Array.isArray(result.data) ? result.data.map(keep) : keep(result.data) };
+    return { ...result, data: Array.isArray(capped) ? capped.map(keep) : keep(capped) };
   };
   const proxy = new Proxy(builder, {
     get(target, prop) {
@@ -60,6 +67,7 @@ function projectColumns(builder) {
           return proxy;
         };
       }
+      if (prop === "range") return (...args) => { ranged = true; target.range(...args); return proxy; };
       if (prop === "maybeSingle" || prop === "single") return async () => pick(await target[prop]());
       if (prop === "then") return (resolve, reject) => target.then((r) => resolve(pick(r)), reject);
       const value = target[prop];
@@ -99,6 +107,7 @@ const { default: moderationRoutes } = await import("../verseArch/moderationRoute
 const resourceService = await import("../verseArch/resources/verseResourceService.js");
 const { driftChanged, driftFingerprint } = await import("../verseArch/services/recipeInstanceService.js");
 const { projectAuditActivity } = await import("../verseArch/controlPlane/ownerAuditService.js");
+const verseModel = await import("../verseArch/verseModel.js");
 
 verseService.__channelHubProjectionDeps.getRuntimeProjection = async () => null;
 
@@ -395,6 +404,120 @@ describe("ROLE-ID: role identity on PUT /verses/:id/roles", () => {
   });
 });
 
+describe("SR-D55: the iMac's findings on d55c902b", () => {
+  const put = (body) => request(app).put(`/verses/${VERSE}/roles`).set(as(U.OWNER)).send(body);
+
+  test("SR-D55-02 (fallback path): 1,001 holders with the only helper holder last → still ROLE_IN_USE; its id can't be reused", async () => {
+    for (let i = 0; i < 1001; i += 1) {
+      mocks.memory.tables.verse_memberships.push({ id: 5000 + i, verse_id: VERSE, user_id: 6000 + i, role: "member", subaccount_id: 7000 + i, status: "active", joined_at: "2026-10-09T00:00:00Z", metadata: { custom_role: "curator" } });
+    }
+    // The only helper holder comes last, by id AND in storage order, so an
+    // unpaged read capped at 1,000 rows never sees it (the iMac's probe).
+    const helperRow = row("HELPER");
+    mocks.memory.tables.verse_memberships = mocks.memory.tables.verse_memberships.filter((m) => m !== helperRow);
+    helperRow.id = 9999;
+    mocks.memory.tables.verse_memberships.push(helperRow);
+    const res = await put({ roles: [ROLES[1]] });
+    expect(res.status).toBe(409);
+    expect(res.body).toMatchObject({ code: "ROLE_IN_USE", roles: [{ id: "helper", holderCount: 1 }] });
+    mocks.memory.tables.verses[0].governance = { roles: [ROLES[1]] }; // removed elsewhere, holder kept
+    const reuse = await put({ roles: ROLES });
+    expect(reuse.status).toBe(409);
+    expect(reuse.body).toMatchObject({ code: "ROLE_ID_HAS_HOLDERS", roles: [{ id: "helper", holderCount: 1 }] });
+  });
+
+  test("SR-D55-02 (GET /roles): holder counts past the 1,000-row cap are complete", async () => {
+    for (let i = 0; i < 1001; i += 1) {
+      mocks.memory.tables.verse_memberships.push({ id: 5000 + i, verse_id: VERSE, user_id: 6000 + i, role: "member", subaccount_id: 7000 + i, status: "active", joined_at: "2026-10-09T00:00:00Z", metadata: { custom_role: "curator" } });
+    }
+    const helperRow = row("HELPER");
+    mocks.memory.tables.verse_memberships = mocks.memory.tables.verse_memberships.filter((m) => m !== helperRow);
+    helperRow.id = 9999;
+    mocks.memory.tables.verse_memberships.push(helperRow);
+    const res = await request(app).get(`/verses/${VERSE}/roles`).set(as(U.OWNER));
+    expect(res.status).toBe(200);
+    const count = Object.fromEntries(res.body.roles.map((r) => [r.id, r.holderCount]));
+    expect(count.helper).toBe(1);
+    expect(count.curator).toBe(1002);
+  });
+
+  test("SR-D55-01 (fallback path): a timeout written after the holders were listed survives the clear", async () => {
+    const holders = await verseModel.listCustomRoleHolderRows({ verseId: VERSE, metadataKey: "custom_role" });
+    const helper = holders.find((h) => h.customRoleId === "helper");
+    row("HELPER").metadata = { ...row("HELPER").metadata, muted_until: "2999-01-01T00:00:00.000Z", mute_note: "concurrent" };
+    expect(await verseModel.clearCustomRoleFromMembership({ membershipId: helper.id, roleId: "helper", actorUserId: U.OWNER })).toBe("cleared");
+    expect(row("HELPER").metadata).toMatchObject({ muted_until: "2999-01-01T00:00:00.000Z", mute_note: "concurrent", custom_role_previous: "helper" });
+    expect(row("HELPER").metadata.custom_role).toBeUndefined();
+  });
+
+  test("SR-D55-01 (fallback path): a holder reassigned since the listing is not cleared", async () => {
+    const holders = await verseModel.listCustomRoleHolderRows({ verseId: VERSE, metadataKey: "custom_role" });
+    const helper = holders.find((h) => h.customRoleId === "helper");
+    row("HELPER").metadata = { custom_role: "curator" };
+    expect(await verseModel.clearCustomRoleFromMembership({ membershipId: helper.id, roleId: "helper", actorUserId: U.OWNER })).toBe("not_holder");
+    expect(row("HELPER").metadata.custom_role).toBe("curator");
+  });
+
+  test("an unacknowledged clear is reported as not cleared (partial), never as done", async () => {
+    mocks.memory = createMemoryTables(seed(), { rpc: { mutate_self_verse_membership_v1: () => [], lifecycle_hidden_subjects: () => [] } });
+    const res = await put({ roles: [ROLES[1]], removeRoleIds: ["helper"] });
+    expect(res.status).toBe(200);
+    expect(res.body.outcome).toMatchObject({ state: "partially_applied", uncleared: { helper: 1 } });
+    expect(res.body.clearedHolders).toEqual({});
+  });
+
+  test("the database path's refusals map to the same answers (apply_verse_custom_roles_v1 present)", async () => {
+    const answers = [
+      [{ ok: false, code: "ROLE_IN_USE", roles: [{ id: "helper", label: "Helper", holderCount: 3 }] }, 409],
+      [{ ok: false, code: "ROLE_ID_HAS_HOLDERS", roles: [{ id: "ghost", holderCount: 1 }] }, 409],
+      [{ ok: false, code: "REMOVE_ROLE_ID_NOT_REMOVED", roleIds: ["curator"] }, 400],
+      [{ ok: true, roles: [ROLES[1]], removedRoleIds: ["helper"], clearedHolders: { helper: 4 } }, 200],
+    ];
+    for (const [answer, status] of answers) {
+      mocks.memory = createMemoryTables(seed(), { rpc: { apply_verse_custom_roles_v1: () => answer, lifecycle_hidden_subjects: () => [] } });
+      const res = await put({ roles: [ROLES[1]], removeRoleIds: ["helper"] });
+      expect(res.status).toBe(status);
+      if (status === 200) expect(res.body).toMatchObject({ removedRoleIds: ["helper"], clearedHolders: { helper: 4 }, outcome: { state: "completed" } });
+      else expect(res.body.code).toBe(answer.code);
+    }
+  });
+
+  test("an assignment refused by the database (RL001, the role was just removed) → 409 role_removed", async () => {
+    mocks.memory = createMemoryTables(seed(), { rpc: {
+      mutate_self_verse_membership_v1: () => { throw Object.assign(new Error("custom_role_undefined"), { code: "RL001" }); },
+      lifecycle_hidden_subjects: () => [],
+    } });
+    const res = await moderate(U.OWNER, "MEMBER", { action: "set_role", targetRole: "helper" });
+    expect(res.status).toBe(409);
+    expect(res.body.reason).toBe("role_removed");
+  });
+
+  test("SR-D55-03: actorless entries and resource_created are system; a person's change is authored", () => {
+    expect(projectAuditActivity({ action_type: "resource.resource_created", actor_user_id: null }).kind).toBe("system");
+    expect(projectAuditActivity({ action_type: "resource.resource_created", actor_user_id: 7 }).kind).toBe("system");
+    expect(projectAuditActivity({ action_type: "owner.config.patched", actor_user_id: null }).kind).toBe("system");
+    expect(projectAuditActivity({ action_type: "resource.resource_deleted", actor_user_id: 7 }).kind).toBe("authored");
+    expect(projectAuditActivity({ action_type: "owner.governance.changed", actor_user_id: 7 }).kind).toBe("authored");
+  });
+
+  test("SR-D55-04: kicking a departed member → 400 member_not_active; every refusal carries a reason", async () => {
+    const kick = await moderate(U.MOD, "LEFT", { action: "kick" });
+    expect(kick.status).toBe(400);
+    expect(kick.body.reason).toBe("member_not_active");
+    const refusals = await Promise.all([
+      moderate(U.MEMBER, "CURATOR", { action: "mute", durationMinutes: 5 }),
+      moderate(U.MOD, "MEMBER", { action: "ban" }),
+      moderate(U.MOD, "MOD", { action: "mute", durationMinutes: 5 }),
+      moderate(U.MOD, "OWNER", { action: "mute", durationMinutes: 5 }),
+      moderate(U.OWNER, "MEMBER", { action: "unban" }),
+      request(app).post(`/verses/${VERSE}/members/424242/moderate`).set(as(U.OWNER)).send({ action: "mute", durationMinutes: 5 }),
+    ]);
+    expect(refusals.map((r) => [r.status, r.body.reason])).toEqual([
+      [403, "not_authorized"], [403, "owner_only"], [400, "self"], [403, "owner_untouchable"], [400, "member_not_banned"], [404, "target_not_found"],
+    ]);
+  });
+});
+
 describe("REPORTS: each queue row says what it is about", () => {
   test("the owner's queue carries a target summary per row, and never the reporter", async () => {
     const res = await request(app).get(`/verses/${VERSE}/moderation/reports`).set(as(U.OWNER));
@@ -505,6 +628,10 @@ describe("cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIX
   test("roles.removed.confirmed", async () => {
     check("roles.removed.confirmed", "C6-S2-GOV-ROLES", "confirmed", "Removing it with `removeRoleIds`: the holder stays as a member.",
       await request(app).put(`/verses/${VERSE}/roles`).set(as(U.OWNER)).send({ roles: [ROLES[1]], removeRoleIds: ["helper"] }));
+  });
+  test("members.refused.not-active", async () => {
+    check("members.refused.not-active", "C6-S2-GOV-RANK", "refused_invalid", "A moderator tries to kick a member who already left.",
+      await moderate(U.MOD, "LEFT", { action: "kick" }));
   });
   test("reports.list.owner", async () => {
     check("reports.list.owner", "C6-S2-GOV-REPORTS", "confirmed", "The owner's queue, each row with its `target_summary`; the reporter is never named.",

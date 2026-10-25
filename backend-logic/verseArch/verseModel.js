@@ -5090,36 +5090,96 @@ export async function archiveVerseChannel({ channelId }) {
 // `metadata` because Phase 6 stores the custom role there — `verse_memberships.role`
 // keeps a grade the database's chat authority recognises (see
 // `CUSTOM_ROLE_METADATA_KEY`).
+//
+// VERSE-B6S2 (SR-D55-02): counted from the complete paged holder read below,
+// not one unpaged read of every active membership, which a response cap
+// (1,000 rows) cut short in a large Verse.
 export async function countCustomRoleHolders({ verseId, metadataKey }, db = supabase) {
-  const { data, error } = await db
-    .from("verse_memberships")
-    .select("metadata")
-    .eq("verse_id", verseId)
-    .eq("status", "active");
-  if (error) throw error;
   const counts = {};
-  for (const row of data || []) {
-    const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : null;
-    const id = String(metadata?.[metadataKey] ?? "").trim().toLowerCase();
-    if (id) counts[id] = (counts[id] || 0) + 1;
+  for (const row of await listCustomRoleHolderRows({ verseId, metadataKey }, db)) {
+    if (row.status === "active") counts[row.customRoleId] = (counts[row.customRoleId] || 0) + 1;
   }
   return counts;
 }
 
-// VERSE-B6S2 (LG-ALL-members-04/05): every membership row, in any status, that
-// carries a custom role id. Used to clear a removed role from its holders and to
-// refuse re-creating an id former holders still carry.
+// VERSE-B6S2 (LG-ALL-members-04/05; iMac SR-D55-02): every membership row, in
+// any status, that carries a custom role id: read page by page in id order to
+// the end, because a response is capped (1,000 rows by default) and a holder
+// past the cap must never be missed. A read past HOLDER_ROW_LIMIT refuses
+// rather than answering with an incomplete list.
+const HOLDER_PAGE = 500;
+const HOLDER_ROW_LIMIT = 100000;
 export async function listCustomRoleHolderRows({ verseId, metadataKey }, db = supabase) {
-  const { data, error } = await db
-    .from("verse_memberships")
-    .select("id, user_id, subaccount_id, role, status, metadata")
-    .eq("verse_id", verseId)
-    .not(`metadata->>${metadataKey}`, "is", null);
-  if (error) throw error;
-  return (data || []).map((row) => ({
+  const rows = [];
+  for (let from = 0; ; from += HOLDER_PAGE) {
+    const { data, error } = await db
+      .from("verse_memberships")
+      .select("id, user_id, subaccount_id, role, status, metadata")
+      .eq("verse_id", verseId)
+      .not(`metadata->>${metadataKey}`, "is", null)
+      .order("id", { ascending: true })
+      .range(from, from + HOLDER_PAGE - 1);
+    if (error) throw error;
+    const page = Array.isArray(data) ? data : [];
+    rows.push(...page);
+    if (page.length < HOLDER_PAGE) break;
+    if (rows.length >= HOLDER_ROW_LIMIT) {
+      const incomplete = new Error("custom role holder read incomplete");
+      incomplete.code = "HOLDER_READ_INCOMPLETE";
+      throw incomplete;
+    }
+  }
+  return rows.map((row) => ({
     ...row,
     customRoleId: String(row?.metadata?.[metadataKey] ?? "").trim().toLowerCase() || null,
   })).filter((row) => row.customRoleId);
+}
+
+// VERSE-B6S2 (SR-D55-01): role definitions and holder clears in one database
+// transaction (migration B6S2_2026-10-26_verse_custom_role_identity).
+export async function applyVerseCustomRoles({ verseId, actorUserId, roles, removeRoleIds = [] }, db = supabase) {
+  const { data, error } = await db.rpc("apply_verse_custom_roles_v1", {
+    p_verse_id: Number(verseId),
+    p_actor_user_id: Number(actorUserId),
+    p_roles: roles,
+    p_remove_role_ids: removeRoleIds,
+  });
+  if (error) throw error;
+  return Array.isArray(data) ? data[0] ?? null : data;
+}
+
+/** PostgREST "function not found" or Postgres "undefined function". */
+export function isMissingDatabaseFunction(error) {
+  return ["PGRST202", "42883"].includes(String(error?.code || ""));
+}
+
+// The pre-migration clear (SR-D55-01): reads the membership's CURRENT row and
+// writes it back without `custom_role` only while it still carries `roleId`, so
+// anything written since the holder list was read (a timeout, a different role)
+// is kept. Answers "cleared", "not_holder", or "unacknowledged" when the write
+// returned no row (never counted as cleared).
+export async function clearCustomRoleFromMembership({ membershipId, roleId, actorUserId }, db = supabase) {
+  const { data: current, error } = await db
+    .from("verse_memberships")
+    .select("id, role, status, metadata")
+    .eq("id", membershipId)
+    .maybeSingle();
+  if (error) throw error;
+  const metadata = current?.metadata && typeof current.metadata === "object" ? { ...current.metadata } : {};
+  if (!current || String(metadata.custom_role ?? "").trim().toLowerCase() !== String(roleId)) return "not_holder";
+  delete metadata.custom_role;
+  metadata.custom_role_previous = String(roleId);
+  metadata.role_changed_by = actorUserId;
+  metadata.role_changed_at = new Date().toISOString();
+  const { data: written, error: writeError } = await db.rpc("mutate_self_verse_membership_v1", {
+    p_membership_id: Number(membershipId),
+    p_role: current.role,
+    p_status: current.status,
+    p_metadata: metadata,
+  });
+  if (writeError) throw writeError;
+  const row = Array.isArray(written) ? written[0] : written;
+  return row && !(row.metadata && Object.prototype.hasOwnProperty.call(row.metadata, "custom_role")) ? "cleared" : "unacknowledged";
 }
 
 // PHASE 11UX Phase 3 — Verse membership listing (used by the Member rail

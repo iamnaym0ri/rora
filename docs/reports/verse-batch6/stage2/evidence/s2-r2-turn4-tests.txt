@@ -1,0 +1,44 @@
+# VERSE-B6S2 revision 2, server turn 4 (26 Oct 2026): test record
+# Tree: server/verse-b6-s2 working tree over c00ed65547704e1667e40c4a3dece763d81294a5 (base for comparison: c00ed655, git archive into /tmp/b6s2-c00)
+# Env for every run: SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=<fixture>. No production access.
+
+## New and changed
+tests/verseB6S2Governance.test.mjs                          60/60    (base c00ed655 runs the same file: 50/60; the 10 new cases fail there:
+    SR-D55-02 fallback cap; SR-D55-02 GET /roles count past the cap; SR-D55-01 concurrent timeout kept; SR-D55-01 reassigned holder not cleared;
+    unacknowledged clear → partially_applied; DB-path answer mapping; RL001 → 409 role_removed; SR-D55-03 system kind; SR-D55-04 reasons;
+    fixture members.refused.not-active)
+tests/verseCustomRoleIdentityPgProof.mjs   (I-PG, docker postgres:17)    15/15   evidence s2-sr-d55-role-identity-pgproof.txt
+tests/verseB6S2CommandPanelWritesPgProof.mjs (I-PG, route handlers)      22/22   evidence s2-cp09-panel-writes-pgproof.txt
+tests/verseB6S2ResourceIntegrityPgProof.mjs (I-PG; uses the extended pgRestSubset)  44/44 (unchanged)
+
+## CP-09: disposable proofs run this turn (none had been run in Stage 2; the laptop has no Docker)
+serviceBindingOutletPgProof.mjs     (embedded postgres)   16 passed, 0 failed   add-on attach / pause / resume / detach outlet
+analyticsCoordinatesPgProof.mjs     (embedded postgres)   21 passed, 0 failed
+contentEventsPgProof.mjs            (embedded postgres)   15 passed, 0 failed
+moderationPlaneHardeningPgProof.mjs (embedded postgres)   15 passed, 0 failed
+mainBatch5DormantSubaccounts.pgproof.mjs  (docker)        10 checks passed      live leave/restore functions, 30-day timer
+mainBatch5R2EngagementSettings.pgproof.mjs (docker)        6 checks passed      the comments setting's table (D8)
+verseB6ChannelGrants.pgproof.mjs          (docker)         9 checks passed      access requests → grants
+inviteTokens.pgproof.mjs (node --test, docker)             7/7                  invite mint, hash, expiry/revoke/exhaust, single-use race
+channelHubMultiAttachmentPgProof.mjs      (docker)        25/25                 W-2 (carried, re-run)
+# Embedded-postgres note: initdb needs libssl.so.1.1/libcrypto.so.1.1; a soname shim (/tmp/b6-pglib, every version prefix
+# linked to node_modules/@embedded-postgres/linux-x64/native/lib) with LD_LIBRARY_PATH. Proof-environment only.
+# NOT run: verseInviteLinks.pgproof.mjs and verseInviteRoleAuthority.pgproof.mjs are LIVE-database proofs (forbidden through the relay).
+
+## Whole backend vitest
+after: 2665/2671 passed; failing = the same 6 inherited (essentialScheduler 1, privacyResponse 1, privilegeStress 2, runtimeControlsRealtime 2)
+base c00ed655 (archive, with the new governance file copied in): 2691/2709; = the 10 new cases above + the same 6 inherited
+    + legalCaseWorkflow "concurrent writer is retried" and riskPolicyRelease (base-archive only; both pass on the after tree)
+    + legalRelease.test.mjs ENOENT (archive only, known).
+"No test suite found" files are node:test files under vitest (identical on both).
+
+## Node contracts (after | base c00ed655)
+commandPanelPhase6 39/39 | 39/39; verseAuthorityContract 51/51 | 51/51; verseAuthorityParity 7/7 | 7/7; verseAuthorityMatrix 6/6 | 6/6;
+commandPanelOperationsContract 18/18 | 18/18; commandPanelOperationsIsolation pass | pass; verseLifecycleAuthority 34/34 | 34/34;
+verseLifecycleReadPaths 13/14 | 13/14 (identical failure: preview handler admission); commandPanelPhase4 identical obsolete assertion;
+selfVerseIdentityLifecycleContract identical failure (regex deactivate_self_verse_identity_v1) on both.
+Freeze (android 01b9bddb + this backend/shared, test:command-panel-phase2): 9603/9603; operations 18/18.
+
+## Legal
+re-bound backend-logic/verseArch/verseModel.js (64dab1c5…) and verseArch/verseService.js (8a4ea39f…);
+node scripts/checkLegalRelease.mjs: 4 inherited issues; activationAllowed=false.
