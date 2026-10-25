@@ -10,7 +10,13 @@ export const channelHubAttachmentStageRequestSchema = z.object({
   actionKey: z.string().uuid(),
   roomId: positiveIdText,
   channelId: positiveIdText,
-  ordinal: z.union([z.literal("0"), z.literal(0)]).transform(() => 0),
+  // VERSE-B6S2 W-2: a slot within the send action (0–15), not the message
+  // position. The client never reuses a slot within one action, so it needs more
+  // slots than attachments. A database without the W-2 migration still refuses
+  // a slot above 0 in the allocator.
+  ordinal: z.union([z.string().regex(/^\d{1,2}$/), z.number().int()])
+    .transform((value) => Number(value))
+    .refine((value) => Number.isInteger(value) && value >= 0 && value <= 15, "ordinal must be 0–15"),
 }).strict();
 
 export const channelHubAttachmentStageReceiptSchema = z.object({
@@ -22,7 +28,7 @@ export const channelHubAttachmentStageReceiptSchema = z.object({
     roomId: z.number().int().positive().safe(),
     channelId: z.number().int().positive().safe(),
   }).strict(),
-  ordinal: z.literal(0),
+  ordinal: z.number().int().min(0).max(15),
   attachment: z.object({
     name: z.string().min(1).max(255),
     mediaClass: z.enum(["image", "document"]),

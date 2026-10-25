@@ -16,7 +16,13 @@ export const CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE = Object.freeze({
   AUTHORITY_UNAVAILABLE: "CHANNEL_HUB_SEND_AUTHORITY_UNAVAILABLE",
   IDEMPOTENCY_CONFLICT: "CHANNEL_HUB_IDEMPOTENCY_CONFLICT",
   TEMPORARY_FAILURE: "CHANNEL_HUB_SEND_TEMPORARY_FAILURE",
+  // VERSE-B6S2 W-2: a send with 2–5 attachments reached an API whose database
+  // doesn't have the multi-attachment migration yet. Nothing was written.
+  MULTI_ATTACHMENT_UNAVAILABLE: "CHANNEL_HUB_MULTI_ATTACHMENT_UNAVAILABLE",
 });
+
+// VERSE-B6S2 W-2 (owner, 24 Oct: "Up to 5 in one message").
+export const CHANNEL_HUB_MAX_ATTACHMENTS = 5;
 
 const positiveId = z.number().int().positive().safe();
 
@@ -36,10 +42,13 @@ export const channelHubSendIdempotencyRequestSchema = z.object({
   }).strict(),
   body: z.string().max(2000),
   replyToMessageId: z.string().uuid().nullable(),
-  attachments: z.array(attachmentSchema).max(1),
+  attachments: z.array(attachmentSchema).max(CHANNEL_HUB_MAX_ATTACHMENTS),
 }).strict().refine(
   (value) => value.body.trim().length > 0 || value.attachments.length > 0,
-  { message: "A send requires text or one attachment" }
+  { message: "A send requires text or an attachment" }
+).refine(
+  (value) => new Set(value.attachments.map((attachment) => attachment.clientAttachmentId)).size === value.attachments.length,
+  { message: "Each attachment is a different staged file" }
 );
 
 export const channelHubSendIdempotencyReceiptSchema = z.object({
@@ -89,12 +98,13 @@ export const channelHubReliableSendReceiptSchema = z.object({
   attachments: z.array(z.object({
     id: z.string().uuid(),
     stageId: z.string().uuid(),
-    ordinal: z.literal(0),
+    // The position in the message (0–4), in the order the sender arranged them.
+    ordinal: z.number().int().min(0).max(CHANNEL_HUB_MAX_ATTACHMENTS - 1),
     name: z.string().min(1).max(255),
     mediaClass: z.enum(["image", "document"]),
     mimeType: z.string().max(128),
     sizeBytes: z.number().int().positive(),
-  }).strict()).max(1).optional(),
+  }).strict()).max(CHANNEL_HUB_MAX_ATTACHMENTS).optional(),
 }).strict().superRefine((value, ctx) => {
   const replayMatches = value.status === CHANNEL_HUB_SEND_RECEIPT_STATUS.DUPLICATE
     ? value.replayed === true

@@ -1,0 +1,21 @@
+{
+  "contract": "C6-S2-RES-PAGING",
+  "case": "Search 'guide', one per page: the first page and its cursor; the cursor is refused with another search.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ids": [
+      "00000000-0000-4000-8000-000000000003"
+    ],
+    "hasNext": true,
+    "meta": {
+      "countKind": "loaded",
+      "loaded": 1,
+      "pageSize": 1
+    }
+  },
+  "otherSearchWithThisCursor": {
+    "status": 422,
+    "code": "INVALID_RESOURCE_CURSOR"
+  }
+}

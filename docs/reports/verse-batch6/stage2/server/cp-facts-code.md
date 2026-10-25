@@ -48,3 +48,12 @@ Evidence code: **C** = code reading (file:line); **I** = isolated test; **I-PG**
 - Custom roles weren't recognised for the acting member anywhere the row was read without it: member moderation, the reports queue, telemetry, services, Resource Core. Resource Core also didn't load the role definitions (`getVerseRow` had no `governance`).
 
 All of these are fixed with an opt-in `includeMetadata`, so no other caller starts carrying the owner-facing notes. Resource packs and the Hybrid Club recipes still resolve without custom roles (named limit).
+
+## Turn 3 (26 Oct) additions
+
+| ID | Answer | Evidence |
+|---|---|---|
+| **S4** | Resolved: a Reader first publication **was not observed**, for a reason the earlier reading missed. The Reader write pattern names `/aesthetic/posts/create`, but the observer first checks the Reader's runtime path markers (`["/reader"]`) and dropped the request as `not_recipe_runtime` (`B/verseArch/operationalTelemetry/operationalTelemetryObserver.js:139`). The first-publication record written from `sharedModels.js` is a different store (`verse_content_publications`, read by the Track A cohort health metrics in `verseArch/health/verseHealthService.js`) and doesn't feed the panel's "Publishing work". Fixed (C6-S2-PUBLISH). | C, I |
+| **S5** | Answered: the entry answer carries no separate `description`; About's source is the recipe surface subtitle, then the identity tagline (C6-S2-ABOUT). | C |
+| **S3** (code, refined) | The Diagnostics numbers fit one picture. A 24-hour window has 288 five-minute slots; "287 missed, longest gap 1,435 minutes" means exactly one slot was covered. That is consistent with the API's in-process writers not writing (H1, `DISABLE_PLATFORM_TELEMETRY_WRITERS=1`, or H2, the runtime role refused) while one stray writer wrote once: `server.js` notes a developer machine has written `local.<pid>` rows before. The probes' newest answer about 709 hours old says the probe writer stopped around 26 Sep. **Live confirmation (O16):** the `writer_id` of the one covered slot. If it starts with `local.`, production isn't writing at all; then the variable name and the runtime grants decide H1 or H2. | C |
+| **TERM-04 / S24** | Confirmed by an isolated test: with two subaccounts on one template and no `verseId`, `GET /verses/settings` answers `404 "No subaccount found for verseType"`; with the Verse's id and an active membership it resolves. The client replaces "View Verse info" with About. | I |

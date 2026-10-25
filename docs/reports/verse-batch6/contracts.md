@@ -702,11 +702,11 @@ Bundle parts and their state in v1:
 | Part (brief §3 CP-01) | v1 | Contracts |
 |---|---|---|
 | 1 Command execution and result states | **published** | C6-S2-RS |
-| 3 Resources and media (library vs managed, visibility vs bytes, held) | **published (first slice)** | C6-S2-RES-MANAGED, C6-S2-RES-NARROW, C6-S2-RES-RESERVED; held = `pending_review` in C6-S2-RS |
-| 4 Information (recipe metrics, freshness, structured audit, setup) | **partly** | C6-S2-CHA (S18); C6-S2-ACT and C6-S2-DRIFT (turn 2); C6-S2-SETUP-SCOPE (S8). Recipe-applicable metrics and freshness: next |
+| 3 Resources and media (library vs managed, visibility vs bytes, held, paging/search, invalidation) | **published** (turns 1 and 3) | C6-S2-RES-MANAGED, -NARROW, -RESERVED, -PENDING, -PAGING, -SCOPES; held = `pending_review` in C6-S2-RS |
+| 4 Information (recipe metrics, freshness, structured audit, setup, description) | **published** (turns 1–3) | C6-S2-CHA, -ACT, -DRIFT, -SETUP-SCOPE, -METRIC-NA, -PUBLISH, -HEALTH, -ABOUT |
 | 5 Recovered Stage 2 set 1 | **published** (pushed this turn) | C6-S2-POS, C6-S2-RNOTES, C6-S2-RFAV below |
 | 2 Governance (role ids, assignment, rank O7, timeout projection, history, report targets, queue actions) | **published (turn 2)** | C6-S2-GOV-ASSIGN, -RANK, -RESTRICTION, -ROLES, -REPORTS, -ACCESS |
-| 6 W-2 five-image send | next | `stage2/contract-channel-hub-multi-attachment.md` (android draft) to be adopted or corrected |
+| 6 W-2 five-image send | **published (turn 3)**; migration written and proven, NOT applied | C6-S2-W2 |
 
 #### C6-S2-RS Result states at the command boundary
 
@@ -827,12 +827,60 @@ Every entry of `GET /verses/:id/admin/audit` carries `activity` (additive): `{ki
 
 `recipeState.setup_progress` is derived for the owner only. Anyone else receives `[]`, which means "not observed", **not** "to do". Client: hide Setup for moderators, or show it read-only with "Only the owner sets up this Verse."
 
+#### C6-S2-RES-PENDING Your own uploads while they're checked (LG-ALL-res-04, L-9)
+
+`GET /verses/:id/resources` (first page only: no `cursor`, no `scope_type`) carries `pendingMine: [resource…]`: the **caller's own** stored files still held for media review, newest first, at most 20, each with `moderationStatus:"pending"` and, when the admission ledger is readable, `_moderation: {admission:{state:"checking"|"awaiting_review"|"refused", since, reasonCode?}, review:{stage:"automated"|"human"}}`. Nobody receives anyone else's held upload (a manager doesn't see a member's). Later pages carry no `pendingMine`. The same search and type filters apply. Show these as "Being checked" / "A person checks this kind of file" on the uploader's own list.
+
+#### C6-S2-RES-PAGING Paging and search (LG-ALL-res-01)
+
+`limit` (1–100, default 50), `cursor` (from `nextCursor`), `q` (title or description contains), `resource_type`, `visibility`, `status`, `includeArchived`: all honoured by the server. The cursor is bound to the caller and the filters: reusing it with another search answers `422`. A page may hold fewer than `limit` rows; continue while `nextCursor` is non-null. Managed images never appear on any page. Fixture `resources.list.search-page.json`.
+
+#### C6-S2-RES-SCOPES What a write changed (LG-ALL-res-08, -10)
+
+`POST …/links`, `DELETE …/links/:linkId`, `POST /resources` (with a placement) and the resource-pack import answer `changedScopes: [{scopeType, scopeId}]` (additive; `[]` when none). Refresh the shelves named there (the Reader Reference Shelf and Showcase Materials are `verse`/null; a channel shelf is `channel`/id).
+
+#### C6-S2-METRIC-NA Metrics a recipe can't have (L-11, LG-ALL-HOME-01, -INS-01)
+
+In the operational snapshot (Home, Insights), `platform.rooms.active`, `platform.pins.total`, `platform.access_requests.total` and `platform.access_requests.pending` are `{state:"not_applicable", reason:"recipe_declares_no_such_entity"}` for **Reader** and **Showcase**. Hide them; never draw a 0. Channel Hub keeps them; it also keeps post counts (nothing refuses a Verse post into a Channel Hub Verse). New snapshots carry the state at the next refresh after deploy.
+
+#### C6-S2-PUBLISH A first publication counts (LG-ALL-DIAG-01)
+
+A Reader or Showcase work published through `POST /verses/aesthetic/posts/create` (or updated through `…/update`) is now observed as the recipe's "Publishing work" health signal. Before, the observer dropped the request as not a recipe runtime path, so a Reader's Diagnostics never saw a publication.
+
+#### C6-S2-HEALTH The Health summary (O14, LG-ALL-DIAG-02)
+
+`GET /verses/:id/operational-telemetry?scope=diagnostics` → `health.summary` (additive), read FIRST by the Health page; everything else in `health` is the technical detail behind it:
+- `verdict: {state:"fine"|"attention"|"unknown", text}`. **`unknown` whenever monitoring isn't current**, whatever the rules say: a stale "287 of 287 missed" can never read as fine. `attention` when a rule stands; `fine` when every rule was evaluated and none stands (or history is still short).
+- `monitoring: {state:"current"|"stale"|"never"|"unknown", lastCheckInAt, staleForSeconds, text}`. Current means a check-in within 15 minutes (3 heartbeat slots).
+- `checks: {state:"fresh"|"stale"|"never"|"unknown", newestAt}` (the automatic probes).
+- `signals: [{key, label, about:[recipe signal labels, e.g. "Publishing work"], state, freshness}]`.
+- `health.coverage.lastCheckInAt` is also new. Still no score (the §5.2 decision stands). Fixtures `health.summary.stale.json`, `health.summary.fine.json`.
+
+#### C6-S2-ABOUT Where About's text comes from (S5, LG-ALL-AUD-07)
+
+`POST /verses/enter/:verseId` carries no separate `description`. A visitor's About reads, in order: the recipe surface's own subtitle in the projection (Reader: the archive description, `reader.description`, else tagline, else description; Showcase and Channel Hub: tagline, else description), then the `verseIdentity` feature's `ui.tagline`. A non-member of an invite-only Verse gets `403 VERSE_INVITE_ONLY` (no About at all).
+
+#### C6-S2-W2 Channel Hub: up to five attachments in one message (W-2; owner 24 Oct)
+
+**API (this source):**
+- Stage: `POST /verses/:id/channel-hub/attachments/stage` accepts `ordinal` **0–15**: a slot within the action, never reused. Everything else unchanged.
+- Send: `POST …/channel-hub/messages/reliable` accepts **0–5** `attachments`, distinct, in the order arranged. Bindings are at positions 0–4 in that order. Replay needs the same ordered list (else `409 CHANNEL_HUB_IDEMPOTENCY_CONFLICT`). The receipt `attachments` has 0–5 items `{id, stageId, ordinal, name, mediaClass, mimeType, sizeBytes}` in message order. Refusals are unchanged (`CHANNEL_HUB_ATTACHMENT_UNAVAILABLE`, `CHANNEL_HUB_SEND_INVALID`).
+- New: `503 CHANNEL_HUB_MULTI_ATTACHMENT_UNAVAILABLE` when 2–5 attachments reach a database without the migration (nothing written).
+- **0–1 attachment sends use the unchanged 12-argument function**, so old clients and an unmigrated database behave exactly as before.
+
+**Database:** `backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql` (sha256 `7386eb3227436a0bbbe7bee2d320c6a015785beb3538f9278271f2dfa34b1cd6`).
+- Changes, additive and widening: the ordinal CHECKs become 0–15 / 0–4; new nullable `channel_hub_send_receipts.attachment_stage_ids uuid[]`, with no backfill; the allocator and the byte-access target are patched by exact token; new `apply_channel_hub_message_send_v2`, service_role only. **No DROP.**
+- Proven on disposable Postgres, 25/25 (`stage2/evidence/s2-w2-multi-attachment-pgproof.txt`). **Not applied.** Applied only at release under the owner's grant.
+
+**Enabling:** the client keeps `CHANNEL_HUB_ATTACHMENT_RELEASE.maxFiles = 1` until the owner's live receipt for this migration exists. Then it sets 5 together with the iPhone build. The media-admission hold trigger runs once per binding (cumulative admission). Its behaviour with 2–5 bindings is a release smoke check, not proven here.
+
 ---
 
 ## Revision log
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-4 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 3: C6-S2-RES-PENDING, -PAGING, -SCOPES; C6-S2-METRIC-NA, -PUBLISH, -HEALTH, -ABOUT; C6-S2-W2 (migration written and proven, not applied); bundle parts 3, 4 and 6 published |
 | S2-3 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 2: bundle part 2 governance (C6-S2-GOV-ASSIGN, -RANK, -RESTRICTION, -ROLES, -REPORTS, -ACCESS), C6-S2-ACT, C6-S2-DRIFT, C6-S2-SETUP-SCOPE; fixtures for each (governance, reports, Showcase wall image) |
 | S2-2 | 2026-10-25 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 1: bundle `cp-v1` (C6-S2-RS result states; C6-S2-RES-MANAGED, -NARROW, -RESERVED; C6-S2-CHA) with real-code fixtures in `shared/contracts/verseCommandPanel/v1/`; set 1 (S2-1) pushed |
 | S2-1 | 2026-10-22 | this revision's commit (`server/verse-b6-s2`) | Stage 2 set 1: C6-S2-POS (L13 closed: position-only visual save), C6-S2-RNOTES (Reader notes screened), C6-S2-RFAV (live favourites projection); Command Panel settings audit for Reader and the shared panel |

@@ -341,6 +341,8 @@ export async function listResourcesForVerse(
     // (default '{}'); `metadata->>authority NOT IN (…)` would also drop every
     // row without an authority.
     excludeMetadataAuthorities = null,
+    // VERSE-B6S2 (res-04): only rows this user uploaded.
+    createdByUserId = null,
     limit = 50,
     beforeCreatedAt = null,
     beforeId = null,
@@ -361,6 +363,7 @@ export async function listResourcesForVerse(
   else if (!includeRemoved) query = query.eq("moderation_status", "clean");
   if (resourceType) query = query.eq("resource_type", String(resourceType));
   if (Array.isArray(resourceIds)) query = query.in("id", resourceIds.map(String));
+  if (createdByUserId != null) query = query.eq("created_by_user_id", Number(createdByUserId));
   for (const authority of Array.isArray(excludeMetadataAuthorities) ? excludeMetadataAuthorities : []) {
     query = query.not("metadata", "cs", JSON.stringify({ authority: String(authority) }));
   }

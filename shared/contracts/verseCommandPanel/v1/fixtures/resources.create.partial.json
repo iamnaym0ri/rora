@@ -33,6 +33,7 @@
       "canManage": true
     },
     "links": [],
+    "changedScopes": [],
     "outcome": {
       "state": "partially_applied",
       "reason": "CHANNEL_SCOPE_NOT_FOUND",

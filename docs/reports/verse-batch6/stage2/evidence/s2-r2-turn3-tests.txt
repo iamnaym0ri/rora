@@ -1,0 +1,43 @@
+VERSE-B6S2 revision 2, server turn 3 (26 Oct), rora-Server. Base: git archive d55c902b (server-source #784).
+
+== New: tests/verseB6S2ResourcesAndHealth.test.mjs (I)
+      Tests  18 passed (18)
+   base d55c902b: 4/18 pass (the paging walk, channel_hub control, both TERM-04 cause tests); 14 fail
+
+== New: tests/verseB6S2ChannelHubMultiAttachment.test.mjs (I)
+      Tests  9 passed (9)
+   base d55c902b: 0/9
+
+== New: tests/channelHubMultiAttachmentPgProof.mjs (I-PG, disposable postgres:17): VERSE-B6S2 W-2 multi-attachment pgproof: 25/25 passed
+   full output: s2-w2-multi-attachment-pgproof.txt
+
+== Carried and re-run
+ Test Files  5 passed (5)
+      Tests  144 passed (144)
+VERSE-B6S2 CP-03 resource integrity pgproof: 44/44 passed (after restating P3: the first run this turn was 43/44 because P3 counted list statements as exactly 3, and the new own-uploads read is a second list statement per call (also excluded); P3 now requires every list statement to carry the exclusion: 6/6)
+   contract fixtures: 5 turn-1 fixtures gained additive fields (changedScopes: [] x4, pendingMine: [] x1); the drift test caught it, regenerated deliberately
+
+== Whole backend vitest
+   after: 2655/2661 passed, 6 failed; 60/606 files not passing
+   base d55c902b: 2616/2622 passed, 6 failed; 61/594 files not passing
+   failing tests identical: True | new failing files: none (legalRelease.test.mjs fails only on the archive: ENOENT)
+
+== Node contracts on the final tree (identical to base)
+   channelHubPrivateAttachmentLifecycle.contract | exit=0 | 14 passed, 0 failed
+   channelHubReliableSendHandler.contract | exit=0 | 5 passed, 0 failed
+   channelHubReliableSendService.contract | exit=0 | 14 passed, 0 failed
+   collectionAtlasResourcePackContract | exit=1 | Collection Atlas Resource Pack (Phase 4) contract — 20/24 passed
+   discoveryLoopResourcePackContract | exit=1 | Discovery Loop Resource Pack (Phase 4) contract — 24/29 passed
+   interpretationLayerContract | exit=1 | Interpretation layer (Phase 5d) — 35/36 passed
+   resourcePackFileBackedContract | exit=1 | Cross-Verse Resource Packs (XR-R2 file-backed) contract — 29/32 passed
+   resourcePacksContract | exit=0 | Cross-Verse Resource Packs (XR-R1) contract — 56/56 passed
+   verseResourcesContract | exit=1 | Verse Resources R1 core-backend contract — 129/131 passed
+   verseResourcePrivateStorageContract | exit=1 | Verse Resources R6 private-storage contract FAILED (3 failed, 30 passed)
+   commandPanelPhase6.contract | exit=0 | Command Panel Phase 6 contract — 39/39 passed
+   commandPanelExecution.contract | exit=1 | Command Panel execution contract (Phase 0) — 145/149 passed
+   commandPanelFreeze.contract | exit=0 | Command Panel freeze (Phase 0a) — 9603/9603 passed
+   healthExtension.contract 39/39, healthProbes.contract 44/44, variantLayerWorkerHealthContract 8/8, analyticsCoordinatesContract 43/43, interpretationLayerContract 35/36 (= base); commandPanelOperationalTelemetry.test.mjs (node --test) 17/17
+   channelHubReliableSendService.contract: the turn's first version dropped the model's attachmentStageId (1 failure, caught); fixed by passing both; 14/14
+
+== Legal
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}

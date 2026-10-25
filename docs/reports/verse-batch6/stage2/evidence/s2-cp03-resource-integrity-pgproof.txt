@@ -1,7 +1,6 @@
-VERSE-B6S2 CP-03 resource integrity, disposable Postgres (postgres:17, repo migrations 2026-06-20/-21/-23). Run 2026-10-25T21:40:56Z on rora-Server.
-Command: (cd backend-logic && node tests/verseB6S2ResourceIntegrityPgProof.mjs)
+VERSE-B6S2 CP-03 resource integrity, disposable Postgres (postgres:17). Re-run 2026-10-25T22:40:27Z on the turn-3 tree (P3 restated, see s2-r2-turn3-tests.txt).
 
-== AFTER (server/verse-b6-s2 working tree, this commit)
+== AFTER
 PASS  P1 metadata is NOT NULL with default '{}'  [{"is_nullable":"NO","column_default":"'{}'::jsonb"}]
 PASS  P1 a NULL metadata insert is refused (23502)
 PASS  P2 the service guards exactly these authorities
@@ -10,7 +9,7 @@ PASS  P2 control: metadata->>'authority' NOT IN (…) also drops every library r
 PASS  P3 owner's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
 PASS  P3 moderator's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
 PASS  P3 member's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
-PASS  P3 the list query carries the exclusion in SQL (not only a post-filter)  [3 list statements with NOT (metadata @> …)]
+PASS  P3 every library list statement carries the exclusion in SQL (not only a post-filter)  [6/6 list statements with NOT (metadata @> …)]
 PASS  P4 showcase work image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
 PASS  P4 showcase work image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
 PASS  P4 showcase work image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
@@ -48,49 +47,4 @@ PASS  P6 an ordinary delete soft-deletes and claims its purge  [[{"kind":"resour
 PASS  P6 a text resource changes visibility freely
 VERSE-B6S2 CP-03 resource integrity pgproof: 44/44 passed
 
-== NEGATIVE CONTROL: the same proof on git archive 3dd4e7cb (before this change)
-PASS  P1 metadata is NOT NULL with default '{}'  [{"is_nullable":"NO","column_default":"'{}'::jsonb"}]
-PASS  P1 a NULL metadata insert is refused (23502)
-FAIL  P2 the service guards exactly these authorities
-PASS  P2 NOT (metadata @> {authority}) keeps exactly the library rows  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000007]
-PASS  P2 control: metadata->>'authority' NOT IN (…) also drops every library row (the NULL trap)  [0 rows]
-FAIL  P3 owner's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000004,00000000-0000-4000-8000-000000000005,00000000-0000-4000-8000-000000000006]
-FAIL  P3 moderator's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000004,00000000-0000-4000-8000-000000000005,00000000-0000-4000-8000-000000000006]
-FAIL  P3 member's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000004,00000000-0000-4000-8000-000000000005,00000000-0000-4000-8000-000000000006]
-FAIL  P3 the list query carries the exclusion in SQL (not only a post-filter)  [0 list statements with NOT (metadata @> …)]
-FAIL  P4 showcase work image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 showcase work image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 showcase work image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 showcase work image: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 showcase work image: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 showcase work image: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 showcase work image: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 showcase work image: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 showcase work image: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 showcase work image: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=0]
-FAIL  P4 profile image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 profile image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 profile image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 profile image: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 profile image: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 profile image: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 profile image: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 profile image: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 profile image: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 profile image: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=0]
-FAIL  P4 design visual: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 design visual: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 design visual: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 design visual: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 design visual: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 design visual: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 design visual: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 design visual: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 design visual: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=1]
-FAIL  P4 design visual: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [undefined writes=0]
-FAIL  P5 public → members refused with no write  [undefined writes=1]
-FAIL  P5 public → owner_only refused with no write  [undefined writes=1]
-PASS  P6 an ordinary edit saves
-FAIL  P6 an ordinary delete soft-deletes and claims its purge  [[{"kind":"resource","id":"00000000-0000-4000-8000-000000000004"},{"kind":"resource","id":"00000000-0000-4000-8000-000000000004"},{"kind":"resource","id":"00000000-0000-4000-8000-000000000005"},{"kind":"resource","id":"00000000-0000-4000-8000-000000000005"},{"kind":"resource","id":"00000000-0000-4000-8000-000000000006"},{"kind":"resource","id":"00000000-0000-4000-8000-000000000006"},{"kind":"resource","id":"00000000-0000-4000-8000-000000000003"}]]
-PASS  P6 a text resource changes visibility freely
-VERSE-B6S2 CP-03 resource integrity pgproof: 6/44 passed
+== NEGATIVE CONTROL (turn 1, git archive 3dd4e7cb): 6/44; recorded in this file's turn-1 version at a18d52ad

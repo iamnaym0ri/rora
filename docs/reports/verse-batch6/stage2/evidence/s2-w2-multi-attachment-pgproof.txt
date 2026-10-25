@@ -1,0 +1,32 @@
+VERSE-B6S2 W-2 multi-attachment migration, disposable postgres:17 (docker), rora-Server, 2026-10-25T22:36:47Z.
+Migration: backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql sha256 7386eb3227436a0bbbe7bee2d320c6a015785beb3538f9278271f2dfa34b1cd6
+Rollback:  backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.rollback.sql sha256 9d314a2d6c039af4632e1f0a2b7ee95413db91bab6d86ba4e4af9dd1c1eb7600
+Schema loaded: BASE_SQL (channelHubReliableSendPgProof) + r4a + r4a2 + protected_conversations v1 send + access target + MEDIA_SAFETY_04 access target body. NOT loaded: the MEDIA_SAFETY_04 attachment-hold trigger and media admission tables (the live trigger fires once per binding; see the report).
+STATE: written and proven here; NOT applied anywhere. Applied only at release under the owner's written grant.
+
+PASS  M1 before: the allocator refuses slot 1
+PASS  M1 before: a slot-1 stage row violates the CHECK (23514)
+PASS  M2 the migration is idempotent (second run changes nothing and doesn't fail)
+PASS  M2 stage CHECK is 0–15, binding CHECK is 0–4, no `ordinal = 0` left
+PASS  M2 receipts.attachment_stage_ids is a nullable uuid[]
+PASS  M2 the allocator accepts slots 0–15 (patched token present, old one gone)
+PASS  M2 the access target also serves a listed stage
+PASS  M2 v2 executes for service_role only; v1's grant is unchanged
+PASS  M2 the allocator now stages slot 7
+PASS  M3 v1: one attachment at ordinal 0; the receipt list stays NULL
+PASS  M4 v2 binds three in request order at positions 0, 1, 2
+PASS  M4 the receipt keeps the first stage and the ordered list; all three stages committed
+PASS  M5 the same list replays the same message, all three rows, replayed=true
+PASS  M5 another order of the same stages → R4A01 conflict
+PASS  M5 a v1 resend with the first stage only → R4A01 conflict (different intent)
+PASS  M6 six attachments → R4A03
+PASS  M6 a repeated stage → R4A03
+PASS  M6 another action's stage → R4B04
+PASS  M6 an unverified stage → R4B04
+PASS  M6 a committed stage → R4B04
+PASS  M6 no message, receipt or binding was written by any refusal; the stages are untouched
+PASS  M4 v2 with no attachment sends text
+PASS  M7 the access target answers for every one of the three attachments
+PASS  M8 rollback refuses while multi-attachment rows exist (P0001)
+PASS  M8 rollback on a database without multi rows: v2 gone, allocator token and `= 0` CHECK back, the column kept
+VERSE-B6S2 W-2 multi-attachment pgproof: 25/25 passed

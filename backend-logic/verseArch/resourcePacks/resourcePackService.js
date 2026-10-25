@@ -505,6 +505,8 @@ export async function importResourcePack(ctxInput, packSlug, rawBody = {}, db = 
     importRun: shapeImportRun(completed || { ...run, status: "completed", summary }),
     createdResources,
     createdLinks,
+    // VERSE-B6S2 (LG-ALL-res-10): the shelves this import placed resources on.
+    changedScopes: resourceService.changedScopesOf(createdLinks),
     warnings: dedupe(warnings),
     summary,
   };

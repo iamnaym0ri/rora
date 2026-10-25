@@ -59,9 +59,14 @@ function condition(term) {
   // PostgREST negation inside a logic tree: "col.not.in.(1,2)", "col.not.is.null".
   const negated = term.match(/^([a-z_][a-z0-9_]*)\.not\.((?:eq|in|is)\..*)$/);
   if (negated) { const inner = condition(`${negated[1]}.${negated[2]}`); return (row) => !inner(row); }
-  const match = term.match(/^([a-z_][a-z0-9_]*)\.(eq|neq|in|is|lt|lte|gt|gte)\.(.*)$/);
+  const match = term.match(/^([a-z_][a-z0-9_]*)\.(eq|neq|in|is|lt|lte|gt|gte|ilike)\.(.*)$/);
   if (!match) throw new Error(`memoryTables: unsupported or() term ${term}`);
   const [, column, op, value] = match;
+  // ILIKE inside a logic tree ("title.ilike.%term%"), as the Resource Core search sends it.
+  if (op === "ilike") {
+    const regex = new RegExp(`^${String(value).split("%").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/_/g, ".")).join(".*")}$`, "i");
+    return (row) => row[column] != null && regex.test(String(row[column]));
+  }
   if (op === "eq") return (row) => same(row[column], value);
   if (op === "neq") return (row) => !same(row[column], value);
   if (op === "in") { const list = parseList(value); return (row) => row[column] != null && list.includes(String(row[column])); }

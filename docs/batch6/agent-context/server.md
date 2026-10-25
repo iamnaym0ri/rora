@@ -4,30 +4,34 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source`, revision 2 turn 2, 2026-10-26. Published `server-source` (CP-04/CP-06 server halves). Turn 1 = `a18d52ad` (#780).
-- **Done this turn** (report `stage2/server/cp-r2-turn2.md`, contracts C6-S2-GOV-*, -ACT, -DRIFT, -SETUP-SCOPE):
-  - `targetRole` accepts custom ids (`verseArch/schemas/channelHubMemberModerationSchema.js`).
-  - Member moderation reads the target WITH metadata. The RPC replaces the column; before, every action wiped the custom role (proposed **LG-ALL-members-14**).
-  - Opt-in `includeMetadata` on `fetchActiveMembership` / `fetchActiveMembershipBySubAccId` / `fetchMembershipBySubAccId` / `_userCanReadVerse`. Used in moderation, `moderationRoutes`, telemetry, services, roles. Resource Core `getActiveMembership` selects metadata and `getVerseRow` selects governance.
-  - O7 rank rule (`rank_peer_or_higher`); mute needs an active target.
-  - Roster `restriction` for operators (`projectMembershipRestriction`).
-  - `PUT /roles`: `ROLE_IN_USE`, `removeRoleIds` clears holders, `ROLE_ID_HAS_HOLDERS`, 503, partial outcome.
-  - Report `target_summary` (`hydrateReportTargets` in `verseModerationService.js`).
-  - `driftChanged` (`recipeInstanceService.js`); owner-audit `activity` (`ownerAuditService.projectAuditActivity`).
-  - Tests: governance I 50/50 (base 10/42); Showcase wall image 2/2; whole vitest 2628/2634 (same 6 inherited); node contracts identical; freeze 9603/9603; pgproof 44/44.
-  - Legal: re-bound `verseService.js`, `verseModel.js`, `resources/verseResourceModel.js`.
+- **Last turn:** `server-continue-after-source`, revision 2 turn 3, 2026-10-26. Published `server-source` (CP-05/CP-06 server halves, W-2). Earlier: `a18d52ad` (#780), `d55c902b` (#784).
+- **Done this turn** (report `stage2/server/cp-r2-turn3.md`):
+  - Resource Core: `pendingMine` (own held uploads) on the first page; `changedScopes` on attach/detach/create/pack import; paging/search proven (no code needed).
+  - CP-06:
+    - `PLATFORM_METRICS_NOT_APPLICABLE` (Reader/Showcase rooms, pins, access requests) in `operationalMetricSources.js`;
+    - Reader/Showcase runtime markers + `/aesthetic/posts` (DIAG-01) in `operationalTelemetryVocabulary.js`;
+    - `summarizeHealth` → `health.summary` (verdict unknown when monitoring is stale) in `operationalHealthDiagnostics.js`.
+  - W-2:
+    - API: 0–5 attachments, slots 0–15, v1 for 0–1, v2 for 2–5, typed 503 when v2 is absent.
+    - Migration `scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql` + rollback, proven 25/25. **NOT applied.** Ledger `stage2/server/migrations-stage2.md`.
+  - Facts: S4 resolved, S5 answered, S3 refined, TERM-04 confirmed.
+  - Tests: new 18/18 + 9/9 + I-PG 25/25; whole vitest 2655/2661 (the same 6 inherited); freeze 9603/9603.
+  - Legal: re-bound `attachmentSchemas.js`, `verseResourceModel.js`, `verseResourceService.js`.
 - **Uncommitted:** none after this turn's commit.
 - **Next steps:**
-  1. Answer android's CP-04 contract request, when it arrives, with ONE freeze reconciliation: O1 (Showcase Reports section + member Report row), O2 (Reader Reports), O3 ("+ Invite" for Reader/Showcase), copy deltas. Catalog `verseArch/templateCompiler/diversityCatalog.cjs` (Showcase `moderation:false` at ~2607). Stored manifests need recompiles (S1 live).
-  2. CP-06: recipe-applicable metrics `not_applicable` (L-11, `operationalMetricSources.js`); Health freshness; S4; S5 (the entry description field).
-  3. CP-05: O10 compatibility for "Verse Starter Kit"; recipe-aware services offer (S11 + O1); orphaned creation visuals; W-2 five-image contract.
-  4. Named limit: custom roles in resource packs (`resourcePackService.loadContext` passes no `customRoles`) and the Hybrid Club recipes.
-- **Open:** pgproof adapter limit (PostgREST parsing unproven, release smoke); Phase 4 obsolete assertion; S2-SH-CFGCORE-01; S2-DEL-01/02 (W-5); O16 live reads in `cp-r2-turn1.md` §6.
+  1. android's CP-04 contract request (O1/O2/O3 catalog flags + freeze, batched) when it arrives.
+  2. CP-05 server: the orphaned creation visual retirement in `applyReleasedVerseDesignVisual` (deferred-with-disposition); O10 starter-pack compatibility; recipe-aware services offer (S11 + O1).
+  3. Custom roles in resource packs (`resourcePackService.loadContext`: pass `customRoles`).
+  4. The release proposal: start from `migrations-stage2.md` and the O16 reads (`cp-r2-turn1.md` §6 + the S3 `writer_id` read).
+- **Open:**
+  - the PostgREST parse of `not.cs` (release smoke);
+  - the W-2 admission-hold trigger with 2–5 bindings (release smoke);
+  - Phase 4 obsolete assertion; S2-SH-CFGCORE-01; S2-DEL-01/02 (W-5).
 - **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/cp-r2-turn2.md` (turn 2) and `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6).
+1. `docs/reports/verse-batch6/stage2/server/cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (POS, RNOTES, RFAV, bundle v1) and the revision log (S2-2).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -73,6 +77,8 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Design kit (text only):** `/home/iamnaym0ri/projects/rora-verse-design-kit-2026-10-18/extracted/rora-verse-claude-design-kit/vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/{clarify,harden}.md` (pin `08d5b470`).
 - **`memoryTables` ignores `select` column lists.** A defect that IS a column list (a missing `metadata`/`governance` column) passes there for the wrong reason. `tests/verseB6S2Governance.test.mjs` wraps it in `projectColumns()` (a Proxy honouring plain lists); reuse that for column-sensitive proofs.
 - **Membership metadata** holds `custom_role` and owner-facing notes. Read it only with `includeMetadata`, never serialize it; `mutate_self_verse_membership_v1` replaces the column whole.
+- **W-2 proof harness:** `tests/channelHubMultiAttachmentPgProof.mjs` loads BASE_SQL (from the reliable-send proof) + r4a + r4a2 + protected v1 + the access target (protected DROP/CREATE, then the MEDIA_SAFETY_04 body). Statements autocommit there: no SAVEPOINT outside a transaction.
+- **Proof counts must survive additive reads:** state invariants ("every list statement carries X"), not exact statement counts.
 - **Facts worth remembering:**
   - An archived Verse can't be entered by anyone (404). Restore is in Main's Verse settings.
   - The `/media` gateway serves a public-bucket resource only while its row is public.
@@ -88,4 +94,5 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-20 to 10-22, Stage 1 (VERSE-B6): sets 1–21, assembly, deploy verification and the final report. Batch-verified for R `9a2ca7cc`.
 - 10-22 Stage 2 set 1 (`server-start`, r1): audit of Reader and the shared panel; S2-R-FAV, S2-R-NOTES and L13 fixed. `4cc22448`, local only (empty SSH agent) → `blocked`.
 - 10-25 r2 turn 1 (`server-start`): pushed set 1; register reconciliation; CP-01 code facts; CP-03 P0 managed-image guard and narrowing refusal with I and I-PG proofs; bundle `cp-v1` with real-code fixtures. Published `server-source` `a18d52ad` (#780).
-- 10-26 r2 turn 2 (`server-continue-after-source`): CP-04/06 server halves: custom roles through HTTP + honoured, the metadata-rewrite fix, O7 rank, restriction projection, role identity, report target summaries, drift on change, activity kind; Showcase wall image proof. Published `server-source`.
+- 10-26 r2 turn 2 (`server-continue-after-source`): CP-04/06 server halves: custom roles through HTTP + honoured, the metadata-rewrite fix, O7 rank, restriction projection, role identity, report target summaries, drift on change, activity kind; Showcase wall image proof. Published `server-source` `d55c902b` (#784).
+- 10-26 r2 turn 3 (`server-continue-after-source`): CP-05 pendingMine/paging/changedScopes; CP-06 not_applicable metrics, publication observed, Health summary, S5; W-2 API + additive migration proven 25/25 (not applied); TERM-04 confirmed. Published `server-source`.

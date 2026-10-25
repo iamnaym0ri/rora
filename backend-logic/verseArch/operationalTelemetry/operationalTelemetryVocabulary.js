@@ -282,8 +282,13 @@ const RECIPE_VOCABULARY = buildRecipeVocabulary();
 // signal; admin/config traffic is deliberately excluded.
 const RUNTIME_PATH_MARKERS = Object.freeze({
   channel_hub: Object.freeze(["/rooms", "/channels", "/chat", "/wall", "/dock", "/members", "/profile"]),
-  reader: Object.freeze(["/reader"]),
-  showcase_wall: Object.freeze(["/showcase"]),
+  // VERSE-B6S2 DIAG-01: a Reader or Showcase work is first published through
+  // `/verses/aesthetic/posts/create`, which the Reader and Showcase write
+  // patterns below already name. Without the marker the observer dropped those
+  // requests as `not_recipe_runtime` before the pattern was ever consulted, so
+  // a first publication never counted as "Publishing work".
+  reader: Object.freeze(["/reader", "/aesthetic/posts"]),
+  showcase_wall: Object.freeze(["/showcase", "/aesthetic/posts"]),
   hearth: Object.freeze(["/hearth", "/prompts", "/prompt-responses"]),
   open_hours: Object.freeze(["/open-hours"]),
   discovery_loop: Object.freeze(["/feed", "/posts", "/aesthetic/posts"]),

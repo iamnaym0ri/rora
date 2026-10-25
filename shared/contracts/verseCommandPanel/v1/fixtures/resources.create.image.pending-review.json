@@ -57,6 +57,7 @@
       "canManage": true
     },
     "links": [],
+    "changedScopes": [],
     "outcome": {
       "state": "completed",
       "applied": [

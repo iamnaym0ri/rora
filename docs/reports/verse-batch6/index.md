@@ -32,7 +32,8 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - Contracts C6-S2-GOV-ASSIGN, -RANK, -RESTRICTION, -ROLES, -REPORTS, -ACCESS, C6-S2-ACT, -DRIFT, -SETUP-SCOPE with 9 new fixtures (incl. the Showcase wall image path).
   - Proofs: governance I 50/50 (base 10/42); whole vitest no new failures.
   - Report: `stage2/server/cp-r2-turn2.md`; evidence `stage2/evidence/s2-r2-turn2-tests.txt`.
-- **Next:** android's CP-04 contract request (O1/O2/O3 catalog + freeze, batched); CP-06 metrics and freshness; CP-05 packs/services/W-2; O16 live facts.
+- **Revision 2, turn 3** (2026-10-26): CP-05 own held uploads (`pendingMine`), paging/search proven, `changedScopes`; CP-06 `not_applicable` metrics for Reader/Showcase, Reader publications observed, `health.summary` (never fine while monitoring is stale), About source (S5); W-2 five attachments: API + additive migration proven on disposable Postgres 25/25, **not applied** (`stage2/server/migrations-stage2.md`); TERM-04 cause confirmed. Contracts C6-S2-RES-PENDING/-PAGING/-SCOPES, -METRIC-NA, -PUBLISH, -HEALTH, -ABOUT, -W2. Report `stage2/server/cp-r2-turn3.md`; evidence `stage2/evidence/s2-r2-turn3-tests.txt`, `s2-w2-multi-attachment-pgproof.txt`.
+- **Next:** android's CP-04 contract request (O1/O2/O3 catalog + freeze, batched); CP-05 orphaned visuals, O10 packs, services offer; the release proposal from `migrations-stage2.md`; O16 live facts.
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).

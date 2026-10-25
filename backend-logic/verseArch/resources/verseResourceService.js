@@ -4,8 +4,11 @@ import {
   isResourcePendingAdmission,
   pendingResourceMarker,
   RESOURCE_HELD_STATUS,
+  RESOURCE_SUBJECT,
   WITHDRAWN_MARKER_STATE,
 } from "./resourceMediaAdmission.js";
+import { latestAdmissions } from "../../roraArch/models/mediaAdmissionModel.js";
+import { ownerAdmissionView } from "../../shared/mediaAdmission.js";
 import { requireMediaPurgeCheckpoint, runMediaRemovalTask } from '../../mediaArch/mediaInvalidation.js';
 // VERSE RESOURCES — R1 Service (backend, orchestration)
 // Owner: business logic for the verse resource core — load verse context,
@@ -563,13 +566,74 @@ export async function listResources(ctxInput, rawFilters = {}, db = supabase) {
   const resources = visibleRows.map((row) => shapeResource(row, { context: loaded.context }));
   const last = visibleRows[visibleRows.length - 1];
 
+  // VERSE-B6S2 (LG-ALL-res-04, L-9): the caller's OWN uploads that are still
+  // being checked are outside the list (it shows released rows only), so an
+  // upload used to vanish after "Resource created.". The first page carries
+  // them separately, newest first, marked with the owner's admission view.
+  // Only the uploader ever receives a held row; nobody else's appears here.
+  const pendingMine = (!decodedCursor.value && !filters.scope_type)
+    ? await listOwnPendingUploads(loaded, filters, db)
+    : undefined;
+
   return {
     ok: true,
     resources,
     nextCursor: rows.length > pageSize && last ? encodeResourceListCursor(last, bindingFingerprint) : null,
     meta: { countKind: "loaded", loaded: resources.length, pageSize },
+    ...(pendingMine ? { pendingMine } : {}),
     viewer: shapeViewer(loaded.context),
   };
+}
+
+const PENDING_MINE_LIMIT = 20;
+
+async function listOwnPendingUploads(loaded, filters, db) {
+  const userId = coerceId(loaded.context.userId);
+  if (userId == null) return [];
+  try {
+    const rows = (await model.listResourcesForVerse({
+      verseId: loaded.verseId,
+      statuses: ["active"],
+      allowedVisibilities: null,
+      resourceType: filters.resource_type || null,
+      q: filters.q || null,
+      moderationStatuses: [RESOURCE_HELD_STATUS],
+      createdByUserId: userId,
+      excludeMetadataAuthorities: Object.keys(MANAGED_RESOURCE_AUTHORITIES),
+      limit: PENDING_MINE_LIMIT,
+    }, db)).filter((row) => isResourcePendingAdmission(row) && Number(row.created_by_user_id) === userId
+      && !managedResourceAuthority(row));
+    if (!rows.length) return [];
+    let admissions = new Map();
+    try {
+      admissions = await latestAdmissions(RESOURCE_SUBJECT, rows.map((row) => row.id), { db });
+    } catch (err) {
+      logger.warn({ err, verseId: loaded.verseId }, "own pending uploads: admission state unavailable");
+    }
+    return rows.map((row) => {
+      const view = ownerAdmissionView(admissions.get(String(row.id)));
+      return { ...shapeResource(row, { context: loaded.context }), ...(view ? { _moderation: view } : {}) };
+    });
+  } catch (err) {
+    logger.warn({ err, verseId: loaded.verseId }, "own pending uploads could not be read");
+    return [];
+  }
+}
+
+// VERSE-B6S2 (LG-ALL-res-08/10): the placements a write changed, so a shelf
+// (Reader's Reference Shelf, Showcase Materials, a channel's shelf) knows to
+// refresh itself without guessing.
+export function changedScopesOf(links) {
+  const seen = new Map();
+  for (const link of Array.isArray(links) ? links : []) {
+    if (!link) continue;
+    const scopeType = link.scope_type ?? link.scopeType ?? null;
+    if (!scopeType) continue;
+    const rawId = link.scope_id ?? link.scopeId ?? null;
+    const scopeId = rawId == null ? null : String(rawId);
+    seen.set(`${scopeType}\0${scopeId}`, { scopeType, scopeId });
+  }
+  return [...seen.values()];
 }
 
 export async function getResource(ctxInput, resourceId, db = supabase) {
@@ -1514,6 +1578,7 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
     ...(admission.view ? { pending: true, _moderation: admission.view } : {}),
     permissions: { canManage: true },
     links: link ? [shapeLink(link)] : [],
+    changedScopes: changedScopesOf(link ? [link] : []),
     outcome: placementOutcome || {
       state: "completed",
       applied: ["resource_created"],
@@ -1744,7 +1809,7 @@ export async function attachResource(ctxInput, resourceId, scopePayload = {}, db
 
   const attach = await attachResourceInternal({ loaded, resource, scope: scopePayload, db });
   if (!attach.ok) return attach;
-  return { ok: true, link: shapeLink(attach.link) };
+  return { ok: true, link: shapeLink(attach.link), changedScopes: changedScopesOf([attach.link]) };
 }
 
 export async function detachResource(ctxInput, resourceId, linkId, db = supabase) {
@@ -1766,7 +1831,7 @@ export async function detachResource(ctxInput, resourceId, linkId, db = supabase
   if (!removed.ok) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
 
   await emitResourceEvent({ event: RESOURCE_EVENTS.UNLINKED, verseId: loaded.verseId, context: loaded.context, resource, link });
-  return { ok: true, removed: removed.removed };
+  return { ok: true, removed: removed.removed, changedScopes: changedScopesOf([link]) };
 }
 
 export async function listLinks(ctxInput, resourceId, db = supabase) {

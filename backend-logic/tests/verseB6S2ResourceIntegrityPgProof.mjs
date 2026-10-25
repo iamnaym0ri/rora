@@ -139,8 +139,12 @@ try {
     check(`P3 ${who}'s library list has no managed image`, listed.ok && !ids.some((id) => MANAGED.some(([, m]) => m === id))
       && ids.includes(ID.LIB) && ids.includes(ID.PUBFILE) && ids.includes(ID.PRIVFILE), ids.join(","));
   }
-  const listSql = log.filter((entry) => entry.op === "select" && entry.table === "verse_resources" && /NOT \("metadata" @>/.test(entry.sql)).length;
-  check("P3 the list query carries the exclusion in SQL (not only a post-filter)", listSql === 3, `${listSql} list statements with NOT (metadata @> …)`);
+  // Every library list statement (the page and, since turn 3, the caller's own
+  // held uploads) is ordered newest first; each must carry the exclusion.
+  const listStatements = log.filter((entry) => entry.op === "select" && entry.table === "verse_resources" && /ORDER BY "created_at" DESC/.test(entry.sql));
+  const excluded = listStatements.filter((entry) => /NOT \("metadata" @>/.test(entry.sql)).length;
+  check("P3 every library list statement carries the exclusion in SQL (not only a post-filter)",
+    listStatements.length >= 3 && excluded === listStatements.length, `${excluded}/${listStatements.length} list statements with NOT (metadata @> …)`);
 
   // P4 — refused writes on managed images.
   const actions = [
