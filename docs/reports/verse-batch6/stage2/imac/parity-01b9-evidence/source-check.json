@@ -1,0 +1,20 @@
+{
+  "base": "28178d0ad6d9c6d3d4bc1fa037dd62d1b5c34359",
+  "client": "01b9bddb438bc9c93deabe2e228ffde253009617",
+  "changedProductFiles": [
+    "rora-frontend/src/blocks/features/channel-hub/presentation/channelHubPhone.css",
+    "rora-frontend/src/verse-reader-phone.css",
+    "rora-frontend/src/verse-showcase-phone.css"
+  ],
+  "unchanged": {
+    "rora-frontend/ios": true,
+    "rora-frontend/android": true,
+    "backend-logic": true,
+    "rora-frontend/package-lock.json": true,
+    "rora-frontend/src/components/main": true
+  },
+  "fourInputArtifactHashesMatch": true,
+  "designKitFilesMatching": 123,
+  "designKitPin": "08d5b470495d242ca0470f4aeae1956c3a074f83",
+  "newProductChanges": false
+}
