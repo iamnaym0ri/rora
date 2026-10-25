@@ -1,0 +1,36 @@
+{
+  "at": "2026-10-25T21:30:48.924433+00:00",
+  "iosSource": "be45f2bb2833a6dc7f56a549cc19f80f416e521d",
+  "buildCheckoutSource": "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "sharedTree": "cff5e2ae128a0dcec3bb1538960071d335292a50",
+  "checkGo": {
+    "action": "ios-build",
+    "execution": "imac-mvoc6gio-4k282",
+    "go": true
+  },
+  "profile": "ordinary signed Debug, existing R4 configuration; build only, no install",
+  "siteOrigin": "https://rorasocial.com",
+  "checks": {
+    "sourceDiffFromRIsDocsOnly": true,
+    "nativeTreeEqualsR": true,
+    "sharedTreeEqualsR": true,
+    "trackedBuildCheckoutClean": true,
+    "xcodeBuildSucceeded": true,
+    "all152AssetsEqualStage1": true,
+    "certificateEqualStage1": true,
+    "entitlementsEqualStage1": true,
+    "codesignDeepStrict": true
+  },
+  "identity": {
+    "CFBundleIdentifier": "com.rorasocial.app",
+    "CFBundleShortVersionString": "1.0.0",
+    "CFBundleVersion": "1",
+    "RoraWebViewHost": "app.rorasocial.com"
+  },
+  "zipSha256": "aa46c33f11d2956e2e85daf57ef5950b6b5b0bd75de50897df9489054d14a9c5",
+  "executableSha256": "f0f85b368b0ac274fe034f85fc490d94822c2a1ad96b9dc3539e6868ce2d9b86",
+  "dylibSha256": "82a4de748aac5a90275fd646584e1514b392c467fbfa6b4257fb52ce6d097960",
+  "xcodeLogSha256": "de5c9865169b7acea69d9517f8a268e26ca1bad2249e51a598071ed86c64e39d",
+  "carriedBuildGates": "23Oct readiness 17-file census, operations18/18, freeze9603/9603, fixture-absence pass; exact asset/source equality; not rerun"
+}

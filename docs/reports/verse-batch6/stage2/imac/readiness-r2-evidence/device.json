@@ -1,0 +1,89 @@
+{
+  "at": "2026-10-25T21:30:48.924433+00:00",
+  "method": "native screenshot + read-only devicectl and Web Inspector; no native input",
+  "releaseSource": "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc",
+  "installedContainerAndMetadataEqualStage1": true,
+  "installedIndexAndEntryEqualStage1": [
+    {
+      "path": "index.html",
+      "hash": "fa6915a4ee5aeaa8bcf92236ce5410eadb48466c3f403274d46d688df10d736d",
+      "ok": true
+    },
+    {
+      "path": "assets/index-C5ej6j2F.js",
+      "hash": "7d58d3f558644cd58458f94f0976d22b5ea22a7f8f65b9683d3890879a8c20ad",
+      "ok": true
+    }
+  ],
+  "installedAssetProof": "Full152/152 carried from Stage1; index and active entry freshly checked",
+  "installedZipSha256Carried": "2217501fd282df0a907dbd5ad8ce6ee05b1a67ffc50f637a820cffcb45eacb06",
+  "account": 28,
+  "meStatusBeforeAndAfter": 200,
+  "counts": {
+    "drafts": 4,
+    "actions": 3,
+    "mutations": 0
+  },
+  "rows": 7,
+  "actionStates": [
+    "failed"
+  ],
+  "journalHash": "ed578bc8205ea87c87294b02aa4f3729fb81dfb8354b6c37282a944b8e60b1d2",
+  "durable": {
+    "present": true,
+    "recordPresent": true,
+    "matchesWorking": true,
+    "hash": "ed578bc8205ea87c87294b02aa4f3729fb81dfb8354b6c37282a944b8e60b1d2"
+  },
+  "stableChecks": {
+    "account": true,
+    "journalHash": true,
+    "rows": true,
+    "counts": true,
+    "durable": true,
+    "push": true,
+    "path": true,
+    "origin": true,
+    "entry": true
+  },
+  "historicalDelta": {
+    "historicalCounts": {
+      "drafts": 19,
+      "actions": 3,
+      "mutations": 0
+    },
+    "removedSinceHistoricalReceipt": 15,
+    "removedTypes": [
+      "draft"
+    ],
+    "allRemovedOlderThanExistingSevenDayTTLAtFreshBaseline": true,
+    "newRowsSinceHistoricalReceipt": 0,
+    "remainingRowsUnchangedSinceHistoricalReceipt": true,
+    "interpretation": "Consistent with recoveryStore.js existing seven-day draft expiry; cause not directly observed. No restoration or data change performed."
+  },
+  "pathBeforeAndAfter": "/main/feed",
+  "focus": "BODY",
+  "dialogs": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "vvHeight": 896,
+    "offsetTop": 0
+  },
+  "passcodeRequired": false,
+  "roraAppState": 4,
+  "nativeTaps": 0,
+  "launches": 0,
+  "installs": 0,
+  "captureHashes": {
+    "baseline.png": "dfea63bb6b03e7a9d58bbf5092c3e0abf3d23e1d46c03ac753f29ab1c294028c",
+    "final.png": "44f74028357c70c7ad66504bc0d690c9114434d99d8c54f5e8c3ed7f6494d9ff"
+  },
+  "privateDataPublished": false,
+  "cleanup": {
+    "wdaStopped": true,
+    "forwardsStopped": true,
+    "deviceLockHolder": null
+  }
+}
