@@ -308,4 +308,4 @@
 
 /* Stage 2 (owner, 25 Oct): a < before the title on every page but the floor. */
 .ch-phone-chrome:has(> .ch-phone-back) { grid-template-columns: 36px minmax(0, 1fr) 44px; column-gap: 6px; padding-inline-start: 6px; }
-.ch-phone-chrome .ch-phone-back { width: 36px; min-width: 36px; flex-basis: 36px; height: 44px; border: 0; background: transparent; color: var(--sbw-text); }
+.ch-phone-chrome .ch-phone-back { width: 44px; min-width: 44px; flex-basis: 44px; height: 44px; margin-inline: -4px; border: 0; background: transparent; color: var(--sbw-text); }

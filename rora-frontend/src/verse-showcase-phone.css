@@ -374,7 +374,7 @@
 /* Every page but the home has a < before the Verse title. */
 .sw.sw-phone .sw-phone-chrome:has(> .sw-phone-back) { padding-inline-start: 6px; gap: 6px; }
 .sw.sw-phone .sw-phone-chrome .sw-phone-back {
-  width: 36px; min-width: 36px; height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--swz-verse-title-color, var(--tx));
+  width: 44px; min-width: 44px; height: 44px; margin-inline: -4px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--swz-verse-title-color, var(--tx));
 }
 /* A series room's All rooms, at the Command Panel button's height. */
 .sw.sw-phone .sw-phone-chrome .sw-phone-pill {

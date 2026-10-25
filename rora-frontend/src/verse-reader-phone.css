@@ -218,7 +218,8 @@
   /* The sections keep their place under a header that now starts at Back. */
   :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back) .rd-nav { width: calc(100% - 6px); margin-inline-start: 6px; }
   .rd-phone-back {
-    grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 36px; min-width: 36px; height: 44px; min-height: 44px;
+    /* Keep the 36px track and glyph position; extend only the touch target. */
+    grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin-inline: -4px;
     padding: 0; border: 0; background: transparent; color: var(--rd-tx); cursor: pointer;
   }
   .rd-seg.rd-phone-paper { box-sizing: border-box; height: 44px; padding: 3px; align-items: stretch; border-color: var(--rd-line-s); }
@@ -431,4 +432,34 @@
    * while it is in use, not the text box inside it. */
   .rd-command-page .v-command-panel-search:focus-within { border-color: var(--rd-tx); background: transparent; }
   .rd-command-page .v-command-panel-search .v-command-panel-input:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
+}
+
+/* The platform already marks larger text. Give a work's title its own row
+ * then, leaving the accepted default-size header exactly where it was. */
+@media (max-width: 599.98px) {
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper) {
+    grid-template-columns: 36px minmax(0, 1fr) 44px;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper):has(> .rd-phone-options) {
+    grid-template-columns: 36px minmax(0, 1fr) 44px 44px;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper) > .nm {
+    grid-column: 1 / -1; grid-row: 2; box-sizing: border-box;
+    padding-inline-start: 14px; overflow-wrap: break-word;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome > .rd-phone-paper {
+    grid-column: 2; grid-row: 1; justify-self: start; height: auto; min-height: 44px;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome > .rd-phone-paper button {
+    height: auto; min-height: 36px;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper) > .rd-phone-options {
+    grid-column: 3; grid-row: 1;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper) > .rd-phone-menu {
+    grid-column: -2 / -1; grid-row: 1;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper) > .rd-nav {
+    grid-row: 3;
+  }
 }
