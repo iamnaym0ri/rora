@@ -1,0 +1,60 @@
+{
+  "recipe": "showcase",
+  "tier": "visitor",
+  "panelInfo": {
+    "tier": "visitor",
+    "sections": [
+      "overview=About this Verse"
+    ],
+    "hasSearch": false
+  },
+  "consoleErrors": [],
+  "ledger": [
+    {
+      "name": "showcase-visitor-about-this-verse",
+      "heading": "About this Verse",
+      "scrollHeight": 775,
+      "clientHeight": 775,
+      "screens": 1,
+      "words": 43,
+      "cards": 2,
+      "metricCardWidths": [],
+      "fonts": {
+        "Inter 20px 600": 1,
+        "Inter 16px 600": 2,
+        "Inter 12px 400": 7,
+        "Inter 12px 700": 1,
+        "Inter 28px 600": 2,
+        "Inter 14px 400": 3
+      },
+      "smallCount": 8,
+      "small": [
+        "12px Inter: The shared space, its owner and who can find it.",
+        "12px Inter: A",
+        "12px Inter: Showcase Wall",
+        "12px Inter: Run by",
+        "12px Inter: Access",
+        "12px Inter: People",
+        "12px Inter: What is available while you visit this Verse.",
+        "12px Inter: Public Verse information"
+      ],
+      "monoCount": 0,
+      "mono": [],
+      "upper": [
+        "Run by",
+        "Access",
+        "People"
+      ],
+      "interactiveCount": 0,
+      "under44": [],
+      "interactive": [],
+      "clipped": [],
+      "outside": [],
+      "notes": [
+        "The shared space, its owner and who can find it.",
+        "What is available while you visit this Verse."
+      ],
+      "text": "About this Verse\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nA\nAtelier North\nShowcase Wall\nRUN BY\nMara Vale\nACCESS\nPublic\nPEOPLE\n3\nYour access\n\nWhat is available while you visit this Verse.\n\nVisiting\nPublic Verse information"
+    }
+  ]
+}

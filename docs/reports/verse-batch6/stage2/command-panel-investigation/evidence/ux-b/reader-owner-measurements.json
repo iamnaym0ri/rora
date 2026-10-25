@@ -1,0 +1,5047 @@
+{
+  "reader-owner-sections": [
+    {
+      "key": "overview",
+      "label": "Verse Home"
+    },
+    {
+      "key": "insights",
+      "label": "Insights"
+    },
+    {
+      "key": "logs",
+      "label": "Verse Logs"
+    },
+    {
+      "key": "resources",
+      "label": "Resources"
+    },
+    {
+      "key": "recipe",
+      "label": "Content and identity"
+    },
+    {
+      "key": "analytics",
+      "label": "Analytics"
+    },
+    {
+      "key": "members",
+      "label": "Members"
+    },
+    {
+      "key": "moderation",
+      "label": "Moderation"
+    },
+    {
+      "key": "design",
+      "label": "Design"
+    },
+    {
+      "key": "setup",
+      "label": "Setup"
+    },
+    {
+      "key": "diagnostics",
+      "label": "Diagnostics"
+    }
+  ],
+  "reader-owner-index": {
+    "headline": "Verse Home",
+    "pageHeight": 861,
+    "screensTall": 1,
+    "interactiveCount": 12,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "16": 12
+    },
+    "minFont": 16,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [],
+    "chars": 115,
+    "textNodes": 12,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Verse Home\nInsights\nVerse Logs\nResources\nContent and identity\nAnalytics\nMembers\nModeration\nDesign\nSetup\nDiagnostics\nExit Verse"
+  },
+  "reader-owner-comments-setting-present": 1,
+  "reader-owner-home-comments": {
+    "headline": "Verse Home",
+    "pageHeight": 1013,
+    "screensTall": 1.2,
+    "interactiveCount": 7,
+    "smallTargetCount": 1,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "on",
+        "w": 318,
+        "h": 24,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 5,
+      "14": 8,
+      "20": 1,
+      "28": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 5,
+    "monoSamples": [
+      "Manage shared Verse materials: links, text notes, ",
+      "Open the work composer to publish an essay, paper,",
+      "moderation",
+      "design",
+      "Walk the first-run steps for your Reader archive."
+    ],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [
+      {
+        "s": "Manage shared Verse materials: links, text notes, ",
+        "fs": 12
+      },
+      {
+        "s": "Open the work composer to publish an essay, paper,",
+        "fs": 12
+      },
+      {
+        "s": "moderation",
+        "fs": 12
+      },
+      {
+        "s": "design",
+        "fs": 12
+      },
+      {
+        "s": "Walk the first-run steps for your Reader archive.",
+        "fs": 12
+      }
+    ],
+    "chars": 450,
+    "textNodes": 15,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Verse Home\nCouldn't load this\nThis information could not be loaded. Try again in a moment.\nQuick Access\nOpen resource library\nManage shared Verse materials: links, text notes, and files (private signed-access or public).\nPublish a new work\nOpen the work composer to publish an essay, paper, note, or archive record.\nReport this archive\nmoderation\nCustomize design\ndesign\nOpen setup checklist\nWalk the first-run steps for your Reader archive.\nComments: members only"
+  },
+  "reader-owner-home-ms": 2528,
+  "reader-owner-members": {
+    "headline": "Members",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 10,
+    "smallTargetCount": 1,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 294,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 27,
+      "14": 7,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 14,
+    "monoSamples": [
+      "Roles",
+      "7",
+      "people",
+      "@",
+      "emarchetti",
+      "owner",
+      "noor",
+      "mod",
+      "ada",
+      "kenji",
+      "lena_o",
+      "priya",
+      "samr",
+      "banned"
+    ],
+    "upperTextCount": 6,
+    "upperSamples": [
+      "Roles",
+      "7",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "Roles",
+        "fs": 12
+      },
+      {
+        "s": "7",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "E",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "emarchetti",
+        "fs": 12
+      },
+      {
+        "s": "owner",
+        "fs": 12
+      },
+      {
+        "s": "N",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "noor",
+        "fs": 12
+      },
+      {
+        "s": "mod",
+        "fs": 12
+      },
+      {
+        "s": "A",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "ada",
+        "fs": 12
+      },
+      {
+        "s": "K",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "kenji",
+        "fs": 12
+      },
+      {
+        "s": "L",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "lena_o",
+        "fs": 12
+      }
+    ],
+    "chars": 161,
+    "textNodes": 35,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Members\nROLES\n7 PEOPLE\nE\nE. Marchetti\n@emarchetti\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED"
+  },
+  "reader-owner-members-kb-search": {
+    "fieldTop": 187,
+    "fieldBottom": 227,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "reader-owner-members-detail-position": {
+    "rowTapY": 439.796875,
+    "previewBox": {
+      "x": 30,
+      "y": 295,
+      "width": 324,
+      "height": 1076.15625
+    }
+  },
+  "reader-owner-members-detail": {
+    "headline": "Members",
+    "pageHeight": 1840,
+    "screensTall": 2.2,
+    "interactiveCount": 19,
+    "smallTargetCount": 4,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 270,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "Portfolio",
+        "w": 48,
+        "h": 18,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Timeout End timeout Kick Ban Change role",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "text": "60",
+        "w": 294,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "10": 2,
+      "12": 41,
+      "14": 13,
+      "20": 1,
+      "28": 1,
+      "13.1": 1,
+      "17.6": 1
+    },
+    "minFont": 10,
+    "monoTextCount": 23,
+    "monoSamples": [
+      "Roles",
+      "@ada",
+      "member",
+      "Joined",
+      "Mar 1, 2026",
+      "What this person set up for themselves in this Ver",
+      "Moderation actions and owner notes for this person",
+      "Owner note",
+      "Timeout",
+      "Report",
+      "7",
+      "people",
+      "@",
+      "emarchetti",
+      "owner",
+      "noor",
+      "mod",
+      "ada",
+      "kenji",
+      "lena_o",
+      "priya",
+      "samr",
+      "banned"
+    ],
+    "upperTextCount": 8,
+    "upperSamples": [
+      "Roles",
+      "member",
+      "Report",
+      "7",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "Roles",
+        "fs": 12
+      },
+      {
+        "s": "@ada",
+        "fs": 12
+      },
+      {
+        "s": "member",
+        "fs": 12
+      },
+      {
+        "s": "Joined",
+        "fs": 12
+      },
+      {
+        "s": "Mar 1, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Portfolio",
+        "fs": 12
+      },
+      {
+        "s": "What this person set up for themselves in this Ver",
+        "fs": 12
+      },
+      {
+        "s": "Moderation actions and owner notes for this person",
+        "fs": 12
+      },
+      {
+        "s": "Owner note",
+        "fs": 12
+      },
+      {
+        "s": "Asked to keep threads on topic.",
+        "fs": 12
+      },
+      {
+        "s": "10/21/2026, 4:12:00 AM",
+        "fs": 12
+      },
+      {
+        "s": "Timeout",
+        "fs": 12
+      },
+      {
+        "s": "Member timed out",
+        "fs": 12
+      },
+      {
+        "s": "60",
+        "fs": 10
+      },
+      {
+        "s": "minutes",
+        "fs": 10
+      },
+      {
+        "s": "10/20/2026, 9:05:00 AM",
+        "fs": 12
+      },
+      {
+        "s": "Report",
+        "fs": 12
+      },
+      {
+        "s": "7",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "E",
+        "fs": 12
+      }
+    ],
+    "chars": 641,
+    "textNodes": 60,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Members\nROLES\nA\nAda Lindqvist\n@ada\nMEMBER\nJoined Mar 1, 2026\n×\nHere for the long reads and the margin notes.\nPortfolio\nWhat this person set up for themselves in this Verse. Messaging is deferred and is not exposed here.\nMember controls\nTimeout\nEnd timeout\nKick\nBan\nChange role\nApply action\nAdd owner note\nSave note\nMember history\nModeration actions and owner notes for this person. Not a full record of everything they’ve done.\nOwner note\nAsked to keep threads on topic.\n10/21/2026, 4:12:00 AM\nTimeout\nMember timed out\n60 minutes\n10/20/2026, 9:05:00 AM\nREPORT\n7 PEOPLE\nE\nE. Marchetti\n@emarchetti\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED"
+  },
+  "reader-owner-members-action-options": [
+    "Timeout",
+    "End timeout",
+    "Kick",
+    "Ban",
+    "Change role"
+  ],
+  "reader-owner-members-role-options": [
+    "Member",
+    "Mod",
+    "Editors (custom)"
+  ],
+  "reader-owner-members-detail-role": {
+    "headline": "Members",
+    "pageHeight": 1840,
+    "screensTall": 2.2,
+    "interactiveCount": 19,
+    "smallTargetCount": 4,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 270,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "Portfolio",
+        "w": 48,
+        "h": 18,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Timeout End timeout Kick Ban Change role",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Member Mod Editors (custom)",
+        "w": 294,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "10": 2,
+      "12": 41,
+      "14": 13,
+      "20": 1,
+      "28": 1,
+      "13.1": 1,
+      "17.6": 1
+    },
+    "minFont": 10,
+    "monoTextCount": 23,
+    "monoSamples": [
+      "Roles",
+      "@ada",
+      "member",
+      "Joined",
+      "Mar 1, 2026",
+      "What this person set up for themselves in this Ver",
+      "Moderation actions and owner notes for this person",
+      "Owner note",
+      "Timeout",
+      "Report",
+      "7",
+      "people",
+      "@",
+      "emarchetti",
+      "owner",
+      "noor",
+      "mod",
+      "ada",
+      "kenji",
+      "lena_o",
+      "priya",
+      "samr",
+      "banned"
+    ],
+    "upperTextCount": 8,
+    "upperSamples": [
+      "Roles",
+      "member",
+      "Report",
+      "7",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "Roles",
+        "fs": 12
+      },
+      {
+        "s": "@ada",
+        "fs": 12
+      },
+      {
+        "s": "member",
+        "fs": 12
+      },
+      {
+        "s": "Joined",
+        "fs": 12
+      },
+      {
+        "s": "Mar 1, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Portfolio",
+        "fs": 12
+      },
+      {
+        "s": "What this person set up for themselves in this Ver",
+        "fs": 12
+      },
+      {
+        "s": "Moderation actions and owner notes for this person",
+        "fs": 12
+      },
+      {
+        "s": "Owner note",
+        "fs": 12
+      },
+      {
+        "s": "Asked to keep threads on topic.",
+        "fs": 12
+      },
+      {
+        "s": "10/21/2026, 4:12:00 AM",
+        "fs": 12
+      },
+      {
+        "s": "Timeout",
+        "fs": 12
+      },
+      {
+        "s": "Member timed out",
+        "fs": 12
+      },
+      {
+        "s": "60",
+        "fs": 10
+      },
+      {
+        "s": "minutes",
+        "fs": 10
+      },
+      {
+        "s": "10/20/2026, 9:05:00 AM",
+        "fs": 12
+      },
+      {
+        "s": "Report",
+        "fs": 12
+      },
+      {
+        "s": "7",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "E",
+        "fs": 12
+      }
+    ],
+    "chars": 641,
+    "textNodes": 60,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Members\nROLES\nA\nAda Lindqvist\n@ada\nMEMBER\nJoined Mar 1, 2026\n×\nHere for the long reads and the margin notes.\nPortfolio\nWhat this person set up for themselves in this Verse. Messaging is deferred and is not exposed here.\nMember controls\nTimeout\nEnd timeout\nKick\nBan\nChange role\nMember\nMod\nEditors (custom)\nApply action\nAdd owner note\nSave note\nMember history\nModeration actions and owner notes for this person. Not a full record of everything they’ve done.\nOwner note\nAsked to keep threads on topic.\n10/21/2026, 4:12:00 AM\nTimeout\nMember timed out\n60 minutes\n10/20/2026, 9:05:00 AM\nREPORT\n7 PEOPLE\nE\nE. Marchetti\n@emarchetti\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED"
+  },
+  "reader-owner-members-confirm": {
+    "headline": "Members",
+    "pageHeight": 1840,
+    "screensTall": 2.2,
+    "interactiveCount": 49,
+    "smallTargetCount": 7,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search commands",
+        "w": 311,
+        "h": 42,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 270,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "Portfolio",
+        "w": 48,
+        "h": 18,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Timeout End timeout Kick Ban Change role",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "text": "60",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Cancel",
+        "w": 322,
+        "h": 29,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Confirm",
+        "w": 322,
+        "h": 29,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "10": 37,
+      "12": 69,
+      "13": 11,
+      "14": 14,
+      "15": 6,
+      "16": 1,
+      "20": 1,
+      "21": 1,
+      "24": 8,
+      "28": 3,
+      "13.1": 1,
+      "17.6": 1,
+      "12.5": 2,
+      "13.5": 4,
+      "18.9": 1,
+      "15.5": 1
+    },
+    "minFont": 10,
+    "monoTextCount": 36,
+    "monoSamples": [
+      "Roles",
+      "@ada",
+      "member",
+      "Joined",
+      "Mar 1, 2026",
+      "What this person set up for themselves in this Ver",
+      "Moderation actions and owner notes for this person",
+      "Owner note",
+      "Timeout",
+      "Report",
+      "7",
+      "people",
+      "@",
+      "emarchetti",
+      "owner",
+      "noor",
+      "mod",
+      "ada",
+      "kenji",
+      "lena_o",
+      "priya",
+      "samr",
+      "banned",
+      "Notes",
+      "5"
+    ],
+    "upperTextCount": 19,
+    "upperSamples": [
+      "Roles",
+      "member",
+      "Report",
+      "7",
+      "people",
+      "owner",
+      "mod",
+      "banned",
+      "Notes",
+      "Papers",
+      "·",
+      "Jun 20, 2026",
+      "2",
+      "ref",
+      "Featured",
+      "Essays",
+      "1",
+      "Private",
+      "Members"
+    ],
+    "tinyText": [
+      {
+        "s": "Roles",
+        "fs": 12
+      },
+      {
+        "s": "@ada",
+        "fs": 12
+      },
+      {
+        "s": "member",
+        "fs": 12
+      },
+      {
+        "s": "Joined",
+        "fs": 12
+      },
+      {
+        "s": "Mar 1, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Portfolio",
+        "fs": 12
+      },
+      {
+        "s": "What this person set up for themselves in this Ver",
+        "fs": 12
+      },
+      {
+        "s": "Moderation actions and owner notes for this person",
+        "fs": 12
+      },
+      {
+        "s": "Owner note",
+        "fs": 12
+      },
+      {
+        "s": "Asked to keep threads on topic.",
+        "fs": 12
+      },
+      {
+        "s": "10/21/2026, 4:12:00 AM",
+        "fs": 12
+      },
+      {
+        "s": "Timeout",
+        "fs": 12
+      },
+      {
+        "s": "Member timed out",
+        "fs": 12
+      },
+      {
+        "s": "60",
+        "fs": 10
+      },
+      {
+        "s": "minutes",
+        "fs": 10
+      },
+      {
+        "s": "10/20/2026, 9:05:00 AM",
+        "fs": 12
+      },
+      {
+        "s": "Report",
+        "fs": 12
+      },
+      {
+        "s": "7",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "E",
+        "fs": 12
+      }
+    ],
+    "chars": 2159,
+    "textNodes": 161,
+    "clipped": [],
+    "outside": [
+      {
+        "cls": "rd-chip",
+        "text": "Notes 2",
+        "left": 310,
+        "right": 392
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Literature 0",
+        "left": 400,
+        "right": 504
+      },
+      {
+        "cls": "lb",
+        "text": "Literature",
+        "left": 416,
+        "right": 475
+      },
+      {
+        "cls": "ct",
+        "text": "0",
+        "left": 482,
+        "right": 488
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Reports 0",
+        "left": 512,
+        "right": 605
+      },
+      {
+        "cls": "lb",
+        "text": "Reports",
+        "left": 528,
+        "right": 576
+      },
+      {
+        "cls": "ct",
+        "text": "0",
+        "left": 583,
+        "right": 589
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Essays 2",
+        "left": 613,
+        "right": 702
+      }
+    ],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Command Panel\nMembers\nROLES\nA\nAda Lindqvist\n@ada\nMEMBER\nJoined Mar 1, 2026\n×\nHere for the long reads and the margin notes.\nPortfolio\nWhat this person set up for themselves in this Verse. Messaging is deferred and is not exposed here.\nMember controls\nTimeout\nEnd timeout\nKick\nBan\nChange role\nApply action\nAdd owner note\nSave note\nMember history\nModeration actions and owner notes for this person. Not a full record of everything they’ve done.\nOwner note\nAsked to keep threads on topic.\n10/21/2026, 4:12:00 AM\nTimeout\nMember timed out\n60 minutes\n10/20/2026, 9:05:00 AM\nREPORT\n7 PEOPLE\nE\nE. Marchetti\n@emarchetti\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED\nMute Ada Lindqvist for 60 minutes?\nThey stay in the Verse but cannot post in chat until the mute expires.\nCancel\nConfirm\nSkip to the archive\nThe Ink Archive\nArchive\nSaved\nReferences\nCurator\nMarginalia\nA quiet archive of essays, papers and the sources behind them.\nCurated by\nE. Marchetti\nNOTES\nReturn to the sources before revising.\nFeatured\nOpen Methods in Quiet Systems\nA short abstract introducing “Open Methods in Quiet Systems”.\nEvery archive keeps two kinds of memory: the record it publishes and the sources it can still point at. The reading measure of a long paragraph is the single clearest signal of whether a surface was designed for reading or for scanning, which is why this fixture carries a genuinely long paragraph rather than a placeholder sentence that would never exercise the line length at any viewport at all. A third paragraph…\nPapers\n·\nJun 20, 2026\n·\n1 min\nWorks\nAll\n5\nPapers\n1\nSources\n0\nNotes\n2\nLiterature\n0\nReports\n0\nEssays\n2\nPAPERS\n·\nJUN 20, 2026\n·\n2 REF\n·\nFEATURED\nOpen Methods in Quiet Systems\nA short abstract introducing “Open Methods in Quiet Systems”.\nE. Marchetti\n·\n1 min\n·\n 2\nESSAYS\n·\nJUN 20, 2026\n·\n1 REF\nMarginalia as Method\nA short abstract introducing “Marginalia as Method”.\nE. Marchetti\n·\n1 min\nNOTES\n·\nJUN 20, 2026\nNotes Toward a Reference Shelf\nA short abstract introducing “Notes Toward a Reference Shelf”.\nE. Marchetti\n·\n1 min\nNOTES\n·\nJUN 20, 2026\n·\nPRIVATE\nInternal Draft\nA short abstract introducing “Internal Draft”.\nE. Marchetti\n·\n1 min\nESSAYS\n·\nJUN 20, 2026\n·\nMEMBERS\nFor Members Only\nA short abstract introducing “For Members Only”.\nE. Marchetti\n·\n1 min"
+  },
+  "reader-owner-members-kb-owner-note": {
+    "fieldTop": 258,
+    "fieldBottom": 326,
+    "submitText": "Save note",
+    "submitTop": 334,
+    "submitBottom": 378,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": true
+  },
+  "reader-owner-members-report": {
+    "headline": null,
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 30,
+    "smallTargetCount": 4,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "×",
+        "w": 54,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Spam Harassment Hate Sexual content Violence Scam / fraud Of",
+        "w": 350,
+        "h": 37,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Cancel",
+        "w": 81,
+        "h": 36,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Send report",
+        "w": 118,
+        "h": 36,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "10": 35,
+      "12": 28,
+      "13": 12,
+      "15": 6,
+      "16": 1,
+      "24": 8,
+      "28": 1,
+      "22.4": 1,
+      "13.6": 3,
+      "12.5": 2,
+      "14.4": 2,
+      "13.5": 4,
+      "18.9": 1,
+      "15.5": 1
+    },
+    "minFont": 10,
+    "monoTextCount": 13,
+    "monoSamples": [
+      "Notes",
+      "5",
+      "1",
+      "0",
+      "2",
+      "Papers",
+      "·",
+      "Jun 20, 2026",
+      "ref",
+      "Featured",
+      "Essays",
+      "Private",
+      "Members"
+    ],
+    "upperTextCount": 13,
+    "upperSamples": [
+      "Reason",
+      "Details (optional)",
+      "Notes",
+      "Papers",
+      "·",
+      "Jun 20, 2026",
+      "2",
+      "ref",
+      "Featured",
+      "Essays",
+      "1",
+      "Private",
+      "Members"
+    ],
+    "tinyText": [
+      {
+        "s": "Reason",
+        "fs": 12.5
+      },
+      {
+        "s": "Details (optional)",
+        "fs": 12.5
+      },
+      {
+        "s": "Notes",
+        "fs": 10
+      },
+      {
+        "s": "Papers",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "Jun 20, 2026",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "1",
+        "fs": 12
+      },
+      {
+        "s": "min",
+        "fs": 12
+      },
+      {
+        "s": "5",
+        "fs": 10
+      },
+      {
+        "s": "1",
+        "fs": 10
+      },
+      {
+        "s": "0",
+        "fs": 10
+      },
+      {
+        "s": "2",
+        "fs": 10
+      },
+      {
+        "s": "0",
+        "fs": 10
+      },
+      {
+        "s": "0",
+        "fs": 10
+      },
+      {
+        "s": "2",
+        "fs": 10
+      },
+      {
+        "s": "Papers",
+        "fs": 10
+      },
+      {
+        "s": "·",
+        "fs": 10
+      },
+      {
+        "s": "Jun 20, 2026",
+        "fs": 10
+      },
+      {
+        "s": "·",
+        "fs": 10
+      }
+    ],
+    "chars": 1496,
+    "textNodes": 105,
+    "clipped": [],
+    "outside": [
+      {
+        "cls": "rd-chip",
+        "text": "Notes 2",
+        "left": 310,
+        "right": 392
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Literature 0",
+        "left": 400,
+        "right": 504
+      },
+      {
+        "cls": "lb",
+        "text": "Literature",
+        "left": 416,
+        "right": 475
+      },
+      {
+        "cls": "ct",
+        "text": "0",
+        "left": 482,
+        "right": 488
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Reports 0",
+        "left": 512,
+        "right": 605
+      },
+      {
+        "cls": "lb",
+        "text": "Reports",
+        "left": 528,
+        "right": 576
+      },
+      {
+        "cls": "ct",
+        "text": "0",
+        "left": 583,
+        "right": 589
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Essays 2",
+        "left": 613,
+        "right": 702
+      }
+    ],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Report\n×\nReporting:\nAda Lindqvist\n. A verse moderator will review this.\nREASON\nSpam\nHarassment\nHate\nSexual content\nViolence\nScam / fraud\nOff-topic\nOther\nDETAILS (OPTIONAL)\nCancel\nSend report\nSkip to the archive\nThe Ink Archive\nArchive\nSaved\nReferences\nCurator\nMarginalia\nA quiet archive of essays, papers and the sources behind them.\nCurated by\nE. Marchetti\nNOTES\nReturn to the sources before revising.\nFeatured\nOpen Methods in Quiet Systems\nA short abstract introducing “Open Methods in Quiet Systems”.\nEvery archive keeps two kinds of memory: the record it publishes and the sources it can still point at. The reading measure of a long paragraph is the single clearest signal of whether a surface was designed for reading or for scanning, which is why this fixture carries a genuinely long paragraph rather than a placeholder sentence that would never exercise the line length at any viewport at all. A third paragraph…\nPapers\n·\nJun 20, 2026\n·\n1 min\nWorks\nAll\n5\nPapers\n1\nSources\n0\nNotes\n2\nLiterature\n0\nReports\n0\nEssays\n2\nPAPERS\n·\nJUN 20, 2026\n·\n2 REF\n·\nFEATURED\nOpen Methods in Quiet Systems\nA short abstract introducing “Open Methods in Quiet Systems”.\nE. Marchetti\n·\n1 min\n·\n 2\nESSAYS\n·\nJUN 20, 2026\n·\n1 REF\nMarginalia as Method\nA short abstract introducing “Marginalia as Method”.\nE. Marchetti\n·\n1 min\nNOTES\n·\nJUN 20, 2026\nNotes Toward a Reference Shelf\nA short abstract introducing “Notes Toward a Reference Shelf”.\nE. Marchetti\n·\n1 min\nNOTES\n·\nJUN 20, 2026\n·\nPRIVATE\nInternal Draft\nA short abstract introducing “Internal Draft”.\nE. Marchetti\n·\n1 min\nESSAYS\n·\nJUN 20, 2026\n·\nMEMBERS\nFor Members Only\nA short abstract introducing “For Members Only”.\nE. Marchetti\n·\n1 min"
+  },
+  "reader-owner-members-kb-report": {
+    "fieldTop": 280,
+    "fieldBottom": 376,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": 832,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "reader-owner-members-report-close-lands-on": "verse",
+  "reader-owner-members-roles": {
+    "headline": "Members",
+    "pageHeight": 2112,
+    "screensTall": 2.5,
+    "interactiveCount": 29,
+    "smallTargetCount": 3,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "editors",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Editors",
+        "w": 348,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 47,
+      "14": 16,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 32,
+    "monoSamples": [
+      "Roles",
+      "A role is a named bundle of capabilities. A member",
+      "Manage invites and access requests",
+      "Read Verse analytics",
+      "Post in Verse chat",
+      "Read audit history and diagnostics",
+      "Mute, unmute and remove members",
+      "See the member roster",
+      "· every member has this",
+      "Report content",
+      "Resolve moderation reports",
+      "Read the moderation queue",
+      "Configure recipe controls",
+      "Create, edit and remove Verse resources",
+      "Read Verse resources",
+      "See attached services",
+      "Editors",
+      ":",
+      "1 member",
+      "7",
+      "people",
+      "@",
+      "emarchetti",
+      "owner",
+      "noor"
+    ],
+    "upperTextCount": 20,
+    "upperSamples": [
+      "Roles",
+      "Manage invites and access requests",
+      "Read Verse analytics",
+      "Post in Verse chat",
+      "Read audit history and diagnostics",
+      "Mute, unmute and remove members",
+      "See the member roster",
+      "· every member has this",
+      "Report content",
+      "Resolve moderation reports",
+      "Read the moderation queue",
+      "Configure recipe controls",
+      "Create, edit and remove Verse resources",
+      "Read Verse resources",
+      "See attached services",
+      "7",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "Roles",
+        "fs": 12
+      },
+      {
+        "s": "A role is a named bundle of capabilities. A member",
+        "fs": 12
+      },
+      {
+        "s": "Manage invites and access requests",
+        "fs": 12
+      },
+      {
+        "s": "Read Verse analytics",
+        "fs": 12
+      },
+      {
+        "s": "Post in Verse chat",
+        "fs": 12
+      },
+      {
+        "s": "Read audit history and diagnostics",
+        "fs": 12
+      },
+      {
+        "s": "Mute, unmute and remove members",
+        "fs": 12
+      },
+      {
+        "s": "See the member roster",
+        "fs": 12
+      },
+      {
+        "s": "· every member has this",
+        "fs": 12
+      },
+      {
+        "s": "Report content",
+        "fs": 12
+      },
+      {
+        "s": "· every member has this",
+        "fs": 12
+      },
+      {
+        "s": "Resolve moderation reports",
+        "fs": 12
+      },
+      {
+        "s": "Read the moderation queue",
+        "fs": 12
+      },
+      {
+        "s": "Configure recipe controls",
+        "fs": 12
+      },
+      {
+        "s": "Create, edit and remove Verse resources",
+        "fs": 12
+      },
+      {
+        "s": "Read Verse resources",
+        "fs": 12
+      },
+      {
+        "s": "· every member has this",
+        "fs": 12
+      },
+      {
+        "s": "See attached services",
+        "fs": 12
+      },
+      {
+        "s": "Editors",
+        "fs": 12
+      },
+      {
+        "s": ":",
+        "fs": 12
+      }
+    ],
+    "chars": 963,
+    "textNodes": 64,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Members\nROLES\nCustom roles (1/10)\nA role is a named bundle of capabilities. A member you put into one gets exactly what the bundle names and nothing else — including losing anything a plain member has that the bundle leaves out. Owner-only powers are not offered here: they are enforced against the Verse's owner id, so a role could hold one and it would still be refused.\nRemove\nMANAGE INVITES AND ACCESS REQUESTS\nREAD VERSE ANALYTICS\nPOST IN VERSE CHAT\nREAD AUDIT HISTORY AND DIAGNOSTICS\nMUTE, UNMUTE AND REMOVE MEMBERS\nSEE THE MEMBER ROSTER\n· EVERY MEMBER HAS THIS\nREPORT CONTENT\n· EVERY MEMBER HAS THIS\nRESOLVE MODERATION REPORTS\nREAD THE MODERATION QUEUE\nCONFIGURE RECIPE CONTROLS\nCREATE, EDIT AND REMOVE VERSE RESOURCES\nREAD VERSE RESOURCES\n· EVERY MEMBER HAS THIS\nSEE ATTACHED SERVICES\n+ Add roleSave rolesCancel\nEditors: 1 member\n7 PEOPLE\nE\nE. Marchetti\n@emarchetti\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED"
+  },
+  "reader-owner-members-kb-role-label": {
+    "fieldTop": 272,
+    "fieldBottom": 312,
+    "submitText": "Remove",
+    "submitTop": 312,
+    "submitBottom": 356,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": true
+  },
+  "reader-owner-members-invite-button": 0,
+  "reader-owner-members-ms": 19128,
+  "reader-owner-moderation": {
+    "headline": "Moderation",
+    "pageHeight": 1488,
+    "screensTall": 1.8,
+    "interactiveCount": 5,
+    "smallTargetCount": 4,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Pause",
+        "w": 78,
+        "h": 37,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Detach",
+        "w": 87,
+        "h": 37,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Spam Harassment Hate Sexual content Violence Scam / fraud Of",
+        "w": 284,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Send report",
+        "w": 105,
+        "h": 36,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 15,
+      "14": 16,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 15,
+    "monoSamples": [
+      "Platform services reading this Verse through its o",
+      "Reviews content published in this Verse and files ",
+      "Last result Oct 25, 2026, 3:00 AM (ok).",
+      "Published content: reading",
+      ".",
+      "Items reviewed",
+      "Awaiting review",
+      "Findings filed",
+      "Content review",
+      "Last reviewed",
+      "Pausing stops it reading this Verse and keeps what",
+      "Manage the content and identity of your Verse.",
+      "A verse moderator will review this.",
+      "Reason",
+      "Details (optional)"
+    ],
+    "upperTextCount": 7,
+    "upperSamples": [
+      "Items reviewed",
+      "Awaiting review",
+      "Findings filed",
+      "Content review",
+      "Last reviewed",
+      "Reason",
+      "Details (optional)"
+    ],
+    "tinyText": [
+      {
+        "s": "Platform services reading this Verse through its o",
+        "fs": 12
+      },
+      {
+        "s": "Reviews content published in this Verse and files ",
+        "fs": 12
+      },
+      {
+        "s": "Last result Oct 25, 2026, 3:00 AM (ok).",
+        "fs": 12
+      },
+      {
+        "s": "Published content: reading",
+        "fs": 12
+      },
+      {
+        "s": ".",
+        "fs": 12
+      },
+      {
+        "s": "Items reviewed",
+        "fs": 12
+      },
+      {
+        "s": "Awaiting review",
+        "fs": 12
+      },
+      {
+        "s": "Findings filed",
+        "fs": 12
+      },
+      {
+        "s": "Content review",
+        "fs": 12
+      },
+      {
+        "s": "Last reviewed",
+        "fs": 12
+      },
+      {
+        "s": "Pausing stops it reading this Verse and keeps what",
+        "fs": 12
+      },
+      {
+        "s": "Manage the content and identity of your Verse.",
+        "fs": 12
+      },
+      {
+        "s": "A verse moderator will review this.",
+        "fs": 12
+      },
+      {
+        "s": "Reason",
+        "fs": 12
+      },
+      {
+        "s": "Details (optional)",
+        "fs": 12
+      }
+    ],
+    "chars": 792,
+    "textNodes": 32,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Moderation\nAdd-ons\nPlatform services reading this Verse through its outlet, and what each has said. Labels and statements come from each service's own declaration.\nModeration pipeline · active · owner-managed\nReviews content published in this Verse and files findings into the moderation queue for a human to decide.\nLast result Oct 25, 2026, 3:00 AM (ok). Published content: reading.\n128\nITEMS REVIEWED\n3\nAWAITING REVIEW\n2\nFINDINGS FILED\nready\nCONTENT REVIEW\nOct 25, 2026, 3:00 AM\nLAST REVIEWED\nPauseDetach\nPausing stops it reading this Verse and keeps what it has produced. Detaching removes its access and reading position; results already produced stay with this Verse.\nManage the content and identity of your Verse.\nReport\nReport this archive\nA verse moderator will review this.\nREASON\nSpam\nHarassment\nHate\nSexual content\nViolence\nScam / fraud\nOff-topic\nOther\nDETAILS (OPTIONAL)\nSend report"
+  },
+  "reader-owner-moderation-kb-report": {
+    "fieldTop": 252,
+    "fieldBottom": 363,
+    "submitText": "Send report",
+    "submitTop": 388,
+    "submitBottom": 424,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": true
+  },
+  "reader-owner-moderation-ms": 3731,
+  "reader-owner-resources": {
+    "headline": "Resources",
+    "pageHeight": 1363,
+    "screensTall": 1.6,
+    "interactiveCount": 13,
+    "smallTargetCount": 4,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 28,
+      "14": 5,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 23,
+    "monoSamples": [
+      "Sizes, dates and placements come from the files th",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "The scanned survey with the working group's annota",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Oct 11, 2026",
+      "How we cite, date and title works.",
+      "Text note",
+      "Members",
+      "Oct 12, 2026",
+      "example.com",
+      "flagged",
+      "Oct 13, 2026",
+      "A scanned plate from the survey.",
+      "Image",
+      "Owner only",
+      "public file",
+      "Oct 14, 2026"
+    ],
+    "upperTextCount": 14,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Text note",
+      "Members",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "The scanned survey with the working group's annota",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "How we cite, date and title works.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 532,
+    "textNodes": 34,
+    "clipped": [
+      {
+        "text": "The scanned survey with the working group's annotations.",
+        "sw": 403,
+        "cw": 283
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      120,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nPrimary source: 1974 field survey\nThe scanned survey with the working group's annotations.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nArchive style guide\nHow we cite, date and title works.\nTEXT NOTE\nMEMBERS\nACTIVE\nOct 12, 2026\nNational Library catalogue\nexample.com\nLINK\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nPlate IV\nA scanned plate from the survey.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nPick something to see its details and what you can do with it."
+  },
+  "reader-owner-resources-detail-position": {
+    "detailBox": {
+      "x": 18,
+      "y": 1102.96875,
+      "width": 348,
+      "height": 994.703125
+    },
+    "viewport": 832
+  },
+  "reader-owner-resources-detail": {
+    "headline": "Resources",
+    "pageHeight": 2128,
+    "screensTall": 2.6,
+    "interactiveCount": 19,
+    "smallTargetCount": 5,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 40,
+      "14": 13,
+      "20": 1,
+      "28": 2,
+      "13.1": 1,
+      "12.8": 2,
+      "10.6": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 33,
+    "monoSamples": [
+      "Sizes, dates and placements come from the files th",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "The scanned survey with the working group's annota",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Oct 11, 2026",
+      "How we cite, date and title works.",
+      "Text note",
+      "Members",
+      "Oct 12, 2026",
+      "example.com",
+      "flagged",
+      "Oct 13, 2026",
+      "A scanned plate from the survey.",
+      "Image",
+      "Owner only",
+      "public file",
+      "Oct 14, 2026",
+      "·",
+      "MIME"
+    ],
+    "upperTextCount": 24,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Text note",
+      "Members",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "MIME",
+      "Size",
+      "Storage",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Archive",
+      "Remove from library"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "The scanned survey with the working group's annota",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "How we cite, date and title works.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 1078,
+    "textNodes": 61,
+    "clipped": [
+      {
+        "text": "The scanned survey with the working group's annotations.",
+        "sw": 403,
+        "cw": 283
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      120,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nPrimary source: 1974 field survey\nThe scanned survey with the working group's annotations.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nArchive style guide\nHow we cite, date and title works.\nTEXT NOTE\nMEMBERS\nACTIVE\nOct 12, 2026\nNational Library catalogue\nexample.com\nLINK\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nPlate IV\nA scanned plate from the survey.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nPrimary source: 1974 field survey\nPDF · Public\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nThe scanned survey with the working group's annotations.\nFILE\nprimary-source-1974-field-survey.pdf\nMIME\napplication/pdf\nSIZE\n2.3 MB\nSTORAGE\nPrivate — only people here can open it\nSTATUS\nactive\nMODERATION\nclean\nCREATED\nOct 1, 2026\nUPDATED\nOct 11, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "reader-owner-resources-edit": {
+    "headline": "Resources",
+    "pageHeight": 1840,
+    "screensTall": 2.2,
+    "interactiveCount": 19,
+    "smallTargetCount": 7,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Primary source: 1974 field survey",
+        "w": 288,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Owner only Members Public",
+        "w": 288,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 35,
+      "14": 4,
+      "16": 1,
+      "20": 1,
+      "28": 2,
+      "13.1": 1,
+      "12.8": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 27,
+    "monoSamples": [
+      "Sizes, dates and placements come from the files th",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "The scanned survey with the working group's annota",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Oct 11, 2026",
+      "How we cite, date and title works.",
+      "Text note",
+      "Members",
+      "Oct 12, 2026",
+      "example.com",
+      "flagged",
+      "Oct 13, 2026",
+      "A scanned plate from the survey.",
+      "Image",
+      "Owner only",
+      "public file",
+      "Oct 14, 2026",
+      "·",
+      "Title"
+    ],
+    "upperTextCount": 18,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Text note",
+      "Members",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Title",
+      "Description",
+      "Visibility",
+      "Detach"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "The scanned survey with the working group's annota",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "How we cite, date and title works.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 768,
+    "textNodes": 45,
+    "clipped": [
+      {
+        "text": "The scanned survey with the working group's annotations.",
+        "sw": 403,
+        "cw": 283
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      120,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nPrimary source: 1974 field survey\nThe scanned survey with the working group's annotations.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nArchive style guide\nHow we cite, date and title works.\nTEXT NOTE\nMEMBERS\nACTIVE\nOct 12, 2026\nNational Library catalogue\nexample.com\nLINK\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nPlate IV\nA scanned plate from the survey.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nPrimary source: 1974 field survey\nPDF · Public\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTITLE\nDESCRIPTION\nVISIBILITY\nOwner only\nMembers\nPublic\nWhere it’s used\nVerse library\nDETACH"
+  },
+  "reader-owner-resources-detail-link": {
+    "headline": "Resources",
+    "pageHeight": 1789,
+    "screensTall": 2.2,
+    "interactiveCount": 19,
+    "smallTargetCount": 6,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "example.com",
+        "w": 318,
+        "h": 20,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 36,
+      "14": 9,
+      "20": 1,
+      "28": 2,
+      "13.4": 1,
+      "12.8": 2,
+      "10.6": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 30,
+    "monoSamples": [
+      "Sizes, dates and placements come from the files th",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "The scanned survey with the working group's annota",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Oct 11, 2026",
+      "How we cite, date and title works.",
+      "Text note",
+      "Members",
+      "Oct 12, 2026",
+      "example.com",
+      "flagged",
+      "Oct 13, 2026",
+      "A scanned plate from the survey.",
+      "Image",
+      "Owner only",
+      "public file",
+      "Oct 14, 2026",
+      "·",
+      "Status"
+    ],
+    "upperTextCount": 21,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Text note",
+      "Members",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Archive",
+      "Remove from library"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "The scanned survey with the working group's annota",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "How we cite, date and title works.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 811,
+    "textNodes": 53,
+    "clipped": [
+      {
+        "text": "The scanned survey with the working group's annotations.",
+        "sw": 403,
+        "cw": 283
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      120,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nPrimary source: 1974 field survey\nThe scanned survey with the working group's annotations.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nArchive style guide\nHow we cite, date and title works.\nTEXT NOTE\nMEMBERS\nACTIVE\nOct 12, 2026\nNational Library catalogue\nexample.com\nLINK\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nPlate IV\nA scanned plate from the survey.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nNational Library catalogue\nLink · Public\nSearch the catalogue for originals.\nexample.com\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "reader-owner-resources-create-link": {
+    "headline": "Resources",
+    "pageHeight": 2317,
+    "screensTall": 2.8,
+    "interactiveCount": 27,
+    "smallTargetCount": 10,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "https://...",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Owner only Members Public",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "on",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "example.com",
+        "w": 318,
+        "h": 20,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "text": "",
+        "w": 318,
+        "h": 88,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "12": 40,
+      "14": 9,
+      "20": 1,
+      "28": 3,
+      "13.1": 1,
+      "10.6": 3,
+      "13.4": 1,
+      "12.8": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 35,
+    "monoSamples": [
+      "Sizes, dates and placements come from the files th",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Title",
+      "URL",
+      "Description",
+      "Visibility",
+      "Create resource",
+      "The scanned survey with the working group's annota",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Oct 11, 2026",
+      "How we cite, date and title works.",
+      "Text note",
+      "Members",
+      "Oct 12, 2026",
+      "example.com",
+      "flagged",
+      "Oct 13, 2026",
+      "A scanned plate from the survey.",
+      "Image"
+    ],
+    "upperTextCount": 26,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Title",
+      "URL",
+      "Description",
+      "Visibility",
+      "Create resource",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Text note",
+      "Members",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Archive"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Title",
+        "fs": 12
+      },
+      {
+        "s": "URL",
+        "fs": 12
+      },
+      {
+        "s": "Description",
+        "fs": 12
+      },
+      {
+        "s": "Visibility",
+        "fs": 12
+      },
+      {
+        "s": "Create resource",
+        "fs": 10.6
+      },
+      {
+        "s": "The scanned survey with the working group's annota",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "How we cite, date and title works.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 886,
+    "textNodes": 60,
+    "clipped": [
+      {
+        "text": "The scanned survey with the working group's annotations.",
+        "sw": 403,
+        "cw": 283
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      120,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nAdd link\nTITLE\nURL\nDESCRIPTION\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nCREATE RESOURCE\nPrimary source: 1974 field survey\nThe scanned survey with the working group's annotations.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nArchive style guide\nHow we cite, date and title works.\nTEXT NOTE\nMEMBERS\nACTIVE\nOct 12, 2026\nNational Library catalogue\nexample.com\nLINK\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nPlate IV\nA scanned plate from the survey.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nNational Library catalogue\nLink · Public\nSearch the catalogue for originals.\nexample.com\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "reader-owner-resources-kb-link-title": {
+    "fieldTop": 272,
+    "fieldBottom": 310,
+    "submitText": "CREATE RESOURCE",
+    "submitTop": 637,
+    "submitBottom": 681,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": false
+  },
+  "reader-owner-resources-kb-link-description": {
+    "fieldTop": 378,
+    "fieldBottom": 466,
+    "submitText": "CREATE RESOURCE",
+    "submitTop": 599,
+    "submitBottom": 643,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": false
+  },
+  "reader-owner-resources-create-text": {
+    "headline": "Resources",
+    "pageHeight": 2291,
+    "screensTall": 2.8,
+    "interactiveCount": 26,
+    "smallTargetCount": 9,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Owner only Members Public",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "on",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "example.com",
+        "w": 318,
+        "h": 20,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "text": "",
+        "w": 318,
+        "h": 134,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "12": 39,
+      "14": 9,
+      "20": 1,
+      "28": 3,
+      "13.1": 1,
+      "10.6": 3,
+      "13.4": 1,
+      "12.8": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 34,
+    "monoSamples": [
+      "Sizes, dates and placements come from the files th",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Title",
+      "Body",
+      "Visibility",
+      "Create resource",
+      "The scanned survey with the working group's annota",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Oct 11, 2026",
+      "How we cite, date and title works.",
+      "Text note",
+      "Members",
+      "Oct 12, 2026",
+      "example.com",
+      "flagged",
+      "Oct 13, 2026",
+      "A scanned plate from the survey.",
+      "Image",
+      "Owner only"
+    ],
+    "upperTextCount": 25,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Title",
+      "Body",
+      "Visibility",
+      "Create resource",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Text note",
+      "Members",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Archive",
+      "Remove from library"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Title",
+        "fs": 12
+      },
+      {
+        "s": "Body",
+        "fs": 12
+      },
+      {
+        "s": "Visibility",
+        "fs": 12
+      },
+      {
+        "s": "Create resource",
+        "fs": 10.6
+      },
+      {
+        "s": "The scanned survey with the working group's annota",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "How we cite, date and title works.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      }
+    ],
+    "chars": 881,
+    "textNodes": 59,
+    "clipped": [
+      {
+        "text": "The scanned survey with the working group's annotations.",
+        "sw": 403,
+        "cw": 283
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      120,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nAdd text note\nTITLE\nBODY\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nCREATE RESOURCE\nPrimary source: 1974 field survey\nThe scanned survey with the working group's annotations.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nArchive style guide\nHow we cite, date and title works.\nTEXT NOTE\nMEMBERS\nACTIVE\nOct 12, 2026\nNational Library catalogue\nexample.com\nLINK\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nPlate IV\nA scanned plate from the survey.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nNational Library catalogue\nLink · Public\nSearch the catalogue for originals.\nexample.com\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "reader-owner-resources-create-file": {
+    "headline": "Resources",
+    "pageHeight": 2500,
+    "screensTall": 3,
+    "interactiveCount": 28,
+    "smallTargetCount": 11,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "File Image PDF",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Owner only Members Public",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "on",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "example.com",
+        "w": 318,
+        "h": 20,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "text": "",
+        "w": 318,
+        "h": 88,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "12": 41,
+      "14": 9,
+      "20": 1,
+      "28": 3,
+      "13.1": 2,
+      "10.6": 3,
+      "13.4": 1,
+      "12.8": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 35,
+    "monoSamples": [
+      "Sizes, dates and placements come from the files th",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Title",
+      "Type",
+      "Description",
+      "Visibility",
+      "Upload resource",
+      "The scanned survey with the working group's annota",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Oct 11, 2026",
+      "How we cite, date and title works.",
+      "Text note",
+      "Members",
+      "Oct 12, 2026",
+      "example.com",
+      "flagged",
+      "Oct 13, 2026",
+      "A scanned plate from the survey.",
+      "Image"
+    ],
+    "upperTextCount": 26,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Title",
+      "Type",
+      "Description",
+      "Visibility",
+      "Upload resource",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Text note",
+      "Members",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Archive"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Title",
+        "fs": 12
+      },
+      {
+        "s": "Type",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Description",
+        "fs": 12
+      },
+      {
+        "s": "Visibility",
+        "fs": 12
+      },
+      {
+        "s": "Upload resource",
+        "fs": 10.6
+      },
+      {
+        "s": "The scanned survey with the working group's annota",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "How we cite, date and title works.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      }
+    ],
+    "chars": 1033,
+    "textNodes": 62,
+    "clipped": [
+      {
+        "text": "The scanned survey with the working group's annotations.",
+        "sw": 403,
+        "cw": 283
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      120,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nUpload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTITLE\nTYPE\nFile\nImage\nPDF\nFILE\nDESCRIPTION\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nUPLOAD RESOURCE\nPrimary source: 1974 field survey\nThe scanned survey with the working group's annotations.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nArchive style guide\nHow we cite, date and title works.\nTEXT NOTE\nMEMBERS\nACTIVE\nOct 12, 2026\nNational Library catalogue\nexample.com\nLINK\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nPlate IV\nA scanned plate from the survey.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nNational Library catalogue\nLink · Public\nSearch the catalogue for originals.\nexample.com\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "reader-owner-resources-storage-note": {
+    "headline": "Resources",
+    "pageHeight": 2034,
+    "screensTall": 2.4,
+    "interactiveCount": 19,
+    "smallTargetCount": 6,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "example.com",
+        "w": 318,
+        "h": 20,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 36,
+      "14": 9,
+      "20": 1,
+      "28": 2,
+      "13.1": 3,
+      "13.4": 1,
+      "12.8": 2,
+      "10.6": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 30,
+    "monoSamples": [
+      "Sizes, dates and placements come from the files th",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "The scanned survey with the working group's annota",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Oct 11, 2026",
+      "How we cite, date and title works.",
+      "Text note",
+      "Members",
+      "Oct 12, 2026",
+      "example.com",
+      "flagged",
+      "Oct 13, 2026",
+      "A scanned plate from the survey.",
+      "Image",
+      "Owner only",
+      "public file",
+      "Oct 14, 2026",
+      "·",
+      "Status"
+    ],
+    "upperTextCount": 21,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Text note",
+      "Members",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Archive",
+      "Remove from library"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "The scanned survey with the working group's annota",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "How we cite, date and title works.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 1225,
+    "textNodes": 56,
+    "clipped": [
+      {
+        "text": "The scanned survey with the working group's annotations.",
+        "sw": 403,
+        "cw": 283
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      120,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nPublic files use a permanent public link — anyone with the URL can open it, even without joining this Verse. Only mark a file Public if its contents are safe to share openly.\nFiles uploaded before private storage remain public-safe and open through their original public link.\nPrimary source: 1974 field survey\nThe scanned survey with the working group's annotations.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nArchive style guide\nHow we cite, date and title works.\nTEXT NOTE\nMEMBERS\nACTIVE\nOct 12, 2026\nNational Library catalogue\nexample.com\nLINK\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nPlate IV\nA scanned plate from the survey.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nNational Library catalogue\nLink · Public\nSearch the catalogue for originals.\nexample.com\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "reader-owner-resources-packs": {
+    "headline": "Resources",
+    "pageHeight": 2126,
+    "screensTall": 2.6,
+    "interactiveCount": 23,
+    "smallTargetCount": 6,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "example.com",
+        "w": 318,
+        "h": 20,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 47,
+      "14": 9,
+      "20": 1,
+      "28": 3,
+      "13.1": 2,
+      "13.4": 1,
+      "12.8": 2,
+      "10.6": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 39,
+    "monoSamples": [
+      "Sizes, dates and placements come from the files th",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Refresh",
+      "A neutral starting set for any new Verse.",
+      "3",
+      "item",
+      "s",
+      "compatible",
+      "Starter notes and links for running an Open Hours ",
+      "4",
+      "incompatible",
+      "The scanned survey with the working group's annota",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Oct 11, 2026",
+      "How we cite, date and title works.",
+      "Text note",
+      "Members",
+      "Oct 12, 2026",
+      "example.com"
+    ],
+    "upperTextCount": 28,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Refresh",
+      "3",
+      "item",
+      "s",
+      "compatible",
+      "4",
+      "incompatible",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Text note",
+      "Members",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Refresh",
+        "fs": 12
+      },
+      {
+        "s": "A neutral starting set for any new Verse.",
+        "fs": 12
+      },
+      {
+        "s": "3",
+        "fs": 12
+      },
+      {
+        "s": "item",
+        "fs": 12
+      },
+      {
+        "s": "s",
+        "fs": 12
+      },
+      {
+        "s": "compatible",
+        "fs": 12
+      },
+      {
+        "s": "Starter notes and links for running an Open Hours ",
+        "fs": 12
+      },
+      {
+        "s": "4",
+        "fs": 12
+      },
+      {
+        "s": "item",
+        "fs": 12
+      },
+      {
+        "s": "s",
+        "fs": 12
+      },
+      {
+        "s": "incompatible",
+        "fs": 12
+      },
+      {
+        "s": "The scanned survey with the working group's annota",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 1006,
+    "textNodes": 67,
+    "clipped": [
+      {
+        "text": "A neutral starting set for any new Verse.",
+        "sw": 295,
+        "cw": 246
+      },
+      {
+        "text": "Starter notes and links for running an Open Hours session.",
+        "sw": 418,
+        "cw": 246
+      },
+      {
+        "text": "The scanned survey with the working group's annotations.",
+        "sw": 403,
+        "cw": 283
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      120,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nImport starter pack\nREFRESH\nVerse Starter Kit\nA neutral starting set for any new Verse.\n3 ITEMS\nCOMPATIBLE\nOpen Hours Host Kit\nStarter notes and links for running an Open Hours session.\n4 ITEMS\nINCOMPATIBLE\nPrimary source: 1974 field survey\nThe scanned survey with the working group's annotations.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nArchive style guide\nHow we cite, date and title works.\nTEXT NOTE\nMEMBERS\nACTIVE\nOct 12, 2026\nNational Library catalogue\nexample.com\nLINK\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nPlate IV\nA scanned plate from the survey.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nNational Library catalogue\nLink · Public\nSearch the catalogue for originals.\nexample.com\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "reader-owner-resources-pack-preview": {
+    "headline": "Resources",
+    "pageHeight": 2675,
+    "screensTall": 3.2,
+    "interactiveCount": 26,
+    "smallTargetCount": 6,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "example.com",
+        "w": 318,
+        "h": 20,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 69,
+      "14": 13,
+      "20": 1,
+      "28": 4,
+      "10.6": 6,
+      "13.4": 1,
+      "12.8": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 44,
+    "monoSamples": [
+      "Sizes, dates and placements come from the files th",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Refresh",
+      "All packs",
+      "v",
+      "1.0.0",
+      "·",
+      "3",
+      "item",
+      "s",
+      "Rora",
+      "Import mode",
+      "Default",
+      "Library only",
+      "Imports resources and places them where this Verse",
+      "Cancel",
+      "Import pack",
+      "The scanned survey with the working group's annota",
+      "PDF",
+      "Public",
+      "active",
+      "private file"
+    ],
+    "upperTextCount": 31,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Refresh",
+      "All packs",
+      "Import mode",
+      "Default",
+      "Library only",
+      "Verse library",
+      "channel.default",
+      "· skipped",
+      "Cancel",
+      "Import pack",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Text note",
+      "Members",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Refresh",
+        "fs": 12
+      },
+      {
+        "s": "All packs",
+        "fs": 12
+      },
+      {
+        "s": "v",
+        "fs": 12
+      },
+      {
+        "s": "1.0.0",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "3",
+        "fs": 12
+      },
+      {
+        "s": "item",
+        "fs": 12
+      },
+      {
+        "s": "s",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "Rora",
+        "fs": 12
+      },
+      {
+        "s": "#",
+        "fs": 12
+      },
+      {
+        "s": "starter",
+        "fs": 12
+      },
+      {
+        "s": "#",
+        "fs": 12
+      },
+      {
+        "s": "generic",
+        "fs": 12
+      },
+      {
+        "s": "Import mode",
+        "fs": 12
+      }
+    ],
+    "chars": 1283,
+    "textNodes": 96,
+    "clipped": [
+      {
+        "text": "The scanned survey with the working group's annotations.",
+        "sw": 403,
+        "cw": 283
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      120,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nImport starter pack\nREFRESH\nALL PACKS\nVerse Starter Kit\nv1.0.0 · 3 items · Rora\nA neutral starting set for any new Verse.\n#starter\n#generic\nIMPORT MODE\nDEFAULT\nLIBRARY ONLY\nImports resources and places them where this Verse supports them.\nWelcome to this space\nText note · Members\nA short welcome note.\nVERSE LIBRARY\nCommunity guidelines\nText note · Members\nBaseline norms.\nVERSE LIBRARY\nCHANNEL.DEFAULT · SKIPPED\nOwner setup checklist\nText note · Owner only\nA quick checklist.\nVERSE LIBRARY\nCANCEL\nIMPORT PACK\nPrimary source: 1974 field survey\nThe scanned survey with the working group's annotations.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nArchive style guide\nHow we cite, date and title works.\nTEXT NOTE\nMEMBERS\nACTIVE\nOct 12, 2026\nNational Library catalogue\nexample.com\nLINK\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nPlate IV\nA scanned plate from the survey.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nNational Library catalogue\nLink · Public\nSearch the catalogue for originals.\nexample.com\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "reader-owner-resources-ms": 26209,
+  "reader-owner-design": {
+    "headline": "Design",
+    "pageHeight": 1540,
+    "screensTall": 1.9,
+    "interactiveCount": 4,
+    "smallTargetCount": 1,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Customize design",
+        "w": 302,
+        "h": 41,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "9": 5,
+      "12": 1,
+      "16": 1,
+      "20": 1,
+      "13.4": 5,
+      "11.5": 1,
+      "10.6": 10,
+      "9.9": 2,
+      "9.3": 1,
+      "14.1": 1
+    },
+    "minFont": 9,
+    "monoTextCount": 11,
+    "monoSamples": [
+      "Set",
+      "Replace image",
+      "Apply replacement",
+      "Optional",
+      "Choose image",
+      "Add image",
+      "Live edit preview",
+      "Choose a new hero or background image to adjust it",
+      "Verse search preview",
+      "Navbar + Verse Library",
+      "Search image or GIF"
+    ],
+    "upperTextCount": 5,
+    "upperSamples": [
+      "Set",
+      "Optional",
+      "Live edit preview",
+      "Verse search preview",
+      "Search image or GIF"
+    ],
+    "tinyText": [
+      {
+        "s": "Images for your Verse’s cards, search and other Ro",
+        "fs": 11.5
+      },
+      {
+        "s": "The primary image people see when this Verse opens",
+        "fs": 10.6
+      },
+      {
+        "s": "Set",
+        "fs": 9
+      },
+      {
+        "s": "Replace image",
+        "fs": 10.6
+      },
+      {
+        "s": "Apply replacement",
+        "fs": 10.6
+      },
+      {
+        "s": "The atmospheric image behind the Verse surface.",
+        "fs": 10.6
+      },
+      {
+        "s": "Set",
+        "fs": 9
+      },
+      {
+        "s": "Replace image",
+        "fs": 10.6
+      },
+      {
+        "s": "Apply replacement",
+        "fs": 10.6
+      },
+      {
+        "s": "The image or GIF shown in navbar and Verse Library",
+        "fs": 10.6
+      },
+      {
+        "s": "Optional",
+        "fs": 9
+      },
+      {
+        "s": "Choose image",
+        "fs": 10.6
+      },
+      {
+        "s": "Add image",
+        "fs": 10.6
+      },
+      {
+        "s": "Live edit preview",
+        "fs": 9.9
+      },
+      {
+        "s": "Choose a new hero or background image to adjust it",
+        "fs": 9
+      },
+      {
+        "s": "Verse search preview",
+        "fs": 9.9
+      },
+      {
+        "s": "Navbar + Verse Library",
+        "fs": 9
+      },
+      {
+        "s": "Search image or GIF",
+        "fs": 9.3
+      },
+      {
+        "s": "These additional tools come from this Verse’s reci",
+        "fs": 10.6
+      },
+      {
+        "s": "Customize design",
+        "fs": 12
+      }
+    ],
+    "chars": 664,
+    "textNodes": 28,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Design\nVerse images\nImages for your Verse’s cards, search and other Rora surfaces.\nHero image\nThe primary image people see when this Verse opens.\nSET\nReplace image\nApply replacement\nBackground image\nThe atmospheric image behind the Verse surface.\nSET\nReplace image\nApply replacement\nVerse search image\nThe image or GIF shown in navbar and Verse Library search results.\nOPTIONAL\nChoose image\nAdd image\nLIVE EDIT PREVIEW\nChoose a new hero or background image to adjust its position before applying.\nThe Ink Archive\nVERSE SEARCH PREVIEW\nNavbar + Verse Library\nSEARCH IMAGE OR GIF\nThe Ink Archive\nVerse-specific design tools\nThese additional tools come from this Verse’s recipe.\nCustomize design"
+  },
+  "reader-owner-design-tools": [
+    "Customize design"
+  ],
+  "reader-owner-design-legacy-sheet": {
+    "headline": null,
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 34,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "10": 35,
+      "12": 28,
+      "13": 13,
+      "15": 6,
+      "16": 2,
+      "24": 8,
+      "28": 1,
+      "22.4": 1,
+      "12.5": 1,
+      "14.4": 2,
+      "13.5": 4,
+      "18.9": 1,
+      "15.5": 1
+    },
+    "minFont": 10,
+    "monoTextCount": 13,
+    "monoSamples": [
+      "Notes",
+      "5",
+      "1",
+      "0",
+      "2",
+      "Papers",
+      "·",
+      "Jun 20, 2026",
+      "ref",
+      "Featured",
+      "Essays",
+      "Private",
+      "Members"
+    ],
+    "upperTextCount": 12,
+    "upperSamples": [
+      "Accent override",
+      "Notes",
+      "Papers",
+      "·",
+      "Jun 20, 2026",
+      "2",
+      "ref",
+      "Featured",
+      "Essays",
+      "1",
+      "Private",
+      "Members"
+    ],
+    "tinyText": [
+      {
+        "s": "Accent override",
+        "fs": 12.5
+      },
+      {
+        "s": "Notes",
+        "fs": 10
+      },
+      {
+        "s": "Papers",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "Jun 20, 2026",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "1",
+        "fs": 12
+      },
+      {
+        "s": "min",
+        "fs": 12
+      },
+      {
+        "s": "5",
+        "fs": 10
+      },
+      {
+        "s": "1",
+        "fs": 10
+      },
+      {
+        "s": "0",
+        "fs": 10
+      },
+      {
+        "s": "2",
+        "fs": 10
+      },
+      {
+        "s": "0",
+        "fs": 10
+      },
+      {
+        "s": "0",
+        "fs": 10
+      },
+      {
+        "s": "2",
+        "fs": 10
+      },
+      {
+        "s": "Papers",
+        "fs": 10
+      },
+      {
+        "s": "·",
+        "fs": 10
+      },
+      {
+        "s": "Jun 20, 2026",
+        "fs": 10
+      },
+      {
+        "s": "·",
+        "fs": 10
+      },
+      {
+        "s": "2",
+        "fs": 10
+      }
+    ],
+    "chars": 1461,
+    "textNodes": 103,
+    "clipped": [],
+    "outside": [
+      {
+        "cls": "rd-chip",
+        "text": "Notes 2",
+        "left": 310,
+        "right": 392
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Literature 0",
+        "left": 400,
+        "right": 504
+      },
+      {
+        "cls": "lb",
+        "text": "Literature",
+        "left": 416,
+        "right": 475
+      },
+      {
+        "cls": "ct",
+        "text": "0",
+        "left": 482,
+        "right": 488
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Reports 0",
+        "left": 512,
+        "right": 605
+      },
+      {
+        "cls": "lb",
+        "text": "Reports",
+        "left": 528,
+        "right": 576
+      },
+      {
+        "cls": "ct",
+        "text": "0",
+        "left": 583,
+        "right": 589
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Essays 2",
+        "left": 613,
+        "right": 702
+      }
+    ],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Customize design is open.\nCustomize design\n×\nTheme\nACCENT OVERRIDE\nCustom\nApply\nSkip to the archive\nThe Ink Archive\nArchive\nSaved\nReferences\nCurator\nMarginalia\nA quiet archive of essays, papers and the sources behind them.\nCurated by\nE. Marchetti\nNOTES\nReturn to the sources before revising.\nFeatured\nOpen Methods in Quiet Systems\nA short abstract introducing “Open Methods in Quiet Systems”.\nEvery archive keeps two kinds of memory: the record it publishes and the sources it can still point at. The reading measure of a long paragraph is the single clearest signal of whether a surface was designed for reading or for scanning, which is why this fixture carries a genuinely long paragraph rather than a placeholder sentence that would never exercise the line length at any viewport at all. A third paragraph…\nPapers\n·\nJun 20, 2026\n·\n1 min\nWorks\nAll\n5\nPapers\n1\nSources\n0\nNotes\n2\nLiterature\n0\nReports\n0\nEssays\n2\nPAPERS\n·\nJUN 20, 2026\n·\n2 REF\n·\nFEATURED\nOpen Methods in Quiet Systems\nA short abstract introducing “Open Methods in Quiet Systems”.\nE. Marchetti\n·\n1 min\n·\n 2\nESSAYS\n·\nJUN 20, 2026\n·\n1 REF\nMarginalia as Method\nA short abstract introducing “Marginalia as Method”.\nE. Marchetti\n·\n1 min\nNOTES\n·\nJUN 20, 2026\nNotes Toward a Reference Shelf\nA short abstract introducing “Notes Toward a Reference Shelf”.\nE. Marchetti\n·\n1 min\nNOTES\n·\nJUN 20, 2026\n·\nPRIVATE\nInternal Draft\nA short abstract introducing “Internal Draft”.\nE. Marchetti\n·\n1 min\nESSAYS\n·\nJUN 20, 2026\n·\nMEMBERS\nFor Members Only\nA short abstract introducing “For Members Only”.\nE. Marchetti\n·\n1 min"
+  },
+  "reader-owner-design-legacy-close-lands-on": "verse",
+  "reader-owner-design-ms": 4743,
+  "reader-owner-recipe": {
+    "headline": "Content and identity",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 3,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 4,
+      "14": 5,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 4,
+    "monoSamples": [
+      "Manage the content and identity of your Verse.",
+      "Open the work composer to publish an essay, paper,",
+      "Edit the archive display name and description. The",
+      "Write the curator biography and links shown on the"
+    ],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [
+      {
+        "s": "Manage the content and identity of your Verse.",
+        "fs": 12
+      },
+      {
+        "s": "Open the work composer to publish an essay, paper,",
+        "fs": 12
+      },
+      {
+        "s": "Edit the archive display name and description. The",
+        "fs": 12
+      },
+      {
+        "s": "Write the curator biography and links shown on the",
+        "fs": 12
+      }
+    ],
+    "chars": 375,
+    "textNodes": 10,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Content and identity\nManage the content and identity of your Verse.\nPublishing controls\nPublish a new work\nOpen the work composer to publish an essay, paper, note, or archive record.\nArchive identity\nEdit archive identity\nEdit the archive display name and description. The Verse keeps its own name.\nEdit curator profile\nWrite the curator biography and links shown on the Curator page."
+  },
+  "reader-owner-recipe-buttons": [
+    "Publish a new work\nOpen the work composer to publish an essay, paper, note, or archive record.",
+    "Edit archive identity\nEdit the archive display name and description. The Verse keeps its own name.",
+    "Edit curator profile\nWrite the curator biography and links shown on the Curator page."
+  ],
+  "reader-owner-recipe-ms": 1324,
+  "reader-owner-handoff-Publish a new work-panel-open": 0,
+  "reader-owner-handoff-publish-a-new-work": {
+    "headline": null,
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 22,
+    "smallTargetCount": 1,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "file",
+        "text": "",
+        "w": 1,
+        "h": 1,
+        "named": false
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "input",
+        "type": "file",
+        "text": "",
+        "w": 1,
+        "h": 1,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "9": 4,
+      "10": 1,
+      "12": 4,
+      "13": 6,
+      "14": 2,
+      "16": 1,
+      "28": 1,
+      "13.5": 5,
+      "12.5": 8,
+      "9.5": 5,
+      "10.5": 1,
+      "11.5": 1
+    },
+    "minFont": 9,
+    "monoTextCount": 11,
+    "monoSamples": [
+      "New work",
+      "deck / summary",
+      "instead of pasting",
+      "PDF, TXT, Markdown, CSV, JSON, JPG, PNG, WebP, or ",
+      "optional with a file",
+      "optional",
+      "from the shelf",
+      "pdf",
+      "text",
+      "link",
+      "image"
+    ],
+    "upperTextCount": 10,
+    "upperSamples": [
+      "New work",
+      "deck / summary",
+      "instead of pasting",
+      "optional with a file",
+      "optional",
+      "from the shelf",
+      "pdf",
+      "text",
+      "link",
+      "image"
+    ],
+    "tinyText": [
+      {
+        "s": "New work",
+        "fs": 10
+      },
+      {
+        "s": "Title",
+        "fs": 12.5
+      },
+      {
+        "s": "Abstract",
+        "fs": 12.5
+      },
+      {
+        "s": "deck / summary",
+        "fs": 9.5
+      },
+      {
+        "s": "Work file",
+        "fs": 12.5
+      },
+      {
+        "s": "instead of pasting",
+        "fs": 9.5
+      },
+      {
+        "s": "PDF, TXT, Markdown, CSV, JSON, JPG, PNG, WebP, or ",
+        "fs": 10.5
+      },
+      {
+        "s": "Public work files use a permanent public link. Onl",
+        "fs": 11.5
+      },
+      {
+        "s": "Body",
+        "fs": 12.5
+      },
+      {
+        "s": "optional with a file",
+        "fs": 9.5
+      },
+      {
+        "s": "This choice is fixed after publication in Reader v",
+        "fs": 12
+      },
+      {
+        "s": "Topic",
+        "fs": 12.5
+      },
+      {
+        "s": "Visibility",
+        "fs": 12.5
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "Private",
+        "fs": 12
+      },
+      {
+        "s": "Source label",
+        "fs": 12.5
+      },
+      {
+        "s": "optional",
+        "fs": 9.5
+      },
+      {
+        "s": "Attach references",
+        "fs": 12.5
+      },
+      {
+        "s": "from the shelf",
+        "fs": 9.5
+      }
+    ],
+    "chars": 659,
+    "textNodes": 39,
+    "clipped": [
+      {
+        "text": "",
+        "sw": 176,
+        "cw": 1
+      },
+      {
+        "text": "Cancel",
+        "sw": 47,
+        "cw": 1
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Publish a new work is open.\nSkip to the archive\nThe Ink Archive\nArchive\nSaved\nReferences\nCurator\nNEW WORK\nTitle\nAbstract\nDECK / SUMMARY\nWork file\nINSTEAD OF PASTING\nChoose a PDF, text file, or image\nPDF, TXT, Markdown, CSV, JSON, JPG, PNG, WebP, or GIF · 12 MB max\nPublic work files use a permanent public link. Only publish files that are safe to share openly.\nBody\nOPTIONAL WITH A FILE\nOpen a discussion for this work\nThis choice is fixed after publication in Reader v1.\nTopic\nVisibility\nPublic\nMembers\nPrivate\nSource label\nOPTIONAL\nAttach references\nFROM THE SHELF\nPrimary source: 1974 field survey\nPDF\nArchive style guide\nTEXT\nNational Library catalogue\nLINK\nPlate IV\nIMAGE\nCancel\nPublish work"
+  },
+  "reader-owner-handoff-Publish a new work-ms": 2801,
+  "reader-owner-handoff-Edit archive identity-panel-open": 0,
+  "reader-owner-handoff-edit-archive-identity": {
+    "headline": null,
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 35,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "10": 35,
+      "12": 28,
+      "13": 14,
+      "14": 2,
+      "15": 6,
+      "16": 6,
+      "19": 1,
+      "24": 8,
+      "28": 1,
+      "13.5": 4,
+      "18.9": 1,
+      "15.5": 3,
+      "12.5": 3
+    },
+    "minFont": 10,
+    "monoTextCount": 13,
+    "monoSamples": [
+      "Notes",
+      "5",
+      "1",
+      "0",
+      "2",
+      "Papers",
+      "·",
+      "Jun 20, 2026",
+      "ref",
+      "Featured",
+      "Essays",
+      "Private",
+      "Members"
+    ],
+    "upperTextCount": 11,
+    "upperSamples": [
+      "Notes",
+      "Papers",
+      "·",
+      "Jun 20, 2026",
+      "2",
+      "ref",
+      "Featured",
+      "Essays",
+      "1",
+      "Private",
+      "Members"
+    ],
+    "tinyText": [
+      {
+        "s": "Notes",
+        "fs": 10
+      },
+      {
+        "s": "Papers",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "Jun 20, 2026",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "1",
+        "fs": 12
+      },
+      {
+        "s": "min",
+        "fs": 12
+      },
+      {
+        "s": "5",
+        "fs": 10
+      },
+      {
+        "s": "1",
+        "fs": 10
+      },
+      {
+        "s": "0",
+        "fs": 10
+      },
+      {
+        "s": "2",
+        "fs": 10
+      },
+      {
+        "s": "0",
+        "fs": 10
+      },
+      {
+        "s": "0",
+        "fs": 10
+      },
+      {
+        "s": "2",
+        "fs": 10
+      },
+      {
+        "s": "Papers",
+        "fs": 10
+      },
+      {
+        "s": "·",
+        "fs": 10
+      },
+      {
+        "s": "Jun 20, 2026",
+        "fs": 10
+      },
+      {
+        "s": "·",
+        "fs": 10
+      },
+      {
+        "s": "2",
+        "fs": 10
+      },
+      {
+        "s": "ref",
+        "fs": 10
+      }
+    ],
+    "chars": 1863,
+    "textNodes": 112,
+    "clipped": [
+      {
+        "text": "Add note",
+        "sw": 54,
+        "cw": 1
+      },
+      {
+        "text": "Cancel",
+        "sw": 47,
+        "cw": 1
+      },
+      {
+        "text": "Save identity",
+        "sw": 88,
+        "cw": 1
+      }
+    ],
+    "outside": [
+      {
+        "cls": "rd-chip",
+        "text": "Notes 2",
+        "left": 310,
+        "right": 392
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Literature 0",
+        "left": 400,
+        "right": 504
+      },
+      {
+        "cls": "lb",
+        "text": "Literature",
+        "left": 416,
+        "right": 475
+      },
+      {
+        "cls": "ct",
+        "text": "0",
+        "left": 482,
+        "right": 488
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Reports 0",
+        "left": 512,
+        "right": 605
+      },
+      {
+        "cls": "lb",
+        "text": "Reports",
+        "left": 528,
+        "right": 576
+      },
+      {
+        "cls": "ct",
+        "text": "0",
+        "left": 583,
+        "right": 589
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Essays 2",
+        "left": 613,
+        "right": 702
+      }
+    ],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Edit archive identity is open.\nPublish a new work is open.\nSkip to the archive\nThe Ink Archive\nArchive\nSaved\nReferences\nCurator\nMarginalia\nA quiet archive of essays, papers and the sources behind them.\nCurated by\nE. Marchetti\nNOTES\nReturn to the sources before revising.\nFeatured\nOpen Methods in Quiet Systems\nA short abstract introducing “Open Methods in Quiet Systems”.\nEvery archive keeps two kinds of memory: the record it publishes and the sources it can still point at. The reading measure of a long paragraph is the single clearest signal of whether a surface was designed for reading or for scanning, which is why this fixture carries a genuinely long paragraph rather than a placeholder sentence that would never exercise the line length at any viewport at all. A third paragraph…\nPapers\n·\nJun 20, 2026\n·\n1 min\nWorks\nAll\n5\nPapers\n1\nSources\n0\nNotes\n2\nLiterature\n0\nReports\n0\nEssays\n2\nPAPERS\n·\nJUN 20, 2026\n·\n2 REF\n·\nFEATURED\nOpen Methods in Quiet Systems\nA short abstract introducing “Open Methods in Quiet Systems”.\nE. Marchetti\n·\n1 min\n·\n 2\nESSAYS\n·\nJUN 20, 2026\n·\n1 REF\nMarginalia as Method\nA short abstract introducing “Marginalia as Method”.\nE. Marchetti\n·\n1 min\nNOTES\n·\nJUN 20, 2026\nNotes Toward a Reference Shelf\nA short abstract introducing “Notes Toward a Reference Shelf”.\nE. Marchetti\n·\n1 min\nNOTES\n·\nJUN 20, 2026\n·\nPRIVATE\nInternal Draft\nA short abstract introducing “Internal Draft”.\nE. Marchetti\n·\n1 min\nESSAYS\n·\nJUN 20, 2026\n·\nMEMBERS\nFor Members Only\nA short abstract introducing “For Members Only”.\nE. Marchetti\n·\n1 min\nEdit archive identity\nThis changes how the archive presents itself. The Verse is still called “The Ink Archive” everywhere else, and renaming it is a separate action in the Command Panel.\nArchive display name\nNotes up to 7, one sentence each\nAdd note\nArchive description\nCancel\nSave identity"
+  },
+  "reader-owner-handoff-kb-edit-archive-identity": {
+    "fieldTop": 201,
+    "fieldBottom": 249,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": null,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "reader-owner-handoff-Edit archive identity-ms": 4421,
+  "reader-owner-handoff-Edit curator profile-panel-open": 0,
+  "reader-owner-handoff-edit-curator-profile": {
+    "headline": null,
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 25,
+    "smallTargetCount": 2,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Back",
+        "w": 36,
+        "h": 44,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "text": "",
+        "w": 1,
+        "h": 1,
+        "named": false
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "input",
+        "type": "file",
+        "text": "",
+        "w": 1,
+        "h": 1,
+        "named": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "text": "",
+        "w": 346,
+        "h": 76,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "9": 8,
+      "11": 1,
+      "12": 2,
+      "13": 8,
+      "14": 2,
+      "16": 6,
+      "19": 1,
+      "20": 1,
+      "26": 4,
+      "28": 1,
+      "30": 1,
+      "34": 1,
+      "42": 1,
+      "13.5": 4,
+      "12.5": 6,
+      "15.5": 7,
+      "9.5": 3
+    },
+    "minFont": 9,
+    "monoTextCount": 12,
+    "monoSamples": [
+      "Curator",
+      "Marginalia",
+      "1",
+      "2",
+      "Works loaded",
+      "Topics loaded",
+      "References loaded",
+      "Featured loaded",
+      "0",
+      "/",
+      "400",
+      "#"
+    ],
+    "upperTextCount": 11,
+    "upperSamples": [
+      "Curator",
+      "Works loaded",
+      "Topics loaded",
+      "References loaded",
+      "Featured loaded",
+      "0",
+      "/",
+      "400",
+      "#",
+      "1",
+      "2"
+    ],
+    "tinyText": [
+      {
+        "s": "Curator",
+        "fs": 11
+      },
+      {
+        "s": "Marginalia",
+        "fs": 12
+      },
+      {
+        "s": "Share archive",
+        "fs": 12.5
+      },
+      {
+        "s": "Edit archive identity",
+        "fs": 12.5
+      },
+      {
+        "s": "Edit curator profile",
+        "fs": 12.5
+      },
+      {
+        "s": "Works loaded",
+        "fs": 9
+      },
+      {
+        "s": "Topics loaded",
+        "fs": 9
+      },
+      {
+        "s": "References loaded",
+        "fs": 9
+      },
+      {
+        "s": "Featured loaded",
+        "fs": 9
+      },
+      {
+        "s": "Display name",
+        "fs": 12.5
+      },
+      {
+        "s": "Add an image for this Reader profile.",
+        "fs": 12
+      },
+      {
+        "s": "Biography",
+        "fs": 12.5
+      },
+      {
+        "s": "0",
+        "fs": 9.5
+      },
+      {
+        "s": "/",
+        "fs": 9.5
+      },
+      {
+        "s": "400",
+        "fs": 9.5
+      },
+      {
+        "s": "Add a link",
+        "fs": 12.5
+      },
+      {
+        "s": "#",
+        "fs": 9
+      },
+      {
+        "s": "1",
+        "fs": 9
+      },
+      {
+        "s": "#",
+        "fs": 9
+      },
+      {
+        "s": "2",
+        "fs": 9
+      }
+    ],
+    "chars": 877,
+    "textNodes": 57,
+    "clipped": [
+      {
+        "text": "Share archive",
+        "sw": 82,
+        "cw": 1
+      },
+      {
+        "text": "Edit archive identity",
+        "sw": 118,
+        "cw": 1
+      },
+      {
+        "text": "",
+        "sw": 176,
+        "cw": 1
+      },
+      {
+        "text": "Add picture",
+        "sw": 73,
+        "cw": 1
+      },
+      {
+        "text": "Cancel",
+        "sw": 47,
+        "cw": 1
+      },
+      {
+        "text": "Save curator profile",
+        "sw": 133,
+        "cw": 1
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Edit curator profile is open.\nSkip to the archive\nThe Ink Archive\nArchive\nSaved\nReferences\nCurator\nE\nCURATOR\nE. Marchetti\nMarginalia\nShare archive\nEdit archive identity\nEdit curator profile\nYou have not written a curator biography yet. Add one from Edit curator profile.\nCurator favourites\n1\nOpen Methods in Quiet Systems\n2\nMarginalia as Method\n5\nWORKS LOADED\n3\nTOPICS LOADED\n4\nREFERENCES LOADED\n1\nFEATURED LOADED\nEdit curator profile\nThis is your curator profile in this Verse. It is separate from the archive’s own name and description.\nDisplay name\nE\nProfile picture\nAdd an image for this Reader profile.\nAdd picture\nBiography\n0/400\nLinks up to 5\nAdd a link\nLinks open in a new tab. Only web addresses starting with http:// or https:// can be saved.\nFavourite works rank up to 3\nOpen Methods in Quiet Systems\n#1\nMarginalia as Method\n#2\nNotes Toward a Reference Shelf\nInternal Draft\nFor Members Only\nCancel\nSave curator profile"
+  },
+  "reader-owner-handoff-kb-edit-curator-profile": {
+    "fieldTop": 180,
+    "fieldBottom": 228,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": null,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "reader-owner-handoff-Edit curator profile-ms": 4220
+}

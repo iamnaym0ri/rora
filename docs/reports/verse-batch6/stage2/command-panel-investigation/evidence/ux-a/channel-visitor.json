@@ -1,0 +1,60 @@
+{
+  "recipe": "channel",
+  "tier": "visitor",
+  "panelInfo": {
+    "tier": "visitor",
+    "sections": [
+      "overview=About this Verse"
+    ],
+    "hasSearch": false
+  },
+  "consoleErrors": [],
+  "ledger": [
+    {
+      "name": "channel-visitor-about-this-verse",
+      "heading": "About this Verse",
+      "scrollHeight": 775,
+      "clientHeight": 775,
+      "screens": 1,
+      "words": 52,
+      "cards": 2,
+      "metricCardWidths": [],
+      "fonts": {
+        "Archivo 20px 600": 1,
+        "Archivo 16px 600": 2,
+        "Archivo 12px 400": 7,
+        "Archivo 12px 700": 1,
+        "Archivo 28px 600": 2,
+        "Archivo 14px 400": 4
+      },
+      "smallCount": 8,
+      "small": [
+        "12px Archivo: The shared space, its owner and who can find it.",
+        "12px Archivo: K",
+        "12px Archivo: Room Network",
+        "12px Archivo: Run by",
+        "12px Archivo: Access",
+        "12px Archivo: People",
+        "12px Archivo: What is available while you visit this Verse.",
+        "12px Archivo: Public Verse information"
+      ],
+      "monoCount": 0,
+      "mono": [],
+      "upper": [
+        "Run by",
+        "Access",
+        "People"
+      ],
+      "interactiveCount": 0,
+      "under44": [],
+      "interactive": [],
+      "clipped": [],
+      "outside": [],
+      "notes": [
+        "The shared space, its owner and who can find it.",
+        "What is available while you visit this Verse."
+      ],
+      "text": "About this Verse\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nK\nKiln Assembly\nRoom Network\n\nA community of makers, conversations and shared discoveries.\n\nRUN BY\nE. Marchetti\nACCESS\nInvite Only\nPEOPLE\n12\nYour access\n\nWhat is available while you visit this Verse.\n\nVisiting\nPublic Verse information"
+    }
+  ]
+}

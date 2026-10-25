@@ -1,0 +1,45 @@
+[
+  {
+    "name": "channel-moderator-setup-targets",
+    "targets": [
+      {
+        "name": "Open Add a channel of your own",
+        "commandId": "audit:history",
+        "disabled": true,
+        "title": "Recent verse-scoped audit events (moderation actions + more)."
+      },
+      {
+        "name": "Open Post the first message",
+        "commandId": "comms:focus-composer",
+        "disabled": true,
+        "title": "Pick a channel first."
+      },
+      {
+        "name": "Open Give a channel a topic",
+        "commandId": "audit:history",
+        "disabled": true,
+        "title": "Recent verse-scoped audit events (moderation actions + more)."
+      },
+      {
+        "name": "Open Pin a welcome",
+        "commandId": "nav:open-rules",
+        "disabled": true,
+        "title": "Pick a room first."
+      },
+      {
+        "name": "Open Create an invite link",
+        "commandId": "comms:invite",
+        "disabled": false,
+        "title": "Invite members"
+      }
+    ]
+  },
+  {
+    "name": "after-open-first",
+    "firstName": "Open Create an invite link",
+    "url": "http://127.0.0.1:4292/verse/phase11-channelhub-qa/messages",
+    "panel": 1,
+    "section": "members",
+    "text": "Command Panel\nMembers\n$\nCOMPLETED\nCLEAR\nThe requested control is ready.\n4 PEOPLE\nE\nE. Marchetti\n@owner_one\nOWNER\nA\nAda Moderator · you\n@ada\nMOD\nL\nLena\n@lena\nR\nReader Guest\n@reader_guest\nManage the content and identity of your Verse.\nAccess controls\nInvite members\nVerse-scoped invite. Anyone with this link can join.\nEXPIRES IN (DAYS)\nCreate invite\nActive invite links\nEvery link this Verse has minted, newest first. Revoking one is immediate and cannot be undone — anyone still holding it simply stops being able to join.\nNo invite links have been created yet.\nChannel access\nRequest access\nThis control is not available in the current context.\nKiln Assembly\nThe Floor\nWelcome\nCommunity\nMedia\n\nA com"
+  }
+]

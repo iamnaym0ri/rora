@@ -1,0 +1,724 @@
+{
+  "showcase-member-sections": [
+    {
+      "key": "overview",
+      "label": "You & this Verse"
+    },
+    {
+      "key": "resources",
+      "label": "Your resources"
+    },
+    {
+      "key": "members",
+      "label": "People"
+    }
+  ],
+  "showcase-member-index": {
+    "headline": "You & this Verse",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 4,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "16": 4
+    },
+    "minFont": 16,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [],
+    "chars": 46,
+    "textNodes": 4,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "You & this Verse\nYour resources\nPeople\nExit Verse"
+  },
+  "showcase-member-members": {
+    "headline": "People",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 10,
+    "smallTargetCount": 1,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 294,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 30,
+      "14": 8,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 5,
+    "upperSamples": [
+      "8",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "8",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "M",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "mara_vale",
+        "fs": 12
+      },
+      {
+        "s": "owner",
+        "fs": 12
+      },
+      {
+        "s": "N",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "noor",
+        "fs": 12
+      },
+      {
+        "s": "mod",
+        "fs": 12
+      },
+      {
+        "s": "A",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "ada",
+        "fs": 12
+      },
+      {
+        "s": "K",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "kenji",
+        "fs": 12
+      },
+      {
+        "s": "L",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "lena_o",
+        "fs": 12
+      },
+      {
+        "s": "P",
+        "fs": 12
+      }
+    ],
+    "chars": 186,
+    "textNodes": 39,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "People\n8 PEOPLE\nM\nMara Vale\n@mara_vale\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nShowcase Guest · you\n@showcase_guest\nS\nSam Rivers\n@samr\nBANNED"
+  },
+  "showcase-member-members-kb-search": {
+    "fieldTop": 135,
+    "fieldBottom": 175,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "showcase-member-members-detail-position": {
+    "rowTapY": 333.796875,
+    "previewBox": {
+      "x": 30,
+      "y": 189,
+      "width": 324,
+      "height": 329.375
+    }
+  },
+  "showcase-member-members-detail": {
+    "headline": "People",
+    "pageHeight": 1045,
+    "screensTall": 1.3,
+    "interactiveCount": 13,
+    "smallTargetCount": 2,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 270,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "Portfolio",
+        "w": 48,
+        "h": 18,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 37,
+      "14": 9,
+      "20": 1,
+      "28": 1,
+      "13.1": 1,
+      "17.6": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 2,
+    "monoSamples": [
+      "What this person set up for themselves in this Ver",
+      "Report"
+    ],
+    "upperTextCount": 7,
+    "upperSamples": [
+      "member",
+      "Report",
+      "8",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "@ada",
+        "fs": 12
+      },
+      {
+        "s": "member",
+        "fs": 12
+      },
+      {
+        "s": "Joined",
+        "fs": 12
+      },
+      {
+        "s": "Mar 1, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Portfolio",
+        "fs": 12
+      },
+      {
+        "s": "What this person set up for themselves in this Ver",
+        "fs": 12
+      },
+      {
+        "s": "Report",
+        "fs": 12
+      },
+      {
+        "s": "8",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "M",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "mara_vale",
+        "fs": 12
+      },
+      {
+        "s": "owner",
+        "fs": 12
+      },
+      {
+        "s": "N",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "noor",
+        "fs": 12
+      },
+      {
+        "s": "mod",
+        "fs": 12
+      },
+      {
+        "s": "A",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "ada",
+        "fs": 12
+      }
+    ],
+    "chars": 388,
+    "textNodes": 50,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "People\nA\nAda Lindqvist\n@ada\nMEMBER\nJoined Mar 1, 2026\n×\nHere for the long reads and the margin notes.\nPortfolio\nWhat this person set up for themselves in this Verse. Messaging is deferred and is not exposed here.\nREPORT\n8 PEOPLE\nM\nMara Vale\n@mara_vale\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nShowcase Guest · you\n@showcase_guest\nS\nSam Rivers\n@samr\nBANNED"
+  },
+  "showcase-member-members-report": {
+    "headline": null,
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 19,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "9": 1,
+      "12": 10,
+      "13": 1,
+      "14": 1,
+      "16": 2,
+      "18": 4,
+      "20": 1,
+      "22": 3,
+      "28": 1,
+      "22.4": 1,
+      "13.6": 3,
+      "12.5": 2,
+      "14.4": 2,
+      "13.3": 4
+    },
+    "minFont": 9,
+    "monoTextCount": 1,
+    "monoSamples": [
+      "This work's image is being moved to protected stor"
+    ],
+    "upperTextCount": 2,
+    "upperSamples": [
+      "Reason",
+      "Details (optional)"
+    ],
+    "tinyText": [
+      {
+        "s": "Reason",
+        "fs": 12.5
+      },
+      {
+        "s": "Details (optional)",
+        "fs": 12.5
+      },
+      {
+        "s": "Oil on linen · 2024",
+        "fs": 12
+      },
+      {
+        "s": "Mara Vale",
+        "fs": 12
+      },
+      {
+        "s": "Mixed media on panel · 2025",
+        "fs": 12
+      },
+      {
+        "s": "Mara Vale",
+        "fs": 12
+      },
+      {
+        "s": "Gouache · 2025",
+        "fs": 12
+      },
+      {
+        "s": "Mara Vale",
+        "fs": 12
+      },
+      {
+        "s": "This work's image is being moved to protected stor",
+        "fs": 9
+      },
+      {
+        "s": "Ink on paper · 2023",
+        "fs": 12
+      },
+      {
+        "s": "Mara Vale",
+        "fs": 12
+      },
+      {
+        "s": "Gouache · 2025",
+        "fs": 12
+      },
+      {
+        "s": "Mara Vale",
+        "fs": 12
+      }
+    ],
+    "chars": 625,
+    "textNodes": 36,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Report\n×\nReporting:\nAda Lindqvist\n. A verse moderator will review this.\nREASON\nSpam\nHarassment\nHate\nSexual content\nViolence\nScam / fraud\nOff-topic\nOther\nDETAILS (OPTIONAL)\nCancel\nSend report\nAtelier North\nFeatured Work\nTidewrack No. 3\nOil on linen · 2024\nMara Vale\nPaintings and works on paper from a coastal studio.\nWorks\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel · 2025\nMara Vale\nUntitled (Green Field)\nGouache · 2025\nMara Vale\nThis work's image is being moved to protected storage.\nWinter Ledger\nInk on paper · 2023\nMara Vale\nMembers Preview\nGouache · 2025\nMara Vale\nSeries\nTidewrack\n2 works\nLong Horizons\n1 works"
+  },
+  "showcase-member-members-kb-report": {
+    "fieldTop": 271,
+    "fieldBottom": 367,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "showcase-member-members-report-close-lands-on": "verse",
+  "showcase-member-members-invite-button": 0,
+  "showcase-member-members-ms": 8407,
+  "showcase-member-moderation-absent": true,
+  "showcase-member-moderation-ms": 3,
+  "showcase-member-resources": {
+    "headline": "Your resources",
+    "pageHeight": 849,
+    "screensTall": 1,
+    "interactiveCount": 6,
+    "smallTargetCount": 4,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 7,
+      "14": 2,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 1,
+    "monoSamples": [
+      "Resources added from your account in this Verse."
+    ],
+    "upperTextCount": 4,
+    "upperSamples": [
+      "Resources added from your account in this Verse.",
+      "Link",
+      "Members",
+      "active"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Resources added from your account in this Verse.",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      }
+    ],
+    "chars": 239,
+    "textNodes": 10,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      120
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Your resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nRESOURCES ADDED FROM YOUR ACCOUNT IN THIS VERSE.\nStudio portfolio\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nPick something to see its details and what you can do with it."
+  },
+  "showcase-member-resources-detail-position": {
+    "detailBox": {
+      "x": 18,
+      "y": 589.390625,
+      "width": 348,
+      "height": 441.203125
+    },
+    "viewport": 832
+  },
+  "showcase-member-resources-detail": {
+    "headline": "Your resources",
+    "pageHeight": 1061,
+    "screensTall": 1.3,
+    "interactiveCount": 8,
+    "smallTargetCount": 5,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "example.com",
+        "w": 318,
+        "h": 20,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 14,
+      "14": 6,
+      "20": 1,
+      "28": 2,
+      "13.4": 1,
+      "12.8": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 1,
+    "monoSamples": [
+      "Resources added from your account in this Verse."
+    ],
+    "upperTextCount": 8,
+    "upperSamples": [
+      "Resources added from your account in this Verse.",
+      "Link",
+      "Members",
+      "active",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Resources added from your account in this Verse.",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "Status",
+        "fs": 12
+      },
+      {
+        "s": "Moderation",
+        "fs": 12
+      },
+      {
+        "s": "Created",
+        "fs": 12
+      },
+      {
+        "s": "Updated",
+        "fs": 12
+      },
+      {
+        "s": "Verse library",
+        "fs": 12.8
+      }
+    ],
+    "chars": 336,
+    "textNodes": 25,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      120
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Your resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nRESOURCES ADDED FROM YOUR ACCOUNT IN THIS VERSE.\nStudio portfolio\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nStudio portfolio\nLink · Members\nThe full catalogue of works.\nexample.com\nSTATUS\nactive\nMODERATION\nclean\nCREATED\nOct 2, 2026\nUPDATED\nOct 12, 2026\nWhere it’s used\nVerse library"
+  },
+  "showcase-member-resources-ms": 3391,
+  "showcase-member-design-absent": true,
+  "showcase-member-design-ms": 4,
+  "showcase-member-recipe-absent": true,
+  "showcase-member-recipe-ms": 3
+}

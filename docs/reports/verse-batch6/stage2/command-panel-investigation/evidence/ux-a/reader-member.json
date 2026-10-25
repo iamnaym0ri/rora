@@ -1,0 +1,440 @@
+{
+  "recipe": "reader",
+  "tier": "member",
+  "panelInfo": {
+    "tier": "member",
+    "sections": [
+      "overview=You & this Verse",
+      "resources=Your resources",
+      "members=People"
+    ],
+    "hasSearch": false
+  },
+  "consoleErrors": [],
+  "ledger": [
+    {
+      "name": "reader-member-you-and-this-verse",
+      "heading": "You & this Verse",
+      "scrollHeight": 1535,
+      "clientHeight": 775,
+      "screens": 1.98,
+      "words": 149,
+      "cards": 4,
+      "metricCardWidths": [],
+      "fonts": {
+        "Inter 20px 600": 1,
+        "Inter 16px 600": 4,
+        "JetBrains Mono 12px 400": 16,
+        "Inter 28px 600": 2,
+        "Inter 14px 400": 9,
+        "JetBrains Mono 12px 700": 1,
+        "JetBrains Mono 12px 600": 1,
+        "Inter 13px 400": 4,
+        "Inter 14px 600": 2,
+        "Inter 13px 600": 2
+      },
+      "smallCount": 24,
+      "small": [
+        "12px JetBrains Mono: The identity attached to your membership in this space.",
+        "12px JetBrains Mono: @ reader_guest",
+        "12px JetBrains Mono: Membership",
+        "12px JetBrains Mono: Role",
+        "12px JetBrains Mono: Profile",
+        "12px JetBrains Mono: Joined",
+        "12px JetBrains Mono: The shared space, its owner and who can find it.",
+        "12px JetBrains Mono: T",
+        "12px JetBrains Mono: Reader",
+        "12px JetBrains Mono: Run by",
+        "12px JetBrains Mono: Access",
+        "12px JetBrains Mono: People",
+        "12px JetBrains Mono: What your current Verse role allows you to do.",
+        "12px JetBrains Mono: Member",
+        "12px JetBrains Mono: 4 permissions available",
+        "13px Inter: See the member roster",
+        "13px Inter: Read Verse resources",
+        "13px Inter: Post in Verse chat",
+        "13px Inter: Report content",
+        "12px JetBrains Mono: Report a concern or manage your place in this Verse.",
+        "12px JetBrains Mono: Flag this shared space for review.",
+        "13px Inter: Report this Verse",
+        "12px JetBrains Mono: Deactivate your membership and return to your Verse list.",
+        "13px Inter: Leave this Verse"
+      ],
+      "monoCount": 18,
+      "mono": [
+        "12px: The identity attached to your membership in this space.",
+        "12px: @ reader_guest",
+        "12px: Membership",
+        "12px: Role",
+        "12px: Profile",
+        "12px: Joined",
+        "12px: The shared space, its owner and who can find it.",
+        "12px: T",
+        "12px: Reader",
+        "12px: Run by",
+        "12px: Access",
+        "12px: People",
+        "12px: What your current Verse role allows you to do.",
+        "12px: Member",
+        "12px: 4 permissions available",
+        "12px: Report a concern or manage your place in this Verse.",
+        "12px: Flag this shared space for review.",
+        "12px: Deactivate your membership and return to your Verse list."
+      ],
+      "upper": [
+        "Membership",
+        "Role",
+        "Profile",
+        "Joined",
+        "Run by",
+        "Access",
+        "People"
+      ],
+      "interactiveCount": 2,
+      "under44": [
+        {
+          "tag": "button:button",
+          "name": "Report this Verse",
+          "w": 288,
+          "h": 40
+        },
+        {
+          "tag": "button:button",
+          "name": "Leave this Verse",
+          "w": 288,
+          "h": 40
+        }
+      ],
+      "interactive": [
+        {
+          "tag": "button:button",
+          "name": "Report this Verse",
+          "w": 288,
+          "h": 40
+        },
+        {
+          "tag": "button:button",
+          "name": "Leave this Verse",
+          "w": 288,
+          "h": 40
+        }
+      ],
+      "clipped": [],
+      "outside": [],
+      "notes": [
+        "The identity attached to your membership in this space.",
+        "The shared space, its owner and who can find it.",
+        "What your current Verse role allows you to do.",
+        "Report a concern or manage your place in this Verse.",
+        "Leaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed."
+      ],
+      "text": "You & this Verse\nYour Verse profile\n\nThe identity attached to your membership in this space.\n\nReader Guest\n@reader_guest\n\nReading slowly, keeping the margins open.\n\nMEMBERSHIP\nActive\nROLE\nMember\nPROFILE\nThis Verse only\nJOINED\nOct 23, 2026\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nT\nThe Ink Archive\nReader\nRUN BY\nE. Marchetti\nACCESS\nInvite Only\nPEOPLE\n4\nYour access\n\nWhat your current Verse role allows you to do.\n\nMember\n4 permissions available\nSee the member roster\nRead Verse resources\nPost in Verse chat\nReport content\nMembership controls\n\nReport a concern or manage your place in this Verse.\n\nReport this Verse\nFlag this shared space for review.\nReport this Verse\nLeave this Verse\nDeactivate your membership and return to your Verse list.\nLeave this Verse\n\nLeaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed."
+    },
+    {
+      "name": "reader-member-leave-confirm",
+      "text": "Leave \"The Ink Archive\"?\n\nYour membership and subaccount are deactivated. Rejoining within 30 days restores the subaccount; after that retention window, its data is permanently removed.\n\nCancel\nYes, do it"
+    },
+    {
+      "name": "reader-member-leave-cancelled",
+      "receipt": "You & this Verse\n$\nCANCELLED\nuser_declined\nCLEAR\nNo change made.\nYour Verse profile\n\nThe identity attached to your membership in this space.\n\nReader Guest\n@reader_guest\n\nReading slowly, keeping the margins open.\n\nMEMBERSHIP\nActive\nROLE\nMember\nPROFILE\nThis Verse only\nJOINED\nOct 23, 2026\nAbout this Ve"
+    },
+    {
+      "name": "reader-member-your-resources",
+      "heading": "Your resources",
+      "scrollHeight": 912,
+      "clientHeight": 775,
+      "screens": 1.18,
+      "words": 63,
+      "cards": 2,
+      "metricCardWidths": [],
+      "fonts": {
+        "Inter 20px 600": 1,
+        "ui-monospace 12px 800": 1,
+        "ui-monospace 12px 700": 1,
+        "ui-monospace 12px 400": 2,
+        "Inter 14px 400": 2,
+        "JetBrains Mono 12px 400": 1,
+        "ui-monospace 12px 500": 4,
+        "Inter 14px 700": 1,
+        "JetBrains Mono 12px 500": 5
+      },
+      "smallCount": 14,
+      "small": [
+        "12px ui-monospace: $",
+        "12px ui-monospace: cancelled",
+        "12px ui-monospace: user_declined",
+        "12px ui-monospace: Clear",
+        "12px JetBrains Mono: Sizes, dates and placements come from the files themselves.",
+        "12px ui-monospace: Link",
+        "12px ui-monospace: Text",
+        "12px ui-monospace: File",
+        "12px ui-monospace: Import starter pack",
+        "12px JetBrains Mono: example.com",
+        "12px JetBrains Mono: Link",
+        "12px JetBrains Mono: Members",
+        "12px JetBrains Mono: active",
+        "12px JetBrains Mono: Oct 24, 2026"
+      ],
+      "monoCount": 14,
+      "mono": [
+        "12px: $",
+        "12px: cancelled",
+        "12px: user_declined",
+        "12px: Clear",
+        "12px: Sizes, dates and placements come from the files themselves.",
+        "12px: Link",
+        "12px: Text",
+        "12px: File",
+        "12px: Import starter pack",
+        "12px: example.com",
+        "12px: Link",
+        "12px: Members",
+        "12px: active",
+        "12px: Oct 24, 2026"
+      ],
+      "upper": [
+        "$",
+        "cancelled",
+        "Clear",
+        "Link",
+        "Text",
+        "File",
+        "Import starter pack",
+        "Link",
+        "Members",
+        "active"
+      ],
+      "interactiveCount": 11,
+      "under44": [
+        {
+          "tag": "button:button",
+          "name": "CLEAR",
+          "w": 57,
+          "h": 28
+        },
+        {
+          "tag": "input:text",
+          "name": "",
+          "w": 301,
+          "h": 38
+        },
+        {
+          "tag": "select:select-one",
+          "name": "All types Link Text note File Image PDF",
+          "w": 348,
+          "h": 40
+        },
+        {
+          "tag": "select:select-one",
+          "name": "All visibility Owner only Members Public",
+          "w": 348,
+          "h": 40
+        },
+        {
+          "tag": "select:select-one",
+          "name": "Active Archived",
+          "w": 348,
+          "h": 40
+        }
+      ],
+      "interactive": [
+        {
+          "tag": "button:button",
+          "name": "CLEAR",
+          "w": 57,
+          "h": 28
+        },
+        {
+          "tag": "input:text",
+          "name": "",
+          "w": 301,
+          "h": 38
+        },
+        {
+          "tag": "select:select-one",
+          "name": "All types Link Text note File Image PDF",
+          "w": 348,
+          "h": 40
+        },
+        {
+          "tag": "select:select-one",
+          "name": "All visibility Owner only Members Public",
+          "w": 348,
+          "h": 40
+        },
+        {
+          "tag": "select:select-one",
+          "name": "Active Archived",
+          "w": 348,
+          "h": 40
+        },
+        {
+          "tag": "button:button",
+          "name": "LINK",
+          "w": 81,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "TEXT",
+          "w": 81,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "FILE",
+          "w": 81,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "IMPORT STARTER PACK",
+          "w": 203,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "About resource storage",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "My reading notes example.com LINK MEMBERS ACTIVE Oct 24, 202",
+          "w": 348,
+          "h": 120
+        }
+      ],
+      "clipped": [],
+      "outside": [],
+      "notes": [],
+      "text": "Your resources\n$\nCANCELLED\nuser_declined\nCLEAR\nNo change made.\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nMy reading notes\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 24, 2026\n\nPick something to see its details and what you can do with it."
+    },
+    {
+      "name": "reader-member-people",
+      "heading": "People",
+      "scrollHeight": 775,
+      "clientHeight": 775,
+      "screens": 1,
+      "words": 29,
+      "cards": 1,
+      "metricCardWidths": [],
+      "fonts": {
+        "Inter 20px 600": 1,
+        "ui-monospace 12px 800": 1,
+        "ui-monospace 12px 700": 1,
+        "ui-monospace 12px 400": 2,
+        "Inter 14px 400": 1,
+        "JetBrains Mono 12px 400": 1,
+        "Sora 12px 600": 4,
+        "Inter 14px 500": 4,
+        "JetBrains Mono 12px 500": 7
+      },
+      "smallCount": 16,
+      "small": [
+        "12px ui-monospace: $",
+        "12px ui-monospace: cancelled",
+        "12px ui-monospace: user_declined",
+        "12px ui-monospace: Clear",
+        "12px JetBrains Mono: 4 people",
+        "12px Sora: E",
+        "12px JetBrains Mono: @ owner_one",
+        "12px JetBrains Mono: owner",
+        "12px Sora: A",
+        "12px JetBrains Mono: @ ada",
+        "12px JetBrains Mono: mod",
+        "12px Sora: L",
+        "12px JetBrains Mono: @ lena",
+        "12px Sora: R",
+        "12px JetBrains Mono: · you",
+        "12px JetBrains Mono: @ reader_guest"
+      ],
+      "monoCount": 12,
+      "mono": [
+        "12px: $",
+        "12px: cancelled",
+        "12px: user_declined",
+        "12px: Clear",
+        "12px: 4 people",
+        "12px: @ owner_one",
+        "12px: owner",
+        "12px: @ ada",
+        "12px: mod",
+        "12px: @ lena",
+        "12px: · you",
+        "12px: @ reader_guest"
+      ],
+      "upper": [
+        "$",
+        "cancelled",
+        "Clear",
+        "4 people",
+        "owner",
+        "mod"
+      ],
+      "interactiveCount": 7,
+      "under44": [
+        {
+          "tag": "button:button",
+          "name": "CLEAR",
+          "w": 57,
+          "h": 28
+        },
+        {
+          "tag": "input:text",
+          "name": "Search people in this Verse",
+          "w": 294,
+          "h": 40
+        }
+      ],
+      "interactive": [
+        {
+          "tag": "button:button",
+          "name": "CLEAR",
+          "w": 57,
+          "h": 28
+        },
+        {
+          "tag": "input:text",
+          "name": "Search people in this Verse",
+          "w": 294,
+          "h": 40
+        },
+        {
+          "tag": "button:button",
+          "name": "Refresh members",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "E E. Marchetti @owner_one OWNER",
+          "w": 348,
+          "h": 50
+        },
+        {
+          "tag": "button:button",
+          "name": "A Ada Moderator @ada MOD",
+          "w": 348,
+          "h": 50
+        },
+        {
+          "tag": "button:button",
+          "name": "L Lena @lena",
+          "w": 348,
+          "h": 50
+        },
+        {
+          "tag": "button:button",
+          "name": "R Reader Guest · you @reader_guest",
+          "w": 348,
+          "h": 50
+        }
+      ],
+      "clipped": [],
+      "outside": [],
+      "notes": [],
+      "text": "People\n$\nCANCELLED\nuser_declined\nCLEAR\nNo change made.\n4 PEOPLE\nE\nE. Marchetti\n@owner_one\nOWNER\nA\nAda Moderator\n@ada\nMOD\nL\nLena\n@lena\nR\nReader Guest · you\n@reader_guest"
+    }
+  ]
+}

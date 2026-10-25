@@ -1,0 +1,842 @@
+{
+  "recipe": "showcase",
+  "tier": "moderator",
+  "panelInfo": {
+    "tier": "operator",
+    "sections": [
+      "overview=Verse Home",
+      "resources=Resources",
+      "recipe=Content and identity",
+      "members=Members",
+      "setup=Setup",
+      "diagnostics=Diagnostics"
+    ],
+    "hasSearch": true
+  },
+  "consoleErrors": [],
+  "ledger": [
+    {
+      "name": "showcase-moderator-verse-home",
+      "heading": "Verse Home",
+      "scrollHeight": 801,
+      "clientHeight": 723,
+      "screens": 1.11,
+      "words": 67,
+      "cards": 8,
+      "metricCardWidths": [
+        153,
+        153,
+        153,
+        153,
+        153,
+        153
+      ],
+      "fonts": {
+        "Inter 20px 600": 1,
+        "Inter 12px 400": 10,
+        "Inter 14px 600": 7,
+        "Inter 14px 500": 3
+      },
+      "smallCount": 10,
+      "small": [
+        "12px Inter: How your Verse is doing right now",
+        "12px Inter: Works",
+        "12px Inter: Series",
+        "12px Inter: People here",
+        "12px Inter: Reports needing you",
+        "12px Inter: Join requests waiting",
+        "12px Inter: Last time something happened",
+        "12px Inter: Manage shared Verse materials: links, text notes, and files (private signed-access or publ",
+        "12px Inter: Jump to every framed work hung on the wall.",
+        "12px Inter: verse"
+      ],
+      "monoCount": 0,
+      "mono": [],
+      "upper": [
+        "How your Verse is doing right now",
+        "Works",
+        "Series",
+        "People here",
+        "Reports needing you",
+        "Join requests waiting",
+        "Last time something happened"
+      ],
+      "interactiveCount": 4,
+      "under44": [],
+      "interactive": [
+        {
+          "tag": "button:button",
+          "name": "Refresh overview",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Open resource library Manage shared Verse materials: links, ",
+          "w": 314,
+          "h": 83
+        },
+        {
+          "tag": "button:button",
+          "name": "Open the works Jump to every framed work hung on the wall.",
+          "w": 314,
+          "h": 66
+        },
+        {
+          "tag": "button:button",
+          "name": "View Verse info verse",
+          "w": 314,
+          "h": 66
+        }
+      ],
+      "clipped": [],
+      "outside": [],
+      "notes": [
+        "Manage shared Verse materials: links, text notes, and files (private signed-access or public).",
+        "Jump to every framed work hung on the wall.",
+        "verse"
+      ],
+      "text": "Verse Home\nHOW YOUR VERSE IS DOING RIGHT NOW\n9\nWORKS\n3\nSERIES\n4\nPEOPLE HERE\n1\nREPORTS NEEDING YOU\n0\nJOIN REQUESTS WAITING\nOct 25, 2026, 2:42 AM\nLAST TIME SOMETHING HAPPENED\nQuick Access\nOpen resource library\nManage shared Verse materials: links, text notes, and files (private signed-access or public).\nOpen the works\nJump to every framed work hung on the wall.\nView Verse info\nverse"
+    },
+    {
+      "name": "showcase-moderator-setup",
+      "heading": "Setup",
+      "scrollHeight": 1341,
+      "clientHeight": 723,
+      "screens": 1.85,
+      "words": 130,
+      "cards": 3,
+      "metricCardWidths": [],
+      "fonts": {
+        "Inter 20px 600": 1,
+        "Inter 14px 600": 3,
+        "Inter 12px 400": 17,
+        "Inter 14px 700": 7,
+        "ui-monospace 13.8px 400": 1
+      },
+      "smallCount": 18,
+      "small": [
+        "12px Inter: Steps are checked off only after they are completed.",
+        "12px Inter: To do",
+        "12px Inter: Tell visitors what this wall presents.",
+        "12px Inter: To do",
+        "12px Inter: Add an image work with a title and statement.",
+        "12px Inter: To do",
+        "12px Inter: Add medium, year, credits, or process notes.",
+        "12px Inter: To do",
+        "12px Inter: Choose the piece visitors should open first.",
+        "12px Inter: To do",
+        "12px Inter: Keep a press note, file, or link near the wall.",
+        "12px Inter: To do",
+        "12px Inter: Group related works under a series name.",
+        "12px Inter: To do",
+        "12px Inter: Copy a link to invite visitors into the wall.",
+        "12px Inter: Where things are pinned in this Verse.",
+        "13.8px ui-monospace: Nothing is pinned here yet.",
+        "12px Inter: Invitations cannot be managed here, and the invite list is unavailable."
+      ],
+      "monoCount": 1,
+      "mono": [
+        "13.8px: Nothing is pinned here yet."
+      ],
+      "upper": [
+        "To do",
+        "To do",
+        "To do",
+        "To do",
+        "To do",
+        "To do",
+        "To do"
+      ],
+      "interactiveCount": 4,
+      "under44": [],
+      "interactive": [
+        {
+          "tag": "button:button",
+          "name": "Open Add work details",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Open Feature one work",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Open Add a material",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Open Share the wall",
+          "w": 44,
+          "h": 44
+        }
+      ],
+      "clipped": [],
+      "outside": [],
+      "notes": [
+        "Steps are checked off only after they are completed.",
+        "Tell visitors what this wall presents.",
+        "Add an image work with a title and statement.",
+        "Add medium, year, credits, or process notes.",
+        "Choose the piece visitors should open first.",
+        "Keep a press note, file, or link near the wall.",
+        "Group related works under a series name.",
+        "Copy a link to invite visitors into the wall.",
+        "Where things are pinned in this Verse.",
+        "Invitations cannot be managed here, and the invite list is unavailable."
+      ],
+      "text": "Setup\nGetting set up\nSteps are checked off only after they are completed.\nTO DO\nAdd a wall statement\nTell visitors what this wall presents.\nTO DO\nPublish your first work\nAdd an image work with a title and statement.\nTO DO\nAdd work details\nAdd medium, year, credits, or process notes.\nTO DO\nFeature one work\nChoose the piece visitors should open first.\nTO DO\nAdd a material\nKeep a press note, file, or link near the wall.\nTO DO\nCreate a series\nGroup related works under a series name.\nTO DO\nShare the wall\nCopy a link to invite visitors into the wall.\nPins\nWhere things are pinned in this Verse.\nNothing is pinned here yet.\nInvites\nInvitations cannot be managed here, and the invite list is unavailable."
+    },
+    {
+      "name": "showcase-moderator-diagnostics",
+      "heading": "Diagnostics",
+      "scrollHeight": 3355,
+      "clientHeight": 723,
+      "screens": 4.64,
+      "words": 315,
+      "cards": 18,
+      "metricCardWidths": [],
+      "fonts": {
+        "Inter 20px 600": 1,
+        "Inter 12px 400": 53,
+        "Inter 28px 600": 7,
+        "Inter 24px 700": 6,
+        "Inter 14px 400": 9,
+        "ui-monospace 12px 400": 85,
+        "Inter 16.8px 700": 3,
+        "Inter 16px 700": 15,
+        "Inter 12px 700": 3,
+        "Inter 12px 600": 18
+      },
+      "smallCount": 159,
+      "small": [
+        "12px Inter: See what is working, what needs attention, and what has not been checked yet.",
+        "12px Inter: History window",
+        "12px Inter: Trend checks need 14 days of history; 3 days are ready.",
+        "12px Inter: Complete",
+        "12px Inter: of 288 check-ins",
+        "12px ui-monospace: 2 server s reported",
+        "12px Inter: What this proves",
+        "12px ui-monospace: Every expected check-in slot has at least one record. At least one server instance checked",
+        "12px Inter: 2 working",
+        "12px Inter: Checks the shared services your Verse depends on every 5 minutes.",
+        "12px Inter: Publishing work",
+        "12px Inter: Loading the gallery",
+        "12px ui-monospace: Checked 2 minutes ago",
+        "12px Inter: Probe details",
+        "12px ui-monospace: Database: available",
+        "12px Inter: What media needs",
+        "12px ui-monospace: Checked 2 minutes ago",
+        "12px Inter: Probe details",
+        "12px ui-monospace: Database: available",
+        "12px Inter: What these checks cover",
+        "12px ui-monospace: Probes call the shared services this Verse depends on. Writes are not probed on a schedule",
+        "12px Inter: Still learning",
+        "12px Inter: Trend checks need 14 days of history; 3 days are ready.",
+        "12px Inter: Checks still waiting",
+        "12px ui-monospace: They need more of this Verse's own history first.",
+        "12px Inter: 5 measurements",
+        "12px Inter: Last thing saved successfully",
+        "12px Inter: How this was measured",
+        "12px ui-monospace: Based on 3 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px Inter: Saves that failed",
+        "12px ui-monospace: Full period monitored.",
+        "12px Inter: How this was measured",
+        "12px ui-monospace: Based on 24 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px Inter: Things that loaded badly",
+        "12px ui-monospace: Full period monitored.",
+        "12px Inter: How this was measured",
+        "12px ui-monospace: Based on 24 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px Inter: Parts that weren’t answering",
+        "12px ui-monospace: Checked 2 minutes ago",
+        "12px Inter: How this was measured"
+      ],
+      "monoCount": 85,
+      "mono": [
+        "12px: 2 server s reported",
+        "12px: Every expected check-in slot has at least one record. At least one server instance checked",
+        "12px: Checked 2 minutes ago",
+        "12px: Database: available",
+        "12px: Checked 2 minutes ago",
+        "12px: Database: available",
+        "12px: Probes call the shared services this Verse depends on. Writes are not probed on a schedule",
+        "12px: They need more of this Verse's own history first.",
+        "12px: Based on 3 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: Full period monitored.",
+        "12px: Based on 24 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: Full period monitored.",
+        "12px: Based on 24 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: Checked 2 minutes ago",
+        "12px: Based on 24 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: Typical: 210 ms. Slowest: 842 ms. 37 timed requests. Based on 24 recorded checks covering ",
+        "12px: 10/24/2026, 10:00:00 PM",
+        "12px: Slowest 5%: 360 ms",
+        "12px: Based on 1 recorded check covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: 10/24/2026, 11:00:00 PM",
+        "12px: Slowest 5%: 380 ms",
+        "12px: Based on 1 recorded check covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: 10/25/2026, 12:00:00 AM",
+        "12px: Slowest 5%: 400 ms",
+        "12px: Based on 1 recorded check covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: 10/25/2026, 1:00:00 AM",
+        "12px: Slowest 5%: 420 ms",
+        "12px: Based on 1 recorded check covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: 10/25/2026, 2:00:00 AM",
+        "12px: Slowest 5%: 440 ms"
+      ],
+      "upper": [
+        "History window",
+        "Complete",
+        "2 working",
+        "Publishing work",
+        "Loading the gallery",
+        "What media needs",
+        "Still learning",
+        "5 measurements",
+        "Last thing saved successfully",
+        "Saves that failed",
+        "Things that loaded badly",
+        "Parts that weren’t answering",
+        "Slowest hour for loading",
+        "Up to 12 hours per check",
+        "Retained since 10/10/2026, 7:00:00 PM",
+        "Publishing work",
+        "Saves that failed",
+        "0",
+        "Loading the gallery",
+        "Loads that went badly",
+        "0",
+        "What media needs",
+        "Unavailable observations",
+        "0",
+        "Last 3 recorded hour s",
+        "Commands run",
+        "Completed",
+        "Failed",
+        "Cancelled",
+        "Commands run"
+      ],
+      "interactiveCount": 33,
+      "under44": [
+        {
+          "tag": "summary",
+          "name": "What this proves",
+          "w": 314,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "Probe details",
+          "w": 127,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "Probe details",
+          "w": 288,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "What these checks cover",
+          "w": 314,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "Checks still waiting",
+          "w": 314,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 288,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        }
+      ],
+      "interactive": [
+        {
+          "tag": "select:select-one",
+          "name": "Last 24 hours Last 7 days Last 30 days Retained history",
+          "w": 173,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Refresh readings",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "summary",
+          "name": "What this proves",
+          "w": 314,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "Probe details",
+          "w": 127,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "Probe details",
+          "w": 288,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "What these checks cover",
+          "w": 314,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "Checks still waiting",
+          "w": 314,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 288,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "PUBLISHING WORK SAVES THAT FAILED 0",
+          "w": 127,
+          "h": 102
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "LOADING THE GALLERY LOADS THAT WENT BADLY 0",
+          "w": 127,
+          "h": 102
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "WHAT MEDIA NEEDS UNAVAILABLE OBSERVATIONS 0",
+          "w": 288,
+          "h": 65
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        }
+      ],
+      "clipped": [],
+      "outside": [],
+      "notes": [
+        "See what is working, what needs attention, and what has not been checked yet.",
+        "Every expected monitoring check-in was recorded.",
+        "Checks the shared services your Verse depends on every 5 minutes.",
+        "Checked only when someone uses this feature.",
+        "The latest automatic check answered.",
+        "Checked 2 minutes ago",
+        "The latest automatic check answered.",
+        "Checked 2 minutes ago",
+        "Trend checks need 14 days of history; 3 days are ready.",
+        "When your Verse last saved successfully.",
+        "Saves that failed in this period.",
+        "Full period monitored.",
+        "Loads that were slow or incomplete.",
+        "Full period monitored.",
+        "Parts of your Verse that did not answer.",
+        "Checked 2 minutes ago",
+        "The slowest observed load time in one hour.",
+        "SAVES THAT FAILED",
+        "LOADS THAT WENT BADLY",
+        "UNAVAILABLE OBSERVATIONS"
+      ],
+      "text": "Diagnostics\nSee what is working, what needs attention, and what has not been checked yet.\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nStill learning this Verse\nTrend checks need 14 days of history; 3 days are ready.\nMonitoring coverage\nCOMPLETE\n288\nof 288 check-ins\n\nEvery expected monitoring check-in was recorded.\n\n2 servers reported\nWhat this proves\nAutomatic check-ins\n2 WORKING\n\nChecks the shared services your Verse depends on every 5 minutes.\n\nPUBLISHING WORK\nNot checked automatically\n\nChecked only when someone uses this feature.\n\nLOADING THE GALLERY\nWorking\n\nThe latest automatic check answered.\n\nChecked 2 minutes ago\nProbe details\nWHAT MEDIA NEEDS\nWorking\n\nThe latest automatic check answered.\n\nChecked 2 minutes ago\nProbe details\nWhat these checks cover\nConditions monitored\nSTILL LEARNING\n\nTrend checks need 14 days of history; 3 days are ready.\n\nChecks still waiting\nCurrent checks\n5 MEASUREMENTS\nLAST THING SAVED SUCCESSFULLY\nOct 25, 2026, 2:41 AM\n\nWhen your Verse last saved successfully.\n\nHow this was measured\nSAVES THAT FAILED\n0\n\nSaves that failed in this period.\n\nFull period monitored.\nHow this was measured\nTHINGS THAT LOADED BADLY\n1\n\nLoads that were slow or incomplete.\n\nFull period monitored.\nHow this was measured\nPARTS THAT WEREN’T ANSWERING\n0\n\nParts of your Verse that did not answer.\n\nChecked 2 minutes ago\nHow this was measured\nSLOWEST HOUR FOR LOADING\n842\nms\n\nThe slowest observed load time in one hour.\n\nHow this was measured\nRecent check history\nUP TO 12 HOURS PER CHECK\nRETAINED SINCE 10/10/2026, 7:00:00 PM\nPUBLISHING WORK\nSAVES THAT FAILED\n0\nLOADING THE GALLERY\nLOADS THAT WENT BADLY\n0\nWHAT MEDIA NEEDS\nUNAVAILABLE OBSERVATIONS\n0\nCommands you’ve run\nLAST 3 RECORDED HOURS\n10/25/2026, 1:00:00 AM\nCOMMANDS RUN\n3\nCOMPLETED\n2\nFAILED\n0\nCANCELLED\n1\n10/25/2026, 2:00:00 AM\nCOMMANDS RUN\n4\nCOMPLETED\n3\nFAILED\n1\nCANCELLED\n1\n10/25/2026, 3:00:00 AM\nCOMMANDS RUN\n5\nCOMPLETED\n4\nFAILED\n0\nCANCELLED\n1"
+    },
+    {
+      "name": "showcase-moderator-diagnostics-window-picker",
+      "box": {
+        "x": 151.859375,
+        "y": 254.59375,
+        "width": 173,
+        "height": 44
+      },
+      "options": [
+        "Last 24 hours",
+        "Last 7 days",
+        "Last 30 days",
+        "Retained history"
+      ]
+    },
+    {
+      "name": "showcase-moderator-search",
+      "heading": "Results for \"work\"",
+      "scrollHeight": 723,
+      "clientHeight": 723,
+      "screens": 1,
+      "words": 50,
+      "cards": 0,
+      "metricCardWidths": [],
+      "fonts": {
+        "Inter 20px 600": 1,
+        "Inter 28px 600": 2,
+        "Inter 12px 500": 6,
+        "Inter 14px 600": 3
+      },
+      "smallCount": 6,
+      "small": [
+        "12px Inter: G",
+        "12px Inter: How file storage works: members/owners-only files are private signed-access; public files ",
+        "12px Inter: R",
+        "12px Inter: Jump to every framed work hung on the wall.",
+        "12px Inter: R",
+        "12px Inter: Jump to the works grouped by series name."
+      ],
+      "monoCount": 0,
+      "mono": [],
+      "upper": [],
+      "interactiveCount": 3,
+      "under44": [],
+      "interactive": [
+        {
+          "tag": "button:button",
+          "name": "G Review resource storage note How file storage works: membe",
+          "w": 348,
+          "h": 105
+        },
+        {
+          "tag": "button:button",
+          "name": "R Open the works Jump to every framed work hung on the wall.",
+          "w": 348,
+          "h": 72
+        },
+        {
+          "tag": "button:button",
+          "name": "R Open series Jump to the works grouped by series name.",
+          "w": 348,
+          "h": 72
+        }
+      ],
+      "clipped": [],
+      "outside": [],
+      "notes": [],
+      "text": "Results for \"work\"\nResources\nG\nReview resource storage note\nHow file storage works: members/owners-only files are private signed-access; public files use a permanent URL.\nRecipe controls\nR\nOpen the works\nJump to every framed work hung on the wall.\nR\nOpen series\nJump to the works grouped by series name."
+    },
+    {
+      "name": "showcase-moderator-search-rows",
+      "query": "work",
+      "groups": [
+        "Resources",
+        "Recipe controls"
+      ],
+      "rows": [
+        {
+          "label": "Review resource storage note",
+          "source": "G",
+          "tags": [],
+          "badge": null,
+          "reason": "How file storage works: members/owners-only files are private signed-access; public files use a permanent URL.",
+          "kind": "command",
+          "group": "resources",
+          "h": 105,
+          "disabled": false
+        },
+        {
+          "label": "Open the works",
+          "source": "R",
+          "tags": [],
+          "badge": null,
+          "reason": "Jump to every framed work hung on the wall.",
+          "kind": "command",
+          "group": "recipe",
+          "h": 72,
+          "disabled": false
+        },
+        {
+          "label": "Open series",
+          "source": "R",
+          "tags": [],
+          "badge": null,
+          "reason": "Jump to the works grouped by series name.",
+          "kind": "command",
+          "group": "recipe",
+          "h": 72,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "showcase-moderator-search-empty",
+      "text": "Results for \"zzz\"\nNo terminal suggestions match \"zzz\"."
+    },
+    {
+      "name": "showcase-moderator-search-at",
+      "text": "Results for \"@\"\nNo terminal suggestions match \"@\"."
+    }
+  ]
+}

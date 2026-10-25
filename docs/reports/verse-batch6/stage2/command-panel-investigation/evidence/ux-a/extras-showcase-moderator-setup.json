@@ -1,0 +1,31 @@
+[
+  {
+    "name": "showcase-moderator-setup-targets",
+    "targets": [
+      {
+        "name": "Open Add work details",
+        "commandId": "showcase:open-works",
+        "disabled": false,
+        "title": "Jump to every framed work hung on the wall."
+      },
+      {
+        "name": "Open Feature one work",
+        "commandId": "showcase:open-works",
+        "disabled": false,
+        "title": "Jump to every framed work hung on the wall."
+      },
+      {
+        "name": "Open Add a material",
+        "commandId": "showcase:add-material",
+        "disabled": false,
+        "title": "Add a press note, file, link, or credits doc to this wall's materials (opens the resource library)."
+      },
+      {
+        "name": "Open Share the wall",
+        "commandId": "showcase:share-wall",
+        "disabled": false,
+        "title": "Copy a link to this gallery wall to invite visitors."
+      }
+    ]
+  }
+]
