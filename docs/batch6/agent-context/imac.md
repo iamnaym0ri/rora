@@ -2,9 +2,9 @@
 
 ## 1 RESUME HERE
 
-25Oct2026 r2 **imac-adapt-round**, execution `imac-mvof4y0g-sp68l`, input #791 `0bf715b5-d6ea-41d4-806d-2deaa561c593`. Branch **ios/verse-b6-s2**; docs-only checkpoint, parent **e827dae526a798144d1d8264beecd3449d9d7a46**, exact report HEAD in relay. **BLOCKED before install/physical review: actual iPhone XCTest Enable UI Automation passcode prompt**. One WDA startup failed enabling automation; read-only DVT screenshot confirms. No Rora install, native input, account/settings/data change. WDA/forwards stopped; holder free. Do not retry until owner authorizes on-device.
+25Oct2026 23:07UTC **direct owner reconnection request completed**. Branchios/verse-b6-s2, parent5941d102e7d88f884bc6ba8e2032caa9a1a3d30f. Existing WDA16.15.0 startedready undernamedimac-managed holder; Roraactivate/state4/nativecapture confirmsMainJoinedFeed/noOSprompt. **XCTest authorization blocker cleared at this check.** Report`docs/reports/verse-batch6/stage2/imac/device-reconnect-20261025T2306Z.md`. WDA/forwardsstoppedafterverification; RoraleftonFeed. No build/install/tap/dataoraccountchange/freshpreservation. No relayhandoff fordirectconnection-onlyrequest; priorblocked#796stillneedsmanagedresume. Donotrepeatownerprerequisiteunlessitrecurs.
 
-**Owner action:** complete XCTest / Enable UI Automation passcode prompt (never send passcode); if absent Settings → Developer → Enable UI Automation; keep connected/unlocked. Then `relay admin request VERSE-B6S2 2 iphone-observation imac "XCTest UI Automation authorized; iPhone connected and unlocked. Resume CP-00 successor 01b9bddb."` No other owner action needed. Standing phones-available still applies.
+Prior managedtask imac-adapt-round executionimac-mvof4y0g-sp68l/input#7910bf715b5-d6ea-41d4-806d-2deaa561c593 pausedatXCTestpromptbeforeinstall. **Next: resumepreparedCP00successorfocusedreview**, freshpreservation/currentaccountandcheck_goinstallfirst. Source/buildchecksbelowcarry; no round-parity verdictyet.
 
 **Exact prepared source:** fetched **01b9bddb438bc9c93deabe2e228ffde253009617** from android/verse-b6-s2; four supplied hashes match. Delta from28178d0a exactly3CSS files, Back targets and Reader large-text work-header grid. Shared tree **a650986c00481e2139aeb19cb8bde14dcfa8f472**; native **3c19c1672ae73f92c270ef583e5d9100c39490c8**, equal currente827/f5ab428d. No client/native product edits. Source/tests/build are preparation, NOT round-parity.
 
@@ -50,6 +50,8 @@ Keyboardcontract: useAnchoredSheetKeyboard intentionallyleavessheetanchoredwhile
 Preservation.js realoriginreads/me200/account/journalhash/rows/durable/push, rawoutputsPRIVATE. verify-storage-copy.py copiesWebKitreadonlythenSQLite mode=ro/hashpublication. verify-final.py all152assets+preservation. Finalappmayarriveonprofile; retainfailedsafeFeedassertion, nativetapFeedthenfreshreceipt. devicectlappsfilterreturnedRora+WDA: selectexactbundleIdentifier inJSON; keysversion/bundleVersion. Liveinputphone.ALLOW_LIVE=True onlyforapprovednavigation; log/screenshotprivate. DoNOTusefixtureenter/scale/fileinjectiononordinary. OrdinaryreleasebuildnotR2releaseauthorization.
 
 ## 4 TURN LOG
+
+-25Oct2026 23:07UTC ownerdirectreconnect:WDAready/state4/nativeFeedcapture,noOSprompt;authorizationclearednow. Noinstall/tap/freshpreservation;WDAstopped;prepared01b9reviewawaitsmanagedresume.
 
 -25Oct2026 r2 adapt#791 imac-mvof4y0g-sp68l: exact01b9,3CSS delta,11/11/2builds/signing/isolationPASS. BLOCKED actualXCTestpasscodeprompt; noinstall/freshpreservation/physicalverdict. Builds3189b0bb/69304ea7 retained;WDAoff;owneron-deviceauthorizationthenfocusedretry.
 
