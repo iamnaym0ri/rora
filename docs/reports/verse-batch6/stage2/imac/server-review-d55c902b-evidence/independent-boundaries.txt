@@ -1,0 +1,194 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d55c902b[39m
+
+[17:26:13.732] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[17:26:15.140] WARN: Removed role could not be cleared from a holder
+    service: "rora-backend"
+    verseId: 71
+    where: "verseRolesRoutes.clearHolder"
+    err: {
+      "type": "Error",
+      "code": "P0002",
+      "frames": []
+    }
+ [31m❯[39m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs [2m([22m[2m7 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[32m 85[2mms[22m[39m
+     [32m✓[39m RPC refusal after governance save is partial; holder retains role[32m 31[2mms[22m[39m
+[31m     [31m×[31m an empty RPC answer must not certify holder clearing[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m removing curator must preserve a timeout committed after holder enumeration[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m role removal sees holders beyond a PostgREST 1000-row response cap[39m[32m 16[2mms[22m[39m
+[31m     [31m×[31m actorless events are system according to C6-S2-ACT[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m kick refusal includes the reason promised by C6-S2-GOV-RANK[39m[32m 11[2mms[22m[39m
+[31m     [31m×[31m resource-created technical events stay out of authored Activity[39m[32m 1[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22man empty RPC answer must not certify holder clearing
+[31m[1mAssertionError[22m: expected 'completed' to be 'partially_applied' // Object.is equality[39m
+
+Expected: [32m"[7mpartially_appli[27med"[39m
+Received: [31m"[7mcomplet[27med"[39m
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m200:36[22m[39m
+    [90m198|[39m     [35mconst[39m res [33m=[39m [35mawait[39m [34mremove[39m()[33m;[39m
+    [90m199|[39m     [34mexpect[39m([34mrow[39m([32m"HELPER"[39m)[33m.[39mmetadata[33m.[39mcustom_role)[33m.[39m[34mtoBe[39m([32m"helper"[39m)[33m;[39m
+    [90m200|[39m     [34mexpect[39m(res[33m.[39mbody[33m.[39moutcome[33m.[39mstate)[33m.[39m[34mtoBe[39m([32m"partially_applied"[39m)[33m;[39m
+    [90m   |[39m                                    [31m^[39m
+    [90m201|[39m   })[33m;[39m
+    [90m202|[39m   test("removing curator must preserve a timeout committed after holde…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mremoving curator must preserve a timeout committed after holder enumeration
+[31m[1mAssertionError[22m: expected undefined to be '2999-01-01T00:00:00.000Z' // Object.is equality[39m
+
+[32m- Expected:[39m
+"2999-01-01T00:00:00.000Z"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m216:49[22m[39m
+    [90m214|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m215|[39m     [34mexpect[39m([34mrow[39m([32m"CURATOR"[39m)[33m.[39mmetadata[33m.[39mcustom_role)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m216|[39m     expect(row("CURATOR").metadata.muted_until).toBe("2999-01-01T00:00…
+    [90m   |[39m                                                 [31m^[39m
+    [90m217|[39m   })[33m;[39m
+    [90m218|[39m   test("role removal sees holders beyond a PostgREST 1000-row response…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mrole removal sees holders beyond a PostgREST 1000-row response cap
+[31m[1mAssertionError[22m: expected 200 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m235:29[22m[39m
+    [90m233|[39m     }[33m;[39m
+    [90m234|[39m     const res = await request(app).put(`/verses/${VERSE}/roles`).set(a…
+    [90m235|[39m     expect[33m.[39m[34msoft[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m236|[39m     expect[33m.[39m[34msoft[39m(res[33m.[39mbody[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m"ROLE_IN_USE"[39m)[33m;[39m
+    [90m237|[39m     const recreate = await request(app).put(`/verses/${VERSE}/roles`).…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mrole removal sees holders beyond a PostgREST 1000-row response cap
+[31m[1mAssertionError[22m: expected undefined to be 'ROLE_IN_USE' // Object.is equality[39m
+
+[32m- Expected:[39m
+"ROLE_IN_USE"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m236:32[22m[39m
+    [90m234|[39m     const res = await request(app).put(`/verses/${VERSE}/roles`).set(a…
+    [90m235|[39m     expect[33m.[39m[34msoft[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m236|[39m     expect[33m.[39m[34msoft[39m(res[33m.[39mbody[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m"ROLE_IN_USE"[39m)[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m237|[39m     const recreate = await request(app).put(`/verses/${VERSE}/roles`).…
+    [90m238|[39m     expect[33m.[39m[34msoft[39m(recreate[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mrole removal sees holders beyond a PostgREST 1000-row response cap
+[31m[1mAssertionError[22m: expected 200 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m238:34[22m[39m
+    [90m236|[39m     expect[33m.[39m[34msoft[39m(res[33m.[39mbody[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m"ROLE_IN_USE"[39m)[33m;[39m
+    [90m237|[39m     const recreate = await request(app).put(`/verses/${VERSE}/roles`).…
+    [90m238|[39m     expect[33m.[39m[34msoft[39m(recreate[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   |[39m                                  [31m^[39m
+    [90m239|[39m     expect[33m.[39m[34msoft[39m(recreate[33m.[39mbody[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m"ROLE_ID_HAS_HOLDERS"[39m)[33m;[39m
+    [90m240|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mrole removal sees holders beyond a PostgREST 1000-row response cap
+[31m[1mAssertionError[22m: expected undefined to be 'ROLE_ID_HAS_HOLDERS' // Object.is equality[39m
+
+[32m- Expected:[39m
+"ROLE_ID_HAS_HOLDERS"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m239:37[22m[39m
+    [90m237|[39m     const recreate = await request(app).put(`/verses/${VERSE}/roles`).…
+    [90m238|[39m     expect[33m.[39m[34msoft[39m(recreate[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m239|[39m     expect[33m.[39m[34msoft[39m(recreate[33m.[39mbody[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m"ROLE_ID_HAS_HOLDERS"[39m)[33m;[39m
+    [90m   |[39m                                     [31m^[39m
+    [90m240|[39m   })[33m;[39m
+    [90m241|[39m   [34mtest[39m([32m"actorless events are system according to C6-S2-ACT"[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mactorless events are system according to C6-S2-ACT
+[31m[1mAssertionError[22m: expected 'authored' to be 'system' // Object.is equality[39m
+
+Expected: [32m"system"[39m
+Received: [31m"authored"[39m
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m242:106[22m[39m
+    [90m240|[39m   })[33m;[39m
+    [90m241|[39m   [34mtest[39m([32m"actorless events are system according to C6-S2-ACT"[39m[33m,[39m () [33m=>[39m {
+    [90m242|[39m     expect(projectAuditActivity({ action_type: "resource.resource_crea…
+    [90m   |[39m                                                                                                          [31m^[39m
+    [90m243|[39m   })[33m;[39m
+    [90m244|[39m   test("kick refusal includes the reason promised by C6-S2-GOV-RANK", …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mkick refusal includes the reason promised by C6-S2-GOV-RANK
+[31m[1mAssertionError[22m: expected undefined to be 'member_not_active' // Object.is equality[39m
+
+[32m- Expected:[39m
+"member_not_active"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m247:29[22m[39m
+    [90m245|[39m     [35mconst[39m res [33m=[39m [35mawait[39m [34mmoderate[39m([33mU[39m[33m.[39m[33mMOD[39m[33m,[39m [32m"LEFT"[39m[33m,[39m { action[33m:[39m [32m"kick"[39m })[33m;[39m
+    [90m246|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m247|[39m     [34mexpect[39m(res[33m.[39mbody[33m.[39mreason)[33m.[39m[34mtoBe[39m([32m"member_not_active"[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m248|[39m   })[33m;[39m
+    [90m249|[39m   test("resource-created technical events stay out of authored Activit…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mresource-created technical events stay out of authored Activity
+[31m[1mAssertionError[22m: expected 'authored' to be 'system' // Object.is equality[39m
+
+Expected: [32m"system"[39m
+Received: [31m"authored"[39m
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m250:109[22m[39m
+    [90m248|[39m   })[33m;[39m
+    [90m249|[39m   test("resource-created technical events stay out of authored Activit…
+    [90m250|[39m     expect(projectAuditActivity({ action_type: "resource.resource_crea…
+    [90m   |[39m                                                                                                             [31m^[39m
+    [90m251|[39m   })[33m;[39m
+    [90m252|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (7)[39m
+[2m   Start at [22m 17:26:11
+[2m   Duration [22m 4.09s[2m (transform 2.71s, setup 0ms, import 3.78s, tests 85ms, environment 0ms)[22m
+

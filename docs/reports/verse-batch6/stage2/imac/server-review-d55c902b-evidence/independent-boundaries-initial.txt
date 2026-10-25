@@ -1,0 +1,100 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d55c902b[39m
+
+[17:25:31.630] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[17:25:33.043] WARN: Removed role could not be cleared from a holder
+    service: "rora-backend"
+    verseId: 71
+    where: "verseRolesRoutes.clearHolder"
+    err: {
+      "type": "Error",
+      "code": "P0002",
+      "frames": []
+    }
+ [31m❯[39m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs [2m([22m[2m5 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 60[2mms[22m[39m
+     [32m✓[39m RPC refusal after governance save is partial; holder retains role[32m 30[2mms[22m[39m
+[31m     [31m×[31m an empty RPC answer must not certify holder clearing[39m[32m 13[2mms[22m[39m
+[31m     [31m×[31m removing curator must preserve a timeout committed after holder enumeration[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m role removal sees holders beyond a PostgREST 1000-row response cap[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m resource-created technical events stay out of authored Activity[39m[32m 1[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22man empty RPC answer must not certify holder clearing
+[31m[1mAssertionError[22m: expected 'completed' to be 'partially_applied' // Object.is equality[39m
+
+Expected: [32m"[7mpartially_appli[27med"[39m
+Received: [31m"[7mcomplet[27med"[39m
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m200:36[22m[39m
+    [90m198|[39m     [35mconst[39m res [33m=[39m [35mawait[39m [34mremove[39m()[33m;[39m
+    [90m199|[39m     [34mexpect[39m([34mrow[39m([32m"HELPER"[39m)[33m.[39mmetadata[33m.[39mcustom_role)[33m.[39m[34mtoBe[39m([32m"helper"[39m)[33m;[39m
+    [90m200|[39m     [34mexpect[39m(res[33m.[39mbody[33m.[39moutcome[33m.[39mstate)[33m.[39m[34mtoBe[39m([32m"partially_applied"[39m)[33m;[39m
+    [90m   |[39m                                    [31m^[39m
+    [90m201|[39m   })[33m;[39m
+    [90m202|[39m   test("removing curator must preserve a timeout committed after holde…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mremoving curator must preserve a timeout committed after holder enumeration
+[31m[1mAssertionError[22m: expected undefined to be '2999-01-01T00:00:00.000Z' // Object.is equality[39m
+
+[32m- Expected:[39m
+"2999-01-01T00:00:00.000Z"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m216:49[22m[39m
+    [90m214|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m215|[39m     [34mexpect[39m([34mrow[39m([32m"CURATOR"[39m)[33m.[39mmetadata[33m.[39mcustom_role)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m216|[39m     expect(row("CURATOR").metadata.muted_until).toBe("2999-01-01T00:00…
+    [90m   |[39m                                                 [31m^[39m
+    [90m217|[39m   })[33m;[39m
+    [90m218|[39m   test("role removal sees holders beyond a PostgREST 1000-row response…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mrole removal sees holders beyond a PostgREST 1000-row response cap
+[31m[1mAssertionError[22m: expected 200 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m235:24[22m[39m
+    [90m233|[39m     }[33m;[39m
+    [90m234|[39m     const res = await request(app).put(`/verses/${VERSE}/roles`).set(a…
+    [90m235|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m236|[39m     [34mexpect[39m(res[33m.[39mbody[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m"ROLE_IN_USE"[39m)[33m;[39m
+    [90m237|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mresource-created technical events stay out of authored Activity
+[31m[1mAssertionError[22m: expected 'authored' to be 'system' // Object.is equality[39m
+
+Expected: [32m"system"[39m
+Received: [31m"authored"[39m
+
+[36m [2m❯[22m docs/reports/verse-batch6/stage2/imac/server-review-d55c902b-evidence/review-boundaries.test.mjs:[2m239:109[22m[39m
+    [90m237|[39m   })[33m;[39m
+    [90m238|[39m   test("resource-created technical events stay out of authored Activit…
+    [90m239|[39m     expect(projectAuditActivity({ action_type: "resource.resource_crea…
+    [90m   |[39m                                                                                                             [31m^[39m
+    [90m240|[39m   })[33m;[39m
+    [90m241|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 17:25:28
+[2m   Duration [22m 4.09s[2m (transform 2.73s, setup 0ms, import 3.81s, tests 60ms, environment 0ms)[22m
+
