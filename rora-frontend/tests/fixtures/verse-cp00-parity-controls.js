@@ -5,10 +5,11 @@ const selected = new URLSearchParams(location.search).get('cp00') || variants[0]
 window.__CP00_PARITY_FIXTURE__ = { selected, work: new URLSearchParams(location.search).get('work') === '9001' };
 const toolbar = document.createElement('aside');
 toolbar.setAttribute('aria-label', 'CP00 fixture controls');
-toolbar.style.cssText = 'position:fixed;bottom:4px;left:8px;right:8px;z-index:2147483647;display:flex;gap:4px;background:#eee;color:#111;padding:4px';
+toolbar.style.cssText = 'position:fixed;bottom:72px;left:8px;right:8px;z-index:2147483647;display:flex;gap:4px;background:#eee;color:#111;padding:4px';
 for (const percent of [100, 130, 200]) {
   const button = document.createElement('button');
-  button.textContent = `Fixture ${percent}%`;
+  button.textContent = `${percent}%`;
+  button.setAttribute('aria-label', `Fixture ${percent}%`);
   button.style.cssText = 'min-height:44px;flex:1;font:12px sans-serif;color:#111;background:#fff;border:1px solid #555';
   button.onclick = () => { document.documentElement.style.webkitTextSizeAdjust = `${percent}%`; };
   toolbar.append(button);
