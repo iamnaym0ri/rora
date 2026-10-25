@@ -1,0 +1,10 @@
+{
+  "contract": "C6-S2-RS",
+  "case": "A member tries to remove a library row.",
+  "resultState": "refused_permission",
+  "status": 403,
+  "body": {
+    "error": "manager role required to delete resources",
+    "code": "FORBIDDEN"
+  }
+}

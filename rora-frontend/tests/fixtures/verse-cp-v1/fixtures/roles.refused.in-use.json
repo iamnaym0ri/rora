@@ -1,0 +1,18 @@
+{
+  "contract": "C6-S2-GOV-ROLES",
+  "case": "Removing a held role without confirming it.",
+  "resultState": "refused_invalid",
+  "status": 409,
+  "body": {
+    "error": "Members hold this role. Confirm removing it; they stay in the Verse as members.",
+    "code": "ROLE_IN_USE",
+    "roles": [
+      {
+        "id": "helper",
+        "label": "Helper",
+        "holderCount": 1
+      }
+    ],
+    "traceId": "<trace id>"
+  }
+}

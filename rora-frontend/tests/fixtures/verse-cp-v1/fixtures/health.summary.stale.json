@@ -1,0 +1,28 @@
+{
+  "contract": "C6-S2-HEALTH",
+  "case": "Monitoring last checked in 24 h ago and the checks are a month old: the verdict is unknown, not fine.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "summary": {
+      "contract": "C6-S2-HEALTH",
+      "verdict": {
+        "state": "unknown",
+        "text": "We can't vouch for this Verse right now."
+      },
+      "monitoring": {
+        "state": "stale",
+        "lastCheckInAt": "2026-10-25T12:00:00.000Z",
+        "staleForSeconds": 86400,
+        "text": "Rora's checks stopped reporting. What you see here may be out of date."
+      },
+      "checks": {
+        "state": "stale",
+        "newestAt": "2026-09-26T11:00:00.000Z"
+      },
+      "signals": [],
+      "claimStatus": "nothing_unusual",
+      "checkedAt": "2026-10-26T12:00:00.000Z"
+    }
+  }
+}

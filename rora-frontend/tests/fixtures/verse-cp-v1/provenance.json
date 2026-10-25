@@ -1,0 +1,153 @@
+{
+  "source": {
+    "repo": "github.com/iamnaym0ri/rora",
+    "commit": "c00ed65547704e1667e40c4a3dece763d81294a5",
+    "ref": "server/verse-b6-s2"
+  },
+  "validatedInputHashes": {
+    "docs/reports/verse-batch6/stage2/server/cp-r2-turn3.md": "225043e0d72a172e1b4e7a01c272d5c09d526366d7d56bbfc1c319c7045cb69d",
+    "docs/reports/verse-batch6/contracts.md": "5a909773e8e5c30b49e92c1d193d065e8045cf5c9014d09caa088948fe259dfe",
+    "docs/reports/verse-batch6/stage2/server/migrations-stage2.md": "d74f719124bf79cc54fc5da300913ab1dc0652bd11a739c897635e9887761d2d",
+    "backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql": "7386eb3227436a0bbbe7bee2d320c6a015785beb3538f9278271f2dfa34b1cd6",
+    "docs/reports/verse-batch6/stage2/evidence/s2-w2-multi-attachment-pgproof.txt": "2e300ce2fc2ec5f3e24542f6b1447be09f889f7af50e619bae14dec2e3816c02",
+    "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn3-tests.txt": "d44e14c4fe2d8fa88b19114adfb49d4e0e0093b7b5eec23891d9a0c3b6e855e1",
+    "docs/batch6/agent-context/server.md": "c715ac87e1d4f537b3154906d6295b42344bc5e87b854a1a763d9127db24cf59"
+  },
+  "files": [
+    {
+      "path": "fixtures/channel.analytics.summary.ok.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/channel.analytics.summary.ok.json",
+      "sha256": "f81737c14ef4ede594ba8b3b2af43d422c793f435d25508e03054ca5c174d3b5"
+    },
+    {
+      "path": "fixtures/channel.analytics.summary.read-failed.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/channel.analytics.summary.read-failed.json",
+      "sha256": "102849d4213bd43f02a6bba21db556f7484a5540c7652fde8adc534f3cb6e401"
+    },
+    {
+      "path": "fixtures/health.summary.fine.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/health.summary.fine.json",
+      "sha256": "11e6655a973d61b836f07e05a44ecfd05400040bbf5a7d3342d97c6f3a2abb59"
+    },
+    {
+      "path": "fixtures/health.summary.stale.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/health.summary.stale.json",
+      "sha256": "fcc73536fcc34afcc785a1ae960b57de31663ddd5e285fff4f591ed3e9b862a0"
+    },
+    {
+      "path": "fixtures/members.list.operator.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/members.list.operator.json",
+      "sha256": "93748a701cd20fefc6ad80316de34e351903501fe01704884bfa86fbee3ca4c1"
+    },
+    {
+      "path": "fixtures/members.mute.confirmed.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/members.mute.confirmed.json",
+      "sha256": "709f8641ccca5132e1abe31041b9034560ce2daa7e6f5a079d1e7662a751fde7"
+    },
+    {
+      "path": "fixtures/members.refused.rank.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/members.refused.rank.json",
+      "sha256": "10ec593f99ae79c9233c7da17f17c9aeca51fc058b5fa5fb29645e2750abc17e"
+    },
+    {
+      "path": "fixtures/members.refused.unknown-role.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/members.refused.unknown-role.json",
+      "sha256": "c470b3d657bff7c68689cacdd169a9ef847cf1cf70539d79c6b8f3ef08300bcd"
+    },
+    {
+      "path": "fixtures/members.set-role.custom.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/members.set-role.custom.json",
+      "sha256": "c4d4baf26c6ca1990a58ce168ea6e5087e27e81a9f415da7e64b0815df3299fd"
+    },
+    {
+      "path": "fixtures/reports.list.owner.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/reports.list.owner.json",
+      "sha256": "d9e16cddbc9598dc5e0561bf2f3b193642fc692419f1f3ac9e1ba6d6e9019489"
+    },
+    {
+      "path": "fixtures/resources.create.image.pending-review.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.create.image.pending-review.json",
+      "sha256": "cdd462be60996a4aabe97893676f604295d42a1a67181cb38cca52f5d1c5d745"
+    },
+    {
+      "path": "fixtures/resources.create.partial.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.create.partial.json",
+      "sha256": "6ad86d98f381e0c20e6d6a1fa5360c9ff219826d7754e2afb25ad070d116756e"
+    },
+    {
+      "path": "fixtures/resources.create.pdf.pending-review.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.create.pdf.pending-review.json",
+      "sha256": "69805368313f8585115c1ffcc36aae0da1859951e40a0bbcd25a4ea66d15a296"
+    },
+    {
+      "path": "fixtures/resources.create.text.confirmed.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.create.text.confirmed.json",
+      "sha256": "184dcef01d4404637bff9a77dc7dec4c77188d4ac4170baf7fca7103835bed8f"
+    },
+    {
+      "path": "fixtures/resources.delete.confirmed.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.delete.confirmed.json",
+      "sha256": "5f67858656b2aa8b9331141a6cc76e76a978fef4b9fd9af897af7a48b931c127"
+    },
+    {
+      "path": "fixtures/resources.list.owner.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.list.owner.json",
+      "sha256": "2a318bb799f6e9105c394cad3676d8352fb5100b1107afa5d5530962732392d8"
+    },
+    {
+      "path": "fixtures/resources.list.pending-mine.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.list.pending-mine.json",
+      "sha256": "500ae44dd38cd3b707e84ba95d878f4f486b3906ffc8bdf7ec530085c3558222"
+    },
+    {
+      "path": "fixtures/resources.list.search-page.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.list.search-page.json",
+      "sha256": "e6b3064b33931a9e1f68e062115f63d53806b88478637ab5035941a60d9d9cf7"
+    },
+    {
+      "path": "fixtures/resources.not-found.work-gated.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.not-found.work-gated.json",
+      "sha256": "659432ae4ed958d9dc03a87768ef58de25e7b886dfd47a0f462fba73e656dc2b"
+    },
+    {
+      "path": "fixtures/resources.refused.managed.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.refused.managed.json",
+      "sha256": "89c2a83dde916aa65a25a453bf0c9466fcdf547f525d52acb9131dd4625fd2bd"
+    },
+    {
+      "path": "fixtures/resources.refused.narrowing.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.refused.narrowing.json",
+      "sha256": "0af1cc38fa2467db757f23c0e88c22f84f0605cd2b9b5ef46feae8e8e8db4229"
+    },
+    {
+      "path": "fixtures/resources.refused.permission.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.refused.permission.json",
+      "sha256": "680b57761a12a1366269b94080030033b4cf17dd1c6b9e35755818f8e1445071"
+    },
+    {
+      "path": "fixtures/resources.refused.reserved-metadata.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/resources.refused.reserved-metadata.json",
+      "sha256": "78c8183bb4f7ba1643f2e78db2edbb16d7d00bd221259e6e3ee287ec283e6772"
+    },
+    {
+      "path": "fixtures/roles.refused.in-use.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/roles.refused.in-use.json",
+      "sha256": "b5ded304c98db9daea298863fb044df0de11f49890c5d21411dc8b5a4c19902f"
+    },
+    {
+      "path": "fixtures/roles.removed.confirmed.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/roles.removed.confirmed.json",
+      "sha256": "e84317e2790c40f7182db01a23c9f8c3ab00164dcc50fbf34c5e9aa68281c8f8"
+    },
+    {
+      "path": "fixtures/showcase.work-image.member.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/fixtures/showcase.work-image.member.json",
+      "sha256": "f60a9fc0553f4faf60df47b260e8dee07825e71af527fd364727bc7ca4e31336"
+    },
+    {
+      "path": "result-states.json",
+      "sourcePath": "shared/contracts/verseCommandPanel/v1/result-states.json",
+      "sha256": "c15c7bbf5b6ceed6a2969989b616616a1fee25becd4e6d0ea5951d730bf8aa3d"
+    }
+  ]
+}

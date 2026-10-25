@@ -1,0 +1,19 @@
+{
+  "contract": "C6-S2-RES-MANAGED",
+  "case": "A member reads a public Work's image through the wall's own gate (200); the same image through the generic byte route is 404.",
+  "resultState": "confirmed",
+  "wall": {
+    "request": "GET /verses/:id/showcase/works/:workId/image",
+    "status": 200,
+    "cacheControl": "private, no-store",
+    "corp": "cross-origin"
+  },
+  "generic": {
+    "request": "GET /verses/:id/resources/:resourceId/content",
+    "status": 404,
+    "body": {
+      "error": "resource not found in this verse",
+      "code": "RESOURCE_NOT_FOUND"
+    }
+  }
+}

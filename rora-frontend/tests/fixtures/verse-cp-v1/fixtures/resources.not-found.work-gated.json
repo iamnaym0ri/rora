@@ -1,0 +1,10 @@
+{
+  "contract": "C6-S2-RES-MANAGED",
+  "case": "The generic byte route for a Showcase work image: 404, as for a missing row (read it through the Work).",
+  "resultState": "refused_invalid",
+  "status": 404,
+  "body": {
+    "error": "resource not found in this verse",
+    "code": "RESOURCE_NOT_FOUND"
+  }
+}

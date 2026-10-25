@@ -1,0 +1,13 @@
+{
+  "contract": "C6-S2-RES-MANAGED",
+  "case": "Remove from library on a Showcase work's image.",
+  "resultState": "refused_invalid",
+  "status": 409,
+  "body": {
+    "error": "This image belongs to a Showcase work. Change it from the work.",
+    "code": "RESOURCE_MANAGED_ELSEWHERE",
+    "details": {
+      "managedBy": "showcase_work_image"
+    }
+  }
+}

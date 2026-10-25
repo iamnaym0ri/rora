@@ -1,0 +1,2 @@
+# Preserve upstream fixture bytes (the published bundle mixes LF and CRLF).
+* -text
