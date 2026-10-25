@@ -1,0 +1,42 @@
+[
+  {
+    "path": "docs/reports/verse-batch6/stage2/server/cp-r2-turn5.md",
+    "expected": "5a164bb542cecdedec9e94fb84caf2e7dea636c03e4ad4493c307f2434a008dc",
+    "actual": "5a164bb542cecdedec9e94fb84caf2e7dea636c03e4ad4493c307f2434a008dc"
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/server/cp-live-facts.md",
+    "expected": "382907a1ff1bc51c39d5a6f63aed097dd780e3a21626c96f91d2aee622b6e97b",
+    "actual": "382907a1ff1bc51c39d5a6f63aed097dd780e3a21626c96f91d2aee622b6e97b"
+  },
+  {
+    "path": "docs/reports/verse-batch6/contracts.md",
+    "expected": "a572ceb22b038931e9310620315c2c157c202a6273b54493a597656cfeb34d9a",
+    "actual": "a572ceb22b038931e9310620315c2c157c202a6273b54493a597656cfeb34d9a"
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/server/migrations-stage2.md",
+    "expected": "8d4272145df64ef8053b60fc971b882e29922ab9edbe58ea3a930bfb2f17e05c",
+    "actual": "8d4272145df64ef8053b60fc971b882e29922ab9edbe58ea3a930bfb2f17e05c"
+  },
+  {
+    "path": "backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql",
+    "expected": "4c0c76cf5704bd20f598ea499d49d3e58fd6294773fc636bcb55f974a12fa777",
+    "actual": "4c0c76cf5704bd20f598ea499d49d3e58fd6294773fc636bcb55f974a12fa777"
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/evidence/s2-w2-multi-attachment-pgproof.txt",
+    "expected": "f18d6eb5b0764eb6d8aa0b4214fa1ff1da4a17ee03b4851ce848c17943414fcd",
+    "actual": "f18d6eb5b0764eb6d8aa0b4214fa1ff1da4a17ee03b4851ce848c17943414fcd"
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn5-tests.txt",
+    "expected": "ac962eaab03bb41b008829fc0c57d29b238a47259fe1441c715f23f3de8d2b36",
+    "actual": "ac962eaab03bb41b008829fc0c57d29b238a47259fe1441c715f23f3de8d2b36"
+  },
+  {
+    "path": "docs/batch6/agent-context/server.md",
+    "expected": "45ded042e893e65353be4e43e9709d8aa524b0049b394d9624c9609c775e308a",
+    "actual": "45ded042e893e65353be4e43e9709d8aa524b0049b394d9624c9609c775e308a"
+  }
+]

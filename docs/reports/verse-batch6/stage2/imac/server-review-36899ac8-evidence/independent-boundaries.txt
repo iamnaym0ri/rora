@@ -1,0 +1,108 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-36899ac8[39m
+
+[18:42:42.105] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[18:42:42.105] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+{"case":"known retained heartbeat outside 24h","selected":{"attestation":"incomplete","lastTickAt":null},"retainedLast":"2026-10-25T11:00:00.000Z","summary":{"contract":"C6-S2-HEALTH","verdict":{"state":"unknown","text":"We can't vouch for this Verse right now."},"monitoring":{"state":"never","reason":"no_history","lastCheckInAt":null,"lastCheckInBefore":null,"staleForSeconds":null,"text":"Rora hasn't checked this Verse yet."},"checks":{"state":"never","newestAt":null},"signals":[{"key":"last_successful_write","label":"Last thing saved successfully","about":[],"state":"unavailable","freshness":"not_probed"},{"key":"failed_writes","label":"Saves that failed","about":[],"state":"unavailable","freshness":"not_probed"},{"key":"degraded_reads","label":"Things that loaded badly","about":[],"state":"unavailable","freshness":"not_probed"},{"key":"dependencies_unavailable","label":"Parts that weren’t answering","about":[],"state":"ok","freshness":"not_probed"},{"key":"slowest_observed_read_hour","label":"Slowest hour for loading","about":[],"state":"unavailable","freshness":"not_probed"}],"claimStatus":"no_observations","checkedAt":"2026-10-26T12:00:00.000Z"}}
+[07:00:00.000] WARN: own pending uploads could not be read
+    service: "rora-backend"
+    verseId: 91
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Object.q.in (health-resource-boundaries.test.mjs:183:83)",
+        "at Module.listResourcesForVerse (verseResourceModel.js:362:87)",
+        "at listOwnPendingUploads (verseResourceService.js:599:31)",
+        "at Module.listResources (verseResourceService.js:577:13)",
+        "at <anonymous> (verseResourceController.js:49:20)",
+        "at <anonymous> (verseResourceController.js:40:14)"
+      ]
+    }
+[18:42:43.615] WARN: Removed role could not be cleared from a holder
+    service: "rora-backend"
+    verseId: 71
+    where: "verseRolesRoutes.clearHolder"
+    err: {
+      "type": "Error",
+      "code": "P0002",
+      "frames": []
+    }
+{"case":"held read failure","beforePending":1,"failedStatus":200,"failedPending":null,"emptyStatus":200,"emptyPending":[],"identicalBodies":false,"responseKeys":["ok","resources","nextCursor","meta","pendingMine","pendingMineState","viewer"]}
+ [31m×[39m docs/imac-review/health-resource-boundaries.test.mjs[2m > [22mIndependent c00 delta boundaries[2m > [22ma known check outside the selected window must not become never-checked[32m 18[2mms[22m[39m
+[31m   → expected 'never' to be 'stale' // Object.is equality[39m
+ [32m✓[39m docs/imac-review/health-resource-boundaries.test.mjs[2m > [22mIndependent c00 delta boundaries[2m > [22ma fresh in-window check remains current[32m 1[2mms[22m[39m
+ [32m✓[39m docs/imac-review/health-resource-boundaries.test.mjs[2m > [22mIndependent c00 delta boundaries[2m > [22ma held-upload read failure must be distinguishable from a successful empty result[32m 51[2mms[22m[39m
+{"case":"fallback timeout race","status":200,"outcome":{"state":"completed","applied":["roles_saved","removed_role_cleared_from_holders"],"notApplied":[]},"metadata":{"mute_note":"owner-only note","custom_role_previous":"curator","role_changed_by":7,"role_changed_at":"2026-10-25T23:42:43.636Z"}}
+{"case":"fallback reassignment race","status":200,"outcome":{"state":"completed","applied":["roles_saved","removed_role_cleared_from_holders"],"notApplied":[]},"metadata":{"mute_note":"owner-only note","custom_role_previous":"curator","role_changed_by":7,"role_changed_at":"2026-10-25T23:42:43.683Z"}}
+ [32m✓[39m docs/imac-review/governance-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mRPC refusal after governance save is partial; holder retains role[32m 39[2mms[22m[39m
+ [32m✓[39m docs/imac-review/governance-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22man empty RPC answer must not certify holder clearing[32m 6[2mms[22m[39m
+ [31m×[39m docs/imac-review/governance-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mremoving curator must preserve a timeout committed after holder enumeration[32m 13[2mms[22m[39m
+[31m   → expected undefined to be '2999-01-01T00:00:00.000Z' // Object.is equality[39m
+ [32m✓[39m docs/imac-review/governance-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mrole removal sees holders beyond a PostgREST 1000-row response cap[32m 21[2mms[22m[39m
+ [32m✓[39m docs/imac-review/governance-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mactorless events are system according to C6-S2-ACT[32m 1[2mms[22m[39m
+ [32m✓[39m docs/imac-review/governance-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mkick refusal includes the reason promised by C6-S2-GOV-RANK[32m 12[2mms[22m[39m
+ [32m✓[39m docs/imac-review/governance-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mresource-created technical events stay out of authored Activity[32m 0[2mms[22m[39m
+ [31m×[39m docs/imac-review/governance-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mfallback role clear preserves a concurrent reassignment after its fresh read[32m 4[2mms[22m[39m
+[31m   → expected undefined to be 'helper' // Object.is equality[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m docs/imac-review/governance-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mremoving curator must preserve a timeout committed after holder enumeration
+[31m[1mAssertionError[22m: expected undefined to be '2999-01-01T00:00:00.000Z' // Object.is equality[39m
+
+[32m- Expected:[39m
+"2999-01-01T00:00:00.000Z"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m docs/imac-review/governance-boundaries.test.mjs:[2m221:49[22m[39m
+    [90m219|[39m     [34mexpect[39m([34mrow[39m([32m"CURATOR"[39m)[33m.[39mmetadata[33m.[39mcustom_role)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m220|[39m     process.stdout.write(JSON.stringify({case:"fallback timeout race",…
+    [90m221|[39m     expect(row("CURATOR").metadata.muted_until).toBe("2999-01-01T00:00…
+    [90m   |[39m                                                 [31m^[39m
+    [90m222|[39m   })[33m;[39m
+    [90m223|[39m   test("role removal sees holders beyond a PostgREST 1000-row response…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/imac-review/governance-boundaries.test.mjs[2m > [22mindependent server-review boundaries[2m > [22mfallback role clear preserves a concurrent reassignment after its fresh read
+[31m[1mAssertionError[22m: expected undefined to be 'helper' // Object.is equality[39m
+
+[32m- Expected:[39m
+"helper"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m docs/imac-review/governance-boundaries.test.mjs:[2m272:49[22m[39m
+    [90m270|[39m     process.stdout.write(JSON.stringify({case:"fallback reassignment r…
+    [90m271|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m272|[39m     [34mexpect[39m([34mrow[39m([32m"CURATOR"[39m)[33m.[39mmetadata[33m.[39mcustom_role)[33m.[39m[34mtoBe[39m([32m"helper"[39m)[33m;[39m
+    [90m   |[39m                                                 [31m^[39m
+    [90m273|[39m   })[33m;[39m
+    [90m274|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/imac-review/health-resource-boundaries.test.mjs[2m > [22mIndependent c00 delta boundaries[2m > [22ma known check outside the selected window must not become never-checked
+[31m[1mAssertionError[22m: expected 'never' to be 'stale' // Object.is equality[39m
+
+Expected: [32m"stale"[39m
+Received: [31m"never"[39m
+
+[36m [2m❯[22m docs/imac-review/health-resource-boundaries.test.mjs:[2m166:45[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m8 passed[39m[22m[90m (11)[39m
+[2m   Start at [22m 18:42:39
+[2m   Duration [22m 4.28s[2m (transform 4.93s, setup 0ms, import 7.60s, tests 171ms, environment 0ms)[22m
+

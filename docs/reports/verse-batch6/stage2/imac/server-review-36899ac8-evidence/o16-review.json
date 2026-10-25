@@ -1,0 +1,97 @@
+{
+  "staticScan": [
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/cp-live-facts.md",
+      "matches": {
+        "url": 0,
+        "jwt": 0,
+        "private_key": 0,
+        "signed_url": 0,
+        "database_url": 0
+      }
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/o16/s3-catalog-results.json",
+      "matches": {
+        "url": 0,
+        "jwt": 0,
+        "private_key": 0,
+        "signed_url": 0,
+        "database_url": 0
+      }
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/o16/followup-results.json",
+      "matches": {
+        "url": 0,
+        "jwt": 0,
+        "private_key": 0,
+        "signed_url": 0,
+        "database_url": 0
+      }
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/o16/schema-results.json",
+      "matches": {
+        "url": 0,
+        "jwt": 0,
+        "private_key": 0,
+        "signed_url": 0,
+        "database_url": 0
+      }
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/o16/bundle-results.json",
+      "matches": {
+        "url": 0,
+        "jwt": 0,
+        "private_key": 0,
+        "signed_url": 0,
+        "database_url": 0
+      }
+    }
+  ],
+  "retainedSessionReceipts": [
+    {
+      "file": "s3-catalog-results.json",
+      "startedAt": "2026-10-25T23:29:16.935Z",
+      "readOnly": "on",
+      "keys": [
+        "startedAt",
+        "readOnly",
+        "result"
+      ]
+    },
+    {
+      "file": "followup-results.json",
+      "startedAt": "2026-10-25T23:31:40.320Z",
+      "readOnly": "on",
+      "keys": [
+        "startedAt",
+        "readOnly",
+        "result"
+      ]
+    },
+    {
+      "file": "schema-results.json",
+      "startedAt": "2026-10-25T23:26:21.653Z",
+      "readOnly": "on",
+      "keys": [
+        "startedAt",
+        "readOnly",
+        "result"
+      ]
+    },
+    {
+      "file": "bundle-results.json",
+      "startedAt": "2026-10-25T23:28:06.764Z",
+      "readOnly": "on",
+      "keys": [
+        "startedAt",
+        "readOnly",
+        "result"
+      ]
+    }
+  ],
+  "limits": "Read-only source and sanitized artifacts reviewed; no live re-run, no credentials opened. Five sessions are reported, four JSON session receipts are retained."
+}

@@ -1,0 +1,103 @@
+{
+  "reviewed": "36899ac82be656929034b1633b3201b1f01f3ea4",
+  "base": "c00ed65547704e1667e40c4a3dece763d81294a5",
+  "includes": "eeab17524b6c925e67b3f6a71bcb2e0d6a3caa0d",
+  "changedFiles": [
+    "backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.rollback.sql",
+    "backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql",
+    "backend-logic/scripts/sql/B6S2_2026-10-26_verse_custom_role_identity.rollback.sql",
+    "backend-logic/scripts/sql/B6S2_2026-10-26_verse_custom_role_identity.sql",
+    "backend-logic/tests/channelHubMultiAttachmentPgProof.mjs",
+    "backend-logic/tests/helpers/pgRestSubset.mjs",
+    "backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs",
+    "backend-logic/tests/verseB6S2CommandPanelWritesPgProof.mjs",
+    "backend-logic/tests/verseB6S2Governance.test.mjs",
+    "backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs",
+    "backend-logic/tests/verseCustomRoleIdentityPgProof.mjs",
+    "backend-logic/verseArch/channelHub/send/reliableSendModel.js",
+    "backend-logic/verseArch/controlPlane/ownerAuditService.js",
+    "backend-logic/verseArch/governance/verseRolesRoutes.js",
+    "backend-logic/verseArch/operationalTelemetry/operationalHealthDiagnostics.js",
+    "backend-logic/verseArch/platformHeartbeat/platformHeartbeatReader.js",
+    "backend-logic/verseArch/resources/verseResourceService.js",
+    "backend-logic/verseArch/verseModel.js",
+    "backend-logic/verseArch/verseService.js",
+    "docs/batch6/agent-context/server.md",
+    "docs/reports/verse-batch6/contracts.md",
+    "docs/reports/verse-batch6/index.md",
+    "docs/reports/verse-batch6/stage2/evidence/o16/bundle-results.json",
+    "docs/reports/verse-batch6/stage2/evidence/o16/bundle.mjs",
+    "docs/reports/verse-batch6/stage2/evidence/o16/followup-results.json",
+    "docs/reports/verse-batch6/stage2/evidence/o16/followup.mjs",
+    "docs/reports/verse-batch6/stage2/evidence/o16/ro-client.mjs",
+    "docs/reports/verse-batch6/stage2/evidence/o16/s3-catalog-results.json",
+    "docs/reports/verse-batch6/stage2/evidence/o16/s3-catalog.mjs",
+    "docs/reports/verse-batch6/stage2/evidence/o16/schema-probe.mjs",
+    "docs/reports/verse-batch6/stage2/evidence/o16/schema-results.json",
+    "docs/reports/verse-batch6/stage2/evidence/s2-cp09-panel-writes-pgproof.txt",
+    "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn4-tests.txt",
+    "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn5-tests.txt",
+    "docs/reports/verse-batch6/stage2/evidence/s2-sr-d55-role-identity-pgproof.txt",
+    "docs/reports/verse-batch6/stage2/evidence/s2-w2-multi-attachment-pgproof.txt",
+    "docs/reports/verse-batch6/stage2/server/cp-facts-code.md",
+    "docs/reports/verse-batch6/stage2/server/cp-live-facts.md",
+    "docs/reports/verse-batch6/stage2/server/cp-r2-turn4.md",
+    "docs/reports/verse-batch6/stage2/server/cp-r2-turn5.md",
+    "docs/reports/verse-batch6/stage2/server/migrations-stage2.md",
+    "shared/contracts/verseCommandPanel/v1/fixtures/health.summary.fine.json",
+    "shared/contracts/verseCommandPanel/v1/fixtures/health.summary.outage.json",
+    "shared/contracts/verseCommandPanel/v1/fixtures/health.summary.stale.json",
+    "shared/contracts/verseCommandPanel/v1/fixtures/members.refused.not-active.json",
+    "shared/contracts/verseCommandPanel/v1/fixtures/resources.list.owner.json",
+    "shared/contracts/verseCommandPanel/v1/fixtures/resources.list.pending-unavailable.json",
+    "shared/legal/release.json"
+  ],
+  "sql": [
+    {
+      "path": "backend-logic/scripts/sql/B6S2_2026-10-26_verse_custom_role_identity.sql",
+      "sha256": "ef15dec2e54ac1d70087be675ec7810dfe23797a3c84481fd7fe65aa5a8106d0"
+    },
+    {
+      "path": "backend-logic/scripts/sql/B6S2_2026-10-26_verse_custom_role_identity.rollback.sql",
+      "sha256": "0ee8223425b132474cee5a480efaf7f93116d82970728a2fceefe95b375dc8fd"
+    },
+    {
+      "path": "backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql",
+      "sha256": "4c0c76cf5704bd20f598ea499d49d3e58fd6294773fc636bcb55f974a12fa777"
+    },
+    {
+      "path": "backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.rollback.sql",
+      "sha256": "69d4f820e05aa205aa63bb53df70d4d32078bb2372de7fc9dc594b328db3ca6e"
+    }
+  ],
+  "sourceEquality": {
+    "backend-logic/package.json": true,
+    "backend-logic/package-lock.json": true,
+    "rora-frontend/src": true,
+    "rora-frontend/ios": true,
+    "rora-frontend/android": true,
+    "rora-admin-portal": true
+  },
+  "activationAllowed": false,
+  "pglite": "0.5.11",
+  "changedLegalBindings": [
+    {
+      "file": "backend-logic/verseArch/resources/verseResourceService.js",
+      "claimed": "77bdfc44043ff8e6269110e222d877ed375655239a5da5975eb72dcb1408202d",
+      "actual": "77bdfc44043ff8e6269110e222d877ed375655239a5da5975eb72dcb1408202d",
+      "match": true
+    },
+    {
+      "file": "backend-logic/verseArch/verseModel.js",
+      "claimed": "64dab1c5378d18c163c08d7333b377a44ab5a422c8987d6642b2183506ab3aa3",
+      "actual": "64dab1c5378d18c163c08d7333b377a44ab5a422c8987d6642b2183506ab3aa3",
+      "match": true
+    },
+    {
+      "file": "backend-logic/verseArch/verseService.js",
+      "claimed": "8a4ea39f54a4b832b92eb3921b00ef7da9113f956e8ee807ea5423aef1e30c2b",
+      "actual": "8a4ea39f54a4b832b92eb3921b00ef7da9113f956e8ee807ea5423aef1e30c2b",
+      "match": true
+    }
+  ]
+}
