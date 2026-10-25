@@ -138,7 +138,8 @@ export default function ReaderPhoneLayout({
     data-reader-surface="true" data-reader-layout={layout} data-recipe="reader" data-field-reveal="contained"
     data-design-bound={resolvedDesignStyle ? 'true' : undefined} data-works-state={worksState}>
     <header className="rd-chrome">
-      {activeWork && !compose && <ReaderPhoneBack onBack={actions.closeWork} />}
+      {/* Every page but the home has a < before the title (owner, 25 Oct). */}
+      {!compose && !atRoot && <ReaderPhoneBack onBack={activeWork ? actions.closeWork : goHome} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
       {activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
       {activeWork && !compose && capabilities.canManageWorks && <ReaderWorkOptions work={activeWork} onEdit={actions.beginCompose}

@@ -95,7 +95,8 @@ export default function ReaderInkArchiveRoot({
   // title is gone — the title itself is now the identity.
   const renderChrome = () => (
     <div className="rd-chrome">
-      {isPhone && activeWork && !compose && <ReaderPhoneBack onBack={actions.closeWork} />}
+      {/* Every page but the home has a < before the title (owner, 25 Oct). */}
+      {isPhone && !compose && !atHome && <ReaderPhoneBack onBack={activeWork ? actions.closeWork : () => window.history.back()} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
       {isPhone && activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
       {isPhone && activeWork && !compose && capabilities.canManageWorks && <ReaderWorkOptions work={activeWork} onEdit={actions.beginCompose}

@@ -45,7 +45,7 @@
 .ch-phone-chrome button, .ch-phone-floor-head > button { display: grid; place-items: center; width: 44px; padding: 0; flex: 0 0 44px; }
 /* The Command Panel button: the same centred 44px circle in every Verse. */
 .ch-phone-chrome .ch-phone-menu { height: 44px; border: 1px solid var(--sbw-line-strong); border-radius: 50%; background: var(--sbw-panel); }
-.ch-phone-title { text-align: start; font-family: var(--chdz-verse-title-font, var(--sbw-font-domain)); color: var(--chdz-verse-title-color, var(--sbw-text)); font-size: 23px; line-height: 1.2; }
+.ch-phone-title { text-align: start; font-family: var(--chdz-verse-title-font, var(--sbw-font-domain)); color: var(--chdz-verse-title-color, var(--sbw-text)); font-size: 28px; line-height: 1.2; }
 .ch-phone-floor-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px 4px; gap: 8px; }
 .ch-phone-floor-head h1 { margin: 0; font: 600 28px/1.2 var(--sbw-font-ui); }
 .ch-phone-floor { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px 20px 24px; background: var(--sbw-wall); }
@@ -305,3 +305,7 @@
   display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0;
 }
 .rora-verse-runtime:has(.ch-phone) .v-sheet-checkbox { min-height: 44px; display: flex; align-items: center; }
+
+/* Stage 2 (owner, 25 Oct): a < before the title on every page but the floor. */
+.ch-phone-chrome:has(> .ch-phone-back) { grid-template-columns: 36px minmax(0, 1fr) 44px; column-gap: 6px; padding-inline-start: 6px; }
+.ch-phone-chrome .ch-phone-back { width: 36px; min-width: 36px; flex-basis: 36px; height: 44px; border: 0; background: transparent; color: var(--sbw-text); }

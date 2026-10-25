@@ -204,8 +204,11 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     pendingFocusRef.current = "[data-showcase-destination-heading]";
     setComposer(null);
     navigate({ section: key, workId: null });
+    // A phone's sections never carry a series filter: Works is every work,
+    // Series opens on its index, and only the wall shows both (owner, 25 Oct).
+    if (phone && seriesKey !== "all") void applySeriesFilter("all", null, { replace: true });
     resetScroll();
-  }, [navigate, resetScroll, setComposer]);
+  }, [navigate, resetScroll, setComposer, phone, seriesKey, applySeriesFilter]);
 
   const openCompose = useCallback((seed = null, invoker = null) => {
     if ((!seed && !canPublish) || (seed && !canEdit)) return;
@@ -547,7 +550,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     data-design-bound={designStyle ? "true" : undefined} style={designStyle || undefined}
     data-field-reveal={phone ? "contained" : undefined}
     data-hang={!phone && setupVisible && !layoutOwnsSetup ? "true" : undefined}>
-    {phone && <ShowcasePhoneFrame model={model} emitIntent={emitIntent} />}
+    {phone && <ShowcasePhoneFrame model={model} emitIntent={emitIntent} layoutId={layoutId} />}
     {sc.pendingManagement && <div className="sw-management-pending" role="status">
       <span>A work change is awaiting confirmation.</span>
       <button type="button" className="sw-iconbtn" aria-label="Check work change" onClick={async () => {

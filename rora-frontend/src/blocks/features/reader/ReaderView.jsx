@@ -665,7 +665,7 @@ export default function ReaderView({
           with this Verse's colours. It stays mounted with the work, so its
           entries are already there when it opens. */}
       {canDiscuss && phoneReading ? <NativeWorkDiscussion iconButtons coordinate={discussion}
-        sheet={{ open: discussionOpen, onClose: () => setDiscussionOpen(false), returnFocus: discussTriggerRef, verseTitle }}
+        sheet={{ open: discussionOpen, onClose: () => setDiscussionOpen(false), returnFocus: () => discussTriggerRef.current, verseTitle }}
         renderComment={(entry, props) => (
           <ReaderDiscussionEntry iconButtons entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} />
         )} /> : null}

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import useModalFocus from "../../../main/mobile/useModalFocus.js";
+import useShowcaseFullZoom from "./useShowcaseFullZoom.js";
 // SHOWCASE — Work detail: a gallery INSPECTION surface.
 //
 // Round 2 recomposition. The artwork takes the dominant share of the canvas and
@@ -54,15 +55,20 @@ function VisibilityTag({ visibility }) {
   return null;
 }
 
-// The whole work on black, nothing else on the screen (owner, 24 Oct). Back,
-// Escape or the close control return to the work; focus goes back to Full.
+// The whole work on black, nothing else on the screen (owner, 24 Oct), and it
+// zooms (25 Oct: useShowcaseFullZoom.js). Back, Escape or the close control
+// return to the work; focus goes back to Full.
 function ShowcaseFullView({ work, src, onClose, returnFocus }) {
   const panel = useRef(null);
+  const stage = useRef(null);
   useDismissLayer(true, onClose);
   useModalFocus({ active: true, containerRef: panel, onEscape: onClose, returnFocus: () => returnFocus?.current || null });
+  useShowcaseFullZoom(stage);
   return (
-    <div ref={panel} className="sw-fullview" role="dialog" aria-modal="true" aria-label={`${work.title}, full screen`}>
-      <ProtectedImage src={src} alt={work.title} {...workImageSizing(work.image)} />
+    <div ref={panel} className="sw-fullview" role="dialog" aria-modal="true" aria-label={`${work.title}, full screen. Pinch or double tap to zoom.`}>
+      <div ref={stage} className="sw-fullview-stage">
+        <ProtectedImage src={src} alt={work.title} draggable={false} {...workImageSizing(work.image)} />
+      </div>
       <button type="button" className="sw-fullview-close" aria-label="Close full screen" onClick={onClose}>
         <X size={20} aria-hidden="true" />
       </button>
@@ -199,7 +205,7 @@ export default function ShowcaseWorkView({
             ) : null}
             {work.viewCount > 0 ? (
               <>
-                <span className="sep" />
+                {mediumYearLine(work) || work.series || (showVisibility && !isPublic) ? <span className="sep" /> : null}
                 <span className="views">
                   <Eye size={12} strokeWidth={1.8} aria-hidden="true" />
                   {work.viewCount} view{work.viewCount === 1 ? "" : "s"}
@@ -264,7 +270,7 @@ export default function ShowcaseWorkView({
       {/* The discussion belongs to this exact Work and sits beneath the whole
           composition, so it never competes with the Story above the fold. */}
       {discussion?.available ? <ShowcaseDiscussion coordinate={discussion} notice={discussionNotice}
-        sheet={phone ? { open: discussionOpen, onClose: () => setDiscussionOpen(false), returnFocus: discussTriggerRef, verseTitle } : undefined} /> : null}
+        sheet={phone ? { open: discussionOpen, onClose: () => setDiscussionOpen(false), returnFocus: () => discussTriggerRef.current, verseTitle } : undefined} /> : null}
       {phone && fullOpen && heroSrc ? <ShowcaseFullView work={work} src={heroSrc} onClose={() => setFullOpen(false)} returnFocus={fullTriggerRef} /> : null}
     </div>
   );

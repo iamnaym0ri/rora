@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ArrowLeft, Ellipsis, PencilLine, Send as Share, Star, Trash2 } from 'lucide-react';
+import { ChevronLeft, Ellipsis, Layers, PencilLine, Send as Share, Star, Trash2 } from 'lucide-react';
 import ShowcaseDialog from './ShowcaseDialog.jsx';
 import VerseCommandIcon from '../../verseCommandIcon.jsx';
 import { useNavigate } from 'react-router';
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
+import { SHOWCASE_LAYOUT } from './showcaseLayoutCatalog.js';
 
 // Behaviour over the existing host/roots. The wall projection dresses every
 // part of this frame; it owns no authority, transport or parallel route state.
@@ -29,7 +30,7 @@ function WorkOptions({ model }) {
   </>;
 }
 
-export default function ShowcasePhoneFrame({ model, emitIntent }) {
+export default function ShowcasePhoneFrame({ model, emitIntent, layoutId }) {
   const navigate = useNavigate();
   const atRoot = !model.workId && !model.composer && model.section === 'wall' && model.seriesKey === 'all';
   // Back steps one page toward the wall and stops there: Exit Verse in the
@@ -44,9 +45,14 @@ export default function ShowcasePhoneFrame({ model, emitIntent }) {
     else if (model.isPublic) navigate('/main');
   };
   useDismissLayer(true, back, atHome);
+  // Every page but the home has a < before the Verse title, the same step as
+  // Back and the edge swipe (owner, 25 Oct). A Promenade series room also
+  // offers All rooms here, at the Command Panel button's height.
+  const room = layoutId === SHOWCASE_LAYOUT.PROMENADE && model.section === 'series' && model.seriesKey !== 'all' && !model.workId && !model.composer;
   return <header className="sw-phone-chrome">
-    {model.isPublic && <button type="button" aria-label={atRoot ? 'Back to Main' : 'Back'} onClick={back}><ArrowLeft size={20} aria-hidden="true" /></button>}
+    {(model.isPublic || !atRoot) && <button type="button" className="sw-phone-back" aria-label={atRoot ? 'Back to Main' : 'Back'} onClick={back}><ChevronLeft size={28} strokeWidth={2} aria-hidden="true" /></button>}
     <span className="sw-phone-title">{model.verseName}</span>
+    {room && <button type="button" className="sw-phone-pill" onClick={() => model.selectSeries(null)}><Layers size={18} aria-hidden="true" />All rooms</button>}
     <WorkOptions model={model} />
     {model.isPublic
       ? model.canShare && <button type="button" aria-label="Share wall" onClick={() => void model.shareWall()}><Share size={20} aria-hidden="true" /></button>

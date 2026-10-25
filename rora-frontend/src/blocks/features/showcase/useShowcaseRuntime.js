@@ -212,8 +212,8 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
 
   // A series filter is a server query, not a client slice, so a filtered view is
   // complete across the whole Verse rather than only across loaded works.
-  const applySeriesFilter = useCallback(async (nextKey, label) => {
-    navigate({ seriesKey: nextKey, workId: null });
+  const applySeriesFilter = useCallback(async (nextKey, label, { replace = false } = {}) => {
+    navigate({ seriesKey: nextKey, workId: null }, { replace });
     if (!ready) return;
     const request = beginCollectionRequest();
     setLoading(true);

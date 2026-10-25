@@ -19,8 +19,9 @@
     flex: none; background: var(--rdz-mast-bg, var(--rd-bg));
   }
   :is(.rd-ink, .rd-reader-phone) .rd-chrome > .nm { grid-column: 1; grid-row: 1; width: 100%; text-align: start; margin: 0; font-family: var(--rora-font-display, var(--rd-italic)); white-space: normal; overflow-wrap: anywhere; }
-  .rd.rd-reader-phone .rd-chrome > .nm { font-size: 19px; line-height: 1.25; }
-  .rd.rd-ink .rd-chrome > .nm { font-size: 25px; }
+  /* Every Verse header names its Verse at 28px (owner, 25 Oct). */
+  .rd.rd-reader-phone .rd-chrome > .nm { font-size: 28px; line-height: 1.2; }
+  .rd.rd-ink .rd-chrome > .nm { font-size: 28px; line-height: 1.2; }
   /* The Command Panel button: the same centred 44px circle in every Verse. */
   .rd-phone-menu {
     box-sizing: border-box; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
@@ -297,6 +298,12 @@
   }
   .rd-discussion-sheet .main-mobile-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 0 12px; }
   .rd-discussion-sheet .main-mobile-sheet-footer { flex: none; padding-top: 8px; background: var(--rd-sheet-bg); }
+  /* An empty discussion's words sit in the middle of the sheet (owner, 25 Oct). */
+  .rd-discussion-sheet .main-mobile-sheet-body { display: flex; flex-direction: column; }
+  .rd-discussion-sheet .main-mobile-sheet-body > section:not(:has(.rd-thread)) {
+    flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  }
+  .rd-discussion-sheet .main-mobile-sheet-body > section:not(:has(.rd-thread)) > p { margin: 0; color: var(--rdz-discussion-dim, var(--rd-dim)); }
   :is(.rd-ink, .rd-reader-phone) .rd-discussion-sheet .rora-native-compose { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 0; }
   :is(.rd-ink, .rd-reader-phone) .rd-discussion-sheet .rora-native-compose > :not(textarea, button[type="submit"]) { flex-basis: 100%; }
   :is(.rd-ink, .rd-reader-phone) .rd-discussion-sheet .rora-native-compose textarea {

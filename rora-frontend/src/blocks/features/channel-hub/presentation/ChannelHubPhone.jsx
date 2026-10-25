@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BookMarked, ChevronRight, FolderOpen, Hash, Search, Users, X, RotateCcw, ChevronDown } from 'lucide-react';
+import { BookMarked, ChevronLeft, ChevronRight, FolderOpen, Hash, Search, Users, X, RotateCcw, ChevronDown } from 'lucide-react';
 import VerseCommandIcon from '../../verseCommandIcon.jsx';
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
 import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
@@ -150,6 +150,9 @@ export default function ChannelHubPhone({ rootRef, session, model, layoutId, des
   return <section ref={rootRef} className={`sbw ch-phone ch-phone-${mode}`} style={designStyle || undefined}
     data-phone-layout={mode} data-phone-view={inChannel ? 'channel' : 'floor'} data-field-reveal="contained">
     <header className="ch-phone-chrome">
+      {/* Every page but the floor has a < before the title, the same step as
+          Back and the edge swipe (owner, 25 Oct). */}
+      {!atHome && <button type="button" className="ch-phone-back" aria-label="Back" onClick={back}><ChevronLeft size={28} strokeWidth={2} aria-hidden="true" /></button>}
       <span className="ch-phone-title">{domain.name}</span>
       <button type="button" className="ch-phone-menu" aria-label="Open Verse menu" onClick={() => onOpenCommand?.()}><VerseCommandIcon /></button>
     </header>
