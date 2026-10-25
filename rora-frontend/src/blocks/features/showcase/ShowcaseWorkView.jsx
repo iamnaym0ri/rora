@@ -1,6 +1,7 @@
-import { useState } from "react";
-import ShowcaseDialog from "./presentation/ShowcaseDialog.jsx";
+import { useRef, useState } from "react";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import useDismissLayer from "../../../platform/useDismissLayer.js";
+import useModalFocus from "../../../main/mobile/useModalFocus.js";
 // SHOWCASE — Work detail: a gallery INSPECTION surface.
 //
 // Round 2 recomposition. The artwork takes the dominant share of the canvas and
@@ -17,7 +18,7 @@ import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 
 import {
   ArrowLeft, Send as Share2, PencilLine, Star, FileText, File, Link2, Newspaper,
-  Image as ImageIcon, ExternalLink, Lock, Trash2, Users, Ellipsis,
+  Image as ImageIcon, ExternalLink, Lock, Trash2, Users, MessageCircle, Maximize2, X,
 } from "lucide-react";
 import { Eye } from "lucide-react";
 import { workImageOrientation, workImageSizing, workImageSrc, workImageUnavailableReason } from "./showcaseImage.js";
@@ -53,6 +54,22 @@ function VisibilityTag({ visibility }) {
   return null;
 }
 
+// The whole work on black, nothing else on the screen (owner, 24 Oct). Back,
+// Escape or the close control return to the work; focus goes back to Full.
+function ShowcaseFullView({ work, src, onClose, returnFocus }) {
+  const panel = useRef(null);
+  useDismissLayer(true, onClose);
+  useModalFocus({ active: true, containerRef: panel, onEscape: onClose, returnFocus: () => returnFocus?.current || null });
+  return (
+    <div ref={panel} className="sw-fullview" role="dialog" aria-modal="true" aria-label={`${work.title}, full screen`}>
+      <ProtectedImage src={src} alt={work.title} {...workImageSizing(work.image)} />
+      <button type="button" className="sw-fullview-close" aria-label="Close full screen" onClick={onClose}>
+        <X size={20} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 export default function ShowcaseWorkView({
   work,
   phone = false,
@@ -71,11 +88,16 @@ export default function ShowcaseWorkView({
   backLabel = "Back to wall",
   discussion = null,
   discussionNotice = "",
+  // The Verse's name heads the phone's discussion sheet, as in Reader.
+  verseTitle = "",
   // A root whose standing chrome already owns the page's h1 (the Cabinet
   // masthead) demotes this title so the document keeps one logical order.
   headingLevel = 1,
 }) {
-  const [manageOpen, setManageOpen] = useState(false);
+  const [discussionOpen, setDiscussionOpen] = useState(false);
+  const [fullOpen, setFullOpen] = useState(false);
+  const discussTriggerRef = useRef(null);
+  const fullTriggerRef = useRef(null);
   const WorkHeading = headingLevel === 2 ? "h2" : "h1";
   if (!work) return null;
   const heroSrc = workImageSrc(work.image);
@@ -85,10 +107,10 @@ export default function ShowcaseWorkView({
 
   return (
     <div className="sw-work" data-role="showcase-workview">
-      {phone ? <div className="sw-phone-work-actions">
-        {onShare && <button type="button" aria-label="Share work" onClick={() => onShare(work)}><Share2 size={20} aria-hidden="true" /></button>}
-        {(canEdit || canFeature) && <button type="button" aria-label="Manage work" onClick={() => setManageOpen(true)}><Ellipsis size={20} aria-hidden="true" /></button>}
-      </div> : <div className="sw-wv-bar">
+      {/* On a phone the work leads the page: its Share, discussion and Full
+          circles sit beside its title, and the owner's Manage lives in the
+          Verse header (ShowcasePhoneFrame.jsx), as in Reader. */}
+      {phone ? null : <div className="sw-wv-bar">
         <button type="button" className="sw-wv-back" onClick={() => onBack && onBack()}>
           <ArrowLeft size={15} strokeWidth={1.9} aria-hidden="true" /> {backLabel}
         </button>
@@ -123,13 +145,6 @@ export default function ShowcaseWorkView({
           </button>
         ) : null}
       </div>}
-      {phone && manageOpen && <ShowcaseDialog title="Manage work" sheet onClose={() => setManageOpen(false)}>
-        <div className="sw-phone-task-list">
-          {canEdit && onEdit && <button type="button" onClick={() => { setManageOpen(false); onEdit(work); }}><PencilLine size={20} aria-hidden="true" />Edit work</button>}
-          {canFeature && onToggleFeature && <button type="button" onClick={() => { setManageOpen(false); onToggleFeature(work); }}><Star size={20} aria-hidden="true" />{work.featured ? 'Remove from featured' : 'Feature work'}</button>}
-          {canEdit && onDelete && <button type="button" onClick={() => { setManageOpen(false); onDelete(work); }}><Trash2 size={20} aria-hidden="true" />Delete work</button>}
-        </div>
-      </ShowcaseDialog>}
 
       <div className="sw-wv-grid" data-orient={orientation || undefined}>
         {/* The artwork owns the canvas. Its frame follows the piece's own
@@ -156,7 +171,24 @@ export default function ShowcaseWorkView({
           {work.featured ? (
             <div className="lead"><span className="sw-seldot"><span className="d" />Featured work</span></div>
           ) : null}
-          <WorkHeading data-showcase-work-heading tabIndex={-1}>{work.title}</WorkHeading>
+          {phone ? (
+            <div className="sw-wv-titlerow">
+              <WorkHeading data-showcase-work-heading tabIndex={-1}>{work.title}</WorkHeading>
+              <div className="sw-wv-actions" role="group" aria-label="Work actions">
+                {onShare && <button type="button" className="sw-wv-circle" aria-label="Share work" onClick={() => onShare(work)}>
+                  <Share2 size={16} aria-hidden="true" />
+                </button>}
+                {discussion?.available && <button ref={discussTriggerRef} type="button" className="sw-wv-circle" aria-label="Open discussion"
+                  aria-haspopup="dialog" onClick={() => setDiscussionOpen(true)}>
+                  <MessageCircle size={16} aria-hidden="true" />
+                </button>}
+                {heroSrc && <button ref={fullTriggerRef} type="button" className="sw-wv-circle" aria-label="View full screen"
+                  aria-haspopup="dialog" onClick={() => setFullOpen(true)}>
+                  <Maximize2 size={16} aria-hidden="true" />
+                </button>}
+              </div>
+            </div>
+          ) : <WorkHeading data-showcase-work-heading tabIndex={-1}>{work.title}</WorkHeading>}
           {phone && work.artist?.displayName && <p className="sw-phone-byline">{work.artist.displayName}</p>}
           <div className="sw-wv-line">
             {mediumYearLine(work) ? <span>{mediumYearLine(work)}</span> : null}
@@ -231,7 +263,9 @@ export default function ShowcaseWorkView({
 
       {/* The discussion belongs to this exact Work and sits beneath the whole
           composition, so it never competes with the Story above the fold. */}
-      {discussion?.available ? <ShowcaseDiscussion coordinate={discussion} notice={discussionNotice} /> : null}
+      {discussion?.available ? <ShowcaseDiscussion coordinate={discussion} notice={discussionNotice}
+        sheet={phone ? { open: discussionOpen, onClose: () => setDiscussionOpen(false), returnFocus: discussTriggerRef, verseTitle } : undefined} /> : null}
+      {phone && fullOpen && heroSrc ? <ShowcaseFullView work={work} src={heroSrc} onClose={() => setFullOpen(false)} returnFocus={fullTriggerRef} /> : null}
     </div>
   );
 }

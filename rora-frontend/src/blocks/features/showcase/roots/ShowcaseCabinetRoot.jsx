@@ -621,7 +621,9 @@ export default function ShowcaseCabinetRoot({ model }) {
       );
     }
     if (model.section === "about") return <div className="sc-pad"><ShowcaseAboutDestination model={model} headingLevel={2} /></div>;
-    return model.phone && model.section === "wall" ? <ShowcasePhoneHome model={model} layout="cabinet" /> : (
+    return model.phone && model.section === "wall" ? <ShowcasePhoneHome model={model} layout="cabinet" empty={
+      <ShowcaseEmptyBoard className="sc-eb" state={showcaseAbsence(model)} headingLevel={2}
+        {...catalogueEmptyCopy(model, showcaseAbsence(model), () => model.selectSeries(null))} />} /> : (
       <CabinetCatalogue
         model={model}
         stacked={stacked}
@@ -692,7 +694,9 @@ export default function ShowcaseCabinetRoot({ model }) {
           </button>
         ))}
         <span className="sc-sp" />
-        {stacked ? (
+        {/* Not on a phone (owner, 24 Oct): the strip there is its sections
+            alone, and a series still opens from Series. */}
+        {stacked && !model.phone ? (
           <button ref={indexTriggerRef} type="button" className="sw-ghostbtn sc-indexbtn"
             aria-label="Index and filters" aria-expanded={indexOpen} onClick={openIndex}><Filter size={model.phone ? 20 : 14} aria-hidden="true" />{model.phone ? null : "Index & filters"}</button>
         ) : null}

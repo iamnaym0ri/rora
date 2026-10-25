@@ -219,7 +219,13 @@ function Destination({ model }) {
   if (model.section === "series") return <Series model={model} />;
   if (model.section === "materials") return <ShowcaseMaterialsDestination model={model} />;
   if (model.section === "about") return <ShowcaseAboutDestination model={model} />;
-  return model.phone ? <ShowcasePhoneHome model={model} layout="home-rail" /> : <Wall model={model} />;
+  return model.phone ? <ShowcasePhoneHome model={model} layout="home-rail" empty={<ShowcaseCollectionEmpty model={model}
+    icon={model.seriesKey !== "all" ? Layers : LayoutGrid}
+    title={model.seriesKey !== "all" ? "No works in this series" : Number(model.stats.works) > 0 ? "No works available" : "No works on view yet"}
+    body={model.seriesKey !== "all" ? "Choose another series to explore the collection."
+      : Number(model.stats.works) > 0 ? "There are no works available to view here."
+        : model.canPublish ? "Hang your first piece and it will lead this wall." : "The artist’s works will appear here."}
+    action="New work" />} /> : <Wall model={model} />;
 }
 
 export default function ShowcaseHomeRailRoot({ model }) {

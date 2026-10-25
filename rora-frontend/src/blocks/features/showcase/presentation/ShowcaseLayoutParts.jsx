@@ -447,6 +447,7 @@ export function ShowcaseStageGate({ model, children, workHeadingLevel = 1 }) {
       onOpenResource={model.openResource}
       discussion={model.discussion}
       discussionNotice={model.isPublic ? "Sign in to this Verse to join the discussion." : ""}
+      verseTitle={model.verseName}
     />;
   }
   if (model.worksError) return <div className="sw-empty">

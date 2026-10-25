@@ -617,7 +617,9 @@ export default function ShowcasePromenadeRoot({ model }) {
     if (model.section === "about") {
       return <div className="sp-room-canvas" data-showcase-scroll-owner><div className="sp-pad"><ShowcaseAboutDestination model={model} /></div></div>;
     }
-    return model.phone ? <div className="sp-room-canvas" data-showcase-scroll-owner><ShowcasePhoneHome model={model} layout="promenade" /></div>
+    return model.phone ? <div className="sp-room-canvas" data-showcase-scroll-owner><ShowcasePhoneHome model={model} layout="promenade" empty={
+      <ShowcaseEmptyBoard className="sp-eb" state={showcaseAbsence(model)} headingLevel={2}
+        {...wallEmptyCopy(model, showcaseAbsence(model), () => model.selectSeries(null))} />} /></div>
       : <PromenadeWall model={model} stacked={stacked} />;
   }
 
