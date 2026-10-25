@@ -2,6 +2,10 @@
 
 ## Android
 
+**Current — Stage 2 revision 2, 25 Oct:** branch `android/verse-b6-s2`, taken over at `28178d0ad6d9c6d3d4bc1fa037dd62d1b5c34359`. [Context](../../batch6/agent-context/android.md), [CP-00 takeover/build/preservation](stage2/android/cp00-takeover.md), [CP-02 experience skeleton](stage2/command-panel-experience.md), [verification](stage2/android/cp00-evidence/verification.json). No product delta. All 1,181 APK entry payloads, including 152 public assets, reproduce installed s2-r10b; account 30 / 0 drafts / 0 actions and session/storage unchanged; no install or touch. CP-00 and CP-02 in_progress. iMac catch-up #773 and coordinator parity directive remain; no issue fix or new acceptance claimed. MAIN UI TOUCHED: none. Next real parity/contracts input; no empty continuation requested.
+
+**Historical Stage 1 candidate record (22 Oct; retained evidence, not the current next task):**
+
 Resume: [agent context](../../batch6/agent-context/android.md). **Corrected client-candidate** product `d2a386cc1e86b3756e73cd0c338a97115ddad068`; final docs/evidence commit is in the relay handoff. [Aesthetic correction report](android/unit-f-aesthetic-2026-10-22.md), [78-check receipt](android/evidence/unit-f-aesthetic/verification.json), [source equality](android/evidence/unit-f-aesthetic/source-verification.json), [installed artifact](android/evidence/unit-f-aesthetic/installed-artifact.json), [ledger](ledger.md).
 
 I6-F-AESTHETIC-01: removed CSS-state mirror; Aesthetic consumes the existing publisher state through VerseNav. Two client files only; Main/platform/native/backend/recipe/Studio trees equal prior candidate1a41e696. Existing legal binding only; activationfalse. All #718 corrections CLOSED by iMac#728, legacy geometry retired. Carry all unchanged proof. Six browser delta cases and shell compatibility case pass; three unchanged lint warnings, mandatory17/18/9603 passes. Old Phase2 scaffold fails its unchanged history-count assertion before reaching keyboard; no product repair taken from it.

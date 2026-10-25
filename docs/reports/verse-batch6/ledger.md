@@ -42,3 +42,12 @@ MAIN UI TOUCHED: none in Unit F. Entire B6 approved UI differences are owner Q5,
 History: [Unit A/source map](android/source-map.md), [Unit B](android/unit-b-ready-2026-10-21.md), [Unit C](android/unit-c-finish-2026-10-21.md), [Unit D](android/unit-d-complete-2026-10-21.md), [D/E final](android/unit-de-final-2026-10-21.md). Earlier freeze findings are superseded by the green17/18/9603 gate; no pending freeze request is being concealed.
 
 Final Android preservation:12→6drafts,0actions. Exact unchanged TTL cleanup reproduces fullafterjournal; allsixsurvivors/session/push retained. See expiry-proof.json and preservation.json. Ordinarycandidate82d1779a remainsinstalled; no combinedR/owneracceptance.
+
+## Stage 2 revision 2 checkpoints — 25 Oct 2026
+
+Stage 1 rows above are historical evidence. Current Stage 2 status is tracked below and in the coordinator-owned [canonical register](stage2/command-panel-register.md). This turn changes no Stage 1 requirement or canonical LG/UX product state.
+
+| ID | Status | Exact source | Review | Fixture / platform coverage | Installed / physically observed / owner accepted | Remaining limitation |
+|---|---|---|---|---|---|---|
+| CP-00 | In progress; Android takeover/build/preservation complete | Build/base 28178d0ad6d9c6d3d4bc1fa037dd62d1b5c34359; documentation source in this report's handoff; product 23ca4254 unchanged | iMac catch-up #773 pending; no new verdict | C/I gates 17 files / 18 / 9603; all 1,181 APK entry payloads equal installed; Android read-only preservation | No new install; installed s2-r10b freshly identified; account 30/session/storage unchanged; no touch or new owner acceptance | Coordinator parity directive and iMac verdict required; [report](stage2/android/cp00-takeover.md) |
+| CP-02 | In progress; task/disclosure skeleton prepared | Same documentation source; [map](stage2/command-panel-experience.md) | No design/contract/phone review yet | 34 page families, 136 tier rows, 150 canonical IDs validated; no prototype fixture run | Not implemented/installed/observed/accepted | Expand grouped editor cases; contracts/fixtures; connected prototype after parity; design gate remains |

@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    "observation",
+    "js-inspection"
+  ],
+  "beforeAt": "2026-10-25T21:28:23.353Z",
+  "afterAt": "2026-10-25T21:28:35.802Z",
+  "accountIdsBefore": [
+    "30"
+  ],
+  "accountIdsAfter": [
+    "30"
+  ],
+  "sameRoute": true,
+  "draftsBefore": 0,
+  "draftsAfter": 0,
+  "actionsBefore": 0,
+  "actionsAfter": 0,
+  "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+  "journalEqual": true,
+  "rowsEqual": true,
+  "localStorageCount": 16,
+  "localStorageEqual": true,
+  "cookieCount": 3,
+  "cookieValuesEqual": true,
+  "cookieStoreEqual": true,
+  "scriptsEqual": true,
+  "focusedBefore": "BODY",
+  "focusedAfter": "BODY",
+  "viewportScaleBefore": 1,
+  "viewportScaleAfter": 1,
+  "signerPackageId": "c786ac4e",
+  "installedApkSha256": "30cc6af7af22c073f6db416e8e2fcdb482f8953f50dabe971781cbf4aa497ceb",
+  "lockReleased": true,
+  "forwardsAfter": null,
+  "inputActions": 0,
+  "installs": 0
+}
