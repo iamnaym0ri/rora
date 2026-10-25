@@ -1,0 +1,189 @@
+{
+  "at": "2026-10-25T23:11:47.412Z",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/reading-room-0?section=archive&work=9001",
+  "fixture": true,
+  "scale": "1",
+  "textSizeAdjust": "100%",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "offsetTop": 0
+  },
+  "header": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 79.1875,
+    "top": 48,
+    "right": 414,
+    "bottom": 127.1875,
+    "left": 0
+  },
+  "title": "Daylight Rooms",
+  "font": "28px",
+  "titleBox": {
+    "x": 48,
+    "y": 54,
+    "width": 137.53125,
+    "height": 67.1875,
+    "top": 54,
+    "right": 185.53125,
+    "bottom": 121.1875,
+    "left": 48
+  },
+  "fragments": [
+    {
+      "x": 48,
+      "y": 54.296875,
+      "width": 105.30078125,
+      "height": 33,
+      "top": 54.296875,
+      "right": 153.30078125,
+      "bottom": 87.296875,
+      "left": 48
+    },
+    {
+      "x": 48,
+      "y": 87.890625,
+      "width": 86.59765625,
+      "height": 33,
+      "top": 87.890625,
+      "right": 134.59765625,
+      "bottom": 120.890625,
+      "left": 48
+    }
+  ],
+  "back": {
+    "x": 2,
+    "y": 65.59375,
+    "width": 44,
+    "height": 44,
+    "top": 65.59375,
+    "right": 46,
+    "bottom": 109.59375,
+    "left": 2
+  },
+  "glyph": {
+    "x": 10,
+    "y": 73.59375,
+    "width": 28,
+    "height": 28,
+    "top": 73.59375,
+    "right": 38,
+    "bottom": 101.59375,
+    "left": 10
+  },
+  "menu": {
+    "x": 358,
+    "y": 65.59375,
+    "width": 44,
+    "height": 44,
+    "top": 65.59375,
+    "right": 402,
+    "bottom": 109.59375,
+    "left": 358
+  },
+  "paper": {
+    "x": 191.53125,
+    "y": 65.59375,
+    "width": 110.46875,
+    "height": 44,
+    "top": 65.59375,
+    "right": 302,
+    "bottom": 109.59375,
+    "left": 191.53125
+  },
+  "options": {
+    "x": 308,
+    "y": 65.59375,
+    "width": 44,
+    "height": 44,
+    "top": 65.59375,
+    "right": 352,
+    "bottom": 109.59375,
+    "left": 308
+  },
+  "edgeHits": [
+    true,
+    true
+  ],
+  "outer": {
+    "x": 0,
+    "y": 0,
+    "overflow": 0
+  },
+  "controls": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 2,
+        "y": 65.59375,
+        "width": 44,
+        "height": 44,
+        "top": 65.59375,
+        "right": 46,
+        "bottom": 109.59375,
+        "left": 2
+      }
+    },
+    {
+      "label": null,
+      "text": "Ink",
+      "rect": {
+        "x": 195.53125,
+        "y": 69.59375,
+        "width": 42.453125,
+        "height": 36,
+        "top": 69.59375,
+        "right": 237.984375,
+        "bottom": 105.59375,
+        "left": 195.53125
+      }
+    },
+    {
+      "label": null,
+      "text": "Paper",
+      "rect": {
+        "x": 240.984375,
+        "y": 69.59375,
+        "width": 57.015625,
+        "height": 36,
+        "top": 69.59375,
+        "right": 298,
+        "bottom": 105.59375,
+        "left": 240.984375
+      }
+    },
+    {
+      "label": "Work options",
+      "text": "",
+      "rect": {
+        "x": 308,
+        "y": 65.59375,
+        "width": 44,
+        "height": 44,
+        "top": 65.59375,
+        "right": 352,
+        "bottom": 109.59375,
+        "left": 308
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 358,
+        "y": 65.59375,
+        "width": 44,
+        "height": 44,
+        "top": 65.59375,
+        "right": 402,
+        "bottom": 109.59375,
+        "left": 358
+      }
+    }
+  ]
+}

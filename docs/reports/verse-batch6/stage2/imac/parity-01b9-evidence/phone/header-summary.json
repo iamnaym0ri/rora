@@ -1,0 +1,303 @@
+{
+  "checks": [
+    {
+      "layout": "night-margins",
+      "scales": [
+        {
+          "scale": 100,
+          "height": 148.1875,
+          "font": "28px",
+          "checks": {
+            "44ptBack": true,
+            "bothAddedEdgesHit": true,
+            "noOuterPanOrOverflow": true,
+            "titleWithinHeader": true,
+            "textActuallyGrows": true,
+            "noViewportZoom": true
+          }
+        },
+        {
+          "scale": 130,
+          "height": 168.65625,
+          "font": "36.399998px",
+          "checks": {
+            "44ptBack": true,
+            "bothAddedEdgesHit": true,
+            "noOuterPanOrOverflow": true,
+            "titleWithinHeader": true,
+            "textActuallyGrows": true,
+            "noViewportZoom": true
+          }
+        },
+        {
+          "scale": 200,
+          "height": 282.375,
+          "font": "56px",
+          "checks": {
+            "44ptBack": true,
+            "bothAddedEdgesHit": true,
+            "noOuterPanOrOverflow": true,
+            "titleWithinHeader": true,
+            "textActuallyGrows": true,
+            "noViewportZoom": true
+          }
+        }
+      ],
+      "restored100ExactlyEqual": true,
+      "nativeAddedEdgeBack": {
+        "target": {
+          "origin": "capacitor://b6-reader-fixture.local",
+          "x": 45,
+          "y": 87.59375,
+          "back": {
+            "x": 2,
+            "y": 65.59375,
+            "width": 44,
+            "height": 44,
+            "top": 65.59375,
+            "right": 46,
+            "bottom": 109.59375,
+            "left": 2
+          },
+          "hit": true
+        },
+        "after": {
+          "route": "/verse/night-margins?section=archive",
+          "readerWork": false,
+          "hubBack": false,
+          "showcaseBack": false,
+          "outer": 0
+        }
+      }
+    },
+    {
+      "layout": "reading-room-0",
+      "scales": [
+        {
+          "scale": 100,
+          "height": 79.1875,
+          "font": "28px",
+          "checks": {
+            "44ptBack": true,
+            "bothAddedEdgesHit": true,
+            "noOuterPanOrOverflow": true,
+            "titleWithinHeader": true,
+            "textActuallyGrows": true,
+            "noViewportZoom": true
+          }
+        },
+        {
+          "scale": 130,
+          "height": 107.65625,
+          "font": "36.399998px",
+          "checks": {
+            "44ptBack": true,
+            "bothAddedEdgesHit": true,
+            "noOuterPanOrOverflow": true,
+            "titleWithinHeader": true,
+            "textActuallyGrows": true,
+            "noViewportZoom": true
+          }
+        },
+        {
+          "scale": 200,
+          "height": 209.375,
+          "font": "56px",
+          "checks": {
+            "44ptBack": true,
+            "bothAddedEdgesHit": true,
+            "noOuterPanOrOverflow": true,
+            "titleWithinHeader": true,
+            "textActuallyGrows": true,
+            "noViewportZoom": true
+          }
+        }
+      ],
+      "restored100ExactlyEqual": true,
+      "nativeAddedEdgeBack": {
+        "target": {
+          "origin": "capacitor://b6-reader-fixture.local",
+          "x": 45,
+          "y": 87.59375,
+          "back": {
+            "x": 2,
+            "y": 65.59375,
+            "width": 44,
+            "height": 44,
+            "top": 65.59375,
+            "right": 46,
+            "bottom": 109.59375,
+            "left": 2
+          },
+          "hit": true
+        },
+        "after": {
+          "route": "/verse/reading-room-0?section=archive",
+          "readerWork": false,
+          "hubBack": false,
+          "showcaseBack": false,
+          "outer": 0
+        }
+      }
+    },
+    {
+      "layout": "broadsheet-0",
+      "scales": [
+        {
+          "scale": 100,
+          "height": 139.1875,
+          "font": "28px",
+          "checks": {
+            "44ptBack": true,
+            "bothAddedEdgesHit": true,
+            "noOuterPanOrOverflow": true,
+            "titleWithinHeader": true,
+            "textActuallyGrows": true,
+            "noViewportZoom": true
+          }
+        },
+        {
+          "scale": 130,
+          "height": 167.65625,
+          "font": "36.399998px",
+          "checks": {
+            "44ptBack": true,
+            "bothAddedEdgesHit": true,
+            "noOuterPanOrOverflow": true,
+            "titleWithinHeader": true,
+            "textActuallyGrows": true,
+            "noViewportZoom": true
+          }
+        },
+        {
+          "scale": 200,
+          "height": 339.375,
+          "font": "56px",
+          "checks": {
+            "44ptBack": true,
+            "bothAddedEdgesHit": true,
+            "noOuterPanOrOverflow": true,
+            "titleWithinHeader": true,
+            "textActuallyGrows": true,
+            "noViewportZoom": true
+          }
+        }
+      ],
+      "restored100ExactlyEqual": true,
+      "nativeAddedEdgeBack": {
+        "target": {
+          "origin": "capacitor://b6-reader-fixture.local",
+          "x": 45,
+          "y": 87.59375,
+          "back": {
+            "x": 2,
+            "y": 65.59375,
+            "width": 44,
+            "height": 44,
+            "top": 65.59375,
+            "right": 46,
+            "bottom": 109.59375,
+            "left": 2
+          },
+          "hit": true
+        },
+        "after": {
+          "route": "/verse/broadsheet-0?section=archive",
+          "readerWork": false,
+          "hubBack": false,
+          "showcaseBack": false,
+          "outer": 0
+        }
+      }
+    },
+    {
+      "recipe": "hub",
+      "back": {
+        "x": 2,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 46,
+        "bottom": 98,
+        "left": 2
+      },
+      "edges": [
+        true,
+        true
+      ],
+      "nativeAddedEdgeBack": {
+        "target": {
+          "origin": "capacitor://b6-reader-fixture.local",
+          "x": 45,
+          "y": 76,
+          "back": {
+            "x": 2,
+            "y": 54,
+            "width": 44,
+            "height": 44,
+            "top": 54,
+            "right": 46,
+            "bottom": 98,
+            "left": 2
+          },
+          "hit": true
+        },
+        "after": {
+          "route": "/verse/foundry-switchboard/messages",
+          "readerWork": false,
+          "hubBack": false,
+          "showcaseBack": false,
+          "outer": 0
+        }
+      }
+    },
+    {
+      "recipe": "showcase",
+      "back": {
+        "x": 4,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 48,
+        "bottom": 98,
+        "left": 4
+      },
+      "edges": [
+        true,
+        true
+      ],
+      "nativeAddedEdgeBack": {
+        "target": {
+          "origin": "capacitor://b6-reader-fixture.local",
+          "x": 47,
+          "y": 76,
+          "back": {
+            "x": 4,
+            "y": 54,
+            "width": 44,
+            "height": 44,
+            "top": 54,
+            "right": 48,
+            "bottom": 98,
+            "left": 4
+          },
+          "hit": true
+        },
+        "after": {
+          "route": "/verse/gallery-promenade-whitecube-owner-v2",
+          "readerWork": false,
+          "hubBack": false,
+          "showcaseBack": false,
+          "outer": 0
+        }
+      }
+    }
+  ],
+  "readingRoom100MatchesPriorPhone782": {
+    "header": true,
+    "titleBox": true,
+    "paper": true
+  }
+}

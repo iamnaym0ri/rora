@@ -1,0 +1,117 @@
+{
+  "at": "2026-10-25T23:13:00.613Z",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/foundry-switchboard/messages?room=1001&channel=2010",
+  "fixture": true,
+  "scale": "1",
+  "textSizeAdjust": "auto",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "offsetTop": 0
+  },
+  "header": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 56,
+    "top": 48,
+    "right": 414,
+    "bottom": 104,
+    "left": 0
+  },
+  "title": "Kiln Assembly",
+  "font": "28px",
+  "titleBox": {
+    "x": 48,
+    "y": 59.203125,
+    "width": 304,
+    "height": 33.59375,
+    "top": 59.203125,
+    "right": 352,
+    "bottom": 92.796875,
+    "left": 48
+  },
+  "fragments": [
+    {
+      "x": 48,
+      "y": 60.5,
+      "width": 176.11097717285156,
+      "height": 31,
+      "top": 60.5,
+      "right": 224.11097717285156,
+      "bottom": 91.5,
+      "left": 48
+    }
+  ],
+  "back": {
+    "x": 2,
+    "y": 54,
+    "width": 44,
+    "height": 44,
+    "top": 54,
+    "right": 46,
+    "bottom": 98,
+    "left": 2
+  },
+  "glyph": {
+    "x": 10,
+    "y": 62,
+    "width": 28,
+    "height": 28,
+    "top": 62,
+    "right": 38,
+    "bottom": 90,
+    "left": 10
+  },
+  "menu": {
+    "x": 358,
+    "y": 54,
+    "width": 44,
+    "height": 44,
+    "top": 54,
+    "right": 402,
+    "bottom": 98,
+    "left": 358
+  },
+  "edgeHits": [
+    true,
+    true
+  ],
+  "outer": {
+    "x": 0,
+    "y": 0,
+    "overflow": 0
+  },
+  "controls": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 2,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 46,
+        "bottom": 98,
+        "left": 2
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    }
+  ]
+}

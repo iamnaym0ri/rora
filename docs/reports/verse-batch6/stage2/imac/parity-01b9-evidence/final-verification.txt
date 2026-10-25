@@ -1,0 +1,43 @@
+{
+ "ok": true,
+ "activated": "com.rorasocial.app"
+}
+{
+  "at": "2026-10-25T23:18:15.882Z",
+  "beforeAt": "2026-10-25T23:08:39.031Z",
+  "checks": {
+    "sameAuthenticatedAccount": true,
+    "countsUnchanged": false,
+    "wholeJournalUnchanged": false,
+    "allRowsUnchanged": false,
+    "durableUnchanged": false,
+    "pushUnchanged": true,
+    "ordinaryOrigin": true,
+    "safeFeed": false,
+    "keyboardDismissed": true
+  },
+  "pass": false,
+  "account": 28,
+  "counts": {
+    "drafts": 3,
+    "actions": 3,
+    "mutations": 0
+  },
+  "journalSha256": "eaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070",
+  "retainedRows": 6,
+  "workingEqualsDurable": true,
+  "path": "/profile/iamnaym0ri",
+  "origin": "capacitor://app.rorasocial.com",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "vvHeight": 896,
+    "offsetTop": 0
+  },
+  "privateInputsRetainedOutsideGit": true
+}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/cp00-parity-artifacts/phone/verify-final.py", line 6, in <module>
+    (E/'preservation-receipt.json').write_text(json.dumps(r,indent=2));print(json.dumps(r,indent=2));assert r['pass']
+AssertionError

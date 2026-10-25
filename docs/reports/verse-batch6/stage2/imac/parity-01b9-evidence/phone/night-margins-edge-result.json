@@ -1,0 +1,25 @@
+{
+  "target": {
+    "origin": "capacitor://b6-reader-fixture.local",
+    "x": 45,
+    "y": 87.59375,
+    "back": {
+      "x": 2,
+      "y": 65.59375,
+      "width": 44,
+      "height": 44,
+      "top": 65.59375,
+      "right": 46,
+      "bottom": 109.59375,
+      "left": 2
+    },
+    "hit": true
+  },
+  "after": {
+    "route": "/verse/night-margins?section=archive",
+    "readerWork": false,
+    "hubBack": false,
+    "showcaseBack": false,
+    "outer": 0
+  }
+}

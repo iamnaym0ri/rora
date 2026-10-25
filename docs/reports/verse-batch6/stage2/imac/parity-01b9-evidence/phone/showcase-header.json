@@ -1,0 +1,332 @@
+{
+  "at": "2026-10-25T23:13:38.986Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/gallery-promenade-whitecube-owner-v2",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BODY",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 414,
+      "h": 896,
+      "bottom": 896
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".sw-phone-chrome",
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "w": 414,
+        "h": 57,
+        "bottom": 105
+      },
+      "text": "White Cube promenade V2",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 56,
+      "scrollHeight": 56,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(234, 238, 242)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".sw-phone-title",
+      "rect": {
+        "x": 50,
+        "y": 59.203125,
+        "w": 252,
+        "h": 33.59375,
+        "bottom": 92.796875
+      },
+      "text": "White Cube promenade V2",
+      "clientWidth": 252,
+      "scrollWidth": 356,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 34,
+      "scrollHeight": 34,
+      "inert": false,
+      "font": "Space Grotesk, Segoe UI, system-ui, sans-serif",
+      "fontSize": "28px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".sp-phone-island",
+      "rect": {
+        "x": 37,
+        "y": 798,
+        "w": 340,
+        "h": 56,
+        "bottom": 854
+      },
+      "text": "Now showingWall",
+      "clientWidth": 338,
+      "scrollWidth": 338,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 54,
+      "scrollHeight": 54,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "color(srgb 0.952941 0.960784 0.968627 / 0.88)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "White Cube promenade V2 Rooms5The wallTidewrack No. 3Featured workTidewrack No. 3Mara ValeOil on linen \u00b7 2024Tidewrack17 viewsStoryA study o",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 4,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Manage work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 308,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 274,
+        "y": 408.671875,
+        "w": 36,
+        "h": 36,
+        "bottom": 444.671875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open discussion",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 318,
+        "y": 408.671875,
+        "w": 36,
+        "h": 36,
+        "bottom": 444.671875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "View full screen",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 362,
+        "y": 408.671875,
+        "w": 36,
+        "h": 36,
+        "bottom": 444.671875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Press Linklink",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 795.8125,
+        "w": 382,
+        "h": 60.859375,
+        "bottom": 856.671875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Sections, now showing Wall",
+      "text": "Now showingWall",
+      "placeholder": null,
+      "rect": {
+        "x": 37,
+        "y": 798,
+        "w": 340,
+        "h": 56,
+        "bottom": 854
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Fixture 100%",
+      "text": "100%",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 776,
+        "w": 94.5,
+        "h": 44,
+        "bottom": 820
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Fixture 130%",
+      "text": "130%",
+      "placeholder": null,
+      "rect": {
+        "x": 110.5,
+        "y": 776,
+        "w": 94.5,
+        "h": 44,
+        "bottom": 820
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Fixture 200%",
+      "text": "200%",
+      "placeholder": null,
+      "rect": {
+        "x": 209,
+        "y": 776,
+        "w": 94.5,
+        "h": 44,
+        "bottom": 820
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Next fixture",
+      "placeholder": null,
+      "rect": {
+        "x": 307.5,
+        "y": 776,
+        "w": 94.5,
+        "h": 44,
+        "bottom": 820
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

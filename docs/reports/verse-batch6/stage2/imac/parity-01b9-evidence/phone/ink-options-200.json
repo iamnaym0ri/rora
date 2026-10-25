@@ -1,0 +1,599 @@
+{
+  "at": "2026-10-25T23:14:25.275Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/night-margins",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BUTTON",
+    "label": "Close Work options",
+    "rect": {
+      "x": 316.21875,
+      "y": 446.234375,
+      "w": 78.78125,
+      "h": 44,
+      "bottom": 490.234375
+    }
+  },
+  "fixture": true,
+  "textScale": "200%",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rd-chrome",
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "w": 414,
+        "h": 282.375,
+        "bottom": 330.375
+      },
+      "text": "Night MarginsInkPaperWork optionsEdit workRemove from FeaturedArchive workDelete workArchiveSavedReferencesCurator New work Share",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 281,
+      "scrollHeight": 281,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgb(19, 24, 32)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rd-chrome .nm",
+      "rect": {
+        "x": 6,
+        "y": 117,
+        "w": 396,
+        "h": 134.375,
+        "bottom": 251.375
+      },
+      "text": "Night Margins",
+      "clientWidth": 396,
+      "scrollWidth": 396,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 134,
+      "scrollHeight": 134,
+      "inert": true,
+      "font": "Source Serif Pro, Georgia, serif",
+      "fontSize": "56px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rd-phone-paper",
+      "rect": {
+        "x": 48,
+        "y": 54,
+        "w": 179.8125,
+        "h": 55,
+        "bottom": 109
+      },
+      "text": "InkPaper",
+      "clientWidth": 178,
+      "scrollWidth": 178,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 53,
+      "scrollHeight": 53,
+      "inert": true,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgb(25, 28, 32)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Skip to the archiveNight MarginsInkPaperWork optionsEdit workRemove from FeaturedArchive workDelete workArchiveSavedReferencesCurator New wo",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-ink",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Skip to the archiveNight MarginsInkPaperWork optionsEdit workRemove from FeaturedArchive workDelete workArchiveSavedReferencesCurator New wo",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgb(13, 16, 20)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 330.375,
+        "w": 414,
+        "h": 531.625,
+        "bottom": 862
+      },
+      "text": "EssaysThe shape of a quiet morningA short abstract introducing \u201cThe shape of a quiet morning\u201d.E. MarchettiJun 20, 20265 min readParagraph 1.",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 532,
+      "scrollHeight": 17301,
+      "inert": true,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": "[role=dialog]",
+      "rect": {
+        "x": 0,
+        "y": 428.4375,
+        "w": 414,
+        "h": 481.5625,
+        "bottom": 910
+      },
+      "text": "Work optionsEdit workRemove from FeaturedArchive workDelete work",
+      "clientWidth": 412,
+      "scrollWidth": 412,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 481,
+      "scrollHeight": 481,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "32px",
+      "bg": "rgb(20, 23, 27)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "label": null,
+      "text": "Skip to the archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": -68.5,
+        "w": 328.40625,
+        "h": 60.296875,
+        "bottom": -8.203125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 2,
+        "y": 59.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 103.5
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Ink",
+      "placeholder": null,
+      "rect": {
+        "x": 52,
+        "y": 58,
+        "w": 68.8125,
+        "h": 47,
+        "bottom": 105
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Paper",
+      "placeholder": null,
+      "rect": {
+        "x": 123.8125,
+        "y": 58,
+        "w": 100,
+        "h": 47,
+        "bottom": 105
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Work options",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 308,
+        "y": 59.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 103.5
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close Work options",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 316.21875,
+        "y": 446.234375,
+        "w": 78.78125,
+        "h": 44,
+        "bottom": 490.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit work",
+      "placeholder": null,
+      "rect": {
+        "x": 19,
+        "y": 522.03125,
+        "w": 376,
+        "h": 67.59375,
+        "bottom": 589.625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Remove from Featured",
+      "placeholder": null,
+      "rect": {
+        "x": 19,
+        "y": 597.625,
+        "w": 376,
+        "h": 109.1875,
+        "bottom": 706.8125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Archive work",
+      "placeholder": null,
+      "rect": {
+        "x": 19,
+        "y": 714.8125,
+        "w": 376,
+        "h": 67.59375,
+        "bottom": 782.40625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Delete work",
+      "placeholder": null,
+      "rect": {
+        "x": 19,
+        "y": 790.40625,
+        "w": 376,
+        "h": 67.59375,
+        "bottom": 858
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 59.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 103.5
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 263.375,
+        "w": 135.40625,
+        "h": 56,
+        "bottom": 319.375
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Saved",
+      "placeholder": null,
+      "rect": {
+        "x": 149.40625,
+        "y": 263.375,
+        "w": 103,
+        "h": 56,
+        "bottom": 319.375
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "References",
+      "placeholder": null,
+      "rect": {
+        "x": 254.40625,
+        "y": 263.375,
+        "w": 184,
+        "h": 56,
+        "bottom": 319.375
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Curator",
+      "placeholder": null,
+      "rect": {
+        "x": 440.40625,
+        "y": 263.375,
+        "w": 135.40625,
+        "h": 56,
+        "bottom": 319.375
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open discussion",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 224,
+        "y": 511.78125,
+        "w": 36,
+        "h": 36,
+        "bottom": 547.78125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Save work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 266,
+        "y": 511.78125,
+        "w": 36,
+        "h": 36,
+        "bottom": 547.78125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 308,
+        "y": 511.78125,
+        "w": 36,
+        "h": 36,
+        "bottom": 547.78125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Focus",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 511.78125,
+        "w": 36,
+        "h": 36,
+        "bottom": 547.78125
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 43,
+        "y": 860.1875,
+        "w": 187.203125,
+        "h": 40.296875,
+        "bottom": 900.484375
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Fixture 100%",
+      "text": "100%",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 731.21875,
+        "w": 120.984375,
+        "h": 88.78125,
+        "bottom": 820
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Fixture 130%",
+      "text": "130%",
+      "placeholder": null,
+      "rect": {
+        "x": 136.984375,
+        "y": 731.21875,
+        "w": 120.984375,
+        "h": 88.78125,
+        "bottom": 820
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Fixture 200%",
+      "text": "200%",
+      "placeholder": null,
+      "rect": {
+        "x": 261.96875,
+        "y": 731.21875,
+        "w": 120.984375,
+        "h": 88.78125,
+        "bottom": 820
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Next fixture",
+      "placeholder": null,
+      "rect": {
+        "x": 386.953125,
+        "y": 731.21875,
+        "w": 124.953125,
+        "h": 88.78125,
+        "bottom": 820
+      },
+      "disabled": false,
+      "inert": true
+    }
+  ]
+}
