@@ -1,0 +1,1980 @@
+{
+  "at": "2026-10-25T21:56:56.753Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/foundry-stage-forward-rail/messages",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BODY",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 414,
+      "h": 896,
+      "bottom": 896
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".ch-phone",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Kiln AssemblyChannelsPeopleMaterialReferencesShared observations 2A place for thoughtful conversation.TalkLELenaOct 21 \u00b7 01:41 UTCObservatio",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "14px",
+      "bg": "rgb(20, 18, 15)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".ch-phone-context-nav",
+      "rect": {
+        "x": 12,
+        "y": 108,
+        "w": 390,
+        "h": 40,
+        "bottom": 148
+      },
+      "text": "ChannelsPeopleMaterialReferences",
+      "clientWidth": 388,
+      "scrollWidth": 388,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 38,
+      "scrollHeight": 41,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "14px",
+      "bg": "color(srgb 0.917647 0.929412 0.952941 / 0.03)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".sbw-composer",
+      "rect": {
+        "x": 12,
+        "y": 752,
+        "w": 390,
+        "h": 102,
+        "bottom": 854
+      },
+      "text": "",
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 102,
+      "scrollHeight": 102,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "14px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Kiln AssemblyChannelsPeopleMaterialReferencesShared observations 2A place for thoughtful conversation.TalkLELenaOct 21 \u00b7 01:41 UTCObservatio",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "textarea",
+      "rect": {
+        "x": 17,
+        "y": 757,
+        "w": 380,
+        "h": 44,
+        "bottom": 801
+      },
+      "text": "",
+      "clientWidth": 380,
+      "scrollWidth": 380,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 44,
+      "scrollHeight": 44,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(32, 30, 27)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 16,
+        "y": 826.5,
+        "w": 1,
+        "h": 1,
+        "bottom": 827.5
+      },
+      "text": "",
+      "clientWidth": 1,
+      "scrollWidth": 85,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 1,
+      "scrollHeight": 20,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "11px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 6,
+        "y": 54,
+        "w": 36,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Channels",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 112,
+        "w": 98,
+        "h": 32,
+        "bottom": 144
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "People",
+      "placeholder": null,
+      "rect": {
+        "x": 114,
+        "y": 112,
+        "w": 84.421875,
+        "h": 32,
+        "bottom": 144
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Material",
+      "placeholder": null,
+      "rect": {
+        "x": 198.421875,
+        "y": 112,
+        "w": 91.21875,
+        "h": 32,
+        "bottom": 144
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "References",
+      "placeholder": null,
+      "rect": {
+        "x": 289.640625,
+        "y": 112,
+        "w": 108.34375,
+        "h": 32,
+        "bottom": 144
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Earlier messages",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 185,
+        "y": 240,
+        "w": 44,
+        "h": 44,
+        "bottom": 284
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 372.4996337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 414.6312255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 415.5887756347656,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 457.7203674316406
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 443.0933837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 485.2249755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 486.1825256347656,
+        "w": 174.2716064453125,
+        "h": 42.131561279296875,
+        "bottom": 528.3140869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 499.6871337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 541.8187255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 542.7762451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 584.9078369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 556.2808837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 598.4124755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 599.3699951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 641.5015869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 612.8746337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 655.0062255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 655.9637451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 698.0953369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 669.4683837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 711.5999755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 712.5574951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 754.6890869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 726.0621337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 768.1937255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 769.1512451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 811.2828369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 782.6558837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 824.7874755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 825.7449951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 867.8765869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 839.2496337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 881.3812255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 882.3387451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 924.4703369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 895.8433837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 937.9749755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 938.9324951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 981.0640869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 952.4371337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 994.5687255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 995.5262451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1037.6578369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1009.0308837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1051.1624755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1052.1199951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1094.2515869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1065.6246337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1107.7562255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1108.7137451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1150.8453369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1122.2183837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1164.3499755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1165.3074951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1207.4390869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1178.8121337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1220.9437255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1221.9012451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1264.0328369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1235.4058837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1277.5374755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1278.4949951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1320.6265869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1291.9996337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1334.1312255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1335.0887451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1377.2203369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1348.5933837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1390.7249755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1391.6824951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1433.8140869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1405.1871337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1447.3187255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1448.2762451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1490.4078369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1461.7808837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1503.9124755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1504.8699951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1547.0015869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1518.3746337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1560.5062255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1561.4637451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1603.5953369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1574.9683837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1617.0999755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1618.0574951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1660.1890869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1631.5621337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1673.6937255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1674.6512451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1716.7828369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1688.1558837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1730.2874755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1731.2449951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1773.3765869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1744.7496337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1786.8812255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1787.8387451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1829.9703369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1801.3433837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1843.4749755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1844.4324951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1886.5640869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1857.9371337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1900.0687255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1901.0262451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1943.1578369140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1914.5308837890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1956.6624755859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1957.6199951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 1999.7515869140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 1971.1246337890625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2013.2562255859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2014.2137451171875,
+        "w": 174.2716064453125,
+        "h": 42.1317138671875,
+        "bottom": 2056.345458984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2027.7183837890625,
+        "w": 174.2716064453125,
+        "h": 42.1317138671875,
+        "bottom": 2069.85009765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2070.8076171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2112.939208984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2084.31201171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2126.44384765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2127.4013671875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2169.532958984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2140.90576171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2183.03759765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2183.9951171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2226.126708984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2197.49951171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2239.63134765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2240.5888671875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2282.720458984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2254.09326171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2296.22509765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2297.1826171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2339.314208984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2310.68701171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2352.81884765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2353.7763671875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2395.907958984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2367.28076171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2409.41259765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2410.3701171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2452.501708984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2423.87451171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2466.00634765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2466.9638671875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2509.095458984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2480.46826171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2522.60009765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2523.5576171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2565.689208984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2537.06201171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2579.19384765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2580.1513671875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2622.282958984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2593.65576171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2635.78759765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2636.7451171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2678.876708984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2650.24951171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2692.38134765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2693.3388671875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2735.470458984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2706.84326171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2748.97509765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2749.9326171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2792.064208984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2763.43701171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2805.56884765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2806.5263671875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2848.657958984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2820.03076171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2862.16259765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2863.1201171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2905.251708984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2876.62451171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2918.75634765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2919.7138671875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 2961.845458984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2933.21826171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 2975.35009765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 2976.3076171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 3018.439208984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 3003.81201171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 3045.94384765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 3046.9013671875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 3089.032958984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit message",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 3089.990478515625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 3132.1220703125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Delete message",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 3133.07958984375,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 3175.211181640625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Retry image preview",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 233.09375,
+        "y": 3098.703125,
+        "w": 44,
+        "h": 44,
+        "bottom": 3142.703125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 3116.49951171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 3158.63134765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 3159.5888671875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 3201.720458984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Save image",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 3202.677978515625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 3244.8095703125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Retry image preview",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 233.09375,
+        "y": 3211.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 3255.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 3243.29638671875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 3285.42822265625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 3286.3857421875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 3328.517333984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Save image",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 3329.474853515625,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 3371.6064453125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 3315.59326171875,
+        "w": 174.2716064453125,
+        "h": 42.1318359375,
+        "bottom": 3357.72509765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 212.025634765625,
+        "y": 3358.6826171875,
+        "w": 174.2716064453125,
+        "h": 42.131591796875,
+        "bottom": 3400.814208984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "TEXTAREA",
+      "label": "Message Shared observations 2",
+      "text": "",
+      "placeholder": "Message Shared observations 2\u2026",
+      "rect": {
+        "x": 17,
+        "y": 757,
+        "w": 380,
+        "h": 44,
+        "bottom": 801
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Attach a file",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 17,
+        "y": 805,
+        "w": 44,
+        "h": 44,
+        "bottom": 849
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Choose a GIF",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 67,
+        "y": 805,
+        "w": 44,
+        "h": 44,
+        "bottom": 849
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 826.5,
+        "w": 1,
+        "h": 1,
+        "bottom": 827.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Send message",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": 805,
+        "w": 44,
+        "h": 44,
+        "bottom": 849
+      },
+      "disabled": true,
+      "inert": false
+    }
+  ]
+}

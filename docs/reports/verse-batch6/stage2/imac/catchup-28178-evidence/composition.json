@@ -1,0 +1,31 @@
+{
+  "clientSource": "28178d0ad6d9c6d3d4bc1fa037dd62d1b5c34359",
+  "iosSource": "f5ab428d58abaa08c1f09503ed2759e235772f55",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "sharedTree": "c44635123a56cf5c59729234e508e27a90c11e6f",
+  "fixtureZipSha256": "1faef80eeea21489d8e62fbfecdaad2c970334fb44b94d25f1339427c7600d33",
+  "host": "b6-reader-fixture.local",
+  "entitlementsEqualStage1": true,
+  "codesignStrict": true,
+  "profile": "isolated development fixture, real native app/keyboard/frame; API/notification writes blocked",
+  "ordinaryZipSha256": "da7f9d43d41470775a94426897ea57072df4683d26715219303e0cf6c32bb449",
+  "ordinaryHost": "app.rorasocial.com",
+  "ordinaryFixtureAbsent": true,
+  "ordinaryAssetCount": 152,
+  "ordinarySignerAndEntitlementsEqualStage1": true,
+  "ordinaryCodesignDeepStrict": true,
+  "buildLogs": {
+    "fixture-vite.log": "4688cb9ee9135c6b585790eda6fafe847fb2793eaeba8b903e690c2ecf91b045",
+    "fixture-xcode.log": "251cf26c97e6cfa42858e7bc7cefc0d11a457c11a1f635af0f1b37d5aea22663",
+    "mobile-build.log": "a74ec49ad213f33a1190178cabeb3310c2dc6e5fa6b1dcd9e3db7e6364525d0c",
+    "xcode-build.log": "c686808413a58731ab5a9f9beb51bb5b38027d69b31d9f8b52f4ca6a40449fbb",
+    "delta-tests.log": "79388fea0e1c4e9b06263965c6abfaa866fc0de36a7b06ca514b3d9426444052",
+    "command-gate.log": "3f56643b1184599d2d8c6ced5ddadf68bdf8554a7b74f954df8839a732bd9e8c"
+  },
+  "packagingOnlyGeneratedDelta": {
+    "path": "rora-frontend/ios/App/CapApp-SPM/Package.swift",
+    "change": "Capacitor resolved six local package paths through the reused exact-lockfile node_modules symlink. Same Capacitor package versions and dependency contents; no native app code edits.",
+    "sharedClientEdits": false,
+    "nativeAppCodeEdits": false
+  }
+}

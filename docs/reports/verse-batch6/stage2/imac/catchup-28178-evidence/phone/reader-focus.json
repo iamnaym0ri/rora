@@ -1,0 +1,315 @@
+{
+  "at": "2026-10-25T21:39:36.654Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/broadsheet-0/feed",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BUTTON",
+    "label": "Close focus",
+    "rect": {
+      "x": 358,
+      "y": 60,
+      "w": 36,
+      "h": 36,
+      "bottom": 96
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Daylight EditionInkPaperEditionSavedReferencesCuratorEssaysThe shape of a quiet morningA short abstract introducing \u201cThe shape of a quiet mo",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 187.1875,
+        "w": 414,
+        "h": 674.8125,
+        "bottom": 862
+      },
+      "text": "EssaysThe shape of a quiet morningA short abstract introducing \u201cThe shape of a quiet morning\u201d.Page 1 of 7E. MarchettiJun 20, 20265 min readP",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 675,
+      "scrollHeight": 675,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "[role=dialog]",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "EssaysThe shape of a quiet morningA short abstract introducing \u201cThe shape of a quiet morning\u201d.Page 1 of 7E. MarchettiJun 20, 20265 min readP",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(239, 233, 220)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 6,
+        "y": 65.59375,
+        "w": 36,
+        "h": 44,
+        "bottom": 109.59375
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Ink",
+      "placeholder": null,
+      "rect": {
+        "x": 195.53125,
+        "y": 69.59375,
+        "w": 42.453125,
+        "h": 36,
+        "bottom": 105.59375
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Paper",
+      "placeholder": null,
+      "rect": {
+        "x": 240.984375,
+        "y": 69.59375,
+        "w": 57.015625,
+        "h": 36,
+        "bottom": 105.59375
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Work options",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 308,
+        "y": 65.59375,
+        "w": 44,
+        "h": 44,
+        "bottom": 109.59375
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 65.59375,
+        "w": 44,
+        "h": 44,
+        "bottom": 109.59375
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edition",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 133.1875,
+        "w": 90.125,
+        "h": 44,
+        "bottom": 177.1875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Saved",
+      "placeholder": null,
+      "rect": {
+        "x": 104.125,
+        "y": 133.1875,
+        "w": 84.421875,
+        "h": 44,
+        "bottom": 177.1875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "References",
+      "placeholder": null,
+      "rect": {
+        "x": 190.546875,
+        "y": 133.1875,
+        "w": 116.265625,
+        "h": 44,
+        "bottom": 177.1875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Curator",
+      "placeholder": null,
+      "rect": {
+        "x": 308.8125,
+        "y": 133.1875,
+        "w": 93.203125,
+        "h": 44,
+        "bottom": 177.1875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 56,
+        "w": 44,
+        "h": 44,
+        "bottom": 100
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close focus",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 60,
+        "w": 36,
+        "h": 36,
+        "bottom": 96
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Previous page",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 114,
+        "w": 44,
+        "h": 44,
+        "bottom": 158
+      },
+      "disabled": true,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Next page",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 349.984375,
+        "y": 114,
+        "w": 44,
+        "h": 44,
+        "bottom": 158
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

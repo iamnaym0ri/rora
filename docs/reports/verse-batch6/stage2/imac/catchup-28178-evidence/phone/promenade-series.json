@@ -1,0 +1,271 @@
+{
+  "at": "2026-10-25T21:55:04.483Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/gallery-promenade-whitecube-owner-v2",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BODY",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 414,
+      "h": 896,
+      "bottom": 896
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".sw-phone-chrome",
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "w": 414,
+        "h": 57,
+        "bottom": 105
+      },
+      "text": "White Cube promenade V2",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 56,
+      "scrollHeight": 56,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(234, 238, 242)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".sw-phone-title",
+      "rect": {
+        "x": 50,
+        "y": 59.203125,
+        "w": 302,
+        "h": 33.59375,
+        "bottom": 92.796875
+      },
+      "text": "White Cube promenade V2",
+      "clientWidth": 302,
+      "scrollWidth": 356,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 34,
+      "scrollHeight": 34,
+      "inert": false,
+      "font": "Space Grotesk, Segoe UI, system-ui, sans-serif",
+      "fontSize": "28px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".sp-doorways",
+      "rect": {
+        "x": 16,
+        "y": 314.3125,
+        "w": 382,
+        "h": 338.140625,
+        "bottom": 652.453125
+      },
+      "text": "2Tidewrack2 works1Long Horizons1 work",
+      "clientWidth": 382,
+      "scrollWidth": 420,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 338,
+      "scrollHeight": 338,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".sp-phone-island",
+      "rect": {
+        "x": 37,
+        "y": 798,
+        "w": 340,
+        "h": 56,
+        "bottom": 854
+      },
+      "text": "Now showingSeries",
+      "clientWidth": 338,
+      "scrollWidth": 338,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 54,
+      "scrollHeight": 54,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "color(srgb 0.952941 0.960784 0.968627 / 0.88)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "White Cube promenade V2 Rooms5Rooms of workSeriesRooms of workA series is a name repeated on works \u2014 walk into one to see everything that ca",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 8,
+        "y": 54,
+        "w": 36,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "2Tidewrack2 works",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 314.3125,
+        "w": 200,
+        "h": 328.140625,
+        "bottom": 642.453125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "1Long Horizons1 work",
+      "placeholder": null,
+      "rect": {
+        "x": 236,
+        "y": 314.3125,
+        "w": 200,
+        "h": 328.140625,
+        "bottom": 642.453125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Next room",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 344,
+        "y": 425.3125,
+        "w": 44,
+        "h": 44,
+        "bottom": 469.3125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Sections, now showing Series",
+      "text": "Now showingSeries",
+      "placeholder": null,
+      "rect": {
+        "x": 37,
+        "y": 798,
+        "w": 340,
+        "h": 56,
+        "bottom": 854
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

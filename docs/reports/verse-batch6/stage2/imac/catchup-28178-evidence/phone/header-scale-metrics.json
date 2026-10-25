@@ -1,0 +1,317 @@
+[
+  {
+    "capture": "reader-header-normal",
+    "textScaleFixtureOnly": "",
+    "outer": {
+      "x": 0,
+      "y": 0
+    },
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "visibleHeight": 896,
+      "top": 0,
+      "scale": 1,
+      "cover": 0
+    },
+    "header": [
+      {
+        "selector": ".rd-chrome",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "w": 414,
+          "h": 79.1875,
+          "bottom": 127.1875
+        },
+        "text": "Daylight RoomsInkPaper",
+        "clientWidth": 414,
+        "scrollWidth": 414,
+        "scrollTop": 0,
+        "scrollLeft": 0,
+        "clientHeight": 79,
+        "scrollHeight": 79,
+        "inert": false,
+        "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "fontSize": "16px",
+        "bg": "rgb(230, 221, 203)",
+        "vars": {
+          "--verse-safe-top": "48px",
+          "--verse-safe-bottom": "34px",
+          "--mobile-keyboard-inset": "0px",
+          "--mobile-visible-height": "896px",
+          "--rd-bg": "#EFE9DC",
+          "--rdz-bg": "#EFE9DC"
+        }
+      },
+      {
+        "selector": ".rd-chrome .nm",
+        "rect": {
+          "x": 48,
+          "y": 54,
+          "w": 137.53125,
+          "h": 67.1875,
+          "bottom": 121.1875
+        },
+        "text": "Daylight Rooms",
+        "clientWidth": 138,
+        "scrollWidth": 138,
+        "scrollTop": 0,
+        "scrollLeft": 0,
+        "clientHeight": 67,
+        "scrollHeight": 67,
+        "inert": false,
+        "font": "Source Serif Pro, Georgia, serif",
+        "fontSize": "28px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "vars": {
+          "--verse-safe-top": "48px",
+          "--verse-safe-bottom": "34px",
+          "--mobile-keyboard-inset": "0px",
+          "--mobile-visible-height": "896px",
+          "--rd-bg": "#EFE9DC",
+          "--rdz-bg": "#EFE9DC"
+        }
+      },
+      {
+        "selector": ".rd-phone-paper",
+        "rect": {
+          "x": 191.53125,
+          "y": 65.59375,
+          "w": 110.46875,
+          "h": 44,
+          "bottom": 109.59375
+        },
+        "text": "InkPaper",
+        "clientWidth": 108,
+        "scrollWidth": 108,
+        "scrollTop": 0,
+        "scrollLeft": 0,
+        "clientHeight": 42,
+        "scrollHeight": 42,
+        "inert": false,
+        "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "fontSize": "16px",
+        "bg": "rgb(227, 221, 209)",
+        "vars": {
+          "--verse-safe-top": "48px",
+          "--verse-safe-bottom": "34px",
+          "--mobile-keyboard-inset": "0px",
+          "--mobile-visible-height": "896px",
+          "--rd-bg": "#EFE9DC",
+          "--rdz-bg": "#EFE9DC"
+        }
+      }
+    ]
+  },
+  {
+    "capture": "reader-header-130",
+    "textScaleFixtureOnly": "130%",
+    "outer": {
+      "x": 0,
+      "y": 0
+    },
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "visibleHeight": 896,
+      "top": 0,
+      "scale": 1,
+      "cover": 0
+    },
+    "header": [
+      {
+        "selector": ".rd-chrome",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "w": 414,
+          "h": 142.96875,
+          "bottom": 190.96875
+        },
+        "text": "Daylight RoomsInkPaper",
+        "clientWidth": 414,
+        "scrollWidth": 414,
+        "scrollTop": 0,
+        "scrollLeft": 0,
+        "clientHeight": 143,
+        "scrollHeight": 143,
+        "inert": false,
+        "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "fontSize": "20.799999px",
+        "bg": "rgb(230, 221, 203)",
+        "vars": {
+          "--verse-safe-top": "48px",
+          "--verse-safe-bottom": "34px",
+          "--mobile-keyboard-inset": "0px",
+          "--mobile-visible-height": "896px",
+          "--rd-bg": "#EFE9DC",
+          "--rdz-bg": "#EFE9DC"
+        }
+      },
+      {
+        "selector": ".rd-chrome .nm",
+        "rect": {
+          "x": 48,
+          "y": 54,
+          "w": 120.890625,
+          "h": 130.96875,
+          "bottom": 184.96875
+        },
+        "text": "Daylight Rooms",
+        "clientWidth": 121,
+        "scrollWidth": 121,
+        "scrollTop": 0,
+        "scrollLeft": 0,
+        "clientHeight": 131,
+        "scrollHeight": 131,
+        "inert": false,
+        "font": "Source Serif Pro, Georgia, serif",
+        "fontSize": "36.399998px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "vars": {
+          "--verse-safe-top": "48px",
+          "--verse-safe-bottom": "34px",
+          "--mobile-keyboard-inset": "0px",
+          "--mobile-visible-height": "896px",
+          "--rd-bg": "#EFE9DC",
+          "--rdz-bg": "#EFE9DC"
+        }
+      },
+      {
+        "selector": ".rd-phone-paper",
+        "rect": {
+          "x": 174.890625,
+          "y": 97.484375,
+          "w": 127.109375,
+          "h": 44,
+          "bottom": 141.484375
+        },
+        "text": "InkPaper",
+        "clientWidth": 125,
+        "scrollWidth": 125,
+        "scrollTop": 0,
+        "scrollLeft": 0,
+        "clientHeight": 42,
+        "scrollHeight": 42,
+        "inert": false,
+        "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "fontSize": "20.799999px",
+        "bg": "rgb(227, 221, 209)",
+        "vars": {
+          "--verse-safe-top": "48px",
+          "--verse-safe-bottom": "34px",
+          "--mobile-keyboard-inset": "0px",
+          "--mobile-visible-height": "896px",
+          "--rd-bg": "#EFE9DC",
+          "--rdz-bg": "#EFE9DC"
+        }
+      }
+    ]
+  },
+  {
+    "capture": "reader-header-200",
+    "textScaleFixtureOnly": "200%",
+    "outer": {
+      "x": 0,
+      "y": 0
+    },
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "visibleHeight": 896,
+      "top": 0,
+      "scale": 1,
+      "cover": 0
+    },
+    "header": [
+      {
+        "selector": ".rd-chrome",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "w": 414,
+          "h": 415.125,
+          "bottom": 463.125
+        },
+        "text": "Daylight RoomsInkPaper",
+        "clientWidth": 414,
+        "scrollWidth": 414,
+        "scrollTop": 0,
+        "scrollLeft": 0,
+        "clientHeight": 415,
+        "scrollHeight": 415,
+        "inert": false,
+        "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "fontSize": "32px",
+        "bg": "rgb(230, 221, 203)",
+        "vars": {
+          "--verse-safe-top": "48px",
+          "--verse-safe-bottom": "34px",
+          "--mobile-keyboard-inset": "0px",
+          "--mobile-visible-height": "896px",
+          "--rd-bg": "#EFE9DC",
+          "--rdz-bg": "#EFE9DC"
+        }
+      },
+      {
+        "selector": ".rd-chrome .nm",
+        "rect": {
+          "x": 48,
+          "y": 54,
+          "w": 82.078125,
+          "h": 403.125,
+          "bottom": 457.125
+        },
+        "text": "Daylight Rooms",
+        "clientWidth": 82,
+        "scrollWidth": 82,
+        "scrollTop": 0,
+        "scrollLeft": 0,
+        "clientHeight": 403,
+        "scrollHeight": 403,
+        "inert": false,
+        "font": "Source Serif Pro, Georgia, serif",
+        "fontSize": "56px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "vars": {
+          "--verse-safe-top": "48px",
+          "--verse-safe-bottom": "34px",
+          "--mobile-keyboard-inset": "0px",
+          "--mobile-visible-height": "896px",
+          "--rd-bg": "#EFE9DC",
+          "--rdz-bg": "#EFE9DC"
+        }
+      },
+      {
+        "selector": ".rd-phone-paper",
+        "rect": {
+          "x": 136.078125,
+          "y": 233.5625,
+          "w": 165.921875,
+          "h": 44,
+          "bottom": 277.5625
+        },
+        "text": "InkPaper",
+        "clientWidth": 164,
+        "scrollWidth": 164,
+        "scrollTop": 0,
+        "scrollLeft": 0,
+        "clientHeight": 42,
+        "scrollHeight": 42,
+        "inert": false,
+        "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+        "fontSize": "32px",
+        "bg": "rgb(227, 221, 209)",
+        "vars": {
+          "--verse-safe-top": "48px",
+          "--verse-safe-bottom": "34px",
+          "--mobile-keyboard-inset": "0px",
+          "--mobile-visible-height": "896px",
+          "--rd-bg": "#EFE9DC",
+          "--rdz-bg": "#EFE9DC"
+        }
+      }
+    ]
+  }
+]

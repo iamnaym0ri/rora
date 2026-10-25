@@ -1,0 +1,152 @@
+{
+  "at": "2026-10-25T21:42:00.585Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/reading-room-0/feed",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "MAIN",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 104,
+      "w": 414,
+      "h": 323.5,
+      "bottom": 427.5
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Daylight RoomsYour shelfSaved worksEssays\u00b7Jun 20, 2026A place for thought 2A short abstract introducing \u201cA place for thought 2\u201d.E. Marchetti",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 104,
+        "w": 414,
+        "h": 758,
+        "bottom": 862
+      },
+      "text": "Your shelfSaved worksEssays\u00b7Jun 20, 2026A place for thought 2A short abstract introducing \u201cA place for thought 2\u201d.E. Marchetti\u00b75 min\u00b7 2",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 758,
+      "scrollHeight": 758,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 6,
+        "y": 54,
+        "w": 36,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 2",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 250.25,
+        "w": 205.875,
+        "h": 44,
+        "bottom": 294.25
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 333.5,
+        "w": 64.359375,
+        "h": 44,
+        "bottom": 377.5
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

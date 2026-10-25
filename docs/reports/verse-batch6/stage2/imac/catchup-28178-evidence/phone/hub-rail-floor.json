@@ -1,0 +1,513 @@
+{
+  "at": "2026-10-25T21:57:53.639Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/foundry-stage-forward-rail/messages",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "MAIN",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 162,
+      "w": 414,
+      "h": 700,
+      "bottom": 862
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".ch-phone",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Kiln AssemblyConversationsA community of makers, conversations and shared discoveries.01WelcomeOpen conversationWhat are you working on toda",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "14px",
+      "bg": "rgb(20, 18, 15)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".ch-phone-floor",
+      "rect": {
+        "x": 0,
+        "y": 162,
+        "w": 414,
+        "h": 700,
+        "bottom": 862
+      },
+      "text": "A community of makers, conversations and shared discoveries.01WelcomeOpen conversationWhat are you working on today?Shared observations 2Wha",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 700,
+      "scrollHeight": 1435,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "14px",
+      "bg": "rgb(22, 20, 17)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Kiln AssemblyConversationsA community of makers, conversations and shared discoveries.01WelcomeOpen conversationWhat are you working on toda",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Search channels",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 350,
+        "y": 114,
+        "w": 44,
+        "h": 44,
+        "bottom": 158
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Open conversationWhat are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 284.5,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 332
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 2What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 332,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 379.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 3What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 379.5,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 427
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 4What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 427,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 474.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 5What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 474.5,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 522
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 6What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 522,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 569.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 7What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 569.5,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 617
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 8What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 617,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 664.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Open conversationWhat are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 726.5,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 774
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 2What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 774,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 821.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 3What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 821.5,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 869
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 4What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 869,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 916.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 5What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 916.5,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 964
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 6What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 964,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 1011.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 7What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 1011.5,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 1059
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 8What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 1059,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 1106.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Open conversationWhat are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 1168.5,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 1216
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 2What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 1216,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 1263.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 3What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 1263.5,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 1311
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 4What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 1311,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 1358.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 5What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 1358.5,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 1406
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 6What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 1406,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 1453.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 7What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 1453.5,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 1501
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 8What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 36,
+        "y": 1501,
+        "w": 358,
+        "h": 47.5,
+        "bottom": 1548.5
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

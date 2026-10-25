@@ -1,0 +1,332 @@
+{
+  "at": "2026-10-25T21:52:35.785Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/gallery-homerail-whitecube-owner-v2",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BUTTON",
+    "label": null,
+    "rect": {
+      "x": 25,
+      "y": 712,
+      "w": 134.703125,
+      "h": 46,
+      "bottom": 758
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "White Cube homeRail V2Manage workEdit workRemove from featuredDelete workHome RailWallFeatured \u00b7 Tidewrack No. 3Works6 worksSeries2 groupsSt",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "[role=dialog]",
+      "rect": {
+        "x": 12,
+        "y": 626,
+        "w": 390,
+        "h": 236,
+        "bottom": 862
+      },
+      "text": "Manage workEdit workRemove from featuredDelete work",
+      "clientWidth": 388,
+      "scrollWidth": 388,
+      "scrollTop": 0,
+      "clientHeight": 235,
+      "scrollHeight": 235,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(234, 238, 242)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 8,
+        "y": 54,
+        "w": 36,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Manage work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 308,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close Manage work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 341,
+        "y": 641,
+        "w": 44,
+        "h": 44,
+        "bottom": 685
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit work",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 712,
+        "w": 134.703125,
+        "h": 46,
+        "bottom": 758
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Remove from featured",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 758,
+        "w": 239.875,
+        "h": 46,
+        "bottom": 804
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Delete work",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 804,
+        "w": 156.015625,
+        "h": 46,
+        "bottom": 850
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 274,
+        "y": 277.671875,
+        "w": 36,
+        "h": 36,
+        "bottom": 313.671875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open discussion",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 318,
+        "y": 277.671875,
+        "w": 36,
+        "h": 36,
+        "bottom": 313.671875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "View full screen",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 362,
+        "y": 277.671875,
+        "w": 36,
+        "h": 36,
+        "bottom": 313.671875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Press Linklink",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 664.8125,
+        "w": 382,
+        "h": 60.859375,
+        "bottom": 725.671875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Wall",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 812,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 856
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Works",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 91.59375,
+        "y": 812,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 856
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Series",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 171.1875,
+        "y": 812,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 856
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Studio Materials",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 250.78125,
+        "y": 812,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 856
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Artist",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 330.375,
+        "y": 812,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 856
+      },
+      "disabled": false,
+      "inert": true
+    }
+  ]
+}

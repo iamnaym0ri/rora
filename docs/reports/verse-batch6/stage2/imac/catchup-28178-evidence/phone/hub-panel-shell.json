@@ -1,0 +1,596 @@
+{
+  "at": "2026-10-25T21:49:15.961Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/foundry-switchboard/messages",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "DIV",
+    "label": "Verse command panel",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "w": 414,
+      "h": 814,
+      "bottom": 862
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".v-sheet",
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "w": 414,
+        "h": 814,
+        "bottom": 862
+      },
+      "text": "Command PanelEscVerse HomeInsightsVerse LogsResourcesContent and identityAnalyticsMembersModeration3DesignSetupDiagnosticsExit VerseColour s",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 814,
+      "scrollHeight": 814,
+      "inert": false,
+      "font": "system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(20, 18, 15)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#14120F",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Command PanelEscVerse HomeInsightsVerse LogsResourcesContent and identityAnalyticsMembersModeration3DesignSetupDiagnosticsExit VerseColour s",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-command-page",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Command PanelEscVerse HomeInsightsVerse LogsResourcesContent and identityAnalyticsMembersModeration3DesignSetupDiagnosticsExit VerseColour s",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(20, 18, 15)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#14120F",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "w": 341,
+        "h": 42,
+        "bottom": 149
+      },
+      "text": "",
+      "clientWidth": 341,
+      "scrollWidth": 341,
+      "scrollTop": 0,
+      "clientHeight": 42,
+      "scrollHeight": 42,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#14120F",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "text": "",
+      "clientWidth": 0,
+      "scrollWidth": 0,
+      "scrollTop": 0,
+      "clientHeight": 0,
+      "scrollHeight": 0,
+      "inert": false,
+      "font": "system-ui",
+      "fontSize": "16px",
+      "bg": "rgba(255, 255, 255, 0.01)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#14120F",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Close Command Panel",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": "Search commands",
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "w": 341,
+        "h": 42,
+        "bottom": 149
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Verse Home",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 169,
+        "w": 390,
+        "h": 56,
+        "bottom": 225
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Insights",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 229,
+        "w": 390,
+        "h": 56,
+        "bottom": 285
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Verse Logs",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 289,
+        "w": 390,
+        "h": 56,
+        "bottom": 345
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Resources",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 349,
+        "w": 390,
+        "h": 56,
+        "bottom": 405
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Content and identity",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 409,
+        "w": 390,
+        "h": 56,
+        "bottom": 465
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Analytics",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 469,
+        "w": 390,
+        "h": 56,
+        "bottom": 525
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Members",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 529,
+        "w": 390,
+        "h": 56,
+        "bottom": 585
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Moderation3",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 589,
+        "w": 390,
+        "h": 56,
+        "bottom": 645
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Design",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 649,
+        "w": 390,
+        "h": 56,
+        "bottom": 705
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Setup",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 709,
+        "w": 390,
+        "h": 56,
+        "bottom": 765
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Diagnostics",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 769,
+        "w": 390,
+        "h": 56,
+        "bottom": 825
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Exit Verse",
+      "text": "Exit Verse",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 841,
+        "w": 390,
+        "h": 56,
+        "bottom": 897
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Colour state samples",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 901,
+        "w": 390,
+        "h": 56,
+        "bottom": 957
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Search channels",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 350,
+        "y": 114,
+        "w": 44,
+        "h": 44,
+        "bottom": 158
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Welcome",
+      "placeholder": null,
+      "rect": {
+        "x": 76.75,
+        "y": 166,
+        "w": 86.28125,
+        "h": 44,
+        "bottom": 210
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Community",
+      "placeholder": null,
+      "rect": {
+        "x": 167.03125,
+        "y": 166,
+        "w": 101.078125,
+        "h": 44,
+        "bottom": 210
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Media",
+      "placeholder": null,
+      "rect": {
+        "x": 272.109375,
+        "y": 166,
+        "w": 65.140625,
+        "h": 44,
+        "bottom": 210
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Open conversationWhat are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 299.5,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 387
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 2What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 387,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 474.5
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 3What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 474.5,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 562
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 4What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 562,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 649.5
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 5What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 649.5,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 737
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 6What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 737,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 824.5
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 7What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 824.5,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 912
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 8What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 912,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 999.5
+      },
+      "disabled": false,
+      "inert": true
+    }
+  ]
+}

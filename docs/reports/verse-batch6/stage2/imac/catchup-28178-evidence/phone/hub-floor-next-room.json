@@ -1,0 +1,259 @@
+{
+  "at": "2026-10-25T21:47:48.357Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/foundry-switchboard/messages",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "MAIN",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 215,
+      "w": 414,
+      "h": 647,
+      "bottom": 862
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Kiln AssemblyThe FloorWelcomeCommunityMediaA community of makers, conversations and shared discoveries.Open conversationWhat are you working",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Search channels",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 350,
+        "y": 114,
+        "w": 44,
+        "h": 44,
+        "bottom": 158
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Welcome",
+      "placeholder": null,
+      "rect": {
+        "x": 76.75,
+        "y": 166,
+        "w": 86.28125,
+        "h": 44,
+        "bottom": 210
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Community",
+      "placeholder": null,
+      "rect": {
+        "x": 167.03125,
+        "y": 166,
+        "w": 101.078125,
+        "h": 44,
+        "bottom": 210
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Media",
+      "placeholder": null,
+      "rect": {
+        "x": 272.109375,
+        "y": 166,
+        "w": 65.140625,
+        "h": 44,
+        "bottom": 210
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Open conversationWhat are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 299.5,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 387
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 2What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 387,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 474.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 3What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 474.5,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 562
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 4What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 562,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 649.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 5What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 649.5,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 737
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 6What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 737,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 824.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 7What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 824.5,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 912
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Shared observations 8What are you working on today?",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 912,
+        "w": 374,
+        "h": 87.5,
+        "bottom": 999.5
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}
