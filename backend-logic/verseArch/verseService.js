@@ -216,6 +216,7 @@ import {
   computeDriftSummary,
   computeCompiledRecipeHash as computeCompiledRecipeHashHelper,
   patchRecipeInstanceDriftState,
+  driftChanged,
   stampVerseChatRoomOrigin,
   stampVerseChatChannelOrigin,
   recordRecipeAuditEvent,
@@ -7260,7 +7261,9 @@ export async function moderateChannelHubMember({
     return { ok: false, code: 400, error: "Missing target subaccount id" };
   }
 
-  const access = await _userCanReadVerse({ verseId, userId: actorUserId });
+  // The actor's row carries their custom role (VERSE-B6S2: without metadata a
+  // custom role granting `verse.members.moderate` was never recognised).
+  const access = await _userCanReadVerse({ verseId, userId: actorUserId, includeMetadata: true });
   if (!access.ok) return access;
 
   // COMMAND PANEL V2 — Phase 1. The accepted actor set was a local array that
@@ -7294,13 +7297,20 @@ export async function moderateChannelHubMember({
     };
   }
 
+  // VERSE-B6S2 (proposed LG-ALL-members-14): the target row is read WITH its
+  // metadata. `mutate_self_verse_membership_v1` replaces the column whole, and
+  // every action below writes `{ ...baseMetadata, … }`; without the stored
+  // metadata each mute, kick, ban or role change rewrote it from `{}`, so a
+  // timeout silently removed a member's custom role, and the rank check below
+  // could not see a custom moderator.
   const targetMembership =
     (await verseModel.fetchActiveMembershipBySubAccId({
       verseId,
       subAccId: targetSubAccId,
+      includeMetadata: true,
     }))
     || (typeof verseModel.fetchMembershipBySubAccId === "function"
-      ? await verseModel.fetchMembershipBySubAccId({ verseId, subAccId: targetSubAccId })
+      ? await verseModel.fetchMembershipBySubAccId({ verseId, subAccId: targetSubAccId, includeMetadata: true })
       : null);
 
   if (!targetMembership) {
@@ -7323,6 +7333,30 @@ export async function moderateChannelHubMember({
     return { ok: false, code: 403, error: "Cannot moderate the verse owner" };
   }
 
+  // VERSE-B6S2 O7 (owner, 25 Oct): a moderator can't act on a peer or anyone
+  // above them. The target's rank is the authority it holds NOW, resolved the
+  // way the actor's is: anyone whose role carries `verse.members.moderate` (mod,
+  // or a custom role that grants it) is a moderator; everyone else ranks as a
+  // member. The canonical owner, above everyone, is untouchable (above) and is
+  // the only actor who can act on a moderator. A departed or banned member has
+  // no standing, so ranks as a member.
+  if (!actorIsOwner) {
+    const targetActor = resolveVerseActor({
+      viewerUserId: targetMembership.user_id,
+      ownerUserId: access.verse?.owner_user_id ?? null,
+      membership: targetMembership,
+      customRoles: access.verse?.governance?.roles ?? null,
+    });
+    if (can(targetActor, VERSE_CAPABILITY.MEMBERS_MODERATE)) {
+      return {
+        ok: false,
+        code: 403,
+        error: "Moderators can't act on other moderators. Ask the owner.",
+        reason: "rank_peer_or_higher",
+      };
+    }
+  }
+
   const previousRole = targetMembership.role || "member";
   const previousStatus = targetMembership.status || "active";
   const baseMetadata = isObj(targetMembership.metadata) ? targetMembership.metadata : {};
@@ -7331,6 +7365,11 @@ export async function moderateChannelHubMember({
 
   switch (action) {
     case "mute": {
+      // A timeout silences an active member; a member who left or was banned
+      // has nothing to be silenced in (the same rule kick has).
+      if (previousStatus !== "active") {
+        return { ok: false, code: 400, error: "Member is not active", reason: "member_not_active" };
+      }
       const minutes = Number.isFinite(Number(payload.durationMinutes))
         ? Math.max(1, Number(payload.durationMinutes))
         : CHANNEL_HUB_MOD_MUTE_DEFAULT_MINUTES;
@@ -7482,9 +7521,17 @@ export async function moderateChannelHubMember({
     );
   }
 
+  // The answer's metadata is what THIS action wrote (the contract before the
+  // row was read whole) plus the member's custom role. Notes already on the row
+  // (an owner's earlier ban or removal note) are not handed to whoever acted now.
+  const writtenMetadata = Object.fromEntries(Object.entries(nextMetadata)
+    .filter(([key, value]) => JSON.stringify(baseMetadata[key]) !== JSON.stringify(value)));
+  if (nextMetadata[CUSTOM_ROLE_METADATA_KEY]) writtenMetadata[CUSTOM_ROLE_METADATA_KEY] = nextMetadata[CUSTOM_ROLE_METADATA_KEY];
+
   return {
     ok: true,
     membership: updatedRow || { ...targetMembership, ...update },
+    responseMetadata: writtenMetadata,
     action,
     actorRole,
   };
@@ -7531,7 +7578,10 @@ export async function moderateChannelHubMemberHandler(req, res) {
       traceId,
     });
     if (!result.ok) {
-      return sendError(res, traceId, result.code || 500, result.error || "Moderation failed");
+      // `reason` is additive (VERSE-B6S2): e.g. rank_peer_or_higher,
+      // unknown_role, reserved_id, member_not_active.
+      return sendError(res, traceId, result.code || 500, result.error || "Moderation failed",
+        result.reason ? { reason: result.reason } : null);
     }
 
     return res.json({
@@ -7543,7 +7593,10 @@ export async function moderateChannelHubMemberHandler(req, res) {
         user_id: result.membership?.user_id,
         role: result.membership?.role,
         status: result.membership?.status,
-        metadata: result.membership?.metadata || {},
+        // VERSE-B6S2: the row is now read with its whole metadata, which holds
+        // the owner-facing notes; the answer keeps its earlier contract (the
+        // keys this action wrote) and adds the custom role.
+        metadata: result.responseMetadata || {},
       },
       action: result.action,
       actorRole: result.actorRole,
@@ -7558,6 +7611,7 @@ export async function moderateChannelHubMemberHandler(req, res) {
 function isObj(x) {
   return x && typeof x === "object" && !Array.isArray(x);
 }
+
 
 function getAtPath(obj, path) {
   if (!path) return obj;
@@ -19832,16 +19886,17 @@ async function _requireVerseOwner({ res, traceId, verseId, userId }) {
   return verse;
 }
 
-async function _userCanReadVerse({ verseId, userId }) {
+async function _userCanReadVerse({ verseId, userId, includeMetadata = false }) {
   // Owner OR active member. Surfaces `membership` and a derived `role`
   // so callers (e.g. Channel Hub account serializer) can render the
-  // viewer's badge state without re-fetching.
+  // viewer's badge state without re-fetching. `includeMetadata` (VERSE-B6S2)
+  // is for callers that resolve a custom role; they never serialize the row.
   const verse = await verseModel.fetchVerseById(verseId);
   if (!verse) return { ok: false, code: 404, error: "Verse not found" };
   if (Number(verse.owner_user_id) === Number(userId)) {
     return { ok: true, verse, isOwner: true, role: "owner", membership: null };
   }
-  const membership = await verseModel.fetchActiveMembership(verseId, userId);
+  const membership = await verseModel.fetchActiveMembership(verseId, userId, { includeMetadata });
   if (!membership) {
     return { ok: false, code: 403, error: "Not a member of this verse" };
   }
@@ -21320,7 +21375,9 @@ export async function getVerseRecipeStateHandler(req, res) {
 
         // Persist drift on the instance row so the read snapshot survives
         // even if the live tables shift between hydrations. Best-effort.
-        if (access.isOwner && drift.has_drift) {
+        // VERSE-B6S2 S26: only when the drift CHANGED since the instance last
+        // recorded it, so a read no longer repeats the owner-audit row.
+        if (access.isOwner && drift.has_drift && driftChanged(instance.drift_state, drift)) {
           patchRecipeInstanceDriftState(instance.id, drift).catch(() => {});
           recordRecipeAuditEvent({
             verseId,
@@ -21942,7 +21999,7 @@ export async function listVerseMembershipsHandler(req, res) {
     const verseId = Number(req.params.id);
     if (!Number.isFinite(verseId)) return sendError(res, traceId, 400, "Invalid verse id");
 
-    const access = await _userCanReadVerse({ verseId, userId });
+    const access = await _userCanReadVerse({ verseId, userId, includeMetadata: true });
     if (!access.ok) return sendError(res, traceId, access.code, access.error);
 
     if (typeof verseModel.listVerseMembershipsForRail !== "function") {
@@ -21952,7 +22009,18 @@ export async function listVerseMembershipsHandler(req, res) {
     // member history remains reachable. The default response is unchanged for
     // member rails and non-owner callers.
     const includeHistorical = access.isOwner === true && req.query.include_historical === "true";
-    const rows = await verseModel.listVerseMembershipsForRail({ verseId, includeHistorical });
+    // VERSE-B6S2 (S20, CP-04): an operator (the owner, or a role carrying
+    // `verse.members.moderate`) sees each member's running timeout; nobody else
+    // receives the field.
+    const requester = resolveVerseActor({
+      viewerUserId: userId,
+      ownerUserId: access.verse?.owner_user_id ?? null,
+      membership: access.membership ?? null,
+      membershipRole: access.isOwner === true ? "owner" : (access.role ?? null),
+      customRoles: access.verse?.governance?.roles ?? null,
+    });
+    const includeRestriction = access.isOwner === true || can(requester, VERSE_CAPABILITY.MEMBERS_MODERATE);
+    const rows = await verseModel.listVerseMembershipsForRail({ verseId, includeHistorical, includeRestriction });
     // Mark owner explicitly (defensive — role column drives this normally).
     const ownerId = Number(access.verse?.owner_user_id);
 

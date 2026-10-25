@@ -3959,10 +3959,17 @@ export async function fetchInviteByToken(token) {
   return data;
 }
 
-export async function fetchActiveMembership(verseId, userId) {
+// VERSE-B6S2: `includeMetadata` is opt-in. The metadata column holds the custom
+// role id and the owner-facing moderation notes, so only callers that need the
+// role (member moderation, the roster's requester) or must rewrite the column
+// whole (member moderation) ask for it; nothing else starts carrying the notes.
+const MEMBERSHIP_COLUMNS = "id, verse_id, user_id, role, subaccount_id, status, joined_at";
+const membershipColumns = (includeMetadata) => (includeMetadata ? `${MEMBERSHIP_COLUMNS}, metadata` : MEMBERSHIP_COLUMNS);
+
+export async function fetchActiveMembership(verseId, userId, { includeMetadata = false } = {}) {
   const { data, error } = await supabase
     .from("verse_memberships")
-    .select("id, verse_id, user_id, role, subaccount_id, status, joined_at")
+    .select(membershipColumns(includeMetadata))
     .eq("verse_id", verseId)
     .eq("user_id", userId)
     .eq("status", "active")
@@ -3971,10 +3978,10 @@ export async function fetchActiveMembership(verseId, userId) {
   return data;
 }
 
-export async function fetchActiveMembershipBySubAccId({ verseId, subAccId }) {
+export async function fetchActiveMembershipBySubAccId({ verseId, subAccId, includeMetadata = false }) {
   const { data, error } = await supabase
     .from("verse_memberships")
-    .select("id, verse_id, user_id, role, subaccount_id, status, joined_at")
+    .select(membershipColumns(includeMetadata))
     .eq("verse_id", verseId)
     .eq("subaccount_id", subAccId)
     .eq("status", "active")
@@ -3983,10 +3990,10 @@ export async function fetchActiveMembershipBySubAccId({ verseId, subAccId }) {
   return data;
 }
 
-export async function fetchMembershipBySubAccId({ verseId, subAccId }) {
+export async function fetchMembershipBySubAccId({ verseId, subAccId, includeMetadata = false }) {
   const { data, error } = await supabase
     .from("verse_memberships")
-    .select("id, verse_id, user_id, role, subaccount_id, status, joined_at")
+    .select(membershipColumns(includeMetadata))
     .eq("verse_id", verseId)
     .eq("subaccount_id", subAccId)
     .order("joined_at", { ascending: false })
@@ -5099,10 +5106,26 @@ export async function countCustomRoleHolders({ verseId, metadataKey }, db = supa
   return counts;
 }
 
+// VERSE-B6S2 (LG-ALL-members-04/05): every membership row, in any status, that
+// carries a custom role id. Used to clear a removed role from its holders and to
+// refuse re-creating an id former holders still carry.
+export async function listCustomRoleHolderRows({ verseId, metadataKey }, db = supabase) {
+  const { data, error } = await db
+    .from("verse_memberships")
+    .select("id, user_id, subaccount_id, role, status, metadata")
+    .eq("verse_id", verseId)
+    .not(`metadata->>${metadataKey}`, "is", null);
+  if (error) throw error;
+  return (data || []).map((row) => ({
+    ...row,
+    customRoleId: String(row?.metadata?.[metadataKey] ?? "").trim().toLowerCase() || null,
+  })).filter((row) => row.customRoleId);
+}
+
 // PHASE 11UX Phase 3 — Verse membership listing (used by the Member rail
 // to render truthful owner / mod / member groups instead of a static
 // placeholder set). Caller is expected to be a verse member.
-export async function listVerseMembershipsForRail({ verseId, includeHistorical = false }, db = supabase) {
+export async function listVerseMembershipsForRail({ verseId, includeHistorical = false, includeRestriction = false }, db = supabase) {
   let membershipQuery = db
     .from("verse_memberships")
     // PHASE 6 — `metadata` is selected for ONE field: the custom role id. The
@@ -5166,8 +5189,21 @@ export async function listVerseMembershipsForRail({ verseId, includeHistorical =
         ...metadata,
         identifier: metadata.identifier || `ch-${verseId}-${r.user_id}`,
       },
+      // VERSE-B6S2 (S20): the timeout an operator needs to see, and only that.
+      // Read from the membership row's metadata like `custom_role`; the notes
+      // beside it (`mute_note`, …) stay owner-facing and never leave here. Only
+      // when the caller is an operator (the handler decides), and only a
+      // timeout that hasn't ended.
+      ...(includeRestriction ? { restriction: projectMembershipRestriction(r.metadata) } : {}),
     }];
   });
+}
+
+/** `{ mutedUntil }` for a timeout still running, else null. Exported for tests. */
+export function projectMembershipRestriction(membershipMetadata, now = Date.now()) {
+  const metadata = membershipMetadata && typeof membershipMetadata === "object" ? membershipMetadata : null;
+  const until = metadata?.muted_until ? Date.parse(String(metadata.muted_until)) : NaN;
+  return Number.isFinite(until) && until > now ? { mutedUntil: new Date(until).toISOString() } : null;
 }
 
 export async function sendRoomMessageByRoomId({

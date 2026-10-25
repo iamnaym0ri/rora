@@ -4,37 +4,30 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-start`, revision 2 turn 1, 2026-10-25. Published `server-source` (CP-00/01/03).
-- **Done:**
-  - Pushed set 1 (`4cc22448` + `3dd4e7cb`).
-  - S19: reconciled the audit with the register (`stage2/cp-settings-audit.md` §6). Corrected: S-05 custom roles (schema refuses), S-17 resources, S-22 "View Verse info" (BROKEN, S24).
-  - CP-01 code facts: `stage2/server/cp-facts-code.md`. Answered S10, S11, S15, S18, S20, S21, S23, S24; code halves of S3, S4 (partly), S6, S7, S12, S16, S22, S25, S26, S27. **Not yet: S5, S8.**
-  - CP-03 P0 (server half), in `backend-logic/verseArch/resources/{verseResourceService,verseResourceModel,verseResourceController}.js`:
-    - managed images are unlisted and refused by the generic library: 409 `RESOURCE_MANAGED_ELSEWHERE {managedBy}`; detach stays open;
-    - Showcase work images get 404 on the generic detail, access, content and rendition routes (proposed new register ID LG-S-res-14);
-    - Public-file narrowing is refused: 409 `RESOURCE_VISIBILITY_NARROWING_REFUSED`;
-    - reserved metadata is refused (422), and stored reserved keys are kept on a metadata replace (proposed LG-ALL-res-15).
-  - Contract bundle `cp-v1`: `contracts.md` "C6-S2 bundle v1" plus `shared/contracts/verseCommandPanel/v1/` (`result-states.json` and 13 fixtures).
-  - Tests: integrity I 63/63 (base 13/63); pgproof I-PG 44/44 (base 6/44); fixtures 12/12; whole vitest 2576/2582 (the same 6 inherited failures); freeze 9603/9603.
-  - Legal: re-bound the three resource files.
+- **Last turn:** `server-continue-after-source`, revision 2 turn 2, 2026-10-26. Published `server-source` (CP-04/CP-06 server halves). Turn 1 = `a18d52ad` (#780).
+- **Done this turn** (report `stage2/server/cp-r2-turn2.md`, contracts C6-S2-GOV-*, -ACT, -DRIFT, -SETUP-SCOPE):
+  - `targetRole` accepts custom ids (`verseArch/schemas/channelHubMemberModerationSchema.js`).
+  - Member moderation reads the target WITH metadata. The RPC replaces the column; before, every action wiped the custom role (proposed **LG-ALL-members-14**).
+  - Opt-in `includeMetadata` on `fetchActiveMembership` / `fetchActiveMembershipBySubAccId` / `fetchMembershipBySubAccId` / `_userCanReadVerse`. Used in moderation, `moderationRoutes`, telemetry, services, roles. Resource Core `getActiveMembership` selects metadata and `getVerseRow` selects governance.
+  - O7 rank rule (`rank_peer_or_higher`); mute needs an active target.
+  - Roster `restriction` for operators (`projectMembershipRestriction`).
+  - `PUT /roles`: `ROLE_IN_USE`, `removeRoleIds` clears holders, `ROLE_ID_HAS_HOLDERS`, 503, partial outcome.
+  - Report `target_summary` (`hydrateReportTargets` in `verseModerationService.js`).
+  - `driftChanged` (`recipeInstanceService.js`); owner-audit `activity` (`ownerAuditService.projectAuditActivity`).
+  - Tests: governance I 50/50 (base 10/42); Showcase wall image 2/2; whole vitest 2628/2634 (same 6 inherited); node contracts identical; freeze 9603/9603; pgproof 44/44.
+  - Legal: re-bound `verseService.js`, `verseModel.js`, `resources/verseResourceModel.js`.
 - **Uncommitted:** none after this turn's commit.
-- **Next steps (in order):**
-  1. CP-04 server: widen `targetRole` in `verseArch/schemas/channelHubMemberModerationSchema.js:28` to a role id and let `resolveRoleAssignment` (`verseService.js:~7400`) decide. Route-level test through the real validation layer.
-  2. CP-04 server: report `target_summary` (persona name, message excerpt, channel) on `GET …/moderation/reports`; operator-only `restriction.mutedUntil` on `GET …/members`; the O7 rank rule (a mod can't act on a mod or higher); governance contract = bundle part 2.
-  3. CP-06 server: S26, record drift only when its fingerprint changes (`verseService.js:21323`), and move it to the technical view. L-11, recipe metrics `not_applicable`. S4, S5, S8.
-  4. CP-05 server: O10 compatibility for "Verse Starter Kit" (`resourcePackRegistry.js`); a recipe-aware services offer (S11, with O1); W-2 five-image contract (bundle part 6; android's draft `stage2/contract-channel-hub-multi-attachment.md`).
-  5. Contract requests and freeze deltas from android, batched; `round-contract` checks of client rounds.
-- **Open findings and limits:**
-  - The pgproof uses `tests/helpers/pgRestSubset.mjs` (a PostgREST-subset adapter), so PostgREST's own parsing of `not.cs` isn't proven. Release smoke: a library list read answers 200.
-  - Orphaned creation visuals (a replaced hero's row) are now unmanageable from the library; a Design-side cleanup belongs in CP-05.
-  - `commandPanelPhase4.contract.mjs` aborts on base too: an obsolete source-text assertion (`storedBytes: cleanupComplete …`). Classified, not fixed.
-  - Latent S2-SH-CFGCORE-01; B6-2.11's S2-DEL-01/02 (W-5).
-- **Owner and O16 live reads:** listed in `stage2/server/cp-r2-turn1.md` §6 (S3 env gate and heartbeat rows, S10 purge cron, W-1 admissions, S7 Config Core flag, S25 and S26 counts).
+- **Next steps:**
+  1. Answer android's CP-04 contract request, when it arrives, with ONE freeze reconciliation: O1 (Showcase Reports section + member Report row), O2 (Reader Reports), O3 ("+ Invite" for Reader/Showcase), copy deltas. Catalog `verseArch/templateCompiler/diversityCatalog.cjs` (Showcase `moderation:false` at ~2607). Stored manifests need recompiles (S1 live).
+  2. CP-06: recipe-applicable metrics `not_applicable` (L-11, `operationalMetricSources.js`); Health freshness; S4; S5 (the entry description field).
+  3. CP-05: O10 compatibility for "Verse Starter Kit"; recipe-aware services offer (S11 + O1); orphaned creation visuals; W-2 five-image contract.
+  4. Named limit: custom roles in resource packs (`resourcePackService.loadContext` passes no `customRoles`) and the Hybrid Club recipes.
+- **Open:** pgproof adapter limit (PostgREST parsing unproven, release smoke); Phase 4 obsolete assertion; S2-SH-CFGCORE-01; S2-DEL-01/02 (W-5); O16 live reads in `cp-r2-turn1.md` §6.
 - **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/cp-r2-turn1.md`: this turn's report (findings for android §4, register proposals §5, live reads §6).
+1. `docs/reports/verse-batch6/stage2/server/cp-r2-turn2.md` (turn 2) and `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6).
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (POS, RNOTES, RFAV, bundle v1) and the revision log (S2-2).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -78,6 +71,8 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Legal:** re-bind only the changed bound files (the sha256 of the file in `shared/legal/release.json` `sourceBindings`), then `node scripts/checkLegalRelease.mjs`: 4 inherited issues, `activationAllowed=false`. Bound in Stage 2 so far: `verseController.js`, `verseService.js`, the three `resources/verseResource{Controller,Model,Service}.js`.
 - **Relay:** body ≤ 4000 characters; `requested_action` ≤ 500; recipients `["android","imac"]`; `update_pinboard` before `post_message`; one handoff per turn; every artifact sha256 is real (`git show <c>:<path> | sha256sum`).
 - **Design kit (text only):** `/home/iamnaym0ri/projects/rora-verse-design-kit-2026-10-18/extracted/rora-verse-claude-design-kit/vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/{clarify,harden}.md` (pin `08d5b470`).
+- **`memoryTables` ignores `select` column lists.** A defect that IS a column list (a missing `metadata`/`governance` column) passes there for the wrong reason. `tests/verseB6S2Governance.test.mjs` wraps it in `projectColumns()` (a Proxy honouring plain lists); reuse that for column-sensitive proofs.
+- **Membership metadata** holds `custom_role` and owner-facing notes. Read it only with `includeMetadata`, never serialize it; `mutate_self_verse_membership_v1` replaces the column whole.
 - **Facts worth remembering:**
   - An archived Verse can't be entered by anyone (404). Restore is in Main's Verse settings.
   - The `/media` gateway serves a public-bucket resource only while its row is public.
@@ -92,4 +87,5 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 - 10-20 to 10-22, Stage 1 (VERSE-B6): sets 1–21, assembly, deploy verification and the final report. Batch-verified for R `9a2ca7cc`.
 - 10-22 Stage 2 set 1 (`server-start`, r1): audit of Reader and the shared panel; S2-R-FAV, S2-R-NOTES and L13 fixed. `4cc22448`, local only (empty SSH agent) → `blocked`.
-- 10-25 r2 turn 1 (`server-start`): pushed set 1; register reconciliation; CP-01 code facts; CP-03 P0 managed-image guard and narrowing refusal with I and I-PG proofs; bundle `cp-v1` with real-code fixtures. Published `server-source`.
+- 10-25 r2 turn 1 (`server-start`): pushed set 1; register reconciliation; CP-01 code facts; CP-03 P0 managed-image guard and narrowing refusal with I and I-PG proofs; bundle `cp-v1` with real-code fixtures. Published `server-source` `a18d52ad` (#780).
+- 10-26 r2 turn 2 (`server-continue-after-source`): CP-04/06 server halves: custom roles through HTTP + honoured, the metadata-rewrite fix, O7 rank, restriction projection, role identity, report target summaries, drift on change, activity kind; Showcase wall image proof. Published `server-source`.

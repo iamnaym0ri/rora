@@ -1,0 +1,25 @@
+{
+  "contract": "C6-S2-GOV-RANK",
+  "case": "A moderator times out a member for 10 minutes.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "membership": {
+      "id": 703,
+      "verse_id": 71,
+      "subaccount_id": 9703,
+      "user_id": 9,
+      "role": "member",
+      "status": "active",
+      "metadata": {
+        "muted_until": "2026-10-26T09:10:00.000Z",
+        "muted_by": 8,
+        "muted_at": "2026-10-26T09:00:00.000Z"
+      }
+    },
+    "action": "mute",
+    "actorRole": "mod",
+    "traceId": "<trace id>"
+  }
+}

@@ -703,9 +703,9 @@ Bundle parts and their state in v1:
 |---|---|---|
 | 1 Command execution and result states | **published** | C6-S2-RS |
 | 3 Resources and media (library vs managed, visibility vs bytes, held) | **published (first slice)** | C6-S2-RES-MANAGED, C6-S2-RES-NARROW, C6-S2-RES-RESERVED; held = `pending_review` in C6-S2-RS |
-| 4 Information (recipe metrics, freshness) | **one contract** | C6-S2-CHA (channel activity shape, S18) |
+| 4 Information (recipe metrics, freshness, structured audit, setup) | **partly** | C6-S2-CHA (S18); C6-S2-ACT and C6-S2-DRIFT (turn 2); C6-S2-SETUP-SCOPE (S8). Recipe-applicable metrics and freshness: next |
 | 5 Recovered Stage 2 set 1 | **published** (pushed this turn) | C6-S2-POS, C6-S2-RNOTES, C6-S2-RFAV below |
-| 2 Governance (role ids, assignment, rank O7, timeout projection, history, report targets, queue actions) | next | facts S12, S20 in `stage2/server/cp-facts-code.md` |
+| 2 Governance (role ids, assignment, rank O7, timeout projection, history, report targets, queue actions) | **published (turn 2)** | C6-S2-GOV-ASSIGN, -RANK, -RESTRICTION, -ROLES, -REPORTS, -ACCESS |
 | 6 W-2 five-image send | next | `stage2/contract-channel-hub-multi-attachment.md` (android draft) to be adopted or corrected |
 
 #### C6-S2-RS Result states at the command boundary
@@ -749,12 +749,91 @@ A request can't set `metadata.authority`, `mediaAdmission`, `bindingStatus`, `pr
 
 `GET /verses/:id/channels/:channelId/analytics?window=7d` (owner or active mod) answers `{ summary: { available, window, window_start, channel_id, metrics: { messages, active_senders, pins } }, traceId }`. Each metric is a three-state envelope: `{available:true, value, state:"ok"}` or `{available:false, value:0, state:"unavailable"|"not_applicable", reason}`. Read `data.summary.metrics`, and draw nothing (not 0) unless `state` is `ok`. Fixtures: `channel.analytics.summary.ok.json`, `channel.analytics.summary.read-failed.json`.
 
+#### C6-S2-GOV-ASSIGN Custom roles through the HTTP layer (LG-ALL-members-07)
+
+`POST /verses/:verseId/members/:subaccountId/moderate {action:"set_role", targetRole}`: `targetRole` is `member`, `mod` or a custom role id this Verse defines (shape `^[a-z][a-z0-9_]{0,31}$`, trimmed and lower-cased). Owner only.
+- A custom role is stored as `metadata.custom_role` on the membership; the row's `role` stays `member`.
+- `400 {reason:"unknown_role"}` for an id the Verse doesn't define; `400 {reason:"reserved_id"}` for `owner`, `guest`, etc.; `400 {reason:"invalid_field", field:"targetRole"}` for a malformed id; `400 "Member already has that role"`.
+- Every refusal from this route now carries `reason` (additive).
+- The answer's `membership.metadata` keeps its earlier contract, the keys this action wrote (e.g. `muted_until`, `mute_note`; `ban_note`; `role_previous`; `removal_reason`), plus `custom_role`. Notes already stored on the row by an earlier action are not returned.
+- **Fixed with it (proposed LG-ALL-members-14):** every action on this route used to rewrite the member's metadata from `{}` (the row was read without it and the RPC replaces the column), so a timeout removed a custom role. Each action now starts from the stored metadata.
+- **Custom roles are honoured** where the membership is read for authority: member moderation, the reports queue and its analytics/audit routes, operational telemetry, services, the roles route and Resource Core (which also didn't load the role definitions). Not yet: resource packs and the Hybrid Club recipes.
+
+#### C6-S2-GOV-RANK Who may act on whom (owner O7)
+
+| Actor → target | member | moderator (mod or a custom role with `verse.members.moderate`) | owner | self |
+|---|---|---|---|---|
+| owner | yes | yes | — | 400 |
+| moderator | yes | **403 `rank_peer_or_higher`** | 403 | 400 |
+| member | 403 | 403 | 403 | 400 |
+
+- Rank is the authority the target holds now; a member who left or was banned ranks as a member.
+- `mute` and `kick` need an active target (`400 {reason:"member_not_active"}`); `ban` works on a departed member (it stops a rejoin); `unban` needs a banned one.
+- ban, unban and set_role stay owner-only. When the owner removes a custom role, its holders stop being moderators at once (revoked).
+
+#### C6-S2-GOV-RESTRICTION A running timeout, for operators (S20)
+
+`GET /verses/:id/members`: for the owner and for anyone whose role carries `verse.members.moderate`, every row has `restriction: {mutedUntil} | null` (null when no timeout is running). Other members get no `restriction` key at all. The owner-facing notes (`mute_note`, `ban_note`, `removal_note`) are never on the roster. Historical rows (`include_historical=true`: left and banned) stay owner-only.
+
+#### C6-S2-GOV-ROLES Role identity (LG-ALL-members-04/05)
+
+`PUT /verses/:id/roles {roles:[{id,label,capabilities}], removeRoleIds?:[id]}`, owner only. A role's **id is its identity**: label and capabilities are editable; an "id edit" is a removal plus a creation and is treated as both.
+
+| Case | Answer |
+|---|---|
+| a removed role still has active holders, not in `removeRoleIds` | `409 {code:"ROLE_IN_USE", roles:[{id,label,holderCount}]}`, nothing written |
+| confirmed in `removeRoleIds` | `200`; holders keep their membership as members; the id is cleared from their rows (any status) with `custom_role_previous`; `clearedHolders:{id:n}` |
+| a new role reuses an id former holders still carry | `409 {code:"ROLE_ID_HAS_HOLDERS", roles:[{id,holderCount}]}`: pick another id |
+| `removeRoleIds` names a role the change keeps | `400 REMOVE_ROLE_ID_NOT_REMOVED` |
+| holders can't be read | `503 ROLE_HOLDERS_UNAVAILABLE`, nothing written |
+| a holder couldn't be cleared | `200` with `outcome.state:"partially_applied"`, `notApplied:["removed_role_cleared_from_holders"]`, `uncleared:{id:n}` |
+| otherwise | `200 {roles, removedRoleIds, clearedHolders, outcome:{state:"completed"}, …}` |
+
+Client: lock the id field after creation; edit the label instead. Before saving a removal, show `holderCount` (GET `/roles`) and ask; send `removeRoleIds` only after the owner confirms.
+
+#### C6-S2-GOV-REPORTS What each report is about (S20, LG-C-mod-02)
+
+`GET /verses/:id/moderation/reports` and `GET …/reports/:reportId` carry `target_summary` on every row (owner and moderators only, as the queue itself):
+
+| `target_type` | `target_summary` |
+|---|---|
+| `user` | `{kind:"member", displayName, subaccountId}`: the persona in this Verse, never the Main identity |
+| `message` | `{kind:"message", excerpt, held, author, channel}`; `excerpt` ≤ 140 characters; `null` with `held:true` while the message waits for media review; `gone:true` if it no longer exists |
+| `post` | `{kind:"post", title, excerpt}` (Reader or Showcase title, else an excerpt; `gone:true` if missing) |
+| `resource` | `{kind:"resource", title}` (recorded when reported) |
+| `channel` / `verse` | `{kind, name}` |
+| others | `{kind}` |
+
+`target_summary` is `null` when its read failed; the queue still answers. The reporter is never named (unchanged).
+
+#### C6-S2-GOV-ACCESS One access tool (owner O9)
+
+The approve/deny tool is the canonical one (it matches the server since C6-CH-GRANT):
+- Requests: `recipeState.access_requests` (owner; each with `member: {subaccountId, displayName}`).
+- `POST /verses/:id/channels/:channelId/accessRequests {note?}`: a member asks. `409 ACCESS_ALREADY_GRANTED`, `409 REQUEST_PENDING`. The owner is **not** notified (S15); the note is cut to 240 characters.
+- `PATCH /verses/:id/accessRequests/:requestId {status: "approved"|"denied"|"cancelled"}`: owner only. `approved` creates the grant and is safe to resend. `404 ACCESS_REQUEST_UNAVAILABLE` once decided, or when the channel, room or requester is gone.
+- Grants: `recipeState.channel_grants`; `DELETE /verses/:id/channels/:channelId/grants/:userId` revokes one.
+- A requester can't withdraw their own request (no route). The dismiss-only declared queue is not a decision tool.
+
+#### C6-S2-ACT Activity entries (LG-ALL-LOG-01/02)
+
+Every entry of `GET /verses/:id/admin/audit` carries `activity` (additive): `{kind:"authored"|"system", action, actor:{kind:"person", userId, subaccountId} | {kind:"system"}, target:{type,id}, at}`. `system` = Rora's own bookkeeping: `owner.recipe.drift.detected`, `owner.recipe.starter.seeded`, `owner.recipe.instance.created`, `owner.recipe.instance.migrated`. The Activity page lists `authored` entries; `system` ones belong in a technical view. An entry without an actor is `system`.
+
+#### C6-S2-DRIFT Drift is recorded when it changes (S26)
+
+`GET …/recipeState` still answers `drift` on every read. It records a "Recipe drift detected" owner-audit entry, and persists `drift_state`, only when the drift differs from the instance's recorded one: the missing starter rooms and channels (any order), a recipe definition change, or the live hash. A repeat read records nothing. "Drift" here means starter rooms or channels the owner archived or removed, or a changed recipe definition; rooms the owner added are not drift.
+
+#### C6-S2-SETUP-SCOPE Setup progress is the owner's (S8)
+
+`recipeState.setup_progress` is derived for the owner only. Anyone else receives `[]`, which means "not observed", **not** "to do". Client: hide Setup for moderators, or show it read-only with "Only the owner sets up this Verse."
+
 ---
 
 ## Revision log
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-3 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 2: bundle part 2 governance (C6-S2-GOV-ASSIGN, -RANK, -RESTRICTION, -ROLES, -REPORTS, -ACCESS), C6-S2-ACT, C6-S2-DRIFT, C6-S2-SETUP-SCOPE; fixtures for each (governance, reports, Showcase wall image) |
 | S2-2 | 2026-10-25 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 1: bundle `cp-v1` (C6-S2-RS result states; C6-S2-RES-MANAGED, -NARROW, -RESERVED; C6-S2-CHA) with real-code fixtures in `shared/contracts/verseCommandPanel/v1/`; set 1 (S2-1) pushed |
 | S2-1 | 2026-10-22 | this revision's commit (`server/verse-b6-s2`) | Stage 2 set 1: C6-S2-POS (L13 closed: position-only visual save), C6-S2-RNOTES (Reader notes screened), C6-S2-RFAV (live favourites projection); Command Panel settings audit for Reader and the shared panel |
 | 1 | 2026-10-20 | `6837a695` | registry and creation (all three recipes), identity projection, Reader Command Panel map, L1–L13 re-trace, Showcase/Channel Hub first pass, split saves, create/edit recovery with the live catalog read, Main consumer pointers, authorization, schema position |

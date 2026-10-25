@@ -1,0 +1,27 @@
+{
+  "contract": "C6-S2-GOV-ASSIGN",
+  "case": "The owner gives a member the custom role `helper`.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "membership": {
+      "id": 703,
+      "verse_id": 71,
+      "subaccount_id": 9703,
+      "user_id": 9,
+      "role": "member",
+      "status": "active",
+      "metadata": {
+        "custom_role": "helper",
+        "role_changed_by": 7,
+        "role_changed_at": "2026-10-26T09:00:00.000Z",
+        "role_previous": "member",
+        "custom_role_previous": null
+      }
+    },
+    "action": "set_role",
+    "actorRole": "owner",
+    "traceId": "<trace id>"
+  }
+}

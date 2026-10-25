@@ -33,4 +33,18 @@ Evidence code: **C** = code reading (file:line); **I** = isolated test; **I-PG**
 | **S26** | The drift row is written **on a read**: every owner `GET …/recipeState` while drift exists records "Recipe drift detected…" (`B/verseArch/verseService.js:21323-21333`), with no check that the drift changed. Owner customisation (renaming, archiving or adding a room or channel) counts as drift (`computeDriftSummary` compares the starter manifest with live rooms and channels). So 10 of 12 rows in Another Lay are repeat reads, and the "drift" is mostly the owner's own edits. Planned fix (CP-06): record only when the drift fingerprint changes, and move the event to the technical view. | the drift rows per Verse and their `afterState` |
 | **S27** | The notes are the official "Verse Starter Kit" pack (`verse-starter-kit`, `B/verseArch/resourcePacks/resourcePackRegistry.js:21-70`), compatible with every archetype and recipe (`COMPATIBILITY_WILDCARD = "*"`) and written for a community ("Invite a co-host. Pin a welcome message."). They are ordinary library rows, imported by a manager. | import runs for caser |
 
-**Not traced this turn:** S5 (the enter answer's `description` and `members` for a visitor) and S8 (Setup's progress for a moderator). Next turn, with CP-06.
+## Turn 2 (26 Oct) additions
+
+| ID | Answer | Evidence |
+|---|---|---|
+| **S8** | **Owner only.** `recipeState.setup_progress` is derived only when the requester is the canonical owner (`B/verseArch/verseService.js` recipeState, "The DERIVED half of the setup checklist. Owner-only"). A moderator receives the default `[]`, which means "not observed"; the panel renders it as "To do" for every step (LG-ALL-SETUP-01m). Contract C6-S2-SETUP-SCOPE: hide Setup for moderators, or show it read-only. | C |
+| **S5** (partly) | `POST /verses/enter/:verseId` refuses a non-member of an invite-only Verse with `403 VERSE_INVITE_ONLY`. For a public Verse the answer carries `member_count`, `members` (the presence rail) and `governance` (role definitions) next to the entry projection. **Open:** which `description` field the entry projection carries for a visitor. That decides About's source (LG-ALL-AUD-07). | C |
+| **S12** | Fixed (C6-S2-GOV-ASSIGN): the HTTP schema accepts custom role ids. | I |
+| **S20** | (b) and (c) fixed: report `target_summary` (C6-S2-GOV-REPORTS) and the operator `restriction` (C6-S2-GOV-RESTRICTION). (a) unchanged: historical rows stay owner-only. | I |
+| **S26** | Fixed (C6-S2-DRIFT): drift is recorded only when it changes; owner-audit entries carry `activity.kind` (C6-S2-ACT). | I |
+
+**Found while fixing S12** (proposed LG-ALL-members-14): the membership reads behind member moderation and the authority routes didn't select `metadata`.
+- `mutate_self_verse_membership_v1` replaces the column (`B/scripts/sql/2026-08-06_self_verse_membership_identity_authority.sql:60`), so every mute, unmute, kick, ban or role change rewrote the member's metadata from `{}`: a timeout removed a custom role.
+- Custom roles weren't recognised for the acting member anywhere the row was read without it: member moderation, the reports queue, telemetry, services, Resource Core. Resource Core also didn't load the role definitions (`getVerseRow` had no `governance`).
+
+All of these are fixed with an opt-in `includeMetadata`, so no other caller starts carrying the owner-facing notes. Resource packs and the Hybrid Club recipes still resolve without custom roles (named limit).

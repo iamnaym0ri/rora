@@ -10,6 +10,7 @@
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { recordVerseAuditEvent } from "./auditService.js";
+import { openMessageRow } from "../../roraArch/contracts/protectedConversations.js";
 // Hybrid Club Phase 2 — Prompt Engine moderation targets (instance-native;
 // resolve a prompt / prompt_response to THIS verse, never via templateKey).
 import { getPromptById, getResponseById } from "../promptEngine/promptEngineModel.js";
@@ -931,7 +932,138 @@ export function projectVerseReportForQueue(row, viewerUserId = null) {
       ? { kind: "member", isYou: viewer != null && reporterId === viewer }
       : { kind: "service", service: row.reporter_ref ? String(row.reporter_ref).slice(0, 160) : null, isYou: false },
     ...(row.resource_snapshot ? { resource_snapshot: row.resource_snapshot } : {}),
+    // VERSE-B6S2 (S20, LG-C-mod-02, CP-04): what the report is about, in words
+    // an operator can act on. Null when it couldn't be read; never the
+    // reporter.
+    target_summary: row.target_summary ?? null,
   };
+}
+
+const EXCERPT_LIMIT = 140;
+const excerptOf = (text) => {
+  const value = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (!value) return null;
+  return value.length > EXCERPT_LIMIT ? `${value.slice(0, EXCERPT_LIMIT - 1)}…` : value;
+};
+const personaName = (row) => {
+  const pd = row?.profiledata && typeof row.profiledata === "object" ? row.profiledata : {};
+  const name = pd.displayName || pd.display_name || pd.username || null;
+  return name ? String(name).slice(0, 80) : null;
+};
+
+/**
+ * VERSE-B6S2: a safe summary of each report's target, for the owner's and the
+ * moderators' queue (the only readers of this projection).
+ *   member  → the person's persona IN THIS VERSE (never their Main identity)
+ *   message → an excerpt (≤ 140 characters), its author's persona and channel;
+ *             a message still held for media review, or gone, has no excerpt
+ *   post    → the work's title (Reader or Showcase), else an excerpt
+ *   resource→ the title recorded when it was reported
+ *   channel → its name; verse → the Verse's name
+ * Every read is batched per type and best-effort: a failed read leaves that
+ * summary null, never the queue unreadable.
+ */
+async function hydrateReportTargets(rows, { db, verseId }) {
+  const list = Array.isArray(rows) ? rows : [];
+  if (list.length === 0) return list;
+  const vid = Number(verseId);
+  const byType = (type) => list.filter((row) => String(row?.target_type || "").toLowerCase() === type);
+  const ids = (values) => [...new Set(values.filter((v) => v != null && String(v).trim() !== "").map(String))];
+  const safeRead = async (label, run) => {
+    try { return await run(); } catch (err) { logger.warn({ err, verseId: vid, label }, "report target summary read failed"); return null; }
+  };
+
+  const messageIds = ids(byType("message").map((row) => row.message_id));
+  const postIds = ids(byType("post").map((row) => row.message_id)).filter((id) => /^\d+$/.test(id));
+  const messages = messageIds.length ? await safeRead("messages", async () => {
+    const { data, error } = await db.from("verse_chat_messages")
+      .select("id, channel_id, sender_subaccount_id, content, content_enc, visible_at")
+      .in("id", messageIds);
+    if (error) throw error;
+    return new Map((data || []).map((m) => {
+      const opened = openMessageRow({ table: "verse_chat_messages", row: m });
+      return [String(m.id), opened];
+    }));
+  }) : new Map();
+
+  const channelIds = ids([
+    ...list.map((row) => row.channel_id),
+    ...[...(messages?.values() || [])].map((m) => m.channel_id),
+  ]);
+  const channels = channelIds.length ? await safeRead("channels", async () => {
+    const { data, error } = await db.from("verse_chat_channels").select("id, verse_id, name, slug").in("id", channelIds);
+    if (error) throw error;
+    return new Map((data || []).filter((c) => Number(c.verse_id) === vid).map((c) => [String(c.id), c.name || c.slug || null]));
+  }) : new Map();
+
+  const memberUserIds = ids(byType("user").map((row) => row.reported_user_id));
+  const senderSubIds = ids([...(messages?.values() || [])].map((m) => m.sender_subaccount_id));
+  const personas = (memberUserIds.length || senderSubIds.length) ? await safeRead("personas", async () => {
+    const out = { byUser: new Map(), bySub: new Map() };
+    if (memberUserIds.length) {
+      const { data, error } = await db.from("verse_sub_accounts").select("id, user_id, verse_id, profiledata").eq("verse_id", vid).in("user_id", memberUserIds);
+      if (error) throw error;
+      for (const row of data || []) out.byUser.set(String(row.user_id), { subaccountId: Number(row.id), displayName: personaName(row) });
+    }
+    if (senderSubIds.length) {
+      const { data, error } = await db.from("verse_sub_accounts").select("id, user_id, verse_id, profiledata").in("id", senderSubIds);
+      if (error) throw error;
+      for (const row of data || []) if (Number(row.verse_id) === vid) out.bySub.set(String(row.id), personaName(row));
+    }
+    return out;
+  }) : { byUser: new Map(), bySub: new Map() };
+
+  const posts = postIds.length ? await safeRead("posts", async () => {
+    const { data, error } = await db.from("rora_posts").select("id, verse_id, text_content, metadata").in("id", postIds);
+    if (error) throw error;
+    return new Map((data || []).filter((p) => Number(p.verse_id) === vid).map((p) => {
+      const meta = p.metadata && typeof p.metadata === "object" ? p.metadata : {};
+      const title = meta.reader?.title || meta.showcase?.title || null;
+      return [String(p.id), { title: title ? String(title).slice(0, 120) : null, excerpt: title ? null : excerptOf(p.text_content) }];
+    }));
+  }) : new Map();
+
+  const verseName = byType("verse").length ? await safeRead("verse", async () => {
+    const { data, error } = await db.from("verses").select("verse_id, name").eq("verse_id", vid).maybeSingle();
+    if (error) throw error;
+    return data?.name || null;
+  }) : null;
+
+  const channelName = (id) => (id != null && channels ? channels.get(String(id)) ?? null : null);
+  return list.map((row) => {
+    const type = String(row?.target_type || "").toLowerCase();
+    let summary = null;
+    if (type === "user") {
+      if (personas) {
+        const persona = personas.byUser.get(String(row.reported_user_id)) || null;
+        summary = { kind: "member", displayName: persona?.displayName ?? null, subaccountId: persona?.subaccountId ?? null };
+      }
+    } else if (type === "message") {
+      if (messages) {
+        const m = messages.get(String(row.message_id)) || null;
+        const visible = m && ("visible_at" in m ? m.visible_at != null : true);
+        summary = m
+          ? { kind: "message", excerpt: visible ? excerptOf(m.content) : null, held: !visible,
+            author: personas?.bySub.get(String(m.sender_subaccount_id)) ?? null, channel: channelName(m.channel_id ?? row.channel_id) }
+          : { kind: "message", excerpt: null, held: false, gone: true, author: null, channel: channelName(row.channel_id) };
+      }
+    } else if (type === "post") {
+      if (posts) {
+        const p = posts.get(String(row.message_id)) || null;
+        summary = p ? { kind: "post", title: p.title, excerpt: p.excerpt } : { kind: "post", title: null, excerpt: null, gone: true };
+      }
+    } else if (type === "resource") {
+      const snap = row.resource_snapshot && typeof row.resource_snapshot === "object" ? row.resource_snapshot : null;
+      summary = { kind: "resource", title: snap?.title ? String(snap.title).slice(0, 200) : null };
+    } else if (type === "channel") {
+      summary = { kind: "channel", name: channelName(row.channel_id) };
+    } else if (type === "verse") {
+      summary = { kind: "verse", name: verseName };
+    } else if (type) {
+      summary = { kind: type };
+    }
+    return summary ? { ...row, target_summary: summary } : row;
+  });
 }
 
 // Resource reports carry the snapshot recorded when they were filed.
@@ -1001,7 +1133,11 @@ export async function listReports({
     }
     const rows = Array.isArray(data) ? data : [];
     const nextCursor = rows.length === cap ? rows[rows.length - 1]?.id || null : null;
-    return { available: true, reports: await hydrateResourceSnapshots(rows, { db, verseId }), nextCursor };
+    return {
+      available: true,
+      reports: await hydrateReportTargets(await hydrateResourceSnapshots(rows, { db, verseId }), { db, verseId }),
+      nextCursor,
+    };
   } catch (err) {
     logger.error({ err, verseId }, "listReports threw");
     return { available: true, reports: [], nextCursor: null, error: "read_failed" };
@@ -1029,7 +1165,7 @@ export async function getReport({ verseId, reportId, db = supabase }) {
       return { available: true, report: null, error: "read_failed" };
     }
     if (!data) return { available: true, report: null };
-    const [hydrated] = await hydrateResourceSnapshots([data], { db, verseId });
+    const [hydrated] = await hydrateReportTargets(await hydrateResourceSnapshots([data], { db, verseId }), { db, verseId });
     return { available: true, report: hydrated };
   } catch (err) {
     logger.error({ err, verseId, reportId }, "getReport threw");

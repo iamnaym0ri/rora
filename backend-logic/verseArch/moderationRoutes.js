@@ -57,7 +57,9 @@ async function resolveAccess({ verseId, userId }) {
       actor: resolveVerseActor({ viewerUserId: userId, ownerUserId: verse.owner_user_id, membership: null }),
     };
   }
-  const membership = await verseModel.fetchActiveMembership(verseId, userId);
+  // VERSE-B6S2: with metadata, so a custom role (e.g. one granting
+  // `verse.moderation.review`) resolves; the row is never serialized.
+  const membership = await verseModel.fetchActiveMembership(verseId, userId, { includeMetadata: true });
   if (!membership) return { ok: false, code: 403, error: "Not a member of this verse" };
   const actor = resolveVerseActor({
     viewerUserId: userId,

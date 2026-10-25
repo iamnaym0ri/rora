@@ -1,0 +1,114 @@
+{
+  "contract": "C6-S2-GOV-ROLES",
+  "case": "Removing it with `removeRoleIds`: the holder stays as a member.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "roles": [
+      {
+        "id": "curator",
+        "label": "Curator",
+        "capabilities": [
+          "verse.resources.manage",
+          "verse.resources.view"
+        ]
+      }
+    ],
+    "removedRoleIds": [
+      "helper"
+    ],
+    "clearedHolders": {
+      "helper": 1
+    },
+    "outcome": {
+      "state": "completed",
+      "applied": [
+        "roles_saved",
+        "removed_role_cleared_from_holders"
+      ],
+      "notApplied": []
+    },
+    "limit": 8,
+    "grantableCapabilities": [
+      {
+        "key": "verse.access.manage",
+        "label": "Manage invites and access requests",
+        "grantedByStanding": false,
+        "requiresActiveMembership": false
+      },
+      {
+        "key": "verse.analytics.view",
+        "label": "Read Verse analytics",
+        "grantedByStanding": false,
+        "requiresActiveMembership": false
+      },
+      {
+        "key": "verse.chat.write",
+        "label": "Post in Verse chat",
+        "grantedByStanding": false,
+        "requiresActiveMembership": true
+      },
+      {
+        "key": "verse.diagnostics.view",
+        "label": "Read audit history and diagnostics",
+        "grantedByStanding": false,
+        "requiresActiveMembership": false
+      },
+      {
+        "key": "verse.members.moderate",
+        "label": "Mute, unmute and remove members",
+        "grantedByStanding": false,
+        "requiresActiveMembership": false
+      },
+      {
+        "key": "verse.members.view",
+        "label": "See the member roster",
+        "grantedByStanding": true,
+        "requiresActiveMembership": false
+      },
+      {
+        "key": "verse.moderation.report",
+        "label": "Report content",
+        "grantedByStanding": true,
+        "requiresActiveMembership": false
+      },
+      {
+        "key": "verse.moderation.resolve",
+        "label": "Resolve moderation reports",
+        "grantedByStanding": false,
+        "requiresActiveMembership": false
+      },
+      {
+        "key": "verse.moderation.review",
+        "label": "Read the moderation queue",
+        "grantedByStanding": false,
+        "requiresActiveMembership": false
+      },
+      {
+        "key": "verse.recipe.configure",
+        "label": "Configure recipe controls",
+        "grantedByStanding": false,
+        "requiresActiveMembership": true
+      },
+      {
+        "key": "verse.resources.manage",
+        "label": "Create, edit and remove Verse resources",
+        "grantedByStanding": false,
+        "requiresActiveMembership": true
+      },
+      {
+        "key": "verse.resources.view",
+        "label": "Read Verse resources",
+        "grantedByStanding": true,
+        "requiresActiveMembership": true
+      },
+      {
+        "key": "verse.services.view",
+        "label": "See attached services",
+        "grantedByStanding": false,
+        "requiresActiveMembership": false
+      }
+    ],
+    "traceId": "<trace id>"
+  }
+}

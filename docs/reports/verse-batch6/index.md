@@ -27,7 +27,12 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - CP-03 P0, server half: managed images unlisted and refused by the generic library (C6-S2-RES-MANAGED), Showcase work images readable only through the Work gate, Public-file narrowing refused (-NARROW), reserved metadata (-RESERVED). Proofs: I 63/63 (base 13/63), I-PG 44/44 (base 6/44).
   - Contract bundle `cp-v1`: `contracts.md` "C6-S2 bundle v1" and `shared/contracts/verseCommandPanel/v1/` (result states and 13 real-code fixtures).
   - Report: `stage2/server/cp-r2-turn1.md`; evidence `stage2/evidence/s2-r2-turn1-tests.txt`, `stage2/evidence/s2-cp03-resource-integrity-pgproof.txt`.
-- **Next:** CP-04 server (custom-role assignment through the HTTP layer, report target summaries, operator restriction projection, O7, governance contract), CP-06 server (drift only on change, recipe metrics), O16 live facts once the owner runs the bundle.
+- **Revision 2, turn 2** (2026-10-26, `server-continue-after-source`): CP-04/CP-06 server halves.
+  - Custom roles through the HTTP schema and honoured by the authorities; the moderation metadata-rewrite defect (proposed LG-ALL-members-14) fixed; O7 rank rule; operator `restriction`; role identity on `PUT /roles`; report `target_summary`; drift recorded on change; owner-audit `activity`.
+  - Contracts C6-S2-GOV-ASSIGN, -RANK, -RESTRICTION, -ROLES, -REPORTS, -ACCESS, C6-S2-ACT, -DRIFT, -SETUP-SCOPE with 9 new fixtures (incl. the Showcase wall image path).
+  - Proofs: governance I 50/50 (base 10/42); whole vitest no new failures.
+  - Report: `stage2/server/cp-r2-turn2.md`; evidence `stage2/evidence/s2-r2-turn2-tests.txt`.
+- **Next:** android's CP-04 contract request (O1/O2/O3 catalog + freeze, batched); CP-06 metrics and freshness; CP-05 packs/services/W-2; O16 live facts.
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).
