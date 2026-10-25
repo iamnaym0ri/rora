@@ -1,0 +1,48 @@
+{
+  "contract": "C6-S2-RS",
+  "case": "The note was saved to the library; placing it in the channel failed.",
+  "resultState": "partial",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "resource": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "verseId": 61,
+      "recipeInstanceId": null,
+      "resourceType": "text",
+      "title": "Pinned rules",
+      "description": null,
+      "url": null,
+      "visibility": "members",
+      "status": "active",
+      "moderationStatus": "clean",
+      "metadata": {
+        "body": "Rules."
+      },
+      "createdByUserId": 7,
+      "createdBySubaccountId": 9701,
+      "createdAt": "2026-10-25T12:00:00.000Z",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "archivedAt": null,
+      "deletedAt": null,
+      "managedBy": null,
+      "effectiveVisibility": "members",
+      "viewerCanManage": true
+    },
+    "permissions": {
+      "canManage": true
+    },
+    "links": [],
+    "outcome": {
+      "state": "partially_applied",
+      "reason": "CHANNEL_SCOPE_NOT_FOUND",
+      "message": "channel scope not found in this verse",
+      "applied": [
+        "resource_created"
+      ],
+      "notApplied": [
+        "requested_placement_attached"
+      ]
+    }
+  }
+}

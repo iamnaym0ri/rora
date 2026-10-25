@@ -1,0 +1,49 @@
+{
+  "contract": "C6-S2-RS",
+  "case": "Removed from the library; the stored file was deleted (`removal`).",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "resource": {
+      "id": "00000000-0000-4000-8000-0000000000a2",
+      "verseId": 61,
+      "recipeInstanceId": null,
+      "resourceType": "pdf",
+      "title": "Visitor guide",
+      "description": null,
+      "url": null,
+      "visibility": "public",
+      "status": "deleted",
+      "moderationStatus": "clean",
+      "metadata": {},
+      "createdByUserId": 7,
+      "createdBySubaccountId": 9701,
+      "createdAt": "2026-10-21T09:00:00.000Z",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "archivedAt": null,
+      "deletedAt": "2026-10-25T12:00:00.000Z",
+      "managedBy": null,
+      "storage": {
+        "bucket": "rora-media",
+        "objectKey": "verse/61/resources/guide.pdf",
+        "publicUrl": "https://api.rora.test/media/v1/o/MXxtfHZlcnNlLzYxL3Jlc291cmNlcy9ndWlkZS5wZGY.NM7NaYZWM7C84-LWwCgJBg.pdf",
+        "accessMode": "public",
+        "isPrivate": false,
+        "mimeType": "application/pdf",
+        "sizeBytes": 52144,
+        "originalFilename": "guide.pdf",
+        "publicSafe": true
+      },
+      "effectiveVisibility": "public",
+      "viewerCanManage": true
+    },
+    "removal": {
+      "state": "removed_from_library",
+      "resourceRow": "soft_deleted",
+      "storedBytes": "deleted",
+      "placementLinks": "deleted",
+      "restoreAvailableHere": false
+    }
+  }
+}

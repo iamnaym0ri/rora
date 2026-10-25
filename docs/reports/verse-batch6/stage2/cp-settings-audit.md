@@ -152,3 +152,46 @@ There is no new authority, table or migration.
 ## 6. Contracts published with this audit
 
 C6-S2-POS, C6-S2-RNOTES and C6-S2-RFAV are in `docs/reports/verse-batch6/contracts.md` (Stage 2 section).
+
+## 6. Register reconciliation (revision 2, 25 Oct; S19)
+
+Revision 2 adopts the canonical register (`docs/reports/verse-batch6/stage2/command-panel-register.md` on `android/verse-b6-s2` @ `28178d0a`). This table maps every row above to its canonical ID. Where the A16 contradicts a set-1 status, the device evidence wins and the row is corrected here.
+
+**W-4 (consumed once):** S2-R-FAV, S2-R-NOTES and C6-S2-POS are backend fixes in `4cc22448` (pushed 25 Oct); S2-CF-01, -02 and -03 are client findings for android. None of them is redone.
+
+| Audit row | Canonical ID(s) | Set-1 status → revision-2 reading |
+|---|---|---|
+| R-01 Publish a new work | LG-R-recipe-01 | CARRIED |
+| R-02–R-06 works: edit, feature, archive, delete, save | no register row (the archive's works list, outside the panel) | CARRIED / PASS |
+| R-07 Reference Shelf | LG-R-res-11 | CARRIED |
+| R-08 Curator page | — | CARRIED |
+| R-09 Edit archive identity | LG-R-recipe-02 | server PASS; client display of refusals = **S2-CF-02** (W-4) |
+| R-10 Archive notes | LG-R-recipe-02 | **S2-R-NOTES** source-fixed (W-4) |
+| R-11/R-12 Curator profile and favourites | LG-R-recipe-03 | **S2-R-FAV** source-fixed (W-4) |
+| R-13 Member profile | — | CARRIED |
+| R-14 / S-19 Setup | LG-ALL-SETUP-01, -02, -03 | CARRIED; the moderator view (SETUP-01m) and the panel's checklist reveal are client |
+| R-15 Share this archive | — | CARRIED |
+| R-16 Legacy Customize design | LG-ALL-design-05, -06 | CARRIED |
+| R-17 / S-15 Design Studio | LG-ALL-design-04 | CARRIED |
+| R-18 / S-10 Analytics | LG-R/C-ANA-01, LG-ALL-INS-01 | PASS (C); recipe vocabulary is CP-06 |
+| R-19 Report this archive | LG-ALL-AUD-03, LG-R-mod-06 | server PASS; the dead end is client mechanism 1; no Reader queue = O2 |
+| R-20 / S-21 Exit Verse | LG-ALL-LIFE-02 | CARRIED |
+| S-01 Verse Home | LG-ALL-HOME-01, -02 | PASS (C) on the read; recipe-blind metrics = CP-06 (L-11) |
+| S-02 Comments: members only | LG-ALL-HOME-03 | PASS (C); placement O5/O18 |
+| S-03 Members directory | LG-ALL-members-01 | CARRIED; historical rows owner-only (S20) |
+| S-04 Roles editor | LG-ALL-members-03, -04, -05 | CARRIED |
+| S-05 Member actions | LG-ALL-members-06, **-07** | set-1 "CARRIED" is **corrected**: custom-role assignment is refused by the HTTP schema (S12), reproduced in code; fix in CP-04 |
+| S-06 Owner note | LG-ALL-members-08 | server PASS; copy = **S2-CF-01** (W-4) |
+| S-07 Member history | LG-ALL-members-09 | PASS (C) |
+| S-08 "+ Invite" | LG-ALL-members-11, LG-uxb-09 | CARRIED; Reader invites = O3 |
+| S-09 Insights | LG-ALL-INS-01 | PASS (C) |
+| S-11/S-12 Diagnostics, services | LG-ALL-DIAG-01, -02, LG-ALL-SVC-01 | CARRIED on the read; the stalled monitoring is S3 (code half in `server/cp-facts-code.md`) |
+| S-13 Design images | LG-ALL-design-01, -02 | CARRIED |
+| S-14 Move a live image | LG-ALL-design-03 | **C6-S2-POS** source-fixed (W-4); adoption = **S2-CF-03** |
+| S-16 Moderation | LG-ALL-mod-01, -08, LG-C-mod-02, -05 | CARRIED on the server; reachability is client mechanism 2 |
+| S-17 Resources | LG-ALL-res-01…-10, **-13** | set-1 "CARRIED" is **corrected**: managed images were listed and deletable (res-13) and narrowing left public bytes (res-05). Server halves fixed in revision 2 turn 1 (C6-S2-RES-*) |
+| S-18 Archive Verse | LG-ALL-LIFE-01 | PASS (C); after archiving, entry answers 404 to the owner too (S23) |
+| S-20 Leave | LG-ALL-AUD-04 | PASS (C); 30-day retention true in code (S10) |
+| S-22 "View Verse info" | LG-ALL-TERM-04 | set-1 **PASS is withdrawn** (audit mismatch): the route exists, but it opens the per-viewer settings block, which 404s for an owner of several Verses on one template (S24). Reproduced on the A16 |
+| S2-SH-CFGCORE-01 (latent) | no register row | unchanged; owner-run check of `VARIANT_CONFIG_CORE_ROUTES_ENABLED` |
+| S2-DEL-01, S2-DEL-02 | W-5 (B6-2.11) | unchanged |

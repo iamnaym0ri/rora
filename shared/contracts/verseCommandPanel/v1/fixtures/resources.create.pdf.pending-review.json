@@ -1,0 +1,69 @@
+{
+  "contract": "C6-S2-RS",
+  "case": "A PDF stored and waiting for a person (no automated check exists for it). Only the uploader can see it until it is released; it is not in the list yet.",
+  "resultState": "pending_review",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "resource": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "verseId": 61,
+      "recipeInstanceId": null,
+      "resourceType": "pdf",
+      "title": "Price list",
+      "description": null,
+      "url": null,
+      "visibility": "members",
+      "status": "active",
+      "moderationStatus": "pending",
+      "metadata": {
+        "mediaAdmission": {
+          "state": "pending",
+          "since": "2026-10-25T12:00:00.000Z"
+        }
+      },
+      "createdByUserId": 7,
+      "createdBySubaccountId": 9701,
+      "createdAt": "2026-10-25T12:00:00.000Z",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "archivedAt": null,
+      "deletedAt": null,
+      "managedBy": null,
+      "storage": {
+        "bucket": null,
+        "objectKey": null,
+        "publicUrl": null,
+        "accessMode": "private",
+        "isPrivate": true,
+        "mimeType": "application/pdf",
+        "sizeBytes": 45,
+        "originalFilename": "prices.pdf",
+        "publicSafe": false
+      },
+      "effectiveVisibility": "members",
+      "viewerCanManage": true
+    },
+    "pending": true,
+    "_moderation": {
+      "admission": {
+        "state": "awaiting_review",
+        "since": "2026-10-25T12:00:00.000Z",
+        "reasonCode": "unsupported_media_class"
+      },
+      "review": {
+        "stage": "human"
+      }
+    },
+    "permissions": {
+      "canManage": true
+    },
+    "links": [],
+    "outcome": {
+      "state": "completed",
+      "applied": [
+        "resource_created"
+      ],
+      "notApplied": []
+    }
+  }
+}

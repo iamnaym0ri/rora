@@ -331,6 +331,11 @@ export async function listResourcesForVerse(
     // clean-only.
     moderationStatuses = null,
     resourceIds = null,
+    // CP-03: leave out rows whose metadata.authority is one of these. NOT
+    // (metadata @> {"authority": X}) is null-safe because metadata is NOT NULL
+    // (default '{}'); `metadata->>authority NOT IN (…)` would also drop every
+    // row without an authority.
+    excludeMetadataAuthorities = null,
     limit = 50,
     beforeCreatedAt = null,
     beforeId = null,
@@ -351,6 +356,9 @@ export async function listResourcesForVerse(
   else if (!includeRemoved) query = query.eq("moderation_status", "clean");
   if (resourceType) query = query.eq("resource_type", String(resourceType));
   if (Array.isArray(resourceIds)) query = query.in("id", resourceIds.map(String));
+  for (const authority of Array.isArray(excludeMetadataAuthorities) ? excludeMetadataAuthorities : []) {
+    query = query.not("metadata", "cs", JSON.stringify({ authority: String(authority) }));
+  }
   if (q && String(q).trim()) {
     const term = String(q).trim().replace(/[%,()]/g, " ");
     query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`);

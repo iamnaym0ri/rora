@@ -2,7 +2,7 @@
 // route tests run the real controller, service and repository code against
 // isolated fixture rows. No network, no database, nothing real is written.
 //
-// Supported: select (count/head), eq, neq, in, is, not(is|in), gt/gte/lt/lte,
+// Supported: select (count/head), eq, neq, in, is, not(is|in|cs), gt/gte/lt/lte,
 // contains (jsonb subset), order, range, limit, single/maybeSingle, insert,
 // update, upsert (onConflict, ignoreDuplicates), delete, and rpc handlers.
 // Anything else throws, so a test never passes on a filter it silently ignored.
@@ -92,6 +92,8 @@ export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, trigger
       not(column, operator, value) {
         if (operator === "is" && value === null) filters.push((row) => field(row, column) != null);
         else if (operator === "in") { const list = parseList(value); filters.push((row) => !list.includes(String(field(row, column)))); }
+        // jsonb NOT containment (PostgREST not.cs), as the Resource Core library list uses it.
+        else if (operator === "cs") { const wanted = typeof value === "string" ? JSON.parse(value) : value; filters.push((row) => !subset(field(row, column), wanted)); }
         else throw new Error(`memoryTables: unsupported not(${operator})`);
         return q;
       },

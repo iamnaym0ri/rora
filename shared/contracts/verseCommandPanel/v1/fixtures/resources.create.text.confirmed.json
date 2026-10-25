@@ -1,0 +1,44 @@
+{
+  "contract": "C6-S2-RS",
+  "case": "A text note saved.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "resource": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "verseId": 61,
+      "recipeInstanceId": null,
+      "resourceType": "text",
+      "title": "Welcome",
+      "description": null,
+      "url": null,
+      "visibility": "members",
+      "status": "active",
+      "moderationStatus": "clean",
+      "metadata": {
+        "body": "Hello and welcome."
+      },
+      "createdByUserId": 7,
+      "createdBySubaccountId": 9701,
+      "createdAt": "2026-10-25T12:00:00.000Z",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "archivedAt": null,
+      "deletedAt": null,
+      "managedBy": null,
+      "effectiveVisibility": "members",
+      "viewerCanManage": true
+    },
+    "permissions": {
+      "canManage": true
+    },
+    "links": [],
+    "outcome": {
+      "state": "completed",
+      "applied": [
+        "resource_created"
+      ],
+      "notApplied": []
+    }
+  }
+}

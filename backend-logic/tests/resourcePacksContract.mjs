@@ -60,6 +60,13 @@ function makeMemoryDb(seed = {}) {
     eq(col, val) { this.filters.push({ type: "eq", col, val }); return this; }
     in(col, vals) { this.filters.push({ type: "in", col, vals }); return this; }
     is(col, val) { this.filters.push({ type: "is", col, val }); return this; }
+    // VERSE-B6S2 CP-03: the library list's managed-image exclusion,
+    // .not("metadata", "cs", '{"authority":"…"}') (PostgREST not.cs).
+    not(col, op, val) {
+      if (op !== "cs") throw new Error(`fake db: unsupported not(${op})`);
+      this.filters.push({ type: "notcs", col, val: typeof val === "string" ? JSON.parse(val) : val });
+      return this;
+    }
     or(str) { this.orFilter = str; return this; }
     ilike() { return this; }
     order(col, opts) { this._order.push({ col, asc: !opts || opts.ascending !== false }); return this; }
@@ -69,6 +76,11 @@ function makeMemoryDb(seed = {}) {
         if (f.type === "eq") { if (String(row[f.col]) !== String(f.val)) return false; }
         else if (f.type === "in") { if (!f.vals.map(String).includes(String(row[f.col]))) return false; }
         else if (f.type === "is") { if (f.val === null && row[f.col] != null) return false; }
+        else if (f.type === "notcs") {
+          const actual = row[f.col];
+          if (actual && typeof actual === "object"
+            && Object.entries(f.val).every(([key, value]) => actual[key] === value)) return false;
+        }
       }
       return true;
     }

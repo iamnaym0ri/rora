@@ -22,7 +22,12 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - Carried: the latent S2-SH-CFGCORE-01 and, for B6-2.11, S2-DEL-01/02.
   - Evidence: `stage2/evidence/s2-set1-tests.txt`.
   - Context file: `docs/batch6/agent-context/server.md`.
-- **Next:** Channel Hub (B6-2.06), Showcase (B6-2.07), then Main integration (B6-2.09 to 2.11).
+- **Revision 2, turn 1** (2026-10-25, `server-start`; brief VERSE-B6S2 r2): set 1 pushed; audit reconciled with the canonical register (`stage2/cp-settings-audit.md` §6).
+  - CP-01 code facts S3–S27 (code halves): `stage2/server/cp-facts-code.md`.
+  - CP-03 P0, server half: managed images unlisted and refused by the generic library (C6-S2-RES-MANAGED), Showcase work images readable only through the Work gate, Public-file narrowing refused (-NARROW), reserved metadata (-RESERVED). Proofs: I 63/63 (base 13/63), I-PG 44/44 (base 6/44).
+  - Contract bundle `cp-v1`: `contracts.md` "C6-S2 bundle v1" and `shared/contracts/verseCommandPanel/v1/` (result states and 13 real-code fixtures).
+  - Report: `stage2/server/cp-r2-turn1.md`; evidence `stage2/evidence/s2-r2-turn1-tests.txt`, `stage2/evidence/s2-cp03-resource-integrity-pgproof.txt`.
+- **Next:** CP-04 server (custom-role assignment through the HTTP layer, report target summaries, operator restriction projection, O7, governance contract), CP-06 server (drift only on change, recipe metrics), O16 live facts once the owner runs the bundle.
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).

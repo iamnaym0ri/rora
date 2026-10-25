@@ -663,9 +663,9 @@ Never relax a permission to obtain data for a design.
 
 These are the two migrations written and proven; **neither is applied**. Both go to the single release proposal for the owner's grant, with opposite orders: grants **before** the API, report uniqueness **after**.
 
-## C6-S2: Stage 2 contracts (Command Panel settings audit; server set 1, 22 Oct)
+## C6-S2: Stage 2 contracts (Command Panel completion; server set 1, 22 Oct; revision 2 from 25 Oct)
 
-Source: `server/verse-b6-s2`. Audit and evidence: `docs/reports/verse-batch6/stage2/cp-settings-audit.md`. These need the Stage 2 release backend (R2); the live R `9a2ca7cc` answers as before.
+Source: `server/verse-b6-s2`. Audit and evidence: `docs/reports/verse-batch6/stage2/cp-settings-audit.md`; revision 2: `docs/reports/verse-batch6/stage2/server/cp-r2-turn1.md`. These need the Stage 2 release backend (R2); the live R `9a2ca7cc` answers as before.
 
 ### C6-S2-POS Position-only save for a live hero or background (closes L13)
 
@@ -691,12 +691,71 @@ The position is normalised to one decimal (`"30.0% 72.3%"`). Class **I**: a rese
 
 `runtime.identity.curator.favouriteWorkIds`, and the `curator` returned by `PATCH …/reader/curator/me`, now list only works that `PUT …/reader/curator/favourites` accepts (this Verse, a Reader work, not archived), in stored rank order. The stored list is untouched, so a restored work is a favourite again. If the check itself fails, the stored IDs are returned as before. No client change is needed: resubmitting the projected list always passes.
 
+### C6-S2 bundle v1 (revision 2, server turn 1, 25 Oct)
+
+Versioned as `cp-v1`. Machine-readable parts live in `shared/contracts/verseCommandPanel/v1/`:
+- `result-states.json`: the result-state vocabulary and its classification rules (C6-S2-RS);
+- `fixtures/*.json`: wire answers captured from the real router, controllers and serializers. `backend-logic/tests/verseB6S2ContractFixtures.test.mjs` regenerates every fixture and fails if a committed file differs, so the fixtures can't drift from the code.
+
+Bundle parts and their state in v1:
+
+| Part (brief §3 CP-01) | v1 | Contracts |
+|---|---|---|
+| 1 Command execution and result states | **published** | C6-S2-RS |
+| 3 Resources and media (library vs managed, visibility vs bytes, held) | **published (first slice)** | C6-S2-RES-MANAGED, C6-S2-RES-NARROW, C6-S2-RES-RESERVED; held = `pending_review` in C6-S2-RS |
+| 4 Information (recipe metrics, freshness) | **one contract** | C6-S2-CHA (channel activity shape, S18) |
+| 5 Recovered Stage 2 set 1 | **published** (pushed this turn) | C6-S2-POS, C6-S2-RNOTES, C6-S2-RFAV below |
+| 2 Governance (role ids, assignment, rank O7, timeout projection, history, report targets, queue actions) | next | facts S12, S20 in `stage2/server/cp-facts-code.md` |
+| 6 W-2 five-image send | next | `stage2/contract-channel-hub-multi-attachment.md` (android draft) to be adopted or corrected |
+
+#### C6-S2-RS Result states at the command boundary
+
+One state per command answer, scoped to that command's operation and view (a receipt never follows the user to another page):
+
+| State | Server signal | Present |
+|---|---|---|
+| `navigated` | no request | no toast, no receipt (O17) |
+| `confirmed` | 2xx with the saved state, `changed:false`, or `outcome.state:"completed"` | Rora toast naming the outcome; re-read or apply the returned entity |
+| `refused_invalid` | 400, 404, 409 (not stale), 413, 415, 422 with a `code` | in place, plain words, input kept; never "could not be confirmed"; after a 404, re-read |
+| `refused_permission` | 401, 403 | in place; no retry; the tier shouldn't see the control |
+| `stale` | 409 `READER_STALE_WRITE`, `READER_LIFECYCLE_CONFLICT`, `VISUAL_SLOT_CHANGED`, `SHOWCASE_STALE_WRITE`, `REVISION_CONFLICT` | re-read, show the current value, let the person re-apply |
+| `pending_review` | 202, or `pending:true` with `_moderation.admission.state` `checking` (automated) / `awaiting_review` (a person) | "Uploaded. It appears once it has been checked." Never "created" |
+| `partial` | 2xx with `outcome.state:"partially_applied"`, `applied[]`, `notApplied[]`, `reason` | say what saved and what didn't; offer only the missing step |
+| `unavailable` | 429, or 503 with a `code` | "Not available right now"; retry per the operation's class |
+| `uncertain` | no answer, timeout, 500/502/504, 503 without a code | "We couldn't confirm this"; status-first recovery per C6-OPS class (I/K/C/U) |
+
+A 404 is `refused_invalid` because the server answers "gone" and "not yours to see" alike, on purpose. Fixtures: every `resources.*` fixture names its state, and the test checks the classification.
+
+#### C6-S2-RES-MANAGED Managed images are not library items (LG-ALL-res-13, S25)
+
+Rows whose `metadata.authority` is `channel_hub.profile` (member profile avatar/banner, Channel Hub and Reader), `gallery_showcase.work` (a Showcase work's image) or `verse_creation_visual` (the hero, background or search image chosen at creation) belong to their feature.
+- `GET /verses/:id/resources` never lists them, for any tier, filter or search. The exclusion is in the query (`NOT (metadata @> {"authority": X})`, null-safe because `metadata` is NOT NULL).
+- `PATCH`, `POST …/archive`, `DELETE`, `POST …/links` and `POST …/open-hours/cadences/:cadenceId/resources/:resourceId/links` on one answer `409 {code:"RESOURCE_MANAGED_ELSEWHERE", error, details:{managedBy}}` before any write or purge. `managedBy` is `profile_image`, `showcase_work_image` or `design_visual`; `error` is the sentence to show.
+- A non-manager still gets `403 FORBIDDEN` first (the feature is not revealed).
+- `DELETE …/links/:linkId` (detach) stays open: it removes a placement, never the image.
+- Showcase work images are read only through the Work gate: the generic detail, `/access`, `/content` and `/renditions/work.main` answer `404 RESOURCE_NOT_FOUND`. Profile renditions and a private Verse's creation hero keep their generic byte routes.
+- Every shaped resource carries `managedBy` (null on library rows). Additive.
+- Each feature's own replace and discard path is unchanged (profile and Showcase intakes, Design visuals).
+
+#### C6-S2-RES-NARROW A Public file can't be narrowed in place (LG-ALL-res-05)
+
+`PATCH /verses/:id/resources/:rid {visibility}` that changes a stored file (`file|image|pdf` with an object) whose bytes are in public storage to `members` or `owner_only` answers `409 {code:"RESOURCE_VISIBILITY_NARROWING_REFUSED", error, details:{currentVisibility, requestedVisibility, storageAccessMode:"public"}}` and writes nothing. Why: the public bytes don't move, copies already fetched stay out, and the members it was narrowed to would also lose the file (its URL is the public one). Allowed: an unchanged visibility (the edit form resends it), members → public (the private bytes are then served to the wider audience by the byte route), private → private, and any text or link. Client: don't offer the narrowing for a Public file; say "To limit it, upload it again for members, then remove this copy."
+
+#### C6-S2-RES-RESERVED Server-owned metadata
+
+A request can't set `metadata.authority`, `mediaAdmission`, `bindingStatus`, `profileSlot`, `showcaseSlot`, `visualSlot`, `cleanupStatus` or `bytesDisposition`: `422 {code:"RESERVED_RESOURCE_METADATA", details:{key}}` on `POST` (JSON or multipart) and `PATCH`. A `PATCH` that replaces `metadata` keeps the stored reserved keys (a held file stays held and keeps its marker).
+
+#### C6-S2-CHA Channel activity (S18, LG-C-recipe-03)
+
+`GET /verses/:id/channels/:channelId/analytics?window=7d` (owner or active mod) answers `{ summary: { available, window, window_start, channel_id, metrics: { messages, active_senders, pins } }, traceId }`. Each metric is a three-state envelope: `{available:true, value, state:"ok"}` or `{available:false, value:0, state:"unavailable"|"not_applicable", reason}`. Read `data.summary.metrics`, and draw nothing (not 0) unless `state` is `ok`. Fixtures: `channel.analytics.summary.ok.json`, `channel.analytics.summary.read-failed.json`.
+
 ---
 
 ## Revision log
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-2 | 2026-10-25 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 1: bundle `cp-v1` (C6-S2-RS result states; C6-S2-RES-MANAGED, -NARROW, -RESERVED; C6-S2-CHA) with real-code fixtures in `shared/contracts/verseCommandPanel/v1/`; set 1 (S2-1) pushed |
 | S2-1 | 2026-10-22 | this revision's commit (`server/verse-b6-s2`) | Stage 2 set 1: C6-S2-POS (L13 closed: position-only visual save), C6-S2-RNOTES (Reader notes screened), C6-S2-RFAV (live favourites projection); Command Panel settings audit for Reader and the shared panel |
 | 1 | 2026-10-20 | `6837a695` | registry and creation (all three recipes), identity projection, Reader Command Panel map, L1–L13 re-trace, Showcase/Channel Hub first pass, split saves, create/edit recovery with the live catalog read, Main consumer pointers, authorization, schema position |
 | 2 | 2026-10-21 | backend `3f048715`, docs `9ef733b7` | server repairs L1/L2/L3/L8/L11, SC-1, SC-2 (new), F1/F3/F4 (F4 new), C6-OP.1 (a) implemented with its client contract; new C6-SETUP; C6-MAIN traced both ways; C6-AUTH.Q1 resolved to an owner question; keyed native create RPC recorded |
