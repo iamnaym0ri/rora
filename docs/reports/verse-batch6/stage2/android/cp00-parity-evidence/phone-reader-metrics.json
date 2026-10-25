@@ -1,0 +1,1085 @@
+[
+  {
+    "slug": "night-margins",
+    "requestedScale": 100,
+    "route": "/verse/night-margins?section=archive&work=9001",
+    "origin": "https://b6-reader-fixture.local",
+    "scale": "1",
+    "title": "Night Margins",
+    "font": "28px",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 181.5111083984375,
+      "top": 36,
+      "right": 384,
+      "bottom": 217.5111083984375,
+      "left": 0
+    },
+    "titleBox": {
+      "x": 48,
+      "y": 42,
+      "width": 101.19445037841797,
+      "height": 100.80000305175781,
+      "top": 42,
+      "right": 149.19445037841797,
+      "bottom": 142.8000030517578,
+      "left": 48
+    },
+    "fragments": [
+      {
+        "x": 48,
+        "y": 42.35555648803711,
+        "width": 78.26111602783203,
+        "height": 32.71110916137695
+      },
+      {
+        "x": 48,
+        "y": 75.95555877685547,
+        "width": 86.86111450195312,
+        "height": 32.71111297607422
+      },
+      {
+        "x": 48,
+        "y": 109.55555725097656,
+        "width": 33.21111297607422,
+        "height": 32.71110534667969
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 70.4000015258789,
+      "width": 44,
+      "height": 44,
+      "top": 70.4000015258789,
+      "right": 46,
+      "bottom": 114.4000015258789,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 78.4000015258789,
+      "width": 28,
+      "height": 28,
+      "top": 78.4000015258789,
+      "right": 38,
+      "bottom": 106.4000015258789,
+      "left": 10
+    },
+    "menu": {
+      "x": 328,
+      "y": 70.4000015258789,
+      "width": 44,
+      "height": 44,
+      "top": 70.4000015258789,
+      "right": 372,
+      "bottom": 114.4000015258789,
+      "left": 328
+    },
+    "paper": {
+      "x": 155.19444274902344,
+      "y": 70.4000015258789,
+      "width": 116.80555725097656,
+      "height": 44,
+      "top": 70.4000015258789,
+      "right": 272,
+      "bottom": 114.4000015258789,
+      "left": 155.19444274902344
+    },
+    "outer": 0,
+    "edgeHits": [
+      true,
+      true
+    ]
+  },
+  {
+    "slug": "night-margins",
+    "requestedScale": 130,
+    "route": "/verse/night-margins?section=archive&work=9001",
+    "origin": "https://b6-reader-fixture.local",
+    "scale": "1.3",
+    "title": "Night Margins",
+    "font": "36.4px",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 168.38888549804688,
+      "top": 36,
+      "right": 384,
+      "bottom": 204.38888549804688,
+      "left": 0
+    },
+    "titleBox": {
+      "x": 6,
+      "y": 94,
+      "width": 366,
+      "height": 43.67778015136719,
+      "top": 94,
+      "right": 372,
+      "bottom": 137.6777801513672,
+      "left": 6
+    },
+    "fragments": [
+      {
+        "x": 20,
+        "y": 94.35556030273438,
+        "width": 267.2388916015625,
+        "height": 42.66667175292969
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 42,
+      "width": 44,
+      "height": 44,
+      "top": 42,
+      "right": 46,
+      "bottom": 86,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 50,
+      "width": 28,
+      "height": 28,
+      "top": 50,
+      "right": 38,
+      "bottom": 78,
+      "left": 10
+    },
+    "menu": {
+      "x": 328,
+      "y": 42,
+      "width": 44,
+      "height": 44,
+      "top": 42,
+      "right": 372,
+      "bottom": 86,
+      "left": 328
+    },
+    "paper": {
+      "x": 48,
+      "y": 42,
+      "width": 135.52223205566406,
+      "height": 44,
+      "top": 42,
+      "right": 183.52223205566406,
+      "bottom": 86,
+      "left": 48
+    },
+    "outer": 0,
+    "edgeHits": [
+      true,
+      true
+    ]
+  },
+  {
+    "slug": "night-margins",
+    "requestedScale": 200,
+    "route": "/verse/night-margins?section=archive&work=9001",
+    "origin": "https://b6-reader-fixture.local",
+    "scale": "2",
+    "title": "Night Margins",
+    "font": "56px",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 278.933349609375,
+      "top": 36,
+      "right": 384,
+      "bottom": 314.933349609375,
+      "left": 0
+    },
+    "titleBox": {
+      "x": 6,
+      "y": 103.20000457763672,
+      "width": 366,
+      "height": 134.40000915527344,
+      "top": 103.20000457763672,
+      "right": 372,
+      "bottom": 237.60001373291016,
+      "left": 6
+    },
+    "fragments": [
+      {
+        "x": 20,
+        "y": 103.9111099243164,
+        "width": 156.5166778564453,
+        "height": 65.42223358154297
+      },
+      {
+        "x": 20,
+        "y": 171.11111450195312,
+        "width": 240.13333129882812,
+        "height": 65.42222595214844
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 46.60000228881836,
+      "width": 44,
+      "height": 44,
+      "top": 46.60000228881836,
+      "right": 46,
+      "bottom": 90.60000228881836,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 54.60000228881836,
+      "width": 28,
+      "height": 28,
+      "top": 54.60000228881836,
+      "right": 38,
+      "bottom": 82.60000228881836,
+      "left": 10
+    },
+    "menu": {
+      "x": 328,
+      "y": 46.60000228881836,
+      "width": 44,
+      "height": 44,
+      "top": 46.60000228881836,
+      "right": 372,
+      "bottom": 90.60000228881836,
+      "left": 328
+    },
+    "paper": {
+      "x": 48,
+      "y": 42,
+      "width": 179.20556640625,
+      "height": 53.20000076293945,
+      "top": 42,
+      "right": 227.20556640625,
+      "bottom": 95.20000076293945,
+      "left": 48
+    },
+    "outer": 0,
+    "edgeHits": [
+      true,
+      true
+    ]
+  },
+  {
+    "slug": "night-margins",
+    "requestedScale": 100,
+    "route": "/verse/night-margins?section=archive&work=9001",
+    "origin": "https://b6-reader-fixture.local",
+    "scale": "1",
+    "title": "Night Margins",
+    "font": "28px",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 181.5111083984375,
+      "top": 36,
+      "right": 384,
+      "bottom": 217.5111083984375,
+      "left": 0
+    },
+    "titleBox": {
+      "x": 48,
+      "y": 42,
+      "width": 101.19445037841797,
+      "height": 100.80000305175781,
+      "top": 42,
+      "right": 149.19445037841797,
+      "bottom": 142.8000030517578,
+      "left": 48
+    },
+    "fragments": [
+      {
+        "x": 48,
+        "y": 42.35555648803711,
+        "width": 78.26111602783203,
+        "height": 32.71110916137695
+      },
+      {
+        "x": 48,
+        "y": 75.95555877685547,
+        "width": 86.86111450195312,
+        "height": 32.71111297607422
+      },
+      {
+        "x": 48,
+        "y": 109.55555725097656,
+        "width": 33.21111297607422,
+        "height": 32.71110534667969
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 70.4000015258789,
+      "width": 44,
+      "height": 44,
+      "top": 70.4000015258789,
+      "right": 46,
+      "bottom": 114.4000015258789,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 78.4000015258789,
+      "width": 28,
+      "height": 28,
+      "top": 78.4000015258789,
+      "right": 38,
+      "bottom": 106.4000015258789,
+      "left": 10
+    },
+    "menu": {
+      "x": 328,
+      "y": 70.4000015258789,
+      "width": 44,
+      "height": 44,
+      "top": 70.4000015258789,
+      "right": 372,
+      "bottom": 114.4000015258789,
+      "left": 328
+    },
+    "paper": {
+      "x": 155.19444274902344,
+      "y": 70.4000015258789,
+      "width": 116.80555725097656,
+      "height": 44,
+      "top": 70.4000015258789,
+      "right": 272,
+      "bottom": 114.4000015258789,
+      "left": 155.19444274902344
+    },
+    "outer": 0,
+    "edgeHits": [
+      true,
+      true
+    ]
+  },
+  {
+    "slug": "night-margins",
+    "nativeBackExtension": {
+      "route": "/verse/night-margins?section=archive",
+      "work": false
+    }
+  },
+  {
+    "slug": "reading-room-0",
+    "requestedScale": 100,
+    "route": "/verse/reading-room-0?section=archive&work=9001",
+    "origin": "https://b6-reader-fixture.local",
+    "scale": "1",
+    "title": "Daylight Rooms",
+    "font": "28px",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 79.20000457763672,
+      "top": 36,
+      "right": 384,
+      "bottom": 115.20000457763672,
+      "left": 0
+    },
+    "titleBox": {
+      "x": 48,
+      "y": 42,
+      "width": 108.12777709960938,
+      "height": 67.20000457763672,
+      "top": 42,
+      "right": 156.12777709960938,
+      "bottom": 109.20000457763672,
+      "left": 48
+    },
+    "fragments": [
+      {
+        "x": 48,
+        "y": 42.35555648803711,
+        "width": 101.85556030273438,
+        "height": 32.71110916137695
+      },
+      {
+        "x": 48,
+        "y": 75.95555877685547,
+        "width": 106.90556335449219,
+        "height": 32.71111297607422
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 53.60000228881836,
+      "width": 44,
+      "height": 44,
+      "top": 53.60000228881836,
+      "right": 46,
+      "bottom": 97.60000228881836,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 61.60000228881836,
+      "width": 28,
+      "height": 28,
+      "top": 61.60000228881836,
+      "right": 38,
+      "bottom": 89.60000228881836,
+      "left": 10
+    },
+    "menu": {
+      "x": 328,
+      "y": 53.60000228881836,
+      "width": 44,
+      "height": 44,
+      "top": 53.60000228881836,
+      "right": 372,
+      "bottom": 97.60000228881836,
+      "left": 328
+    },
+    "paper": {
+      "x": 162.12777709960938,
+      "y": 53.60000228881836,
+      "width": 109.87222290039062,
+      "height": 44,
+      "top": 53.60000228881836,
+      "right": 272,
+      "bottom": 97.60000228881836,
+      "left": 162.12777709960938
+    },
+    "outer": 0,
+    "edgeHits": [
+      true,
+      true
+    ]
+  },
+  {
+    "slug": "reading-room-0",
+    "requestedScale": 130,
+    "route": "/verse/reading-room-0?section=archive&work=9001",
+    "origin": "https://b6-reader-fixture.local",
+    "scale": "1.3",
+    "title": "Daylight Rooms",
+    "font": "36.4px",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 107.67778015136719,
+      "top": 36,
+      "right": 384,
+      "bottom": 143.6777801513672,
+      "left": 0
+    },
+    "titleBox": {
+      "x": 6,
+      "y": 94,
+      "width": 366,
+      "height": 43.67778015136719,
+      "top": 94,
+      "right": 372,
+      "bottom": 137.6777801513672,
+      "left": 6
+    },
+    "fragments": [
+      {
+        "x": 20,
+        "y": 94.35556030273438,
+        "width": 271.3444519042969,
+        "height": 42.66667175292969
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 42,
+      "width": 44,
+      "height": 44,
+      "top": 42,
+      "right": 46,
+      "bottom": 86,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 50,
+      "width": 28,
+      "height": 28,
+      "top": 50,
+      "right": 38,
+      "bottom": 78,
+      "left": 10
+    },
+    "menu": {
+      "x": 328,
+      "y": 42,
+      "width": 44,
+      "height": 44,
+      "top": 42,
+      "right": 372,
+      "bottom": 86,
+      "left": 328
+    },
+    "paper": {
+      "x": 48,
+      "y": 42,
+      "width": 126.51667022705078,
+      "height": 44,
+      "top": 42,
+      "right": 174.51667022705078,
+      "bottom": 86,
+      "left": 48
+    },
+    "outer": 0,
+    "edgeHits": [
+      true,
+      true
+    ]
+  },
+  {
+    "slug": "reading-room-0",
+    "requestedScale": 200,
+    "route": "/verse/reading-room-0?section=archive&work=9001",
+    "origin": "https://b6-reader-fixture.local",
+    "scale": "2",
+    "title": "Daylight Rooms",
+    "font": "56px",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 207.60000610351562,
+      "top": 36,
+      "right": 384,
+      "bottom": 243.60000610351562,
+      "left": 0
+    },
+    "titleBox": {
+      "x": 6,
+      "y": 103.20000457763672,
+      "width": 366,
+      "height": 134.40000915527344,
+      "top": 103.20000457763672,
+      "right": 372,
+      "bottom": 237.60001373291016,
+      "left": 6
+    },
+    "fragments": [
+      {
+        "x": 20,
+        "y": 103.9111099243164,
+        "width": 223.4277801513672,
+        "height": 65.42223358154297
+      },
+      {
+        "x": 20,
+        "y": 171.11111450195312,
+        "width": 179.54444885253906,
+        "height": 65.42222595214844
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 46.60000228881836,
+      "width": 44,
+      "height": 44,
+      "top": 46.60000228881836,
+      "right": 46,
+      "bottom": 90.60000228881836,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 54.60000228881836,
+      "width": 28,
+      "height": 28,
+      "top": 54.60000228881836,
+      "right": 38,
+      "bottom": 82.60000228881836,
+      "left": 10
+    },
+    "menu": {
+      "x": 328,
+      "y": 46.60000228881836,
+      "width": 44,
+      "height": 44,
+      "top": 46.60000228881836,
+      "right": 372,
+      "bottom": 90.60000228881836,
+      "left": 328
+    },
+    "paper": {
+      "x": 48,
+      "y": 42,
+      "width": 165.34445190429688,
+      "height": 53.20000076293945,
+      "top": 42,
+      "right": 213.34445190429688,
+      "bottom": 95.20000076293945,
+      "left": 48
+    },
+    "outer": 0,
+    "edgeHits": [
+      true,
+      true
+    ]
+  },
+  {
+    "slug": "reading-room-0",
+    "requestedScale": 100,
+    "route": "/verse/reading-room-0?section=archive&work=9001",
+    "origin": "https://b6-reader-fixture.local",
+    "scale": "1",
+    "title": "Daylight Rooms",
+    "font": "28px",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 79.20000457763672,
+      "top": 36,
+      "right": 384,
+      "bottom": 115.20000457763672,
+      "left": 0
+    },
+    "titleBox": {
+      "x": 48,
+      "y": 42,
+      "width": 108.12777709960938,
+      "height": 67.20000457763672,
+      "top": 42,
+      "right": 156.12777709960938,
+      "bottom": 109.20000457763672,
+      "left": 48
+    },
+    "fragments": [
+      {
+        "x": 48,
+        "y": 42.35555648803711,
+        "width": 101.85556030273438,
+        "height": 32.71110916137695
+      },
+      {
+        "x": 48,
+        "y": 75.95555877685547,
+        "width": 106.90556335449219,
+        "height": 32.71111297607422
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 53.60000228881836,
+      "width": 44,
+      "height": 44,
+      "top": 53.60000228881836,
+      "right": 46,
+      "bottom": 97.60000228881836,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 61.60000228881836,
+      "width": 28,
+      "height": 28,
+      "top": 61.60000228881836,
+      "right": 38,
+      "bottom": 89.60000228881836,
+      "left": 10
+    },
+    "menu": {
+      "x": 328,
+      "y": 53.60000228881836,
+      "width": 44,
+      "height": 44,
+      "top": 53.60000228881836,
+      "right": 372,
+      "bottom": 97.60000228881836,
+      "left": 328
+    },
+    "paper": {
+      "x": 162.12777709960938,
+      "y": 53.60000228881836,
+      "width": 109.87222290039062,
+      "height": 44,
+      "top": 53.60000228881836,
+      "right": 272,
+      "bottom": 97.60000228881836,
+      "left": 162.12777709960938
+    },
+    "outer": 0,
+    "edgeHits": [
+      true,
+      true
+    ]
+  },
+  {
+    "slug": "reading-room-0",
+    "nativeBackExtension": {
+      "route": "/verse/reading-room-0?section=archive",
+      "work": false
+    }
+  },
+  {
+    "slug": "broadsheet-0",
+    "requestedScale": 100,
+    "route": "/verse/broadsheet-0?section=archive&work=9001",
+    "origin": "https://b6-reader-fixture.local",
+    "scale": "1",
+    "title": "Daylight Edition",
+    "font": "28px",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 172.8000030517578,
+      "top": 36,
+      "right": 384,
+      "bottom": 208.8000030517578,
+      "left": 0
+    },
+    "titleBox": {
+      "x": 48,
+      "y": 42,
+      "width": 108.12777709960938,
+      "height": 100.80000305175781,
+      "top": 42,
+      "right": 156.12777709960938,
+      "bottom": 142.8000030517578,
+      "left": 48
+    },
+    "fragments": [
+      {
+        "x": 48,
+        "y": 42.35555648803711,
+        "width": 101.85556030273438,
+        "height": 32.71110916137695
+      },
+      {
+        "x": 48,
+        "y": 75.95555877685547,
+        "width": 9.86111068725586,
+        "height": 32.71111297607422
+      },
+      {
+        "x": 48,
+        "y": 109.55555725097656,
+        "width": 96.62222290039062,
+        "height": 32.71110534667969
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 70.4000015258789,
+      "width": 44,
+      "height": 44,
+      "top": 70.4000015258789,
+      "right": 46,
+      "bottom": 114.4000015258789,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 78.4000015258789,
+      "width": 28,
+      "height": 28,
+      "top": 78.4000015258789,
+      "right": 38,
+      "bottom": 106.4000015258789,
+      "left": 10
+    },
+    "menu": {
+      "x": 328,
+      "y": 70.4000015258789,
+      "width": 44,
+      "height": 44,
+      "top": 70.4000015258789,
+      "right": 372,
+      "bottom": 114.4000015258789,
+      "left": 328
+    },
+    "paper": {
+      "x": 162.12777709960938,
+      "y": 70.4000015258789,
+      "width": 109.87222290039062,
+      "height": 44,
+      "top": 70.4000015258789,
+      "right": 272,
+      "bottom": 114.4000015258789,
+      "left": 162.12777709960938
+    },
+    "outer": 0,
+    "edgeHits": [
+      true,
+      true
+    ]
+  },
+  {
+    "slug": "broadsheet-0",
+    "requestedScale": 130,
+    "route": "/verse/broadsheet-0?section=archive&work=9001",
+    "origin": "https://b6-reader-fixture.local",
+    "scale": "1.3",
+    "title": "Daylight Edition",
+    "font": "36.4px",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 167.6777801513672,
+      "top": 36,
+      "right": 384,
+      "bottom": 203.6777801513672,
+      "left": 0
+    },
+    "titleBox": {
+      "x": 6,
+      "y": 94,
+      "width": 366,
+      "height": 43.67778015136719,
+      "top": 94,
+      "right": 372,
+      "bottom": 137.6777801513672,
+      "left": 6
+    },
+    "fragments": [
+      {
+        "x": 20,
+        "y": 94.35556030273438,
+        "width": 280.24444580078125,
+        "height": 42.66667175292969
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 42,
+      "width": 44,
+      "height": 44,
+      "top": 42,
+      "right": 46,
+      "bottom": 86,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 50,
+      "width": 28,
+      "height": 28,
+      "top": 50,
+      "right": 38,
+      "bottom": 78,
+      "left": 10
+    },
+    "menu": {
+      "x": 328,
+      "y": 42,
+      "width": 44,
+      "height": 44,
+      "top": 42,
+      "right": 372,
+      "bottom": 86,
+      "left": 328
+    },
+    "paper": {
+      "x": 48,
+      "y": 42,
+      "width": 126.51667022705078,
+      "height": 44,
+      "top": 42,
+      "right": 174.51667022705078,
+      "bottom": 86,
+      "left": 48
+    },
+    "outer": 0,
+    "edgeHits": [
+      true,
+      true
+    ]
+  },
+  {
+    "slug": "broadsheet-0",
+    "requestedScale": 200,
+    "route": "/verse/broadsheet-0?section=archive&work=9001",
+    "origin": "https://b6-reader-fixture.local",
+    "scale": "2",
+    "title": "Daylight Edition",
+    "font": "56px",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 334.8444519042969,
+      "top": 36,
+      "right": 384,
+      "bottom": 370.8444519042969,
+      "left": 0
+    },
+    "titleBox": {
+      "x": 6,
+      "y": 103.20000457763672,
+      "width": 366,
+      "height": 134.40000915527344,
+      "top": 103.20000457763672,
+      "right": 372,
+      "bottom": 237.60001373291016,
+      "left": 6
+    },
+    "fragments": [
+      {
+        "x": 20,
+        "y": 103.9111099243164,
+        "width": 223.4277801513672,
+        "height": 65.42223358154297
+      },
+      {
+        "x": 20,
+        "y": 171.11111450195312,
+        "width": 193.2388916015625,
+        "height": 65.42222595214844
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 46.60000228881836,
+      "width": 44,
+      "height": 44,
+      "top": 46.60000228881836,
+      "right": 46,
+      "bottom": 90.60000228881836,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 54.60000228881836,
+      "width": 28,
+      "height": 28,
+      "top": 54.60000228881836,
+      "right": 38,
+      "bottom": 82.60000228881836,
+      "left": 10
+    },
+    "menu": {
+      "x": 328,
+      "y": 46.60000228881836,
+      "width": 44,
+      "height": 44,
+      "top": 46.60000228881836,
+      "right": 372,
+      "bottom": 90.60000228881836,
+      "left": 328
+    },
+    "paper": {
+      "x": 48,
+      "y": 42,
+      "width": 165.34445190429688,
+      "height": 53.20000076293945,
+      "top": 42,
+      "right": 213.34445190429688,
+      "bottom": 95.20000076293945,
+      "left": 48
+    },
+    "outer": 0,
+    "edgeHits": [
+      true,
+      true
+    ]
+  },
+  {
+    "slug": "broadsheet-0",
+    "requestedScale": 100,
+    "route": "/verse/broadsheet-0?section=archive&work=9001",
+    "origin": "https://b6-reader-fixture.local",
+    "scale": "1",
+    "title": "Daylight Edition",
+    "font": "28px",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 172.8000030517578,
+      "top": 36,
+      "right": 384,
+      "bottom": 208.8000030517578,
+      "left": 0
+    },
+    "titleBox": {
+      "x": 48,
+      "y": 42,
+      "width": 108.12777709960938,
+      "height": 100.80000305175781,
+      "top": 42,
+      "right": 156.12777709960938,
+      "bottom": 142.8000030517578,
+      "left": 48
+    },
+    "fragments": [
+      {
+        "x": 48,
+        "y": 42.35555648803711,
+        "width": 101.85556030273438,
+        "height": 32.71110916137695
+      },
+      {
+        "x": 48,
+        "y": 75.95555877685547,
+        "width": 9.86111068725586,
+        "height": 32.71111297607422
+      },
+      {
+        "x": 48,
+        "y": 109.55555725097656,
+        "width": 96.62222290039062,
+        "height": 32.71110534667969
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 70.4000015258789,
+      "width": 44,
+      "height": 44,
+      "top": 70.4000015258789,
+      "right": 46,
+      "bottom": 114.4000015258789,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 78.4000015258789,
+      "width": 28,
+      "height": 28,
+      "top": 78.4000015258789,
+      "right": 38,
+      "bottom": 106.4000015258789,
+      "left": 10
+    },
+    "menu": {
+      "x": 328,
+      "y": 70.4000015258789,
+      "width": 44,
+      "height": 44,
+      "top": 70.4000015258789,
+      "right": 372,
+      "bottom": 114.4000015258789,
+      "left": 328
+    },
+    "paper": {
+      "x": 162.12777709960938,
+      "y": 70.4000015258789,
+      "width": 109.87222290039062,
+      "height": 44,
+      "top": 70.4000015258789,
+      "right": 272,
+      "bottom": 114.4000015258789,
+      "left": 162.12777709960938
+    },
+    "outer": 0,
+    "edgeHits": [
+      true,
+      true
+    ]
+  },
+  {
+    "slug": "broadsheet-0",
+    "nativeBackExtension": {
+      "route": "/verse/broadsheet-0?section=archive",
+      "work": false
+    }
+  }
+]

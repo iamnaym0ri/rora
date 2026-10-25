@@ -1,0 +1,145 @@
+### Result
+[
+  {
+    "phase": "before",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 57,
+      "top": 0,
+      "right": 414,
+      "bottom": 57,
+      "left": 0
+    },
+    "back": {
+      "x": 8,
+      "y": 6,
+      "width": 36,
+      "height": 44,
+      "top": 6,
+      "right": 44,
+      "bottom": 50,
+      "left": 8
+    },
+    "glyph": {
+      "x": 12,
+      "y": 14,
+      "width": 28,
+      "height": 28,
+      "top": 14,
+      "right": 40,
+      "bottom": 42,
+      "left": 12
+    },
+    "title": {
+      "x": 50,
+      "y": 11.203125,
+      "width": 252,
+      "height": 33.59375,
+      "top": 11.203125,
+      "right": 302,
+      "bottom": 44.796875,
+      "left": 50
+    },
+    "menus": [
+      {
+        "x": 308,
+        "y": 6,
+        "width": 44,
+        "height": 44,
+        "top": 6,
+        "right": 352,
+        "bottom": 50,
+        "left": 308
+      },
+      {
+        "x": 358,
+        "y": 6,
+        "width": 44,
+        "height": 44,
+        "top": 6,
+        "right": 402,
+        "bottom": 50,
+        "left": 358
+      }
+    ],
+    "edges": [
+      false,
+      false
+    ]
+  },
+  {
+    "phase": "after",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 57,
+      "top": 0,
+      "right": 414,
+      "bottom": 57,
+      "left": 0
+    },
+    "back": {
+      "x": 4,
+      "y": 6,
+      "width": 44,
+      "height": 44,
+      "top": 6,
+      "right": 48,
+      "bottom": 50,
+      "left": 4
+    },
+    "glyph": {
+      "x": 12,
+      "y": 14,
+      "width": 28,
+      "height": 28,
+      "top": 14,
+      "right": 40,
+      "bottom": 42,
+      "left": 12
+    },
+    "title": {
+      "x": 50,
+      "y": 11.203125,
+      "width": 252,
+      "height": 33.59375,
+      "top": 11.203125,
+      "right": 302,
+      "bottom": 44.796875,
+      "left": 50
+    },
+    "menus": [
+      {
+        "x": 308,
+        "y": 6,
+        "width": 44,
+        "height": 44,
+        "top": 6,
+        "right": 352,
+        "bottom": 50,
+        "left": 308
+      },
+      {
+        "x": 358,
+        "y": 6,
+        "width": 44,
+        "height": 44,
+        "top": 6,
+        "right": 402,
+        "bottom": 50,
+        "left": 358
+      }
+    ],
+    "edges": [
+      false,
+      true
+    ]
+  }
+]
+### Ran Playwright code
+```js
+await page.evaluate('async () => { const s=[...document.querySelectorAll(\'style[data-vite-dev-id]\')].find(s=>s.dataset.viteDevId.endsWith(\'/verse-showcase-phone.css\'));const current=s.textContent;const out=[];for(const phase of [\'before\',\'after\']){s.textContent=phase===\'before\'?await(await fetch(\'/__cp00_baseline?file=1\')).text():current;const h=document.querySelector(\'.sw-phone-chrome\'),b=h.querySelector(\'.sw-phone-back\'),r=e=>e.getBoundingClientRect().toJSON();out.push({phase,header:r(h),back:r(b),glyph:r(b.querySelector(\'svg\')),title:r(h.querySelector(\'.sw-phone-title\')),menus:[...h.querySelectorAll(\'.sw-phone-menu\')].map(r),edges:[3,45].map(x=>document.elementFromPoint(x,b.getBoundingClientRect().y+22)?.closest(\'button\')===b)});}return out;}');
+```

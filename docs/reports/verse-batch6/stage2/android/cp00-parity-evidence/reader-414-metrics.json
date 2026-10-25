@@ -1,0 +1,1196 @@
+[
+  {
+    "slug": "night-margins",
+    "version": "before",
+    "scale": 100,
+    "titleText": "Night Margins",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 148.1875
+    },
+    "title": {
+      "x": 48,
+      "y": 6,
+      "width": 135.796875,
+      "height": 67.1875
+    },
+    "font": "28px",
+    "fragments": [
+      {
+        "x": 48,
+        "y": 6,
+        "width": 82.25,
+        "height": 32
+      },
+      {
+        "x": 48,
+        "y": 39.59375,
+        "width": 124.578125,
+        "height": 32
+      }
+    ],
+    "back": {
+      "x": 6,
+      "y": 17.59375,
+      "width": 36,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 25.59375,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 17.59375,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 189.796875,
+      "y": 17.59375,
+      "width": 112.203125,
+      "height": 44
+    },
+    "edgeHits": [
+      false,
+      false
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "night-margins",
+    "version": "before",
+    "scale": 130,
+    "titleText": "Night Margins",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 212.0625
+    },
+    "title": {
+      "x": 48,
+      "y": 6,
+      "width": 118.640625,
+      "height": 131.0625
+    },
+    "font": "36.4px",
+    "fragments": [
+      {
+        "x": 48,
+        "y": 7,
+        "width": 106.890625,
+        "height": 41
+      },
+      {
+        "x": 48,
+        "y": 50.6875,
+        "width": 117.984375,
+        "height": 41
+      },
+      {
+        "x": 48,
+        "y": 94.375,
+        "width": 43.9375,
+        "height": 41
+      }
+    ],
+    "back": {
+      "x": 6,
+      "y": 49.53125,
+      "width": 36,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 57.53125,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 49.53125,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 172.640625,
+      "y": 49.53125,
+      "width": 129.359375,
+      "height": 44
+    },
+    "edgeHits": [
+      false,
+      false
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "night-margins",
+    "version": "before",
+    "scale": 200,
+    "titleText": "Night Margins",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 559.3125
+    },
+    "title": {
+      "x": 48,
+      "y": 6,
+      "width": 78.625,
+      "height": 470.3125
+    },
+    "font": "56px",
+    "fragments": [
+      {
+        "x": 48,
+        "y": 8,
+        "width": 66.9375,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 75.1875,
+        "width": 74.1875,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 142.375,
+        "width": 23.359375,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 209.5625,
+        "width": 57.859375,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 276.75,
+        "width": 66.859375,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 343.9375,
+        "width": 56.859375,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 411.125,
+        "width": 67.59375,
+        "height": 63
+      }
+    ],
+    "back": {
+      "x": 6,
+      "y": 219.15625,
+      "width": 36,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 227.15625,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 219.15625,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 132.625,
+      "y": 219.15625,
+      "width": 169.375,
+      "height": 44
+    },
+    "edgeHits": [
+      false,
+      false
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "night-margins",
+    "version": "after",
+    "scale": 100,
+    "titleText": "Night Margins",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 148.1875
+    },
+    "title": {
+      "x": 48,
+      "y": 6,
+      "width": 135.796875,
+      "height": 67.1875
+    },
+    "font": "28px",
+    "fragments": [
+      {
+        "x": 48,
+        "y": 6,
+        "width": 82.25,
+        "height": 32
+      },
+      {
+        "x": 48,
+        "y": 39.59375,
+        "width": 124.578125,
+        "height": 32
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 17.59375,
+      "width": 44,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 25.59375,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 17.59375,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 189.796875,
+      "y": 17.59375,
+      "width": 112.203125,
+      "height": 44
+    },
+    "edgeHits": [
+      true,
+      true
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "night-margins",
+    "version": "after",
+    "scale": 130,
+    "titleText": "Night Margins",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 168.6875
+    },
+    "title": {
+      "x": 6,
+      "y": 58,
+      "width": 396,
+      "height": 43.6875
+    },
+    "font": "36.4px",
+    "fragments": [
+      {
+        "x": 20,
+        "y": 59,
+        "width": 278.03125,
+        "height": 41
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 6,
+      "width": 44,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 14,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 6,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 48,
+      "y": 6,
+      "width": 129.359375,
+      "height": 44
+    },
+    "edgeHits": [
+      true,
+      true
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "night-margins",
+    "version": "after",
+    "scale": 200,
+    "titleText": "Night Margins",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 274.375
+    },
+    "title": {
+      "x": 6,
+      "y": 65,
+      "width": 396,
+      "height": 134.375
+    },
+    "font": "56px",
+    "fragments": [
+      {
+        "x": 20,
+        "y": 67,
+        "width": 164.484375,
+        "height": 63
+      },
+      {
+        "x": 20,
+        "y": 134.1875,
+        "width": 249.15625,
+        "height": 63
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 9.5,
+      "width": 44,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 17.5,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 9.5,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 48,
+      "y": 6,
+      "width": 169.375,
+      "height": 51
+    },
+    "edgeHits": [
+      true,
+      true
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "reading-room-0",
+    "version": "before",
+    "scale": 100,
+    "titleText": "Daylight Rooms",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 79.1875
+    },
+    "title": {
+      "x": 48,
+      "y": 6,
+      "width": 141.234375,
+      "height": 67.1875
+    },
+    "font": "28px",
+    "fragments": [
+      {
+        "x": 48,
+        "y": 6,
+        "width": 105.3125,
+        "height": 32
+      },
+      {
+        "x": 48,
+        "y": 39.59375,
+        "width": 86.609375,
+        "height": 32
+      }
+    ],
+    "back": {
+      "x": 6,
+      "y": 17.59375,
+      "width": 36,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 25.59375,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 17.59375,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 195.234375,
+      "y": 17.59375,
+      "width": 106.765625,
+      "height": 44
+    },
+    "edgeHits": [
+      false,
+      false
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "reading-room-0",
+    "version": "before",
+    "scale": 130,
+    "titleText": "Daylight Rooms",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 143.0625
+    },
+    "title": {
+      "x": 48,
+      "y": 6,
+      "width": 125.6875,
+      "height": 131.0625
+    },
+    "font": "36.4px",
+    "fragments": [
+      {
+        "x": 48,
+        "y": 7,
+        "width": 124.296875,
+        "height": 41
+      },
+      {
+        "x": 48,
+        "y": 50.6875,
+        "width": 12.5625,
+        "height": 41
+      },
+      {
+        "x": 48,
+        "y": 94.375,
+        "width": 112.546875,
+        "height": 41
+      }
+    ],
+    "back": {
+      "x": 6,
+      "y": 49.53125,
+      "width": 36,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 57.53125,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 49.53125,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 179.6875,
+      "y": 49.53125,
+      "width": 122.3125,
+      "height": 44
+    },
+    "edgeHits": [
+      false,
+      false
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "reading-room-0",
+    "version": "before",
+    "scale": 200,
+    "titleText": "Daylight Rooms",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 415.125
+    },
+    "title": {
+      "x": 48,
+      "y": 6,
+      "width": 89.46875,
+      "height": 403.125
+    },
+    "font": "56px",
+    "fragments": [
+      {
+        "x": 48,
+        "y": 8,
+        "width": 70.171875,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 75.1875,
+        "width": 88.515625,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 142.375,
+        "width": 51.9375,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 209.5625,
+        "width": 69.484375,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 276.75,
+        "width": 79.515625,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 343.9375,
+        "width": 24.203125,
+        "height": 63
+      }
+    ],
+    "back": {
+      "x": 6,
+      "y": 185.5625,
+      "width": 36,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 193.5625,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 185.5625,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 143.46875,
+      "y": 185.5625,
+      "width": 158.53125,
+      "height": 44
+    },
+    "edgeHits": [
+      false,
+      false
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "reading-room-0",
+    "version": "after",
+    "scale": 100,
+    "titleText": "Daylight Rooms",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 79.1875
+    },
+    "title": {
+      "x": 48,
+      "y": 6,
+      "width": 141.234375,
+      "height": 67.1875
+    },
+    "font": "28px",
+    "fragments": [
+      {
+        "x": 48,
+        "y": 6,
+        "width": 105.3125,
+        "height": 32
+      },
+      {
+        "x": 48,
+        "y": 39.59375,
+        "width": 86.609375,
+        "height": 32
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 17.59375,
+      "width": 44,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 25.59375,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 17.59375,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 195.234375,
+      "y": 17.59375,
+      "width": 106.765625,
+      "height": 44
+    },
+    "edgeHits": [
+      true,
+      true
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "reading-room-0",
+    "version": "after",
+    "scale": 130,
+    "titleText": "Daylight Rooms",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 107.6875
+    },
+    "title": {
+      "x": 6,
+      "y": 58,
+      "width": 396,
+      "height": 43.6875
+    },
+    "font": "36.4px",
+    "fragments": [
+      {
+        "x": 20,
+        "y": 59,
+        "width": 258.1875,
+        "height": 41
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 6,
+      "width": 44,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 14,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 6,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 48,
+      "y": 6,
+      "width": 122.3125,
+      "height": 44
+    },
+    "edgeHits": [
+      true,
+      true
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "reading-room-0",
+    "version": "after",
+    "scale": 200,
+    "titleText": "Daylight Rooms",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 209.375
+    },
+    "title": {
+      "x": 6,
+      "y": 69,
+      "width": 396,
+      "height": 134.375
+    },
+    "font": "56px",
+    "fragments": [
+      {
+        "x": 20,
+        "y": 71,
+        "width": 210.609375,
+        "height": 63
+      },
+      {
+        "x": 20,
+        "y": 138.1875,
+        "width": 173.203125,
+        "height": 63
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 11.5,
+      "width": 44,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 19.5,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 11.5,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 48,
+      "y": 6,
+      "width": 158.53125,
+      "height": 55
+    },
+    "edgeHits": [
+      true,
+      true
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "broadsheet-0",
+    "version": "before",
+    "scale": 100,
+    "titleText": "Daylight Edition",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 139.1875
+    },
+    "title": {
+      "x": 48,
+      "y": 6,
+      "width": 141.234375,
+      "height": 67.1875
+    },
+    "font": "28px",
+    "fragments": [
+      {
+        "x": 48,
+        "y": 6,
+        "width": 105.3125,
+        "height": 32
+      },
+      {
+        "x": 48,
+        "y": 39.59375,
+        "width": 92.09375,
+        "height": 32
+      }
+    ],
+    "back": {
+      "x": 6,
+      "y": 17.59375,
+      "width": 36,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 25.59375,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 17.59375,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 195.234375,
+      "y": 17.59375,
+      "width": 106.765625,
+      "height": 44
+    },
+    "edgeHits": [
+      false,
+      false
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "broadsheet-0",
+    "version": "before",
+    "scale": 130,
+    "titleText": "Daylight Edition",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 203.0625
+    },
+    "title": {
+      "x": 48,
+      "y": 6,
+      "width": 125.6875,
+      "height": 131.0625
+    },
+    "font": "36.4px",
+    "fragments": [
+      {
+        "x": 48,
+        "y": 7,
+        "width": 124.296875,
+        "height": 41
+      },
+      {
+        "x": 48,
+        "y": 50.6875,
+        "width": 12.5625,
+        "height": 41
+      },
+      {
+        "x": 48,
+        "y": 94.375,
+        "width": 119.671875,
+        "height": 41
+      }
+    ],
+    "back": {
+      "x": 6,
+      "y": 49.53125,
+      "width": 36,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 57.53125,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 49.53125,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 179.6875,
+      "y": 49.53125,
+      "width": 122.3125,
+      "height": 44
+    },
+    "edgeHits": [
+      false,
+      false
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "broadsheet-0",
+    "version": "before",
+    "scale": 200,
+    "titleText": "Daylight Edition",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 545.125
+    },
+    "title": {
+      "x": 48,
+      "y": 6,
+      "width": 89.46875,
+      "height": 403.125
+    },
+    "font": "56px",
+    "fragments": [
+      {
+        "x": 48,
+        "y": 8,
+        "width": 70.171875,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 75.1875,
+        "width": 88.515625,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 142.375,
+        "width": 51.9375,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 209.5625,
+        "width": 85.15625,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 276.75,
+        "width": 65.9375,
+        "height": 63
+      },
+      {
+        "x": 48,
+        "y": 343.9375,
+        "width": 33.09375,
+        "height": 63
+      }
+    ],
+    "back": {
+      "x": 6,
+      "y": 185.5625,
+      "width": 36,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 193.5625,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 185.5625,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 143.46875,
+      "y": 185.5625,
+      "width": 158.53125,
+      "height": 44
+    },
+    "edgeHits": [
+      false,
+      false
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "broadsheet-0",
+    "version": "after",
+    "scale": 100,
+    "titleText": "Daylight Edition",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 139.1875
+    },
+    "title": {
+      "x": 48,
+      "y": 6,
+      "width": 141.234375,
+      "height": 67.1875
+    },
+    "font": "28px",
+    "fragments": [
+      {
+        "x": 48,
+        "y": 6,
+        "width": 105.3125,
+        "height": 32
+      },
+      {
+        "x": 48,
+        "y": 39.59375,
+        "width": 92.09375,
+        "height": 32
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 17.59375,
+      "width": 44,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 25.59375,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 17.59375,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 195.234375,
+      "y": 17.59375,
+      "width": 106.765625,
+      "height": 44
+    },
+    "edgeHits": [
+      true,
+      true
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "broadsheet-0",
+    "version": "after",
+    "scale": 130,
+    "titleText": "Daylight Edition",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 167.6875
+    },
+    "title": {
+      "x": 6,
+      "y": 58,
+      "width": 396,
+      "height": 43.6875
+    },
+    "font": "36.4px",
+    "fragments": [
+      {
+        "x": 20,
+        "y": 59,
+        "width": 265.3125,
+        "height": 41
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 6,
+      "width": 44,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 14,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 6,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 48,
+      "y": 6,
+      "width": 122.3125,
+      "height": 44
+    },
+    "edgeHits": [
+      true,
+      true
+    ],
+    "outer": 0
+  },
+  {
+    "slug": "broadsheet-0",
+    "version": "after",
+    "scale": 200,
+    "titleText": "Daylight Edition",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 339.375
+    },
+    "title": {
+      "x": 6,
+      "y": 69,
+      "width": 396,
+      "height": 134.375
+    },
+    "font": "56px",
+    "fragments": [
+      {
+        "x": 20,
+        "y": 71,
+        "width": 210.609375,
+        "height": 63
+      },
+      {
+        "x": 20,
+        "y": 138.1875,
+        "width": 184.171875,
+        "height": 63
+      }
+    ],
+    "back": {
+      "x": 2,
+      "y": 11.5,
+      "width": 44,
+      "height": 44
+    },
+    "glyph": {
+      "x": 10,
+      "y": 19.5,
+      "width": 28,
+      "height": 28
+    },
+    "menu": {
+      "x": 358,
+      "y": 11.5,
+      "width": 44,
+      "height": 44
+    },
+    "paper": {
+      "x": 48,
+      "y": 6,
+      "width": 158.53125,
+      "height": 55
+    },
+    "edgeHits": [
+      true,
+      true
+    ],
+    "outer": 0
+  }
+]

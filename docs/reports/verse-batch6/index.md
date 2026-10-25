@@ -2,7 +2,7 @@
 
 ## Android
 
-**Current — Stage 2 revision 2, 25 Oct:** branch `android/verse-b6-s2`, taken over at `28178d0ad6d9c6d3d4bc1fa037dd62d1b5c34359`. [Context](../../batch6/agent-context/android.md), [CP-00 takeover/build/preservation](stage2/android/cp00-takeover.md), [CP-02 experience skeleton](stage2/command-panel-experience.md), [verification](stage2/android/cp00-evidence/verification.json). No product delta. All 1,181 APK entry payloads, including 152 public assets, reproduce installed s2-r10b; account 30 / 0 drafts / 0 actions and session/storage unchanged; no install or touch. CP-00 and CP-02 in_progress. iMac catch-up #773 and coordinator parity directive remain; no issue fix or new acceptance claimed. MAIN UI TOUCHED: none. Next real parity/contracts input; no empty continuation requested.
+**Current — Stage 2 revision 2, 25 Oct:** branch `android/verse-b6-s2`, [CP-00 parity successor](stage2/android/cp00-parity-successor.md), [evidence](stage2/android/cp00-parity-evidence/), [context](../../batch6/agent-context/android.md). CP00-IOS-01/02 source-fixed at34514119a: three CSS files,44px Back targets and Reader large-text header reflow. A16 native edge/100–200% fixture checks pass; ordinary APK18cb1f8f installed exactly,152assets match, fixture absent. Account30, journal,16localStorage entries, session/push cookies retained; nonpersistent CSRF disk-cookie difference documented. iMac successor review and coordinator parity directive remain. CP00-IOS-03/Main Q13 unchanged; no CP implementation. CP-00 and CP-02 in_progress; [CP-02 skeleton](stage2/command-panel-experience.md) unchanged. MAIN UI TOUCHED: none. No owner acceptance claimed.
 
 **Historical Stage 1 candidate record (22 Oct; retained evidence, not the current next task):**
 

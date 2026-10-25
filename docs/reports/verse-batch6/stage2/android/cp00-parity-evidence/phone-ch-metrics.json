@@ -1,0 +1,70 @@
+{
+  "before": {
+    "origin": "https://b6-reader-fixture.local",
+    "route": "/verse/foundry-switchboard/messages?room=1000&channel=2000",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 56,
+      "top": 36,
+      "right": 384,
+      "bottom": 92,
+      "left": 0
+    },
+    "back": {
+      "x": 2,
+      "y": 42,
+      "width": 44,
+      "height": 44,
+      "top": 42,
+      "right": 46,
+      "bottom": 86,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 50,
+      "width": 28,
+      "height": 28,
+      "top": 50,
+      "right": 38,
+      "bottom": 78,
+      "left": 10
+    },
+    "title": {
+      "x": 48,
+      "y": 47.20000076293945,
+      "width": 274,
+      "height": 33.60000228881836,
+      "top": 47.20000076293945,
+      "right": 322,
+      "bottom": 80.80000305175781,
+      "left": 48
+    },
+    "menu": {
+      "x": 328,
+      "y": 42,
+      "width": 44,
+      "height": 44,
+      "top": 42,
+      "right": 372,
+      "bottom": 86,
+      "left": 328
+    },
+    "edges": [
+      true,
+      true
+    ],
+    "tap": {
+      "x": 127,
+      "y": 180
+    },
+    "outer": 0
+  },
+  "after": {
+    "route": "/verse/foundry-switchboard/messages",
+    "back": false,
+    "keyboard": false
+  }
+}

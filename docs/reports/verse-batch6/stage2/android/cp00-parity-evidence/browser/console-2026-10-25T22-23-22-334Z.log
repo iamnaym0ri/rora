@@ -1,0 +1,34 @@
+[    6365ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=6d368f89:20102
+[   28793ms] TypeError: crypto.randomUUID is not a function
+    at useCommentController (http://b6-reader-fixture.local:4186/src/components/discussion/useCommentController.js:49:64)
+    at WorkDiscussion (http://b6-reader-fixture.local:4186/src/components/discussion/NativeWorkDiscussion.jsx:52:17)
+    at Object.react_stack_bottom_frame (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=6d368f89:18509:20)
+    at renderWithHooks (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=6d368f89:5654:24)
+    at updateFunctionComponent (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=6d368f89:7475:21)
+    at beginWork (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=6d368f89:8525:20)
+    at runWithFiberInDEV (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=6d368f89:997:72)
+    at performUnitOfWork (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=6d368f89:12561:98)
+    at workLoopSync (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=6d368f89:12424:43)
+    at renderRootSync (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=6d368f89:12408:13)
+[   28792ms] [WARNING] %s
+
+%s
+ An error occurred in the <WorkDiscussion> component. Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries. @ http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=6d368f89:6965
+[   81643ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=c459e3ee:20102
+[   90634ms] TypeError: crypto.randomUUID is not a function
+    at useCommentController (http://b6-reader-fixture.local:4186/src/components/discussion/useCommentController.js:49:64)
+    at WorkDiscussion (http://b6-reader-fixture.local:4186/src/components/discussion/NativeWorkDiscussion.jsx:52:17)
+    at Object.react_stack_bottom_frame (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=c459e3ee:18509:20)
+    at renderWithHooks (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=c459e3ee:5654:24)
+    at updateFunctionComponent (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=c459e3ee:7475:21)
+    at beginWork (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=c459e3ee:8525:20)
+    at runWithFiberInDEV (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=c459e3ee:997:72)
+    at performUnitOfWork (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=c459e3ee:12561:98)
+    at workLoopSync (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=c459e3ee:12424:43)
+    at renderRootSync (http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=c459e3ee:12408:13)
+[   90638ms] [WARNING] %s
+
+%s
+ An error occurred in the <WorkDiscussion> component. Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries. @ http://b6-reader-fixture.local:4186/node_modules/.vite/deps/react-dom_client.js?v=c459e3ee:6965

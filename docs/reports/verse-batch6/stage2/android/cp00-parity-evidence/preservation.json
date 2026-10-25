@@ -1,0 +1,36 @@
+{
+  "evidence": [
+    "observation",
+    "js-inspection"
+  ],
+  "beforeAt": "2026-10-25T22:26:41.950Z",
+  "afterAt": "2026-10-25T22:38:14.964Z",
+  "accountIdsBefore": [
+    "30"
+  ],
+  "accountIdsAfter": [
+    "30"
+  ],
+  "sameRoute": true,
+  "journalEqual": true,
+  "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+  "rowsEqual": true,
+  "draftsBefore": 0,
+  "draftsAfter": 0,
+  "actionsBefore": 0,
+  "actionsAfter": 0,
+  "localStorageCount": 16,
+  "localStorageEqual": true,
+  "cookieCountBefore": 3,
+  "cookieCountAfter": 2,
+  "cookieValuesEqual": false,
+  "sessionCookiePreserved": true,
+  "pushCookiePreserved": true,
+  "cookieDifference": "Nonpersistent XSRF-TOKEN absent from final SQLite snapshot; exact flush/remint timing unproven. No cookie values printed/used. Two ordinary /me reads returned200.",
+  "focusedAfter": "BODY",
+  "viewportScaleAfter": 1,
+  "lockReleased": true,
+  "forwardsAfter": null,
+  "inPlaceInstalls": 3,
+  "realSocialWrites": 0
+}

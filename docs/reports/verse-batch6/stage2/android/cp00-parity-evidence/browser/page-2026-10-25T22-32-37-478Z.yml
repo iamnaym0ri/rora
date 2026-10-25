@@ -1,0 +1,5 @@
+- complementary "CP00 fixture controls" [ref=f8e1]:
+  - button "Fixture 100%" [ref=f8e2]: 100%
+  - button "Fixture 130%" [ref=f8e3]: 130%
+  - button "Fixture 200%" [ref=f8e4]: 200%
+  - button "Next fixture" [ref=f8e5]

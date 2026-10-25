@@ -1,0 +1,15 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-25T22:39:49.841Z",
+  "ok": true,
+  "pid": "25339",
+  "value": {
+    "route": "/profile/mr.jj",
+    "focus": "BODY",
+    "fixture": false,
+    "me": [
+      200,
+      200
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "package": "com.rorasocial.app",
+  "sourceApkSha256": "18cb1f8f9dc89fa80a8e51c7c068f9e685ce34d37c00fe2cd3ad640de5a7f7df",
+  "installedApkSha256": "18cb1f8f9dc89fa80a8e51c7c068f9e685ce34d37c00fe2cd3ad640de5a7f7df",
+  "apkExact": true,
+  "publicAssetCount": 152,
+  "publicAssetsExact": true,
+  "nativeConfig": "localhost"
+}
