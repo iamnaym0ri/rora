@@ -1,0 +1,42 @@
+{
+  "reviewed": "c00ed65547704e1667e40c4a3dece763d81294a5",
+  "base": "d55c902b4a9d8b5db5827dee58c0af9032573c28",
+  "changedFileCount": 36,
+  "productClientNativeUnchanged": true,
+  "packageEquality": true,
+  "activationAllowed": false,
+  "changedBindings": [
+    {
+      "file": "backend-logic/verseArch/resources/verseResourceModel.js",
+      "claimed": "abd8dc92193ae198bf4ad6a91bf5da6a5e9f36df5423d4bce3009b39d3832679",
+      "actual": "abd8dc92193ae198bf4ad6a91bf5da6a5e9f36df5423d4bce3009b39d3832679"
+    },
+    {
+      "file": "backend-logic/verseArch/resources/verseResourceService.js",
+      "claimed": "8d6a32d3cc904c1bdf3c2cd96b0b778f4a6905d76e3f9222a1507cfba5bb4d70",
+      "actual": "8d6a32d3cc904c1bdf3c2cd96b0b778f4a6905d76e3f9222a1507cfba5bb4d70"
+    },
+    {
+      "file": "backend-logic/verseArch/channelHub/attachments/attachmentSchemas.js",
+      "claimed": "df8b16b49c44f88756dce707894176595b73dc19d2bb09f851494e1cf73779e2",
+      "actual": "df8b16b49c44f88756dce707894176595b73dc19d2bb09f851494e1cf73779e2"
+    }
+  ],
+  "allChangedBindingsMatch": true,
+  "sqlFiles": [
+    {
+      "file": "backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.rollback.sql",
+      "sha256": "9d314a2d6c039af4632e1f0a2b7ee95413db91bab6d86ba4e4af9dd1c1eb7600"
+    },
+    {
+      "file": "backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql",
+      "sha256": "7386eb3227436a0bbbe7bee2d320c6a015785beb3538f9278271f2dfa34b1cd6"
+    }
+  ],
+  "isolatedProbeDependency": {
+    "version": "0.5.11",
+    "resolved": "https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.5.11.tgz",
+    "integrity": "sha512-SWuqsTjA4DDWqgZ05PC1RJaq8e00p5KACxbqaikDFQ8dIGA0SLRzuPniky7IW+q/c5RDNMdEXwv7mFBWIx9Hxw==",
+    "license": "Apache-2.0"
+  }
+}

@@ -1,0 +1,57 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-c00ed655[39m
+
+[17:50:59.999] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+{"case":"known retained heartbeat outside 24h","selected":{"attestation":"incomplete","lastTickAt":null},"retainedLast":"2026-10-25T11:00:00.000Z","summary":{"contract":"C6-S2-HEALTH","verdict":{"state":"unknown","text":"We can't vouch for this Verse right now."},"monitoring":{"state":"never","lastCheckInAt":null,"staleForSeconds":null,"text":"Rora hasn't checked this Verse yet."},"checks":{"state":"never","newestAt":null},"signals":[{"key":"last_successful_write","label":"Last thing saved successfully","about":[],"state":"unavailable","freshness":"not_probed"},{"key":"failed_writes","label":"Saves that failed","about":[],"state":"unavailable","freshness":"not_probed"},{"key":"degraded_reads","label":"Things that loaded badly","about":[],"state":"unavailable","freshness":"not_probed"},{"key":"dependencies_unavailable","label":"Parts that weren’t answering","about":[],"state":"ok","freshness":"not_probed"},{"key":"slowest_observed_read_hour","label":"Slowest hour for loading","about":[],"state":"unavailable","freshness":"not_probed"}],"claimStatus":"no_observations","checkedAt":"2026-10-26T12:00:00.000Z"}}
+[07:00:00.000] WARN: own pending uploads could not be read
+    service: "rora-backend"
+    verseId: 91
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Object.q.in (independent-c00.test.mjs:183:83)",
+        "at Module.listResourcesForVerse (verseResourceModel.js:362:87)",
+        "at listOwnPendingUploads (verseResourceService.js:594:31)",
+        "at Module.listResources (verseResourceService.js:575:13)",
+        "at <anonymous> (verseResourceController.js:49:20)",
+        "at <anonymous> (verseResourceController.js:40:14)"
+      ]
+    }
+{"case":"held read failure","beforePending":1,"failedStatus":200,"failedPending":[],"emptyStatus":200,"emptyPending":[],"identicalBodies":true,"responseKeys":["ok","resources","nextCursor","meta","pendingMine","viewer"]}
+ [31m×[39m docs/imac-review/independent-c00.test.mjs[2m > [22mIndependent c00 delta boundaries[2m > [22ma known check outside the selected window must not become never-checked[32m 16[2mms[22m[39m
+[31m   → expected 'never' to be 'stale' // Object.is equality[39m
+ [32m✓[39m docs/imac-review/independent-c00.test.mjs[2m > [22mIndependent c00 delta boundaries[2m > [22ma fresh in-window check remains current[32m 1[2mms[22m[39m
+ [31m×[39m docs/imac-review/independent-c00.test.mjs[2m > [22mIndependent c00 delta boundaries[2m > [22ma held-upload read failure must be distinguishable from a successful empty result[32m 51[2mms[22m[39m
+[31m   → expected { status: 200, …(1) } to not deeply equal { status: 200, …(1) }[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m docs/imac-review/independent-c00.test.mjs[2m > [22mIndependent c00 delta boundaries[2m > [22ma known check outside the selected window must not become never-checked
+[31m[1mAssertionError[22m: expected 'never' to be 'stale' // Object.is equality[39m
+
+Expected: [32m"stale"[39m
+Received: [31m"never"[39m
+
+[36m [2m❯[22m docs/imac-review/independent-c00.test.mjs:[2m166:45[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m docs/imac-review/independent-c00.test.mjs[2m > [22mIndependent c00 delta boundaries[2m > [22ma held-upload read failure must be distinguishable from a successful empty result
+[31m[1mAssertionError[22m: expected { status: 200, …(1) } to not deeply equal { status: 200, …(1) }[39m
+
+[2mCompared values have no visual difference.[22m
+
+[36m [2m❯[22m docs/imac-review/independent-c00.test.mjs:[2m195:62[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 17:50:57
+[2m   Duration [22m 4.20s[2m (transform 2.78s, setup 0ms, import 3.90s, tests 69ms, environment 0ms)[22m
+

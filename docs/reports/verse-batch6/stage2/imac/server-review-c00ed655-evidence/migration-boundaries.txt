@@ -1,0 +1,86 @@
+{
+  "observations": [
+    {
+      "engine": "PostgreSQL 18.6 (PGlite 0.5.11) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit"
+    },
+    {
+      "case": "single verified slot1 via model-selected v1",
+      "code": "R4B04",
+      "message": "channel_hub_attachment_stage_unavailable"
+    },
+    {
+      "case": "NULL list remains valid for old receipts",
+      "accepted": true,
+      "code": null
+    },
+    {
+      "case": "valid distinct pair accepted",
+      "accepted": true,
+      "code": null
+    },
+    {
+      "case": "one-item list refused",
+      "accepted": false,
+      "code": "23514"
+    },
+    {
+      "case": "empty list refused",
+      "accepted": true,
+      "code": null
+    },
+    {
+      "case": "duplicate ids refused",
+      "accepted": true,
+      "code": null
+    },
+    {
+      "case": "list without legacy first id refused",
+      "accepted": true,
+      "code": null
+    }
+  ],
+  "results": [
+    {
+      "label": "single selected slot1 must send",
+      "ok": false,
+      "detail": "R4B04 channel_hub_attachment_stage_unavailable"
+    },
+    {
+      "label": "two verified nonzero slots via v2 commit in request order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "NULL list remains valid for old receipts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "valid distinct pair accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "one-item list refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "empty list refused",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "label": "duplicate ids refused",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "label": "list without legacy first id refused",
+      "ok": false,
+      "detail": ""
+    }
+  ],
+  "passed": 4,
+  "total": 8
+}

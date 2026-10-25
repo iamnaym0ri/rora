@@ -1,0 +1,9 @@
+{
+  "docs/reports/verse-batch6/stage2/server/cp-r2-turn3.md": "225043e0d72a172e1b4e7a01c272d5c09d526366d7d56bbfc1c319c7045cb69d",
+  "docs/reports/verse-batch6/contracts.md": "5a909773e8e5c30b49e92c1d193d065e8045cf5c9014d09caa088948fe259dfe",
+  "docs/reports/verse-batch6/stage2/server/migrations-stage2.md": "d74f719124bf79cc54fc5da300913ab1dc0652bd11a739c897635e9887761d2d",
+  "backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql": "7386eb3227436a0bbbe7bee2d320c6a015785beb3538f9278271f2dfa34b1cd6",
+  "docs/reports/verse-batch6/stage2/evidence/s2-w2-multi-attachment-pgproof.txt": "2e300ce2fc2ec5f3e24542f6b1447be09f889f7af50e619bae14dec2e3816c02",
+  "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn3-tests.txt": "d44e14c4fe2d8fa88b19114adfb49d4e0e0093b7b5eec23891d9a0c3b6e855e1",
+  "docs/batch6/agent-context/server.md": "c715ac87e1d4f537b3154906d6295b42344bc5e87b854a1a763d9127db24cf59"
+}
