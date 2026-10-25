@@ -450,6 +450,8 @@ export function createReliableSendController({
         attachment.phase = receipt.status === HUB_SEND_RECEIPT_STATUS.DUPLICATE
           ? ATTACHMENT_STAGE_PHASE.REPLAYED
           : ATTACHMENT_STAGE_PHASE.COMMITTED;
+        // Sent: the message shows the picture now, not the composer.
+        releasePreview(attachment);
       }
       record.phase = receipt.status === HUB_SEND_RECEIPT_STATUS.DUPLICATE
         ? RELIABLE_SEND_PHASE.ACCEPTED_REPLAYED

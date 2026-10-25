@@ -9,8 +9,8 @@ import NativeFileInput from "../../../../platform/NativeFileInput.jsx";
 // anything. Send/Retry/Attach are live only when controller/control truth says
 // so; otherwise they are honestly unavailable with a calm explanation.
 
-import { useLayoutEffect, useRef, useState } from "react";
-import { ArrowUp, ImagePlay, Plus, X, RotateCcw } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowUp, ImagePlay, Plus, X, RotateCcw, Reply } from "lucide-react";
 import GifPickerModal from "../../../../main/messages/components/GifPickerModal.jsx";
 import useMobileViewport from "../../../../main/mobile/useMobileViewport.js";
 import { EMPTY_COMPOSER_SNAPSHOT } from "../runtime/send/composerSession.js";
@@ -128,19 +128,28 @@ export default function SwitchboardComposerFrame({
     failure = null,
     delivery = null,
     postingLabel = null,
+    replyToMessageId = null,
+    replyTarget = null,
   } = composer || {};
 
   // Every attachment of the draft, in the order picked (one until the server
-  // takes five: attachmentRelease.js).
-  const shownAttachments = attachments.length ? attachments : attachment ? [attachment] : [];
-  const keptAttachments = shownAttachments.filter((item) => item.key !== ATTACHMENT_DISPLAY_KEY.COMMITTED).length;
+  // takes five: channelHubAttachmentRelease.js). A sent one leaves the
+  // composer: the message shows it now (owner, 24 Oct).
+  const draftAttachments = attachments.length ? attachments : attachment ? [attachment] : [];
+  const shownAttachments = draftAttachments.filter((item) => item.key !== ATTACHMENT_DISPLAY_KEY.COMMITTED);
+  const keptAttachments = shownAttachments.length;
   const requirement = channelComposerRequirement(channelKind);
   const requirementMet = channelComposerRequirementMet({
     kind: channelKind,
     draftText,
-    attachment,
+    attachment: shownAttachments[0] || null,
     attachments: shownAttachments,
   });
+
+  // Reply moves the keyboard to the composer, as in Main.
+  useEffect(() => {
+    if (replyToMessageId) textareaRef.current?.focus({ preventScroll: true });
+  }, [replyToMessageId]);
   const canSend = sendControl.available === true && requirementMet;
   const canAttach = attachControl.available === true;
   const canPickGif = canAttach && typeof actions.selectGif === "function";
@@ -269,6 +278,19 @@ export default function SwitchboardComposerFrame({
 
       {rejectNote && (
         <p className="sbw-composer-attach-reject" role="status">{rejectNote}</p>
+      )}
+
+      {replyToMessageId && (
+        <div className="sbw-composer-reply" role="group" aria-label="Reply">
+          <Reply size={14} aria-hidden="true" />
+          <span className="sbw-composer-reply-copy">
+            <span className="sbw-composer-reply-name">Replying to {replyTarget?.name || "a message"}</span>
+            {replyTarget?.snippet && <span className="sbw-composer-reply-text">{replyTarget.snippet}</span>}
+          </span>
+          <button type="button" className="sbw-composer-reply-cancel" aria-label="Cancel reply" onClick={() => actions.setReply?.(null)}>
+            <X size={14} strokeWidth={2} aria-hidden="true" />
+          </button>
+        </div>
       )}
 
       {shownAttachments.length > 0 && (

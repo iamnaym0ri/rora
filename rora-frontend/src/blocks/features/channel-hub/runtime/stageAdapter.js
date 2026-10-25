@@ -144,7 +144,28 @@ export function mapChatRuntimeToStage(runtime, { verseId, roomId, channelId, act
     const attachments = committedAttachmentsOf(raw);
     if (attachments.length) mapped.attachment = attachments[0];
     if (attachments.length > 1) mapped.attachments = attachments;
+    const replyToId = messageId(raw?.replyToId);
+    if (replyToId != null) {
+      mapped.replyTo = {
+        messageId: replyToId,
+        name: boundedText(raw?.replyToName, 96),
+        snippet: boundedText(raw?.replyToSnippet, 120),
+      };
+    }
     messages.push(mapped);
+  }
+  // A reply names what it answers from the message itself when it is in view.
+  const byId = new Map(messages.map((message) => [String(message.id), message]));
+  for (const message of messages) {
+    const parent = message.replyTo && byId.get(String(message.replyTo.messageId));
+    if (!parent) continue;
+    message.replyTo = {
+      messageId: message.replyTo.messageId,
+      name: parent.author?.displayName || message.replyTo.name,
+      snippet: parent.safeText
+        ? parent.safeText.slice(0, 120)
+        : parent.attachment ? (parent.attachment.mediaClass === "image" ? "Photo" : parent.attachment.name) : "",
+    };
   }
 
   return {

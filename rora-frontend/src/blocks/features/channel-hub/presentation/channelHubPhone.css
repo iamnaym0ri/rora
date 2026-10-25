@@ -191,8 +191,25 @@
   --rora-ink-a12: var(--sbw-elevated);
   --rora-hue-ff929c-a95: var(--sbw-danger);
 }
+/* Stage 2 (owner, 24 Oct): every message has its menu, a small vertical
+ * ellipsis inside the message's own highlight, centred on its height; the
+ * message keeps a lane for it so the words never run under it. The visible
+ * circle is 24px, the tap 44px. */
+.ch-phone .sbw-msg.rora-msg-swipe { position: relative; padding-right: 34px; }
+.ch-phone .sbw-msg > .rora-msg-actions { top: calc(50% - 12px); right: 5px; }
 .ch-phone .rora-msg-actions > summary.rora-msg-actions-trigger,
-.ch-phone .rora-msg-actions.is-compact > summary.rora-msg-actions-trigger { width: 44px; height: 44px; min-width: 44px; }
+.ch-phone .rora-msg-actions.is-compact > summary.rora-msg-actions-trigger {
+  position: relative; width: 24px; height: 24px; min-width: 24px; box-shadow: none;
+}
+.ch-phone .rora-msg-actions > summary.rora-msg-actions-trigger::before { content: ""; position: absolute; inset: -10px; }
+.ch-phone .sbw-msg-body .sbw-msg-reply { min-height: 28px; font-size: 13px; }
+/* One line above the field, so the field stays in view over the keyboard. */
+.ch-phone .sbw-composer-reply { min-height: 40px; margin-bottom: 6px; padding: 0 0 0 12px; border-radius: 14px; }
+.ch-phone .sbw-composer-reply-copy { flex-direction: row; align-items: baseline; gap: 6px; }
+.ch-phone .sbw-composer-reply-name { flex: 0 1 auto; max-width: 60%; font-size: 13px; }
+.ch-phone .sbw-composer-reply-text { flex: 1 1 0; min-width: 0; font-size: 13px; }
+.ch-phone .sbw-composer-reply .sbw-composer-reply-cancel { width: 40px; height: 40px; }
+.ch-phone .sbw-stage-foot:has(.sbw-composer-reply) { max-height: 64%; }
 /* Stage 2 (owner, 24 Oct): the GIF picker is a half sheet from the bottom,
  * like a discussion. Its handle lifts it to 80% of the screen, never more; a
  * search keeps that height while the keyboard is up. The GIFs are even

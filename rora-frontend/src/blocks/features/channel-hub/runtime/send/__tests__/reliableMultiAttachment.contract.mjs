@@ -136,6 +136,17 @@ await test("after a send, the next pick starts a new message", async () => {
   assert.deepEqual(controller.getViewModel().draft.attachments.map((item) => item.name), ["b.png"]);
 });
 
+await test("a sent picture leaves the composer: its local preview is released at commit", async () => {
+  const { controller } = harness({ limit: 1 });
+  await controller.selectAttachments([new File([new Uint8Array(8)], "a.png", { type: "image/png" })]);
+  const picked = controller.getViewModel().draft.attachments[0];
+  assert.match(picked.previewUrl, /^blob:/);
+  await controller.send();
+  const sent = controller.getViewModel().draft.attachments[0];
+  assert.equal(sent.phase, ATTACHMENT_STAGE_PHASE.COMMITTED);
+  assert.equal(sent.previewUrl, null);
+});
+
 await test("with one allowed, a new pick still replaces the draft's attachment", async () => {
   const { controller, stageCalls } = harness({ limit: 1 });
   await controller.selectAttachments([file("a.png")]);

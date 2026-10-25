@@ -31,10 +31,17 @@ import {
 import { useWallSummary } from "./useWallSummary.js";
 import { useReliableComposer } from "./send/useReliableComposer.js";
 import { useAttachmentAccess } from "./send/useAttachmentAccess.js";
+import { apiOrigin } from "../../../../platform/nativeMedia.js";
 
 function positiveId(value) {
   const number = Number(value);
   return Number.isSafeInteger(number) && number > 0 ? number : null;
+}
+
+function withReplyTarget(composerState, replyTarget) {
+  return replyTarget
+    ? { ...composerState, composer: { ...composerState.composer, replyTarget } }
+    : composerState;
 }
 
 function roomChannelFromWall(wall, roomId, channelId) {
@@ -498,9 +505,36 @@ export default function SwitchboardRuntime({ payload }) {
         : undefined,
   };
   const commandEnabled = verseManifest?.runtime?.commandPanel?.enabled !== false;
-  const selectedComposer = semanticState.view === "channel"
-    ? { composer, actions: composerActions }
-    : null;
+  // Reply names what it answers above the composer; a message out of view is
+  // still "a message" rather than nothing.
+  const replyToMessageId = composer?.replyToMessageId || null;
+  const replyTarget = useMemo(() => {
+    if (!replyToMessageId) return null;
+    const parent = stage?.messages?.find((message) => String(message.id) === String(replyToMessageId));
+    return {
+      messageId: replyToMessageId,
+      name: parent?.author?.displayName || "a message",
+      snippet: parent
+        ? parent.safeText || (parent.attachment ? (parent.attachment.mediaClass === "image" ? "Photo" : parent.attachment.name) : "")
+        : "",
+    };
+  }, [replyToMessageId, stage]);
+  const selectedComposer = useMemo(() => (semanticState.view === "channel"
+    ? withReplyTarget({ composer, actions: composerActions }, replyTarget)
+    : null), [semanticState.view, composer, composerActions, replyTarget]);
+  // The message menu: Reply where this member can post, and Save through the
+  // attachment's own byte route, which checks access again on every read.
+  const canReply = semanticState.view === "channel" && composer?.writable === true;
+  const stageMessageActions = useMemo(() => (messageActions ? {
+    ...messageActions,
+    reply: canReply ? (messageId) => composerActions.setReply(messageId) : null,
+    attachmentContentUrl: (messageId, attachmentId) => {
+      const origin = apiOrigin();
+      return origin && verseId
+        ? `${origin}/verses/${Number(verseId)}/channel-hub/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(attachmentId)}/content`
+        : null;
+    },
+  } : null), [messageActions, canReply, composerActions, verseId]);
 
   // Owner-only first-run setup cue, derived from already-owned recipe state +
   // manifest (no fourth context endpoint). It is transient — it disappears once
@@ -551,7 +585,7 @@ export default function SwitchboardRuntime({ payload }) {
       network={shellNetwork}
       composerState={selectedComposer}
       attachmentAccess={attachmentAccess}
-      messageActions={messageActions}
+      messageActions={stageMessageActions}
       inviteControl={null}
       createControl={null}
       ownerSetupControl={ownerSetupControl}

@@ -6,16 +6,17 @@
 // with no content. Sender-owned edit/delete controls call the same runtime
 // actions used by every other recipe surface.
 //
-// Edit/delete/copy now go through the platform's one message-action menu
-// (`MessageRow`), so this stage behaves like every other thread surface.
-// Reply and report stay absent: this presentation still has no authoritative
-// path for either. SAVE is offered only for an image whose preview blob is
-// already decrypted in memory — the attachments here are access-gated and
-// have no public URL to fetch, so offering "save" for anything else would be
-// offering a download that cannot happen.
+// Edit/delete/copy/reply/save go through the platform's one message-action
+// menu (`MessageRow`), so this stage behaves like every other thread surface.
+// Every message has the menu, a picture on its own too (owner, 24 Oct). Reply
+// sets the composer's reply target, which the send carries. SAVE goes through
+// the attachment's own byte route (the runtime's `attachmentContentUrl`),
+// which checks access again on every read, so a save is the same read as an
+// open; on a phone it is Main's export (share or save a copy to the gallery).
+// Report stays absent: this presentation has no authoritative path for it.
 
 import { useEffect, useRef, useState } from "react";
-import { FileText, X, Check, RotateCcw } from "lucide-react";
+import { FileText, X, Check, RotateCcw, Reply } from "lucide-react";
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
 import MessageRow from "../../../../components/threadActions/MessageRow.jsx";
 import { AvatarTile } from "./switchboardBits.jsx";
@@ -203,9 +204,17 @@ export default function SwitchboardMessageList({
         const isBusy = String(busyId || "") === String(m.id);
         // One attachment, or several shown as a two-column grid (Main's).
         const media = m.attachments || (m.attachment ? [m.attachment] : []);
-        const readyPreviews = media
-          .map((item) => ({ url: previewState[item.attachmentId]?.objectUrl, name: item.name, type: "image/*" }))
+        const saveable = media
+          .map((item) => ({
+            url: messageActions?.attachmentContentUrl?.(m.id, item.attachmentId) || "",
+            name: item.name,
+            type: item.mimeType || (item.mediaClass === "image" ? "image/*" : ""),
+          }))
           .filter((item) => item.url);
+        const canReply = typeof messageActions?.reply === "function" && !isEditing;
+        const replySnippet = m.replyTo
+          ? (m.replyTo.snippet === "[attachment]" ? "Attachment" : m.replyTo.snippet === "[message]" ? "" : m.replyTo.snippet)
+          : "";
 
         return (
           <MessageRow
@@ -218,7 +227,13 @@ export default function SwitchboardMessageList({
             canEdit={Boolean(m.isOwn && m.safeText && !m.attachment && !isEditing)}
             canDelete={Boolean(m.isOwn && !isEditing)}
             messageText={m.safeText || ""}
-            attachments={readyPreviews}
+            attachments={saveable}
+            canReply={canReply}
+            onReply={() => messageActions.reply(m.id)}
+            // A swipe right is Back on the phone, so a reply swipes left, as
+            // in Rora's phone DMs.
+            replySwipe="left"
+            triggerIcon="vertical"
             confirmingDelete={String(deleteId || "") === String(m.id)}
             busy={isBusy}
             deleteLabel="Delete message"
@@ -246,6 +261,23 @@ export default function SwitchboardMessageList({
                   <span className="sbw-msg-author">{m.author?.displayName}</span>
                   <time className="sbw-msg-time" dateTime={m.createdAt}>{formatActivityTime(m.createdAt, nowMs)}</time>
                 </span>
+              )}
+              {m.replyTo && (
+                <button
+                  type="button"
+                  className="sbw-msg-reply"
+                  aria-label={`Replying to ${m.replyTo.name || "a message"}. Show it`}
+                  onClick={() => {
+                    const target = typeof document !== "undefined"
+                      ? document.querySelector(`[data-message-id="${CSS.escape(String(m.replyTo.messageId))}"]`)
+                      : null;
+                    target?.scrollIntoView({ block: "center", behavior: "smooth" });
+                  }}
+                >
+                  <Reply size={12} aria-hidden="true" />
+                  <span className="sbw-msg-reply-name">{m.replyTo.name || "a message"}</span>
+                  {replySnippet && <span className="sbw-msg-reply-text">{replySnippet}</span>}
+                </button>
               )}
               {String(editingId || "") === String(m.id) ? (
                 <span className="sbw-msg-edit">
