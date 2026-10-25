@@ -24,3 +24,11 @@ Fixture distinctions:
 - Governance fixtures are preserved for CP-04 and `ROLE_IN_USE` is exercised here. Role-removal success does **not** certify SR-D55-01/02 concurrency/census safety; those need the server successor and independent review.
 
 See `docs/reports/verse-batch6/stage2/android/cp-contract-preparation.md` for each failure group, canonical IDs, retained harness errors and proof gaps. The map remains `docs/reports/verse-batch6/stage2/command-panel-experience.md`.
+
+## Increment 1 after parity
+
+Latest contract binding eeab1752; original snapshots stay pinned to c00ed655. Run both `verseCommandPanel.cp-v1.test.mjs` and `verseCommandPanel.foundation.test.mjs` with `node --test`: **56/56**, including the original35 unchanged behavioral assertions now35/35. Dependency injection adds actual result helpers and operation refs; no assertion was weakened. This is not a release gate. Source/browser evidence and exact freeze request: `docs/reports/verse-batch6/stage2/android/cp-increment1.md`.
+
+`windowsSourceLoader.mjs` is an optional Node loader for existing backend contract tests that import absolute Windows drive paths; it converts only that path spelling to a file URL, with no source/test transformations. Example: `node --loader ./rora-frontend/tests/contracts/windowsSourceLoader.mjs backend-logic/tests/confirmationBoundary.contract.mjs`.
+
+The opt-in prototype uses `npx vite --config tests/fixtures/verse-cp02-prototype.vite.mjs --host 127.0.0.1 --port 4197` from rora-frontend, followed by `node rora-frontend/tests/visual/verse-cp02-prototype.mjs` from the repository root. This runs in-memory fixture operations, no real account. A production build remains subject to the server-owned freeze; this dev-only review entry does not bypass that gate for artifacts.

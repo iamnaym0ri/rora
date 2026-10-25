@@ -1,16 +1,11 @@
+import { CommandTaskPage, CommandTaskGroup, CommandTaskRow } from "../../commands/pages/CommandTaskPage.jsx";
 import { usesObservedSetupCompletion } from "../../commands/providers/recipeProviderRegistry.js";
 import { useMemo } from "react";
 import { ChevronRight } from "lucide-react";
 import { CommandPanelControlSurface } from "./commandPanelControlSurface.jsx";
 
 function CommandButton({ command, onRunCommand }) {
-  if (!command) {
-    return (
-      <div className="v-command-panel-control-missing" data-value-state="unavailable">
-        Declared command is unavailable in this manifest.
-      </div>
-    );
-  }
+  if (!command) return null;
   return (
     <button
       type="button"
@@ -50,6 +45,8 @@ export function CommandPanelRecipeControlsSection({
   onSurfaceResult = null,
   onRefresh = null,
   phonePage = false,
+  focusCommandId = null,
+  onOpenControl = null,
 }) {
   const commandById = useMemo(
     () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.id, command])),
@@ -57,10 +54,29 @@ export function CommandPanelRecipeControlsSection({
   );
   const sectionControls = useMemo(
     () => (Array.isArray(controls) ? controls : []).filter(
-      (control) => (control.section || "recipe") === section,
+      (control) => (control.section || "recipe") === section && control.commandIds?.some(id => commandById.has(id)),
     ),
-    [controls, section],
+    [controls, section, commandById],
   );
+
+  if (phonePage) {
+    const focused = sectionControls.flatMap(control => control.surfaces || []).find(surface => surface.commandId === focusCommandId);
+    const command = commandById.get(focusCommandId);
+    if (focused && command?.enabled !== false && command) return <CommandTaskPage title={command.label}>
+      <CommandPanelControlSurface key={focusCommandId} showHeading={false} surface={focused} command={command} sources={optionSources} onResult={onSurfaceResult} onRefresh={onRefresh} />
+    </CommandTaskPage>;
+    return <CommandTaskPage title="Settings">
+      {sectionControls.map(control => <CommandTaskGroup key={control.key} title={control.label}>
+        {control.commandIds.filter(id => commandById.has(id)).map(id => {
+          const row = commandById.get(id);
+          const embedded = control.surfaces?.some(surface => surface.commandId === id);
+          return <CommandTaskRow key={id} label={row.label} value={row.currentValue}
+            description={row.disabledReason || row.description} disabled={row.enabled === false}
+            onOpen={() => embedded ? onOpenControl?.(id) : onRunCommand?.(row)} data-command-id={id} />;
+        })}
+      </CommandTaskGroup>)}
+    </CommandTaskPage>;
+  }
 
   return (
     <div className="v-command-panel-controls" data-role="command-panel-recipe-controls" data-section={section}>
@@ -73,12 +89,12 @@ export function CommandPanelRecipeControlsSection({
         const surfaceByCommandId = new Map(
           (Array.isArray(control.surfaces) ? control.surfaces : []).map((surface) => [surface.commandId, surface]),
         );
-        const buttonIds = control.commandIds.filter((commandId) => !surfaceByCommandId.has(commandId));
+        const buttonIds = control.commandIds.filter((commandId) => commandById.has(commandId) && !surfaceByCommandId.has(commandId));
         return (
           <section key={control.key} className="v-command-panel-control-group" data-control-key={control.key}>
             <div className="v-command-panel-insights-subhead">{control.label}</div>
             {control.commandIds
-              .filter((commandId) => surfaceByCommandId.has(commandId))
+              .filter((commandId) => commandById.has(commandId) && surfaceByCommandId.has(commandId))
               .map((commandId) => (
                 <CommandPanelControlSurface
                   // Keyed on the command, so a parent rerender does not remount
@@ -125,7 +141,7 @@ function commandForSetupTask(task, commandsByIntent, commandsById) {
   // one. A task compiled before the field existed carries no id and falls
   // through to the intent match exactly as it did before.
   const declared = task?.commandId ? commandsById.get(task.commandId) : null;
-  if (declared) return declared;
+  if (task?.commandId) return declared || null;
 
   const direct = commandsByIntent.get(task?.intent);
   if (direct) return direct;

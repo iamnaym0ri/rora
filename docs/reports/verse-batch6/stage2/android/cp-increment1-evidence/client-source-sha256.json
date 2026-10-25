@@ -1,0 +1,18 @@
+{
+  "basis": "Git index blobs, not worktree line endings",
+  "files": {
+    "rora-frontend/src/blocks/features/commandPanelBlock.jsx": "9311b6f689dfdbed97e7f9a5b42696c6396ea3b7223290b168d6b44fe1c3136f",
+    "rora-frontend/src/blocks/features/commandPanelControlSurface.jsx": "368bf8a8e46278956d2364f19dea732f895b1a38b76c526db3726e7beef68f92",
+    "rora-frontend/src/blocks/features/commandPanelDiagnostics.jsx": "0e741909d1883dbd41d2ce0fbb4b8a107439a79dd8d08b257b6ca665535fa4bc",
+    "rora-frontend/src/blocks/features/commandPanelOperationalSections.jsx": "a90aea269ed76499e6ad7aa4cb1caa26fa06e64b1defedf4f84948d241daea49",
+    "rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx": "14fdca794ef86581ff0aac0217c6c23487ff9f2ced9b44011eb56d22ed0d9c52",
+    "rora-frontend/src/blocks/features/showcase/roots/ShowcasePromenadeRoot.jsx": "f2d7a57ab76828298e53f0d6352d8d2f5a5627a68188c7fe9039886ebb0c9002",
+    "rora-frontend/src/commands/commandOutcome.js": "90bd9da56e4a0102ce43a77780ac2e8a6831d16896158020c937a13168fa4f34",
+    "rora-frontend/src/commands/commandResultReporter.jsx": "6d95ee41d99f951465d4589c4c68fd149bcb6c221817b15e892c02ff9c2bef1c",
+    "rora-frontend/src/commands/commandTerminalResult.jsx": "752aaafae3acf665ae6218014e18087434fa09fa325940c5afcf2d5b969dd9a3",
+    "rora-frontend/src/commands/pages/ChannelActivityPage.jsx": "2afbfde5d15b3ce9a4e6c8f76444da8cb2b4142da4f517797103e53a8dbdb6ba",
+    "rora-frontend/src/commands/pages/CommandTaskPage.jsx": "830a308dea29ca32c3a59acd0db955945d8171788279cc27fe12e967bdd925c8",
+    "rora-frontend/src/commands/pages/commandTaskPage.css": "ec908b1046bba4e27dd9add5e9c474ed62fda20b51250f342e8848ae4c1ebbc3",
+    "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx": "54917590f52e11b95ddcd3ffba89c9252081f5a5041413e74e8269c8f8b5f2cd"
+  }
+}

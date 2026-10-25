@@ -1,3 +1,4 @@
+import { commandOutcome, intentOutcome, isSilentCommandOutcome } from '../../src/commands/commandOutcome.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -37,7 +38,7 @@ function controlHarness({ answer, intentResult, intent, transportError } = {}) {
     return { status: answer.status, data: structuredClone(answer.body) };
   };
   const deps = {
-    ...commandResults, busy: false, command: { id: 'fixture:action', intent: intent || 'FIXTURE_INTENT' },
+    ...commandResults, commandOutcome, intentOutcome, isSilentCommandOutcome, submissionVersion: { current: 0 }, busy: false, command: { id: 'fixture:action', intent: intent || 'FIXTURE_INTENT' },
     verseId: 61, subjectState: { id: 'fixture-item', label: 'Fixture item' }, surface: {}, fields: [],
     mounted: { current: true }, confirmDestructive: async () => true,
     bindingValue: value => value, setBusy: set('busy'), setActingRowId: set('acting'), setError: set('error'),
@@ -97,7 +98,7 @@ test('CP03 controls stop a late response after unmount', async () => {
   let receipt;
   const mounted = { current: true };
   const run = sourceFunction(controlsPath, 'runSubmit', {
-    ...commandResults, mounted, busy: false, command: {}, surface: {},
+    ...commandResults, commandOutcome, intentOutcome, isSilentCommandOutcome, submissionVersion: { current: 0 }, mounted, busy: false, command: {}, surface: {},
     setBusy: noop, setActingRowId: noop, setError: noop, setReceipt: value => { receipt = value; }, setPartialNotice: noop,
     emitIntent: async () => { mounted.current = false; return commandResults.completed(); },
   });
@@ -112,11 +113,32 @@ test('CP03 C6-S2-RS: a lost write response is uncertain, with no automatic resen
   assert.match(h.state.error || h.state.receipt?.message || '', /couldn.t confirm|could not (?:be )?confirm|unconfirmed|outcome.{0,15}unknown/i);
 });
 
+test('CP03 a 500 error body cannot conceal an uncertain write outcome', async () => {
+  const h = controlHarness({ answer: { status: 500, body: { error: 'Internal exception' } } });
+  await h.run(submit);
+  assert.match(h.state.error, /couldn.t confirm/i);
+  assert.equal(h.state.receipt.outcomeState, 'uncertain');
+  assert.equal(h.state.calls.length, 1);
+});
+
+test('CP03 changing the form subject discards an older operation receipt', async () => {
+  let receipt;
+  const version = { current: 0 };
+  const run = sourceFunction(controlsPath, 'runSubmit', {
+    ...commandResults, commandOutcome, intentOutcome, submissionVersion: version,
+    mounted: { current: true }, busy: false, command: {}, surface: {},
+    setBusy: noop, setActingRowId: noop, setError: noop, setReceipt: value => { receipt = value; }, setPartialNotice: noop,
+    emitIntent: async () => { version.current++; return commandResults.completed({ message: 'Old subject saved' }); },
+  });
+  await run({ via: 'intent', intent: 'FIXTURE_INTENT' });
+  assert.equal(receipt, null);
+});
+
 function resourceHarness(answer, { mode = 'file', canCreate = true } = {}) {
   const { state, set } = stateStore({ calls: 0, notices: null, invalidations: [], formError: '', pendingMine: [] });
   const request = async () => { state.calls++; if (answer.status >= 400) throw errorFrom(answer); return structuredClone(answer.body); };
   const deps = {
-    canCreate, canManage: true, busy: false, verseId: 61, mode,
+    commandOutcome, canCreate, canManage: true, busy: false, verseId: 61, mode,
     form: { title: 'Fixture', description: 'Fixture only', visibility: 'members', resourceType: 'pdf', body: 'Fixture', attachVerse: true },
     validateForm: () => null, newForm: () => ({ title: '' }), resourceErrorInfo,
     setBusy: set('busy'), setFormError: set('formError'), setOperationNotice: set('notices'),
@@ -162,7 +184,7 @@ test('CP05 / LG-ALL-res-08: attach refreshes the shelf named by changedScopes', 
 function listHarness(answer, overrides = {}) {
   const { state, set } = stateStore({ resources: [], pendingMine: [], nextCursor: null, calls: [] });
   const deps = {
-    verseId: 91, role: 'owner', statusFilter: 'active', query: 'guide', search: 'guide', cursor: null,
+    verseId: 91, role: 'owner', typeFilter: '', visibilityFilter: '', statusFilter: 'active', query: 'guide', search: 'guide', cursor: null,
     readGeneration: { current: 0 }, resourceErrorInfo,
     verseResourcesClient: { listResources: async (_id, filters) => { state.calls.push(filters); return structuredClone(answer.body); } },
     setResources: set('resources'), setPendingMine: set('pendingMine'), setNextCursor: set('nextCursor'),
@@ -204,13 +226,14 @@ test('CP05 API control: preserve pendingMine and q/cursor without flattening', a
   assert.deepEqual(params, { q: 'guide', limit: 1, cursor: 'opaque-fixture' });
 });
 
-function panelHarness({ embedded = true, response } = {}) {
+function panelHarness({ embedded = true, response, sections = [] } = {}) {
   const { state, set } = stateStore({ result: null, navigation: [], emitted: [], signals: [] });
+  const operationView = { current: 0 };
   const command = { id: 'members:report', intent: 'OPEN_REPORT_TARGET_SHEET', label: 'Report', enabled: true };
   const deps = {
-    ...commandResults, completeTerminalResult, shouldKeepCommandPanelOpen,
+    ...commandResults, commandOutcome, intentOutcome, isSilentCommandOutcome, submissionVersion: { current: 0 }, completeTerminalResult, shouldKeepCommandPanelOpen,
     handlerFor, isPanelExecutable, isRegisteredIntent, resolveConfirmation,
-    query: '', captureCommandTrigger: noop, setTerminalResult: set('result'),
+    operationView, visibleSections: sections, query: '', captureCommandTrigger: noop, setTerminalResult: set('result'),
     embeddedSurfaceByCommandId: new Map(embedded ? [[command.id, { section: 'moderation' }]] : []),
     applyEmbeddedNavigation: payload => state.navigation.push(payload),
     emitIntent: async input => { state.emitted.push(input); return response || commandResults.accepted(); },
@@ -219,7 +242,7 @@ function panelHarness({ embedded = true, response } = {}) {
     clearCommandTrigger: noop, restoreCommandTrigger: () => true, focusCommandLauncher: noop,
     inputRef: { current: null }, requestAnimationFrame: noop, confirmDestructive: async () => true,
   };
-  return { state, command, run: sourceFunction(panelPath, 'runCommand', deps) };
+  return { state, command, operationView, run: sourceFunction(panelPath, 'runCommand', deps) };
 }
 test('CP03 M1 / LG-ALL-AUD-03: declared staff surface cannot swallow member Report intent', async () => {
   const h = panelHarness();
@@ -235,7 +258,7 @@ test('CP03 O17 / UX-ALL-RCPT-01: pure embedded navigation leaves no outcome rece
 test('CP03 / LG-ALL-RCPT-07: changing panel page clears the old operation receipt', () => {
   const { state, set } = stateStore({ result: commandResults.completed({ message: 'Old save' }) });
   sourceFunction(panelPath, 'applyEmbeddedNavigation', {
-    setActiveSection: set('section'), setPhoneSection: set('phone'), setActiveSectionPayload: set('payload'),
+    operationView: { current: 0 }, setActiveSection: set('section'), setPhoneSection: set('phone'), setActiveSectionPayload: set('payload'),
     setQuery: set('query'), setTerminalResult: set('result'),
     resolveInitialSection: sourceFunction(panelPath, 'resolveInitialSection'),
   })({ section: 'about' });
@@ -248,7 +271,7 @@ test('CP03 / LG-ALL-RCPT-07: a previous page operation cannot publish into the n
   const running = h.run(h.command);
   assert.equal(h.state.emitted.length, 1, 'the source actually reached the awaited handler');
   sourceFunction(panelPath, 'applyEmbeddedNavigation', {
-    setActiveSection: value => { h.state.page = value; }, setPhoneSection: noop,
+    operationView: h.operationView, setActiveSection: value => { h.state.page = value; }, setPhoneSection: noop,
     setActiveSectionPayload: noop, setQuery: noop, setTerminalResult: value => { h.state.result = value; },
     resolveInitialSection: sourceFunction(panelPath, 'resolveInitialSection'),
   })({ section: 'resources' });
@@ -262,6 +285,21 @@ test('CP03 denied command control: no navigation or handler call', async () => {
   await h.run({ ...h.command, enabled: false, disabledReason: 'Not allowed' });
   assert.equal(h.state.emitted.length + h.state.navigation.length, 0);
   assert.equal(h.state.result.state, 'failed');
+});
+
+test('CP03 tier-inaccessible declared destination is unavailable, without fallback', async () => {
+  const h = panelHarness();
+  await h.run({ ...h.command, intent: 'OPEN_INVITE_SHEET' });
+  assert.equal(h.state.result.state, 'unavailable');
+  assert.equal(h.state.navigation.length + h.state.emitted.length, 0);
+});
+
+test('CP03 authorized embedded navigation is silent and goes to the declared page', async () => {
+  const h = panelHarness({ sections: [{ key: 'moderation', status: 'available' }] });
+  await h.run({ ...h.command, intent: 'OPEN_INVITE_SHEET' });
+  assert.deepEqual(h.state.navigation, [{ section: 'moderation' }]);
+  assert.equal(h.state.result, null);
+  assert.equal(h.state.signals.length, 0);
 });
 test('CP03 M3 / LG-ALL-SETUP-01m: missing declared Setup id does not fall through to unrelated intent', () => {
   const wrong = { id: 'audit:history', intent: 'OPEN_COMMAND_PANEL' };

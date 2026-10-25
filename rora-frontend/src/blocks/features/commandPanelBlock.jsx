@@ -1,3 +1,4 @@
+import { intentOutcome, isSilentCommandOutcome } from "../../commands/commandOutcome.js";
 // PHASE 11UX command-panel-upgrade — Admin-portal command palette.
 //
 // parking2 §2 + §5 — the panel renders as a dense, black, command-center
@@ -54,7 +55,8 @@ import {
   COMMAND_FOCUS,
   COMMAND_REASON,
   cancelled,
-  completed,
+  accepted,
+  unavailable,
   failed,
   mintCorrelationId,
   normalizeCommandResult,
@@ -194,6 +196,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectionExplicit, setSelectionExplicit] = useState(false);
   const [terminalResult, setTerminalResult] = useState(null);
+  const operationView = useRef(0);
+  useEffect(() => () => { operationView.current++; }, []);
   // parking §7 — a member command can re-open the panel focused on a section
   // (e.g. "Open member directory" → initialSection: "members").
   const [activeSection, setActiveSection] = useState(() => resolveInitialSection(payload));
@@ -396,6 +400,11 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     if (effectiveActiveSection !== activeSection) setActiveSection(effectiveActiveSection);
   }, [effectiveActiveSection, activeSection]);
 
+  useEffect(() => {
+    operationView.current++;
+    setTerminalResult(null);
+  }, [effectiveActiveSection, phoneSection, verseId]);
+
   const sectionedCommands = useMemo(() => {
     const q = String(query || "").trim();
     if (q) return allCommands;
@@ -522,10 +531,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
         .find((element) => element.getAttribute("data-command-id") === String(commandId));
       if (!target) return;
       target.scrollIntoView?.({ behavior: "smooth", block: "center" });
-      const focusable = target.matches?.("button, input, select, textarea, [tabindex]")
-        ? target
-        : target.querySelector?.("input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]");
-      try { focusable?.focus?.({ preventScroll: true }); } catch { /* focus is best-effort */ }
+      target.setAttribute("tabindex", "-1");
+      try { target.focus?.({ preventScroll: true }); } catch { /* best effort */ }
     };
     const frame = typeof requestAnimationFrame === "function"
       ? requestAnimationFrame(focusSurface)
@@ -552,13 +559,17 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   }, [emitIntent, guardPage]);
   const goBack = useCallback(() => {
     guardPage(() => {
-      if (phonePage && phoneSection) {
+      operationView.current++;
+      setTerminalResult(null);
+      if (phonePage && activeSectionPayload?.focusCommandId) {
+        setActiveSectionPayload({});
+      } else if (phonePage && phoneSection) {
         setPhoneSection(false);
         setQuery('');
         setActiveSectionPayload({});
       } else emitIntent({ type: "CLOSE_OVERLAY", from: "CommandPanelBlock" });
     });
-  }, [emitIntent, guardPage, phonePage, phoneSection]);
+  }, [emitIntent, guardPage, phonePage, phoneSection, activeSectionPayload]);
   useEffect(() => {
     if (!phonePage || !commandBackRef) return undefined;
     // The panel's index is its own home: Back and the edge swipe stop there,
@@ -582,6 +593,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   // overlay with a fresh instance; the receipt and the section can then
   // coexist without a close/reopen flicker or lost terminal state.
   const applyEmbeddedNavigation = useCallback((nextPayload = {}) => {
+    operationView.current++;
+    setTerminalResult(null);
     const next = nextPayload && typeof nextPayload === "object" ? nextPayload : {};
     setActiveSection(resolveInitialSection(next));
     setPhoneSection(true);
@@ -618,6 +631,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     captureCommandTrigger();
     setTerminalResult(null);
     const startedAt = Date.now();
+    const operation = ++operationView.current;
     const correlationId = mintCorrelationId();
     const identity = { commandId: command.id, intent: command.intent, correlationId };
     const resolvedHandler = handlerFor(command.intent);
@@ -625,9 +639,10 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
 
     const settle = (raw, { keepOpen = false } = {}) => {
       const result = completeTerminalResult(
-        normalizeCommandResult(raw, identity),
+        normalizeCommandResult(intentOutcome(raw), identity),
         { command, input: terminalInput, handler: registryHandler },
       );
+      if (operation !== operationView.current) return result;
       const staysInPanel = keepOpen || shouldKeepCommandPanelOpen(result, registryHandler);
       if (result.commandId && result.intent) {
         void emitCommandResultTelemetry({
@@ -642,7 +657,9 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       // Inline receipts own reporting while the panel remains. Handoffs use
       // the platform reporter because this component is about to disappear.
       // `surfaced` still suppresses duplicates for shared handler arms.
-      if (result.surfaced === true) {
+      if (isSilentCommandOutcome(result)) {
+        setTerminalResult(null);
+      } else if (result.surfaced === true) {
         reportCommandResult(result);
       } else if (staysInPanel) {
         setTerminalResult(result);
@@ -701,12 +718,16 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     // the header instead of its embedded form. Design Studio has no declared
     // surface and remains the intentional external handoff.
     const embeddedDestination = embeddedSurfaceByCommandId.get(command.id);
-    if (embeddedDestination) {
+    // These commands own a focused task page/form; their legacy declarations
+    // must not intercept them into a staff-only section.
+    const ownsTask = command.intent === "OPEN_REPORT_TARGET_SHEET" || command.payload?.moderationPage;
+    if (embeddedDestination && !ownsTask) {
+      const section = embeddedDestination.initialSection || embeddedDestination.section;
+      if (!visibleSections.some(item => item.key === section && item.status !== "unavailable")) {
+        return settle(unavailable(COMMAND_REASON.TARGET_ABSENT, "This setting is not available for your access level."), { keepOpen: true });
+      }
       applyEmbeddedNavigation(embeddedDestination);
-      return settle(completed({
-        focus: COMMAND_FOCUS.DESTINATION,
-        message: "The requested control is ready.",
-      }), { keepOpen: true });
+      return intentOutcome(accepted({ focus: COMMAND_FOCUS.DESTINATION }));
     }
 
     // 1. The allowlist. `manifestCommands` is the one provider whose rows are
@@ -765,7 +786,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     }
 
     return settle(raw);
-  }, [query, emitIntent, applyEmbeddedNavigation, embeddedSurfaceByCommandId, close, verseId]);
+  }, [query, emitIntent, applyEmbeddedNavigation, embeddedSurfaceByCommandId, visibleSections, close, verseId]);
 
   const runTerminalInput = useCallback((selectedSuggestion = null) => {
     const resolution = resolveTerminalInput({
@@ -981,7 +1002,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                 data-role="command-panel-section-button"
                 data-section={section.key}
                 data-active={active ? "true" : "false"}
-                onClick={() => guardPage(() => { setActiveSection(section.key); setPhoneSection(true); })}
+                onClick={() => guardPage(() => applyEmbeddedNavigation({ initialSection: section.key }))}
               >
                 <span className="v-command-panel-section-main">
                   <span className="v-command-panel-section-icon" aria-hidden="true">
@@ -1010,7 +1031,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                 ? (phonePage ? `Results for "${query}"` : `Terminal suggestions for "${query}"`)
               : (phonePage && effectiveActiveSection === 'recipe' ? 'Content and identity' : (visibleSections.find((section) => section.key === effectiveActiveSection)?.label || "Verse Home"))}
           </div>
-          {!phoneTaskPage && <CommandTerminalResult
+          {<CommandTerminalResult
             result={terminalResult}
             onClear={() => {
               setTerminalResult(null);
@@ -1052,7 +1073,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
           {showNativeDesign && (
             <CommandPanelDesignSection commands={allCommands} onRunCommand={runCommand} />
           )}
-          {showModerationServices && !phoneTaskPage && <CommandPanelServicesForSection section="moderation" />}
+          {showModerationServices && <CommandPanelServicesForSection section="moderation" />}
           {showModerationServices && allCommands.some(command => command.payload?.moderationPage) && (
             activeSectionPayload?.moderationPage === 'access'
               ? <ChannelAccessPage key={verseId} ctx={{ verseId, isOwner: actor.role === 'owner' }} />
@@ -1063,26 +1084,27 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
               initialAction={activeSectionPayload?.resourceAction || null}
               initialPlacement={activeSectionPayload?.resourcePlacement || null}
               attachmentScopes={readAttachmentScopes(verseManifest)}
-              mineOnly={panelTier === PANEL_TIER.MEMBER}
+              mineOnly={false}
             />
           )}
-          {!phoneTaskPage && (showRecipeControls || showSectionControls) && (
+          {(showRecipeControls || showSectionControls) && (
             <>
               {showRecipeControls && (
                 <CommandPanelVerseLifecycleControl actor={actor} onSurfaceResult={setTerminalResult} />
               )}
               <CommandPanelRecipeControlsSection
                 phonePage={phonePage}
+                focusCommandId={activeSectionPayload?.focusCommandId}
+                onOpenControl={commandId => guardPage(() => applyEmbeddedNavigation({ initialSection: effectiveActiveSection, focusCommandId: commandId }))}
                 controls={declaredControls}
                 commands={allCommands}
                 onRunCommand={runCommand}
                 section={effectiveActiveSection}
                 optionSources={declaredOptionSources}
                 // A control surface reports its own typed result in its own body,
-                // beside the control that produced it. It goes through the same
-                // terminal receipt every other in-panel result uses, so there is
-                // one place a result is rendered and one shape it has.
-                onSurfaceResult={setTerminalResult}
+                // beside the control that produced it. The parent only resets
+                // its dirty guard on a confirmed save, without a second receipt.
+                onSurfaceResult={result => { if (["confirmed", "pending_review"].includes(result.outcomeState)) editedRef.current = false; }}
                 onRefresh={async () => {
                   if (typeof refreshVerseRooms === "function") {
                     try { await refreshVerseRooms(); } catch { /* best-effort, as the sheet host was */ }
@@ -1110,7 +1132,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                 : "No commands are available in this section yet."}
             </div>
           )}
-          {!phoneTaskPage && !showDataSection && grouped.map((group) => (
+          {!showDataSection && grouped.map((group) => (
             <div className="v-command-panel-group" key={group.key} data-group={group.key}>
               <div className="v-command-panel-group-label">{group.label}</div>
               {group.items.map((cmd) => {

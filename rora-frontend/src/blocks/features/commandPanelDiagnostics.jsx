@@ -671,14 +671,23 @@ function CommandOutcomeHistory({ rows }) {
  * overclaim §0.4 exists to prevent, and it is exactly the case a brand-new
  * Verse is in.
  */
-function HealthVerdict({ health }) {
+export function HealthVerdict({ health }) {
+  if (health?.summary) {
+    const summary = health.summary;
+    return <section className="v-command-panel-health-verdict v-command-panel-diagnostic-section" data-role="health-verdict"
+      data-health-tone={summary.verdict?.state === "fine" ? "good" : summary.verdict?.state === "attention" ? "bad" : "none"}>
+      <strong>{summary.verdict?.text || "Health status unavailable"}</strong>
+      {summary.monitoring?.text && <span>{summary.monitoring.text}</span>}
+      {summary.monitoring?.lastCheckInAt && <small>Last checked in: {new Date(summary.monitoring.lastCheckInAt).toLocaleString()}</small>}
+    </section>;
+  }
   const standing = Array.isArray(health?.claims) ? health.claims : [];
   const status = health?.claimStatus?.status;
-  const healthTone = claimStatusTone(status, standing.length);
+  const healthTone = status === "nothing_unusual" ? "none" : claimStatusTone(status, standing.length);
   const headline = standing.length > 0
     ? `${standing.length} issue${standing.length === 1 ? "" : "s"} need attention`
     : status === "nothing_unusual"
-      ? "Checks look good"
+      ? "Monitoring freshness unavailable"
       : status === "read_failed"
         ? "Some checks couldn’t run"
         : status === "insufficient_history"
@@ -717,6 +726,7 @@ export function HealthDiagnostics({ telemetry }) {
     <div className="v-command-panel-health" data-role="health-diagnostics" data-health-version={health.version}>
       <HealthVerdict health={health} />
 
+      <details className="v-command-panel-technical"><summary>Technical details</summary>
       <PlatformCoverage coverage={health.coverage} />
 
       <PlatformProbes probes={health.probes} />
@@ -746,6 +756,7 @@ export function HealthDiagnostics({ telemetry }) {
       </section>
 
       <CommandOutcomeHistory rows={telemetry.rows} />
+      </details>
     </div>
   );
 }

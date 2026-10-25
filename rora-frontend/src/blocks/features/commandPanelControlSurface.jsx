@@ -1,3 +1,4 @@
+import { commandOutcome, intentOutcome } from "../../commands/commandOutcome.js";
 // Command Panel V2 — SHEET ELIMINATION. The declarative control surface.
 //
 // THE ONE RULE. This file contains no recipe knowledge: no field name, no
@@ -26,8 +27,6 @@ import { readDeclaredPath, readSurfaceSourceKeys } from "../../commands/commandP
 import { confirmDestructive } from "../../commands/commandConfirmation.js";
 import {
   COMMAND_REASON,
-  completed,
-  failed,
   cancelled,
   partiallyApplied,
   unavailable,
@@ -247,6 +246,7 @@ function useDeclaredSources(sources, { verseId, queryBySource = {} }) {
 function ControlField({ field, value, options, disabled, onChange, invalid }) {
   const common = {
     disabled,
+    "aria-label": field.label,
     "data-role": "control-surface-field",
     "data-field": field.key,
   };
@@ -319,6 +319,7 @@ export function CommandPanelControlSurface({
   sources = [],
   onResult = null,
   onRefresh = null,
+  showHeading = true,
 }) {
   const { verseId, routeState, emitIntent } = useVerse();
 
@@ -378,6 +379,7 @@ export function CommandPanelControlSurface({
   // clear a target without the route immediately selecting it again.
   const [selectedSubjectId, setSelectedSubjectId] = useState(null);
   const mounted = useRef(true);
+  const submissionVersion = useRef(0);
   const previousSubjectId = useRef(undefined);
   // React Strict Mode intentionally runs setup → cleanup → setup once in
   // development. Cleanup-only assignment leaves the second, real mount marked
@@ -386,7 +388,8 @@ export function CommandPanelControlSurface({
   // state in setup as well as clearing it on the actual unmount.
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    const version = submissionVersion;
+    return () => { mounted.current = false; version.current++; };
   }, []);
 
   // A field that derives from another follows it until the operator edits it,
@@ -457,6 +460,7 @@ export function CommandPanelControlSurface({
       });
       next[field.key] = seeded != null && seeded !== "" ? seeded : defaultValueFor(field);
     }
+    submissionVersion.current++;
     setValues(next);
     setTouched(new Set());
     setError("");
@@ -495,7 +499,7 @@ export function CommandPanelControlSurface({
   }, [visibleFields, effectiveValue]);
 
   const submitEnabled = useMemo(() => {
-    if (busy) return false;
+    if (busy || receipt?.outcomeState === "uncertain") return false;
     if (invalidFields.size > 0) return false;
     if (subjectState.required && subjectState.id == null) return false;
     const gate = surface?.submit?.enabledWhenAnyPresent || [];
@@ -504,7 +508,7 @@ export function CommandPanelControlSurface({
       const field = fields.find((candidate) => candidate.key === key);
       return field ? cleanText(String(effectiveValue(field) ?? "")) !== "" : false;
     });
-  }, [busy, invalidFields, subjectState, surface, fields, effectiveValue]);
+  }, [busy, receipt, invalidFields, subjectState, surface, fields, effectiveValue]);
 
   const bindingValue = useCallback((binding, { row }) => {
     if (!binding) return null;
@@ -541,6 +545,8 @@ export function CommandPanelControlSurface({
 
   const runSubmit = useCallback(async (submit, { row = null, confirm = null } = {}) => {
     if (!submit || busy) return;
+    const submission = ++submissionVersion.current;
+    setReceipt(null);
 
     // THE SCAR. `confirmDestructive` is async, and a Promise is always truthy —
     // `if (!confirmDestructive(...))` against it proceeds WITHOUT asking, which
@@ -559,6 +565,7 @@ export function CommandPanelControlSurface({
       return;
     }
 
+    if (!mounted.current || submission !== submissionVersion.current) return;
     setBusy(true);
     if (row) setActingRowId(row.__id ?? null);
     setError("");
@@ -570,13 +577,9 @@ export function CommandPanelControlSurface({
         for (const [key, binding] of Object.entries(submit.payload || {})) {
           payload[key] = bindingValue(binding, { row });
         }
-        await Promise.resolve(emitIntent({ type: submit.intent, from: "CommandPanelControlSurface", payload }));
-        if (!mounted.current) return;
-        const result = completed({
-          message: surface?.onSuccess?.message || "Done.",
-          commandId: command?.id ?? null,
-          intent: command?.intent ?? null,
-        });
+        const outcome = await Promise.resolve(emitIntent({ type: submit.intent, from: "CommandPanelControlSurface", payload }));
+        if (!mounted.current || submission !== submissionVersion.current) return;
+        const result = { ...intentOutcome(outcome), commandId: command?.id ?? null, intent: command?.intent ?? null };
         setReceipt(result);
         onResult?.(result);
       } else {
@@ -611,28 +614,14 @@ export function CommandPanelControlSurface({
         const response = method === "delete"
           ? await axios.delete(url)
           : await axios[method](url, body);
-        if (!mounted.current) return;
-
-        // A route that answers `available: false` has not done the thing. Phase
-        // 4's honesty rule: an unavailable backend is reported as unavailable,
-        // never as a success with no effect.
-        if (response?.data?.available === false) {
-          const result = unavailable(
-            COMMAND_REASON.DEPENDENCY_DOWN,
-            response?.data?.reason || "This is not available in this environment yet.",
-            { commandId: command?.id ?? null, intent: command?.intent ?? null },
-          );
-          setReceipt(result);
-          onResult?.(result);
-          return;
-        }
+        if (!mounted.current || submission !== submissionVersion.current) return;
 
         // THE THIRD OUTCOME. The primary write landed; the declaration says
         // which response value proves the SECONDARY effect landed with it.
         // Absent is not success — an older backend that says nothing about the
         // target is reported as unconfirmed, which is precisely the case the
         // sheet's repair was written for.
-        if (submit.partial) {
+        if (submit.partial && !response?.data?.outcome && !response?.data?.pending) {
           const observed = readDeclaredPath(response?.data ?? {}, submit.partial.responsePath);
           const absent = observed == null;
           if (absent || observed !== submit.partial.expected) {
@@ -655,11 +644,8 @@ export function CommandPanelControlSurface({
           }
         }
 
-        const result = completed({
-          message: surface?.onSuccess?.message || `${surface?.submitLabel || command?.label || "Done"} — applied.`,
-          commandId: command?.id ?? null,
-          intent: command?.intent ?? null,
-        });
+        const result = { ...commandOutcome({ response, message: surface?.onSuccess?.message || "Saved." }),
+          commandId: command?.id ?? null, intent: command?.intent ?? null };
         // `commandResult` intentionally strips arbitrary response bodies so a
         // token or private link cannot leak into shared result telemetry. The
         // form still needs its declared `onSuccess.show` values, so retain the
@@ -669,14 +655,14 @@ export function CommandPanelControlSurface({
         onResult?.(result);
 
         if (surface?.onSuccess?.refresh) await onRefresh?.(surface.onSuccess.refresh);
-        if (surface?.onSuccess?.completeSetupTask) {
+        if (result.outcomeState === "confirmed" && surface?.onSuccess?.completeSetupTask) {
           emitIntent({
             type: "COMPLETE_SETUP_TASK",
             from: "CommandPanelControlSurface",
             payload: { taskKey: surface.onSuccess.completeSetupTask },
           });
         }
-        if (surface?.onSuccess?.reset && mounted.current) {
+        if (["confirmed", "pending_review"].includes(result.outcomeState) && surface?.onSuccess?.reset && mounted.current) {
           setValues(() => {
             const next = {};
             for (const field of fields) next[field.key] = defaultValueFor(field);
@@ -687,24 +673,19 @@ export function CommandPanelControlSurface({
         await reload();
       }
     } catch (caught) {
-      if (!mounted.current) return;
-      const code = caught?.response?.data?.code;
-      const declared = code && submit.errorMessages ? submit.errorMessages[code] : null;
-      const message = declared
-        || caught?.response?.data?.error
-        || submit.fallbackErrorMessage
-        || "That did not work.";
-      setError(message);
-      const result = failed(COMMAND_REASON.BACKEND_REJECTED, message, {
-        commandId: command?.id ?? null,
-        intent: command?.intent ?? null,
-      });
+      if (!mounted.current || submission !== submissionVersion.current) return;
+      const result = { ...commandOutcome({ error: caught }), commandId: command?.id ?? null, intent: command?.intent ?? null };
+      const refusal = caught?.response?.data;
+      const declared = refusal?.code && submit.errorMessages?.[refusal.code];
+      setError(refusal?.reason || result.outcomeState !== "refused_invalid"
+        ? result.message : declared || refusal?.error || result.message);
       setReceipt(result);
       onResult?.(result);
+      if (refusal?.reason === "role_removed") await reload();
     } finally {
       // CLEANUP SURVIVES A THROW. The hardening pass left a production write
       // behind because cleanup sat at the end of a happy path.
-      if (mounted.current) {
+      if (mounted.current && submission === submissionVersion.current) {
         setBusy(false);
         setActingRowId(null);
       }
@@ -779,7 +760,7 @@ export function CommandPanelControlSurface({
           {partialNotice}
         </div>
       ) : null}
-      <div className="v-command-panel-insights-subhead">{controlSurfaceTitle(surface, command)}</div>
+      {showHeading && <div className="v-command-panel-insights-subhead">{controlSurfaceTitle(surface, command)}</div>}
       {surface?.description ? (
         <div className="v-command-panel-insights-note">{surface.description}</div>
       ) : null}
@@ -825,6 +806,8 @@ export function CommandPanelControlSurface({
               disabled={busy}
               invalid={invalidFields.has(field.key)}
               onChange={(next) => {
+                setReceipt(null);
+                setError("");
                 setTouched((current) => {
                   if (current.has(field.key)) return current;
                   const updated = new Set(current);
@@ -940,7 +923,7 @@ export function CommandPanelControlSurface({
         </div>
       ) : null}
 
-      {receipt && !error ? (
+      {receipt && !error && receipt.outcomeState !== "navigated" ? (
         <div className="v-command-panel-insights-note" data-role="control-surface-receipt" data-result-state={receipt.state}>
           {receipt.message}
           {(surface?.onSuccess?.show || []).map((entry) => {

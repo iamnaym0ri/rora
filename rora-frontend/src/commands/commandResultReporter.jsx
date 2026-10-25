@@ -1,3 +1,4 @@
+import { isSilentCommandOutcome } from "./commandOutcome.js";
 // Command Panel V2 — Phase 0. WHERE A RESULT BECOMES VISIBLE.
 //
 // The result contract decides what happened. This is the global reporter for
@@ -33,12 +34,7 @@ const DEFAULT_MESSAGE = Object.freeze({
 });
 
 function partialText(result) {
-  const applied = Array.isArray(result.applied) ? result.applied : [];
-  const notApplied = Array.isArray(result.notApplied) ? result.notApplied : [];
-  const lines = [result.message || DEFAULT_MESSAGE[COMMAND_RESULT_STATE.PARTIALLY_APPLIED]];
-  if (applied.length) lines.push(`Applied: ${applied.join("; ")}`);
-  if (notApplied.length) lines.push(`Not applied: ${notApplied.join("; ")}`);
-  return lines.filter(Boolean).join("\n");
+  return result.message || DEFAULT_MESSAGE[COMMAND_RESULT_STATE.PARTIALLY_APPLIED];
 }
 
 function resultBody(result, text) {
@@ -66,29 +62,18 @@ function resultBody(result, text) {
  *                                            the panel is no longer present
  * @returns {boolean} true when something was shown to the user
  */
-export function reportCommandResult(result, { announceHandoff = false } = {}) {
+export function reportCommandResult(result) {
   if (!result?.state) return false;
 
   // The correlation id is the toast id, so a command run twice replaces its own
   // notice instead of stacking two identical receipts.
   const id = `command-result:${result.correlationId}`;
 
-  if (result.state === COMMAND_RESULT_STATE.ACCEPTED
-    || result.state === COMMAND_RESULT_STATE.CANCELLED) {
-    if (announceHandoff && result.surfaced !== true) {
-      const text = result.message || DEFAULT_MESSAGE[result.state];
-      toast(resultBody(result, text), {
-        id,
-        ariaProps: { role: "status", "aria-live": "polite" },
-        className: `v-command-result v-command-result--${result.state}`,
-      });
-      emitResultSignal(result);
-      return true;
-    }
-    // Nothing to say — but the outcome is still stamped for a test to read, so
-    // "reported nothing" and "reported a silent state" stay distinguishable.
+  if (isSilentCommandOutcome(result)) return false;
+  if (result.outcomeState === "pending_review") {
+    toast(resultBody(result, result.message), { id, ariaProps: { role: "status", "aria-live": "polite" } });
     emitResultSignal(result);
-    return false;
+    return true;
   }
 
   // The handler already told the user. Several arms are reached from recipe UI

@@ -1,0 +1,3 @@
+# Preserve raw proof bytes, including failures and their original line endings.
+* -text
+cp-*.txt -diff

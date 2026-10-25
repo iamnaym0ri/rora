@@ -698,7 +698,7 @@ export default function ShowcasePromenadeRoot({ model }) {
       {/* phone: the sections in Rora's own bottom sheet, as the discussion is:
           the handle lifts it, a swipe down closes it (owner, 25 Oct). */}
       {phone ? (
-        <MobileBottomSheet open={roomsOpen} onClose={() => setRoomsOpen(false)}
+        <MobileBottomSheet handleLabel="sections" open={roomsOpen} onClose={() => setRoomsOpen(false)}
           returnFocus={() => (restoreRoomsFocusRef.current ? roomsTriggerRef.current : false)}
           title={<><span className="rd-discussion-sheet-verse">{model.verseName}</span> <span className="rd-discussion-sheet-suffix">sections</span></>}
           labelledBy="sp-sections-title" expandable expanded={sectionsExpanded} onExpandedChange={setSectionsExpanded}

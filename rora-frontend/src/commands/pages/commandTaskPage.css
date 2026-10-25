@@ -1,0 +1,32 @@
+.cp-task-page { --cp-body: 1rem; --cp-title: 1.375rem; --cp-detail: .9375rem; color: var(--cmd-body-color, inherit); font: 400 var(--cp-body)/1.5 var(--cmd-font-body, inherit); min-width: 0; }
+.cp-task-page *, .cp-task-page *::before { box-sizing: border-box; }
+.cp-task-page :is(h2,h3,p) { margin: 0; overflow-wrap: anywhere; }
+.cp-task-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.cp-task-heading h2 { flex: 1; font: 650 var(--cp-title)/1.3 var(--cmd-font-title, inherit); min-width: 0; outline: none; }
+.cp-task-description { color: var(--cmd-meta-color, inherit); margin-bottom: 24px !important; }
+.cp-task-group { margin-block: 24px; min-width: 0; }
+.cp-task-group h3 { font: 600 var(--cp-detail)/1.4 var(--cmd-font-body, inherit); margin-bottom: 10px; }
+.cp-task-rows { border-block: 1px solid var(--cmd-line, currentColor); }
+.cp-task-page .cp-task-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--cmd-line, currentColor); border-radius: 0; text-align: left; background: transparent; color: inherit; font: inherit; }
+.cp-task-row:last-child { border-bottom: 0; }
+.cp-task-row-content { display: grid; gap: 3px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cp-task-row-label { font-weight: 600; }
+.cp-task-value { color: var(--cmd-body-color, inherit); }
+.cp-task-row-description { font-size: var(--cp-detail); color: var(--cmd-meta-color, inherit); }
+.cp-task-page button, .cp-task-page input:not([type=checkbox]), .cp-task-page select, .cp-task-page textarea { min-height: 44px; max-width: 100%; font: inherit; color: inherit; border: 1px solid var(--cmd-line, currentColor); background: var(--cmd-panel, transparent); border-radius: 10px; padding: 10px 12px; }
+.cp-task-page button { cursor: pointer; }
+.cp-task-page button:disabled { cursor: default; opacity: .65; }
+.cp-task-page .cp-task-icon { width: 44px; height: 44px; padding: 10px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.cp-task-page svg { flex: none; }
+.cp-task-page :is(button,input,select,textarea):focus-visible { outline: 2px solid var(--cmd-body-color, currentColor); outline-offset: 3px; }
+.cp-task-page :is(label,.v-command-panel-resource-field) { display: grid; gap: 8px; margin-block: 18px; }
+.cp-task-page input:not([type=checkbox]), .cp-task-page textarea, .cp-task-page select { width: 100%; }
+.cp-task-page input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--cmd-body-color, currentColor); }
+.cp-task-page .v-command-panel-control-surface-foot { display: flex; flex-wrap: wrap; gap: 12px; padding-block: 16px; }
+.cp-task-page :is(.v-command-panel-insights-note,.v-command-panel-control-surface,.v-command-panel-control-surface-foot) { overflow-wrap: anywhere; min-width: 0; }
+.cp-task-page [role=alert], .cp-task-state { border-left: 3px solid var(--cmd-body-color, currentColor); padding: 12px 16px; margin-block: 16px; }
+.cp-task-state p { margin-block: 8px; }
+.cp-task-page [data-role=control-surface-receipt] { padding-block: 12px; }
+.cp-task-page .v-command-panel-health-verdict { display: grid; gap: 12px; padding-block: 20px; }
+.cp-task-page :is(.v-command-panel-insights-subhead,details summary) { font-size: var(--cp-detail); font-weight: 600; }
+.cp-task-page details summary { min-height: 44px; padding-block: 12px; cursor: pointer; }

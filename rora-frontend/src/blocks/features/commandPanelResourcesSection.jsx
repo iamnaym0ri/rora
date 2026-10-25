@@ -1,3 +1,4 @@
+import { commandOutcome } from "../../commands/commandOutcome.js";
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -39,9 +40,9 @@ import { resolveAttachmentScopeTargets } from "../../commands/commandPanelContra
 // Broadcast a verse-resource mutation so recipe surfaces that render the
 // Reference Shelf outside this panel (e.g. the Reader archive) can re-fetch
 // live instead of waiting for a full reload.
-function notifyResourceChanged() {
+function notifyResourceChanged(changedScopes = []) {
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("rora:resource-changed"));
+    window.dispatchEvent(new CustomEvent("rora:resource-changed", { detail: { changedScopes } }));
   }
 }
 
@@ -177,6 +178,8 @@ export default function CommandPanelResourcesSection({
   const searchRef = useRef(null);
 
   const [resources, setResources] = useState([]);
+  const [pendingMine, setPendingMine] = useState(null);
+  const [nextCursor, setNextCursor] = useState(null);
   const [viewer, setViewer] = useState(null);
   const [status, setStatus] = useState("loading");
   const [notice, setNotice] = useState("");
@@ -232,7 +235,7 @@ export default function CommandPanelResourcesSection({
 
   const readGeneration = useRef(0);
   const cancelReads = useCallback(() => { readGeneration.current++; }, []);
-  const loadResources = useCallback(async ({ quiet = false } = {}) => {
+  const loadResources = useCallback(async ({ quiet = false, cursor = null } = {}) => {
     const generation = ++readGeneration.current;
     if (verseId == null) {
       setStatus("unavailable");
@@ -246,21 +249,25 @@ export default function CommandPanelResourcesSection({
     try {
       const data = await verseResourcesClient.listResources(verseId, {
         includeArchived: statusFilter !== "active",
+        q: query.trim(), cursor, limit: 50, resource_type: typeFilter || undefined, status: statusFilter, visibility: visibilityFilter || undefined,
       });
       if (generation !== readGeneration.current) return;
-      setResources(Array.isArray(data.resources) ? data.resources : []);
+      const incoming = Array.isArray(data.resources) ? data.resources.filter(item => !item.managedBy) : [];
+      setResources(previous => cursor ? [...new Map([...previous, ...incoming].map(item => [String(item.id), item])).values()] : incoming);
+      if (!cursor) setPendingMine(Array.isArray(data.pendingMine) ? data.pendingMine : null);
+      setNextCursor(data.nextCursor || null);
       setViewer(data.viewer || null);
       setStatus("ready");
     } catch (error) {
       if (generation !== readGeneration.current) return;
       const info = resourceErrorInfo(error);
       if (quiet && !info.permission) return;
-      if (info.permission) { setResources([]); setDetail(null); setSelectedId(null); setMode(null); setEditOpen(false); }
+      if (info.permission) { setPendingMine(null); setNextCursor(null); setResources([]); setDetail(null); setSelectedId(null); setMode(null); setEditOpen(false); }
       setNotice(info.message);
       setStatus(info.unavailable ? "unavailable" : "error");
       if (info.permission) setViewer({ canManage: false, canCreate: false, role });
     }
-  }, [role, statusFilter, verseId]);
+  }, [role, statusFilter, verseId, query, typeFilter, visibilityFilter]);
 
   useEffect(() => {
     void loadResources();
@@ -435,22 +442,14 @@ export default function CommandPanelResourcesSection({
         });
       const created = result?.resource;
       await loadResources();
-      notifyResourceChanged();
+      notifyResourceChanged(result?.changedScopes || []);
       if (created?.id) setSelectedId(String(created.id));
       setMode(null);
       setForm(newForm("link"));
-      if (result?.outcome?.state === "partially_applied") {
-        setOperationNotice({
-          tone: "warning",
-          message: result.outcome.message
-            || "The resource was created in the library, but its requested placement was not attached. Select it and attach the placement manually.",
-          reason: result.outcome.reason || "ATTACH_FAILED",
-        });
-      } else {
-        setOperationNotice({ tone: "success", message: "Resource created.", reason: null });
-      }
+      const outcome = commandOutcome({ response: { status: result?.pending ? 202 : 200, data: result }, message: "Saved in the library." });
+      setOperationNotice({ tone: outcome.outcomeState === "confirmed" ? "success" : "warning", message: outcome.message });
     } catch (error) {
-      setFormError(resourceErrorInfo(error).message);
+      setFormError(commandOutcome({ error }).message);
     } finally {
       setBusy(false);
     }
@@ -458,7 +457,7 @@ export default function CommandPanelResourcesSection({
 
   const onSaveEdit = async (event) => {
     event.preventDefault();
-    if (!canManage || !selected || busy) return;
+    if (!canManage || !selected || selected.managedBy || busy) return;
     if (!editForm.title.trim()) {
       setFormError("Title is required.");
       return;
@@ -469,17 +468,17 @@ export default function CommandPanelResourcesSection({
       const result = await verseResourcesClient.updateResource(verseId, resourceId(selected), editForm);
       if (result?.resource) setDetail(result.resource);
       await loadResources();
-      notifyResourceChanged();
+      notifyResourceChanged(result?.changedScopes || []);
       setEditOpen(false);
     } catch (error) {
-      setFormError(resourceErrorInfo(error).message);
+      setFormError(commandOutcome({ error }).message);
     } finally {
       setBusy(false);
     }
   };
 
   const onArchive = async () => {
-    if (!canManage || !selected || busy) return;
+    if (!canManage || !selected || selected.managedBy || busy) return;
     // Phase 0 — through the shared confirmation boundary, not a local
     // `window.confirm`. Same widget today; one place to change it, and one
     // place a test can read the catalogue from.
@@ -490,16 +489,16 @@ export default function CommandPanelResourcesSection({
       const result = await verseResourcesClient.archiveResource(verseId, resourceId(selected));
       if (result?.resource) setDetail(result.resource);
       await loadResources();
-      notifyResourceChanged();
+      notifyResourceChanged(result?.changedScopes || []);
     } catch (error) {
-      setFormError(resourceErrorInfo(error).message);
+      setFormError(commandOutcome({ error }).message);
     } finally {
       setBusy(false);
     }
   };
 
   const onRemoveFromLibrary = async () => {
-    if (!canManage || !selected || busy) return;
+    if (!canManage || !selected || selected.managedBy || busy) return;
     if (!await confirmDestructive(DESTRUCTIVE_ACTION.RESOURCE_DELETE, { name: selected?.title })) return;
     setBusy(true);
     setFormError("");
@@ -509,7 +508,7 @@ export default function CommandPanelResourcesSection({
       setDetail(null);
       setLinks([]);
       await loadResources();
-      notifyResourceChanged();
+      notifyResourceChanged(result?.changedScopes || []);
       setOperationNotice({
         tone: "warning",
         message: result?.removal?.state !== "removed_from_library"
@@ -524,7 +523,7 @@ export default function CommandPanelResourcesSection({
         reason: null,
       });
     } catch (error) {
-      setFormError(resourceErrorInfo(error).message);
+      setFormError(commandOutcome({ error }).message);
     } finally {
       setBusy(false);
     }
@@ -534,7 +533,7 @@ export default function CommandPanelResourcesSection({
   // operations contract. The API adapter owns the allowlisted transport; this
   // component never constructs an endpoint from manifest data.
   const attach = async (scope) => {
-    if (!canManage || !selected || busy) return;
+    if (!canManage || !selected || selected.managedBy || busy) return;
     const scopeType = lower(scope?.scopeType);
     const scopeId = scope?.scopeId ?? null;
     if (scopeType !== "verse" && (scopeId == null || String(scopeId).trim() === "")) {
@@ -551,23 +550,25 @@ export default function CommandPanelResourcesSection({
         endpoint: scope?.endpoint,
       });
       if (result?.link) setLinks((prev) => [result.link, ...prev]);
+      notifyResourceChanged(result?.changedScopes || []);
     } catch (error) {
-      setFormError(resourceErrorInfo(error).message);
+      setFormError(commandOutcome({ error }).message);
     } finally {
       setBusy(false);
     }
   };
 
   const detach = async (link) => {
-    if (!canManage || !selected || !link?.id || busy) return;
+    if (!canManage || !selected || selected.managedBy || !link?.id || busy) return;
     if (!await confirmDestructive(DESTRUCTIVE_ACTION.RESOURCE_DETACH, { name: selected?.title })) return;
     setBusy(true);
     setFormError("");
     try {
-      await verseResourcesClient.detachLink(verseId, resourceId(selected), link.id);
+      const result = await verseResourcesClient.detachLink(verseId, resourceId(selected), link.id);
       setLinks((prev) => prev.filter((item) => String(item.id) !== String(link.id)));
+      notifyResourceChanged(result?.changedScopes || []);
     } catch (error) {
-      setFormError(resourceErrorInfo(error).message);
+      setFormError(commandOutcome({ error }).message);
     } finally {
       setBusy(false);
     }
@@ -1003,7 +1004,7 @@ export default function CommandPanelResourcesSection({
           data-outcome={operationNotice.reason ? "partially_applied" : operationNotice.tone}
         >
           <span>{operationNotice.message}</span>
-          {operationNotice.reason && <small>Placement reason: {operationNotice.reason}</small>}
+
         </div>
       )}
 
@@ -1041,6 +1042,15 @@ export default function CommandPanelResourcesSection({
       )}
 
       {renderCreateForm()}
+
+      {pendingMine?.length > 0 && <section className="v-command-panel-control-group" aria-label="Your uploads awaiting review">
+        <h3>Your uploads</h3>
+        <p>These uploads are yours. Others can’t see them yet.</p>
+        {pendingMine.map(item => <div key={item.id} className="v-command-panel-resource-row">
+          <strong>{item.title || "Untitled upload"}</strong>
+          <span>{item._moderation?.admission?.state === "refused" ? "Not accepted" : item._moderation?.admission?.state === "checking" ? "Being checked" : "Awaiting review"}</span>
+        </div>)}
+      </section>}
 
       {status === "loading" && (
         <div className="v-command-panel-resources-state" data-role="resource-library-loading">Loading resources...</div>
@@ -1098,7 +1108,9 @@ export default function CommandPanelResourcesSection({
                   data-resource-type={type}
                   data-resource-visibility={resource.visibility || ""}
                   data-resource-status={resource.status || ""}
+                  disabled={busy}
                   onClick={() => {
+                    setOperationNotice(null);
                     setSelectedId(resourceId(resource));
                     setEditOpen(false);
                     setFormError("");
@@ -1131,6 +1143,7 @@ export default function CommandPanelResourcesSection({
               );
             })}
           </section>
+          {nextCursor && <button type="button" disabled={status === "refreshing"} onClick={() => loadResources({ cursor: nextCursor })}>Load more</button>}
           {renderDetail()}
         </div>
       )}

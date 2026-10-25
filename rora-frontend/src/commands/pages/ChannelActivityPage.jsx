@@ -23,7 +23,7 @@ export default function ChannelActivityPage({ actor, channelId }) {
     {state === 'error' && <button type="button" aria-label="Retry channel activity" onClick={load}><RotateCcw size={20} /></button>}
     {state !== 'ready' && <p role="status">{state === 'loading' ? 'Loading activity…' : state === 'denied' ? 'You no longer have access to this page.' : 'Channel activity is temporarily unavailable.'}</p>}
     {result && <dl>{Object.entries({ messages: 'Messages', active_senders: 'People posting', pins: 'Pins' }).map(([key, label]) => {
-      const metric = result?.metrics?.[key];
+      const metric = result?.summary?.metrics?.[key];
       return <div key={key}><dt>{label}</dt><dd>{metric?.available !== false && metric?.state === 'ok' && Number.isFinite(metric.value) ? metric.value : 'Unavailable'}</dd></div>;
     })}</dl>}
   </section>;
