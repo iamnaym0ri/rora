@@ -2,14 +2,16 @@
 --
 -- Owner decision (24 Oct): "Up to 5 in one message", as in Main DMs. Owner
 -- standing decision (25 Oct): all migration work pre-approved; additive first,
--- no DROP. Applied ONLY at release, under the owner's written grant, in the
+-- nothing data-destructive. Applied ONLY at release, under the owner's written grant, in the
 -- server's direct session. Never through the relay.
 --
 -- PURPOSE
 --   A message can carry 0–5 attachments, bound in the order the sender chose.
 --   Each file is still staged alone, in its own slot (0–15) of one send action.
 --
--- WHAT CHANGES (all additive or widening; nothing is dropped or rewritten)
+-- WHAT CHANGES (all additive or widening; no data is dropped or rewritten. The
+--   two old `ordinal = 0` CHECKs are replaced by DROP CONSTRAINT + ADD, the
+--   only DROP statements here)
 --   1. channel_hub_attachment_stages: the `ordinal = 0` CHECK becomes
 --      `ordinal BETWEEN 0 AND 15` (a slot within the action).
 --   2. channel_hub_message_attachments: the `ordinal = 0` CHECK becomes
@@ -17,7 +19,10 @@
 --   3. channel_hub_send_receipts: new NULLABLE column `attachment_stage_ids
 --      uuid[]` (the ordered stage list of a multi-attachment send). Existing
 --      rows keep NULL and keep meaning exactly what they meant (their single
---      `attachment_stage_id`). No backfill.
+--      `attachment_stage_id`). No backfill. Its CHECK (NULL-safe, iMac
+--      SR-C00-02): NULL, or 2–5 distinct non-NULL ids, 1-based, whose first is
+--      the non-NULL legacy `attachment_stage_id`; helper
+--      channel_hub_stage_ids_distinct(uuid[]) (immutable, no table access).
 --   4. allocate_channel_hub_attachment_stage: accepts slots 0–15. Patched from
 --      its LIVE definition by exact-token replacement (refuses on drift).
 --   5. get_channel_hub_attachment_access_target: also serves a stage named in
@@ -25,7 +30,9 @@
 --      no byte access). Patched the same way.
 --   6. NEW apply_channel_hub_message_send_v2(…, p_attachment_stage_ids uuid[]),
 --      service_role only. The 12-argument apply_channel_hub_message_send is
---      NOT touched: old API builds and every 0–1 attachment send keep using it.
+--      NOT touched: old API builds, and every send with no attachment or one in
+--      slot 0, keep using it. One attachment left in a slot above 0 (after
+--      removing or replacing a file) goes to v2 (iMac SR-C00-01).
 --
 -- AFFECTED: the three tables above (constraint metadata and one new column), two
 --   patched functions, one new function. Locks: brief ACCESS EXCLUSIVE on the
@@ -43,7 +50,8 @@
 --   tokens; v2 exists with EXECUTE for service_role only; a runtime read of
 --   channel_hub_send_receipts(attachment_stage_ids) through the backend's own
 --   identity (D-066-style, the column is new).
--- ROLLBACK: B6S2_2026-10-26_channel_hub_multi_attachment.rollback.sql — drops v2,
+-- ROLLBACK: B6S2_2026-10-26_channel_hub_multi_attachment.rollback.sql — drops v2
+--   and the helper,
 --   restores the two function tokens and the `= 0` CHECKs ONLY if no row uses a
 --   slot or position above 0 (else it refuses: rolling back would orphan real
 --   messages); the column is left in place (data retention: it is the only
@@ -85,18 +93,30 @@ $widen$;
 -- ── 3: the ordered stage list on the receipt ─────────────────────────────────
 ALTER TABLE public.channel_hub_send_receipts
   ADD COLUMN IF NOT EXISTS attachment_stage_ids uuid[] NULL;
+-- Distinctness for the CHECK below (a CHECK can't hold a subquery). Pure: no
+-- table access, the same answer for the same input.
+CREATE OR REPLACE FUNCTION public.channel_hub_stage_ids_distinct(p_ids uuid[])
+RETURNS boolean LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE SET search_path = pg_catalog AS
+$fn$ SELECT count(DISTINCT x) = cardinality(p_ids) FROM unnest(p_ids) AS x $fn$;
 DO $col$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.channel_hub_send_receipts'::regclass
                   AND conname = 'channel_hub_send_receipts_attachment_stage_ids_chk') THEN
-    -- 2–5 distinct, non-null ids; a 0–1 attachment send keeps the column NULL.
-    -- (array_length of an empty array is NULL, so the NULL case is explicit.)
+    -- A 0–1 attachment send keeps the column NULL. Otherwise: one dimension,
+    -- 1-based, 2–5 entries, none NULL, all distinct, and a non-NULL legacy first
+    -- id equal to the list's first. A CHECK passes on NULL (UNKNOWN), so every
+    -- condition is NULL-safe and the whole is coalesced to false (iMac
+    -- SR-C00-02: '{}', a duplicate pair and a NULL legacy id all passed before).
     ALTER TABLE public.channel_hub_send_receipts ADD CONSTRAINT channel_hub_send_receipts_attachment_stage_ids_chk
-      CHECK (attachment_stage_ids IS NULL OR (
-        array_length(attachment_stage_ids, 1) BETWEEN 2 AND 5
+      CHECK (attachment_stage_ids IS NULL OR coalesce(
+        cardinality(attachment_stage_ids) BETWEEN 2 AND 5
+        AND array_ndims(attachment_stage_ids) = 1
+        AND array_lower(attachment_stage_ids, 1) = 1
         AND array_position(attachment_stage_ids, NULL) IS NULL
-        AND attachment_stage_id = attachment_stage_ids[1]
-      ));
+        AND public.channel_hub_stage_ids_distinct(attachment_stage_ids)
+        AND attachment_stage_id IS NOT NULL
+        AND attachment_stage_id = attachment_stage_ids[1],
+      false));
   END IF;
 END
 $col$;

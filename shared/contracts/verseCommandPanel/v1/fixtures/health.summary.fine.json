@@ -12,7 +12,9 @@
       },
       "monitoring": {
         "state": "current",
+        "reason": "checking_in",
         "lastCheckInAt": "2026-10-26T11:57:00.000Z",
+        "lastCheckInBefore": null,
         "staleForSeconds": null,
         "text": "Rora is checking this Verse."
       },

@@ -4,29 +4,32 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source`, revision 2 turn 4, 2026-10-26. Published `server-source` (SR-D55-01..04 + CP-09 proofs). Earlier: `a18d52ad` (#780), `d55c902b` (#784), `c00ed655` (#788).
-- **Done this turn** (report `stage2/server/cp-r2-turn4.md`):
-  - SR-D55-01/02: migration #2 `B6S2_2026-10-26_verse_custom_role_identity.sql` (`apply_verse_custom_roles_v1`, one transaction; assignment RPC refuses RL001). Proven 15/15. **NOT applied**; auth semantics, named for the owner. API fallback: complete paging, current-row clears. `GET /roles` count complete.
-  - SR-D55-03: `activity.kind` system when actorless and for `resource.resource_created`. SR-D55-04: a `reason` on every moderation refusal; departed kick → `member_not_active`; RL001 → `409 role_removed`.
-  - CP-09: `tests/verseB6S2CommandPanelWritesPgProof.mjs` 22/22 (Leave, archive/restore/enter, roles PUT through the real handlers). Eight existing disposable proofs run. S23 corrected: enter after archive is **400 "Invalid verse name"**.
-  - Tests: governance 60/60 (base fails the 10 new); whole vitest 2665/2671 (same 6 inherited); freeze 9603/9603.
-  - Legal: re-bound `verseModel.js`, `verseService.js`.
+- **Last turn:** `server-continue-after-source`, revision 2 turn 5, 2026-10-26. Published `server-source` (SR-C00-01..04, W-2 admission proof, O16). Earlier: `a18d52ad`, `d55c902b`, `c00ed655`, `eeab1752` (#798).
+- **Done this turn** (report `stage2/server/cp-r2-turn5.md`):
+  - SR-C00-01: `reliableSendModel` routes one stage in a slot above 0 to v2 (the caller's own stage's slot).
+  - SR-C00-02: NULL-safe receipt CHECK, plus helper `channel_hub_stage_ids_distinct`. Migration #1 is now sha `4c0c76cf…`.
+  - SR-C00-03: the reader's `latestTickAt`, plus `monitoring.reason` / `lastCheckInBefore`.
+  - SR-C00-04: `pendingMineState`; `null` when unavailable.
+  - The W-2 pgproof is 47/47 with the real MEDIA_SAFETY 01/04/06/07 chain (A1–A6).
+  - O16: `cp-live-facts.md`. S3 = `DISABLE_PLATFORM_TELEMETRY_WRITERS=1` on the live API (owner action E1 in `migrations-stage2.md`). W-1 = human-review holds (`adult_policy_violation`).
+  - Tests: whole 2674/2680 (same 6); freeze 9603/9603 (android `0e53d65d`).
 - **Uncommitted:** none after this turn's commit.
 - **Next steps:**
-  1. The iMac's re-review of the SR-D55 delta; address only its findings.
-  2. android's CP-04 contract request (O1/O2/O3 catalog flags + freeze) when it arrives.
-  3. CP-05 server: orphaned creation visual retirement (`applyReleasedVerseDesignVisual`); O10 starter-pack compatibility; recipe-aware services offer (S11 + O1).
-  4. Custom roles in resource packs (`resourcePackService.loadContext`: pass `customRoles`).
-  5. Route level not yet run: comments toggle (Main card loader), invites mint/revoke, member actions, resource create.
-  6. Release proposal: `migrations-stage2.md` (#1, #2) + the O16 reads (`cp-r2-turn1.md` §6, S3 `writer_id`, W-1, S9, purge cron).
-- **Open:** the PostgREST parse of `not.cs` (release smoke); the W-2 admission-hold trigger with 2–5 bindings (release smoke); Phase 4 obsolete assertion; S2-SH-CFGCORE-01; S2-DEL-01/02 (W-5).
+  1. The iMac's re-reviews: SR-D55 delta (`eeab1752`) and SR-C00 delta (this commit). Address only their findings.
+  2. `LG-S-work-held-01`: the author's own work projection carries the admission view (same shape as RES-PENDING).
+  3. Route-level proofs still open: comments toggle (Main card loader), invites mint/revoke, member actions, resource create.
+  4. Custom roles in resource packs.
+  5. CP-05: orphaned creation visuals; O10 packs; services offer (S11 + O1).
+  6. Release proposal: `migrations-stage2.md` (#1, #2, E1, E2) + owner-run checks.
+- **Open:** S3's read-path failure (E2); the W-2 release smoke; Phase 4 obsolete assertion; S2-SH-CFGCORE-01; S2-DEL-01/02 (W-5).
+- **O16 is spent.** No more production reads; #86/#107 stand.
 - **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
+1. `docs/reports/verse-batch6/stage2/server/cp-r2-turn5.md` (turn 5), `cp-live-facts.md` (O16), `cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
-3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-*, ACT, RES-*, W2) and the revision log (S2-5).
+3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-*, ACT, RES-*, W2) and the revision log (S2-6).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
 5. `docs/reports/verse-batch6/stage2/cp-settings-audit.md` (set 1, plus §6 reconciliation).
 6. Stage 1 history: `server/verse-b6-r` @ `bb3cd846` (final report, release proposal).
@@ -73,6 +76,8 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Route-level pg proofs:** `tests/verseB6S2CommandPanelWritesPgProof.mjs` points `shared/db.js` `supabase.from`/`rpc` at `pgRestSubset` and calls each route's last handler (`router.stack` → `route.stack.at(-1).handle`) with a fixed `req.user`. `pgRestSubset` now does `not.in`, JSON-path `not.is.null`, `range`, many-to-one embeds via the FK, and PostgREST rpc shapes (jsonb args as JSON). Main's card loader (`or()` seat filters) is outside it.
 - **Embedded-postgres proofs** need `LD_LIBRARY_PATH=/tmp/b6-pglib`: link EVERY version prefix (`libssl.so.1`, `libssl.so.1.1`, …) of `node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`.
 - **Never run** `verseInviteLinks.pgproof.mjs` / `verseInviteRoleAuthority.pgproof.mjs`: they target the LIVE database.
+- **Real admission chain in a proof:** `channelHubMultiAttachmentPgProof.mjs` `fnOf()` extracts functions by name from MEDIA_SAFETY 01/04/07, plus the 04 triggers for messages, attachments, admissions and subject state. Reuse it for any held-media proof.
+- **O16 method** (if ever re-granted): `stage2/evidence/o16/ro-client.mjs` (dotenv.parse into a local object; READ ONLY + check; savepoint per query). Railway: `railway logs <deployment> -d -n 200 --filter '"exact text"'`.
 - **W-2 proof harness:** `tests/channelHubMultiAttachmentPgProof.mjs` loads BASE_SQL (from the reliable-send proof) + r4a + r4a2 + protected v1 + the access target (protected DROP/CREATE, then the MEDIA_SAFETY_04 body). Statements autocommit there: no SAVEPOINT outside a transaction.
 - **Proof counts must survive additive reads:** state invariants ("every list statement carries X"), not exact statement counts.
 - **Facts worth remembering:**
@@ -93,3 +98,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-26 r2 turn 2 (`server-continue-after-source`): CP-04/06 server halves: custom roles through HTTP + honoured, the metadata-rewrite fix, O7 rank, restriction projection, role identity, report target summaries, drift on change, activity kind; Showcase wall image proof. Published `server-source` `d55c902b` (#784).
 - 10-26 r2 turn 3 (`server-continue-after-source`): CP-05 pendingMine/paging/changedScopes; CP-06 not_applicable metrics, publication observed, Health summary, S5; W-2 API + additive migration proven 25/25 (not applied); TERM-04 confirmed. Published `server-source`.
 - 10-26 r2 turn 4 (`server-continue-after-source`): the iMac's SR-D55-01..04 (migration #2 proven 15/15, not applied; fallback; system kind; reasons); CP-09 route-level panel-writes proof 22/22 + eight disposable proofs; S23 corrected. Published `server-source`.
+- 10-26 r2 turn 5 (`server-continue-after-source`): the iMac's SR-C00-01..04; W-2 proof 47/47 on the real admission chain; O16 live read: S3 = writers disabled by env (E1), W-1 = human-review holds. Published `server-source`.

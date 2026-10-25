@@ -571,25 +571,30 @@ export async function listResources(ctxInput, rawFilters = {}, db = supabase) {
   // upload used to vanish after "Resource created.". The first page carries
   // them separately, newest first, marked with the owner's admission view.
   // Only the uploader ever receives a held row; nobody else's appears here.
-  const pendingMine = (!decodedCursor.value && !filters.scope_type)
+  // iMac SR-C00-04: a failed read is `pendingMine: null` with
+  // `pendingMineState: "unavailable"`, never an empty list that reads as "none".
+  const pending = (!decodedCursor.value && !filters.scope_type)
     ? await listOwnPendingUploads(loaded, filters, db)
-    : undefined;
+    : null;
 
   return {
     ok: true,
     resources,
     nextCursor: rows.length > pageSize && last ? encodeResourceListCursor(last, bindingFingerprint) : null,
     meta: { countKind: "loaded", loaded: resources.length, pageSize },
-    ...(pendingMine ? { pendingMine } : {}),
+    ...(pending ? { pendingMine: pending.items, pendingMineState: pending.state } : {}),
     viewer: shapeViewer(loaded.context),
   };
 }
 
 const PENDING_MINE_LIMIT = 20;
 
+// `{ items, state }`: `ok`; `partial` (the uploads were read, their review
+// state wasn't, so no `_moderation`); `unavailable` (they couldn't be read:
+// `items` is null).
 async function listOwnPendingUploads(loaded, filters, db) {
   const userId = coerceId(loaded.context.userId);
-  if (userId == null) return [];
+  if (userId == null) return { items: [], state: "ok" };
   try {
     const rows = (await model.listResourcesForVerse({
       verseId: loaded.verseId,
@@ -603,20 +608,25 @@ async function listOwnPendingUploads(loaded, filters, db) {
       limit: PENDING_MINE_LIMIT,
     }, db)).filter((row) => isResourcePendingAdmission(row) && Number(row.created_by_user_id) === userId
       && !managedResourceAuthority(row));
-    if (!rows.length) return [];
+    if (!rows.length) return { items: [], state: "ok" };
     let admissions = new Map();
+    let state = "ok";
     try {
       admissions = await latestAdmissions(RESOURCE_SUBJECT, rows.map((row) => row.id), { db });
     } catch (err) {
       logger.warn({ err, verseId: loaded.verseId }, "own pending uploads: admission state unavailable");
+      state = "partial";
     }
-    return rows.map((row) => {
-      const view = ownerAdmissionView(admissions.get(String(row.id)));
-      return { ...shapeResource(row, { context: loaded.context }), ...(view ? { _moderation: view } : {}) };
-    });
+    return {
+      state,
+      items: rows.map((row) => {
+        const view = ownerAdmissionView(admissions.get(String(row.id)));
+        return { ...shapeResource(row, { context: loaded.context }), ...(view ? { _moderation: view } : {}) };
+      }),
+    };
   } catch (err) {
     logger.warn({ err, verseId: loaded.verseId }, "own pending uploads could not be read");
-    return [];
+    return { items: null, state: "unavailable" };
   }
 }
 

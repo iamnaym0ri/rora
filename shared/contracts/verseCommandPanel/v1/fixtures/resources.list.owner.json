@@ -71,6 +71,7 @@
       "pageSize": 50
     },
     "pendingMine": [],
+    "pendingMineState": "ok",
     "viewer": {
       "isMember": true,
       "role": "owner",

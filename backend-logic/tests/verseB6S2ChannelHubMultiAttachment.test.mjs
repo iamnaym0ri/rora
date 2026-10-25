@@ -3,8 +3,9 @@
  * API half (the database half is tests/channelHubMultiAttachmentPgProof.mjs).
  *
  *   SCHEMA   0–5 distinct attachments per send; stage slots 0–15.
- *   ROUTE    0–1 attachment → the unchanged 12-argument function (old clients and
- *            an unmigrated database behave exactly as before); 2–5 → v2.
+ *   ROUTE    no attachment, or one in slot 0 → the unchanged 12-argument
+ *            function (old clients and an unmigrated database behave exactly as
+ *            before); 2–5, or one left in a slot above 0 (SR-C00-01) → v2.
  *   ABSENT   v2 not installed → 503 CHANNEL_HUB_MULTI_ATTACHMENT_UNAVAILABLE.
  *   RECEIPT  every attachment, in message order, reaches the receipt and the
  *            post-commit hook; the message is held for admission.
@@ -35,9 +36,25 @@ const row = (stageId, ordinal) => ({
   attachment_display_name: `p${ordinal}.png`, attachment_media_class: "image", attachment_mime_type: "image/png", attachment_size_bytes: 1024,
 });
 
-function rpcDouble(handler) {
+// `slots` answers the model's stage-slot read (own stages only: actor 5, Verse 41).
+function rpcDouble(handler, { slots = {}, slotError = null } = {}) {
   const calls = [];
-  return { calls, client: { rpc: async (name, args) => { calls.push({ name, args }); return handler(name, args); } } };
+  const reads = [];
+  const from = (table) => {
+    const filters = {};
+    const chain = {
+      select: () => chain,
+      eq: (col, value) => { filters[col] = value; return chain; },
+      maybeSingle: async () => {
+        reads.push({ table, filters: { ...filters } });
+        if (slotError) return { data: null, error: slotError };
+        const own = filters.actor_user_id === 5 && filters.verse_id === 41 && filters.id in slots;
+        return { data: own ? { ordinal: slots[filters.id] } : null, error: null };
+      },
+    };
+    return chain;
+  };
+  return { calls, reads, client: { from, rpc: async (name, args) => { calls.push({ name, args }); return handler(name, args); } } };
 }
 
 describe("SCHEMA", () => {
@@ -63,7 +80,7 @@ describe("ROUTE: which database function a send uses", () => {
   const base = { actorUserId: 5, verseId: 41, roomId: 7, channelId: 9, senderSubaccountId: 88, actionKey: ACTION, requestFingerprint: "f".repeat(64), content: "", replyToMessageId: null, messageId: MESSAGE };
 
   test("one attachment → the unchanged v1 call, byte for byte", async () => {
-    const { calls, client } = rpcDouble(() => ({ data: [row(ids(1)[0], 0)], error: null }));
+    const { calls, client } = rpcDouble(() => ({ data: [row(ids(1)[0], 0)], error: null }), { slots: { [ids(1)[0]]: 0 } });
     const out = await makeReliableSendModel(client).commitTextMessage({ ...base, attachmentStageId: ids(1)[0], attachmentStageIds: ids(1) });
     expect(calls).toEqual([{ name: "apply_channel_hub_message_send", args: expect.objectContaining({ p_attachment_stage_id: ids(1)[0] }) }]);
     expect(calls[0].args).not.toHaveProperty("p_attachment_stage_ids");
@@ -84,6 +101,43 @@ describe("ROUTE: which database function a send uses", () => {
     expect(calls).toEqual([{ name: "apply_channel_hub_message_send_v2", args: expect.objectContaining({ p_attachment_stage_ids: list }) }]);
     expect(out.attachments.map((a) => a.ordinal)).toEqual([0, 1, 2]);
     expect(out.attachments.map((a) => a.stageId)).toEqual(list);
+  });
+
+  // iMac SR-C00-01: stage two, remove the first; the file left is in slot 1.
+  test("SR-C00-01: one attachment left in slot 1 (remove/replace to one) → v2 with that stage, not v1", async () => {
+    const [left] = ids(2).slice(1);
+    const { calls, reads, client } = rpcDouble(() => ({ data: [row(left, 0)], error: null }), { slots: { [left]: 1 } });
+    const out = await makeReliableSendModel(client).commitTextMessage({ ...base, attachmentStageId: left, attachmentStageIds: [left] });
+    expect(reads).toEqual([{ table: "channel_hub_attachment_stages", filters: { id: left, actor_user_id: 5, verse_id: 41 } }]);
+    expect(calls).toEqual([{ name: "apply_channel_hub_message_send_v2", args: expect.objectContaining({ p_attachment_stage_ids: [left], p_action_id: ACTION }) }]);
+    expect(out.attachments.map((a) => [a.ordinal, a.stageId])).toEqual([[0, left]]);
+  });
+
+  test("SR-C00-01: a replay of that send takes the same function (the slot is the stage's own)", async () => {
+    const [left] = ids(2).slice(1);
+    const { calls, client } = rpcDouble(() => ({ data: [{ ...row(left, 0), replayed: true }], error: null }), { slots: { [left]: 1 } });
+    const model = makeReliableSendModel(client);
+    await model.commitTextMessage({ ...base, attachmentStageIds: [left] });
+    const again = await model.commitTextMessage({ ...base, attachmentStageIds: [left] });
+    expect(calls.map((c) => c.name)).toEqual(["apply_channel_hub_message_send_v2", "apply_channel_hub_message_send_v2"]);
+    expect(again.replayed).toBe(true);
+  });
+
+  test("SR-C00-01: someone else's stage, or none, stays on v1 (which refuses it as before)", async () => {
+    const foreign = ids(1)[0];
+    const { calls, client } = rpcDouble(() => ({ data: null, error: { code: "R4B04", message: "channel_hub_attachment_stage_unavailable" } }));
+    await expect(makeReliableSendModel(client).commitTextMessage({ ...base, attachmentStageIds: [foreign] })).rejects.toMatchObject({ code: "R4B04" });
+    expect(calls.map((c) => c.name)).toEqual(["apply_channel_hub_message_send"]);
+  });
+
+  test("SR-C00-01: a slot-1 single on a database without v2 → typed unavailable; a failed slot read writes nothing", async () => {
+    const [left] = ids(2).slice(1);
+    const absent = rpcDouble(() => ({ data: null, error: { code: "PGRST202" } }), { slots: { [left]: 1 } });
+    await expect(makeReliableSendModel(absent.client).commitTextMessage({ ...base, attachmentStageIds: [left] }))
+      .rejects.toMatchObject({ code: "reliable_send_multi_unavailable" });
+    const failing = rpcDouble(() => ({ data: [row(left, 0)], error: null }), { slotError: { code: "57014", message: "timeout" } });
+    await expect(makeReliableSendModel(failing.client).commitTextMessage({ ...base, attachmentStageIds: [left] })).rejects.toMatchObject({ code: "57014" });
+    expect(failing.calls).toEqual([]);
   });
 
   test.each([["PGRST202"], ["42883"]])("v2 not installed (%s) → typed unavailable", async (code) => {
@@ -117,6 +171,18 @@ describe("RECEIPT and ABSENT through the service", () => {
     expect(receipt.attachments.map((a) => [a.ordinal, a.stageId])).toEqual(list.map((id, i) => [i, id]));
     expect(hooks[0].attachments).toHaveLength(3);
     expect(hooks[0].admissionHeld).toBe(true);
+  });
+
+  test("SR-C00-01 through the service: one file left in slot 1 sends; a failed slot read is a typed 503 with nothing written", async () => {
+    const [left] = ids(2).slice(1);
+    const ok = rpcDouble(() => ({ data: [row(left, 0)], error: null }), { slots: { [left]: 1 } });
+    const receipt = await service(makeReliableSendModel(ok.client)).svc.send({ actorUserId: 5, pathVerseId: 41, request: request([left]) });
+    expect(receipt.attachments.map((a) => a.stageId)).toEqual([left]);
+    expect(ok.calls.map((c) => c.name)).toEqual(["apply_channel_hub_message_send_v2"]);
+    const failing = rpcDouble(() => ({ data: [row(left, 0)], error: null }), { slotError: { code: "57014" } });
+    await expect(service(makeReliableSendModel(failing.client)).svc.send({ actorUserId: 5, pathVerseId: 41, request: request([left]) }))
+      .rejects.toMatchObject({ code: CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE.TEMPORARY_FAILURE, httpStatus: 503 });
+    expect(failing.calls).toEqual([]);
   });
 
   test("v2 absent → 503 CHANNEL_HUB_MULTI_ATTACHMENT_UNAVAILABLE", async () => {

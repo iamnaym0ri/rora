@@ -34,6 +34,7 @@ BEGIN
 END
 $restore$;
 ALTER TABLE public.channel_hub_send_receipts DROP CONSTRAINT IF EXISTS channel_hub_send_receipts_attachment_stage_ids_chk;
+DROP FUNCTION IF EXISTS public.channel_hub_stage_ids_distinct(uuid[]);
 ALTER TABLE public.channel_hub_attachment_stages DROP CONSTRAINT IF EXISTS channel_hub_attachment_stages_ordinal_slot_chk;
 ALTER TABLE public.channel_hub_attachment_stages ADD CONSTRAINT channel_hub_attachment_stages_ordinal_check CHECK (ordinal = 0);
 ALTER TABLE public.channel_hub_message_attachments DROP CONSTRAINT IF EXISTS channel_hub_message_attachments_ordinal_position_chk;

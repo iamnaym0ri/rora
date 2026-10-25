@@ -782,8 +782,10 @@ export function buildOperationalHealthDiagnostics({
     writersObserved: selectedCoverage?.writersObserved ?? unavailableValue(COVERAGE_REASON.NEVER_REPORTED),
     window: selectedCoverage?.window ?? selected,
     // VERSE-B6S2 (DIAG-02): when an instance last checked in. Without it a
-    // reader could only infer staleness from the missed-slot count.
-    lastCheckInAt: selectedCoverage?.lastTickAt ?? null,
+    // reader could only infer staleness from the missed-slot count. The newest
+    // tick the coverage read saw, not only the selected window's (iMac
+    // SR-C00-03: a 25-hour outage emptied the 24-hour window and read "never").
+    lastCheckInAt: coverage?.latestTickAt ?? selectedCoverage?.lastTickAt ?? null,
     checkedAt: at.toISOString(),
     source: Object.freeze({ kind: "platform_heartbeat", scope: "platform", table: "platform_heartbeats" }),
   });
@@ -824,6 +826,9 @@ export function buildOperationalHealthDiagnostics({
     summary: summarizeHealth({
       lastCheckInAt: coverageRecord.lastCheckInAt,
       coverageAttestation: coverageRecord.attestation,
+      coverageReadOk: typeof coverage?.readOk === "boolean" ? coverage.readOk : null,
+      historyRetained: coverage?.readOk === true ? coverage.earliestRetainedAt != null : null,
+      readHorizonAt: coverage?.horizonAt ?? null,
       probeSignals,
       claimStatus: claimResult.status,
       current: currentWithCoverage,
@@ -889,18 +894,39 @@ export const HEALTH_SUMMARY_TEXT = Object.freeze({
   }),
 });
 
-/** Pure. Exported for tests and for the contract fixture. */
-export function summarizeHealth({ lastCheckInAt = null, coverageAttestation = null, probeSignals = [], claimStatus = null, current = [], healthSignals = [], now = new Date() } = {}) {
+/**
+ * Pure. Exported for tests and for the contract fixture.
+ *
+ * Monitoring (iMac SR-C00-03 keeps these apart):
+ *   current  a check-in within three cadences
+ *   stale    an older check-in (`lastCheckInAt`), or history older than the
+ *            coverage read (`lastCheckInAt` null, `lastCheckInBefore` = horizon)
+ *   never    the read succeeded and no check-in was ever retained
+ *   unknown  the coverage read failed or couldn't be attested
+ * `reason`: `checking_in` | `no_recent_check_in` | `no_history` | `read_failed` | `unattested`.
+ */
+export function summarizeHealth({ lastCheckInAt = null, coverageAttestation = null, coverageReadOk = null, historyRetained = null, readHorizonAt = null, probeSignals = [], claimStatus = null, current = [], healthSignals = [], now = new Date() } = {}) {
   // The recipe's own words for what a measure is about ("Publishing work",
   // "Sending messages"), from its declared health signals.
   const signalLabel = new Map((Array.isArray(healthSignals) ? healthSignals : []).map((signal) => [`health.${signal.key}`, signal.label]));
   const at = now instanceof Date ? now : new Date(now);
   const lastMs = lastCheckInAt ? Date.parse(lastCheckInAt) : NaN;
   let monitoringState;
-  if (Number.isFinite(lastMs)) {
+  let monitoringReason;
+  if (coverageReadOk === false) {
+    monitoringState = "unknown"; monitoringReason = "read_failed";
+  } else if (Number.isFinite(lastMs)) {
     monitoringState = (at.getTime() - lastMs) / 1000 <= HEALTH_SUMMARY_STALE_AFTER_SECONDS ? "current" : "stale";
+    monitoringReason = monitoringState === "current" ? "checking_in" : "no_recent_check_in";
+  } else if (historyRetained === true) {
+    // Check-ins exist, all older than the read could see.
+    monitoringState = "stale"; monitoringReason = "no_recent_check_in";
+  } else if (historyRetained === false) {
+    monitoringState = "never"; monitoringReason = "no_history";
+  } else if (coverageAttestation === COVERAGE_ATTESTATION.UNATTESTED) {
+    monitoringState = "unknown"; monitoringReason = "unattested";
   } else {
-    monitoringState = coverageAttestation === COVERAGE_ATTESTATION.UNATTESTED ? "unknown" : "never";
+    monitoringState = "never"; monitoringReason = "no_history";
   }
 
   const probed = (Array.isArray(probeSignals) ? probeSignals : []).filter((record) => record?.freshness && record.freshness !== PROBE_FRESHNESS.NOT_PROBED);
@@ -922,8 +948,11 @@ export function summarizeHealth({ lastCheckInAt = null, coverageAttestation = nu
     verdict: Object.freeze({ state: verdict, text: HEALTH_SUMMARY_TEXT.verdict[verdict] }),
     monitoring: Object.freeze({
       state: monitoringState,
+      reason: monitoringReason,
       lastCheckInAt: Number.isFinite(lastMs) ? new Date(lastMs).toISOString() : null,
-      staleForSeconds: monitoringState === "stale" ? Math.round((at.getTime() - lastMs) / 1000) : null,
+      // Only when the last check-in is older than anything the read could see.
+      lastCheckInBefore: monitoringState === "stale" && !Number.isFinite(lastMs) ? readHorizonAt : null,
+      staleForSeconds: monitoringState === "stale" && Number.isFinite(lastMs) ? Math.round((at.getTime() - lastMs) / 1000) : null,
       text: HEALTH_SUMMARY_TEXT.monitoring[monitoringState],
     }),
     checks: Object.freeze({

@@ -1,0 +1,196 @@
+{
+ "startedAt": "2026-10-25T23:31:40.320Z",
+ "readOnly": "on",
+ "result": {
+  "drift": {
+   "label": "S26 drift values per recipe (booleans and counts)",
+   "ok": true,
+   "rows": [
+    {
+     "recipe_key": "channel_hub",
+     "verse_id": "302",
+     "has_drift": "true",
+     "definition_changed": "false",
+     "missing_type": "object",
+     "missing_n": null,
+     "missing_keys": [
+      "rooms",
+      "channels"
+     ],
+     "expected_n": null,
+     "present_n": null,
+     "owner_added_n": null,
+     "hash_equal": true
+    },
+    {
+     "recipe_key": "hearth",
+     "verse_id": "159",
+     "has_drift": "true",
+     "definition_changed": "true",
+     "missing_type": "object",
+     "missing_n": null,
+     "missing_keys": [
+      "rooms",
+      "channels"
+     ],
+     "expected_n": null,
+     "present_n": null,
+     "owner_added_n": null,
+     "hash_equal": false
+    },
+    {
+     "recipe_key": "open_hours",
+     "verse_id": "161",
+     "has_drift": "true",
+     "definition_changed": "true",
+     "missing_type": "object",
+     "missing_n": null,
+     "missing_keys": [
+      "rooms",
+      "channels"
+     ],
+     "expected_n": null,
+     "present_n": null,
+     "owner_added_n": null,
+     "hash_equal": false
+    },
+    {
+     "recipe_key": "reader",
+     "verse_id": "183",
+     "has_drift": "true",
+     "definition_changed": "true",
+     "missing_type": "object",
+     "missing_n": null,
+     "missing_keys": [
+      "rooms",
+      "channels"
+     ],
+     "expected_n": null,
+     "present_n": null,
+     "owner_added_n": null,
+     "hash_equal": false
+    },
+    {
+     "recipe_key": "showcase_wall",
+     "verse_id": "195",
+     "has_drift": "true",
+     "definition_changed": "true",
+     "missing_type": "object",
+     "missing_n": null,
+     "missing_keys": [
+      "rooms",
+      "channels"
+     ],
+     "expected_n": null,
+     "present_n": null,
+     "owner_added_n": null,
+     "hash_equal": false
+    }
+   ],
+   "rowCount": 5
+  },
+  "drift_per_day_195": {
+   "label": "S26 drift entries per day, Verse 195 (last 7 days)",
+   "ok": true,
+   "rows": [
+    {
+     "day": "2026-10-21T00:00:00.000Z",
+     "n": 1
+    },
+    {
+     "day": "2026-10-22T00:00:00.000Z",
+     "n": 2
+    },
+    {
+     "day": "2026-10-24T00:00:00.000Z",
+     "n": 3
+    },
+    {
+     "day": "2026-10-25T00:00:00.000Z",
+     "n": 2
+    }
+   ],
+   "rowCount": 4
+  },
+  "provenance": {
+   "label": "S27 provenance kind of the July resources",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": "195",
+     "resource_type": "text",
+     "provenance_keys": [
+      "import_run_id",
+      "imported_at",
+      "imported_by_user_id",
+      "source_pack_item_key",
+      "source_pack_slug",
+      "source_pack_version",
+      "source_type"
+     ],
+     "kind": null,
+     "source": null,
+     "pack_key": null,
+     "starter_key": null,
+     "via": null
+    },
+    {
+     "verse_id": "195",
+     "resource_type": "text",
+     "provenance_keys": [
+      "import_run_id",
+      "imported_at",
+      "imported_by_user_id",
+      "source_pack_item_key",
+      "source_pack_slug",
+      "source_pack_version",
+      "source_type"
+     ],
+     "kind": null,
+     "source": null,
+     "pack_key": null,
+     "starter_key": null,
+     "via": null
+    },
+    {
+     "verse_id": "195",
+     "resource_type": "text",
+     "provenance_keys": [
+      "import_run_id",
+      "imported_at",
+      "imported_by_user_id",
+      "source_pack_item_key",
+      "source_pack_slug",
+      "source_pack_version",
+      "source_type"
+     ],
+     "kind": null,
+     "source": null,
+     "pack_key": null,
+     "starter_key": null,
+     "via": null
+    },
+    {
+     "verse_id": "195",
+     "resource_type": "file",
+     "provenance_keys": [
+      "import_run_id",
+      "imported_at",
+      "imported_by_user_id",
+      "source_asset_type",
+      "source_pack_item_key",
+      "source_pack_slug",
+      "source_pack_version",
+      "source_type"
+     ],
+     "kind": null,
+     "source": null,
+     "pack_key": null,
+     "starter_key": null,
+     "via": null
+    }
+   ],
+   "rowCount": 4
+  }
+ }
+}

@@ -71,7 +71,8 @@ const { default: resourceRoutes } = await import("../verseArch/resources/verseRe
 const { readCanonicalMetricSnapshots } = await import("../verseArch/operationalTelemetry/operationalMetricSources.js");
 const { isRecipeRuntimePath } = await import("../verseArch/operationalTelemetry/operationalTelemetryVocabulary.js");
 const { observeCompletedVerseRequest } = await import("../verseArch/operationalTelemetry/operationalTelemetryObserver.js");
-const { summarizeHealth } = await import("../verseArch/operationalTelemetry/operationalHealthDiagnostics.js");
+const { summarizeHealth, buildOperationalHealthDiagnostics } = await import("../verseArch/operationalTelemetry/operationalHealthDiagnostics.js");
+const { readHealthCoverage } = await import("../verseArch/platformHeartbeat/platformHeartbeatReader.js");
 const verseModel = await import("../verseArch/verseModel.js");
 const verseService = await import("../verseArch/verseService.js");
 
@@ -171,6 +172,34 @@ describe("PENDING-MINE: the caller's own uploads that are being checked", () => 
     const next = await request(app).get(`/verses/${VERSE}/resources?limit=2&cursor=${encodeURIComponent(first.body.nextCursor)}`).set(as(MEMBER));
     expect(next.status).toBe(200);
     expect(next.body.pendingMine).toBeUndefined();
+    expect(next.body.pendingMineState).toBeUndefined();
+    expect(first.body.pendingMineState).toBe("ok");
+  });
+
+  // iMac SR-C00-04: the shelf read succeeds; only the held-upload read fails.
+  const faultNthSelect = (table, n, error) => {
+    let calls = 0;
+    mocks.memory = createMemoryTables(mocks.memory.tables, {
+      rpc: { lifecycle_hidden_subjects: () => [] },
+      failures: { get [`${table}:select`]() { calls += 1; return calls === n ? error : undefined; } },
+    });
+  };
+  test("SR-C00-04: a failed held-upload read → 200 with the shelf, pendingMine null and pendingMineState unavailable (not [])", async () => {
+    faultNthSelect("verse_resources", 2, { code: "57014", message: "canceling statement due to statement timeout" });
+    const res = await request(app).get(`/verses/${VERSE}/resources`).set(as(OWNER));
+    expect(res.status).toBe(200);
+    expect(res.body.resources.length).toBeGreaterThan(0); // the shelf read (the first) succeeded
+    expect(res.body).toMatchObject({ pendingMine: null, pendingMineState: "unavailable" });
+    checkFixture("resources.list.pending-unavailable", { contract: "C6-S2-RES-PENDING", case: "The shelf loads; the uploader's own held uploads couldn't be read: unavailable, never an empty list.", resultState: "partial", status: res.status, body: { pendingMine: res.body.pendingMine, pendingMineState: res.body.pendingMineState } });
+    const ok = await request(app).get(`/verses/${VERSE}/resources`).set(as(MEMBER));
+    expect(ok.body).toMatchObject({ pendingMine: [], pendingMineState: "ok" });
+  });
+  test("SR-C00-04: the uploads read but their review state didn't → partial, items without _moderation; nobody else's row", async () => {
+    faultNthSelect("media_admissions", 1, { code: "57014", message: "timeout" });
+    const res = await request(app).get(`/verses/${VERSE}/resources`).set(as(OWNER));
+    expect(res.body.pendingMineState).toBe("partial");
+    expect(res.body.pendingMine.map((r) => r.id)).toEqual([uuid(8)]);
+    expect(res.body.pendingMine[0]._moderation).toBeUndefined();
   });
 });
 
@@ -271,6 +300,39 @@ describe("HEALTH: the summary never reads as fine while monitoring is stale", ()
   test("never checked in, or unattested → unknown", () => {
     expect(summarizeHealth({ lastCheckInAt: null, coverageAttestation: "unattested", claimStatus: "nothing_unusual", now }).monitoring.state).toBe("unknown");
     expect(summarizeHealth({ lastCheckInAt: null, claimStatus: "nothing_unusual", now }).verdict.state).toBe("unknown");
+  });
+  // iMac SR-C00-03, through the REAL coverage reader and health builder (only
+  // the heartbeat store is a double).
+  const outageAt = new Date("2026-10-26T12:00:00.000Z");
+  const healthFor = async (read) => {
+    const coverage = await readHealthCoverage({
+      selectedWindow: { key: "24h", from: "2026-10-25T12:00:00.000Z", to: outageAt.toISOString() },
+      retainedWindow: { key: "retained_history", from: "2026-10-01T00:00:00.000Z", to: outageAt.toISOString() },
+      now: outageAt,
+      model: { readCoverageWindow: async () => read },
+    });
+    return { coverage, health: buildOperationalHealthDiagnostics({ rollups: [], vocabulary: { healthSignals: [] }, window: "24h", now: outageAt, coverage }) };
+  };
+  test("SR-C00-03: a 25-hour outage → stale with the known last check-in, never 'hasn't checked yet'", async () => {
+    const { coverage, health } = await healthFor({ ok: true, slots: ["2026-10-25T11:00:00.000Z"], writersInWindow: 1, earliestRetainedAt: "2026-10-01T00:00:00.000Z", readCoversFrom: null, truncated: false });
+    expect(coverage.selected.lastTickAt).toBeNull(); // the 24-hour window really is empty
+    expect(health.coverage?.lastCheckInAt ?? health.summary.monitoring.lastCheckInAt).toBe("2026-10-25T11:00:00.000Z");
+    expect(health.summary.monitoring).toMatchObject({ state: "stale", reason: "no_recent_check_in", lastCheckInAt: "2026-10-25T11:00:00.000Z", staleForSeconds: 90000, lastCheckInBefore: null });
+    expect(health.summary.monitoring.text).not.toMatch(/hasn't checked/);
+    expect(health.summary.verdict.state).toBe("unknown");
+    checkFixture("health.summary.outage", { contract: "C6-S2-HEALTH", case: "Real reader + builder: the last check-in was 25 h ago, so the 24-hour window is empty; monitoring is stale with that time, the verdict unknown.", resultState: "confirmed", status: 200, body: { summary: health.summary } });
+  });
+  test("SR-C00-03: history older than the read → stale (lastCheckInBefore); no history → never; a failed read → unknown; a fresh tick → current", async () => {
+    const older = (await healthFor({ ok: true, slots: [], writersInWindow: 0, earliestRetainedAt: "2026-08-01T00:00:00.000Z", readCoversFrom: null, truncated: false })).health.summary.monitoring;
+    expect(older).toMatchObject({ state: "stale", reason: "no_recent_check_in", lastCheckInAt: null, staleForSeconds: null });
+    expect(older.lastCheckInBefore).toEqual(expect.any(String));
+    const none = (await healthFor({ ok: true, slots: [], writersInWindow: 0, earliestRetainedAt: null, readCoversFrom: null, truncated: false })).health.summary.monitoring;
+    expect(none).toMatchObject({ state: "never", reason: "no_history" });
+    const failed = (await healthFor({ ok: false, code: "HEARTBEAT_READ_FAILED" })).health.summary;
+    expect(failed.monitoring).toMatchObject({ state: "unknown", reason: "read_failed", lastCheckInAt: null });
+    expect(failed.verdict.state).toBe("unknown");
+    const fresh = (await healthFor({ ok: true, slots: ["2026-10-26T11:55:00.000Z"], writersInWindow: 1, earliestRetainedAt: "2026-10-01T00:00:00.000Z", readCoversFrom: null, truncated: false })).health.summary.monitoring;
+    expect(fresh).toMatchObject({ state: "current", reason: "checking_in", lastCheckInAt: "2026-10-26T11:55:00.000Z" });
   });
   test("signals carry the recipe's own words", () => {
     const summary = summarizeHealth({ lastCheckInAt: "2026-10-26T11:57:00.000Z", claimStatus: "nothing_unusual", now,

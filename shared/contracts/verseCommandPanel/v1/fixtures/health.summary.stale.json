@@ -12,7 +12,9 @@
       },
       "monitoring": {
         "state": "stale",
+        "reason": "no_recent_check_in",
         "lastCheckInAt": "2026-10-25T12:00:00.000Z",
+        "lastCheckInBefore": null,
         "staleForSeconds": 86400,
         "text": "Rora's checks stopped reporting. What you see here may be out of date."
       },

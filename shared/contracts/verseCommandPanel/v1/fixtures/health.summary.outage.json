@@ -1,0 +1,66 @@
+{
+  "contract": "C6-S2-HEALTH",
+  "case": "Real reader + builder: the last check-in was 25 h ago, so the 24-hour window is empty; monitoring is stale with that time, the verdict unknown.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "summary": {
+      "contract": "C6-S2-HEALTH",
+      "verdict": {
+        "state": "unknown",
+        "text": "We can't vouch for this Verse right now."
+      },
+      "monitoring": {
+        "state": "stale",
+        "reason": "no_recent_check_in",
+        "lastCheckInAt": "2026-10-25T11:00:00.000Z",
+        "lastCheckInBefore": null,
+        "staleForSeconds": 90000,
+        "text": "Rora's checks stopped reporting. What you see here may be out of date."
+      },
+      "checks": {
+        "state": "never",
+        "newestAt": null
+      },
+      "signals": [
+        {
+          "key": "last_successful_write",
+          "label": "Last thing saved successfully",
+          "about": [],
+          "state": "unavailable",
+          "freshness": "not_probed"
+        },
+        {
+          "key": "failed_writes",
+          "label": "Saves that failed",
+          "about": [],
+          "state": "unavailable",
+          "freshness": "not_probed"
+        },
+        {
+          "key": "degraded_reads",
+          "label": "Things that loaded badly",
+          "about": [],
+          "state": "unavailable",
+          "freshness": "not_probed"
+        },
+        {
+          "key": "dependencies_unavailable",
+          "label": "Parts that weren’t answering",
+          "about": [],
+          "state": "ok",
+          "freshness": "not_probed"
+        },
+        {
+          "key": "slowest_observed_read_hour",
+          "label": "Slowest hour for loading",
+          "about": [],
+          "state": "unavailable",
+          "freshness": "not_probed"
+        }
+      ],
+      "claimStatus": "no_observations",
+      "checkedAt": "2026-10-26T12:00:00.000Z"
+    }
+  }
+}

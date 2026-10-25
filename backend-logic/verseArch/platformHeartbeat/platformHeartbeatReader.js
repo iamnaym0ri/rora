@@ -173,12 +173,19 @@ export async function readHealthCoverage({
     if (slots.size >= slotsPerDay) coveredDays.add(day);
   }
 
+  // VERSE-B6S2 (iMac SR-C00-03): the newest tick this read saw, whatever the
+  // selected window. A 25-hour outage leaves the 24-hour window empty, but the
+  // last check-in is still known, and "never checked" would be false.
+  const latestMs = (Array.isArray(read.slots) ? read.slots : [])
+    .map((value) => msOf(value)).filter((ms) => ms != null).reduce((max, ms) => Math.max(max, ms), -Infinity);
+
   return Object.freeze({
     selected: evaluateFor(selected),
     retained: evaluateFor(retained),
     currentHour: evaluateFor(currentHourWindow),
     coveredDays,
     readOk: true,
+    latestTickAt: Number.isFinite(latestMs) ? new Date(latestMs).toISOString() : null,
     earliestRetainedAt: read.earliestRetainedAt,
     horizonAt: new Date(horizonMs).toISOString(),
     truncated: read.truncated === true,

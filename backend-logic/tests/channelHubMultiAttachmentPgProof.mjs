@@ -18,6 +18,20 @@
 //   M7  every one of the 3 attachments has byte access through the access target
 //   M8  rollback refuses while multi-attachment rows exist, and restores a
 //       database that has none
+//   M9  (iMac SR-C00-02) the receipt list CHECK on the real table refuses '{}',
+//       duplicates, a NULL or mismatched legacy first id, a NULL entry, a
+//       non-1-based array and six ids; a valid pair and a legacy NULL list pass
+//   M10 (iMac SR-C00-01) one attachment left in slot 1: v1 refuses it; v2
+//       commits it at position 0, replays it, and its bytes are served
+//   A1–A6 the REAL admission chain on its own database: MEDIA_SAFETY 01 (the
+//       media_admissions table and helpers), the 04 hold / record / Channel Hub
+//       attachment / job / supersede / write-guard / release-guard functions and
+//       their triggers, the 06 outbox table and the 07 release function; minimal
+//       neighbours only (state, jobs, events, policy, child-safety cases;
+//       account_is_hidden answers false). A 3-attachment v2 send builds ONE open
+//       cumulative admission (the two partial ones superseded), the message
+//       waits unseen, every attachment's bytes are refused while checking or
+//       refused, and only the real release exposes all three.
 //
 // Run: node tests/channelHubMultiAttachmentPgProof.mjs
 // Evidence: docs/reports/verse-batch6/stage2/evidence/s2-w2-multi-attachment-pgproof.txt
@@ -51,6 +65,47 @@ const protectedAccess = PROTECTED.slice(
 const accessStart = MEDIA_SAFETY_04.indexOf("CREATE OR REPLACE FUNCTION public.get_channel_hub_attachment_access_target");
 const ACCESS_BLOCK = `${protectedAccess}\n${MEDIA_SAFETY_04.slice(accessStart, MEDIA_SAFETY_04.indexOf("$$;", accessStart) + 3)}`;
 
+// The real admission chain (A1–A6), extracted by name from the migrations.
+const MS01 = read("../scripts/sql/MEDIA_SAFETY_2026-10-06_01_media_admissions.sql");
+const MS06 = read("../scripts/sql/MEDIA_SAFETY_2026-10-06_06_release_outbox.sql");
+const MS07 = read("../scripts/sql/MEDIA_SAFETY_2026-10-06_07_release.sql");
+function fnOf(src, name) {
+  const start = src.indexOf(`CREATE OR REPLACE FUNCTION public.${name}(`);
+  if (start < 0) throw new Error(`no function ${name}`);
+  const open = src.indexOf("AS $$", start);
+  return src.slice(start, src.indexOf("$$;", open + 5) + 3);
+}
+const ADMISSION_TABLES = new Set(["verse_chat_messages", "channel_hub_message_attachments", "media_admissions", "moderation_subject_state"]);
+const ADMISSION_TRIGGERS = [...MEDIA_SAFETY_04.matchAll(/DROP TRIGGER IF EXISTS \w+ ON public\.(\w+);\nCREATE TRIGGER [^;]+;/g)]
+  .filter((m) => ADMISSION_TABLES.has(m[1])).map((m) => m[0]);
+const outboxStart = MS06.indexOf("CREATE TABLE IF NOT EXISTS public.media_safety_release_outbox");
+const ADMISSION_SQL = [
+  MS01.replace(/^BEGIN;|^COMMIT;/gm, ""),
+  `ALTER TABLE public.verse_chat_messages ADD COLUMN IF NOT EXISTS media_admission jsonb,
+     ADD COLUMN IF NOT EXISTS visible_at timestamptz DEFAULT clock_timestamp();
+   CREATE TABLE public.moderation_policy_versions (id uuid PRIMARY KEY);
+   CREATE TABLE public.moderation_subject_state (id bigserial PRIMARY KEY, subject_type text NOT NULL, subject_id text NOT NULL,
+     origin_architecture text, verse_type text, owner_user_id bigint, owner_subaccount_id bigint, visibility_state text NOT NULL,
+     decision_state text NOT NULL, reason_codes jsonb DEFAULT '[]', metadata jsonb DEFAULT '{}', actioned_by uuid,
+     updated_at timestamptz DEFAULT now(), UNIQUE (subject_type, subject_id));
+   CREATE TABLE public.moderation_media_jobs (id bigserial PRIMARY KEY, subject_type text, subject_id text, media_url text, media_type text,
+     verse_type text, channel_key text, user_id bigint, subaccount_id bigint, status text, available_at timestamptz, attempts int DEFAULT 0,
+     claimed_by text, claimed_at timestamptz, last_error text, updated_at timestamptz DEFAULT now(), result jsonb, admission_id uuid,
+     UNIQUE (subject_type, subject_id, media_url));
+   CREATE TABLE public.moderation_events (id bigserial PRIMARY KEY, subject_type text, subject_id text, event_type text, actor_type text,
+     actor_id text, previous_state jsonb, new_state jsonb, reason_codes jsonb, session_id text, policy_version uuid);
+   CREATE TABLE public.child_safety_cases (subject_type text, subject_id text, state text);
+   CREATE FUNCTION public.account_is_hidden(bigint) RETURNS boolean LANGUAGE sql AS 'SELECT false';`,
+  MS06.slice(outboxStart, MS06.indexOf(");", outboxStart) + 2),
+  ...["media_safety_message_items_v1", "media_safety_resolve_items_v1", "media_safety_build_admission_v1", "media_safety_store_admission_v1",
+    "media_safety_hold_subject_v1", "media_safety_admission_hold_v1", "media_safety_admission_record_v1", "media_safety_hub_attachment_hold_v1",
+    "media_safety_admission_job_v1", "media_safety_admission_supersede_v1", "media_safety_slot_target_check_v1",
+    "media_safety_admission_write_guard_v1", "media_safety_release_guard_v1"].map((name) => fnOf(MEDIA_SAFETY_04, name)),
+  ...["media_safety_restricted_subject_v1", "media_safety_admission_restricted_v1", "media_safety_assessment_releasable_v1",
+    "media_safety_jsonb_set_path_v1", "media_safety_install_slot_v1", "media_safety_release_v1"].map((name) => fnOf(MS07, name)),
+  ...ADMISSION_TRIGGERS,
+].join("\n");
+
 const SUPPORT_SQL = `
   ALTER TABLE public.verse_chat_messages ADD COLUMN IF NOT EXISTS content_enc text;
   CREATE TABLE IF NOT EXISTS public.media_admissions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), subject_type text, subject_id text, state text);
@@ -70,8 +125,10 @@ const check = (label, ok, detail = "") => results.push({ label, ok: Boolean(ok),
 const uuid = () => crypto.randomUUID();
 const fp = (s) => crypto.createHash("sha256").update(s).digest("hex");
 
-async function load(client) {
-  for (const sql of [BASE_SQL, R4A, R4A2, SUPPORT_SQL, V1_BLOCK, ACCESS_BLOCK, SEED_SQL]) await client.query(sql);
+async function load(client, { admission = false } = {}) {
+  // The admission database carries the real media_admissions table instead of the stub.
+  const support = admission ? SUPPORT_SQL.replace(/CREATE TABLE IF NOT EXISTS public\.media_admissions[^;]*;/, "") : SUPPORT_SQL;
+  for (const sql of [BASE_SQL, R4A, R4A2, support, ...(admission ? [ADMISSION_SQL] : []), V1_BLOCK, ACCESS_BLOCK, SEED_SQL]) await client.query(sql);
 }
 async function stage(client, { action, ordinal, status = "verified", name = "pic.png" }) {
   const id = uuid();
@@ -197,6 +254,62 @@ try {
   }
   check("M7 the access target answers for every one of the three attachments", targets.join() === "1,1,1", targets.join());
 
+  // M9 — iMac SR-C00-02: the receipt list CHECK, on the real table. Each row
+  // needs its own message and first stage (both unique).
+  const message = async () => (await client.query(`INSERT INTO verse_chat_messages
+      (verse_type, channel_key, room_id, channel_id, recipe_instance_id, sender_subaccount_id, content)
+    VALUES ('aesthetic_club', '41:main:general', 7, 9, '${INSTANCE}', 88, 'x') RETURNING id`)).rows[0].id;
+  const receipt = async (first, list) => client.query(`INSERT INTO channel_hub_send_receipts (actor_user_id, verse_id, action_id,
+      request_fingerprint, room_id, channel_id, sender_subaccount_id, message_id, created_at, attachment_stage_id, attachment_stage_ids)
+    VALUES (5, 41, $1, $2, 7, 9, 88, $3, clock_timestamp(), $4, $5::uuid[])`, [uuid(), fp(uuid()), await message(), first, list]);
+  const fresh2 = async () => [await stage(client, { action: uuid(), ordinal: 0 }), await stage(client, { action: uuid(), ordinal: 1 })];
+  const refusedBy = async (label, first, list) => {
+    try { await receipt(first, list); check(`M9 ${label}: refused`, false, "accepted"); }
+    catch (err) { check(`M9 ${label}: refused (23514)`, err.code === "23514", `${err.code} ${err.message}`); }
+  };
+  {
+    const [x] = await fresh2();
+    await refusedBy("an empty list, legacy id NULL", null, "{}");
+    await refusedBy("an empty list, legacy id set", x, "{}");
+    const [d] = await fresh2();
+    await refusedBy("a duplicate pair", d, `{${d},${d}}`);
+    const [n1, n2] = await fresh2();
+    await refusedBy("a pair with a NULL legacy first id", null, `{${n1},${n2}}`);
+    const [m1, m2] = await fresh2();
+    await refusedBy("a pair whose first isn't the legacy id", m2, `{${m1},${m2}}`);
+    const [e1] = await fresh2();
+    await refusedBy("a NULL entry", e1, `{${e1},NULL}`);
+    const [b1, b2] = await fresh2();
+    await refusedBy("a non-1-based array", b1, `[2:3]={${b1},${b2}}`);
+    const sixIds = [];
+    for (let i = 0; i < 6; i += 1) sixIds.push((await fresh2())[0]);
+    await refusedBy("six ids", sixIds[0], `{${sixIds.join(",")}}`);
+    const [c1, c2] = await fresh2();
+    let pairOk = "ok";
+    try { await receipt(c1, `{${c1},${c2}}`); } catch (err) { pairOk = `${err.code} ${err.message}`; }
+    const [l1] = await fresh2();
+    let legacyOk = "ok";
+    try { await receipt(l1, null); } catch (err) { legacyOk = `${err.code} ${err.message}`; }
+    check("M9 controls: a valid distinct pair and a legacy single (NULL list) are accepted", pairOk === "ok" && legacyOk === "ok", `${pairOk} / ${legacyOk}`);
+  }
+
+  // M10 — iMac SR-C00-01: stage two files, remove the first; one is left in slot 1.
+  {
+    const a5 = uuid();
+    await stage(client, { action: a5, ordinal: 0, name: "removed.png" });
+    const left = await stage(client, { action: a5, ordinal: 1, name: "kept.png" });
+    await expectError(client, "M10 v1 refuses the stage left in slot 1 (R4B04): why the API routes it to v2", SEND_V1, [a5, fp("left"), "", left], "R4B04");
+    const single = (await client.query(SEND_V2, [a5, fp("left"), "", [left]])).rows;
+    const r5 = (await client.query("SELECT attachment_stage_id, attachment_stage_ids FROM channel_hub_send_receipts WHERE action_id=$1", [a5])).rows[0];
+    check("M10 v2 commits it at position 0; the receipt keeps it as the legacy id with a NULL list",
+      single.length === 1 && single[0].attachment_stage_id === left && single[0].attachment_ordinal === 0 && single[0].attachment_display_name === "kept.png"
+      && r5?.attachment_stage_id === left && r5?.attachment_stage_ids === null, JSON.stringify({ single: single.map((r) => r.attachment_ordinal), r5 }));
+    const again = (await client.query(SEND_V2, [a5, fp("left"), "", [left]])).rows;
+    check("M10 the same send replays the same message", again.length === 1 && again[0].replayed === true && again[0].message_id === single[0].message_id);
+    const bytes = (await client.query("SELECT * FROM get_channel_hub_attachment_access_target($1,$2)", [single[0].message_id, single[0].attachment_id])).rows.length;
+    check("M10 its bytes are served (no open admission in this database)", bytes === 1, String(bytes));
+  }
+
   // M8 — rollback.
   await expectError(client, "M8 rollback refuses while multi-attachment rows exist (P0001)", ROLLBACK.replace(/^BEGIN;|COMMIT;\s*$/gm, ""), [], "P0001");
   await client.query("CREATE DATABASE w2_rollback");
@@ -215,6 +328,83 @@ try {
       restored.v2 === 0 && restored.alloc.includes("p_ordinal <> 0") && restored.stage_chk === 1 && restored.kept_column === 1, JSON.stringify({ ...restored, alloc: undefined }));
   } finally {
     await fresh.end().catch(() => {});
+  }
+
+  // A — the REAL admission chain, on its own database.
+  await client.query("CREATE DATABASE w2_admission");
+  const adm = new pg.Client({ connectionString: pgdb.connectionString.replace(/\/postgres$/, "/w2_admission") });
+  await adm.connect();
+  try {
+    await load(adm, { admission: true });
+    await adm.query(MIGRATION);
+    const triggers = (await adm.query(`SELECT tgrelid::regclass::text rel, tgname FROM pg_trigger WHERE NOT tgisinternal ORDER BY 1, 2`)).rows;
+    check("A1 the real triggers are installed: hold + record on messages, the attachment hold, job + supersede + write guard on admissions, the release guard",
+      ["a_media_admission", "a_media_admission_record", "a_media_admission_attachment", "media_safety_admission_job", "media_safety_admission_supersede",
+        "media_safety_write_guard", "media_safety_release_guard"].every((name) => triggers.some((t) => t.tgname === name)), JSON.stringify(triggers.map((t) => `${t.rel}.${t.tgname}`)));
+
+    const sendThree = async () => {
+      const action = uuid();
+      const ids = [await stage(adm, { action, ordinal: 0, name: "a.png" }), await stage(adm, { action, ordinal: 2, name: "b.png" }), await stage(adm, { action, ordinal: 5, name: "c.png" })];
+      const rows = (await adm.query(SEND_V2, [action, fp(action), "three", ids])).rows;
+      return { ids, rows, message: rows[0].message_id };
+    };
+    const admissionsOf = async (id) => (await adm.query(`SELECT id, state, revision, objects FROM media_admissions
+      WHERE subject_type='verse_chat_message' AND subject_id=$1 ORDER BY admitted_at, id`, [String(id)])).rows;
+    const servedCount = async (rows) => {
+      let n = 0;
+      for (const row of rows) n += (await adm.query("SELECT * FROM get_channel_hub_attachment_access_target($1,$2)", [row.message_id, row.attachment_id])).rows.length;
+      return n;
+    };
+
+    const held = await sendThree();
+    const heldAdmissions = await admissionsOf(held.message);
+    const open = heldAdmissions.filter((a) => a.state === "checking");
+    const keys = (await adm.query("SELECT storage_object_key FROM channel_hub_attachment_stages WHERE id = ANY($1)", [held.ids])).rows.map((r) => r.storage_object_key);
+    const msgRow = (await adm.query("SELECT media_admission, visible_at FROM verse_chat_messages WHERE id=$1", [held.message])).rows[0];
+    check("A2 three bindings → ONE open cumulative admission naming all three objects; the two partial ones superseded",
+      open.length === 1 && open[0].objects.length === 3 && keys.every((k) => open[0].objects.some((o) => o.objectKey === k))
+      && heldAdmissions.filter((a) => a.state === "superseded").length === 2 && heldAdmissions.length === 3,
+      JSON.stringify(heldAdmissions.map((a) => [a.state, a.objects.length])));
+    const mss = (await adm.query("SELECT visibility_state, decision_state FROM moderation_subject_state WHERE subject_type='verse_chat_message' AND subject_id=$1", [String(held.message)])).rows[0];
+    check("A3 the message waits unseen: envelope names the open admission, first delivery, visible_at NULL, state soft_hidden / pending_review",
+      msgRow.media_admission?.admissionId === open[0]?.id && msgRow.media_admission?.kind === "first_delivery" && msgRow.visible_at === null
+      && mss?.visibility_state === "soft_hidden" && mss?.decision_state === "pending_review", JSON.stringify({ env: msgRow.media_admission, mss }));
+    const jobs = (await adm.query("SELECT admission_id, status FROM moderation_media_jobs WHERE subject_id=$1", [String(held.message)])).rows;
+    check("A3 a screening job exists for the open admission (one job per admission written; the superseded ones' jobs are noted, not claimed here)",
+      jobs.some((j) => j.admission_id === open[0]?.id && j.status === "pending"), JSON.stringify(jobs.map((j) => [heldAdmissions.find((a) => a.id === j.admission_id)?.state, j.status])));
+    check("A4 while checking, NONE of the three attachments' bytes are served", await servedCount(held.rows) === 0);
+
+    // Refused (the automated decision's write, under the decision writer, as 08 does it).
+    const refused = await sendThree();
+    const refusedOpen = (await admissionsOf(refused.message)).find((a) => a.state === "checking");
+    await adm.query("BEGIN");
+    await adm.query("SELECT set_config('rora.media_safety_writer','decision',true)");
+    await adm.query("UPDATE media_admissions SET state='refused', hold_reason='suitability_refused' WHERE id=$1", [refusedOpen.id]);
+    await adm.query("COMMIT");
+    check("A4 refused: none of its three attachments' bytes are served", await servedCount(refused.rows) === 0);
+    let guard = null;
+    try {
+      await adm.query("UPDATE moderation_subject_state SET visibility_state='visible' WHERE subject_type='verse_chat_message' AND subject_id=$1", [String(refused.message)]);
+    } catch (err) { guard = err.code; }
+    check("A5 a refused message can't be made visible except through release (release guard RMS01)", guard === "RMS01", String(guard));
+
+    // Release through the REAL media_safety_release_v1 (human path; the clear is
+    // written under the decision writer, as 09 records it).
+    const openAdmission = open[0];
+    await adm.query("BEGIN");
+    await adm.query("SELECT set_config('rora.media_safety_writer','decision',true)");
+    await adm.query("UPDATE media_admissions SET human_decision = jsonb_build_object('decision','clear','revision',revision,'tier','mod') WHERE id=$1", [openAdmission.id]);
+    await adm.query("COMMIT");
+    const released = (await adm.query("SELECT media_safety_release_v1($1,$2,$3::jsonb) r",
+      [openAdmission.id, openAdmission.revision, JSON.stringify({ type: "human", tier: "mod", accountId: uuid() })])).rows[0].r;
+    const after = (await adm.query("SELECT visible_at FROM verse_chat_messages WHERE id=$1", [held.message])).rows[0];
+    const outbox = Number((await adm.query("SELECT count(*) n FROM media_safety_release_outbox WHERE admission_id=$1", [openAdmission.id])).rows[0].n);
+    check("A6 the real release: outcome released, first delivery, visible_at set, one outbox row",
+      released?.outcome === "released" && released?.delivery === "first_delivery" && after.visible_at !== null && outbox === 1, JSON.stringify(released));
+    check("A6 after release ALL three attachments' bytes are served; the refused message still serves none",
+      await servedCount(held.rows) === 3 && await servedCount(refused.rows) === 0);
+  } finally {
+    await adm.end().catch(() => {});
   }
 } catch (err) {
   check("proof ran to completion", false, err?.stack || String(err));

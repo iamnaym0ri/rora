@@ -836,6 +836,11 @@ Every entry of `GET /verses/:id/admin/audit` carries `activity` (additive): `{ki
 #### C6-S2-RES-PENDING Your own uploads while they're checked (LG-ALL-res-04, L-9)
 
 `GET /verses/:id/resources` (first page only: no `cursor`, no `scope_type`) carries `pendingMine: [resource…]`: the **caller's own** stored files still held for media review, newest first, at most 20, each with `moderationStatus:"pending"` and, when the admission ledger is readable, `_moderation: {admission:{state:"checking"|"awaiting_review"|"refused", since, reasonCode?}, review:{stage:"automated"|"human"}}`. Nobody receives anyone else's held upload (a manager doesn't see a member's). Later pages carry no `pendingMine`. The same search and type filters apply. Show these as "Being checked" / "A person checks this kind of file" on the uploader's own list.
+- **`pendingMineState`** (S2-6, iMac SR-C00-04), beside `pendingMine` on the first page:
+  - `ok`;
+  - `partial`: the uploads were read but their review state wasn't, so items come without `_moderation`;
+  - `unavailable`: they couldn't be read, so `pendingMine` is **`null`**, never `[]`.
+  The shelf itself still answers. Say "Your uploads being checked couldn't be loaded" and offer a retry; never treat `null` as "none". Fixture `resources.list.pending-unavailable.json`.
 
 #### C6-S2-RES-PAGING Paging and search (LG-ALL-res-01)
 
@@ -857,7 +862,14 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 
 `GET /verses/:id/operational-telemetry?scope=diagnostics` → `health.summary` (additive), read FIRST by the Health page; everything else in `health` is the technical detail behind it:
 - `verdict: {state:"fine"|"attention"|"unknown", text}`. **`unknown` whenever monitoring isn't current**, whatever the rules say: a stale "287 of 287 missed" can never read as fine. `attention` when a rule stands; `fine` when every rule was evaluated and none stands (or history is still short).
-- `monitoring: {state:"current"|"stale"|"never"|"unknown", lastCheckInAt, staleForSeconds, text}`. Current means a check-in within 15 minutes (3 heartbeat slots).
+- `monitoring: {state:"current"|"stale"|"never"|"unknown", reason, lastCheckInAt, lastCheckInBefore, staleForSeconds, text}`. Current means a check-in within 15 minutes (3 heartbeat slots).
+  - **S2-6, iMac SR-C00-03:** `lastCheckInAt` is the newest check-in the coverage read saw, not only one inside the selected window. A 25-hour outage in the 24-hour view is `stale` with its last time, never "hasn't checked yet".
+  - `reason`:
+    - `checking_in`;
+    - `no_recent_check_in` (stale; `lastCheckInBefore` = the read's horizon when the last check-in is older than the read could see);
+    - `no_history` (`never`: the read succeeded and nothing was ever retained);
+    - `read_failed` / `unattested` (`unknown`).
+  - Fixture `health.summary.outage.json`, from the real coverage reader and health builder.
 - `checks: {state:"fresh"|"stale"|"never"|"unknown", newestAt}` (the automatic probes).
 - `signals: [{key, label, about:[recipe signal labels, e.g. "Publishing work"], state, freshness}]`.
 - `health.coverage.lastCheckInAt` is also new. Still no score (the §5.2 decision stands). Fixtures `health.summary.stale.json`, `health.summary.fine.json`.
@@ -872,13 +884,19 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 - Stage: `POST /verses/:id/channel-hub/attachments/stage` accepts `ordinal` **0–15**: a slot within the action, never reused. Everything else unchanged.
 - Send: `POST …/channel-hub/messages/reliable` accepts **0–5** `attachments`, distinct, in the order arranged. Bindings are at positions 0–4 in that order. Replay needs the same ordered list (else `409 CHANNEL_HUB_IDEMPOTENCY_CONFLICT`). The receipt `attachments` has 0–5 items `{id, stageId, ordinal, name, mediaClass, mimeType, sizeBytes}` in message order. Refusals are unchanged (`CHANNEL_HUB_ATTACHMENT_UNAVAILABLE`, `CHANNEL_HUB_SEND_INVALID`).
 - New: `503 CHANNEL_HUB_MULTI_ATTACHMENT_UNAVAILABLE` when 2–5 attachments reach a database without the migration (nothing written).
-- **0–1 attachment sends use the unchanged 12-argument function**, so old clients and an unmigrated database behave exactly as before.
+- **No attachment, or one in slot 0, uses the unchanged 12-argument function**, so old clients and an unmigrated database behave exactly as before.
+- **One attachment left in a slot above 0** (after removing or replacing a file; S2-6, iMac SR-C00-01) goes to v2, because v1 accepts only slot 0. The API reads that stage's own slot (the caller's stage only), so a replay takes the same function. Without the migration it is the same typed 503; a failed slot read is `503 CHANNEL_HUB_SEND_TEMPORARY_FAILURE` with nothing written, and is safe to retry with the same action.
 
-**Database:** `backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql` (sha256 `7386eb3227436a0bbbe7bee2d320c6a015785beb3538f9278271f2dfa34b1cd6`).
-- Changes, additive and widening: the ordinal CHECKs become 0–15 / 0–4; new nullable `channel_hub_send_receipts.attachment_stage_ids uuid[]`, with no backfill; the allocator and the byte-access target are patched by exact token; new `apply_channel_hub_message_send_v2`, service_role only. **No DROP.**
-- Proven on disposable Postgres, 25/25 (`stage2/evidence/s2-w2-multi-attachment-pgproof.txt`). **Not applied.** Applied only at release under the owner's grant.
+**Database:** `backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql` (sha256 `4c0c76cf5704bd20f598ea499d49d3e58fd6294773fc636bcb55f974a12fa777`, S2-6; was `7386eb32…`).
+- Changes, additive and widening: the ordinal CHECKs become 0–15 / 0–4 (the old CHECKs are replaced by DROP CONSTRAINT + ADD; **no data is dropped or rewritten**); new nullable `channel_hub_send_receipts.attachment_stage_ids uuid[]`, with no backfill; the allocator and the byte-access target are patched by exact token; new `apply_channel_hub_message_send_v2`, service_role only.
+- **The receipt list CHECK** (S2-6, iMac SR-C00-02) is NULL-safe. The list is NULL, or one-dimensional, 1-based, 2–5 entries, none NULL, all distinct (helper `channel_hub_stage_ids_distinct(uuid[])`), with a non-NULL legacy `attachment_stage_id` equal to its first.
+- Proven on disposable Postgres, **47/47** (`stage2/evidence/s2-w2-multi-attachment-pgproof.txt`). That includes:
+  - the CHECK negatives on the real table;
+  - one file left in slot 1;
+  - **the real admission chain**: three bindings build one open cumulative admission and supersede the two partial ones; no attachment's bytes are served while it is checking or refused; only the real release exposes all three.
+  **Not applied.** Applied only at release under the owner's grant.
 
-**Enabling:** the client keeps `CHANNEL_HUB_ATTACHMENT_RELEASE.maxFiles = 1` until the owner's live receipt for this migration exists. Then it sets 5 together with the iPhone build. The media-admission hold trigger runs once per binding (cumulative admission). Its behaviour with 2–5 bindings is a release smoke check, not proven here.
+**Enabling:** the client keeps `CHANNEL_HUB_ATTACHMENT_RELEASE.maxFiles = 1` until the owner's live receipt for this migration exists. Then it sets 5 together with the iPhone build. The admission behaviour with 2–5 bindings is now proven on the real trigger chain (above). The release smoke check stays: one three-image send on a fixture Verse.
 
 ---
 
@@ -886,6 +904,11 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-6 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 5, the iMac's SR-C00-01..04:
+- C6-S2-W2: one attachment in a slot above 0 goes to v2; the receipt CHECK is NULL-safe; migration #1 hash refreshed; the admission chain proven 47/47.
+- C6-S2-HEALTH: `monitoring.reason` and `lastCheckInBefore`; the last check-in is no longer limited to the window.
+- C6-S2-RES-PENDING: `pendingMineState`, and `pendingMine: null` when unavailable.
+- New fixtures `health.summary.outage`, `resources.list.pending-unavailable`; additive `reason`/`lastCheckInBefore` in the two health fixtures. |
 | S2-5 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 4, the iMac's SR-D55-01..04: C6-S2-GOV-ROLES enforced in one transaction (migration #2, written and proven, not applied) with a complete API-side fallback; complete `holderCount`; C6-S2-GOV-ASSIGN `409 role_removed` and the full `reason` list; C6-S2-GOV-RANK kick of a departed member → `member_not_active`; C6-S2-ACT actorless and `resource.resource_created` are `system`; fixture `members.refused.not-active` |
 | S2-4 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 3: C6-S2-RES-PENDING, -PAGING, -SCOPES; C6-S2-METRIC-NA, -PUBLISH, -HEALTH, -ABOUT; C6-S2-W2 (migration written and proven, not applied); bundle parts 3, 4 and 6 published |
 | S2-3 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 2: bundle part 2 governance (C6-S2-GOV-ASSIGN, -RANK, -RESTRICTION, -ROLES, -REPORTS, -ACCESS), C6-S2-ACT, C6-S2-DRIFT, C6-S2-SETUP-SCOPE; fixtures for each (governance, reports, Showcase wall image) |

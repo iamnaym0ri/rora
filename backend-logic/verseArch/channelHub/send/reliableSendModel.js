@@ -22,6 +22,20 @@ function attachmentOf(row) {
 const MISSING_FUNCTION_CODES = new Set(["PGRST202", "42883"]);
 
 export function makeReliableSendModel(client = supabase) {
+  // The slot of the caller's own stage, for choosing the function only (the
+  // function itself re-checks everything). null when it isn't the caller's or
+  // doesn't exist: v1 then refuses it exactly as before.
+  async function stageSlot({ stageId, actorUserId, verseId }) {
+    const { data, error } = await client
+      .from("channel_hub_attachment_stages")
+      .select("ordinal")
+      .eq("id", stageId)
+      .eq("actor_user_id", actorUserId)
+      .eq("verse_id", verseId)
+      .maybeSingle();
+    if (error) throw error;
+    return data ? Number(data.ordinal) : null;
+  }
   return {
     async commitTextMessage({
       actorUserId,
@@ -35,16 +49,19 @@ export function makeReliableSendModel(client = supabase) {
       contentEnc = null,
       replyToMessageId,
       attachmentStageId = null,
-      // VERSE-B6S2 W-2: the ordered stage list. 0–1 stages keep the unchanged
-      // 12-argument function, so an old database serves every send it served
-      // before; 2–5 need apply_channel_hub_message_send_v2.
+      // VERSE-B6S2 W-2: the ordered stage list. No stage, or one stage in slot
+      // 0, keeps the unchanged 12-argument function, so an old database serves
+      // every send it served before. 2–5 stages, or one stage in a slot above 0
+      // (left after removing or replacing a file; iMac SR-C00-01), need
+      // apply_channel_hub_message_send_v2: v1 only accepts slot 0. The slot is
+      // the stage's own, so a replay takes the same function as the first send.
       attachmentStageIds = null,
       messageId = null,
     }) {
       const stageIds = Array.isArray(attachmentStageIds)
         ? attachmentStageIds
         : (attachmentStageId ? [attachmentStageId] : []);
-      if (stageIds.length > 1) {
+      if (stageIds.length > 1 || (stageIds.length === 1 && await stageSlot({ stageId: stageIds[0], actorUserId, verseId }) > 0)) {
         const { data, error } = await client.rpc("apply_channel_hub_message_send_v2", {
           p_actor_user_id: actorUserId,
           p_verse_id: verseId,
