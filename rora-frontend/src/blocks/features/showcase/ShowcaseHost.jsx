@@ -1,3 +1,4 @@
+import useRecipePanelReturn from '../../../commands/useRecipePanelReturn.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useVerseFieldReveal from '../../../platform/useVerseFieldReveal.js';
 import useVerseSystemBars from '../../../platform/useVerseSystemBars.js';
@@ -54,6 +55,9 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     navigate, applySeriesFilter, loadMore, refresh, actions, isPublic,
     discussion,
   } = sc;
+
+  const { panelOrigin, rememberPanel, returnToPanel } = useRecipePanelReturn({ verseId, emitIntent,
+    refreshRecipeState: verse.refreshRecipeState, editorOpen: Boolean(composer) });
 
   const designPresentation = verse?.recipeState?.presentation?.surfaces || runtime?.presentation?.surfaces || null;
   const designStyle = useMemo(() => showcasePresentationStyle(designPresentation), [designPresentation]);
@@ -450,7 +454,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   // or "mounted but cannot do this" would silently become "done".
   useEffect(() => {
     const handler = (event) => {
-      const claim = () => acknowledgeRuntimeAction(event, "ShowcaseHost");
+      const claim = () => { rememberPanel(event.detail, event.detail.action); acknowledgeRuntimeAction(event, "ShowcaseHost"); };
       switch (event?.detail?.action) {
         case "edit-statement": openStatement(); claim(); break;
         case "new-work": openCompose(null); claim(); break;
@@ -465,7 +469,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     };
     window.addEventListener("rora:showcase-action", handler);
     return () => window.removeEventListener("rora:showcase-action", handler);
-  }, [goSection, openAddMaterial, openCompose, openStatement, shareWall, setSetupDismissed]);
+  }, [rememberPanel, goSection, openAddMaterial, openCompose, openStatement, shareWall, setSetupDismissed]);
 
   const attachedResources = useMemo(() => {
     if (!activeWork) return [];
@@ -499,6 +503,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   const layoutOwnsSetup = showcaseLayoutOwnsSetup(layoutId);
 
   const model = {
+    panelOrigin, returnToPanel,
     accessDenied, setup: phone ? { ...setup, visible: false } : setup, phone, verseName, verseId,
     activeSeriesFacet, activeWork, activeWorkError, artist, attachedResources,
     canEdit, canEditWallIdentity, canFeature, canManageMaterials, canPublish, canShare,

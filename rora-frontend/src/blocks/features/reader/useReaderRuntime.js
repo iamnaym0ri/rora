@@ -1,3 +1,5 @@
+import { useVerse } from '../../../verseContext.js';
+import useRecipePanelReturn from '../../../commands/useRecipePanelReturn.js';
 import { useContext } from 'react';
 import { readerCreateFailure } from './readerCreateFailure.js';
 import { AuthContext } from '../../../authContext.js';
@@ -71,6 +73,7 @@ function viewerCanManageResources(viewer) {
 }
 
 export default function useReaderRuntime({ verseId, verseType, manifest, emitIntent }) {
+  const verse = useVerse();
   const accountId = useContext(AuthContext)?.user?.id;
   const draftCache = useMemo(() => {
     const owned = recoveryOwner(accountId), key = `draft:reader:1:${verseId}`;
@@ -201,6 +204,9 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     window.history[replace ? "replaceState" : "pushState"](nextHistoryState(window.history.state, replace), "", target);
     setNav(normalized);
   }, []);
+
+  const { panelOrigin, rememberPanel, returnToPanel } = useRecipePanelReturn({ verseId, emitIntent,
+    refreshRecipeState: verse.refreshRecipeState, editorOpen: Boolean(compose || identityEditor || curatorEditor) });
 
   const requestTransition = useCallback((run, reason = "Leave the editor?") => {
     if (!dirty) { run(); return true; }
@@ -982,10 +988,11 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         && notesResult.reason?.response?.data?.code === "content_refused";
       const refusedId = refusedNote ? notesResult.reason.response.data.details?.noteId : null;
       const refusedIndex = refusedId ? notes.findIndex(note => note.id === refusedId) : -1;
-      const message = refusedNote ? `${configSaved ? "Name and description saved. " : "Name and description could not be confirmed. "}${refusedIndex >= 0 ? `Note ${refusedIndex + 1}` : "A note"} was not accepted. No notes were saved; edit that note and try again.`
-        : configSaved ? "Name and description saved. Notes could not be confirmed; your edits are kept."
-        : notesSaved ? "Notes saved. Name and description could not be confirmed; your edits are kept."
-        : "Neither change could be confirmed. Your edits are kept.";
+      const configRefused = configResult.status === 'rejected' && configResult.reason?.response?.status >= 400 && configResult.reason?.response?.status < 500;
+      const notesRefused = notesResult.status === 'rejected' && notesResult.reason?.response?.status >= 400 && notesResult.reason?.response?.status < 500;
+      const configOutcome = configSaved ? 'Name and description saved.' : configRefused ? 'Name and description were not saved.' : 'Name and description could not be confirmed.';
+      const message = refusedNote ? `${configOutcome} ${refusedIndex >= 0 ? `Note ${refusedIndex + 1}` : "A note"} was not accepted. No notes were saved; edit that note and try again.`
+        : `${configOutcome} ${notesSaved ? 'Notes saved.' : notesRefused ? 'Notes were not saved.' : 'Notes could not be confirmed.'} Your edits are kept.`;
       setIdentityEditor(value => ({ ...value, busy: false, error: message,
         savedConfig: configSaved ? configSignature : value.savedConfig,
         savedNotes: notesSaved ? notesSignature : value.savedNotes,
@@ -1422,7 +1429,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     recipeKey: "reader",
     verseId,
     generation,
-    actions: {
+    actions: Object.fromEntries(Object.entries({
       "new-work": () => beginCompose(null),
       "feature-work": () => requestTransition(() => {
         setSection("archive");
@@ -1435,8 +1442,8 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       "open-curator": () => setSection("curator"),
       "share-archive": () => { void shareArchive(); },
       "view-setup": () => emitIntent?.({ type: "OPEN_COMMAND_PANEL", from: "ReaderRuntimeModel", payload: { initialSection: "setup" } }),
-    },
-  }), [requestTransition, beginCompose, emitIntent, generation, openAddReference, openCuratorEditor, openIdentityEditor, setSection, shareArchive, verseId]);
+    }).map(([action, run]) => [action, payload => { rememberPanel(payload, action); return run(payload); }])),
+  }), [rememberPanel, requestTransition, beginCompose, emitIntent, generation, openAddReference, openCuratorEditor, openIdentityEditor, setSection, shareArchive, verseId]);
 
   // A success confirmation is transient; a failure stays until the reader
   // dismisses it or a newer result replaces it.
@@ -1469,10 +1476,11 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     },
     semantic: { capabilities, topicPresets, setupTasks },
     presentation: {
-      nav, workListRequest, activeWork, compose, draft, dirty, draftError, pending, discard, confirmAction,
+      nav, panelOrigin, workListRequest, activeWork, compose, draft, dirty, draftError, pending, discard, confirmAction,
       identityEditor, curatorEditor, profileOverlay, discussion, setupVisible, textNote, toast, notice,
     },
     actions: {
+      returnToPanel,
       exitToMain: () => requestTransition(() => emitIntent?.({ type: "EXIT_VERSE", from: "ReaderFrame" }), "Discard this draft and exit the Verse?"),
       load, loadMore, loadMoreArchived, loadMoreResources, retryWorks, retryResources, retryAll,
       setSection, setTopic, openWork, closeWork, beginCompose, closeCompose,

@@ -7,6 +7,7 @@
 // to expand into stats/moderation badges driven by recipeState.
 
 import { COMMAND_SOURCE, COMMAND_STATUS } from "../commandTypes.js";
+import { setupSummary } from '../commandInformation.js';
 import { GROUP_KEYS } from "../commandGroups.js";
 import { isExactDesignStudioDescriptor } from "../../main/utils/channelHubDesignAuthority.js";
 import { VERSE_CAPABILITY, VERSE_ROLE, resolveVerseActor } from "../verseAuthority.js";
@@ -48,8 +49,7 @@ export function buildCommands(ctx) {
   // Setup tasks badge — when the recipe carries pending setup tasks,
   // surface a one-tap entry so owners can complete onboarding from the
   // panel. Members never see this (setup is owner-scoped).
-  const setupTasks = Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks : [];
-  const pendingSetup = setupTasks.filter((t) => !t?.completed && !t?.done).length;
+  const pendingSetup = setupSummary(recipeState)?.remaining;
   if (isOwner && pendingSetup > 0 && capabilities.setup !== false) {
     out.push({
       id:       "runtime:setup-progress",

@@ -47,3 +47,13 @@
 .cp-task-page .cp-member-avatar { border-radius: 50%; object-fit: cover; }
 .cp-task-page .ch-tasks p { font-size: 1em; }
 .cp-task-page .ch-tasks h4 { font-size: 1.1em; }
+
+/* Information pages use the same Verse-scoped task rhythm and colour tokens. */
+.cp-activity-list { list-style: none; margin: 0; padding: 0; }
+.cp-activity-list li { display: grid; gap: .35rem; padding: 1rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); overflow-wrap: anywhere; }
+.cp-activity-list p { margin: 0; }
+.cp-activity-list time { font-size: .875em; }
+.cp-native-name { font-family: system-ui, sans-serif; }
+.cp-info-detail { padding: .75rem 0; }
+.cp-info-detail summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.cp-info-detail summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

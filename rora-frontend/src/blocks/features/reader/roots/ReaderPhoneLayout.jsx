@@ -39,14 +39,14 @@ export default function ReaderPhoneLayout({
   const home = nav.section === 'archive' && nav.topic === 'all' && !allWorksOpen;
   const atRoot = home && !activeWork && !compose;
   const topicName = topics.find(t => t.topicKey === nav.topic)?.topic || 'All works';
-  const goHome = () => { setAllWorksOpen(false); actions.setTopic('all'); };
+  const goHome = () => { if (presentation.panelOrigin) { actions.returnToPanel(); return; } setAllWorksOpen(false); actions.setTopic('all'); };
   const openShelf = (topic) => { setAllWorksOpen(topic === 'all'); actions.setTopic(topic); };
   // A shelf is a page inside Reading Room, not a second global navigation stack.
   // Back steps one page toward the home and stops there: Exit Verse in the
   // Command Panel is the only way out (owner, 23 Oct). A work keeps history
   // Back, so a work opened from Main still returns to Main. The editor and
   // modals keep their own Back above this layer.
-  useDismissLayer(!compose, activeWork ? () => window.history.back() : atRoot ? null : goHome, atRoot);
+  useDismissLayer(!compose, activeWork ? () => window.history.back() : atRoot && !presentation.panelOrigin ? null : goHome, atRoot && !presentation.panelOrigin);
   useReaderPosition({ mainRef: focusRefs.mainRef, enabled: true,
     scope: `${verse.verseId}:${server.runtime?.viewer?.subaccountId || ''}:${layout}`,
     route: compose ? `compose:${compose.work?.id || 'new'}` : activeWork ? `work:${activeWork.id}`
@@ -139,7 +139,7 @@ export default function ReaderPhoneLayout({
     data-design-bound={resolvedDesignStyle ? 'true' : undefined} data-works-state={worksState}>
     <header className="rd-chrome">
       {/* Every page but the home has a < before the title (owner, 25 Oct). */}
-      {!compose && !atRoot && <ReaderPhoneBack onBack={activeWork ? actions.closeWork : goHome} />}
+      {!compose && (!atRoot || presentation.panelOrigin) && <ReaderPhoneBack label={!activeWork && presentation.panelOrigin ? 'Back to Command Panel' : 'Back'} onBack={activeWork ? actions.closeWork : goHome} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
       {activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
       {activeWork && !compose && capabilities.canManageWorks && <ReaderWorkOptions work={activeWork} onEdit={actions.beginCompose}

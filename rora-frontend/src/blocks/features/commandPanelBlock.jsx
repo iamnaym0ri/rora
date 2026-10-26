@@ -1,3 +1,5 @@
+import { informationSections } from '../../commands/commandInformation.js';
+import CommandSetupPage from '../../commands/pages/CommandSetupPage.jsx';
 import { intentOutcome, isSilentCommandOutcome } from "../../commands/commandOutcome.js";
 // PHASE 11UX command-panel-upgrade — Admin-portal command palette.
 //
@@ -21,7 +23,7 @@ import ModerationReportsPage from "../../commands/pages/ModerationReportsPage.js
 import ChannelActivityPage from "../../commands/pages/ChannelActivityPage.jsx";
 import ChannelAccessPage from "../../commands/pages/ChannelAccessPage.jsx";
 import { useVerse } from "../../verseContext.js";
-import { VerseCommentsSetting } from '../../main/engagement/VerseOwnerControls.jsx';
+import CommandCommentsSetting from '../../commands/pages/CommandCommentsSetting.jsx';
 import {
   filterCommands,
   getGroupConfig,
@@ -117,10 +119,10 @@ import CommandPanelOverviewSection, {
 import { CommandPanelServicesForSection } from "./commandPanelServices.jsx";
 import {
   CommandPanelRecipeControlsSection,
-  CommandPanelSetupSection,
 } from "./commandPanelOperationalSections.jsx";
 import {
   CommandPanelAudienceHomeSection,
+  CommandPanelAboutSection,
   CommandPanelVerseLifecycleControl,
 } from "./commandPanelAudienceSections.jsx";
 import "../../verse.css";
@@ -143,7 +145,8 @@ const SECTION_ICONS = Object.freeze({
 });
 
 function resolveInitialSection(payload) {
-  const requested = String(payload?.initialSection || "").trim().toLowerCase();
+  const raw = String(payload?.initialSection || "").trim().toLowerCase();
+  const requested = raw === "analytics" ? "insights" : raw;
   return requested || "overview";
 }
 
@@ -192,6 +195,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     // refresh. Relocating the surface must not change what happens after the
     // write any more than it changes the write.
     refreshVerseRooms,
+    refreshRecipeState,
   } = useVerse();
 
   const [query, setQuery] = useState(String(payload?.initialQuery || ""));
@@ -358,7 +362,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   // every Verse has these presentation fields, so this section must not depend
   // on an archetype/recipe declaring a design command first.
   const visibleSections = useMemo(() => {
-    const resolved = panelTier === PANEL_TIER.OPERATOR
+    const base = panelTier === PANEL_TIER.OPERATOR
       ? resolveCommandPanelSections({
         manifest: verseManifest,
         commands: allCommands,
@@ -369,6 +373,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
         tier: panelTier,
         canActor: (capability) => can(actor, capability),
       });
+    const resolved = informationSections(base, actor, declaredSections);
     if (panelTier === PANEL_TIER.MEMBER && can(actor, VERSE_CAPABILITY.MODERATION_REPORT)
       && allCommands.some(command => command.intent === 'OPEN_REPORT_TARGET_SHEET' && command.enabled !== false)) {
       resolved.push({ key: 'moderation', label: 'Report', groups: ['moderation'], supply: 'commands', status: 'available' });
@@ -395,7 +400,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     const next = resolved.slice();
     next.splice(setupIndex >= 0 ? setupIndex : next.length, 0, nativeDesign);
     return next;
-  }, [verseManifest, allCommands, actor, panelTier, nativeDesignAllowed]);
+  }, [verseManifest, allCommands, actor, panelTier, nativeDesignAllowed, declaredSections]);
 
   const effectiveActiveSection = useMemo(
     () => visibleSections.some((section) => section.key === activeSection)
@@ -490,7 +495,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   // SHEET ELIMINATION — the two section flips. Neither carries a
   // declaration: the components are Phase 4's and Phase 7's already, and
   // only their host was a sheet.
-  const showAnalytics = !query.trim() && effectiveActiveSection === "analytics";
+  const showAnalytics = !query.trim() && ["analytics", "insights"].includes(effectiveActiveSection) && Boolean(activeSectionPayload?.channelId);
   const showDiagnostics = !query.trim() && effectiveActiveSection === "diagnostics";
   const showSetup = !query.trim() && effectiveActiveSection === "setup";
   const showNativeDesign = !query.trim()
@@ -503,9 +508,10 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     && can(actor, VERSE_CAPABILITY.MODERATION_REVIEW);
   // Owner-only Insights overview (salvaged owner-panel surface). Defensive
   // role gate in addition to hiding the nav button for non-owners.
-  const showInsights = !query.trim() && effectiveActiveSection === "insights" && can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
+  const showInsights = !query.trim() && effectiveActiveSection === "insights" && can(actor, VERSE_CAPABILITY.ANALYTICS_VIEW);
+  const showAbout = !query.trim() && effectiveActiveSection === "about";
   const showVerseLogs = !query.trim() && effectiveActiveSection === "logs" && can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
-  const showDataSection = showVerseHome || showMembersDirectory || showResourceLibrary
+  const showDataSection = showAbout || showVerseHome || showMembersDirectory || showResourceLibrary
     || showRecipeControls || showSectionControls || showSetup || showInsights || showVerseLogs
     || showAnalytics || showDiagnostics || showNativeDesign;
 
@@ -607,7 +613,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     operationView.current++;
     setTerminalResult(null);
     const next = nextPayload && typeof nextPayload === "object" ? nextPayload : {};
-    setActiveSection(resolveInitialSection(next));
+    setActiveSection(next.channelId && next.initialSection === "analytics" ? "insights" : resolveInitialSection(next));
     setPhoneSection(true);
     setActiveSectionPayload(next);
     setQuery(Object.prototype.hasOwnProperty.call(next, "initialQuery")
@@ -785,7 +791,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       raw = await emitIntent({
         type: command.intent,
         from: "CommandPanelBlock",
-        payload: command.payload || {},
+        payload: { ...(command.payload || {}), ...(['READER_RUNTIME_ACTION', 'SHOWCASE_RUNTIME_ACTION'].includes(command.intent)
+          ? { commandPanelOrigin: { initialSection: effectiveActiveSection, initialQuery: query } } : {}) },
         correlationId,
         onPanelNavigate: applyEmbeddedNavigation,
       });
@@ -797,7 +804,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     }
 
     return settle(raw);
-  }, [query, emitIntent, applyEmbeddedNavigation, embeddedSurfaceByCommandId, visibleSections, close, verseId]);
+  }, [query, emitIntent, applyEmbeddedNavigation, embeddedSurfaceByCommandId, visibleSections, close, verseId, effectiveActiveSection]);
 
   const runTerminalInput = useCallback((selectedSuggestion = null) => {
     const resolution = resolveTerminalInput({
@@ -1050,9 +1057,9 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             }}
           />}
           {showOperatorVerseHome && (
-            <CommandPanelOverviewSection commands={allCommands} onRunCommand={runCommand} />
+            <CommandPanelOverviewSection commands={allCommands} onRunCommand={runCommand} sections={visibleSections} onNavigate={next => guardPage(() => applyEmbeddedNavigation(next))} />
           )}
-          {showOperatorVerseHome && actor.role === 'owner' && verseId ? <VerseCommentsSetting verseId={verseId} /> : null}
+          {showOperatorVerseHome && actor.role === 'owner' && verseId ? <CommandCommentsSetting /> : null}
           {showAudienceVerseHome && (
             <CommandPanelAudienceHomeSection
               actor={actor}
@@ -1076,7 +1083,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
               }}
             />
           )}
-          {showInsights && <CommandPanelInsightsSection />}
+          {showAbout && <CommandPanelAboutSection actor={actor} />}
+          {showInsights && !showAnalytics && <CommandPanelInsightsSection />}
           {showVerseLogs && <CommandPanelVerseLogsSection />}
           {showAnalytics && (activeSectionPayload?.channelId
             ? <ChannelActivityPage key={`${verseId}:${activeSectionPayload.channelId}`} actor={actor} channelId={activeSectionPayload.channelId} />
@@ -1108,7 +1116,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
               <CommandPanelRecipeControlsSection
                 phonePage={phonePage}
                 focusCommandId={activeSectionPayload?.focusCommandId}
-                onOpenControl={commandId => guardPage(() => applyEmbeddedNavigation({ initialSection: effectiveActiveSection, focusCommandId: commandId }))}
+                focusSubject={activeSectionPayload?.focusSubject}
+                onOpenControl={(commandId, focusSubject) => guardPage(() => applyEmbeddedNavigation({ initialSection: effectiveActiveSection, focusCommandId: commandId, focusSubject }))}
                 controls={declaredControls}
                 commands={allCommands}
                 onRunCommand={runCommand}
@@ -1119,6 +1128,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                 // its dirty guard on a confirmed save, without a second receipt.
                 onSurfaceResult={result => { if (["confirmed", "pending_review"].includes(result.outcomeState)) editedRef.current = false; }}
                 onRefresh={async () => {
+                  if (typeof refreshRecipeState === "function") await refreshRecipeState({ quiet: true });
                   if (typeof refreshVerseRooms === "function") {
                     try { await refreshVerseRooms(); } catch { /* best-effort, as the sheet host was */ }
                   }
@@ -1127,7 +1137,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             </>
           )}
           {showSetup && (
-            <CommandPanelSetupSection
+            <CommandSetupPage
               rawPayload={rawPayload}
               verseManifest={verseManifest}
               recipeState={recipeState}

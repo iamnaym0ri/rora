@@ -49,9 +49,10 @@ export function CommandPanelRecipeControlsSection({
   onRefresh = null,
   phonePage = false,
   focusCommandId = null,
+  focusSubject = null,
   onOpenControl = null,
 }) {
-  const { verseId, userId, rawPayload } = useVerse();
+  const { verseId, userId, rawPayload, verseRooms } = useVerse();
   const recover = useMemo(() => createControlRecovery(axios, {
     verseId, actorId: userId, ownerId: rawPayload?.verse?.owner_user_id,
   }), [verseId, userId, rawPayload?.verse?.owner_user_id]);
@@ -68,13 +69,24 @@ export function CommandPanelRecipeControlsSection({
 
   if (phonePage) {
     const focused = sectionControls.flatMap(control => control.surfaces || []).find(surface => surface.commandId === focusCommandId);
-    const command = commandById.get(focusCommandId);
+    const originalCommand = commandById.get(focusCommandId);
+    const command = originalCommand && focusSubject ? { ...originalCommand, payload: { ...originalCommand.payload, ...focusSubject } } : originalCommand;
     if (focused && command?.enabled !== false && command) return <CommandTaskPage title={command.label}>
       <CommandPanelControlSurface key={focusCommandId} showHeading={false} surface={focused} command={command} sources={optionSources} onResult={onSurfaceResult} onRefresh={onRefresh} onRecover={recover} />
     </CommandTaskPage>;
-    return <CommandTaskPage title="Settings">
+    const roomControl = sectionControls.find(control => control.key === 'rooms');
+    const rooms = Array.isArray(verseRooms) ? verseRooms : [];
+    return <CommandTaskPage title={roomControl ? 'Rooms and channels' : 'Settings'}>
+      {roomControl && <CommandTaskGroup title="Your rooms">{rooms.map(room => <section key={room.id}>
+        <CommandTaskRow label={room.name} description={room.topic || 'Room settings'}
+          disabled={!commandById.get('owner:edit-room')?.enabled}
+          onOpen={() => onOpenControl?.('owner:edit-room', { room })} />
+        {(room.channels || []).map(channel => <CommandTaskRow key={channel.id} label={`#${channel.name || channel.slug}`} description={channel.topic || 'Channel settings and permissions'}
+          disabled={!commandById.get('owner:edit-channel')?.enabled}
+          onOpen={() => onOpenControl?.('owner:edit-channel', { channel, channelId: channel.id, chatroomSlug: room.name })} />)}
+      </section>)}{!rooms.length && <p>No rooms are available. Create a room to start.</p>}</CommandTaskGroup>}
       {sectionControls.map(control => <CommandTaskGroup key={control.key} title={control.label}>
-        {control.commandIds.filter(id => commandById.has(id)).map(id => {
+        {control.commandIds.filter(id => commandById.has(id) && (!roomControl || !['owner:edit-room', 'owner:edit-channel'].includes(id))).map(id => {
           const row = commandById.get(id);
           const embedded = control.surfaces?.some(surface => surface.commandId === id);
           return <CommandTaskRow key={id} label={row.label} value={row.currentValue}

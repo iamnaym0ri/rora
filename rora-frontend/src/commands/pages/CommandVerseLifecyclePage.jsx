@@ -69,7 +69,7 @@ export default function CommandVerseLifecyclePage({ verseId, verseName, actor })
       setNotice(result.message);
     } finally { flight.current = false; setBusy(false); }
   };
-  return <div data-role="command-panel-verse-lifecycle" data-cp-owned-dirty="true">
+  return <div className="cp-task-page" data-role="command-panel-verse-lifecycle" data-cp-owned-dirty="true">
     {!open ? <CommandTaskGroup><CommandTaskRow label="Danger zone" description="Archive this Verse or restore an archived Verse you own." onOpen={() => setOpen(true)} /></CommandTaskGroup>
       : <CommandTaskPage title="Danger zone" onBack={() => { if (!busy) setOpen(false); }}>
         <p>Archive hides a Verse from active lists and stops people entering it. Content, members and design are kept for Restore.</p>

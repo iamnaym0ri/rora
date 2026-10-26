@@ -1,0 +1,4 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=cp0607 run-code --filename tests/visual/verse-cp0607-family.mjs
+### Error
+Error: N/A shown

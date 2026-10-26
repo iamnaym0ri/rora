@@ -296,7 +296,6 @@ function ControlField({ field, value, options, disabled, onChange, invalid, unsa
           value={value ?? ""}
           maxLength={field.maxLength || undefined}
           placeholder={field.placeholder || undefined}
-          autoFocus={field.autoFocus === true}
           onChange={(event) => onChange(event.target.value)}
           {...common}
         />

@@ -83,7 +83,7 @@ export default function ReaderInkArchiveRoot({
   // own history and stops there: Exit Verse in the Command Panel is the only
   // way out (owner, 23 Oct). The editor and modals keep their own Back.
   const atHome = nav.section === "archive" && nav.topic === "all" && !activeWork;
-  useDismissLayer(isPhone && !compose, atHome ? null : () => window.history.back(), atHome);
+  useDismissLayer(isPhone && !compose, atHome && !presentation.panelOrigin ? null : () => { if (presentation.panelOrigin && !activeWork) actions.returnToPanel(); else window.history.back(); }, atHome && !presentation.panelOrigin);
 
   const focusMain = () => {
     const node = focusRefs.mainRef.current;
@@ -96,7 +96,7 @@ export default function ReaderInkArchiveRoot({
   const renderChrome = () => (
     <div className="rd-chrome">
       {/* Every page but the home has a < before the title (owner, 25 Oct). */}
-      {isPhone && !compose && !atHome && <ReaderPhoneBack onBack={activeWork ? actions.closeWork : () => window.history.back()} />}
+      {isPhone && !compose && (!atHome || presentation.panelOrigin) && <ReaderPhoneBack label={!activeWork && presentation.panelOrigin ? 'Back to Command Panel' : 'Back'} onBack={activeWork ? actions.closeWork : presentation.panelOrigin ? actions.returnToPanel : () => window.history.back()} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
       {isPhone && activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
       {isPhone && activeWork && !compose && capabilities.canManageWorks && <ReaderWorkOptions work={activeWork} onEdit={actions.beginCompose}

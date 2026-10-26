@@ -1,0 +1,132 @@
+✔ restore adapter preserves only the supported active status, not arbitrary lifecycle values (3.0477ms)
+✔ paging and search past 50 keep the server cursor and body search (0.522ms)
+✔ uncertain archive: fresh matching read confirms; wrong resource never does (0.75ms)
+✔ uncertain restore: fresh matching read confirms; wrong resource never does (0.4058ms)
+✔ uncertain edit: fresh matching read confirms; wrong resource never does (0.3355ms)
+✔ uncertain attach: fresh matching read confirms; wrong resource never does (0.3329ms)
+✔ uncertain detach: fresh matching read confirms; wrong resource never does (0.2159ms)
+✔ create: an absent item or same-title item is not a confirmed receipt (0.2165ms)
+✔ delete: an absent item or same-title item is not a confirmed receipt (0.4295ms)
+✔ delete receipt distinguishes bytes deleted from cleanup pending (1.2231ms)
+✔ Restore real callback PATCH active, refresh and notify (159.591ms)
+✔ Restore real callback refused no local success (126.1378ms)
+✔ resource write journal response guarded (51.683ms)
+✔ resource write journal definite refusal settles (49.6486ms)
+✔ position-only save ok: URL CAS, no upload, preserve uncertainty (26.6325ms)
+✔ position-only save conflict: URL CAS, no upload, preserve uncertainty (18.313ms)
+✔ position-only save lost: URL CAS, no upload, preserve uncertainty (18.2025ms)
+✔ not-offered add-on is a typed refusal with human copy (1.6132ms)
+✔ Showcase add material stays in the panel and opens a real create form (8.0831ms)
+✔ Reader note refusal is definitive and names the refused note while keeping confirmed identity (43.077ms)
+✔ a pre-contract journal UUID was not sent to the server: never reuse it as proof of noncommit (1.6343ms)
+✔ resource text explicit UUID transport, exact same body after read-first retry (33.3595ms)
+✔ resource link explicit UUID transport, exact same body after read-first retry (1.7857ms)
+✔ resource image explicit UUID transport, exact same body after read-first retry (2.569ms)
+✔ settlement committed never sends automatically, including missing upload bytes (0.4935ms)
+✔ settlement committed_removed never sends automatically, including missing upload bytes (0.2055ms)
+✔ settlement not_found never sends automatically, including missing upload bytes (0.2455ms)
+✔ a denied operation read cannot authorize resend (0.8466ms)
+✔ a unavailable operation read cannot authorize resend (0.2988ms)
+✔ a wrong_id operation read cannot authorize resend (0.3957ms)
+✔ a stale operation read cannot authorize resend (0.2043ms)
+✔ actual create callback journals full type/payload before explicit keyed send (227.6744ms)
+✔ removed detail settles without inaccessible placement read; 404 is never deletion (0.3222ms)
+✔ a concurrent removal between not_found and retry is reported as removed (2.2525ms)
+✔ Verse Restore recovery read then no send (21.1318ms)
+✔ Verse Restore recovery read then explicit same-body retry (10.8667ms)
+✔ Leave uncertainty resends original body; already-left settles without replacing it (21.5431ms)
+✔ lost visual upload settles from changed pending slot: checking (27.5425ms)
+✔ lost visual upload settles from changed pending slot: awaiting_review (34.0776ms)
+✔ lost visual upload settles from changed pending slot: refused (21.5366ms)
+✔ first MEDIA_ADMISSION_UNAVAILABLE: journal/File retained, no new-key upload (239.5685ms)
+✔ first MEDIA_ADMISSION_STATE_UNAVAILABLE: journal/File retained, no new-key upload (75.2204ms)
+✔ first NEW_UNKNOWN_CODE: journal/File retained, no new-key upload (57.6367ms)
+✔ not queued read only preserves key/payload/File (3.0258ms)
+✔ not queued explicit retry preserves key/payload/File (2.0712ms)
+✔ not queued without bytes never resends, offers the existing stored resource (0.8404ms)
+✔ held admission queued is never plain saved (0.8056ms)
+✔ held admission decided is never plain saved (0.5881ms)
+✔ held admission withdrawn is never plain saved (0.6587ms)
+✔ held admission future is never plain saved (0.9596ms)
+✔ settlement placement not attached passes full projection (2.6106ms)
+✔ settlement placement unknown passes full projection (1.0348ms)
+✔ retry MEDIA_ADMISSION_UNAVAILABLE remains recoverable (1.6198ms)
+✔ retry MEDIA_ADMISSION_STATE_UNAVAILABLE remains recoverable (0.8776ms)
+✔ read 403 never resends (1.6718ms)
+✔ read 404 never resends (0.2898ms)
+✔ 403 actual page: draft durable before settlement (46.5765ms)
+✔ 403 actual page: draft failure retains journal (53.5432ms)
+✔ stored upload without File: draft durable before item opens (34.3875ms)
+✔ stored upload without File: draft failure retains operation (27.5556ms)
+✔ setup badge counts remaining, never completion records (2.5938ms)
+✔ unknown setup is not a count: null (0.2629ms)
+✔ unknown setup is not a count: undefined (0.1558ms)
+✔ unknown setup is not a count: {} (0.1536ms)
+✔ unknown setup is not a count: {"total":5,"done":2,"remaining":-1,"unknown":1,"steps":[]} (0.2004ms)
+✔ unknown setup is not a count: {"total":5,"done":2,"remaining":"2","unknown":1,"steps":[]} (0.1524ms)
+✔ no invented count from old API completions (0.7671ms)
+✔ moderator receives no setup even with stray summary (0.2636ms)
+✔ unknown setup does not become remaining (0.3414ms)
+✔ reader serializer metrics keep not-applicable separate (0.5917ms)
+✔ reader About uses its compiled projection, no recipe boilerplate (0.5916ms)
+✔ reader/owner information exposure (0.8024ms)
+✔ reader/mod information exposure (0.1809ms)
+✔ reader/member information exposure (0.1889ms)
+✔ reader/visitor information exposure (0.1294ms)
+✔ reader real command setup and About are reachable (5.4139ms)
+✔ channel_hub serializer metrics keep not-applicable separate (0.082ms)
+✖ channel_hub About uses its compiled projection, no recipe boilerplate (1.2181ms)
+✔ channel_hub/owner information exposure (0.166ms)
+✔ channel_hub/mod information exposure (0.0986ms)
+✔ channel_hub/member information exposure (0.1216ms)
+✔ channel_hub/visitor information exposure (0.1081ms)
+✔ channel_hub real command setup and About are reachable (1.4481ms)
+✔ showcase_wall serializer metrics keep not-applicable separate (0.0655ms)
+✔ showcase_wall About uses its compiled projection, no recipe boilerplate (0.0737ms)
+✔ showcase_wall/owner information exposure (0.1086ms)
+✔ showcase_wall/mod information exposure (0.113ms)
+✔ showcase_wall/member information exposure (0.0865ms)
+✔ showcase_wall/visitor information exposure (0.0763ms)
+✔ showcase_wall real command setup and About are reachable (0.8783ms)
+✔ Verse info opens About in the current panel (1.1618ms)
+✔ attention rows require value, capability AND an existing destination (1.415ms)
+✔ system and actorless legacy audit entries never appear as authored (0.4281ms)
+✔ Reader identity 400 refusal keeps independent results and draft (209.6778ms)
+✔ Reader identity 403 refusal keeps independent results and draft (75.6283ms)
+✔ Reader identity 422 refusal keeps independent results and draft (51.2642ms)
+✔ Main comment adapter confirmed: exact payload and truthful receipt (17.0465ms)
+✔ Main comment adapter 403: exact payload and truthful receipt (14.9015ms)
+✔ Main comment adapter 503: exact payload and truthful receipt (9.5128ms)
+ℹ tests 99
+ℹ suites 0
+ℹ pass 98
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1014.5605
+
+✖ failing tests:
+
+test at tests\contracts\verseCommandPanel.cp0607.test.mjs:31:3
+✖ channel_hub About uses its compiled projection, no recipe boilerplate (1.2181ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + null
+  - 'A place for careful conversations.'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp0607.test.mjs:31:92)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'A place for careful conversations.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

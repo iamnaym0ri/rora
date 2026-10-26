@@ -36,11 +36,12 @@ export default function ShowcasePhoneFrame({ model, emitIntent, layoutId }) {
   // Back steps one page toward the wall and stops there: Exit Verse in the
   // Command Panel is the only way out (owner, 23 Oct). A public wall has no
   // panel, so its Back still returns to Main.
-  const atHome = atRoot && !model.isPublic;
+  const atHome = atRoot && !model.isPublic && !model.panelOrigin;
   const back = () => {
     if (model.composer) model.closeCompose();
     else if (model.workId) model.backToWall();
     else if (model.seriesKey !== 'all') model.selectSeries(null);
+    else if (model.panelOrigin) model.returnToPanel();
     else if (!atRoot) model.goSection('wall');
     else if (model.isPublic) navigate('/main');
   };
@@ -50,7 +51,7 @@ export default function ShowcasePhoneFrame({ model, emitIntent, layoutId }) {
   // offers All rooms here, at the Command Panel button's height.
   const room = layoutId === SHOWCASE_LAYOUT.PROMENADE && model.section === 'series' && model.seriesKey !== 'all' && !model.workId && !model.composer;
   return <header className="sw-phone-chrome">
-    {(model.isPublic || !atRoot) && <button type="button" className="sw-phone-back" aria-label={atRoot ? 'Back to Main' : 'Back'} onClick={back}><ChevronLeft size={28} strokeWidth={2} aria-hidden="true" /></button>}
+    {(model.isPublic || !atRoot || model.panelOrigin) && <button type="button" className="sw-phone-back" aria-label={!model.composer && !model.workId && model.seriesKey === 'all' && model.panelOrigin ? 'Back to Command Panel' : atRoot ? 'Back to Main' : 'Back'} onClick={back}><ChevronLeft size={28} strokeWidth={2} aria-hidden="true" /></button>}
     <span className="sw-phone-title">{model.verseName}</span>
     {room && <button type="button" className="sw-phone-pill" onClick={() => model.selectSeries(null)}><Layers size={18} aria-hidden="true" />All rooms</button>}
     <WorkOptions model={model} />

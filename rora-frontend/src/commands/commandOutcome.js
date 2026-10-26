@@ -55,11 +55,13 @@ export function commandOutcome({ response, error, navigated = false, message = '
         reason: outcome.reason, message: `${saved.join('. ') || 'The main change was saved'}. ${[...missing, ...unknown].join('. ') || 'A dependent change did not finish'}.` }), outcomeState: 'partial' };
     }
     if (body.admission?.state === 'withdrawn') return { ...completed({ message: 'This upload was withdrawn. Others cannot see it. Nothing was resent.' }), outcomeState: 'confirmed' };
-    if (body.admission?.state === 'decided' && body.resource?.moderationStatus !== 'clean') return { ...accepted({ message: 'This upload was not accepted. Others cannot see it.' }), outcomeState: 'pending_review' };
+    if (body.admission?.state === 'decided' && body.resource?.moderationStatus !== 'clean') return invalid('refused_invalid', 'This upload was not accepted. Others cannot see it.');
     if (status === 202 || body.pending === true) {
       const admission = body._moderation?.admission || body.resource?._moderation?.admission;
-      return { ...accepted({ message: admission?.state === 'refused'
-        ? 'This upload was not accepted. Others cannot see it.'
+      const review = body._moderation?.review || body.resource?._moderation?.review;
+      if (admission?.state === 'refused') return invalid('refused_invalid', 'This upload was not accepted. Others cannot see it.');
+      return { ...accepted({ message: admission?.state === 'awaiting_review' || review?.stage === 'human'
+        ? 'Uploaded. Awaiting review before others can see it.'
         : body.admission?.state === 'queued' || admission?.state === 'checking' ? 'Uploaded. Being checked before others can see it.'
           : 'Uploaded. Awaiting review before others can see it.' }), outcomeState: 'pending_review' };
     }

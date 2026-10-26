@@ -5,8 +5,8 @@ import ReaderDialog from '../ReaderDialog.jsx';
 // Stage 2 (owner, 23 Oct): while a work is open on a phone, the Verse header
 // carries its Back, a bare chevron before the Verse title, and its Ink/Paper
 // switch, just before the Command Panel button. Both are the button's height.
-export function ReaderPhoneBack({ onBack }) {
-  return <button type="button" className="rd-phone-back" data-role="reader-work-back" aria-label="Back" onClick={onBack}>
+export function ReaderPhoneBack({ onBack, label = 'Back' }) {
+  return <button type="button" className="rd-phone-back" data-role="reader-work-back" aria-label={label} onClick={onBack}>
     <ChevronLeft size={28} strokeWidth={2} aria-hidden="true" />
   </button>;
 }

@@ -1,3 +1,4 @@
+import { verseDescription } from '../../commands/commandInformation.js';
 import CommandVerseLifecyclePage from '../../commands/pages/CommandVerseLifecyclePage.jsx';
 import useCommandOperation from '../../commands/pages/useCommandOperation.js';
 import { commandOutcome } from '../../commands/commandOutcome.js';
@@ -60,12 +61,7 @@ function verseFacts({ verseName, rawPayload, verseManifest, ownerUserId, memberC
   const resolvedCount = Number(verse.member_count ?? memberCount);
   return {
     name: firstText(verse.name, rawPayload?.name, verseName) || "This Verse",
-    description: firstText(
-      verse.description,
-      verse.builder_config?.description,
-      recipe.summary,
-      recipe.description,
-    ),
+    description: verseDescription(rawPayload, verseManifest),
     recipe: firstText(recipe.userFacingName, recipe.displayName, recipe.label, recipe.key),
     visibility: firstText(verse.visibility, rawPayload?.visibility, verseManifest?.privacy),
     owner: firstText(owner?.display_name, owner?.displayName, owner?.username),
@@ -75,7 +71,7 @@ function verseFacts({ verseName, rawPayload, verseManifest, ownerUserId, memberC
 
 function roleLabel(actor) {
   if (actor?.roleIsCustom) {
-    return actor.customRoles?.find((role) => role.id === actor.role)?.label || words(actor.role);
+    return actor.customRoles?.find((role) => role.id === actor.role)?.name || actor.customRoles?.find((role) => role.id === actor.role)?.label || "Custom role";
   }
   return words(actor?.role || "member");
 }
@@ -197,7 +193,7 @@ function MemberCapabilities({ actor }) {
           {capabilities.map((key) => (
             <li key={key}>
               <BadgeCheck size={16} strokeWidth={1.8} aria-hidden="true" />
-              <span>{CAPABILITY_DESCRIPTORS[key].label}</span>
+              <span>{CAPABILITY_DESCRIPTORS[key]?.label || "Additional Verse permission"}</span>
             </li>
           ))}
         </ul>
@@ -348,4 +344,14 @@ export function CommandPanelAudienceHomeSection({
 export function CommandPanelVerseLifecycleControl({ actor }) {
   const { verseId, verseName } = useVerse();
   return <CommandVerseLifecyclePage verseId={verseId} verseName={verseName} actor={actor} />;
+}
+
+export function CommandPanelAboutSection({ actor }) {
+  const { verseName, rawPayload, verseManifest, ownerUserId, memberCount, userSubAccount } = useVerse();
+  const facts = verseFacts({ verseName, rawPayload, verseManifest, ownerUserId, memberCount });
+  return <div className="v-command-panel-audience" data-role="command-panel-about">
+    <VerseIdentity facts={facts} />
+    {actor?.isInsider && <><MemberIdentity actor={actor} userSubAccount={userSubAccount} /><MemberCapabilities actor={actor} /></>}
+    {!actor?.isInsider && <p className="cp-task-description">You’re visiting. Only public information is shown here.</p>}
+  </div>;
 }

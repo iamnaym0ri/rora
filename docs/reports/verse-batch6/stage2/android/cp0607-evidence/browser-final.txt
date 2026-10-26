@@ -1,0 +1,93 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=cp0607 run-code --filename tests/visual/verse-cp0607-family.mjs
+### Result
+{"checks":["reader-overview","reader-setup","reader-insights","reader-visitor-about","channel_hub-overview","channel_hub-setup","channel_hub-insights","channel_hub-visitor-about","showcase_wall-overview","showcase_wall-setup","showcase_wall-insights","showcase_wall-visitor-about","custom-no-analytics","health-stale","health-technical","authored-activity","technical-activity","hub-rooms","hub-channel-saved","showcase-panel-return","comments-status-first","reader-insights-unavailable-100","showcase_wall-logs-empty-100","channel_hub-setup-old-100","reader-about-long-200","channel_hub-recipe-normal-130","showcase_wall-insights-denied-200"],"errors":[],"proof":"browser fixtures, not physical phone; origin harness does not certify recipe writes"}
+### Ran Playwright code
+```js
+await (async page => {
+  const out = 'C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp0607-evidence';
+  const errors = [], checks = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const open = async params => { await page.goto(`http://127.0.0.1:4197/?reset=1&${params}`); await page.locator('[data-role=command-panel]').waitFor(); };
+  const capture = async name => {
+    await page.screenshot({ path: `${out}/${name}.png` });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+    if (overflow) throw new Error(`${name}: viewport overflow`);
+    checks.push(name);
+  };
+  for (const recipe of ['reader','channel_hub','showcase_wall']) {
+    await open(`recipe=${recipe}&page=overview`);
+    await page.getByRole('heading', { name: 'Needs your attention' }).waitFor();
+    await capture(`${recipe}-overview`);
+    await page.getByRole('button', { name: /^Setup steps left/ }).click();
+    await page.getByRole('heading', { name: 'Setup', exact: true }).waitFor();
+    const actual = await page.evaluate(() => window.__CP0607_FIXTURE__.recipeState.setup_summary);
+    if (!await page.getByText(`${actual.done} of ${actual.total} complete · ${actual.remaining} remaining · ${actual.unknown} not checked`, { exact: true }).isVisible()) throw new Error('Setup wrong total');
+    if (await page.locator('[data-task-state=unknown]').count() !== 1) throw new Error('Unknown setup folded into todo');
+    await capture(`${recipe}-setup`);
+    await open(`recipe=${recipe}&page=insights`);
+    await page.locator('[data-role=telemetry-metric]').first().waitFor();
+    if (recipe !== 'channel_hub' && await page.locator('[data-metric-key="platform.posts.total"]').count()) throw new Error('N/A shown');
+    await capture(`${recipe}-insights`);
+    await open(`recipe=${recipe}&page=about&tier=visitor`);
+    await page.getByText('A place for careful conversations.', { exact: true }).waitFor();
+    const reads = await page.evaluate(() => window.__CP0607_FIXTURE__.requests);
+    if (reads.some(row => /telemetry|audit|members|engagement-settings/.test(row.url))) throw new Error('Visitor privileged read');
+    await capture(`${recipe}-visitor-about`);
+  }
+  await open('page=overview&tier=noAnalytics');
+  await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
+  if ((await page.evaluate(() => window.__CP0607_FIXTURE__.requests)).some(row => /operational-telemetry$/.test(row.url))) throw new Error('No-analytics role fetched metrics');
+  await capture('custom-no-analytics');
+  await open('page=diagnostics&variant=normal');
+  await page.locator('[data-role=health-verdict]').waitFor();
+  if (await page.locator('[data-role=health-verdict]').getAttribute('data-health-tone') === 'good') throw new Error('Stale healthy');
+  await capture('health-stale');
+  await page.getByText('Technical details', { exact: true }).click();
+  await capture('health-technical');
+  await open('page=logs');
+  await page.getByText('Updated the Verse description', { exact: true }).waitFor();
+  if (await page.getByText('Recipe configuration checked', { exact: true }).count()) throw new Error('System event on authored page');
+  await capture('authored-activity');
+  await page.getByRole('button', { name: /Technical activity System checks/ }).click();
+  await page.getByText('Recipe configuration checked', { exact: true }).waitFor();
+  await capture('technical-activity');
+  await page.locator('.cp-task-heading').getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByText('Updated the Verse description', { exact: true }).waitFor();
+  await open('page=recipe&recipe=channel_hub');
+  await page.getByRole('heading', { name: 'Rooms and channels', exact: true }).waitFor();
+  if (await page.evaluate(() => ['INPUT','TEXTAREA'].includes(document.activeElement.tagName))) throw new Error('Automatic keyboard focus');
+  await capture('hub-rooms');
+  await page.getByRole('button', { name: /^#general / }).click();
+  await page.getByRole('textbox', { name: 'Channel name' }).fill('edited-channel');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByText(/Saved\./).first().waitFor();
+  const saved = await page.evaluate(() => window.__CP0607_FIXTURE__);
+  if (!saved.requests.some(row => row.method === 'patch' && row.url.endsWith('/channels/20') && row.body.name === 'edited-channel')) throw new Error('Wrong edit subject');
+  await capture('hub-channel-saved');
+  await page.getByRole('button', { name: 'Back to Command Panel', exact: true }).click();
+  await page.getByRole('button', { name: /^#edited-channel / }).waitFor();
+  await open('page=recipe&recipe=showcase_wall');
+  await page.getByRole('button', { name: /^Edit wall statement/ }).click();
+  await page.getByRole('heading', { name: 'edit-statement', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Back to panel' }).click();
+  await page.getByRole('button', { name: /^Edit wall statement/ }).waitFor();
+  await capture('showcase-panel-return');
+  await open('page=overview&variant=lost');
+  await page.getByRole('checkbox', { name: 'Require Verse membership' }).click();
+  await page.getByRole('button', { name: 'Check current setting' }).click();
+  await page.getByText('Confirmed from the current setting.', { exact: true }).waitFor();
+  if ((await page.evaluate(() => window.__CP0607_FIXTURE__.requests)).filter(row => row.method === 'patch').length !== 1) throw new Error('Blind comment resend');
+  await capture('comments-status-first');
+  for (const [recipe, view, variant, tier, scale] of [['reader','insights','unavailable','owner',100],['showcase_wall','logs','empty','owner',100],['channel_hub','setup','old','owner',100],['reader','about','long','owner',200],['channel_hub','recipe','normal','mod',130],['showcase_wall','insights','denied','owner',200]]) {
+    await open(`recipe=${recipe}&page=${view}&variant=${variant}&tier=${tier}&scale=${scale}`);
+    await page.locator('.v-command-panel-body').waitFor();
+    await capture(`${recipe}-${view}-${variant}-${scale}`);
+  }
+  if (errors.length) throw new Error(JSON.stringify(errors));
+  return { checks, errors, proof: 'browser fixtures, not physical phone; origin harness does not certify recipe writes' };
+}
+)(page);
+```
+### Events
+- New console entries: .playwright-cli\console-2026-10-26T22-40-54-708Z.log#L44-L66

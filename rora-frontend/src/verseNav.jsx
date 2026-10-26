@@ -3767,17 +3767,9 @@ export default function VerseNav() {
         }
 
         case "OPEN_VERSE_INFO": {
-          // Defer to settings route for now — verse info lives there.
-          //
-          // A manifest with no `settings` route made this a pure silent no-op:
-          // the panel closed and nothing moved. A missing route is now reported
-          // as `unavailable`, which is what it has always been.
-          if (!hasRoute("settings")) {
-            return unavailable(COMMAND_REASON.ROUTE_ABSENT,
-              "This Verse has no settings surface, so there is nothing to show.");
-          }
-          nav("settings", { overlayOverride: null });
-          return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
+          if (typeof intent.onPanelNavigate === 'function') intent.onPanelNavigate({ initialSection: 'about' });
+          else patchState({ overlayOverride: { type: 'actionSheet', props: { sheet: 'commandPanel', payload: { initialSection: 'about' }, title: 'Command Panel' } } });
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         case "OPEN_ACCESS_REQUESTS_SHEET": {
