@@ -26,6 +26,7 @@ const refusalCopy = {
 };
 const partialLabels = {
   resource_created: 'Saved in the library', requested_placement_attached: 'Placement not attached',
+  media_check_queued: 'The upload check has not started',
   removed_role_cleared_from_holders: 'Some member roles still need updating',
 };
 export function commandOutcome({ response, error, navigated = false, message = 'Saved.', now = Date.now() } = {}) {
@@ -35,6 +36,12 @@ export function commandOutcome({ response, error, navigated = false, message = '
   const status = Number(answer?.status || 0);
   const reason = body.reason || body.code || null;
   const invalid = (outcomeState, text) => ({ ...failed(reason || outcomeState, text), outcomeState });
+  if (status === 503 && body.details?.committed === true && body.details?.held === true
+    && ['MEDIA_ADMISSION_UNAVAILABLE', 'MEDIA_ADMISSION_STATE_UNAVAILABLE'].includes(body.code)) {
+    return invalid('uncertain', body.code === 'MEDIA_ADMISSION_UNAVAILABLE'
+      ? 'The file is stored and held, but its check has not started. Check its status, then retry the same upload.'
+      : 'The file is stored and held. We couldn’t confirm its check. Check its status again before retrying.');
+  }
   if (!answer || status >= 500 && !(status === 503 && body.code)) {
     return invalid('uncertain', 'We couldn’t confirm this change. Keep your input and check its status before trying again.');
   }
@@ -43,14 +50,17 @@ export function commandOutcome({ response, error, navigated = false, message = '
       const outcome = body.outcome;
       const saved = (outcome.applied || []).map(key => partialLabels[key] || 'The main change was saved');
       const missing = (outcome.notApplied || []).map(key => partialLabels[key] || 'A dependent change did not finish');
+      const unknown = (outcome.unknown || []).map(key => key === 'requested_placement_attached' ? 'We couldn’t confirm the placement' : 'We couldn’t confirm a dependent change');
       return { ...partiallyApplied({ applied: outcome.applied, notApplied: outcome.notApplied,
-        reason: outcome.reason, message: `${saved.join('. ') || 'The main change was saved'}. ${missing.join('. ') || 'A dependent change did not finish'}.` }), outcomeState: 'partial' };
+        reason: outcome.reason, message: `${saved.join('. ') || 'The main change was saved'}. ${[...missing, ...unknown].join('. ') || 'A dependent change did not finish'}.` }), outcomeState: 'partial' };
     }
+    if (body.admission?.state === 'withdrawn') return { ...completed({ message: 'This upload was withdrawn. Others cannot see it. Nothing was resent.' }), outcomeState: 'confirmed' };
+    if (body.admission?.state === 'decided' && body.resource?.moderationStatus !== 'clean') return { ...accepted({ message: 'This upload was not accepted. Others cannot see it.' }), outcomeState: 'pending_review' };
     if (status === 202 || body.pending === true) {
       const admission = body._moderation?.admission || body.resource?._moderation?.admission;
       return { ...accepted({ message: admission?.state === 'refused'
         ? 'This upload was not accepted. Others cannot see it.'
-        : admission?.state === 'checking' ? 'Uploaded. Being checked before others can see it.'
+        : body.admission?.state === 'queued' || admission?.state === 'checking' ? 'Uploaded. Being checked before others can see it.'
           : 'Uploaded. Awaiting review before others can see it.' }), outcomeState: 'pending_review' };
     }
     if (body.available === false) return { ...unavailable(reason || 'dependency_down', 'This is not available right now.'), outcomeState: 'unavailable' };

@@ -84,7 +84,18 @@ axios.defaults.adapter = async config => {
   }
   if (url.includes('/resources/operations/')) {
     const id = url.split('/').at(-1), resource = operationResults.get(id);
-    return ok({ ok: true, operation: { id, state: resource ? resource.status === 'deleted' ? 'committed_removed' : 'committed' : 'not_found', resource } });
+    if (variant === 'refused-read') return reply('resources.operation.refused-permission');
+    if (variant === 'missing-access') fail(404, { code: 'NOT_FOUND' });
+    if (['admission-failed', 'admission-state', 'admission-retry-failed'].includes(variant) && resource) {
+      const result = wire('resources.operation.not-queued').body; result.operation.id = id;
+      return ok(result);
+    }
+    if (['partial-read', 'placement-unknown'].includes(variant) && resource) {
+      const result = wire('resources.operation.committed-partial').body; result.operation.id = id;
+      if (variant === 'placement-unknown') { result.operation.links = null; result.operation.outcome.notApplied = []; result.operation.outcome.unknown = ['requested_placement_attached']; }
+      return ok(result);
+    }
+    return ok({ ok: true, operation: { id, state: resource ? resource.status === 'deleted' ? 'committed_removed' : 'committed' : 'not_found', resource, ...(resource?.moderationStatus === 'pending' ? { admission: { state: 'queued' }, pending: true } : {}) } });
   }
   if (url.endsWith('/resources')) {
     if (method === 'get') {
@@ -95,13 +106,25 @@ axios.defaults.adapter = async config => {
     }
     if (!manager) fail(403, { code: 'FORBIDDEN' });
     if (variant === 'missing-create' && !lostOnce) lost();
+    if (operationResults.has(operationId) && variant.startsWith('admission-')) {
+      if (variant === 'admission-retry-failed') return reply('resources.create.admission-unavailable');
+      data.pending = [wire('resources.create.replayed-requeued').body.resource];
+      return reply('resources.create.replayed-requeued');
+    }
     if (operationResults.has(operationId)) return ok({ ok: true, replayed: true, resource: operationResults.get(operationId) });
+    if (body.file && variant.startsWith('admission-')) {
+      const result = wire('resources.operation.not-queued').body.operation.resource;
+      operationResults.set(operationId, result); data.pending.push(result); data.resources.unshift(result);
+      const failure = wire('resources.create.admission-unavailable');
+      if (variant === 'admission-state') failure.body.code = 'MEDIA_ADMISSION_STATE_UNAVAILABLE';
+      fail(failure.status, failure.body);
+    }
     if (body.file) { const result = wire('resources.create.image.pending-review'); data.pending.push(result.body.resource); operationResults.set(operationId, result.body.resource);
       if (variant === 'unknown-create' && !lostOnce) lost(); return ok(result.body, result.status); }
     const resource = { ...template, id: String(100 + data.resources.length), resourceType: body.resource_type, title: body.title, description: body.description, visibility: body.visibility, url: body.url, status: 'active' };
     data.resources.unshift(resource); operationResults.set(operationId, resource);
     if (variant === 'removed-create') resource.status = 'deleted';
-    if (['unknown-create', 'removed-create'].includes(variant) && !lostOnce) lost();
+    if (['unknown-create', 'removed-create', 'partial-read', 'placement-unknown', 'refused-read', 'missing-access'].includes(variant) && !lostOnce) lost();
     return ok({ ok: true, resource, changedScopes: [{ scopeType: 'verse', scopeId: null }] });
   }
   const resourceId = url.match(/\/resources\/([^/]+)/)?.[1], item = data.resources.find(item => item.id === resourceId);
@@ -132,7 +155,7 @@ function Fixture() {
   const ResourcePage = q.has('before') ? BeforeResources : Resources;
   return <AuthContext.Provider value={{ user: { id: account } }}><VerseContext.Provider value={{ verseId: 71, verseName: 'Fixture community', verseRuntime: { userId: account }, verseActor: actor, currentUserRole: actor.role, ownerUserId, userSubAccount: { user_id: account, membership: { status: 'active', role: actor.role } }, rawPayload: { verse: { name: 'Fixture community', governance: { roles: custom } } }, routeState: {}, applyVerseUpdate: () => {}, emitIntent: intent => proof.requests.push({ intent }) }}><CommandPageGuard.Provider value={guard}>
     <div className="cp-review-controls"><details><summary>CP-05 isolated fixture</summary>{['resources','appearance','lifecycle','services','member'].map(value => <button key={value} onClick={() => { if (!guard.current?.()) setPage(value); }}>{value}</button>)}
-      {Object.entries({ Reader: '', Hub: 'recipe=hub', Showcase: 'recipe=showcase', 'Large text': 'scale=200', '130% text': 'scale=130', 'Create lost': 'variant=unknown-create', 'Create missing': 'variant=missing-create', 'Create removed': 'variant=removed-create', 'Remove lost': 'variant=unknown-delete', 'Archive lost': 'variant=unknown-archive', 'Restore lost': 'variant=unknown-restore', 'Visual lost': 'page=appearance&variant=unknown-visual', 'Verse Restore lost': 'page=lifecycle&variant=unknown-verse-restore', 'Leave lost': 'page=member&tier=member&variant=unknown-leave', 'CP04 corrections': 'family=cp04' }).map(([label, params]) => <a key={label} style={{ display: 'inline-block', padding: 12 }} href={`?reset=1&${params}`}>{label}</a>)}
+      {Object.entries({ Reader: '', Hub: 'recipe=hub', Showcase: 'recipe=showcase', 'Large text': 'scale=200', '130% text': 'scale=130', 'Create lost': 'variant=unknown-create', 'Create missing': 'variant=missing-create', 'Create removed': 'variant=removed-create', 'Remove lost': 'variant=unknown-delete', 'Archive lost': 'variant=unknown-archive', 'Restore lost': 'variant=unknown-restore', 'Visual lost': 'page=appearance&variant=unknown-visual', 'Verse Restore lost': 'page=lifecycle&variant=unknown-verse-restore', 'Leave lost': 'page=member&tier=member&variant=unknown-leave', 'CP04 corrections': 'family=cp04', 'Stored held': 'variant=admission-failed', 'Check unknown': 'variant=admission-state', 'Retry unavailable': 'variant=admission-retry-failed', 'Partial placement': 'variant=partial-read', 'Placement unknown': 'variant=placement-unknown', 'Access refused': 'variant=refused-read', 'Access hidden': 'variant=missing-access' }).map(([label, params]) => <a key={label} style={{ display: 'inline-block', padding: 12 }} href={`?reset=1&${params}`}>{label}</a>)}
     </details></div>
     <main ref={viewport} className="cp-prototype" data-keyboard={keyboard.keyboardOpen ? 'true' : 'false'} data-recipe={recipe} style={{ fontSize: q.get('scale') === '200' ? 32 : q.get('scale') === '130' ? 20.8 : 16 }}>
       <header className="cp-prototype-shell"><button aria-label="Back" onClick={() => { if (!guard.current?.()) setPage('resources'); }}>‹</button><strong>Command Panel</strong><span>&gt;_</span></header>

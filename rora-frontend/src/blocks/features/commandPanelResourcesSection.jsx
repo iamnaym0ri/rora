@@ -417,7 +417,7 @@ export default function CommandPanelResourcesSection({
       await operation.settle();
       return result;
     } catch (error) {
-      if (commandOutcome({ error }).outcomeState !== 'uncertain') await operation.settle();
+      if (!(action === 'create' && error.response?.status >= 500) && commandOutcome({ error }).outcomeState !== 'uncertain') await operation.settle();
       throw error;
     }
   };
@@ -438,8 +438,19 @@ export default function CommandPanelResourcesSection({
         const result = await recoverResourceAddition({ api: verseResourcesClient, verseId, pending, heldFile: heldFile.current, retry: retry === true, live: operation.live });
         if (!operation.live() || result.state === 'stale') return;
         if (result.state === 'settled') { await operation.settle(pending.operationId); await finishAddition(result.result, result.message); }
+        else if (result.state === 'refused_permission') {
+          if (!await draftRecovery.persist(pending.body)) { setFormError('Your access has changed. Keep this screen open: the text could not be saved as a draft. Nothing was resent.'); return; }
+          await operation.settle(pending.operationId);
+          setMode(null); heldFile.current = null;
+          await loadResources();
+          setOperationNotice({ tone: 'warning', outcomeState: 'refused_permission', message: result.message }); setFormError('');
+        }
         else if (result.state === 'removed') { await operation.settle(pending.operationId); setMode(null); setForm(newForm('link')); setOperationNotice({ tone: 'warning', message: result.message }); setFormError(''); heldFile.current = null; }
-        else { setRetryState(result.state); setFormError(result.message); }
+        else {
+          if (result.state === 'inaccessible') await loadResources();
+          if (result.state === 'stored_no_file') await operation.checkpoint({ ...pending, resourceId: result.resourceId });
+          setRetryState(result.state); setFormError(result.message);
+        }
         return;
       }
       if (!pending.resourceId) { setFormError('This older pending addition has no recovery identity. Nothing was resent.'); return; }
@@ -452,7 +463,11 @@ export default function CommandPanelResourcesSection({
         setFormError(''); setEditOpen(false); setOperationNotice({ tone: 'success', message: pending.action === 'delete' ? 'Removal from the library is confirmed. File cleanup could not be confirmed.' : 'The saved resource matches your change.' });
         await loadResources(); notifyResourceChanged();
       } else setFormError('The saved resource does not confirm this change. Nothing was resent.');
-    } catch (error) { setFormError(retry === true ? commandOutcome({ error }).message : 'The change could not be checked. Nothing was resent.'); }
+    } catch (error) {
+      const outcome = commandOutcome({ error });
+      setFormError(error.response?.data?.details?.committed === true && outcome.outcomeState === 'uncertain'
+        ? outcome.message : 'We couldn’t confirm this change. Nothing further was resent. Check its status again.');
+    }
     finally { setBusy(false); }
   };
   const keepRecoveryDraft = async () => {
@@ -511,7 +526,8 @@ export default function CommandPanelResourcesSection({
       });
       await finishAddition(result);
     } catch (error) {
-      setFormError(commandOutcome({ error }).message);
+      setFormError(error.response?.status >= 500 && commandOutcome({ error }).outcomeState !== 'uncertain'
+        ? 'We couldn’t confirm this addition. Keep your input and check its status before retrying.' : commandOutcome({ error }).message);
     } finally {
       setBusy(false);
     }
@@ -1037,6 +1053,12 @@ export default function CommandPanelResourcesSection({
       {operation.pending && operation.pending.phase !== 'draft_only' && <div ref={recoveryNotice} role="status"><p>{formError || 'This change is unconfirmed. Check its status before another change.'}</p><button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={() => checkPending(false)}>Check saved resource</button>
         {retryState === 'retry' && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={() => checkPending(true)}>Retry same addition</button>}
         {retryState === 'missing_file' && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={keepRecoveryDraft}>Keep text as a draft</button>}
+        {retryState === 'stored_no_file' && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={async () => {
+          const pending = operation.current();
+          if (!pending?.resourceId || !await operation.settle(pending.operationId)) return;
+          setMode(null); setForm(newForm('link')); setSelectedId(String(pending.resourceId));
+          setOperationNotice({ tone: 'warning', message: 'This upload is stored and held. Its check has not started. Remove it here if you no longer want it.' }); setFormError(''); setRetryState(null);
+        }}>Open saved upload</button>}
       </div>}
       {(!mode && recoveredDraft || operation.pending?.phase === 'draft_only') && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={async () => {
         const body = recoveredDraft || operation.pending.body;
@@ -1137,7 +1159,7 @@ export default function CommandPanelResourcesSection({
         {pendingMineState === "partial" && <p role="status">The review status couldn’t be loaded. Try again to check its progress.</p>}
         {pendingMine.map(item => <div key={item.id} className="v-command-panel-resource-row">
           <strong>{item.title || "Untitled upload"}</strong>
-          <span>{!item._moderation && pendingMineState === "partial" ? "Review status unavailable" : item._moderation?.admission?.state === "refused" ? "Not accepted" : item._moderation?.admission?.state === "checking" ? "Being checked" : "Awaiting review"}</span>
+          <span>{!item._moderation ? "Check status unavailable" : item._moderation?.admission?.state === "refused" ? "Not accepted" : item._moderation?.admission?.state === "checking" ? "Being checked" : "Awaiting review"}</span>
         </div>)}
       </section>}
 

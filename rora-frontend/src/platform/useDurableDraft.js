@@ -28,13 +28,15 @@ export function useDurableDraft(scope, initial, { accountId, encode = identity, 
     setEntry(updated);
     const unavailable = 'This draft cannot be saved on this device. Keep this screen open or copy your text.';
     const type = typeof storageType === 'function' ? storageType(value) : storageType;
-    if (account && key && !recoveryStore.put(account, key, encode(value), type)) setNotice(unavailable);
+    const stored = !!(account && key && recoveryStore.put(account, key, encode(value), type));
+    if (account && key && !stored) setNotice(unavailable);
     else {
       setNotice('');
       if (account && key) void recoveryStore.flush().then(saved => {
         if (!saved && liveRef.current?.() && entryRef.current.account === account && entryRef.current.key === key) setNotice(unavailable);
       });
     }
+    return stored;
   }, [account, key, encode, storageType]);
   const discard = useCallback(() => {
     if (!liveRef.current?.() || entryRef.current.key !== key || entryRef.current.account !== account) return;
@@ -43,5 +45,10 @@ export function useDurableDraft(scope, initial, { accountId, encode = identity, 
     entryRef.current = updated;
     setEntry(updated);
   }, [account, key]);
-  return [current.value, set, { discard, notice, hasSaved: recoveryStore.get(account, key) !== null }];
+  // A surface may release an operation only after its replacement draft is durable.
+  const persist = async value => {
+    if (!account || !key || !liveRef.current?.()) return false;
+    return set(value) === true && await recoveryStore.flush() && liveRef.current?.();
+  };
+  return [current.value, set, { discard, persist, notice, hasSaved: recoveryStore.get(account, key) !== null }];
 }
