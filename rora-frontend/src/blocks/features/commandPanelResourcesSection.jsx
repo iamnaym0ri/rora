@@ -478,6 +478,17 @@ export default function CommandPanelResourcesSection({
     setFormError('The text is kept. Reopen this draft and choose the file again.');
     setRetryState(null);
   };
+  const openStoredUpload = async () => {
+    const pending = operation.current();
+    if (busy || !pending?.resourceId) return;
+    if (!await draftRecovery.persist(pending.body)) {
+      setFormError('The upload is stored and held. Keep this screen open: its text could not be saved as a draft. Nothing was resent.');
+      return;
+    }
+    if (!await operation.settle(pending.operationId)) return;
+    setMode(null); setForm(newForm('link')); setSelectedId(String(pending.resourceId));
+    setOperationNotice({ tone: 'warning', message: 'This upload is stored and held. Its check has not started. Remove it here if you no longer want it. Its text is kept as a draft.' }); setFormError(''); setRetryState(null);
+  };
   const setFormField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
@@ -1053,12 +1064,7 @@ export default function CommandPanelResourcesSection({
       {operation.pending && operation.pending.phase !== 'draft_only' && <div ref={recoveryNotice} role="status"><p>{formError || 'This change is unconfirmed. Check its status before another change.'}</p><button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={() => checkPending(false)}>Check saved resource</button>
         {retryState === 'retry' && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={() => checkPending(true)}>Retry same addition</button>}
         {retryState === 'missing_file' && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={keepRecoveryDraft}>Keep text as a draft</button>}
-        {retryState === 'stored_no_file' && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={async () => {
-          const pending = operation.current();
-          if (!pending?.resourceId || !await operation.settle(pending.operationId)) return;
-          setMode(null); setForm(newForm('link')); setSelectedId(String(pending.resourceId));
-          setOperationNotice({ tone: 'warning', message: 'This upload is stored and held. Its check has not started. Remove it here if you no longer want it.' }); setFormError(''); setRetryState(null);
-        }}>Open saved upload</button>}
+        {retryState === 'stored_no_file' && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={openStoredUpload}>Open saved upload</button>}
       </div>}
       {(!mode && recoveredDraft || operation.pending?.phase === 'draft_only') && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={async () => {
         const body = recoveredDraft || operation.pending.body;

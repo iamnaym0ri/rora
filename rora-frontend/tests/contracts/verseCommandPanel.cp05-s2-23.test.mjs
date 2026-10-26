@@ -63,3 +63,14 @@ for(const durable of [true,false])test(`403 actual page: draft ${durable?'durabl
  if(durable){assert.deepEqual(order,['persist','settle','refresh']);assert.equal(store.state.notice.outcomeState,'refused_permission')}else assert.deepEqual(order,['persist']);
 });
 
+for(const durable of [true,false])test(`stored upload without File: draft ${durable?'durable before item opens':'failure retains operation'}`,async()=>{
+ const operation=operationHarness();await operation.begin({...pending,resourceId:301});
+ const store=stateStore(),order=[];const settle=operation.settle;
+ operation.settle=async()=>{order.push('settle');return settle()};
+ const open=sourceFunction('blocks/features/commandPanelResourcesSection.jsx','openStoredUpload',{operation,busy:false,
+  draftRecovery:{persist:async body=>{order.push('persist');assert.deepEqual(body,pending.body);return durable}},
+  setFormError:store.set('error'),setMode:noop,setForm:noop,newForm:()=>({}),setSelectedId:id=>order.push(`open:${id}`),setOperationNotice:store.set('notice'),setRetryState:noop});
+ await open();assert.equal(!!operation.current(),!durable);
+ if(durable){assert.deepEqual(order,['persist','settle','open:301']);assert.match(store.state.notice.message,/text is kept as a draft/)}else{assert.deepEqual(order,['persist']);assert.match(store.state.error,/could not be saved as a draft/)}
+});
+
