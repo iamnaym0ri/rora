@@ -1,0 +1,49 @@
+{
+  "proof": "P2/installed + C/artifact",
+  "artifacts": [
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp-inc1.apk",
+      "sha256": "770578d2f2a258984bb8a2e297a1fd8f8d604c6fd496361639dc951958e5f142",
+      "source": "3fdf8f52c8d57b1ac1ac8389818982e87aaf1bfd",
+      "hostname": "localhost",
+      "cp02FixturePresent": false
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp-inc1-fixture.apk",
+      "sha256": "383238e16e77b6aa1d3fd0b335e6e8e960c061c9ee2837a43748828d6faa151b",
+      "source": "2b39ee7e0ef52544e9dcbd3ff04ed478cf695c97",
+      "hostname": "b6-reader-fixture.local",
+      "cp02FixturePresent": true
+    }
+  ],
+  "sharedClientTree": "11ad77ca0995a7ddcda1a1e2ccd957245b490fde",
+  "accountIds": [
+    "30"
+  ],
+  "journalUnchanged": true,
+  "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+  "drafts": 0,
+  "pendingActions": 0,
+  "localStorageUnchanged": true,
+  "cookieChanges": [
+    {
+      "host": "api.rorasocial.com",
+      "name": "XSRF-TOKEN",
+      "unchanged": false
+    },
+    {
+      "host": "api.rorasocial.com",
+      "name": "connect.sid",
+      "unchanged": true
+    },
+    {
+      "host": "api.rorasocial.com",
+      "name": "rora_push_install",
+      "unchanged": true
+    }
+  ],
+  "sessionCookieUnchanged": true,
+  "note": "Only the XSRF cookie rotated during ordinary startup. No login/account switch. Fixture writes were memory-only on a separate origin.",
+  "ordinaryRoute": "/profile/mr.jj",
+  "phoneReleased": true
+}

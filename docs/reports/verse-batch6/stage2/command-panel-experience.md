@@ -348,3 +348,8 @@ Read as text only, per the brief. No kit launcher, installer or hook ran. Craft-
 ### Increment-1 result and disclosure bindings
 
 P01/P08/P11/P16/P23/P02 are connected in the test-only prototype using real page primitives, form renderer and Health verdict; their production family completion is still gated. Result C6-S2-RS, 409/422, ROLE_IN_USE, `role_removed`, pendingMine, q/cursor, changedScopes, summary.metrics, not_applicable and health.summary all have explicit consumers/tests. About, authored Activity, access workflows, archive/leave copy and recovery remain mapped to eeab1752 for later families. Existing captured fixtures are c00ed655 snapshots, while the latest refusal-reason list and archive correction are read from eeab1752 contracts/turn4.
+
+
+## Increment1 prototype review checkpoint — 26 Oct UTC
+
+The connected five-journey prototype now consumes the exact fb33769f S2-8 deltas and coordinator critique; see [round report](android/cp-increment1-round.md) for the current fixture/source boundary and A16 evidence. Current resource names match P14/O4; O15 Insights names remain mapped here for their design-gated family. No production endpoint is inferred from the synthetic role/report editor. UI-only state fixtures cover unavailable/unknown/denied/held-read failures; source contracts remain undeployed. CP04–07 pages and the full editor/return inventory still await DESIGN GATE PASSED. The prior source-bound map remains historical evidence, not a deployed-capability claim.

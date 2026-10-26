@@ -1,0 +1,13 @@
+(node:9772) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../rora-frontend/tests/contracts/windowsSourceLoader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+[rendering] the body receipt is persistent, accessible, and explicitly clearable
+    Error: spawnSync grep ENOENT
+    at Object.spawnSync (node:internal/child_process:1160:20)
+    at spawnSync (node:child_process:928:24)
+    at execFileSync (node:child_process:971:15)
+    at file:///C:/rw/main-b4/backend-logic/tests/commandPanelPhase8.contract.mjs:300:19
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async test (file:///C:/rw/main-b4/backend-logic/tests/commandPanelPhase8.contract.mjs:33:5)
+    at async file:///C:/rw/main-b4/backend-logic/tests/commandPanelPhase8.contract.mjs:285:1
+Command Panel Phase 8 contract — 407/408 passed

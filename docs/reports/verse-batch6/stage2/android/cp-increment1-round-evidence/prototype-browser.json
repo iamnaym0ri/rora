@@ -1,0 +1,587 @@
+{
+  "status": "pass",
+  "proof": "fixture/browser",
+  "journeys": 5,
+  "schemes": 3,
+  "captures": 64,
+  "errors": [],
+  "externalRequests": [],
+  "metrics": [
+    {
+      "name": "reader-overview",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-role-saved",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-report-resolved",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-resources-held",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-audience-picker",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BUTTON",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-narrowing-refused",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-health-stale",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-health-technical",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-member-about",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-visitor-about",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-normal",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-dense",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-empty",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-long",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-large130",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-large200",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-denied",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-unavailable",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-unknown",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-pending-unavailable",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-health-outage",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-overview",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-role-saved",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-report-resolved",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-resources-held",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-audience-picker",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BUTTON",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-narrowing-refused",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-health-stale",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-health-technical",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-member-about",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-visitor-about",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-normal",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-dense",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-empty",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-long",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-large130",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-large200",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-denied",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-unavailable",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-unknown",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-pending-unavailable",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "hub-health-outage",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-overview",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-role-saved",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-report-resolved",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-resources-held",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-audience-picker",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BUTTON",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-narrowing-refused",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-health-stale",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-health-technical",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-member-about",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-visitor-about",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-normal",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-dense",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-empty",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-long",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-large130",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-large200",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-denied",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-unavailable",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-unknown",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-pending-unavailable",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "showcase-health-outage",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "after-pending-review",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    }
+  ]
+}

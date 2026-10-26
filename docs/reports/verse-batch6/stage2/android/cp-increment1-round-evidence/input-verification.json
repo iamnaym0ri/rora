@@ -1,0 +1,18 @@
+{
+  "source": "fb33769f644258913637b24703deca2ccea73210",
+  "proof": "C/source",
+  "hashesVerified": 7,
+  "fixturesVerified": 4,
+  "deployed": false,
+  "files": {
+    "docs/reports/verse-batch6/stage2/server/cp-r2-turn7.md": "4d18a23d98278d80265eba1b9d9defc50b4a2d0ed33726db415194e49a3eec58",
+    "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json": "0849e92addeb5bcf8bb7f17a97c7a1439ea061895b68c1fb0a1ed11459e7ce37",
+    "docs/reports/verse-batch6/contracts.md": "7f526c9136636c1a6ea8b7b93f74c8d67a58821c53acf7c885ff573486b6630c",
+    "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn7-tests.txt": "83236128a3a79cd822048b9105e3aac364bd16885d016d43ec9d6781dea73714",
+    "shared/contracts/verseCommandPanel/v1/fixtures/roles.removal-unavailable.json": "88de8dcf0fb0213f3837727f01d7a650760ed3d2fddb071209bfc3b622468ce7",
+    "docs/reports/verse-batch6/stage2/release-proposal-stage2.md": "e867570fc82836c417a441a19e1f325ef17f7a0c7d2b9d8eef4a24d5f0e50f6a",
+    "docs/batch6/agent-context/server.md": "2abc3aa1b755c68bfefaffd9b81c63bc54050b363836550b78271dd1a3fb5152"
+  },
+  "changedLegalBindings": [],
+  "activationAllowed": false
+}
