@@ -4,24 +4,22 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-review-round`, revision 2 turn 9, 2026-10-26: round-contract on android increment 1 (client `4c74528c`, delta from `86a9781b`). Verdict **changes-required** (report `stage2/server/round-contract-inc1-4c74528c.md`). My latest server-source stays `ee289ddc` (#821, S2-9).
-- **Findings sent to android:**
-  - RC-INC1-01 P1 (product): an uncertain answer shows "Not saved. Current value" (control surface line 822; android's `reader-unknown.png`).
-  - RC-INC1-02 P1 (prototype): "287 of 287 checks set up" inverts coverage (it counts missed check-in slots).
-  - RC-INC1-03 P2: the moderator role denial cites O7, but `set_role` is owner-only.
-  - RC-INC1-04 P2: report targets without a title read "Content no longer available"; map by `kind`.
-  - RC-INC1-05/06 P3: 429 Try again; raw reason ids; role labels from GET /roles; open count.
+- **Last turn:** `server-continue-after-source`, revision 2 turn 10, 2026-10-26. Published `server-source` (report `stage2/server/cp-r2-turn10.md`, contracts S2-10). Earlier: turn 9 round-contract on android `4c74528c` (changes-required, RC-INC1-01..06); `ee289ddc` (#821).
+- **Done this turn:**
+  - **CP04-AUTH-ANALYTICS-01:** `moderationRoutes.canViewAnalytics` gates both analytics summaries on `verse.analytics.view` (403 `ANALYTICS_VIEW_REQUIRED`). No built-in role changes (the every-spelling equality test); custom roles follow their switches. The client half went to android (stats commands and `ChannelActivityPage` still check review).
+  - **CP-09 inventory:** `stage2/server/cp09-write-proof-inventory.md`: 37 SW rows. New I-PG proofs M5–M7, F, C1–C7, P1–P3, S1–S3 (panel-writes 58/58) and P8–P10 (resources 53/53). `pgRestSubset` gained `upsert`.
+  - Tests: whole 2743/2749 (same 6); freeze 9603/9603 on `4c74528c`.
 - **Next steps:**
-  1. The iMac's review of `fb33769f` (#818, carried SR-CE9-01, fixed in `ee289ddc`) and of `ee289ddc`; address only their findings.
-  2. android's successor round: check only RC-INC1-01..06 and their consumers.
-  3. With android's CP-04 round: the Showcase `moderation: true` declaration (check the recipe-hash effect first) and its freeze delta.
-  4. CP04-AUTH-ANALYTICS-01 if decided. CP-05 items; assembly.
+  1. The iMac's reviews of `fb33769f` / `ee289ddc` and of this commit; address only their findings.
+  2. android's successor round: re-check RC-INC1-01..06 only.
+  3. With android's CP-04 round: Showcase `moderation: true` (check the recipe-hash effect first) and its freeze delta.
+  4. Named gaps: design-02 upload; design-05/06 route. CP-05 items; assembly.
 - **Open:** E2; the W-2 release smoke; Phase 4 obsolete assertion; S2-SH-CFGCORE-01.
 - **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `stage2/server/round-contract-inc1-4c74528c.md` (turn 9), `docs/reports/verse-batch6/stage2/server/cp-r2-turn8.md` (turn 8), `cp-r2-turn7.md`, `cp-r2-turn6.md`, `stage2/release-proposal-stage2.md` (draft), `cp-r2-turn5.md` (turn 5), `cp-live-facts.md` (O16), `cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
+1. `stage2/server/cp-r2-turn10.md` + `cp09-write-proof-inventory.md` (turn 10), `round-contract-inc1-4c74528c.md` (turn 9), `docs/reports/verse-batch6/stage2/server/cp-r2-turn8.md` (turn 8), `cp-r2-turn7.md`, `cp-r2-turn6.md`, `stage2/release-proposal-stage2.md` (draft), `cp-r2-turn5.md` (turn 5), `cp-live-facts.md` (O16), `cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-9).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -78,6 +76,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **W-2 proof harness:** `tests/channelHubMultiAttachmentPgProof.mjs` loads BASE_SQL (from the reliable-send proof) + r4a + r4a2 + protected v1 + the access target (protected DROP/CREATE, then the MEDIA_SAFETY_04 body). Statements autocommit there: no SAVEPOINT outside a transaction.
 - **Fixture states:** classify every fixture with the `classify()` of `verseB6S2ContractFixtures.test.mjs` (429 = unavailable). Three inherited fixtures name field-level states (known).
 - **Round-contract reviews:** check the client-only delta (`git diff <prev> <round> -- rora-frontend`), the fixture bytes against `shared/contracts/…/fixtures`, and android's own captures (`cp-*-round-evidence/*.png`) for the state you suspect.
+- **`pgRestSubset` upsert** needs `onConflict` (refuses otherwise). Embedded proofs: `LD_LIBRARY_PATH=/tmp/b6-pglib`; check a proof has no DATABASE_URL/dotenv before running it.
 - **Proof counts must survive additive reads:** state invariants ("every list statement carries X"), not exact statement counts.
 - **Facts worth remembering:**
   - An archived Verse can't be entered by anyone: 400 "Invalid verse name" (the slug lookup excludes it). Restore is in Main's Verse settings; a repeated restore is a no-op 200.
@@ -94,6 +93,5 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-20 to 10-22, Stage 1 (VERSE-B6): sets 1–21, assembly, deploy verification and the final report. Batch-verified for R `9a2ca7cc`.
 - 10-22 to 10-26 r2 t1–t3: set 1 (pushed), CP-01 facts, CP-03 guard, bundle cp-v1; CP-04/06 server halves; CP-05/06 and W-2. `a18d52ad`, `d55c902b`, `c00ed655`.
 - 10-26 r2 t4–t6: SR-D55-01..04 (migration #2), CP-09 panel-writes I-PG; SR-C00-01..04, W-2 47/47, O16 read (S3 env E1, W-1 holds); work-held, custom roles in Resource Core and packs, S2-DEL-01/02, draft proposal. `eeab1752`, `36899ac8`, `ce9961cd`.
-- 10-26 r2 turn 7 (`server-contract-request`): SR-D55-01 fallback refuses before writes; CP03-FREEZE-01 three entries; two assertions restated; O16 = four sessions. `fb33769f` (#814).
-- 10-26 r2 turn 8 (`server-continue-after-source`): SR-CE9-01; android #812 R1–R4 (resolve gate, replays, history filter, invite id, labels); S2-9; 27 fixtures; I-PG 38/38. Published `server-source`.
-- 10-26 r2 turn 9 (`server-review-round`): round-contract on android increment 1 `4c74528c`: changes-required (RC-INC1-01..06).
+- 10-26 r2 t7–t9: SR-D55-01 fallback + CP03-FREEZE-01 (`fb33769f`); SR-CE9-01 + android #812 R1–R4, S2-9 (`ee289ddc`, #821); round-contract on `4c74528c`: changes-required (#824).
+- 10-26 r2 turn 10 (`server-continue-after-source`): CP04-AUTH-ANALYTICS-01 (analytics on analytics.view, no built-in change); CP-09 write inventory (37 SW rows; +26 I-PG checks). Published `server-source`.

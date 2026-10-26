@@ -1021,3 +1021,65 @@ describe("cp-v2 fixtures, CP-04 increment 2 (android #812)", async () => {
   });
   const create = (actor, body = {}) => request(app).post(`/verses/${VERSE}/invites`).set(as(actor)).send(body);
 });
+
+// ─── VERSE-B6S2 CP04-AUTH-ANALYTICS-01 (coordinator, under O15) ────────────
+// The analytics summaries are gated on `verse.analytics.view`, no longer on the
+// moderation review gate. Built-in roles: unchanged. Custom roles: what their
+// switches say.
+describe("CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view", async () => {
+  const authority = await import("../verseArch/authority/verseAuthority.js");
+  const summary = (user) => request(app).get(`/verses/${VERSE}/analytics/summary`).set(as(user));
+  const channel = (user) => request(app).get(`/verses/${VERSE}/channels/31/analytics`).set(as(user));
+  const withAnalyst = () => {
+    mocks.memory.tables.verses[0].governance.roles.push({ id: "analyst", label: "Analyst", capabilities: ["verse.analytics.view"] });
+    row("MEMBER").metadata = { custom_role: "analyst" };
+  };
+
+  test("every role spelling: the old gate (review) and the new gate (analytics.view) agree for built-in roles", () => {
+    const spellings = [...authority.VERSE_ROLE_KEYS, ...Object.keys(authority.ROLE_ALIASES), ...authority.WITHDRAWN_ROLE_SPELLINGS, "unknown", ""];
+    const rows = [];
+    for (const role of spellings) {
+      for (const status of ["active", "left", "banned"]) {
+        const actor = authority.resolveVerseActor({ viewerUserId: 9, ownerUserId: 7, membership: { user_id: 9, role, status, metadata: {} }, customRoles: null });
+        const before = authority.can(actor, authority.VERSE_CAPABILITY.MODERATION_REVIEW);
+        const after = authority.can(actor, authority.VERSE_CAPABILITY.ANALYTICS_VIEW);
+        rows.push({ role, status, before, after });
+      }
+    }
+    const owner = authority.resolveVerseActor({ viewerUserId: 7, ownerUserId: 7, membership: null });
+    rows.push({ role: "(canonical owner)", status: "-", before: authority.can(owner, authority.VERSE_CAPABILITY.MODERATION_REVIEW), after: authority.can(owner, authority.VERSE_CAPABILITY.ANALYTICS_VIEW) });
+    expect(rows.filter((r) => r.before !== r.after)).toEqual([]);
+    expect(rows.find((r) => r.role === "mod" && r.status === "active")).toMatchObject({ before: true, after: true });
+    expect(rows.find((r) => r.role === "member" && r.status === "active")).toMatchObject({ before: false, after: false });
+  });
+
+  test.each([["reader"], ["channel_hub"], ["showcase_wall"]])("recipe %s, through both real routes: owner and mod 200; member, outsider and a review-only role 403; an analytics-only role 200", async (recipeKey) => {
+    mocks.memory.tables.verses[0].compiled_payload = { manifest: { recipe: { key: recipeKey } } };
+    withAnalyst();
+    const matrix = {};
+    for (const [name, user] of [["owner", U.OWNER], ["mod", U.MOD], ["member", U.CURATOR], ["outsider", 99], ["custom review-only", U.HELPER], ["custom analytics-only", U.MEMBER]]) {
+      matrix[name] = [(await summary(user)).status, (await channel(user)).status];
+    }
+    expect(matrix).toEqual({
+      owner: [200, 200], mod: [200, 200], member: [403, 403], outsider: [403, 403],
+      "custom review-only": [403, 403], "custom analytics-only": [200, 200],
+    });
+    const refused = await summary(U.HELPER);
+    expect(refused.body).toMatchObject({ code: "ANALYTICS_VIEW_REQUIRED", reason: "not_authorized" });
+  });
+
+  test("the review-only role still reads the report queue (its own gate is unchanged)", async () => {
+    expect((await request(app).get(`/verses/${VERSE}/moderation/reports`).set(as(U.HELPER))).status).toBe(200);
+  });
+
+  test("fixture analytics.refused.permission", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const { fileURLToPath } = await import("node:url");
+    const file = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "shared", "contracts", "verseCommandPanel", "v1", "fixtures", "analytics.refused.permission.json");
+    const res = await summary(U.HELPER);
+    const text = `${JSON.stringify(JSON.parse(JSON.stringify({ contract: "C6-S2-GOV-ROLES", case: "A custom role that may review reports but not read analytics opens Insights.", resultState: "refused_permission", status: res.status, body: res.body }, (k, v) => (k === "traceId" ? "<trace id>" : v))), null, 2)}\n`;
+    if (process.env.UPDATE_CONTRACT_FIXTURES === "1") fs.writeFileSync(file, text);
+    expect(fs.readFileSync(file, "utf8")).toBe(text);
+  });
+});

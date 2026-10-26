@@ -74,6 +74,7 @@ Rollbacks:
 - **Overview:** an archive or restore drops this replica's 45-second Overview snapshots.
 - **Showcase:** the work's own author is told when its picture waits for review (`media_held`).
 - **Deciding a report now needs `verse.moderation.resolve`** (S2-9). A custom role granted review only can still read the queue, but can no longer decide; it could before. The built-in moderator is unchanged. Live today: no Verse defines custom roles (S12), so no one loses an action they use.
+- **The analytics summaries check `verse.analytics.view`** (S2-10, coordinator decision under O15). They used the moderation review gate. No built-in role changes: owner and mod still read, member and guest still don't. A custom role now reads analytics only if its analytics switch is on. Live today: no Verse defines custom roles (S12).
 - **Invite tokens in error logs (SR-CE9-01), fixed in source.** The owner should know whether production logs may already hold tokens. Nothing in production was read to find out (directive #127). From the code history:
   - **21 Mar – 9 Sep 2026:** the request logger recorded each request's full path, so every invite preview, accept and token revoke put its token in the log, failed or not. The 9 Sep minimizer (`c326823e`) reduced the request log to the route template.
   - **11 Jan 2026 until this release:** a failing invite route (a database error on preview, accept or token revoke) logged the requested path, token included, as `route`.
@@ -101,7 +102,6 @@ Rollbacks:
 ## 7. Still to settle before `server-assemble`
 
 - **The Showcase moderation declaration** (C6-S2-GOV-REPORTS): `moderation: true` for `gallery_showcase`, applied with android's CP-04 pages and its freeze delta. Not in this commit.
-- **CP04-AUTH-ANALYTICS-01** (C6-S2-GOV-ROLES): whether the analytics summaries should be gated on `verse.analytics.view`. Owner or coordinator decision.
 
 - The reviewed client candidate and the iOS source (inputs).
 - The iMac's reviews of `eeab1752` (SR-D55) and `36899ac8` (SR-C00), and of this commit.

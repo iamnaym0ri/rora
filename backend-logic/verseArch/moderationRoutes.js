@@ -76,7 +76,8 @@ async function resolveAccess({ verseId, userId }) {
 // it took `mod | moderator` while the panel ranked five more spellings as
 // moderator-equivalent and enabled rows here that answer 403. `resolveAccess`
 // now carries the resolved actor and this gate is one shared lookup, so the
-// moderation queue and the analytics summary answer exactly what the panel showed.
+// moderation queue answers exactly what the panel showed. (The analytics
+// summaries have their own gate since VERSE-B6S2: `canViewAnalytics` below.)
 function isOwnerOrMod(access) {
   return can(access?.actor, VERSE_CAPABILITY.MODERATION_REVIEW);
 }
@@ -89,6 +90,20 @@ function isOwnerOrMod(access) {
 function canResolveReports(access) {
   return can(access?.actor, VERSE_CAPABILITY.MODERATION_RESOLVE);
 }
+
+// VERSE-B6S2 (CP04-AUTH-ANALYTICS-01, coordinator under O15: each Insights part
+// is gated by its own permission). The analytics summaries are
+// `verse.analytics.view`, not the moderation review gate they used to share.
+// Owner and mod hold both, member and guest neither, so no built-in role gains
+// or loses anything; only custom roles now get what their switches say.
+function canViewAnalytics(access) {
+  return can(access?.actor, VERSE_CAPABILITY.ANALYTICS_VIEW);
+}
+const ANALYTICS_REFUSAL = Object.freeze({
+  error: "You don't have permission to read this Verse's analytics",
+  code: "ANALYTICS_VIEW_REQUIRED",
+  reason: "not_authorized",
+});
 
 // A stable `reason` for every refusal the report service returns, so a client
 // words it without reading the English `error`. The service's strings are the
@@ -500,8 +515,8 @@ router.get(
       const verseId = Number(req.params.id);
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
-      if (!isOwnerOrMod(access)) {
-        return sendError(res, tid, 403, "Only owner or mod can read analytics");
+      if (!canViewAnalytics(access)) {
+        return res.status(403).json({ ...ANALYTICS_REFUSAL, traceId: tid });
       }
       const summary = await analyticsService.getVerseAnalyticsSummary({
         verseId,
@@ -529,8 +544,8 @@ router.get(
       if (!Number.isFinite(channelId)) return sendError(res, tid, 400, "Invalid channel id");
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
-      if (!isOwnerOrMod(access)) {
-        return sendError(res, tid, 403, "Only owner or mod can read analytics");
+      if (!canViewAnalytics(access)) {
+        return res.status(403).json({ ...ANALYTICS_REFUSAL, traceId: tid });
       }
       // Validate channel belongs to this verse.
       const { data: chan } = await supabase

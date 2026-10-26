@@ -1,0 +1,37 @@
+# VERSE-B6S2 revision 2, server turn 10 (2026-10-26): test record
+# Tree: server/verse-b6-s2 working tree over 81906461 (code = ee289ddc + this turn). Base for the analytics negative control: git archive ee289ddc (/tmp/b6s2-ee28).
+# Client for the freeze: android 4c74528c (/tmp/b6-freeze-4c74528c).
+# Labels: I = real handlers/routers over in-memory tables; I-PG = real code on a disposable postgres:17 or an embedded cluster. Nothing here is P2 or production.
+
+## CP04-AUTH-ANALYTICS-01 (the analytics summaries gated on verse.analytics.view)
+tests/verseB6S2Governance.test.mjs -t CP04-AUTH-ANALYTICS (I): 6/6.
+  1. Every role spelling (VERSE_ROLE_KEYS, ROLE_ALIASES, WITHDRAWN_ROLE_SPELLINGS, unknown, empty) x status (active, left, banned), plus the canonical owner: the old gate (can(actor, verse.moderation.review)) equals the new one (can(actor, verse.analytics.view)) in every case.
+  2-4. Recipes reader / channel_hub / showcase_wall, both real routes (GET /analytics/summary, GET /channels/31/analytics):
+       owner [200,200]; mod [200,200]; member [403,403]; outsider [403,403]; custom review-only [403,403]; custom analytics-only [200,200]; the refusal code is ANALYTICS_VIEW_REQUIRED.
+  5. The review-only role still reads the report queue (200).
+  6. Fixture analytics.refused.permission.
+Negative control (ee289ddc code): 4 failed, 2 passed. Recipe rows: custom review-only [200,200] and custom analytics-only [403,403]; the built-in rows are identical. The spelling-equality test and the queue test pass on both (they concern the authority module and an unchanged route).
+
+## CP-09 write-proof inventory (report: stage2/server/cp09-write-proof-inventory.md)
+tests/verseB6S2CommandPanelWritesPgProof.mjs (I-PG route): 58/58 (38 last turn; + M5-M7, F1-F2, C1-C7, P1-P3, S1-S3).
+  First run: 47/53, all six failures in my proof code, none in the product.
+  - M5 expected the helper's custom_role, which section R had already cleared.
+  - C4 sent write_policy "mods"; the vocabulary is members/mod/owner. C4b followed from it.
+  - S1-S3 hit a TypeError: pgRestSubset had no upsert.
+  Fixed the expectations, added upsert to the helper, and widened the proof's verse_recipe_instances table (the channel-origin stamp's 42703 was caught and logged; C3 now asserts the stamp).
+tests/verseB6S2ResourceIntegrityPgProof.mjs (I-PG service): 53/53 (47 before; + P8 x2, P9 x2, P10 x2). The first run failed at import: a static import was hoisted above the placeholder env; changed to a dynamic import.
+Rerun this turn, unchanged code, to cite current results:
+  readerWorkMutationPgProof 13/13; showcaseWorkMutationPgProof 26/26; channelHubProfilePgProof 18/18; designStudioBindingLifecyclePgProof 10/10; designStudioR4PgProof 8/8; variantLayerConfigCorePgProof 134/134; serviceBindingOutletPgProof 16/16; verseCustomRoleIdentityPgProof 15/15; inviteTokens.pgproof 7/7 (node:test); verseB6ChannelGrants.pgproof 1/1 (node:test).
+  Embedded-postgres proofs ran with LD_LIBRARY_PATH=/tmp/b6-pglib. None reads a .env or a live database (checked: no DATABASE_URL/dotenv reference).
+
+## Whole backend vitest (placeholder env, --reporter=json)
+after: 2743/2749; failing = the same 6 inherited (essentialScheduler, privacyResponse, privilegeStress x2, runtimeControlsRealtime x2). ee289ddc: 2737/2743 (turn 8 record). +6 = the analytics tests.
+
+## Node contracts
+commandPanelPhase6 39/39; confirmationBoundary 31/31; verseAuthorityContract 51/51; verseAuthorityParity 7/7 (61,440 paired assertions); verseAuthorityMatrix 6/6; commandPanelOperationsContract 18/18.
+
+## Freeze
+commandPanelFreeze.contract.mjs on android 4c74528c + this backend: 9603/9603.
+
+## Legal
+No bound file changed (moderationRoutes.js, the tests, the helper and the fixture are unbound). node scripts/checkLegalRelease.mjs: the 4 inherited issues; activationAllowed=false.

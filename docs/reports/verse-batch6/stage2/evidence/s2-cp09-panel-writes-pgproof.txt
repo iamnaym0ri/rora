@@ -271,3 +271,159 @@ PASS M3 the owner kicks the member: the membership reads back removed (not activ
 PASS M4 kicking the departed member again: 400 member_not_active, no write
      {"ok":false,"code":400,"error":"Member is not active","reason":"member_not_active"}
 Command Panel writes PostgreSQL proof: 38 passed, 0 failed
+
+# ── Turn 10 run (2026-10-26), server/verse-b6-s2 working tree over 81906461 (code = ee289ddc + the analytics gate): adds M5–M7, F1–F2, C1–C7, P1–P3, S1–S3 (CP-09 write inventory). Label I-PG; not P2.
+# Shapes: rooms, channels, pins and setup tasks from the models' own column lists (not the live catalog). pgRestSubset gained upsert (ON CONFLICT on onConflict).
+
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+      "type": "TypeError",
+      "frames": [
+        "at emitVerseLifecycleChanged (inboxService.js:1184:6)",
+        "at writeStatus (verseLifecycleService.js:254:17)",
+        "at async (verseLifecycleRoutes.js:103:20)"
+      ]
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+      "verseId": "81",
+      "verseName": "cp09hub"
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+      "verseId": "81",
+      "verseName": "cp09hub"
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+      "type": "TypeError",
+      "frames": [
+        "at emitVerseLifecycleChanged (inboxService.js:1184:6)",
+        "at writeStatus (verseLifecycleService.js:254:17)",
+        "at async (verseLifecycleRoutes.js:118:20)"
+      ]
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+PASS L1 the owner can't leave: 403 VERSE_OWNER_CANNOT_LEAVE, no write
+     {"message":"Verse owners cannot leave their own verse.","code":"VERSE_OWNER_CANNOT_LEAVE"}
+PASS L2 a member leaves: 200; the answer's purgeAfter / canRejoinBefore are the stored purge_after
+     {"message":"Verse left successfully","verseKey":"cp09_hub","deactivatedAt":"2026-10-26T01:06:10.015Z","purgeAfter":"2026-11-25T01:06:10.015Z","canRejoinBefore":"2026-11-25T01:06:10.015Z"}
+PASS L3 fresh read: membership inactive; persona dormant with purge_after = left + exactly 30 days; reason kept
+     window 720 h
+PASS L4 the persona's profile and settings are kept while dormant
+PASS L5 a second Leave: 400 already deactivated, no write
+     {"message":"This verse is already deactivated"}
+PASS L6 the purge script's selection: not on day 29, yes on day 31
+PASS L7 rejoin inside the window (live ensure_self_verse_identity_v1): the same persona 721, timer cleared, profile kept, membership active
+PASS A1 a moderator can't archive: 403 not_verse_owner, no write, still active
+     {"ok":false,"code":"not_verse_owner","error":"Only the Verse owner can change its lifecycle state"}
+PASS A2 the owner archives: 200 archived (from active, changed); fresh read archived
+     {"ok":true,"verseId":81,"slug":"cp09hub","status":"archived","previousStatus":"active","changed":true}
+PASS A3 archive changes one column: memberships, personas and every other Verse column read back identical
+PASS A4 one owner audit row: active → archived, actor the owner
+     [{"action_type":"owner.lifecycle.archived","actor_user_id":7,"before_state":{"status":"active"},"after_state":{"status":"archived"}}]
+PASS A5 enter after archive is refused for the owner AND a member, with no write
+     owner 400 "Invalid verse name"; member 400 "Invalid verse name"
+PASS A6 the slug no longer resolves (routing excludes archived Verses)
+PASS A7 the archived list: the owner sees it; a member's list is empty
+PASS A8 restore: 200 active (from archived); fresh read active; the slug resolves again
+     {"ok":true,"verseId":81,"slug":"cp09hub","status":"active","previousStatus":"archived","changed":true}
+PASS A9 a repeated restore is idempotent: 200 changed=false, no write, no second audit row
+     {"ok":true,"verseId":81,"slug":"cp09hub","status":"active","previousStatus":"active","changed":false}
+PASS R1 removing a held role unconfirmed: 409 ROLE_IN_USE (helper, 1 holder) through apply_verse_custom_roles_v1; nothing written
+     {"error":"Members hold this role. Confirm removing it; they stay in the Verse as members.","code":"ROLE_IN_USE","roles":[{"id":"helper","label":"Helper","holderCount":1}],"traceId":"tr_1792976770059_1f8968713b95e8"}
+PASS R2 confirmed: 200 completed, clearedHolders {helper: 1}
+     {"roles":[{"id":"curator","label":"Curator","capabilities":["verse.resources.manage"]}],"removedRoleIds":["helper"],"clearedHolders":{"helper":1},"outcome":{"state":"completed","applied":["roles_saved","removed_role_cleared_from_holders"],"notApplied":[]},"limit":8,"grantableCapabilities":[{"key":"verse.access.manage","label":"Create and revoke invite links","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.analytics.view","label":"Read Verse analytics","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.chat.write","label":"Post in Verse chat","grantedByStanding":false,"requiresActiveMembership":true,"recipeApplicable":true},{"key":"verse.diagnostics.view","label":"Read this Verse's health and diagnostics","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.members.moderate","label":"Mute, unmute and remove members","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.members.view","label":"See the member roster","grantedByStanding":true,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.moderation.report","label":"Report content","grantedByStanding":true,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.moderation.resolve","label":"Resolve moderation reports","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.moderation.review","label":"Read the moderation queue","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.recipe.configure","label":"Configure recipe controls","grantedByStanding":false,"requiresActiveMembership":true,"recipeApplicable":true},{"key":"verse.resources.manage","label":"Create, edit and remove Verse resources","grantedByStanding":false,"requiresActiveMembership":true,"recipeApplicable":true},{"key":"verse.resources.view","label":"Read Verse resources","grantedByStanding":true,"requiresActiveMembership":true,"recipeApplicable":true},{"key":"verse.services.view","label":"See attached services","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true}],"traceId":"tr_1792976770064_175c30102eef8"}
+PASS R3 fresh read: governance roles = [curator], other governance keys kept
+PASS R4 fresh read: the holder stays an active member; custom_role cleared in place; the owner-only note kept
+     {"mute_note":"owner-only note","role_changed_at":"2026-10-26T01:06:10.066907+00:00","role_changed_by":7,"custom_role_previous":"helper"}
+PASS R5 one owner audit row for the saved change (none for the refused one), naming the removed id and the cleared holder
+     [{"action_type":"owner.governance.changed","actor_user_id":7,"metadata":{"cleared_holders":{"helper":1},"removed_role_ids":["helper"],"uncleared_holders":{}}}]
+PASS R6 GET /roles reads back [curator] with a counted holderCount (0), not unknown
+     [{"id":"curator","label":"Curator","capabilities":["verse.resources.manage"],"holderCount":0}]
+PASS I1 the owner mints an invite: 201 with the link; the row stores only the hash and tail (token NULL), expiring in ~7 days
+     {"status":201,"row":{"id":1,"token":null,"token_tail":"pl8Vvg","expires_at":"2026-11-02T01:06:10.073Z","revoked_at":null}}
+PASS I2 the owner's fresh list shows it, and carries no token or hash
+     {"status":200,"n":1}
+PASS I3 a plain member can't mint: 403, no write
+     {"error":"You do not have permission to manage invites for this verse","traceId":"tr_1792976770078_6c4d30ca021e9"}
+PASS I4 revoke: 200 and revoked_at reads back; revoking again is idempotent (already revoked, no write)
+     {"first":"Invite revoked","again":"Invite already revoked"}
+PASS I5 an invite of another Verse can't be revoked from this one: 404, no write
+     {"error":"Invite not found","traceId":"tr_1792976770083_150676b44967a8"}
+PASS D1 the review-only custom role reads the queue (200) and sees the report
+     {"status":200,"n":1}
+PASS D2 it can't decide: 403 MODERATION_RESOLVE_REQUIRED, no write, the row reads back unchanged
+     {"error":"Only owner or mod can update reports","code":"MODERATION_RESOLVE_REQUIRED","reason":"not_authorized","traceId":"tr_1792976770091_5c206a29600f6"}
+PASS D3 the moderator resolves it: 200; the row reads back resolved, by the moderator, with the note; one action row
+     {"status":200,"row":{"status":"resolved","resolved_at":"2026-10-26T01:06:10.095Z","resolved_by":23,"resolution_note":"Spoke to them.","updated_at":"2026-10-26T01:06:10.086Z"}}
+PASS D4 the same decision again (another operator, after a lost answer): 200 replayed, no write; who and when are kept; still one action row
+     {"status":200,"replayed":true,"writes":[]}
+PASS D5 a resolved report can't be reopened: 409 invalid_transition, the row unchanged
+     {"error":"Cannot transition resolved → reviewing","reason":"invalid_transition","available":true,"traceId":"tr_1792976770100_e9101707900e98"}
+PASS D6 the owner's note is saved (201) and reads back in that member's history only; the page is complete
+     {"note":201,"n":1,"complete":true,"error":null}
+PASS D7 notes and history are the owner's: a moderator can't read the history (403) or write a note (403, no write)
+     {"history":403,"note":403}
+PASS M1 the owner times a member out: the membership reads back muted_until (~30 min) and stays active; one audit row
+     {"metadata":{"muted_at":"2026-10-26T01:06:10.110Z","muted_by":7,"muted_until":"2026-10-26T01:36:10.110Z"}}
+PASS M2 O7: a moderator acting on another moderator is refused 403 rank_peer_or_higher, with no write
+     {"ok":false,"code":403,"error":"Moderators can't act on other moderators. Ask the owner.","reason":"rank_peer_or_higher"}
+PASS M3 the owner kicks the member: the membership reads back removed (not active)
+     {"status":"left"}
+PASS M4 kicking the departed member again: 400 member_not_active, no write
+     {"ok":false,"code":400,"error":"Member is not active","reason":"member_not_active"}
+PASS M5 the owner ends a timeout: muted_until/muted_by/muted_at are gone on a fresh read; the row's other metadata (R5's role history) stays
+     {"metadata":{"role_changed_at":"2026-10-26T01:06:10.066907+00:00","role_changed_by":7,"custom_role_previous":"helper"}}
+PASS M6 the owner bans the departed member: the membership reads back banned, with banned_by and the owner-only note
+     {"status":"banned"}
+PASS M7 unban: the membership reads back active (as the handler documents), the ban fields gone, unbanned_by recorded
+     {"status":"active","metadata":{"muted_at":"2026-10-26T01:06:10.110Z","muted_by":7,"removed_at":"2026-10-26T01:06:10.118Z","removed_by":7,"muted_until":"2026-10-26T01:36:10.110Z","unbanned_at":"2026-10-26T01:06:10.136Z","unbanned_by":7,"removal_reason":"kick"}}
+PASS F1 a member reports a member: 201; the row reads back open, with the reporter, target, reason and details
+     {"status":201,"rows":1}
+PASS F2 the same report again: 200 duplicate with the same report, still one row
+     {"status":200,"n":1}
+PASS C1 the owner creates a room: 201; the row reads back (name, topic, public, active, creator); one audit row
+     {"status":201,"row":{"id":1,"verse_id":81,"name":"Events","topic":"Meetups and calls","is_private":false,"status":"active","created_by":7}}
+PASS C2 the owner renames it: 200; the name reads back, the topic is kept
+     null
+PASS C3 the owner creates a channel in it: 201; the row reads back in that room with the default policies, stamped owner-created on the active instance
+     {"status":201,"row":{"id":1,"room_id":1,"verse_id":81,"slug":"meetups","name":"Meetups","read_policy":"members","write_policy":"members","posting_mode":"free","status":"active","recipe_instance_id":1,"recipe_origin_kind":"owner_created"}}
+PASS C4 the owner changes who may post: 200; write_policy, posting_mode and topic read back, read_policy unchanged
+     {"status":200,"row":{"write_policy":"mod","posting_mode":"announcements","topic":"Plans and dates","read_policy":"members"}}
+PASS C4b an unknown policy value is a 400 naming the field; the row is unchanged
+     {"error":"Invalid write_policy: expected one of members, mod, owner","traceId":"tr_1792976770159_8fce327e2f819"}
+PASS C5 a moderator can't create a room or change a channel: 403 each, no write
+     {"room":403,"channel":403}
+PASS C6 the owner archives the channel: 200; the row reads back archived (kept as history); one audit row
+     {"status":200}
+PASS C7 archiving the only public room is refused (409), no write
+     {"error":"Cannot delete the last public room","traceId":"tr_1792976770165_7685dc6b4b32f"}
+PASS C7 with another public room, the owner archives it: 200; the row reads back archived (kept)
+     null
+PASS P1 the owner pins a note in a channel: 201; the pin reads back (channel, kind, title, body, pinner)
+     {"status":201}
+PASS P2 a moderator is refused (403) and an empty message pin is refused (400 PIN_EMPTY), no write
+     {"mod":403,"empty":400}
+PASS P3 the owner removes the pin: 200; it is gone on a fresh read
+     null
+PASS S1 the owner completes a declared task: 200 persisted; the row reads back
+     {"status":200,"rows":1}
+PASS S2 completing it again is one row (upsert)
+PASS S3 an undeclared task (400 SETUP_TASK_UNKNOWN) and a member (403 NOT_VERSE_OWNER) are refused with no write
+     {"unknown":400,"member":403}
+Command Panel writes PostgreSQL proof: 58 passed, 0 failed

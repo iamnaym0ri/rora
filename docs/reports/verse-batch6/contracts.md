@@ -803,7 +803,18 @@ Client: lock the id field after creation; edit the label instead. Before saving 
 - Two labels now say what the endpoints give a role that isn't the owner: `verse.access.manage` → **"Create and revoke invite links"** (access-request decisions are the owner's, C6-S2-GOV-ACCESS); `verse.diagnostics.view` → **"Read this Verse's health and diagnostics"** (member history and audit events are the owner's, C6-S2-GOV-HISTORY). The other labels are unchanged.
 - `recipeApplicable` (additive): `false` when the Verse's recipe has nothing the grant acts on. Today: `verse.chat.write` is `true` only in Channel Hub (manifest recipe key `channel_hub`). A Verse whose recipe can't be read answers `true` (no switch hidden on a guess). Client: hide a `false` switch in the role editor, but keep the capability on a role that already holds it (removing it would be an unrequested change).
 - Render labels from this answer, not from the shared authority file. Its descriptors keep the old two labels until android and the server change both byte-identical copies together (the parity test enforces that); a later round can do it with exactly the two strings above.
-- **Open, named (proposed CP04-AUTH-ANALYTICS-01, not changed this revision):** `GET /verses/:id/analytics/summary` and `…/channels/:channelId/analytics` are gated on `verse.moderation.review`, not `verse.analytics.view`. So a review-only custom role can read them, and an analytics-only role can't, while the label says "Read Verse analytics" (the operational-telemetry analytics scope does use `verse.analytics.view`). The built-in moderator holds both, so aligning the gate changes nothing for it, but it would give analytics-only custom roles a read they don't have today. The owner or coordinator decides.
+- **The analytics summaries are `verse.analytics.view` (S2-10, CP04-AUTH-ANALYTICS-01; coordinator decision under O15: each Insights part has its own permission).** `GET /verses/:id/analytics/summary` and `…/channels/:channelId/analytics` used the moderation review gate. They now check `verse.analytics.view`, as the operational-telemetry analytics scope already did; otherwise `403 {code:"ANALYTICS_VIEW_REQUIRED", reason:"not_authorized"}`.
+
+  | Who | before | after |
+  |---|---|---|
+  | owner | 200 | 200 |
+  | mod (built-in) | 200 | 200 |
+  | member (built-in) | 403 | 403 |
+  | not a member | 403 | 403 |
+  | custom role with review, without analytics | **200** | **403** |
+  | custom role with analytics, without review | **403** | **200** |
+
+  The same in Reader, Channel Hub and Showcase (the gate doesn't read the recipe). Proven through both real routes, and for every built-in role spelling and status: the old and new gates agree for every one. No built-in role gains or loses anything. Fixture `analytics.refused.permission`. The client's Channel Hub stats commands and `ChannelActivityPage` still check review: android aligns them (finding to android). The shared authority file's `authority` note for `verse.analytics.view` ("canonical owner or active mod/moderator") stays true for built-in roles; it changes with the next coordinated edit of both copies.
 
 #### C6-S2-GOV-REPORTS What each report is about (S20, LG-C-mod-02)
 
@@ -959,6 +970,7 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-10 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 10: C6-S2-GOV-ROLES. The analytics summaries are gated on `verse.analytics.view` (CP04-AUTH-ANALYTICS-01, coordinator decision under O15), with a before/after matrix: no built-in role changes. Fixture `analytics.refused.permission` |
 | S2-9 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 8 (android #812 R1–R4, iMac #813 SR-CE9-01, directive #127):
 - C6-S2-GOV-REPORTS: deciding needs `verse.moderation.resolve`; typed 403s; `reason` on every refusal; the same decision is `replayed`; the per-recipe target matrix; the Showcase declaration delta (specified, not applied).
 - C6-S2-GOV-INVITES (new): `id`/`token_tail` on create; creation is not delivery; no token in logs (SR-CE9-01).

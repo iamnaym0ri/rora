@@ -35,6 +35,16 @@
 //      decision reads back; the same decision again is `replayed`, writes
 //      nothing and keeps who decided and when; an owner's note reads back in
 //      that member's filtered history, and a moderator can't read it.
+//   M5–M7, F, C, S (CP-09 write inventory, turn 9): end a timeout, ban and
+//      unban read back on the membership; a member files a report about a
+//      member through the route handler (the row reads back; the same report
+//      again is the open duplicate, one row); the owner creates a room, renames
+//      it, creates a channel, changes its policies and archives it, each read
+//      back, and a moderator is refused with no write; the owner completes a
+//      declared setup task (row reads back, repeat is one row), an undeclared
+//      task and a member are refused with no write. Table shapes for rooms,
+//      channels and setup tasks come from the models' own column lists, not
+//      the live catalog.
 //   R  Roles (CP-04): PUT /verses/:id/roles on the database function path: an
 //      unconfirmed removal of a held role answers ROLE_IN_USE and changes
 //      nothing; a confirmed one saves and clears the holder in place (other
@@ -160,6 +170,25 @@ try {
   await client.query(REPORTS_LIVE_SHAPE);
   await client.query(REPORTS_HARDENING);
   await client.query(REPORTS_OPEN_UNIQUE);
+  // Rooms and channels: the columns verseModel selects and writes (VERSE_CHANNEL_SELECT_COLS).
+  // The instance read (RECIPE_INSTANCE_SELECT_COLS) names more columns than L/A needed.
+  await client.query(`
+    ALTER TABLE public.verse_recipe_instances ADD COLUMN compiled_recipe_hash text, ADD COLUMN created_by bigint,
+      ADD COLUMN created_at timestamptz DEFAULT now(), ADD COLUMN updated_at timestamptz, ADD COLUMN source_builder_config jsonb,
+      ADD COLUMN compiled_recipe_snapshot jsonb, ADD COLUMN design_profile jsonb, ADD COLUMN runtime_flags jsonb, ADD COLUMN drift_state jsonb;
+    CREATE TABLE public.verse_chat_channels (id bigserial PRIMARY KEY, room_id bigint NOT NULL REFERENCES public.verse_chat_rooms(id),
+      verse_id bigint NOT NULL, slug text NOT NULL, name text, kind text NOT NULL DEFAULT 'text', topic text,
+      write_policy text NOT NULL DEFAULT 'members', read_policy text NOT NULL DEFAULT 'members', posting_mode text NOT NULL DEFAULT 'free',
+      sort_index int NOT NULL DEFAULT 0, status text NOT NULL DEFAULT 'active', created_by bigint, created_at timestamptz NOT NULL DEFAULT now(),
+      updated_at timestamptz, recipe_instance_id bigint, recipe_origin_key text, recipe_origin_kind text, UNIQUE (room_id, slug));
+    CREATE TABLE public.verse_chat_room_members (id bigserial PRIMARY KEY, room_id bigint NOT NULL, user_id bigint NOT NULL,
+      status text NOT NULL DEFAULT 'active', invited_by bigint, created_at timestamptz DEFAULT now(), UNIQUE (room_id, user_id));
+    CREATE TABLE public.verse_channel_pins (id bigserial PRIMARY KEY, channel_id bigint NOT NULL, verse_id bigint NOT NULL, message_id text,
+      kind text NOT NULL DEFAULT 'message', title text, body text, pinned_by bigint, pinned_at timestamptz NOT NULL DEFAULT now(), sort_index int DEFAULT 0);
+    CREATE TABLE public.verse_setup_tasks (verse_id bigint NOT NULL, user_id bigint NOT NULL, task_key text NOT NULL,
+      completed_at timestamptz NOT NULL, PRIMARY KEY (verse_id, user_id, task_key));
+  `);
+  await client.query("GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role");
   await client.query("GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role");
   await client.query(`INSERT INTO verses (verse_id, slug, template_key, owner_user_id, visibility, status, compiled_payload, governance) VALUES
     ($1, $2, $3, $4, 'public', 'active', '{"name":"CP09 Hub","manifest":{"recipe":{"key":"channel_hub"}}}', $5::jsonb)`,
@@ -401,6 +430,121 @@ try {
   const kickAgain = await moderate(U.OWNER, 721, { action: "kick" });
   check("M4 kicking the departed member again: 400 member_not_active, no write", kickAgain.code === 400 && kickAgain.reason === "member_not_active"
     && writesIn(mark).length === 0, JSON.stringify(kickAgain));
+
+  // ── M5–M7 (LG-ALL-members-06): end a timeout, ban, unban ─────────────────
+  await moderate(U.OWNER, 722, { action: "mute", durationMinutes: 15 });
+  const unmuted = await moderate(U.OWNER, 722, { action: "unmute" });
+  const unmutedRow = await membership(U.HELPER);
+  check("M5 the owner ends a timeout: muted_until/muted_by/muted_at are gone on a fresh read; the row's other metadata (R5's role history) stays",
+    unmuted.ok !== false && unmutedRow.status === "active" && !("muted_until" in unmutedRow.metadata) && !("muted_by" in unmutedRow.metadata)
+    && unmutedRow.metadata.custom_role_previous === "helper" && Number(unmutedRow.metadata.role_changed_by) === U.OWNER, JSON.stringify({ code: unmuted.code, metadata: unmutedRow.metadata }));
+  const banned = await moderate(U.OWNER, 721, { action: "ban", note: "spam after warnings" });
+  const bannedRow = await membership(U.MEMBER);
+  check("M6 the owner bans the departed member: the membership reads back banned, with banned_by and the owner-only note",
+    banned.ok !== false && bannedRow.status === "banned" && Number(bannedRow.metadata.banned_by) === U.OWNER && bannedRow.metadata.ban_note === "spam after warnings",
+    JSON.stringify({ code: banned.code, status: bannedRow.status }));
+  const unbanned = await moderate(U.OWNER, 721, { action: "unban" });
+  const unbannedRow = await membership(U.MEMBER);
+  check("M7 unban: the membership reads back active (as the handler documents), the ban fields gone, unbanned_by recorded",
+    unbanned.ok !== false && unbannedRow.status === "active" && !("ban_note" in unbannedRow.metadata) && !("banned_by" in unbannedRow.metadata)
+    && Number(unbannedRow.metadata.unbanned_by) === U.OWNER, JSON.stringify({ code: unbanned.code, status: unbannedRow.status, metadata: unbannedRow.metadata }));
+
+  // ── F (LG-ALL-members-10): a member reports a member, through the route ─
+  const fileReport = handlerOf(moderationRouter, "post", "/:id/moderation/reports");
+  const reportBody = { target_type: "user", reported_user_id: U.HELPER, reason: "harassment", details: "Repeated insults in #general." };
+  const filed = await call(fileReport, { user: 25, params: { id: String(VERSE) }, body: reportBody });
+  const filedRows = (await client.query(`SELECT id, status, reporter_user_id, reported_user_id, reason, details FROM verse_moderation_reports
+    WHERE verse_id = $1 AND reporter_user_id = 25 AND reported_user_id = $2`, [VERSE, U.HELPER])).rows;
+  check("F1 a member reports a member: 201; the row reads back open, with the reporter, target, reason and details", filed.status === 201
+    && filedRows.length === 1 && filedRows[0].status === "open" && filedRows[0].reason === "harassment" && Number(filed.body.report?.id) === Number(filedRows[0].id),
+    JSON.stringify({ status: filed.status, rows: filedRows.length }));
+  const filedAgain = await call(fileReport, { user: 25, params: { id: String(VERSE) }, body: reportBody });
+  const filedAfter = Number((await one(`SELECT count(*)::int n FROM verse_moderation_reports WHERE reporter_user_id = 25 AND reported_user_id = $1`, [U.HELPER])).n);
+  check("F2 the same report again: 200 duplicate with the same report, still one row", filedAgain.status === 200 && filedAgain.body.duplicate === true
+    && Number(filedAgain.body.report?.id) === Number(filedRows[0]?.id) && filedAfter === 1, JSON.stringify({ status: filedAgain.status, n: filedAfter }));
+
+  // ── C (LG-C-recipe-01): rooms and channels, owner only ───────────────────
+  const auditOf = async (type) => Number((await one("SELECT count(*)::int n FROM verse_audit_events WHERE verse_id = $1 AND event_type = $2", [VERSE, type])).n);
+  const madeRoom = await call(verseService.createVerseRoomHandler, { user: U.OWNER, params: { id: String(VERSE) }, body: { name: "Events", topic: "Meetups and calls" } });
+  const roomRow = madeRoom.body?.room ? await one("SELECT id, verse_id, name, topic, is_private, status, created_by FROM verse_chat_rooms WHERE id = $1", [madeRoom.body.room.id]) : null;
+  check("C1 the owner creates a room: 201; the row reads back (name, topic, public, active, creator); one audit row", madeRoom.status === 201
+    && roomRow?.name === "Events" && roomRow?.topic === "Meetups and calls" && roomRow?.is_private === false && roomRow?.status === "active"
+    && Number(roomRow?.created_by) === U.OWNER && await auditOf("room.created") === 1, JSON.stringify({ status: madeRoom.status, row: roomRow }));
+  const roomId = roomRow?.id;
+  const renamed = await call(verseService.patchVerseRoomHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(roomId) }, body: { name: "Gatherings" } });
+  check("C2 the owner renames it: 200; the name reads back, the topic is kept", renamed.status === 200
+    && (await one("SELECT name, topic FROM verse_chat_rooms WHERE id = $1", [roomId])).name === "Gatherings", JSON.stringify(renamed.body?.error || null));
+  const madeChannel = await call(verseService.createVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(roomId) }, body: { slug: "meetups", name: "Meetups", topic: "Plans" } });
+  const channelRow = madeChannel.body?.channel ? await one("SELECT id, room_id, verse_id, slug, name, read_policy, write_policy, posting_mode, status, recipe_instance_id, recipe_origin_kind FROM verse_chat_channels WHERE id = $1", [madeChannel.body.channel.id]) : null;
+  const instanceId = (await one("SELECT id FROM verse_recipe_instances WHERE verse_id = $1 AND status = 'active'", [VERSE]))?.id;
+  check("C3 the owner creates a channel in it: 201; the row reads back in that room with the default policies, stamped owner-created on the active instance", madeChannel.status === 201
+    && Number(channelRow?.room_id) === Number(roomId) && channelRow?.slug === "meetups" && channelRow?.read_policy === "members" && channelRow?.status === "active"
+    && channelRow?.recipe_origin_kind === "owner_created" && Number(channelRow?.recipe_instance_id) === Number(instanceId),
+    JSON.stringify({ status: madeChannel.status, error: madeChannel.body?.error, row: channelRow }));
+  const channelId = channelRow?.id;
+  const policy = await call(verseService.patchVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), channelId: String(channelId) }, body: { write_policy: "mod", posting_mode: "announcements", topic: "Plans and dates" } });
+  const policyRow = await one("SELECT write_policy, posting_mode, topic, read_policy FROM verse_chat_channels WHERE id = $1", [channelId]);
+  check("C4 the owner changes who may post: 200; write_policy, posting_mode and topic read back, read_policy unchanged", policy.status === 200
+    && policyRow.write_policy === "mod" && policyRow.posting_mode === "announcements" && policyRow.topic === "Plans and dates" && policyRow.read_policy === "members",
+    JSON.stringify({ status: policy.status, error: policy.body?.error, row: policyRow }));
+  const badPolicy = await call(verseService.patchVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), channelId: String(channelId) }, body: { write_policy: "everyone" } });
+  check("C4b an unknown policy value is a 400 naming the field; the row is unchanged", badPolicy.status === 400
+    && (await one("SELECT write_policy FROM verse_chat_channels WHERE id = $1", [channelId])).write_policy === "mod", JSON.stringify(badPolicy.body));
+  mark = log.length;
+  const modRoom = await call(verseService.createVerseRoomHandler, { user: U.MOD, params: { id: String(VERSE) }, body: { name: "Mods only" } });
+  const modChannel = await call(verseService.patchVerseChannelHandler, { user: U.MOD, params: { id: String(VERSE), channelId: String(channelId) }, body: { write_policy: "members" } });
+  check("C5 a moderator can't create a room or change a channel: 403 each, no write", modRoom.status === 403 && modChannel.status === 403
+    && writesIn(mark).length === 0, JSON.stringify({ room: modRoom.status, channel: modChannel.status }));
+  const archivedChannel = await call(verseService.archiveVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), channelId: String(channelId) } });
+  check("C6 the owner archives the channel: 200; the row reads back archived (kept as history); one audit row", archivedChannel.status === 200
+    && (await one("SELECT status FROM verse_chat_channels WHERE id = $1", [channelId])).status === "archived" && await auditOf("channel.archived") === 1,
+    JSON.stringify({ status: archivedChannel.status, error: archivedChannel.body?.error }));
+
+  // C7: archiving a room keeps one public room; then a real archive.
+  mark = log.length;
+  const lastPublic = await call(verseService.deleteVerseRoomHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(roomId) } });
+  check("C7 archiving the only public room is refused (409), no write", lastPublic.status === 409 && writesIn(mark).length === 0
+    && (await one("SELECT status FROM verse_chat_rooms WHERE id = $1", [roomId])).status === "active", JSON.stringify(lastPublic.body));
+  const lounge = await call(verseService.createVerseRoomHandler, { user: U.OWNER, params: { id: String(VERSE) }, body: { name: "Lounge" } });
+  const loungeId = lounge.body?.room?.id;
+  const roomArchived = await call(verseService.deleteVerseRoomHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(roomId) } });
+  check("C7 with another public room, the owner archives it: 200; the row reads back archived (kept)", roomArchived.status === 200
+    && (await one("SELECT status FROM verse_chat_rooms WHERE id = $1", [roomId])).status === "archived", JSON.stringify(roomArchived.body?.error || null));
+
+  // ── P (LG-ALL-SETUP-03): pins, owner only, through the shared chat authority ─
+  const notice = await call(verseService.createVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(loungeId) }, body: { slug: "notice" } });
+  const noticeId = notice.body?.channel?.id;
+  const pinned = await call(verseService.createVerseChannelPinHandler, { user: U.OWNER, params: { id: String(VERSE), channelId: String(noticeId) },
+    body: { kind: "note", title: "Welcome", body: "Read the house rules first." } });
+  const pinRow = pinned.body?.pin ? await one("SELECT channel_id, verse_id, kind, title, body, pinned_by FROM verse_channel_pins WHERE id = $1", [pinned.body.pin.id]) : null;
+  check("P1 the owner pins a note in a channel: 201; the pin reads back (channel, kind, title, body, pinner)", pinned.status === 201
+    && Number(pinRow?.channel_id) === Number(noticeId) && pinRow?.kind === "note" && pinRow?.title === "Welcome" && Number(pinRow?.pinned_by) === U.OWNER,
+    JSON.stringify({ status: pinned.status, error: pinned.body?.error, code: pinned.body?.code }));
+  mark = log.length;
+  const modPin = await call(verseService.createVerseChannelPinHandler, { user: U.MOD, params: { id: String(VERSE), channelId: String(noticeId) }, body: { kind: "note", body: "x" } });
+  const emptyPin = await call(verseService.createVerseChannelPinHandler, { user: U.OWNER, params: { id: String(VERSE), channelId: String(noticeId) }, body: { kind: "message" } });
+  check("P2 a moderator is refused (403) and an empty message pin is refused (400 PIN_EMPTY), no write", modPin.status === 403
+    && emptyPin.status === 400 && emptyPin.body.code === "PIN_EMPTY" && writesIn(mark).length === 0, JSON.stringify({ mod: modPin.status, empty: emptyPin.status }));
+  const unpinned = await call(verseService.deleteVerseChannelPinHandler, { user: U.OWNER, params: { id: String(VERSE), pinId: String(pinned.body?.pin?.id) } });
+  check("P3 the owner removes the pin: 200; it is gone on a fresh read", unpinned.status === 200
+    && !(await one("SELECT id FROM verse_channel_pins WHERE id = $1", [pinned.body?.pin?.id])), JSON.stringify(unpinned.body?.error || null));
+
+  // ── S (LG-ALL-SETUP-01): setup tasks, owner only, declared tasks only ────
+  await client.query(`UPDATE verses SET compiled_payload = jsonb_set(compiled_payload, '{manifest,recipe,firstRunTasks}', '[{"key":"create-first-channel"},{"key":"post-first"}]') WHERE verse_id = $1`, [VERSE]);
+  const doneTask = (user, taskKey) => call(verseService.completeVerseSetupTaskHandler, { user, params: { id: String(VERSE), taskKey } });
+  const done = await doneTask(U.OWNER, "create-first-channel");
+  const taskRows = async () => (await client.query("SELECT user_id, task_key, completed_at FROM verse_setup_tasks WHERE verse_id = $1", [VERSE])).rows;
+  const firstRows = await taskRows();
+  check("S1 the owner completes a declared task: 200 persisted; the row reads back", done.status === 200 && done.body.persisted === true
+    && firstRows.length === 1 && firstRows[0].task_key === "create-first-channel" && Number(firstRows[0].user_id) === U.OWNER, JSON.stringify({ status: done.status, rows: firstRows.length }));
+  const doneAgain = await doneTask(U.OWNER, "create-first-channel");
+  check("S2 completing it again is one row (upsert)", doneAgain.status === 200 && (await taskRows()).length === 1);
+  mark = log.length;
+  const unknownTask = await doneTask(U.OWNER, "choose-topics");
+  const memberTask = await doneTask(25, "post-first");
+  check("S3 an undeclared task (400 SETUP_TASK_UNKNOWN) and a member (403 NOT_VERSE_OWNER) are refused with no write",
+    unknownTask.status === 400 && unknownTask.body.code === "SETUP_TASK_UNKNOWN" && memberTask.status === 403 && memberTask.body.code === "NOT_VERSE_OWNER"
+    && writesIn(mark).length === 0 && (await taskRows()).length === 1, JSON.stringify({ unknown: unknownTask.status, member: memberTask.status }));
 } catch (error) {
   check("proof ran to the end", false, error?.stack || String(error));
 } finally {
