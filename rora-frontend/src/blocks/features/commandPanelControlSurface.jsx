@@ -22,6 +22,7 @@ import { commandOutcome, intentOutcome } from "../../commands/commandOutcome.js"
 // puts the typed result in the body beside the control that produced it.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
+import CommandChoice from "../../commands/pages/CommandChoice.jsx";
 import { useVerse } from "../../verseContext.js";
 import { readDeclaredPath, readSurfaceSourceKeys } from "../../commands/commandPanelContract.js";
 import { confirmDestructive } from "../../commands/commandConfirmation.js";
@@ -243,7 +244,8 @@ function useDeclaredSources(sources, { verseId, queryBySource = {} }) {
 
 // ── Fields ─────────────────────────────────────────────────────────────────
 
-function ControlField({ field, value, options, disabled, onChange, invalid }) {
+function ControlField({ field, value, options, disabled, onChange, invalid, unsaved, savedValue }) {
+  const Wrapper = field.type === 'choice' ? 'div' : 'label';
   const common = {
     disabled,
     "aria-label": field.label,
@@ -260,13 +262,13 @@ function ControlField({ field, value, options, disabled, onChange, invalid }) {
           onChange={(event) => onChange(event.target.checked)}
           {...common}
         />
-        <span>{field.label}</span>
+        <span>{field.label}{field.description && <small className="cp-control-help">{field.description}</small>}</span>
       </label>
     );
   }
 
   return (
-    <label className="v-command-panel-resource-field" data-field={field.key} data-invalid={invalid ? "true" : "false"}>
+    <Wrapper className="v-command-panel-resource-field" data-field={field.key} data-invalid={invalid ? "true" : "false"}>
       <span>{field.label}</span>
       {field.type === "longtext" ? (
         <textarea
@@ -287,11 +289,7 @@ function ControlField({ field, value, options, disabled, onChange, invalid }) {
           {...common}
         />
       ) : field.type === "choice" ? (
-        <select value={value ?? ""} onChange={(event) => onChange(event.target.value)} {...common}>
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>{option.label}</option>
-          ))}
-        </select>
+        <CommandChoice value={value ?? ""} options={options} onChange={onChange} label={field.label} {...common} />
       ) : (
         <input
           value={value ?? ""}
@@ -302,12 +300,13 @@ function ControlField({ field, value, options, disabled, onChange, invalid }) {
           {...common}
         />
       )}
+      {unsaved && <span className="cp-control-help" data-role="control-field-unsaved">Not saved. Current value: {options.find(option => String(option.value) === String(savedValue))?.label || String(savedValue || 'Empty')}.</span>}
       {invalid && field.invalidMessage ? (
         <span className="v-command-panel-members-note" data-value-state="unavailable" data-role="control-surface-field-error">
           {field.invalidMessage}
         </span>
       ) : null}
-    </label>
+    </Wrapper>
   );
 }
 
@@ -320,6 +319,9 @@ export function CommandPanelControlSurface({
   onResult = null,
   onRefresh = null,
   showHeading = true,
+  requireDirty = false,
+  onDirtyChange = null,
+  successMessage = null,
 }) {
   const { verseId, routeState, emitIntent } = useVerse();
 
@@ -350,6 +352,11 @@ export function CommandPanelControlSurface({
     return initial;
   });
   const [touched, setTouched] = useState(() => new Set());
+  const savedValues = useRef(values);
+  const dirty = fields.some(field => values[field.key] !== savedValues.current[field.key]);
+  const dirtyCallback = useRef(onDirtyChange);
+  dirtyCallback.current = onDirtyChange;
+  useEffect(() => { dirtyCallback.current?.(dirty); }, [dirty]);
 
   // Declared query values, resolved from the fields they are bound to. This is
   // what makes a queue's filter a filter: the source re-fetches when the bound
@@ -462,6 +469,7 @@ export function CommandPanelControlSurface({
     }
     submissionVersion.current++;
     setValues(next);
+    savedValues.current = next;
     setTouched(new Set());
     setError("");
     setReceipt(null);
@@ -500,6 +508,7 @@ export function CommandPanelControlSurface({
 
   const submitEnabled = useMemo(() => {
     if (busy || receipt?.outcomeState === "uncertain") return false;
+    if (requireDirty && !dirty) return false;
     if (invalidFields.size > 0) return false;
     if (subjectState.required && subjectState.id == null) return false;
     const gate = surface?.submit?.enabledWhenAnyPresent || [];
@@ -508,7 +517,7 @@ export function CommandPanelControlSurface({
       const field = fields.find((candidate) => candidate.key === key);
       return field ? cleanText(String(effectiveValue(field) ?? "")) !== "" : false;
     });
-  }, [busy, receipt, invalidFields, subjectState, surface, fields, effectiveValue]);
+  }, [busy, receipt, requireDirty, dirty, invalidFields, subjectState, surface, fields, effectiveValue]);
 
   const bindingValue = useCallback((binding, { row }) => {
     if (!binding) return null;
@@ -644,7 +653,7 @@ export function CommandPanelControlSurface({
           }
         }
 
-        const result = { ...commandOutcome({ response, message: surface?.onSuccess?.message || "Saved." }),
+        const result = { ...commandOutcome({ response, message: successMessage?.(body, response?.data) || surface?.onSuccess?.message || "Saved." }),
           commandId: command?.id ?? null, intent: command?.intent ?? null };
         // `commandResult` intentionally strips arbitrary response bodies so a
         // token or private link cannot leak into shared result telemetry. The
@@ -652,6 +661,11 @@ export function CommandPanelControlSurface({
         // response only on this component-local receipt and report the
         // sanitized typed result upward.
         setReceipt({ ...result, data: response?.data ?? null });
+        if (result.outcomeState === "confirmed") {
+          savedValues.current = Object.fromEntries(fields.map(field => [field.key, effectiveValue(field)]));
+          setTouched(new Set());
+          dirtyCallback.current?.(false);
+        }
         onResult?.(result);
 
         if (surface?.onSuccess?.refresh) await onRefresh?.(surface.onSuccess.refresh);
@@ -695,7 +709,7 @@ export function CommandPanelControlSurface({
     // which carries them itself.
   }, [
     busy, command, emitIntent, verseId, subjectState, bindingValue, surface,
-    fields, onResult, onRefresh, reload,
+    fields, onResult, onRefresh, reload, successMessage, effectiveValue,
   ]);
 
   // ── Rows, for queue and read-list surfaces ───────────────────────────────
@@ -805,6 +819,8 @@ export function CommandPanelControlSurface({
               options={field.optionsFrom ? resolve(field.optionsFrom).options : (field.options || [])}
               disabled={busy}
               invalid={invalidFields.has(field.key)}
+              unsaved={Boolean(error) && values[field.key] !== savedValues.current[field.key]}
+              savedValue={savedValues.current[field.key]}
               onChange={(next) => {
                 setReceipt(null);
                 setError("");
@@ -920,11 +936,12 @@ export function CommandPanelControlSurface({
       {error ? (
         <div className="v-command-panel-insights-note is-unavailable" role="alert" data-value-state="unavailable" data-role="control-surface-error">
           {error}
+          {receipt?.outcomeState === "unavailable" && receipt.reason !== "holder_clear_requires_upgrade" && <button type="button" className="v-command-panel-control-submit" disabled={busy} onClick={() => { void runSubmit(surface.submit, { confirm: surface.confirm }); }}>Try again</button>}
         </div>
       ) : null}
 
       {receipt && !error && receipt.outcomeState !== "navigated" ? (
-        <div className="v-command-panel-insights-note" data-role="control-surface-receipt" data-result-state={receipt.state}>
+        <div className="v-command-panel-insights-note" role="status" aria-live="polite" data-role="control-surface-receipt" data-result-state={receipt.state}>
           {receipt.message}
           {(surface?.onSuccess?.show || []).map((entry) => {
             const value = readDeclaredPath(receipt.data || {}, entry.path);

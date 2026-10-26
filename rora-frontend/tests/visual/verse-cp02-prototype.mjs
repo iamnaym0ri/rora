@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-const out = fileURLToPath(new URL('../../../docs/reports/verse-batch6/stage2/android/cp-increment1-evidence', import.meta.url));
+const out = fileURLToPath(new URL('../../../docs/reports/verse-batch6/stage2/android/cp-increment1-round-evidence', import.meta.url));
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 384, height: 832 }, deviceScaleFactor: 1 });
@@ -49,22 +49,31 @@ try {
     await page.locator('[data-target=reports]').click(); await page.locator('[data-target=report-7]').click();
     await page.getByLabel('Decision note', { exact: true }).fill('Reviewed the supplied context.');
     await page.getByRole('button', { name: 'Resolve report', exact: true }).click();
-    await page.locator('[data-role=control-surface-receipt]').filter({ hasText: 'content remains unchanged' }).waitFor();
+    await page.getByText('Report resolved. The content remains unchanged.', { exact: true }).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Resolve report', exact: true }).count(), 0);
     await capture(`${recipe}-report-resolved`);
     await page.getByRole('button', { name: 'Back to previous page' }).click();
     assert.match(await page.locator('.cp-task-page').innerText(), /Resolved/);
 
     await visit(`recipe=${recipe}`); await page.locator('[data-target=resources]').click(); await capture(`${recipe}-resources-held`);
     await page.locator('[data-target=resource]').click(); await page.locator('[data-target=edit]').click();
-    await page.getByLabel('Who can see this', { exact: true }).selectOption('members');
+    await page.getByRole('button', { name: 'Who can see this', exact: true }).click();
+    await page.getByRole('dialog').waitFor({ state: 'visible' });
+    await capture(`${recipe}-audience-picker`);
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Who can see this');
+    await page.getByRole('button', { name: 'Who can see this', exact: true }).click();
+    await page.getByRole('button', { name: 'Members', exact: true }).click();
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await page.locator('[data-role=control-surface-error]').waitFor();
-    assert.equal(await page.getByLabel('Who can see this', { exact: true }).inputValue(), 'members');
+    assert.match(await page.getByRole('button', { name: 'Who can see this', exact: true }).innerText(), /Members/);
+    assert.match(await page.locator('[data-role=control-field-unsaved]').innerText(), /Not saved. Current value: Anyone with the link/);
     assert.equal(await page.locator('[data-role=control-surface-receipt]').count(), 0);
     await capture(`${recipe}-narrowing-refused`);
     await page.getByRole('button', { name: 'Back to previous page' }).click();
     await page.getByRole('button', { name: 'Keep editing', exact: true }).click();
-    assert.equal(await page.getByLabel('Who can see this', { exact: true }).inputValue(), 'members');
+    assert.match(await page.getByRole('button', { name: 'Who can see this', exact: true }).innerText(), /Members/);
     await page.getByRole('button', { name: 'Back to previous page' }).click();
     await page.getByRole('button', { name: 'Discard changes', exact: true }).click();
     assert.match(await page.locator('.cp-task-page').innerText(), /Anyone with the link/);
@@ -79,18 +88,41 @@ try {
       else assert.equal(await page.locator('[data-target=reportForm]').count(), 0);
       assert.deepEqual(await page.evaluate(() => window.__CP02_FIXTURE__.requests), []);
     }
-    for (const variant of ['normal','dense','empty','long','large130','large200','denied','unavailable']) {
+    for (const variant of ['normal','dense','empty','long','large130','large200','denied','unavailable','unknown']) {
       await visit(`recipe=${recipe}&variant=${variant}&page=${variant === 'dense' || variant === 'empty' || variant === 'long' ? 'members' : 'role'}`);
-      if (['denied','unavailable'].includes(variant)) { await page.getByRole('button', { name:'Save', exact:true }).click(); await page.locator('[data-role=control-surface-error]').waitFor(); }
+      if (variant === 'denied') {
+        assert.equal(await page.getByRole('button', { name:'Save', exact:true }).count(), 0);
+        assert.deepEqual(await page.evaluate(() => window.__CP02_FIXTURE__.requests), []);
+      }
+      if (['unavailable','unknown'].includes(variant)) {
+        assert.equal(await page.getByRole('button', { name:'Save', exact:true }).isDisabled(), true);
+        await page.getByLabel('Role name', { exact: true }).fill('Archive helper');
+        await page.getByRole('button', { name:'Save', exact:true }).click();
+        await page.locator('[data-role=control-surface-error]').waitFor();
+        assert.equal(await page.evaluate(() => window.__CP02_FIXTURE__.requests.length), 1);
+      }
       await capture(`${recipe}-${variant}`);
+      if (variant === 'unavailable') {
+        await page.getByRole('button', { name: 'Try again', exact: true }).click();
+        await page.locator('[data-role=control-surface-receipt]').waitFor();
+        assert.equal(await page.getByRole('button', { name:'Save', exact:true }).isDisabled(), true);
+        assert.equal(await page.evaluate(() => window.__CP02_FIXTURE__.requests.length), 2);
+      }
+      if (variant === 'unknown') assert.equal(await page.getByRole('button', { name:'Save', exact:true }).isDisabled(), true);
     }
+    await visit(`recipe=${recipe}&variant=pendingUnavailable&page=resources`);
+    await capture(`${recipe}-pending-unavailable`);
+    await page.getByRole('button', { name: 'Try again', exact: true }).click();
+    assert.match(await page.locator('.cp-task-page').innerText(), /Awaiting review by a person/);
+    await visit(`recipe=${recipe}&variant=outage&page=health`); await capture(`${recipe}-health-outage`);
   }
-  for (const before of [true,false]) {
-    await visit(`recipe=reader&page=edit&variant=pending${before ? '&before=1' : ''}`);
+  {
+    await visit('recipe=reader&page=edit&variant=pending');
+    await page.getByLabel('Title', { exact: true }).fill('Autumn reading list.pdf');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await page.locator('[data-role=control-surface-receipt]').waitFor();
-    assert.match(await page.locator('[data-role=control-surface-receipt]').innerText(), before ? /Saved/ : /review|checked/);
-    await capture(before ? 'before-pending-false-success-01b9' : 'after-pending-review');
+    assert.match(await page.locator('[data-role=control-surface-receipt]').innerText(), /review|checked/);
+    await capture('after-pending-review');
   }
   assert.deepEqual(requests, [], 'no external requests');
   assert.deepEqual(errors, [], 'no runtime errors');

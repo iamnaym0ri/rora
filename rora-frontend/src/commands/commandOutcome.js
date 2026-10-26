@@ -57,7 +57,9 @@ export function commandOutcome({ response, error, navigated = false, message = '
   if (status === 409 && staleCodes.has(body.code)) return invalid('stale', 'This changed since you opened it. Reload the current value before saving again.');
   if (status === 401 || status === 403) return invalid('refused_permission', refusalCopy[reason] || body.error || 'You no longer have permission to do this.');
   if ([400, 404, 409, 413, 415, 422].includes(status)) return invalid('refused_invalid', refusalCopy[reason] || body.error || 'This change was not accepted. Check the input before trying again.');
-  if (status === 429 || status === 503 && body.code) return { ...unavailable(reason || 'rate_limited', body.error || 'Not available right now. Try again in a moment.'), outcomeState: 'unavailable' };
+  if (status === 429 || status === 503 && body.code) return { ...unavailable(reason || 'rate_limited', body.code === 'ROLE_REMOVAL_UNAVAILABLE'
+    ? 'Removing a role that members hold isn’t available yet. Nothing was changed.'
+    : status === 429 ? 'Not saved. Wait a moment before trying again.' : 'Not saved. Try again.'), outcomeState: 'unavailable' };
   return invalid('uncertain', 'We couldn’t confirm this change. Check its status before trying again.');
 }
 

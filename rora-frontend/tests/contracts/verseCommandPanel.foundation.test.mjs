@@ -7,6 +7,13 @@ import { accepted, cancelled, failed } from '../../src/commands/commandResult.js
 import { sourceFunction, fixture, errorFrom } from './cpSourceHarness.mjs';
 const noop = () => {};
 
+test('S2-8 role removal unavailable is definite and names the unchanged result', () => {
+  const result = commandOutcome({ response: { status: 503, data: { code: 'ROLE_REMOVAL_UNAVAILABLE', reason: 'holder_clear_requires_upgrade' } } });
+  assert.equal(result.outcomeState, 'unavailable');
+  assert.match(result.message, /isn’t available yet. Nothing was changed/);
+  assert.doesNotMatch(result.message, /Saved|Done|Try again/);
+});
+
 for (const [state, args] of [
   ['navigated', { navigated: true }],
   ['confirmed', { response: { status: 200, data: { changed: false } } }],

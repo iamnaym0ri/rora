@@ -19,3 +19,5 @@ body { background: #e4e0d8; font-family: system-ui, sans-serif; }
 .cp-prototype [role=alertdialog] { border: 2px solid currentColor; background: var(--cmd-panel); padding: 20px; position: sticky; bottom: 0; }
 .cp-prototype [role=alertdialog] button { margin: 8px 8px 0 0; }
 .cp-prototype .v-command-panel-control-surface label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.cp-person { display: flex; align-items: center; gap: 12px; }
+.cp-default-avatar { display: block; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: #000; }

@@ -44,6 +44,7 @@ function controlHarness({ answer, intentResult, intent, transportError } = {}) {
     bindingValue: value => value, setBusy: set('busy'), setActingRowId: set('acting'), setError: set('error'),
     setReceipt: set('receipt'), setPartialNotice: set('partial'), setValues: set('values'), setTouched: set('touched'),
     onResult: result => state.outputs.push(result), onRefresh: noop, reload: async () => {},
+    successMessage: null, savedValues: { current: {} }, dirtyCallback: { current: noop }, effectiveValue: field => field.default,
     emitIntent: async () => intentResult, axios: { post: transport, patch: transport, delete: transport },
   };
   return { state, run: sourceFunction(controlsPath, 'runSubmit', deps) };
@@ -187,7 +188,7 @@ function listHarness(answer, overrides = {}) {
     verseId: 91, role: 'owner', typeFilter: '', visibilityFilter: '', statusFilter: 'active', query: 'guide', search: 'guide', cursor: null,
     readGeneration: { current: 0 }, resourceErrorInfo,
     verseResourcesClient: { listResources: async (_id, filters) => { state.calls.push(filters); return structuredClone(answer.body); } },
-    setResources: set('resources'), setPendingMine: set('pendingMine'), setNextCursor: set('nextCursor'),
+    setResources: set('resources'), setPendingMine: set('pendingMine'), setPendingMineState: set('pendingMineState'), setNextCursor: set('nextCursor'),
     setViewer: set('viewer'), setStatus: set('status'), setNotice: set('notice'),
     setDetail: set('detail'), setSelectedId: set('selected'), setMode: set('mode'), setEditOpen: set('editOpen'),
     ...overrides,
@@ -198,6 +199,15 @@ test('CP05 / LG-ALL-res-04: first page retains the uploader pendingMine projecti
   const h = listHarness(fixture('resources.list.pending-mine'));
   await h.run();
   assert.deepEqual(h.state.pendingMine, fixture('resources.list.pending-mine').body.pendingMine);
+});
+
+test('C6-S2-RES-PENDING: failed held-upload read stays unavailable, not empty', async () => {
+  const answer = JSON.parse(readFileSync(new URL('../fixtures/verse-cp-s2-8/resources.list.pending-unavailable.json', import.meta.url)));
+  const h = listHarness(answer);
+  await h.run();
+  assert.equal(h.state.pendingMine, null);
+  assert.equal(h.state.pendingMineState, 'unavailable');
+  assert.equal(h.state.status, 'ready');
 });
 test('CP05 / LG-ALL-res-01: resource page sends search to the server', async () => {
   const h = listHarness(fixture('resources.list.owner'));

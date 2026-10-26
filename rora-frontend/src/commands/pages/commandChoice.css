@@ -1,0 +1,16 @@
+.cp-choice { display: block; min-width: 0; }
+.cp-choice-trigger { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; text-align: start; }
+.cp-choice .main-mobile-sheet-layer { position: fixed; inset: 0; z-index: 1600; display: flex; align-items: end; }
+.cp-choice .main-mobile-scrim { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: rgb(0 0 0 / .5); }
+.cp-choice .cp-choice-sheet { position: relative; width: 100%; max-height: 85dvh; display: flex; flex-direction: column; padding: 0 20px max(24px, env(safe-area-inset-bottom)); border: 1px solid var(--cmd-line); border-radius: 20px 20px 0 0; background: var(--cmd-panel); color: var(--cmd-body-color); font: inherit; transition: transform .26s ease-out; }
+.cp-choice-sheet .main-mobile-sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 8px 16px; }
+.cp-choice-sheet .main-mobile-sheet-header h2 { margin: 0; font: 600 1.125em/1.4 var(--cmd-font-body, inherit); }
+.cp-choice-sheet .main-mobile-sheet-handle { display: grid; place-items: center; width: 100%; min-height: 44px; border: 0; background: transparent; }
+.cp-choice-sheet .main-mobile-sheet-handle span { display: block; height: 4px; width: 36px; border-radius: 2px; background: var(--cmd-meta-color); }
+.cp-choice-sheet .main-mobile-icon-btn { display: grid; place-items: center; border: 1px solid var(--cmd-line); background: transparent; color: inherit; min-width: 44px; min-height: 44px; border-radius: 50%; }
+.cp-choice-sheet .main-mobile-sheet-body { overflow: auto; overscroll-behavior: contain; min-height: 0; }
+.cp-choice-options { display: grid; }
+.cp-choice-options button { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 52px; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--cmd-line); border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; }
+.cp-choice-options button[aria-pressed=true] { font-weight: 650; }
+.cp-choice button:focus-visible { outline: 2px solid var(--cmd-body-color); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .cp-choice .cp-choice-sheet { transition: none; } }

@@ -179,6 +179,7 @@ export default function CommandPanelResourcesSection({
 
   const [resources, setResources] = useState([]);
   const [pendingMine, setPendingMine] = useState(null);
+  const [pendingMineState, setPendingMineState] = useState(null);
   const [nextCursor, setNextCursor] = useState(null);
   const [viewer, setViewer] = useState(null);
   const [status, setStatus] = useState("loading");
@@ -254,7 +255,10 @@ export default function CommandPanelResourcesSection({
       if (generation !== readGeneration.current) return;
       const incoming = Array.isArray(data.resources) ? data.resources.filter(item => !item.managedBy) : [];
       setResources(previous => cursor ? [...new Map([...previous, ...incoming].map(item => [String(item.id), item])).values()] : incoming);
-      if (!cursor) setPendingMine(Array.isArray(data.pendingMine) ? data.pendingMine : null);
+      if (!cursor) {
+        setPendingMine(Array.isArray(data.pendingMine) ? data.pendingMine : null);
+        setPendingMineState(data.pendingMineState || null);
+      }
       setNextCursor(data.nextCursor || null);
       setViewer(data.viewer || null);
       setStatus("ready");
@@ -262,7 +266,7 @@ export default function CommandPanelResourcesSection({
       if (generation !== readGeneration.current) return;
       const info = resourceErrorInfo(error);
       if (quiet && !info.permission) return;
-      if (info.permission) { setPendingMine(null); setNextCursor(null); setResources([]); setDetail(null); setSelectedId(null); setMode(null); setEditOpen(false); }
+      if (info.permission) { setPendingMine(null); setPendingMineState(null); setNextCursor(null); setResources([]); setDetail(null); setSelectedId(null); setMode(null); setEditOpen(false); }
       setNotice(info.message);
       setStatus(info.unavailable ? "unavailable" : "error");
       if (info.permission) setViewer({ canManage: false, canCreate: false, role });
@@ -1043,12 +1047,18 @@ export default function CommandPanelResourcesSection({
 
       {renderCreateForm()}
 
+      {pendingMineState === "unavailable" && <div role="status" data-role="pending-uploads-unavailable">
+        <p>Your uploads being checked couldn’t be loaded.</p>
+        <button type="button" onClick={() => loadResources()}>Try again</button>
+      </div>}
+
       {pendingMine?.length > 0 && <section className="v-command-panel-control-group" aria-label="Your uploads awaiting review">
         <h3>Your uploads</h3>
         <p>These uploads are yours. Others can’t see them yet.</p>
+        {pendingMineState === "partial" && <p role="status">The review status couldn’t be loaded. Try again to check its progress.</p>}
         {pendingMine.map(item => <div key={item.id} className="v-command-panel-resource-row">
           <strong>{item.title || "Untitled upload"}</strong>
-          <span>{item._moderation?.admission?.state === "refused" ? "Not accepted" : item._moderation?.admission?.state === "checking" ? "Being checked" : "Awaiting review"}</span>
+          <span>{!item._moderation && pendingMineState === "partial" ? "Review status unavailable" : item._moderation?.admission?.state === "refused" ? "Not accepted" : item._moderation?.admission?.state === "checking" ? "Being checked" : "Awaiting review"}</span>
         </div>)}
       </section>}
 

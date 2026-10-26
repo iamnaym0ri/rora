@@ -679,6 +679,10 @@ export function HealthVerdict({ health }) {
       <strong>{summary.verdict?.text || "Health status unavailable"}</strong>
       {summary.monitoring?.text && <span>{summary.monitoring.text}</span>}
       {summary.monitoring?.lastCheckInAt && <small>Last checked in: {new Date(summary.monitoring.lastCheckInAt).toLocaleString()}</small>}
+      {!summary.monitoring?.lastCheckInAt && summary.monitoring?.lastCheckInBefore && <small>Last check-in was before {new Date(summary.monitoring.lastCheckInBefore).toLocaleString()}.</small>}
+      {summary.monitoring?.reason === "read_failed" && <span>The monitoring history couldn’t be loaded.</span>}
+      {summary.monitoring?.reason === "unattested" && <span>The monitoring history could not be confirmed.</span>}
+      {summary.checks?.newestAt && <small>Newest check: {new Date(summary.checks.newestAt).toLocaleString()}{summary.checks.state === "stale" ? " · Out of date" : ""}</small>}
     </section>;
   }
   const standing = Array.isArray(health?.claims) ? health.claims : [];
