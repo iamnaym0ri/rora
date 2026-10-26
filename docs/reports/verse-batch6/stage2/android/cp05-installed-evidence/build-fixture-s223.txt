@@ -1,0 +1,37 @@
+vite v6.4.3 building for native-trial...
+transforming...
+✓ 1973 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-mobile/index.html                                  1.44 kB │ gzip:   0.82 kB
+dist-mobile/assets/verse-cp04-family-BDeJyxCF.css       1.41 kB │ gzip:   0.59 kB
+dist-mobile/assets/verse-cp02-prototype-D3-aYzel.css   11.91 kB │ gzip:   3.03 kB
+dist-mobile/assets/verse-cp05-family-C9azTcLC.css     203.81 kB │ gzip:  26.11 kB
+dist-mobile/assets/web-c86bjYtj.js                      0.41 kB │ gzip:   0.28 kB
+dist-mobile/assets/web-D-PipWNS.js                      0.42 kB │ gzip:   0.29 kB
+dist-mobile/assets/web-ByF18Xmw.js                      0.89 kB │ gzip:   0.43 kB
+dist-mobile/assets/index-ByYbO7-0.js                    1.52 kB │ gzip:   0.77 kB
+dist-mobile/assets/index-DT7x4KSu.js                    2.39 kB │ gzip:   1.17 kB
+dist-mobile/assets/index-DB3Y5QtW.js                    4.51 kB │ gzip:   1.72 kB
+dist-mobile/assets/web-BdCqrtqM.js                      8.82 kB │ gzip:   3.02 kB
+dist-mobile/assets/verse-cp04-family-Kn9wOpN5.js      247.00 kB │ gzip:  60.39 kB
+dist-mobile/assets/verse-cp05-family-D8UWnFMd.js      279.77 kB │ gzip:  73.52 kB
+dist-mobile/assets/verse-cp02-prototype-B93F61Xl.js   363.85 kB │ gzip: 118.68 kB
+✓ built in 5.17s
+√ Copying web assets from dist-mobile to android\app\src\main\assets\public in 367.09ms
+√ Creating capacitor.config.json in android\app\src\main\assets in 1.52ms
+√ copy android in 412.09ms
+√ Updating Android plugins in 10.00ms
+[info] Found 6 Capacitor plugins for android:
+       @capacitor/app@8.1.1
+       @capacitor/browser@8.0.4
+       @capacitor/camera@8.0.2
+       @capacitor/filesystem@8.1.3
+       @capacitor/push-notifications@8.1.2
+       @capacitor/share@8.0.2
+√ update android in 314.72ms
+[info] Sync finished in 0.788s
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          4DAAE49C8AC428FD708703282E34163D287F37F3328226E4F652375248A30A15       C:\rw\verse-s2-out\s2-cp05-s223…

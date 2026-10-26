@@ -1,0 +1,37 @@
+{
+  "base": "ca65adb0097007a05613f67f26c7d18d42aa09a6",
+  "entries": [
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/cp-r2-turn28.md",
+      "sha256": "5622466614cb3275d67f2f5ab312418d6ae856c9ac92d4a8826aecc19d15df69"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/cp-r2-turn27.md",
+      "sha256": "66d09b47a2a26fda0c3180f8644af8120bd662a847f8ecce2cac9e6c30a875db"
+    },
+    {
+      "path": "docs/reports/verse-batch6/contracts.md",
+      "sha256": "71e9dca1acdf5ca1b1b206f9cbd4338060cf61bd724f41793d5d77f9b5e34624"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/cp05-contract-map.md",
+      "sha256": "02f420e863e1494fb411be49db42ac073608c14af8303e95809ba756658613b0"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn28-tests.txt",
+      "sha256": "db20057e9318976467cb9645af8e22dbd8b120e965b1a851d9f6ec76466b0c01"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn28-probe.json",
+      "sha256": "105207bc738d8573d15444ecc472fdd63436d1abf773dbb7e485f91fd39da80e"
+    },
+    {
+      "path": "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+      "sha256": "58b4f27d4c6eec371e8364103f116df25b3512d10ab4af4b480978757a81a8f0"
+    },
+    {
+      "path": "docs/batch6/agent-context/server.md",
+      "sha256": "f46f138960d257d09525b3e9e58d2958bf9bac13ef8623b3190453bac9807a94"
+    }
+  ]
+}

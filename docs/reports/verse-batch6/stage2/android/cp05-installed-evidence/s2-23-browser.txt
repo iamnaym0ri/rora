@@ -1,0 +1,6 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=cp05s223 run-code --filename tests/visual/verse-cp05-s2-23.mjs
+### Error
+TimeoutError: locator.inputValue: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('Body', { exact: true })[22m

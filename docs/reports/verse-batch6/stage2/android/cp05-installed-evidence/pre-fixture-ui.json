@@ -1,0 +1,44 @@
+{
+  "evidence": "observation",
+  "at": "2026-10-26T21:38:48.315Z",
+  "ok": true,
+  "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+  "packages": [
+    "com.rorasocial.app"
+  ],
+  "count": 2,
+  "nodes": [
+    {
+      "text": "",
+      "desc": "",
+      "id": "action_bar_root",
+      "cls": "LinearLayout",
+      "pkg": "com.rorasocial.app",
+      "at": [
+        540,
+        1170
+      ],
+      "size": [
+        1080,
+        2340
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "webview",
+      "cls": "WebView",
+      "pkg": "com.rorasocial.app",
+      "clickable": true,
+      "focused": true,
+      "at": [
+        540,
+        1170
+      ],
+      "size": [
+        1080,
+        2340
+      ]
+    }
+  ]
+}
