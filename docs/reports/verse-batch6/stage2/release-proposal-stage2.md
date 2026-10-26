@@ -1,0 +1,103 @@
+# VERSE-B6S2 Stage 2 release proposal: DRAFT
+
+**Status: draft, not a `combined-source`.** It is written early so the owner sees every production step coming. The final version is written at `server-assemble`. It will be bound to the exact combined R2: R `9a2ca7cc` plus the reviewed client candidate, this backend and the reviewed iOS source. Every hash below is re-read then. Nothing here has been applied, and nothing will be through the relay.
+
+## 1. What would change in production
+
+| Area | Change since R `9a2ca7cc` | Redeploy? |
+|---|---|---|
+| **API** (`backend-logic/**`, `shared/**`) | yes: Stage 2 server sources (`server/verse-b6-s2`, 78 files at this draft) | **Railway API redeploy** |
+| **Database** | three migrations (§2), all written and proven on disposable Postgres, **none applied** | applied in the owner's direct session |
+| **Environment** | one operator step (E1, §3) | the operator's |
+| **Website** | none planned. A Vercel deploy only if the owner wants the web client in this release | owner's choice |
+| **Phones** | the reviewed client candidate, built from R2 by android and the iMac, installed in place | under `phones-available` |
+
+## 2. Migrations (in this order)
+
+| # | File | sha256 (at this draft) | What | Sensitivity | Proof |
+|---|---|---|---|---|---|
+| 1 | `B6S2_2026-10-26_channel_hub_multi_attachment.sql` | `4c0c76cf5704bd20f598ea499d49d3e58fd6294773fc636bcb55f974a12fa777` | W-2: up to five attachments per Channel Hub message (C6-S2-W2) | widens two CHECKs on existing tables (DROP CONSTRAINT + ADD; no data dropped or rewritten); patches two SECURITY DEFINER functions by exact token; adds a nullable column + NULL-safe CHECK + pure helper; adds one function. Pre-approved | disposable PG 47/47, incl. the real admission/supersession/release chain |
+| 2 | `B6S2_2026-10-26_verse_custom_role_identity.sql` | `ef15dec2e54ac1d70087be675ec7810dfe23797a3c84481fd7fe65aa5a8106d0` | Role removal and holder clears in one transaction; the assignment RPC refuses an undefined role (RL001) | **auth semantics: named for the owner's decision.** Token-patches `mutate_self_verse_membership_v1`; one new SECURITY DEFINER function, `service_role` only. No backfill | disposable PG 15/15; route level R1–R6 |
+| 3 | `B6S2_2026-10-26_account_purge_verse_member_records.sql` | `e2fd9245064ce7e200031b2dfcefd51608fdfc60674b52542ca8f717608ddd9d` | S2-DEL-01: when a member's account is purged, a Verse's history keeps the events about them but loses their ids and the owner's note text | **account-deletion semantics: named for the owner's decision.** Token-patches `purge_account_database_v2` (one statement). **Policy choice:** the note text is erased, not kept anonymised. No backfill: members already purged are not revisited | disposable PG 10/10 (D2–D4) |
+
+Rollbacks:
+
+| # | File | sha256 | Notes |
+|---|---|---|---|
+| 1r | `…channel_hub_multi_attachment.rollback.sql` | `69d4f820e05aa205aa63bb53df70d4d32078bb2372de7fc9dc594b328db3ca6e` | Refuses while any multi-attachment row exists; keeps the column |
+| 2r | `…verse_custom_role_identity.rollback.sql` | `0ee8223425b132474cee5a480efaf7f93116d82970728a2fceefe95b375dc8fd` | Holders already cleared keep `custom_role_previous` |
+| 3r | `…account_purge_verse_member_records.rollback.sql` | `043f8a55b0f43985ff0f311e3fd556c4d79bb067fc18facbb4e9c9e05da9324d` | Erasure already done stays done |
+
+**Order and why:**
+- **Before the API:** #1, #2 and #3, in any order. Each is independent, and the API works with or without each:
+  - without #1: two or more attachments answer a typed 503;
+  - without #2: the API falls back to complete paged holder reads;
+  - without #3: the purge works as today.
+- **Then the API.**
+- **Then W-2 enabling:** the client's `maxFiles` goes to 5 only after #1's live receipt.
+
+**An API rollback does not undo a schema change.** Each migration has its own rollback, and none is needed to roll the API back.
+
+**Owner-run checks after applying** (read-only; full lists in `stage2/server/migrations-stage2.md`):
+- **#1:**
+  - the CHECK definitions;
+  - the column and the helper;
+  - the patched tokens;
+  - v2's grants;
+  - the D-066 runtime read of `attachment_stage_ids`.
+- **#2:**
+  - the drift-guard tokens before applying;
+  - `custom_role_undefined` and `FOR SHARE` in the RPC;
+  - the new function's grants;
+  - the runtime-identity check.
+- **#3:**
+  - before applying, the live `purge_account_database_v2(bigint, uuid, jsonb, text)` holds `PERFORM finalize_deleted_owner_verses(uid);` exactly once;
+  - after applying, `target_erased` appears once;
+  - EXECUTE is still `service_role` only.
+
+## 3. Operator steps (environment: the owner's)
+
+| # | Step | Why |
+|---|---|---|
+| **E1** | **Remove `DISABLE_PLATFORM_TELEMETRY_WRITERS` from the Railway API service** before the API redeploy. After the deploy, the start log says "Platform heartbeat armed", and `platform_heartbeats` gains a row within 5 minutes | The live API logged that both platform writers are disabled by it (22 Oct 17:10:43Z). No production heartbeat since 3 Sep; Health shows "287 of 287 missed" (S3, `cp-live-facts.md`) |
+| E2 | After E1, re-check the heartbeat/probe read path: the live log showed "earliest-tick read failed" and "latest-observation read failed" | A second, separate issue, not diagnosed in the O16 read |
+| E3 | Railway's own credential rotation (W-6) stays the owner's, separate from this release | Stage 1 owner action |
+
+## 4. API code changes the owner should know about
+
+- **S2-DEL-02 (account deletion, sensitive): fixes a live defect.**
+  - The deletion manifest gains `verse_engagement_settings.updated_by → anonymise`.
+  - **Since MAIN-B5 D8 (19 Oct) created that foreign key to `rora`, the purge's own unclassified-reference guard refuses every account purge.** Reproduced on a disposable database with the live guard text (D1).
+  - The live `account_deletion` worker shows 109 failed of 2,352 runs on `/health`. That is consistent with this, but not confirmed: no production read was made.
+  - After this release, purges due since 19 Oct would run. **Owner decision:** release it as is, or review the pending deletion requests first.
+- **Custom roles:** a custom role holding `verse.resources.manage` can now create, edit and remove resources and import packs (S2-7). Before, it was shown as a manager and refused on every write. This widens no built-in role; it makes the owner's role definitions mean what they say.
+- **Overview:** an archive or restore drops this replica's 45-second Overview snapshots.
+- **Showcase:** the work's own author is told when its picture waits for review (`media_held`).
+
+## 5. Deploy method and order (at release, in the owner's direct session)
+
+1. **P0, read-only:** `/health` `deployedSha`, the Railway deployment list, and the rollback target. Today the target is `9df352ba`, behind `5a09f517`; re-read at P0. **Never `446995f5`, `79b56524` or `4d2327da`.**
+2. **Migrations #1–#3,** under the owner's written grant. Each is followed by its owner-run checks; receipts go beside the ledger.
+3. **E1 (operator).**
+4. **API:** Railway, by the guarded GitHub-sourced method, from the exact combined commit R2.
+5. **Verify:**
+   - `/health` `deployedSha` = R2;
+   - the heartbeat armed (E1);
+   - one read-only probe per changed surface: roles GET, the resources list's `pendingMineState`, Health `summary.monitoring.reason`.
+6. **Phones:** both build R2 and install in place under `phones-available`, smoke only.
+7. **W-2 enabling:** a later client step, after #1's live receipt.
+
+## 6. Rollback
+
+- **API:** the P0 target (today `9df352ba`).
+- **Schema:** #1r, #2r, #3r, each refusing on drift. #1r also refuses while multi-attachment rows exist, because rolling back would orphan real messages.
+- **Data written under R2 stays.** Rollback never deletes rows. Erasure done by a purge isn't reversible.
+
+## 7. Still to settle before `server-assemble`
+
+- The reviewed client candidate and the iOS source (inputs).
+- The iMac's reviews of `eeab1752` (SR-D55) and `36899ac8` (SR-C00), and of this commit.
+- Owner decisions:
+  - #2 (auth semantics);
+  - #3 (account deletion, and the note-text policy);
+  - S2-DEL-02's effect on the pending purges.

@@ -5,7 +5,7 @@
 // no write at all. It is not PostgREST: each filter is translated to the SQL
 // PostgREST documents for it (eq → =, in → = ANY, is.null → IS NULL,
 // not.cs → NOT (col @> value), contains → @>, not.in → NOT (col = ANY),
-// not.is.null → IS NOT NULL, range → LIMIT/OFFSET). Anything else throws, so a
+// not.is.null → IS NOT NULL, gte/gt/lte/lt, range → LIMIT/OFFSET). Anything else throws, so a
 // proof never passes on a filter this file silently ignored.
 //
 // Also, as PostgREST does: a many-to-one embed `alias:table(cols)` resolved
@@ -71,6 +71,10 @@ export function createPgRestSubset(client, { log = [] } = {}) {
         return q;
       },
       eq(col, value) { where.push(`${filterColumn(col)} = ${p(value)}`); return q; },
+      gte(col, value) { where.push(`${filterColumn(col)} >= ${p(value)}`); return q; },
+      gt(col, value) { where.push(`${filterColumn(col)} > ${p(value)}`); return q; },
+      lte(col, value) { where.push(`${filterColumn(col)} <= ${p(value)}`); return q; },
+      lt(col, value) { where.push(`${filterColumn(col)} < ${p(value)}`); return q; },
       in(col, values) { where.push(`${ident(col)}::text = ANY(${p(values.map(String))}::text[])`); return q; },
       is(col, value) {
         if (value !== null) throw new Error("pgRestSubset: is() supports null only");

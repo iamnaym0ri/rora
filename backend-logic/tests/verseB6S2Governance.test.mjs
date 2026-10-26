@@ -108,6 +108,7 @@ const resourceService = await import("../verseArch/resources/verseResourceServic
 const { driftChanged, driftFingerprint } = await import("../verseArch/services/recipeInstanceService.js");
 const { projectAuditActivity } = await import("../verseArch/controlPlane/ownerAuditService.js");
 const verseModel = await import("../verseArch/verseModel.js");
+const resourcePackService = await import("../verseArch/resourcePacks/resourcePackService.js");
 
 verseService.__channelHubProjectionDeps.getRuntimeProjection = async () => null;
 
@@ -306,6 +307,20 @@ describe("CUSTOM-AUTH: custom roles count where the membership is read", () => {
   test("a custom role with verse.resources.manage manages Resource Core", async () => {
     const listed = await resourceService.listResources({ verseId: VERSE, userId: U.CURATOR }, {});
     expect(listed.viewer).toMatchObject({ canManage: true, canCreate: true });
+  });
+
+  // The projection above said yes while every write gate re-normalized the
+  // context without the role definitions and said no (fixed with S2-7).
+  test("…and its WRITES pass too: create, then edit a link resource", async () => {
+    const created = await resourceService.createResource({ verseId: VERSE, userId: U.CURATOR },
+      { resource_type: "link", title: "Visitor guide", url: "https://example.org/guide", visibility: "members" });
+    expect(created).toMatchObject({ ok: true });
+    const id = created.resource?.id;
+    const edited = await resourceService.updateResource({ verseId: VERSE, userId: U.CURATOR }, id, { title: "Visitor guide (2026)" });
+    expect(edited).toMatchObject({ ok: true, resource: expect.objectContaining({ title: "Visitor guide (2026)" }) });
+    const refused = await resourceService.createResource({ verseId: VERSE, userId: U.HELPER },
+      { resource_type: "link", title: "x", url: "https://example.org/x", visibility: "members" });
+    expect(refused).toMatchObject({ ok: false, httpStatus: 403 });
   });
 
   test("control: a plain member doesn't", async () => {
@@ -636,5 +651,23 @@ describe("cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIX
   test("reports.list.owner", async () => {
     check("reports.list.owner", "C6-S2-GOV-REPORTS", "confirmed", "The owner's queue, each row with its `target_summary`; the reporter is never named.",
       await request(app).get(`/verses/${VERSE}/moderation/reports`).set(as(U.OWNER)));
+  });
+});
+
+// VERSE-B6S2 (CP-04 named limit): custom roles in resource packs.
+describe("resource packs honour custom roles (and refuse an archived Verse)", () => {
+  test("a custom role holding verse.resources.manage may list packs; one without it is refused", async () => {
+    const curator = await resourcePackService.listResourcePacks({ verseId: VERSE, userId: U.CURATOR });
+    expect(curator.ok).toBe(true);
+    expect(Array.isArray(curator.packs)).toBe(true);
+    const helper = await resourcePackService.listResourcePacks({ verseId: VERSE, userId: U.HELPER });
+    expect(helper).toMatchObject({ ok: false, httpStatus: 403 });
+    const member = await resourcePackService.listResourcePacks({ verseId: VERSE, userId: U.MEMBER });
+    expect(member).toMatchObject({ ok: false, httpStatus: 403 });
+  });
+  test("an archived Verse: 404, as Resource Core answers", async () => {
+    mocks.memory.tables.verses[0].status = "archived";
+    const owner = await resourcePackService.listResourcePacks({ verseId: VERSE, userId: U.OWNER });
+    expect(owner).toMatchObject({ ok: false, httpStatus: 404 });
   });
 });

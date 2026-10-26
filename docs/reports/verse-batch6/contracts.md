@@ -758,7 +758,8 @@ A request can't set `metadata.authority`, `mediaAdmission`, `bindingStatus`, `pr
 - `409 {reason:"role_removed"}` (S2-5, with migration #2): the role was removed while the assignment was on its way (the database refuses RL001). Reload `GET /roles` and choose again; nothing was written.
 - The answer's `membership.metadata` keeps its earlier contract, the keys this action wrote (e.g. `muted_until`, `mute_note`; `ban_note`; `role_previous`; `removal_reason`), plus `custom_role`. Notes already stored on the row by an earlier action are not returned.
 - **Fixed with it (proposed LG-ALL-members-14):** every action on this route used to rewrite the member's metadata from `{}` (the row was read without it and the RPC replaces the column), so a timeout removed a custom role. Each action now starts from the stored metadata.
-- **Custom roles are honoured** where the membership is read for authority: member moderation, the reports queue and its analytics/audit routes, operational telemetry, services, the roles route and Resource Core (which also didn't load the role definitions). Not yet: resource packs and the Hybrid Club recipes.
+- **Custom roles are honoured** where the membership is read for authority: member moderation, the reports queue and its analytics/audit routes, operational telemetry, services, the roles route, Resource Core and (S2-7) resource packs. Not yet: the Hybrid Club recipes.
+- **Correction (S2-7):** until S2-7, Resource Core honoured a custom role only in its viewer projection (`canManage: true`). Its create, update, archive, delete and attach gates re-normalized the context without the role definitions and refused (403). They now agree.
 
 #### C6-S2-GOV-RANK Who may act on whom (owner O7)
 
@@ -878,6 +879,15 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 
 `POST /verses/enter/:verseId` carries no separate `description`. A visitor's About reads, in order: the recipe surface's own subtitle in the projection (Reader: the archive description, `reader.description`, else tagline, else description; Showcase and Channel Hub: tagline, else description), then the `verseIdentity` feature's `ui.tagline`. A non-member of an invite-only Verse gets `403 VERSE_INVITE_ONLY` (no About at all).
 
+#### C6-S2-WORK-HELD Why a work shows no picture, for its author (W-1, LG-S-work-held-01)
+
+`GET /verses/:id/showcase/works` and `GET …/works/:workId`: a work whose cover image is waiting for review, or was refused, carries `image: {kind:"unavailable", reason:"media_held", _moderation:{admission:{state:"checking"|"awaiting_review"|"refused", since, reasonCode?}, review:{stage:"automated"|"human"}}}`. This is the owner view uploads already use (C6-S2-RES-PENDING).
+- **Only the work's own author** (`rora_posts.user_id`) receives it. Everyone else keeps `{kind:"unavailable", reason:"media_unavailable"}` and learns nothing new.
+- No child-safety reason ever reaches the author.
+- If the review state can't be read, the author also gets `media_unavailable`: no claim either way.
+- Client: "Waiting for a review" (human), "Being checked" (automated) or "Not accepted" (refused). Never an empty frame.
+- Fixture `showcase.work-image.held-author.json`.
+
 #### C6-S2-W2 Channel Hub: up to five attachments in one message (W-2; owner 24 Oct)
 
 **API (this source):**
@@ -904,6 +914,10 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-7 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 6:
+- C6-S2-WORK-HELD (new);
+- C6-S2-GOV-ASSIGN: custom roles in resource packs, and the correction that Resource Core writes refused custom roles until now;
+- the account deletion manifest classifies `verse_engagement_settings.updated_by` (S2-DEL-02) |
 | S2-6 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 5, the iMac's SR-C00-01..04:
 - C6-S2-W2: one attachment in a slot above 0 goes to v2; the receipt CHECK is NULL-safe; migration #1 hash refreshed; the admission chain proven 47/47.
 - C6-S2-HEALTH: `monitoring.reason` and `lastCheckInBefore`; the last check-in is no longer limited to the window.

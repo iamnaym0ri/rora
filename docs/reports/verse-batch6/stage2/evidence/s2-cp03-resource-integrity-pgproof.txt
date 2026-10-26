@@ -1,3 +1,58 @@
+# CP-03 Resource Core integrity — disposable PostgreSQL 17 proof (docker postgres:17)
+# node backend-logic/tests/verseB6S2ResourceIntegrityPgProof.mjs
+# Label: I-PG (the real Resource Core service on a disposable Postgres through tests/helpers/pgRestSubset.mjs; storage doubled). Not P2.
+# Re-run 2026-10-26 (turn 6) over 36899ac82be656929034b1633b3201b1f01f3ea4 with P7 added (create, fresh read, custom-role curator create+edit, refusals). Base 36899ac8: P7 curator FAILS (FORBIDDEN).
+
+PASS  P1 metadata is NOT NULL with default '{}'  [{"is_nullable":"NO","column_default":"'{}'::jsonb"}]
+PASS  P1 a NULL metadata insert is refused (23502)
+PASS  P2 the service guards exactly these authorities
+PASS  P2 NOT (metadata @> {authority}) keeps exactly the library rows  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000007]
+PASS  P2 control: metadata->>'authority' NOT IN (…) also drops every library row (the NULL trap)  [0 rows]
+PASS  P3 owner's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 moderator's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 member's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 every library list statement carries the exclusion in SQL (not only a post-filter)  [6/6 list statements with NOT (metadata @> …)]
+PASS  P4 showcase work image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P5 public → members refused with no write  [RESOURCE_VISIBILITY_NARROWING_REFUSED writes=0]
+PASS  P5 public → owner_only refused with no write  [RESOURCE_VISIBILITY_NARROWING_REFUSED writes=0]
+PASS  P6 an ordinary edit saves
+PASS  P6 an ordinary delete soft-deletes and claims its purge  [[{"kind":"resource","id":"00000000-0000-4000-8000-000000000003"}]]
+PASS  P6 a text resource changes visibility freely
+PASS  P7 a link resource is created: the row reads back, and a member's fresh list shows it  [{"title":"Visitor guide","url":"https://example.org/guide","visibility":"members","status":"active","moderation_status":"clean","created_by_user_id":7}]
+PASS  P7 a custom role holding verse.resources.manage creates and edits (S2-7)  [{}]
+PASS  P7 a plain member and a holder of an undefined role are refused 403, with no write statement  [FORBIDDEN/FORBIDDEN writes=0]
+VERSE-B6S2 CP-03 resource integrity pgproof: 47/47 passed
+
+== EARLIER RECORD (kept verbatim, turns 1 and 3)
 VERSE-B6S2 CP-03 resource integrity, disposable Postgres (postgres:17). Re-run 2026-10-25T22:40:27Z on the turn-3 tree (P3 restated, see s2-r2-turn3-tests.txt).
 
 == AFTER

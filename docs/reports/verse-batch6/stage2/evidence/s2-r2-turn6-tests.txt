@@ -1,0 +1,26 @@
+# VERSE-B6S2 revision 2, server turn 6 (26 Oct 2026): test record
+# Tree: server/verse-b6-s2 working tree over 36899ac82be656929034b1633b3201b1f01f3ea4. Base for comparison: 36899ac8 (git archive: /tmp/b6s2-3689; controls in /tmp/b6s2-3689ctl).
+# Env: SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=<fixture>. No production access (O16 spent; #86/#107 stand).
+
+## New and changed
+tests/verseB6S2ShowcaseWallImage.test.mjs        5/5    base: the 2 author held-view cases fail; the "anyone else" control passes
+tests/verseB6S2Governance.test.mjs              63/63   base: 3 fail (Resource Core WRITES by a custom role; packs custom role; packs archived 404)
+tests/verseB6S2MainIntegration.test.mjs          5/5    base: the OVERVIEW invalidation case fails; the 4 CARD cases pass on base (existing behaviour, now proven)
+tests/verseB6S2ResourceIntegrityPgProof.mjs     47/47   (I-PG) P7 added; base: P7 curator create FAILS (FORBIDDEN)
+tests/verseB6S2CommandPanelWritesPgProof.mjs    31/31   (I-PG) I1-I5 invites, M1-M4 member actions added. They prove existing behaviour (no product code changed for them); not run on base
+tests/verseB6S2AccountPurgePgProof.mjs          10/10   (I-PG) base manifest: D1 "accepts the fixed manifest" FAILS (unclassified_account_reference: verse_engagement_settings.updated_by)
+Fixture: new showcase.work-image.held-author.json (resultState pending_review).
+
+## Whole backend vitest
+after: 2685/2691; failing = the same 6 inherited (essentialScheduler 1, privacyResponse 1, privilegeStress 2, runtimeControlsRealtime 2)
+base 36899ac8 (archive): 2662/2668, the same 6 (the archive misses legalRelease.test.mjs's 12 tests: ENOENT, known)
+
+## Node contracts (after | base), identical
+resourcePacksContract 56/56 | 56/56; resourcePackFileBacked 29/32 | 29/32; Collection Atlas packs 20/24 | 20/24; Discovery Loop packs 24/29 | 24/29;
+showcaseBackendWiring 10/11 | 10/11; showcaseCanonicalRuntime 35/36 | 35/36; showcaseCommands 41/49 | 41/49; showcaseWorkAdapter 37/37 | 37/37;
+verseLifecycleAuthority 34/34 | 34/34; verseLifecycleReadPaths 13/14 | 13/14; verseResourcesContract 129/131 | 129/131; privateStorage 30/33 | 30/33;
+commandPanelPhase6 39/39 | 39/39; verseAuthorityContract 51/51 | 51/51; verseAuthorityParity 7/7 | 7/7.
+Freeze (android 0e53d65d + this backend/shared, test:command-panel-phase2): 9603/9603; operations 18/18.
+
+## Legal
+re-bound backend-logic/roraArch/contracts/accountDeletion.js and verseArch/recipes/showcaseRuntimeService.js; node scripts/checkLegalRelease.mjs: 4 inherited issues; activationAllowed=false.

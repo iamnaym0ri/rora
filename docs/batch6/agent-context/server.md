@@ -4,32 +4,31 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source`, revision 2 turn 5, 2026-10-26. Published `server-source` (SR-C00-01..04, W-2 admission proof, O16). Earlier: `a18d52ad`, `d55c902b`, `c00ed655`, `eeab1752` (#798).
-- **Done this turn** (report `stage2/server/cp-r2-turn5.md`):
-  - SR-C00-01: `reliableSendModel` routes one stage in a slot above 0 to v2 (the caller's own stage's slot).
-  - SR-C00-02: NULL-safe receipt CHECK, plus helper `channel_hub_stage_ids_distinct`. Migration #1 is now sha `4c0c76cf…`.
-  - SR-C00-03: the reader's `latestTickAt`, plus `monitoring.reason` / `lastCheckInBefore`.
-  - SR-C00-04: `pendingMineState`; `null` when unavailable.
-  - The W-2 pgproof is 47/47 with the real MEDIA_SAFETY 01/04/06/07 chain (A1–A6).
-  - O16: `cp-live-facts.md`. S3 = `DISABLE_PLATFORM_TELEMETRY_WRITERS=1` on the live API (owner action E1 in `migrations-stage2.md`). W-1 = human-review holds (`adult_policy_violation`).
-  - Tests: whole 2674/2680 (same 6); freeze 9603/9603 (android `0e53d65d`).
+- **Last turn:** `server-continue-after-source`, revision 2 turn 6, 2026-10-26. Published `server-source`. Earlier: `a18d52ad`, `d55c902b`, `c00ed655`, `eeab1752`, `36899ac8` (#802).
+- **Done this turn** (report `stage2/server/cp-r2-turn6.md`):
+  - LG-S-work-held-01: `showcaseRuntimeService.loadWorkImages` gives the author `media_held` + `_moderation`.
+  - `normalizeContext` is idempotent, so custom roles pass Resource Core writes; packs honour custom roles and refuse archived Verses.
+  - **S2-DEL-02:** manifest entry `verse_engagement_settings.updated_by → anonymise` (the purge guard refused every purge since D8).
+  - **S2-DEL-01:** migration #3 `B6S2_2026-10-26_account_purge_verse_member_records.sql`, sensitive, not applied.
+  - Lifecycle archive/restore drops Overview snapshots.
+  - I-PG: invites I1–I5 and member actions M1–M4 in the panel-writes proof (31/31); resource P7 (47/47); purge proof 10/10.
+  - Draft `stage2/release-proposal-stage2.md`.
+  - Tests: whole 2685/2691 (same 6); freeze 9603/9603.
 - **Uncommitted:** none after this turn's commit.
 - **Next steps:**
-  1. The iMac's re-reviews: SR-D55 delta (`eeab1752`) and SR-C00 delta (this commit). Address only their findings.
-  2. `LG-S-work-held-01`: the author's own work projection carries the admission view (same shape as RES-PENDING).
-  3. Route-level proofs still open: comments toggle (Main card loader), invites mint/revoke, member actions, resource create.
-  4. Custom roles in resource packs.
-  5. CP-05: orphaned creation visuals; O10 packs; services offer (S11 + O1).
-  6. Release proposal: `migrations-stage2.md` (#1, #2, E1, E2) + owner-run checks.
-- **Open:** S3's read-path failure (E2); the W-2 release smoke; Phase 4 obsolete assertion; S2-SH-CFGCORE-01; S2-DEL-01/02 (W-5).
-- **O16 is spent.** No more production reads; #86/#107 stand.
-- **Blockers:** none.
+  1. The iMac's reviews of `eeab1752`, `36899ac8` and this commit; address only their findings.
+  2. android's contract requests and client rounds (contract checks).
+  3. Comments toggle at route level (Main card loader deps) if the coordinator still wants it.
+  4. CP-05: orphaned creation visuals; O10 packs; services offer (S11 + O1).
+  5. At assembly: finalize the release proposal (hashes re-read, owner decisions #2, #3, S2-DEL-02 pending purges).
+- **Open:** E2 read path; the W-2 release smoke; Phase 4 obsolete assertion; S2-SH-CFGCORE-01.
+- **No production reads** (O16 spent). **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/cp-r2-turn5.md` (turn 5), `cp-live-facts.md` (O16), `cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
+1. `docs/reports/verse-batch6/stage2/server/cp-r2-turn6.md` (turn 6), `stage2/release-proposal-stage2.md` (draft), `cp-r2-turn5.md` (turn 5), `cp-live-facts.md` (O16), `cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
-3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-*, ACT, RES-*, W2) and the revision log (S2-6).
+3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-*, ACT, RES-*, W2) and the revision log (S2-7).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
 5. `docs/reports/verse-batch6/stage2/cp-settings-audit.md` (set 1, plus §6 reconciliation).
 6. Stage 1 history: `server/verse-b6-r` @ `bb3cd846` (final report, release proposal).
@@ -77,6 +76,8 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Embedded-postgres proofs** need `LD_LIBRARY_PATH=/tmp/b6-pglib`: link EVERY version prefix (`libssl.so.1`, `libssl.so.1.1`, …) of `node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`.
 - **Never run** `verseInviteLinks.pgproof.mjs` / `verseInviteRoleAuthority.pgproof.mjs`: they target the LIVE database.
 - **Real admission chain in a proof:** `channelHubMultiAttachmentPgProof.mjs` `fnOf()` extracts functions by name from MEDIA_SAFETY 01/04/07, plus the 04 triggers for messages, attachments, admissions and subject state. Reuse it for any held-media proof.
+- **Account purge:** `purge_account_database_v2` refuses (unclassified_account_reference) if ANY FK to `rora` lacks a manifest entry. Every new FK to `rora` needs one in `roraArch/contracts/accountDeletion.js`. Proof pattern: `tests/verseB6S2AccountPurgePgProof.mjs` (runs the live guard text verbatim).
+- **Permission contexts:** `canManageResource(ctx)` re-normalizes. Anything a gate needs must survive `normalizeContext` (now `ownerUserId`, `customRoleId`, `customRoles`).
 - **O16 method** (if ever re-granted): `stage2/evidence/o16/ro-client.mjs` (dotenv.parse into a local object; READ ONLY + check; savepoint per query). Railway: `railway logs <deployment> -d -n 200 --filter '"exact text"'`.
 - **W-2 proof harness:** `tests/channelHubMultiAttachmentPgProof.mjs` loads BASE_SQL (from the reliable-send proof) + r4a + r4a2 + protected v1 + the access target (protected DROP/CREATE, then the MEDIA_SAFETY_04 body). Statements autocommit there: no SAVEPOINT outside a transaction.
 - **Proof counts must survive additive reads:** state invariants ("every list statement carries X"), not exact statement counts.
@@ -94,8 +95,9 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 - 10-20 to 10-22, Stage 1 (VERSE-B6): sets 1–21, assembly, deploy verification and the final report. Batch-verified for R `9a2ca7cc`.
 - 10-22 Stage 2 set 1 (`server-start`, r1): audit of Reader and the shared panel; S2-R-FAV, S2-R-NOTES and L13 fixed. `4cc22448`, local only (empty SSH agent) → `blocked`.
-- 10-25 r2 turn 1 (`server-start`): pushed set 1; register reconciliation; CP-01 code facts; CP-03 P0 managed-image guard and narrowing refusal with I and I-PG proofs; bundle `cp-v1` with real-code fixtures. Published `server-source` `a18d52ad` (#780).
-- 10-26 r2 turn 2 (`server-continue-after-source`): CP-04/06 server halves: custom roles through HTTP + honoured, the metadata-rewrite fix, O7 rank, restriction projection, role identity, report target summaries, drift on change, activity kind; Showcase wall image proof. Published `server-source` `d55c902b` (#784).
-- 10-26 r2 turn 3 (`server-continue-after-source`): CP-05 pendingMine/paging/changedScopes; CP-06 not_applicable metrics, publication observed, Health summary, S5; W-2 API + additive migration proven 25/25 (not applied); TERM-04 confirmed. Published `server-source`.
+- 10-25 r2 t1: pushed set 1; CP-01 code facts; CP-03 P0 guard; bundle `cp-v1`. `a18d52ad` (#780).
+- 10-26 r2 t2: CP-04/06 server halves (custom roles, O7, role identity, reports, drift, activity). `d55c902b` (#784).
+- 10-26 r2 t3: CP-05 pendingMine/scopes; CP-06 metrics/Health summary; W-2 API + migration. `c00ed655` (#788).
 - 10-26 r2 turn 4 (`server-continue-after-source`): the iMac's SR-D55-01..04 (migration #2 proven 15/15, not applied; fallback; system kind; reasons); CP-09 route-level panel-writes proof 22/22 + eight disposable proofs; S23 corrected. Published `server-source`.
 - 10-26 r2 turn 5 (`server-continue-after-source`): the iMac's SR-C00-01..04; W-2 proof 47/47 on the real admission chain; O16 live read: S3 = writers disabled by env (E1), W-1 = human-review holds. Published `server-source`.
+- 10-26 r2 turn 6 (`server-continue-after-source`): LG-S-work-held-01; custom roles in Resource Core writes (turn-2 correction) and packs; S2-DEL-02 (purge guard) + S2-DEL-01 (migration #3); Overview invalidation; invites/member actions/resource create I-PG; draft release proposal. Published `server-source`.

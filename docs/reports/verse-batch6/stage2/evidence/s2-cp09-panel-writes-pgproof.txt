@@ -1,13 +1,13 @@
 # CP-09 Command Panel writes through the real route handlers — disposable PostgreSQL 17 (docker postgres:17)
-# node backend-logic/tests/verseB6S2CommandPanelWritesPgProof.mjs   run 2026-10-26 on server/verse-b6-s2 working tree over c00ed65547704e1667e40c4a3dece763d81294a5
+# node backend-logic/tests/verseB6S2CommandPanelWritesPgProof.mjs   run 2026-10-26 on server/verse-b6-s2 working tree over 36899ac82be656929034b1633b3201b1f01f3ea4
 # Label: I-PG (the routes' own handlers + real models on a disposable database; auth and rate-limit middleware skipped). Not P2.
-# Not exercised (logged and swallowed by design, the answers are unaffected): Leave's recommendation event (verseEventModel insertEvent 42P01: no event table in this schema);
-#   the archive/restore member notice (inboxService.emitVerseLifecycleChanged is outside the proof's query subset). Leave's settings cleanup: no settings row seeded (save_main_settings_choices_v1 has no migration source here).
+# M (member actions) runs moderateChannelHubMember, the function the moderate route calls. I (invites) runs the routes' handlers over the repository's protected-tokens migration.
+# Not exercised (logged and swallowed by design): Leave's recommendation event; the archive notice to members; Leave's settings cleanup (no settings row seeded).
 
 PASS L1 the owner can't leave: 403 VERSE_OWNER_CANNOT_LEAVE, no write
      {"message":"Verse owners cannot leave their own verse.","code":"VERSE_OWNER_CANNOT_LEAVE"}
 PASS L2 a member leaves: 200; the answer's purgeAfter / canRejoinBefore are the stored purge_after
-     {"message":"Verse left successfully","verseKey":"cp09_hub","deactivatedAt":"2026-10-25T23:02:04.744Z","purgeAfter":"2026-11-24T23:02:04.744Z","canRejoinBefore":"2026-11-24T23:02:04.744Z"}
+     {"message":"Verse left successfully","verseKey":"cp09_hub","deactivatedAt":"2026-10-25T23:55:25.252Z","purgeAfter":"2026-11-24T23:55:25.252Z","canRejoinBefore":"2026-11-24T23:55:25.252Z"}
 PASS L3 fresh read: membership inactive; persona dormant with purge_after = left + exactly 30 days; reason kept
      window 720 h
 PASS L4 the persona's profile and settings are kept while dormant
@@ -31,13 +31,31 @@ PASS A8 restore: 200 active (from archived); fresh read active; the slug resolve
 PASS A9 a repeated restore is idempotent: 200 changed=false, no write, no second audit row
      {"ok":true,"verseId":81,"slug":"cp09hub","status":"active","previousStatus":"active","changed":false}
 PASS R1 removing a held role unconfirmed: 409 ROLE_IN_USE (helper, 1 holder) through apply_verse_custom_roles_v1; nothing written
-     {"error":"Members hold this role. Confirm removing it; they stay in the Verse as members.","code":"ROLE_IN_USE","roles":[{"id":"helper","label":"Helper","holderCount":1}],"traceId":"tr_1792969324778_fc0b1b47d255"}
+     {"error":"Members hold this role. Confirm removing it; they stay in the Verse as members.","code":"ROLE_IN_USE","roles":[{"id":"helper","label":"Helper","holderCount":1}],"traceId":"tr_1792972525286_92a5260f4ea328"}
 PASS R2 confirmed: 200 completed, clearedHolders {helper: 1}
 PASS R3 fresh read: governance roles = [curator], other governance keys kept
 PASS R4 fresh read: the holder stays an active member; custom_role cleared in place; the owner-only note kept
-     {"mute_note":"owner-only note","role_changed_at":"2026-10-25T23:02:04.785764+00:00","role_changed_by":7,"custom_role_previous":"helper"}
+     {"mute_note":"owner-only note","role_changed_at":"2026-10-25T23:55:25.294724+00:00","role_changed_by":7,"custom_role_previous":"helper"}
 PASS R5 one owner audit row for the saved change (none for the refused one), naming the removed id and the cleared holder
      [{"action_type":"owner.governance.changed","actor_user_id":7,"metadata":{"cleared_holders":{"helper":1},"removed_role_ids":["helper"],"uncleared_holders":{}}}]
 PASS R6 GET /roles reads back [curator] with a counted holderCount (0), not unknown
      [{"id":"curator","label":"Curator","capabilities":["verse.resources.manage"],"holderCount":0}]
-Command Panel writes PostgreSQL proof: 22 passed, 0 failed
+PASS I1 the owner mints an invite: 201 with the link; the row stores only the hash and tail (token NULL), expiring in ~7 days
+     {"status":201,"row":{"id":1,"token":null,"token_tail":"kK_tCU","expires_at":"2026-11-01T23:55:25.301Z","revoked_at":null}}
+PASS I2 the owner's fresh list shows it, and carries no token or hash
+     {"status":200,"n":1}
+PASS I3 a plain member can't mint: 403, no write
+     {"error":"You do not have permission to manage invites for this verse","traceId":"tr_1792972525305_61eb86b555c8c8"}
+PASS I4 revoke: 200 and revoked_at reads back; revoking again is idempotent (already revoked, no write)
+     {"first":"Invite revoked","again":"Invite already revoked"}
+PASS I5 an invite of another Verse can't be revoked from this one: 404, no write
+     {"error":"Invite not found","traceId":"tr_1792972525310_bd7ab3d5e4fad"}
+PASS M1 the owner times a member out: the membership reads back muted_until (~30 min) and stays active; one audit row
+     {"metadata":{"muted_at":"2026-10-25T23:55:25.313Z","muted_by":7,"muted_until":"2026-10-26T00:25:25.313Z"}}
+PASS M2 O7: a moderator acting on another moderator is refused 403 rank_peer_or_higher, with no write
+     {"ok":false,"code":403,"error":"Moderators can't act on other moderators. Ask the owner.","reason":"rank_peer_or_higher"}
+PASS M3 the owner kicks the member: the membership reads back removed (not active)
+     {"status":"left"}
+PASS M4 kicking the departed member again: 400 member_not_active, no write
+     {"ok":false,"code":400,"error":"Member is not active","reason":"member_not_active"}
+Command Panel writes PostgreSQL proof: 31 passed, 0 failed

@@ -33,6 +33,8 @@ import crypto from "node:crypto";
 
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import { latestAdmissions } from "../../roraArch/models/mediaAdmissionModel.js";
+import { ownerAdmissionView } from "../../shared/mediaAdmission.js";
 import * as verseModel from "../verseModel.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
 import { recordVerseAuditEvent } from "../services/auditService.js";
@@ -502,6 +504,25 @@ async function loadWorkImages(context, rows) {
     const info = described.get(resourceId);
     out.set(workId, info || null);
   }
+  // VERSE-B6S2 (LG-S-work-held-01, W-1): a work's own AUTHOR is told why its
+  // picture isn't shown while the image waits for review or was refused, with
+  // the same owner view uploads use (C6-S2-RES-PENDING): state, since, review
+  // stage and a reason code (never a child-safety one). Nobody else learns
+  // anything new: they keep "media_unavailable". A failed admission read adds
+  // nothing, so it can never read as "not held".
+  const authored = rows.filter((row) => out.has(String(row.id)) && out.get(String(row.id)) == null
+    && context.userId != null && Number(row.user_id) === Number(context.userId));
+  if (authored.length) {
+    try {
+      const admissions = await latestAdmissions("verse_resource", authored.map((row) => wanted.get(String(row.id))));
+      for (const row of authored) {
+        const view = ownerAdmissionView(admissions.get(wanted.get(String(row.id))));
+        if (view && view.admission.state !== "released") out.set(String(row.id), { held: view });
+      }
+    } catch (err) {
+      logger.warn({ err, verseId: context.verseId }, "showcase work images: admission state unavailable");
+    }
+  }
   return out;
 }
 
@@ -527,11 +548,14 @@ function legacyMediaUrl(row) {
  *   · `unavailable`     — everything else. A historical public object attached
  *                         to a Members/Private Work fails CLOSED here: the known
  *                         URL is never projected, which is the whole point.
+ *                         `reason: "media_held"` with `_moderation` only for the
+ *                         work's own author while its image is held (W-1).
  */
 function projectWorkImage(context, row, imageInfo) {
   const showcase = isObject(row?.metadata?.showcase) ? row.metadata.showcase : null;
   const resourceId = String(showcase?.coverResourceId || "").trim().toLowerCase();
   if (UUID_RE.test(resourceId)) {
+    if (imageInfo?.held) return { kind: "unavailable", reason: "media_held", _moderation: imageInfo.held };
     if (!imageInfo) return { kind: "unavailable", reason: "media_unavailable" };
     return {
       kind: "resource",

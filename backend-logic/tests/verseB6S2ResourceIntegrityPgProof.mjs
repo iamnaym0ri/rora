@@ -18,6 +18,9 @@
 //   P5  narrowing a Public file is refused the same way.
 //   P6  controls: an ordinary delete writes the soft delete and claims its
 //       purge; an ordinary edit saves.
+//   P7  (CP-09) create → fresh read; a custom role with verse.resources.manage
+//       creates and edits (S2-7); a member and an undefined role are refused
+//       with no write statement.
 //
 // Run: node tests/verseB6S2ResourceIntegrityPgProof.mjs   (docker, postgres:17)
 // Evidence: docs/reports/verse-batch6/stage2/evidence/s2-cp03-resource-integrity-pgproof.txt
@@ -191,6 +194,33 @@ try {
     && claimed.length === 1 && claimed[0].kind === "resource" && claimed[0].id === ID.PRIVFILE, JSON.stringify(claimed));
   const widened = await service.updateResource({ verseId: VERSE, userId: OWNER }, ID.LIB, { visibility: "public" }, db);
   check("P6 a text resource changes visibility freely", widened.ok);
+
+  // P7 (CP-09) — create, then a fresh read; a custom role with
+  // verse.resources.manage creates and edits (S2-7); refusals write nothing.
+  const made = await service.createResource({ verseId: VERSE, userId: OWNER },
+    { resource_type: "link", title: "Visitor guide", url: "https://example.org/guide", visibility: "members" }, null, db);
+  const madeRow = made.ok ? (await client.query(`SELECT title, url, visibility, status, moderation_status, created_by_user_id FROM verse_resources WHERE id = $1`, [made.resource.id])).rows[0] : null;
+  const relisted = await service.listResources({ verseId: VERSE, userId: MEMBER }, {}, db);
+  check("P7 a link resource is created: the row reads back, and a member's fresh list shows it", made.ok
+    && madeRow?.title === "Visitor guide" && madeRow?.visibility === "members" && madeRow?.status === "active" && Number(madeRow?.created_by_user_id) === OWNER
+    && relisted.resources?.some((r) => r.id === made.resource.id), JSON.stringify(madeRow));
+  await client.query(`UPDATE verses SET governance = $1::jsonb WHERE verse_id = $2`,
+    [JSON.stringify({ roles: [{ id: "curator", label: "Curator", capabilities: ["verse.resources.manage", "verse.resources.view"] }] }), VERSE]);
+  await client.query(`INSERT INTO verse_memberships VALUES (4, $1, 10, 'member', 9704, 'active', '{"custom_role":"curator"}')`, [VERSE]);
+  const byCurator = await service.createResource({ verseId: VERSE, userId: 10 },
+    { resource_type: "link", title: "Opening hours", url: "https://example.org/hours", visibility: "members" }, null, db);
+  const curatorEdit = byCurator.ok ? await service.updateResource({ verseId: VERSE, userId: 10 }, byCurator.resource.id, { title: "Opening hours (winter)" }, db) : null;
+  const curatorRow = byCurator.ok ? (await client.query(`SELECT title, created_by_user_id FROM verse_resources WHERE id = $1`, [byCurator.resource.id])).rows[0] : null;
+  check("P7 a custom role holding verse.resources.manage creates and edits (S2-7)", byCurator.ok && curatorEdit?.ok
+    && curatorRow?.title === "Opening hours (winter)" && Number(curatorRow?.created_by_user_id) === 10, JSON.stringify({ byCurator: byCurator.code, curatorEdit: curatorEdit?.code }));
+  const writeMark = log.length;
+  const byMember = await service.createResource({ verseId: VERSE, userId: MEMBER },
+    { resource_type: "link", title: "x", url: "https://example.org/x", visibility: "members" }, null, db);
+  await client.query(`UPDATE verse_memberships SET metadata = '{"custom_role":"retired"}' WHERE id = 4`);
+  const byRetired = await service.createResource({ verseId: VERSE, userId: 10 },
+    { resource_type: "link", title: "y", url: "https://example.org/y", visibility: "members" }, null, db);
+  check("P7 a plain member and a holder of an undefined role are refused 403, with no write statement",
+    byMember.httpStatus === 403 && byRetired.httpStatus === 403 && writesIn(writeMark).length === 0, `${byMember.code}/${byRetired.code} writes=${writesIn(writeMark).length}`);
 } catch (err) {
   check("proof ran to completion", false, err?.stack || String(err));
 } finally {

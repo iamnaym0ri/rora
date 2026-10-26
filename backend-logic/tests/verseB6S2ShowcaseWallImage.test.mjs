@@ -142,3 +142,49 @@ describe("the wall's own image gate still serves", () => {
     expect(mocks.streamed).toEqual([expect.objectContaining({ objectKey: `verse/81/resources/showcase/${PRIVATE_IMAGE}.png` })]);
   });
 });
+
+// VERSE-B6S2 LG-S-work-held-01 (W-1): a work whose image waits for review.
+describe("LG-S-work-held-01: the author is told why a work shows no picture", () => {
+  const HELD = "00000000-0000-4000-8000-0000000000c3";
+  const seedHeld = ({ holdReason = "adult_policy_violation", failures = {} } = {}) => {
+    const tables = mocks.memory.tables;
+    tables.rora_posts.push(work(1003, "public", HELD));
+    tables.verse_resources.push({ ...image(HELD), moderation_status: "removed",
+      metadata: { ...image(HELD).metadata, mediaAdmission: { state: "pending", since: "2026-10-24T18:01:35.000Z" } } });
+    tables.media_admissions = [{ id: "a-1", subject_type: "verse_resource", subject_id: HELD, state: "awaiting_review", hold_reason: holdReason,
+      admitted_at: "2026-10-24T18:01:35.000Z", decided_at: "2026-10-24T18:01:50.000Z", released_at: null, human_decision: null }];
+    mocks.memory = createMemoryTables(tables, { rpc: { lifecycle_hidden_subjects: () => [] }, failures });
+  };
+  const wall = async (user) => (await request(app).get(`/verses/${VERSE}/showcase/works`).set("x-test-user", String(user))).body.works;
+  const imageOf = (works, id) => works.find((w) => w.id === String(id))?.image;
+
+  test("the author: media_held with the owner view (state, since, human review, reason code)", async () => {
+    seedHeld();
+    const works = await wall(OWNER);
+    expect(imageOf(works, 1003)).toEqual({ kind: "unavailable", reason: "media_held", _moderation: {
+      admission: { state: "awaiting_review", since: "2026-10-24T18:01:50.000Z", reasonCode: "adult_policy_violation" }, review: { stage: "human" } } });
+    expect(imageOf(works, 1001)).toMatchObject({ kind: "resource" }); // a released image is unchanged
+    const one = await request(app).get(`/verses/${VERSE}/showcase/works/1003`).set("x-test-user", String(OWNER));
+    expect(one.body.work?.image ?? one.body.image).toMatchObject({ reason: "media_held" });
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    const file = path.join(here, "..", "..", "shared", "contracts", "verseCommandPanel", "v1", "fixtures", "showcase.work-image.held-author.json");
+    const text = `${JSON.stringify({ contract: "C6-S2-WORK-HELD", case: "The author's own work: its image waits for a person's review.", resultState: "pending_review", status: 200, body: { image: imageOf(works, 1003) } }, null, 2)}\n`;
+    if (process.env.UPDATE_CONTRACT_FIXTURES === "1") fs.writeFileSync(file, text);
+    expect(fs.readFileSync(file, "utf8")).toBe(text);
+  });
+
+  test("anyone else: media_unavailable and nothing about the review", async () => {
+    seedHeld();
+    const image = imageOf(await wall(MEMBER), 1003);
+    expect(image).toEqual({ kind: "unavailable", reason: "media_unavailable" });
+  });
+
+  test("a child-safety hold reason never reaches the author; a failed admission read claims nothing", async () => {
+    seedHeld({ holdReason: "csam_uncertain" });
+    const cs = imageOf(await wall(OWNER), 1003);
+    expect(cs).toMatchObject({ reason: "media_held", _moderation: { admission: { state: "awaiting_review" } } });
+    expect(cs._moderation.admission.reasonCode).toBeUndefined();
+    mocks.memory = createMemoryTables({ ...mocks.memory.tables }, { rpc: { lifecycle_hidden_subjects: () => [] }, failures: { "media_admissions:select": { code: "57014", message: "timeout" } } });
+    expect(imageOf(await wall(OWNER), 1003)).toEqual({ kind: "unavailable", reason: "media_unavailable" });
+  });
+});
