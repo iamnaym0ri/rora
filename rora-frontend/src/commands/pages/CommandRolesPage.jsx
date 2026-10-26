@@ -4,7 +4,7 @@ import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { confirmRora } from '../../platform/confirmRora.js';
 import { commandOutcome } from '../commandOutcome.js';
 import { roleCapabilityOptions, mergeRoleCapabilitySelection } from '../governanceContract.js';
-import { roleWireList, sameRoles, rolePermissionGroup } from '../memberGovernance.js';
+import { roleWireList, sameRoles, rolePermissionGroup, roleSaveRefusal } from '../memberGovernance.js';
 import useCommandRead from './useCommandRead.js';
 import useCommandOperation from './useCommandOperation.js';
 import { useCommandPageBack } from './commandPageGuard.js';
@@ -74,11 +74,12 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
       if (!op.live()) return;
       const result = commandOutcome({ error });
       if (result.outcomeState !== 'uncertain') await op.settle();
-      const code = error.response?.data?.code;
-      setNotice(code === 'ROLE_IN_USE' ? 'This role has members. Review the member count before confirming removal.'
-        : code === 'ROLE_ID_HAS_HOLDERS' ? 'This role is no longer available. Return to Roles and create a new role.'
+      const refusal = error.response?.data, code = refusal?.code;
+      const roleMessage = roleSaveRefusal(refusal, body.roles);
+      setNotice(roleMessage || (code === 'ROLE_ID_HAS_HOLDERS' ? 'This role is no longer available. Return to Roles and create a new role.'
           : code === 'ROLE_REMOVAL_UNAVAILABLE' ? 'Role removal is unavailable. Nothing was saved.'
-            : result.outcomeState === 'uncertain' ? 'The save is unconfirmed. Check saved roles before another change.' : result.message);
+            : result.outcomeState === 'uncertain' ? 'The save is unconfirmed. Check saved roles before another change.' : result.message));
+      if (code === 'ROLE_IN_USE') await read.load();
     } finally { flight.current = false; setBusy(false); }
   };
   const start = role => { setNotice(''); setEditing(role?.id || ''); setDraft(role ? { ...role } : { id: `role_${crypto.randomUUID().replaceAll('-', '').slice(0,20)}`, label: '', capabilities: [], isNew: true }); };

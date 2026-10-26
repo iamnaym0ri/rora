@@ -13,6 +13,29 @@ const refusals = {
 };
 export function memberRefusal(reason) { return refusals[reason] || 'The change was refused. Refresh the member before trying again.'; }
 
+const roleRefusals = {
+  invalid_id: 'This role cannot be saved; return to Roles and create a new role.',
+  reserved_id: 'This role uses a reserved identity; return to Roles and create a new role.',
+  unknown_capability: 'A permission is no longer recognised; refresh the roles and review the selected permissions.',
+  owner_exclusive_capability: 'A selected permission belongs only to the owner and cannot be granted to a role.',
+  empty_bundle: 'Choose at least one permission for this role.',
+  duplicate_id: 'Two roles have the same identity; refresh the roles before trying again.',
+  over_limit: 'The Verse has reached its custom role limit; remove an unused role before adding another.',
+  unknown_role: 'This role is no longer available; refresh the roles and choose again.',
+};
+
+export function roleSaveRefusal(body, submittedRoles = []) {
+  if (body?.code === 'ROLE_IN_USE') {
+    const names = (Array.isArray(body.roles) ? body.roles : []).map(role => role.label || role.id).filter(Boolean);
+    return `${names.length ? names.map(name => `“${name}”`).join(', ') : 'A role omitted from this save'} still ${names.length <= 1 ? 'has' : 'have'} members. Nothing was saved. Review the current roles before saving again; your draft is kept.`;
+  }
+  if (!Array.isArray(body?.rejectedRoles) || !body.rejectedRoles.length) return null;
+  return body.rejectedRoles.map(rejected => {
+    const name = submittedRoles.find(role => role.id === rejected.id)?.label;
+    return `${name ? `“${name}”: ` : ''}${roleRefusals[rejected.reason] || 'This role was refused; refresh the roles and review it before trying again.'}`;
+  }).join(' ');
+}
+
 export function memberActions(actor, member, roles, viewerId) {
   if (!member || !can(actor, VERSE_CAPABILITY.MEMBERS_MODERATE)
     || String(member.id) === String(viewerId) || member.role === 'owner') return [];
