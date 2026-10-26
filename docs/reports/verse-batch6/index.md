@@ -88,10 +88,16 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - Re-checked on android's CP-05 round `755fc050`: freeze 9813/9813; all source contracts green; focused suites 185/185.
   - The map is set to the published source, with the CP06-*/CP07-* findings.
   - Note `stage2/server/cp-r2-turn30.md`; evidence `stage2/evidence/s2-r2-turn30-tests.txt`.
+- **Revision 2, turn 31** (2026-10-26, round-contract on android's CP-05 round `755fc050`, the CP-05 gate's server check): **review-pass.**
+  - Backend and contracts equal `ca65adb0`.
+  - S2-23 adoption passes: a 15-case probe of android's own recovery code against the server fixtures; CP05-RESOPS-CLIENT-01..04 reviewed.
+  - The #903 P3s are fixed; CP04-IOS-01/02 pass.
+  - Proof table: 48/53 server links match; 5 attributions corrected (CP05-TABLE-02).
+  - P3s: CP05-RESOPS-CLIENT-05; SR-PENDINGMINE-ADMISSION-01 (server, optional).
+  - Report `stage2/server/round-contract-cp05-755fc050.md`; evidence `stage2/evidence/s2-r2-turn31-tests.txt`, plus the probe.
 - **Next:**
-  1. The CP-05 round-contract on `755fc050`.
-  2. Android's increment 4.
-  3. Assembly.
+  1. Android's increment 4 on `511c70a0`, then its round-contract.
+  2. Assembly.
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).

@@ -1,0 +1,131 @@
+[
+  {
+    "label": "403 read (refused-permission)",
+    "recovery": "refused_permission",
+    "shown": {
+      "outcomeState": "refused_permission",
+      "message": "Your access has changed. We couldn’t confirm the addition. Your text is kept as a draft; nothing was resent."
+    },
+    "sends": []
+  },
+  {
+    "label": "committed, placement not attached",
+    "recovery": "settled",
+    "shown": {
+      "outcomeState": "partial",
+      "message": "Saved in the library. Placement not attached."
+    },
+    "sends": []
+  },
+  {
+    "label": "committed, held, check not queued, file held, no retry tap",
+    "recovery": "retry",
+    "shown": {
+      "outcomeState": "retry",
+      "message": "The file is stored and held. Its check has not started. Retry the same upload to start the check."
+    },
+    "sends": []
+  },
+  {
+    "label": "committed, held, check not queued, file held, retry tap -> replay re-queues",
+    "recovery": "settled",
+    "shown": {
+      "outcomeState": "pending_review",
+      "message": "Uploaded. Being checked before others can see it."
+    },
+    "sends": [
+      "upload:4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01"
+    ]
+  },
+  {
+    "label": "committed, held, check not queued, file NOT held",
+    "recovery": "stored_no_file",
+    "shown": {
+      "outcomeState": "stored_no_file",
+      "message": "The file is stored and held, but its check has not started. This page no longer holds the file for a safe retry. You can open the saved upload to remove it."
+    },
+    "sends": []
+  },
+  {
+    "label": "committed, held, withdrawn by the Verse",
+    "recovery": "settled",
+    "shown": {
+      "outcomeState": "confirmed",
+      "message": "This upload was withdrawn. Others cannot see it. Nothing was resent."
+    },
+    "sends": []
+  },
+  {
+    "label": "committed, held, decided (refused)",
+    "recovery": "settled",
+    "shown": {
+      "outcomeState": "pending_review",
+      "message": "This upload was not accepted. Others cannot see it."
+    },
+    "sends": []
+  },
+  {
+    "label": "committed, held, queued for HUMAN review (awaiting_review)",
+    "recovery": "settled",
+    "shown": {
+      "outcomeState": "pending_review",
+      "message": "Uploaded. Being checked before others can see it."
+    },
+    "sends": []
+  },
+  {
+    "label": "not_found, retry tap -> same key",
+    "recovery": "settled",
+    "shown": {
+      "outcomeState": "confirmed",
+      "message": "Saved in the library."
+    },
+    "sends": [
+      "create:4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01"
+    ]
+  },
+  {
+    "label": "404 read (Verse unavailable)",
+    "recovery": "inaccessible",
+    "shown": {
+      "outcomeState": "inaccessible",
+      "message": "We couldn’t confirm the addition with your current access. Nothing was resent."
+    },
+    "sends": []
+  },
+  {
+    "label": "first create 503 MEDIA_ADMISSION_UNAVAILABLE {committed, held}",
+    "shown": {
+      "outcomeState": "uncertain",
+      "message": "The file is stored and held, but its check has not started. Check its status, then retry the same upload."
+    }
+  },
+  {
+    "label": "503 MEDIA_ADMISSION_STATE_UNAVAILABLE",
+    "shown": {
+      "outcomeState": "uncertain",
+      "message": "The file is stored and held. We couldn’t confirm its check. Check its status again before retrying."
+    }
+  },
+  {
+    "label": "placement unknown (links:null, unknown[])",
+    "shown": {
+      "outcomeState": "partial",
+      "message": "Saved in the library. We couldn’t confirm the placement."
+    }
+  },
+  {
+    "label": "replay partial",
+    "shown": {
+      "outcomeState": "partial",
+      "message": "Saved in the library. Placement not attached."
+    }
+  },
+  {
+    "label": "unknown 500",
+    "shown": {
+      "outcomeState": "uncertain",
+      "message": "We couldn’t confirm this change. Keep your input and check its status before trying again."
+    }
+  }
+]

@@ -4,23 +4,26 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue` t30 (26 Oct, after the rora-Server restart): publish `f0d6be78` (S2-25) as the increment-4 **server-source**. Docs committed; map "Published" header; `cp-r2-turn30.md`. The agent was empty at turn start, then reloaded; the push worked.
-- **Next: the CP-05 round-contract on android `755fc050`** (#927 / rebind #932). Preliminary from the cut-off run (re-verify, then write `round-contract-cp05-755fc050.md`):
-  - backend/contracts = `ca65adb0`; shared differs only by android's `verseNav.jsx` legal re-bind (hash matches);
-  - S2-23 adoption passes: probe `/tmp/b6-probe28/probe-755f.mjs` (now wiped) gave 13 cases, 0 resends on 403;
-  - #903 P3s fixed; CP04-IOS-01/02 fine.
-  - P3 findings: CLIENT-05 (queued + human review reads "Being checked", not "Awaiting review"); CLIENT-06 (pendingMine with no `_moderation` and state ok reads "Check status unavailable").
-  - Proof-table label fixes (P3): pack import, Reader notes, pendingMine and the action-only report decision are I, not D; position is DU U9, not PW U9.
-  - Expected verdict: review-pass (P3 only).
+- **Last turn:** `server-review-round` t31 (26 Oct): CP-05 round-contract on android `755fc050`: **review-pass**, P3 only. Report `stage2/server/round-contract-cp05-755fc050.md`. Earlier: t30 published S2-25 as the source `511c70a0` (#934).
+- **Done:**
+  - S2-23 adoption passes (15-case probe, 0 resends on 403); CLIENT-01..04 reviewed.
+  - #903 P3s fixed; CP04-IOS-01/02 pass.
+  - Proof table: 48/53 links match; 5 D→I or wrong-file attributions (CP05-TABLE-02).
+  - P3: CP05-RESOPS-CLIENT-05 (queued human review reads "Being checked"; a decided refusal is classed pending).
+  - P3 server, optional: SR-PENDINGMINE-ADMISSION-01.
+- **Next:**
+  1. Android's increment-4 round (CP-06/07) → its round-contract.
+  2. The iMac reviews S2-25 (`511c70a0`).
+  3. Assembly.
 - **Open:**
-  - android: CP06-*/CP07-* (increment 4); CP05-RESOPS-CLIENT-05/06 (P3);
-  - E2; the W-2 smoke; S2-SH-CFGCORE-01.
-  - iMac CP05-IOS-AUTH-01 (owner passcode).
+  - android: CP06-*/CP07-*, CP05-RESOPS-CLIENT-05, CP05-TABLE-02;
+  - server: SR-PENDINGMINE-ADMISSION-01 (optional);
+  - E2; the W-2 smoke; S2-SH-CFGCORE-01; iMac passcode (#930).
 - **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn30.md`, `cp-r2-turn29.md`, `cp0607-contract-map.md`, `cp-r2-turn28.md`, `cp-r2-turn27.md`, `cp-r2-turn26.md`, `cp05-contract-map.md`, `cp-r2-turn25.md`, `round-contract-cp04-3c2f9194.md` (t24), `cp-r2-turn23` … `-turn1` (newest first; t1: CP-03 guard, live reads §6), the round-contracts `s2-16-cc688ebc` (t18), `inc1s2-33f64105` (t16), `inc1-4c74528c` (t9), `cp09-write-proof-inventory.md`, `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `round-contract-cp05-755fc050.md`, `cp-r2-turn30.md`, `cp-r2-turn29.md`, `cp0607-contract-map.md`, `cp-r2-turn28.md`, `cp-r2-turn27.md`, `cp-r2-turn26.md`, `cp05-contract-map.md`, `cp-r2-turn25.md`, `round-contract-cp04-3c2f9194.md` (t24), `cp-r2-turn23` … `-turn1` (newest first; t1: CP-03 guard, live reads §6), the round-contracts `s2-16-cc688ebc` (t18), `inc1s2-33f64105` (t16), `inc1-4c74528c` (t9), `cp09-write-proof-inventory.md`, `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-21).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -79,4 +82,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-26 r2 t10–t15: analytics gate; CP-09 inventory; SR-EE2-01..04 (#845); O13 prepared; design-02 30/30 + GET fix; migration #4 (#856).
 - 10-26 r2 t16–t18: round-contracts `33f64105` (changes-required) and `cc688ebc` (pass, DESIGN GATE); CP03-FREEZE-03, SR-S214-01, S2-16.
 - 10-26 r2 t19–t26: S2-17..S2-21; t26 source `e0854ff5`: FREEZE-05, Phase 6 gate, RES-OPS + #5 (S2-22).
-- 10-26 r2 t27–t30: S2-23 + #5 amended; t28 source `ca65adb0`; t29 progress (DECL, INSIGHTS, SETUP-SUMMARY, TEST-INH-01); t30 publish of S2-25 as a source.
+- 10-26 r2 t27–t30: S2-23 + #5 amended; t28 source `ca65adb0`; t29 progress (DECL, INSIGHTS, SETUP-SUMMARY, TEST-INH-01); t30 publish of S2-25 as a source; t31 CP-05 round-contract `755fc050`: pass (P3).
