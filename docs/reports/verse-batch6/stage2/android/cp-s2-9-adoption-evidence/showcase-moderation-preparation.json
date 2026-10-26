@@ -1,0 +1,52 @@
+{
+  "state": "prepared-only; not applied; send with CP-04 client-round after design gate",
+  "serverSource": "ee289ddcd7b880909931f262bf6bf01fd7dfef6e",
+  "clientBase": "4c74528cf5d9b8c6e1ac0395f2f84d4ea7a89986",
+  "declaration": {
+    "owner": "server",
+    "path": "backend-logic/verseArch/templateCompiler/diversityCatalog.cjs",
+    "archetypeKey": "gallery_showcase",
+    "recipeKey": "showcase_wall",
+    "property": "commandPanelCapabilities.moderation",
+    "before": false,
+    "after": true
+  },
+  "currentShowcaseModerationRows": [],
+  "proposedCommandDelta": [
+    {
+      "recipeKey": "showcase_wall",
+      "id": "moderation:queue",
+      "intent": "OPEN_COMMAND_PANEL",
+      "payload": {
+        "initialSection": "moderation",
+        "moderationPage": "reports"
+      },
+      "requiredCapability": "verse.moderation.review",
+      "decisionCapability": "verse.moderation.resolve",
+      "capabilityGate": "moderation"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "moderation:report-verse",
+      "intent": "OPEN_REPORT_TARGET_SHEET",
+      "payload": {
+        "target_type": "verse",
+        "contextLabel": "this Verse"
+      },
+      "requiredCapability": "verse.moderation.report",
+      "capabilityGate": "moderation"
+    }
+  ],
+  "scope": [
+    "All three Showcase layouts; owner/mod/member/visitor and custom review-only/resolve-only/revoked roles",
+    "Reader shared queue/member entry delta will be batched with this in CP-04",
+    "No Hub room/chat controls added; no capability widening; owner self-report excluded",
+    "Existing manifests need the same Verse-side capability projection; declaration alone does not add provider rows"
+  ],
+  "serverFreezeAction": [
+    "Reconcile changed command-inventory, matrix-summary, dynamic-templates and affected intent/destination helper inventories from actual CP-04 source; do not regenerate here",
+    "Verify recipe definition hash before applying; record one system drift event per affected Verse only if hash changes",
+    "Bind final contract-request to latest server-source at CP-04, not this preparation pin"
+  ],
+  "notAClaim": "This is a declarative proposed delta, not generated post-change freeze bytes or an accepted freeze request."
+}

@@ -1,0 +1,6 @@
+{
+  "command": "npx --no-install eslint src/commands/governanceContract.js tests/contracts/verseCommandPanel.s2-9.test.mjs",
+  "exitCode": 0,
+  "errors": 0,
+  "warnings": 0
+}

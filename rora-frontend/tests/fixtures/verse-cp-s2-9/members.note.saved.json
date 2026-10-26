@@ -1,0 +1,11 @@
+{
+  "contract": "C6-S2-GOV-HISTORY",
+  "case": "The owner adds a note (owner only; never shown to the member).",
+  "resultState": "confirmed",
+  "status": 201,
+  "body": {
+    "ok": true,
+    "auditEventId": 1001,
+    "traceId": "<trace id>"
+  }
+}

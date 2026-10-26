@@ -1,0 +1,16 @@
+{
+  "contract": "C6-S2-GOV-ACCESS",
+  "case": "The owner withdraws an existing grant.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "revoked": true,
+    "grant": {
+      "id": "9000",
+      "channelId": 1004,
+      "userId": 11,
+      "status": "revoked"
+    },
+    "traceId": "<trace id>"
+  }
+}

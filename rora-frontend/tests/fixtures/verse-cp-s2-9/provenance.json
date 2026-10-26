@@ -1,0 +1,148 @@
+{
+  "source": "ee289ddcd7b880909931f262bf6bf01fd7dfef6e",
+  "deployed": false,
+  "new": 27,
+  "changed": 1,
+  "files": [
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/access.approve.confirmed.json",
+      "file": "access.approve.confirmed.json",
+      "sha256": "3c5840b6cc05c5c7e1212f60c9e08f51a2e56091f33c79c3624905f81df12242"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/access.approve.replayed.json",
+      "file": "access.approve.replayed.json",
+      "sha256": "f68a8155c40571ab0e09e0a593ca1e0036b38994def70ccc970784c3f1010e87"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/access.decline.confirmed.json",
+      "file": "access.decline.confirmed.json",
+      "sha256": "9f06537a8fbd2acd18c60349c329deac58936c0341513db8229703dc4ef6fd08"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/access.decline.replayed.json",
+      "file": "access.decline.replayed.json",
+      "sha256": "6b61ca13ee81aad02858e76339b4ee2000e9e01ba71f44768944f68af1b02643"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/access.grant.not-found.json",
+      "file": "access.grant.not-found.json",
+      "sha256": "56e02fdcfca68b463cd3eaf3086a20719efc5c792f8d0b66555c4c2b33a41df6"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/access.grant.withdrawn.json",
+      "file": "access.grant.withdrawn.json",
+      "sha256": "e14731dfd10e6a1dbf55787542b026e2848f837e7f1af5f477d23cb057a6abcb"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/access.refused.owner-only.json",
+      "file": "access.refused.owner-only.json",
+      "sha256": "45cd512aaaf8eb4e067dffddfdb7399a7033bb5345d67334b82bc37ed65fd0c2"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/access.refused.unavailable-request.json",
+      "file": "access.refused.unavailable-request.json",
+      "sha256": "44cb0e09f509259c5beb1d01a4ed74f2adfea6132c96a2c87cd21891b466b425"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/access.request.already-granted.json",
+      "file": "access.request.already-granted.json",
+      "sha256": "43dec889185c0c1c661f3339d728deec2ad9a25c489613cd00e25ef8e214ca9c"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/access.request.created.json",
+      "file": "access.request.created.json",
+      "sha256": "b42f6b1382f5f0d3f87c6a2d29cb1787502a91c4891d661a1f7dd24edae1b621"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/invites.create.confirmed.json",
+      "file": "invites.create.confirmed.json",
+      "sha256": "bf00ce1e3b962a15c837b2f6dff50cfcbf6e68b8912ad08476600d9bbb7c60ed"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/invites.list.owner.json",
+      "file": "invites.list.owner.json",
+      "sha256": "2348fb5f6b427135623a1821c972be57569ad656efe214e7370890946d958ab2"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/invites.refused.permission.json",
+      "file": "invites.refused.permission.json",
+      "sha256": "eb003bb1eb7e6ce407f16e6820d14e2f59894231ba82c5f28f8fb6cfc5fceac1"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/invites.refused.rate-limit.json",
+      "file": "invites.refused.rate-limit.json",
+      "sha256": "b8b8408ab32ffad10a6987a959dce6c4205183b1feb7e7119b139f95ba2e685c"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/invites.revoke.confirmed.json",
+      "file": "invites.revoke.confirmed.json",
+      "sha256": "55e920794f53753372de3e2a344033c911f92a6bc984f110899a4a808b7d4133"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/members.history.page.json",
+      "file": "members.history.page.json",
+      "sha256": "5f1538bf209cf52a9ec82d5f5bf681c5ce75348ccb8adde58bb4c148841ef4d5"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/members.history.read-failed.json",
+      "file": "members.history.read-failed.json",
+      "sha256": "610342143737fafc99e4d84c6ac66114653b369c5a5891ae5437e7b165bdf958"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/members.note.saved.json",
+      "file": "members.note.saved.json",
+      "sha256": "4700b7cced380abfe1bc30e7f6c1171da606be59a9a139edfbe7b06d48771f42"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/members.refused.rank-custom-peer.json",
+      "file": "members.refused.rank-custom-peer.json",
+      "sha256": "08771c0d91ea7534f1d4eada59eaa5c04f29476d26566489ac2f8ddc65695357"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/reports.create.duplicate.json",
+      "file": "reports.create.duplicate.json",
+      "sha256": "85d88d41416269c31400ae7aa67a65077ed12afa8ea5799527f0ba037a545d2d"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/reports.create.member.json",
+      "file": "reports.create.member.json",
+      "sha256": "e5c7e2e781d438aff41896237c17159b81f7cd7a4d2bab68ca134cfc2557ae7b"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/reports.decide.replayed.json",
+      "file": "reports.decide.replayed.json",
+      "sha256": "67fb526d94a27430891e81b7a08291ca1719961e8283afd45c6afaf1ffd015e5"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/reports.decide.resolved.json",
+      "file": "reports.decide.resolved.json",
+      "sha256": "a0ad95d0045fde9c90e6b33db87406d5dab313d2201c5505746f1231e572033a"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/reports.refused.owner-only.json",
+      "file": "reports.refused.owner-only.json",
+      "sha256": "fe6ba1f234e9056260e3c0fb80d4f5d9efa1ceca12e8079665fbe14a3cca3d1f"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/reports.refused.resolve-required.json",
+      "file": "reports.refused.resolve-required.json",
+      "sha256": "4e5405ce791983b0f6ca67098ae65abf77b2dc9e32d0e1cc269012dd25ccfc0d"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/reports.refused.review-required.json",
+      "file": "reports.refused.review-required.json",
+      "sha256": "b7386e542a89189e0c790846327a7622b54cb4276263036e49b4e32d851acb19"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/reports.refused.transition.json",
+      "file": "reports.refused.transition.json",
+      "sha256": "0422a6eb2b9eae4a62b4c67d56f0095c4ece4c725a308d18111ba88ea75cf665"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/roles.removed.confirmed.json",
+      "file": "roles.removed.confirmed.json",
+      "sha256": "57e578cac55a7aa9a0115034abe7e4ab7077911eefb74772163483557dbe1495"
+    }
+  ]
+}

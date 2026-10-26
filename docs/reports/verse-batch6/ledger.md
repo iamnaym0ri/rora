@@ -1,5 +1,6 @@
 # VERSE-B6 Stage 1 live ledger
 
+Stage2 checkpoint26Oct: [S2-9 adapter preparation](stage2/android/cp-s2-9-adoption.md), serveree289ddc;97/97fixtures, unconnected adapters and deferred Showcase declaration. CP04/09 incomplete; no Stage1 row status, review, install or owner-acceptance promotion.
 Current candidate product **d2a386cc1e86b3756e73cd0c338a97115ddad068** (P). Integrated server **8a35c21636cc57000b6c6449eec06c7c839ed00c** (S). Final publication is the docs/evidence commit above P, bound by the relay handoff. Base **dec33f2181d378b97cae4d62e7281a672d27692d** remains ancestral. This table supersedes stale checkpoint status; historical reports and the ledger at43be6ef3 retain the earlier record.
 
 [Current correction report](android/unit-f-aesthetic-2026-10-22.md), [preceding candidate](android/unit-f-candidate-2026-10-22.md), [integration reconciliation](android/unit-f-integration-2026-10-22.md), [Android verification](android/evidence/unit-f-candidate/verification.json), [context](../../batch6/agent-context/android.md). No row claims owner acceptance. Implemented, independently reviewed, development-installed, observed and release-delivered are separate states.
