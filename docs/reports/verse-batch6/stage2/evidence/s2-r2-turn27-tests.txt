@@ -1,0 +1,90 @@
+VERSE-B6S2 r2 server turn 27 (26 Oct 2026), exec server-mvpqsvaw-3qlbf: test record
+Task server-address-review on iMac #916 (changes-required on e0854ff5; report 8fc9d172 docs/reports/verse-batch6/stage2/imac/server-review-e0854ff5.md sha256 b02cfc1b...).
+Server commit: 7a50a15b (code, tests, fixtures, migration #5 amended, legal), then docs. Base e0854ff5.
+Placeholder env; postgres:17 (disposable). No production access, no deploy, no env change. Not published as a source (coordinator).
+
+== 1. verseB6S2ResourceOpsRecovery.test.mjs (new; real router/controller/service + real admission over memoryTables)
+at 7a50a15b: Tests 17 passed (17)
+negative control, the same file on a git archive of e0854ff5:
+     × a creator who left: 403 like the create route, nothing disclosed; the ordinary read is 404; a resend is 403 51ms
+     × the refusal is the same whether or not the operation committed (no existence oracle) 11ms
+     × a creator demoted to member: 403 (they can't resend), nothing disclosed 6ms
+     × another person's key: a manager reads not_found (the key is per creator); a member is refused 403 7ms
+     × a failed placement stays partially_applied on replay and in the read; nothing is attached again 15ms
+     × an attached placement settles completed with both parts and the shelf to refresh 7ms
+     × an unreadable placement list is `unknown`, never an empty success (links: null; partial) 6ms
+     × no placement asked: an unreadable list is links: null, and the create itself is complete 4ms
+     × the first answer says the item is stored and held (503 with details) 23ms
+     × a resend with the same key re-queues the check from the STORED bytes: one upload, one ledger row, held, pending 8ms
+     × once queued, a further resend reads the queued check and re-queues nothing 8ms
+     × if re-queuing fails again: 503 stored-and-held, never confirmed; still one upload, nothing released 6ms
+     × the settlement read of an unqueued check: committed, admission not_queued, partially_applied; it queues nothing 5ms
+     × an unreadable check state: replay and read are 503 MEDIA_ADMISSION_STATE_UNAVAILABLE; nothing is re-queued 9ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  14 failed | 3 passed (17)
+
+== 2. Resource integrity I-PG (postgres:17), P12 new
+PASS  P11 before migration #5: a keyed create is 503 reliable_operation_unavailable, with no write statement  [reliable_operation_unavailable writes=0]
+PASS  P11 migration #5 applies twice: three nullable columns and a UNIQUE partial index on (verse_id, created_by_user_id, client_operation_id)  [{"cols":[{"column_name":"client_operation_id","is_nullable":"YES"},{"column_name":"client_request_hash","is_nullabl
+PASS  P11 a keyed create commits: one row carries the key  [{"rows":[{"id":"1977c9c3-3fb5-42b8-83df-2e82afef90f0","status":"active","client_operation_id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01"}]}]
+PASS  P11 the same key and payload again: `replayed` with the same resource; no write statement; still one row  [{"replayed":true,"writes":0}]
+PASS  P11 the same key with a different payload: 409 idempotency_conflict, no write  [idempotency_conflict writes=0]
+PASS  P11 the settlement read: committed with the resource; an unknown key is not_found; another person reading this key gets not_found  [{"settled":"committed","notFound":"not_found","others":"not_found"}]
+PASS  P11 two concurrent sends of one operation commit ONE row; both answers name it (one replayed)  [{"rows":1,"answers":[[true,null,null],[true,true,null]]}]
+PASS  P11 archiving an archived item is `replayed`: no write statement, archived_at unchanged  [{"replayed":true,"writes":0}]
+PASS  P11 removing a removed item is `replayed`: the row isn't rewritten (deleted_at unchanged), the removal is answered again  [{"replayed":true,"removal":{"state":"removed_from_library","resourceRow":"soft_deleted","storedBytes":"cleanup_retry_required","pla
+PASS  P11 a removed item's operation reads committed_removed, and its resend is 409 operation_committed_unavailable (committed: true)  [{"read":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed_removed","resourceId":"1977c9c3-3fb5-42b8-83df-2e82a
+PASS  P12 amended #5: client_requested_placement is a nullable jsonb column (applied twice in P11)  [{"data_type":"jsonb","is_nullable":"YES"}]
+PASS  P12 SR-RESOPS-01 a failed placement: the replay and the read stay partially_applied (not attached), with no write statement and no link row  [{"replay":{"state":"partially_applied","applied":["resource_created"],"notApplied":["requested_placement_attache
+PASS  P12 SR-RESOPS-01 an attached placement: the replay is completed with both parts and the shelf to refresh; nothing written again, still one link  [{"replay":{"state":"completed","applied":["resource_created","requested_placement_attached"],"notApplied":[]
+PASS  P12 SR-RESOPS-03 a creator who left: the read is 403 FORBIDDEN and discloses nothing (the ordinary read is 404, a resend 403, no write); back in role, it reads committed  [{"read":[403,"FORBIDDEN"],"ordinary":404,"resend":403,"writes":0,"back":"committed
+PASS  P12 SR-RESOPS-02 admission fails after the upload: 503 MEDIA_ADMISSION_UNAVAILABLE says stored and held (resourceId); the row is held; no ledger row  [{"code":"MEDIA_ADMISSION_UNAVAILABLE","details":{"committed":true,"resourceId":"c0336684-4cc9-46b4-b964
+PASS  P12 SR-RESOPS-02 the settlement read: committed, admission not_queued, partially_applied (media_check_queued not applied); it queues nothing  [{"state":"partially_applied","applied":["resource_created"],"notApplied":["media_check_queued"],"reason":"MEDIA
+PASS  P12 SR-RESOPS-02 the same upload resent: the check is queued into the real ledger from the STORED bytes; pending; one upload; still held (nothing released)  [{"pending":true,"uploads":1,"reads":1,"ledger":[{"state":"checking","sha":"ed8a255f4e355becdcdd7
+PASS  P12 SR-RESOPS-02 resent again: the queued check is read, nothing re-queued (one ledger row, no new admission call)  [{"admitCalls":2,"ledger":1}]
+PASS  P12 SR-RESOPS-02 re-queuing fails too: 503 stored-and-held again, never confirmed; one upload for the key; the row stays held  [{"code":"MEDIA_ADMISSION_UNAVAILABLE","uploads":2,"row":{"moderation_status":"removed"}}]
+VERSE-B6S2 CP-03 resource integrity pgproof: 74/74 passed
+second run: VERSE-B6S2 CP-03 resource integrity pgproof: 74/74 passed
+negative control A (e0854ff5 tree, its own migration #5): VERSE-B6S2 CP-03 resource integrity pgproof: 64/67 passed
+FAIL  P11 migration #5 applies twice: three nullable columns and a UNIQUE partial index on (verse_id, created_by_user_id, client_operation_id)  [{"cols":[{"colu
+FAIL  P12 amended #5: client_requested_placement is a nullable jsonb column (applied twice in P11)
+FAIL  proof ran to completion  [error: column "client_requested_placement" does not exist
+negative control B (e0854ff5 code + the amended migration #5 file): VERSE-B6S2 CP-03 resource integrity pgproof: 66/74 passed
+FAIL  P12 SR-RESOPS-01 a failed placement: the replay and the read stay partially_applied (not attached), with no write statement and no lin
+FAIL  P12 SR-RESOPS-01 an attached placement: the replay is completed with both parts and the shelf to refresh; nothing written again, still
+FAIL  P12 SR-RESOPS-03 a creator who left: the read is 403 FORBIDDEN and discloses nothing (the ordinary read is 404, a resend 403, no write
+FAIL  P12 SR-RESOPS-02 admission fails after the upload: 503 MEDIA_ADMISSION_UNAVAILABLE says stored and held (resourceId); the row is held;
+FAIL  P12 SR-RESOPS-02 the settlement read: committed, admission not_queued, partially_applied (media_check_queued not applied); it queues n
+FAIL  P12 SR-RESOPS-02 the same upload resent: the check is queued into the real ledger from the STORED bytes; pending; one upload; still he
+FAIL  P12 SR-RESOPS-02 resent again: the queued check is read, nothing re-queued (one ledger row, no new admission call)  [{"admitCalls":1,"
+FAIL  P12 SR-RESOPS-02 re-queuing fails too: 503 stored-and-held again, never confirmed; one upload for the key; the row stays held  [{"uplo
+
+== 3. Fixtures + readiness + recovery (vitest)
+verseB6S2ContractFixtures + verseB6S2Cp05Readiness + verseB6S2ResourceOpsRecovery: Test Files 3 passed (3), Tests 152 passed (152)
+  fixtures 29/29; new: resources.create.replayed-partial, resources.operation.committed-partial, resources.create.admission-unavailable,
+  resources.create.replayed-requeued, resources.operation.not-queued, resources.operation.refused-permission;
+  changed: resources.operation.committed (+links, changedScopes, outcome). No client_request_hash / client_requested_placement in any fixture.
+
+== 4. CP05-PHASE6-02
+commandPanelPhase6.contract on android 6992502c + this backend: Command Panel Phase 6 contract — 39/39 passed
+(the after-render control appends the guard after the render and asserts guard index > render index, exactly one guard)
+
+== 5. Resource contracts, now vs e0854ff5 (identical; inherited)
+verseResourcesContract | now: Verse Resources R1 core-backend contract — 129/131 passed | e085: Verse Resources R1 core-backend contract — 129/131 passed
+verseResourcePrivateStorageContract | now: Verse Resources R6 private-storage contract FAILED (3 failed, 30 passed) | e085: Verse Resources R6 private-storage contract FAILED (3 failed, 30 passed)
+verseResourceModerationContract | now: Verse Resources R4 moderation contract FAILED (8 failed, 18 passed) | e085: Verse Resources R4 moderation contract FAILED (8 failed, 18 passed)
+verseResourcesEndToEndContract | now: Verse Resources R5 end-to-end contract FAILED (1 failed, 0 passed) | e085: Verse Resources R5 end-to-end contract FAILED (1 failed, 0 passed)
+resourcePacksContract | now: Cross-Verse Resource Packs (XR-R1) contract — 59/59 passed | e085: Cross-Verse Resource Packs (XR-R1) contract — 59/59 passed
+verseChannelResourceCleanup.contract | now: Verse Resources R3 channel-delete cleanup contract — 8/12 passed | e085: Verse Resources R3 channel-delete cleanup contract — 8/12 passed
+hybridClubResourceAdaptersContract | now: Hybrid Club resource adapters (HC-R2) contract — 16/27 passed | e085: Hybrid Club resource adapters (HC-R2) contract — 16/27 passed
+
+== 6. Whole backend vitest
+2913/2919 passed, 6 failed (essentialScheduler, privacyResponse, privilegeStress x2, runtimeControlsRealtime x2): the same 6 inherited failures
+
+== 7. Legal
+re-bound: verseResourceService.js (aa1d1744 -> d6c16670), verseResourceModel.js (09fb0feb -> 6ec6c2c3), shared/resourceStorage.js (dede35d2 -> c0d960b5)
+node scripts/checkLegalRelease.mjs: the 4 inherited issues only; activationAllowed=false
+
+== 8. Migration #5 (amended before any application; written + proven, NOT applied)
+B6S2_2026-10-26_verse_resource_operation_identity.sql           sha256 7d5509f1cf731b889699e2fc8c42dcff963252581b44cce904e9074ea9b40aff (was b8214b3a...)
+B6S2_2026-10-26_verse_resource_operation_identity.rollback.sql  sha256 ae7d54364fd288d7643fd936c3871ed12072d0aca682b78501d91181e5414e78 (was 6193ade8...)
