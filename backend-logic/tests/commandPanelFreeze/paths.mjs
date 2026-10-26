@@ -12,6 +12,17 @@
 
 import nodePath from "node:path";
 import { statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+/**
+ * The directory of a module, from its `import.meta.url`. A URL's `pathname` is
+ * not a path: it keeps percent-encoding (a checkout with a space reads
+ * "space%20checkout") and puts a slash before a Windows drive ("/C:/rw/…").
+ * CP03-FREEZE-WIN-02 (iMac #897).
+ */
+export function moduleDir(url, impl = nodePath) {
+  return impl.dirname(fileURLToPath(url, { windows: impl === nodePath.win32 }));
+}
 
 /**
  * `file` relative to `root`, with "/" separators, or null when `file` is not

@@ -19,8 +19,9 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..", "..");
 const patchFile = path.join(repo, "docs/reports/verse-batch6/stage2/server/decl-deltas/cp07-declarations.patch");
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "decl-delta-"));
