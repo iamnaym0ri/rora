@@ -1,0 +1,614 @@
+✗ [compat] the Verse Starter Kit is Channel Hub's: compatible with channel_hub only (O10)
+✗ [list] manager lists only compatible packs (O10); the others are counted, never offered
+✗ [preview] incompatible pack in library_only mode is NOT importable either (O10)
+✗ [import] incompatible pack refused in library_only mode too (O10): PACK_INCOMPATIBLE, nothing written
+✗ [import] the Verse Starter Kit is refused for a recipe-less verse (O10): PACK_INCOMPATIBLE, nothing written
+Cross-Verse Resource Packs (XR-R1) contract — 54/59 passed
+[15:16:55.172] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[15:16:55.233] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.234] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.236] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.238] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.240] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.242] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.243] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.244] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.248] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.250] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.251] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.252] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.253] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.254] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.255] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.256] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.257] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.257] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.258] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.260] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 400
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.260] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 400
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.261] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 400
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.262] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 400
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.263] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 500
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.264] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 500
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.265] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 500
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.266] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 500
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.268] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.269] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.269] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.270] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.271] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.272] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.272] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.274] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.275] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.276] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.282] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.283] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.285] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.285] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.290] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.291] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.291] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.292] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.293] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.294] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.297] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.297] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.298] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.299] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.300] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.302] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.302] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.303] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.304] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.305] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.307] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.308] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.308] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.309] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.310] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.313] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.314] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.315] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.315] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[15:16:55.316] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 100
+    contentKind: "resource"
+    change: "created"
+    err: {
+      "type": "Error",
+      "frames": []
+    }

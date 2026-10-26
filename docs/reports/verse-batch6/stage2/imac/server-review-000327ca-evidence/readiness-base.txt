@@ -1,0 +1,183 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server review 000327ca before/backend-logic
+
+[15:16:56.421] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[15:16:56.643] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ❯ tests/verseB6S2Cp05Readiness.test.mjs (94 tests | 7 failed) 103ms
+     × Showcase (moderation declared, analytics not applicable): only the moderation add-on is offered; analytics is withheld with its reason 27ms
+     × reader declares both sections: both add-ons are offered, nothing withheld 5ms
+     × channel_hub declares both sections: both add-ons are offered, nothing withheld 4ms
+     × an unreadable manifest keeps the earlier, unfiltered offer and says so 4ms
+     × an unavailable outlet read passes through unchanged (no offer invented) 4ms
+     × attaching the analytics add-on to a Showcase Verse → 409 SERVICE_NOT_OFFERED before the outlet is called 16ms
+     × fixtures: services.list.showcase and services.attach.not-offered 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/verseB6S2Cp05Readiness.test.mjs > S11/O1: the add-on offer follows the Verse's declared sections > Showcase (moderation declared, analytics not applicable): only the moderation add-on is offered; analytics is withheld with its reason
+AssertionError: expected [ 'analytics', 'moderation' ] to deeply equal [ 'moderation' ]
+
+- Expected
++ Received
+
+  [
++   "analytics",
+    "moderation",
+  ]
+
+ ❯ tests/verseB6S2Cp05Readiness.test.mjs:100:68
+     98|     const res = await get();
+     99|     expect(res.status).toBe(200);
+    100|     expect(res.body.services.available.map((s) => s.panelSection)).toE…
+       |                                                                    ^
+    101|     expect(res.body.services.offer).toEqual({ scope: "declared_section…
+    102|       withheld: [{ serviceKey: keyFor("analytics"), panelSection: "ana…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/verseB6S2Cp05Readiness.test.mjs > S11/O1: the add-on offer follows the Verse's declared sections > reader declares both sections: both add-ons are offered, nothing withheld
+ FAIL  tests/verseB6S2Cp05Readiness.test.mjs > S11/O1: the add-on offer follows the Verse's declared sections > channel_hub declares both sections: both add-ons are offered, nothing withheld
+AssertionError: expected undefined to deeply equal { scope: 'declared_sections', …(1) }
+
+- Expected:
+{
+  "scope": "declared_sections",
+  "withheld": [],
+}
+
++ Received:
+undefined
+
+ ❯ tests/verseB6S2Cp05Readiness.test.mjs:109:37
+    107|     const res = await get();
+    108|     expect(res.body.services.available.map((s) => s.panelSection).sort…
+    109|     expect(res.body.services.offer).toEqual({ scope: "declared_section…
+       |                                     ^
+    110|   });
+    111|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/verseB6S2Cp05Readiness.test.mjs > S11/O1: the add-on offer follows the Verse's declared sections > an unreadable manifest keeps the earlier, unfiltered offer and says so
+TypeError: Cannot read properties of undefined (reading 'scope')
+ ❯ tests/verseB6S2Cp05Readiness.test.mjs:116:36
+    114|     const res = await get();
+    115|     expect(res.body.services.available).toHaveLength(ALL.length);
+    116|     expect(res.body.services.offer.scope).toBe("unfiltered");
+       |                                    ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/verseB6S2Cp05Readiness.test.mjs > S11/O1: the add-on offer follows the Verse's declared sections > an unavailable outlet read passes through unchanged (no offer invented)
+AssertionError: expected undefined to deeply equal { scope: 'declared_sections', …(1) }
+
+- Expected:
+{
+  "scope": "declared_sections",
+  "withheld": [],
+}
+
++ Received:
+undefined
+
+ ❯ tests/verseB6S2Cp05Readiness.test.mjs:124:37
+    122|     const res = await get();
+    123|     expect(res.body.services.available).toEqual([]);
+    124|     expect(res.body.services.offer).toEqual({ scope: "declared_section…
+       |                                     ^
+    125|   });
+    126|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/verseB6S2Cp05Readiness.test.mjs > S11/O1: the add-on offer follows the Verse's declared sections > attaching the analytics add-on to a Showcase Verse → 409 SERVICE_NOT_OFFERED before the outlet is called
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ tests/verseB6S2Cp05Readiness.test.mjs:130:24
+    128|     mocks.verse = verseWith(PAYLOAD.showcase_wall);
+    129|     const res = await attach(keyFor("analytics"));
+    130|     expect(res.status).toBe(409);
+       |                        ^
+    131|     expect(res.body).toMatchObject({ code: "SERVICE_NOT_OFFERED", reas…
+    132|     expect(mocks.attach).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/verseB6S2Cp05Readiness.test.mjs > S11/O1: the add-on offer follows the Verse's declared sections > fixtures: services.list.showcase and services.attach.not-offered
+AssertionError: expected '{\n  "contract": "C6-S2-SVC-OFFER",\n…' to be '{\n  "contract": "C6-S2-SVC-OFFER",\n…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -10,22 +10,27 @@
+        "state": "ok",
+        "reason": null,
+        "attached": [],
+        "available": [
+          {
+-           "serviceKey": "analytics_insights",
++           "serviceKey": "moderation_pipeline",
+-           "label": "Analytics insights",
++           "label": "Moderation pipeline",
+-           "panelSection": "analytics"
++           "panelSection": "moderation"
+-         },
++         }
+-         {
+-           "serviceKey": "moderation_pipeline",
+-           "label": "Moderation pipeline",
++       ],
++       "tapsReadable": true,
++       "resultsReadable": true,
++       "offer": {
++         "scope": "declared_sections",
++         "withheld": [
++           {
++             "serviceKey": "analytics_insights",
+-           "panelSection": "moderation"
+-         }
++             "panelSection": "analytics",
++             "reason": "section_not_in_this_verse"
+-       ],
++           }
+-       "tapsReadable": true,
+-       "resultsReadable": true
++         ]
++       }
+      },
+      "traceId": "<trace id>"
+    }
+  }
+
+
+ ❯ fixture tests/verseB6S2Cp05Readiness.test.mjs:156:43
+    154|     const file = path.join(fixtureDir, `${name}.json`);
+    155|     if (process.env.UPDATE_CONTRACT_FIXTURES === "1") fs.writeFileSync…
+    156|     expect(fs.readFileSync(file, "utf8")).toBe(text);
+       |                                           ^
+    157|   };
+    158|   test("fixtures: services.list.showcase and services.attach.not-offer…
+ ❯ tests/verseB6S2Cp05Readiness.test.mjs:160:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 87 passed (94)
+   Start at  15:16:55
+   Duration  1.68s (transform 807ms, setup 0ms, import 1.35s, tests 103ms, environment 0ms)
+

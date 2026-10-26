@@ -1,0 +1,38 @@
+{
+  "docs/reports/verse-batch6/stage2/server/cp05-contract-map.md": {
+    "expected": "6c8b60c7515350e70d69555833f5e2653e5f9783a769c0f02859177fcd5ec9a4",
+    "actual": "6c8b60c7515350e70d69555833f5e2653e5f9783a769c0f02859177fcd5ec9a4"
+  },
+  "docs/reports/verse-batch6/stage2/server/cp-r2-turn25.md": {
+    "expected": "81d43020e5d613eafaae1bc7312445cf2c22f7f98fe021af6f85efedf5168a13",
+    "actual": "81d43020e5d613eafaae1bc7312445cf2c22f7f98fe021af6f85efedf5168a13"
+  },
+  "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn25-tests.txt": {
+    "expected": "8a1786ff7abb235d9b51b4a9ad9fe0f64b354d3d1d89a6c631829ea34505ddd5",
+    "actual": "8a1786ff7abb235d9b51b4a9ad9fe0f64b354d3d1d89a6c631829ea34505ddd5"
+  },
+  "docs/reports/verse-batch6/contracts.md": {
+    "expected": "acdcaeb4d283a14fba51910ab1be6bf58bd97ff747aab91c33c90396dec6492e",
+    "actual": "acdcaeb4d283a14fba51910ab1be6bf58bd97ff747aab91c33c90396dec6492e"
+  },
+  "backend-logic/verseArch/resourcePacks/resourcePackRegistry.js": {
+    "expected": "b80ba1d12a98b30b30c7f9e885904ab964e60760ae235ab435a7f52df418329d",
+    "actual": "b80ba1d12a98b30b30c7f9e885904ab964e60760ae235ab435a7f52df418329d"
+  },
+  "backend-logic/tests/verseB6S2CommandPanelWritesPgProof.mjs": {
+    "expected": "b1ee27e17cc20bb8253ec7d84360212fc76908ab6f21aeff54427a407558cd1b",
+    "actual": "b1ee27e17cc20bb8253ec7d84360212fc76908ab6f21aeff54427a407558cd1b"
+  },
+  "shared/contracts/verseCommandPanel/v1/fixtures/lifecycle.leave.already-left.json": {
+    "expected": "37d08a3d97ee3827b0a9bc982be3bbd0159e2ea19a79159cb3e2ac759cf3d2b1",
+    "actual": "37d08a3d97ee3827b0a9bc982be3bbd0159e2ea19a79159cb3e2ac759cf3d2b1"
+  },
+  "docs/reports/verse-batch6/stage2/server/cp-r2-turn23.md": {
+    "expected": "4b19e50f966e443e44820a75e27bbb45ae371faa2b1e23920b758fb1b65e6911",
+    "actual": "4b19e50f966e443e44820a75e27bbb45ae371faa2b1e23920b758fb1b65e6911"
+  },
+  "docs/batch6/agent-context/server.md": {
+    "expected": "712ebae7fdd88e606abc530b1e09c7b807b8a99fb75ee5d7f08f55694d6d4ef7",
+    "actual": "712ebae7fdd88e606abc530b1e09c7b807b8a99fb75ee5d7f08f55694d6d4ef7"
+  }
+}
