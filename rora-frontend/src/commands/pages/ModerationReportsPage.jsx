@@ -150,7 +150,7 @@ export default function ModerationReportsPage({ actor, initialPage = 'reports', 
         : 'Report updated. The reported content has not changed.';
       if (result.outcomeState === 'confirmed' && (!chosen.action || data.resourceModeration?.ok === true)) confirmRora(message);
       setNotice(result.outcomeState === 'confirmed' ? message : result.message); setConfirm(null);
-      setNotes(prior => { const next = { ...prior }; delete next[chosen.row.id]; return next; });
+      if (Object.hasOwn(payload, 'status')) setNotes(prior => { const next = { ...prior }; delete next[chosen.row.id]; return next; });
       await queue.load();
     } catch (error) {
       if (!operation.live()) return;
@@ -203,7 +203,8 @@ export default function ModerationReportsPage({ actor, initialPage = 'reports', 
     </div>
     {confirm && <div ref={confirmRef} tabIndex={-1} className="ch-task-confirm" role="group" aria-label="Report decision">
       <p>{confirm.action === 'remove_target' ? 'Remove this resource from view? This also resolves an open report.' : confirm.action === 'restore_target' ? 'Restore this resource? Media awaiting review stays held. This also resolves an open report.' : `${labels[confirm.status]}? The reported content will stay unchanged.`}</p>
-      <label>Optional note<textarea aria-label="Report decision note" disabled={busy} maxLength={2000} value={notes[confirm.row.id] || ''} onChange={e => setNotes(prior => ({ ...prior, [confirm.row.id]: e.target.value }))} /></label>
+      {confirm.status ? <label>Optional note<textarea aria-label="Report decision note" disabled={busy} maxLength={2000} value={notes[confirm.row.id] || ''} onChange={e => setNotes(prior => ({ ...prior, [confirm.row.id]: e.target.value }))} /></label>
+        : <p>The previous report decision and its note stay unchanged.</p>}
       {draft.notice && <p role="status">{draft.notice}</p>}
       <button type="button" disabled={busy || Boolean(operation.pending) || queue.state !== 'ready'} onClick={update}>{confirm.action ? 'Confirm content change' : labels[confirm.status]}</button>
       <button type="button" aria-label="Cancel report decision" disabled={busy} onClick={() => setConfirm(null)}><X size={20} /></button>

@@ -41,6 +41,8 @@ import { CommandTaskPage } from "../../commands/pages/CommandTaskPage.jsx";
 import CommandLeaveSheet from "../../commands/pages/CommandLeaveSheet.jsx";
 import { useCommandPageBack } from "../../commands/pages/commandPageGuard.js";
 import useCommandOperation from "../../commands/pages/useCommandOperation.js";
+import { useDurableDraft } from "../../platform/useDurableDraft.js";
+import { recoverResourceAddition } from "../../commands/resourceRecovery.js";
 import { resourceChangeMatches, resourceRemovalMessage, notifyResourceChanged } from "../../commands/resourceLifecycle.js";
 import "../../commands/pages/commandResources.css";
 
@@ -197,12 +199,21 @@ export default function CommandPanelResourcesSection({
   const [editForm, setEditForm] = useState({ title: "", description: "", visibility: "members" });
   const [busy, setBusy] = useState(false);
   const operation = useCommandOperation(`verse:${verseId}:resources`);
+  const heldFile = useRef(null);
+  const [retryState, setRetryState] = useState(null);
+  const [recoveredDraft, setRecoveredDraft, draftRecovery] = useDurableDraft(`verse:${verseId}:resource-recovered`, null);
   const [leave, setLeave] = useState(false);
   const origin = useRef(null);
   const pageRef = useRef(null);
   const listScroll = useRef(0);
   const [formError, setFormError] = useState("");
   const [operationNotice, setOperationNotice] = useState(null);
+  const recoveryNotice = useRef(null);
+  useEffect(() => {
+    if (!formError || busy || !operation.pending) return;
+    const frame = requestAnimationFrame(() => recoveryNotice.current?.scrollIntoView({ block: 'nearest' }));
+    return () => cancelAnimationFrame(frame);
+  }, [formError, busy, operation.pending]);
   const [showStorageNote, setShowStorageNote] = useState(initialAction === "storageNote");
   // XR-R1 — official starter pack import surface, opened from the createbar or a
   // command (resourceAction "importPack"). Imported items become normal local
@@ -397,10 +408,10 @@ export default function CommandPanelResourcesSection({
     listScroll.current = pageRef.current?.closest('.v-command-panel-body')?.scrollTop || 0;
   };
   const write = async (action, body, send) => {
-    if (!await operation.begin({ action, resourceId: selectedId, body })) throw new Error('A change is already pending. Check its status first.');
+    if (!await operation.begin({ action, resourceId: selectedId, body, ...(action === 'create' ? { keyed: true } : {}) })) throw new Error('A change is already pending. Check its status first.');
     try {
       if (!operation.live()) throw new Error('session changed');
-      const result = await send();
+      const result = await send(operation.current());
       if (!operation.live()) throw new Error('session changed');
       if (!(result?.resource || result?.link || result?.ok === true || result?.pending === true)) throw new Error('unconfirmed');
       await operation.settle();
@@ -410,20 +421,47 @@ export default function CommandPanelResourcesSection({
       throw error;
     }
   };
-  const checkPending = async () => {
+  const finishAddition = async (result, message) => {
+    const created = result?.resource;
+    await loadResources(); notifyResourceChanged(result?.changedScopes || []);
+    if (created?.id && !result.pending) setSelectedId(String(created.id));
+    setMode(null); setForm(newForm('link')); heldFile.current = null; draftRecovery.discard();
+    const outcome = commandOutcome({ response: { status: result?.pending ? 202 : 200, data: result }, message: message || 'Saved in the library.' });
+    setOperationNotice({ tone: outcome.outcomeState === 'confirmed' ? 'success' : 'warning', message: outcome.message });
+    setFormError(''); setRetryState(null);
+  };
+  const checkPending = async (retry = false) => {
     const pending = operation.current(); if (!pending || busy) return;
-    setBusy(true);
+    setBusy(true); setRetryState(null);
     try {
-      await loadResources();
-      if (!pending.resourceId) { setFormError('The library was checked. This addition is still unconfirmed; nothing was resent. Keep this page for the pending change.'); return; }
-      const [item, placements] = await Promise.all([verseResourcesClient.getResource(verseId, pending.resourceId), verseResourcesClient.listLinks(verseId, pending.resourceId)]);
+      if (pending.action === 'create') {
+        const result = await recoverResourceAddition({ api: verseResourcesClient, verseId, pending, heldFile: heldFile.current, retry: retry === true, live: operation.live });
+        if (!operation.live() || result.state === 'stale') return;
+        if (result.state === 'settled') { await operation.settle(pending.operationId); await finishAddition(result.result, result.message); }
+        else if (result.state === 'removed') { await operation.settle(pending.operationId); setMode(null); setForm(newForm('link')); setOperationNotice({ tone: 'warning', message: result.message }); setFormError(''); heldFile.current = null; }
+        else { setRetryState(result.state); setFormError(result.message); }
+        return;
+      }
+      if (!pending.resourceId) { setFormError('This older pending addition has no recovery identity. Nothing was resent.'); return; }
+      const item = await verseResourcesClient.getResource(verseId, pending.resourceId);
+      const placements = ['attach', 'detach'].includes(pending.action) ? await verseResourcesClient.listLinks(verseId, pending.resourceId) : {};
       if (!operation.live()) return;
       if (resourceChangeMatches(pending, item.resource, placements.links)) {
-        await operation.settle(pending.operationId); setDetail(item.resource); setLinks(placements.links || []);
-        setFormError(''); setEditOpen(false); setOperationNotice({ tone: 'success', message: 'The saved resource matches your change.' });
+        await operation.settle(pending.operationId); setDetail(item.resource); if (placements.links) setLinks(placements.links);
+        if (pending.action === 'delete') { setSelectedId(null); setDetail(null); }
+        setFormError(''); setEditOpen(false); setOperationNotice({ tone: 'success', message: pending.action === 'delete' ? 'Removal from the library is confirmed. File cleanup could not be confirmed.' : 'The saved resource matches your change.' });
+        await loadResources(); notifyResourceChanged();
       } else setFormError('The saved resource does not confirm this change. Nothing was resent.');
-    } catch { setFormError('The change could not be checked. Nothing was resent.'); }
+    } catch (error) { setFormError(retry === true ? commandOutcome({ error }).message : 'The change could not be checked. Nothing was resent.'); }
     finally { setBusy(false); }
+  };
+  const keepRecoveryDraft = async () => {
+    const pending = operation.current(); if (busy || retryState !== 'missing_file' || !pending) return;
+    // The journal retains the payload as a draft before the action is released.
+    if (!await operation.checkpoint({ ...pending, phase: 'draft_only' })) return;
+    setRecoveredDraft(pending.body);
+    setFormError('The text is kept. Reopen this draft and choose the file again.');
+    setRetryState(null);
   };
   const setFormField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -464,27 +502,14 @@ export default function CommandPanelResourcesSection({
         visibility: form.visibility,
         ...(form.attachVerse ? { scope_type: "verse" } : {}),
       };
-      const result = await write("create", { ...shared, mode, url: form.url, body: form.body, filename: form.file?.name }, () => mode === "file"
-        ? verseResourcesClient.uploadResource(verseId, {
-          ...shared,
-          resource_type: form.resourceType,
-          file: form.file,
-        })
-        : verseResourcesClient.createResource(verseId, {
-          ...shared,
-          resource_type: mode,
-          url: form.url,
-          body: form.body,
-          description: mode === "text" ? form.body : form.description,
-        }));
-      const created = result?.resource;
-      await loadResources();
-      notifyResourceChanged(result?.changedScopes || []);
-      if (created?.id && !result.pending) setSelectedId(String(created.id));
-      setMode(null);
-      setForm(newForm("link"));
-      const outcome = commandOutcome({ response: { status: result?.pending ? 202 : 200, data: result }, message: "Saved in the library." });
-      setOperationNotice({ tone: outcome.outcomeState === "confirmed" ? "success" : "warning", message: outcome.message });
+      const body = mode === 'file' ? { ...shared, resource_type: form.resourceType }
+        : { ...shared, resource_type: mode, url: form.url, body: form.body, description: mode === 'text' ? form.body : form.description };
+      const result = await write('create', body, pending => {
+        heldFile.current = { operationId: pending.operationId, file: form.file };
+        return mode === 'file' ? verseResourcesClient.uploadResource(verseId, { ...pending.body, file: form.file }, pending.operationId)
+          : verseResourcesClient.createResource(verseId, pending.body, pending.operationId);
+      });
+      await finishAddition(result);
     } catch (error) {
       setFormError(commandOutcome({ error }).message);
     } finally {
@@ -766,7 +791,7 @@ export default function CommandPanelResourcesSection({
             <span>Attach to Verse library</span>
           </label>
         </div>
-        {formError && <div className="v-command-panel-resource-error" data-role="resource-form-error">{formError}</div>}
+        {formError && !operation.pending && <div className="v-command-panel-resource-error" data-role="resource-form-error">{formError}</div>}
         <div className="v-command-panel-resource-actions">
           <button type="button" className="v-command-panel-resource-btn" onClick={back} disabled={busy || !!operation.pending} aria-label="Cancel"><X size={18} aria-hidden="true" /></button>
           <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy || !!operation.pending} data-role="resource-form-submit">
@@ -853,7 +878,7 @@ export default function CommandPanelResourcesSection({
                 ))}
               </select>
             </label>
-            {formError && <div className="v-command-panel-resource-error">{formError}</div>}
+            {formError && !operation.pending && <div className="v-command-panel-resource-error">{formError}</div>}
             <div className="v-command-panel-resource-actions">
               <button type="button" className="v-command-panel-resource-btn" onClick={back} disabled={busy || !!operation.pending} aria-label="Cancel editing"><X size={18} aria-hidden="true" /></button>
               <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy || !!operation.pending} data-role="resource-edit-save" aria-label="Save resource">
@@ -993,7 +1018,7 @@ export default function CommandPanelResourcesSection({
           </div>
         )}
         </>}
-        {formError && !editOpen && <div className="v-command-panel-resource-error" role="alert">{formError}</div>}
+        {formError && !editOpen && !operation.pending && <div className="v-command-panel-resource-error" role="alert">{formError}</div>}
       </aside>
     );
   };
@@ -1009,7 +1034,19 @@ export default function CommandPanelResourcesSection({
       data-resource-audience={mineOnly ? "mine" : "verse"}
     >
       <CommandLeaveSheet open={leave} onKeepEditing={() => setLeave(false)} onDiscard={() => { setLeave(false); closePage(); }} />
-      {operation.pending && <div role="status"><p>This change is unconfirmed. Check its status before another change.</p><button type="button" disabled={busy} onClick={checkPending}>Check saved resource</button></div>}
+      {operation.pending && operation.pending.phase !== 'draft_only' && <div ref={recoveryNotice} role="status"><p>{formError || 'This change is unconfirmed. Check its status before another change.'}</p><button type="button" disabled={busy} onClick={() => checkPending(false)}>Check saved resource</button>
+        {retryState === 'retry' && <button type="button" disabled={busy} onClick={() => checkPending(true)}>Retry same addition</button>}
+        {retryState === 'missing_file' && <button type="button" disabled={busy} onClick={keepRecoveryDraft}>Keep text as a draft</button>}
+      </div>}
+      {(recoveredDraft || operation.pending?.phase === 'draft_only') && <button type="button" disabled={busy} onClick={async () => {
+        const body = recoveredDraft || operation.pending.body;
+        setRecoveredDraft(body);
+        if (operation.pending?.phase === 'draft_only') await operation.settle(operation.pending.operationId);
+        const nextMode = ['link', 'text'].includes(body.resource_type) ? body.resource_type : 'file';
+        setMode(nextMode); setForm({ ...newForm(nextMode), ...body, resourceType: body.resource_type, attachVerse: body.scope_type === 'verse', file: null });
+        setFormError(nextMode === 'file' ? 'Choose the file again before saving this draft.' : '');
+      }}>Continue saved resource draft</button>}
+      {draftRecovery.notice && <p role="status">{draftRecovery.notice}</p>}
       {(mode || selectedId) && <CommandTaskPage title={mode ? (mode === 'link' ? 'Add link' : mode === 'text' ? 'Add text note' : 'Upload file') : editOpen ? 'Edit resource' : 'Resource'} onBack={back}>
         {operationNotice && <p role="status">{operationNotice.message}</p>}
         {mode ? renderCreateForm() : detailStatus === 'loading' ? <p role="status">Loading resource…</p> : detailStatus === 'error' ? <p role="alert">This resource couldn’t be loaded. Return to the library to try again.</p> : renderDetail()}

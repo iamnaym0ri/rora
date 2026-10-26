@@ -201,7 +201,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       setSavedPositions({ hero: parsePosition(visuals.heroImagePosition), background: parsePosition(visuals.backgroundImagePosition) });
       setPendingSlots(response?.data?.pending && typeof response.data.pending === "object" ? response.data.pending : {});
       setNotice(null);
-      return visuals;
+      return { ...visuals, pending: response?.data?.pending || {} };
     } catch (error) {
       setNotice({
         tone: "error",
@@ -257,7 +257,8 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       if (slot === "hero" || slot === "background") {
         form.set("imagePosition", positionValue(positions[slot]));
       }
-      if (!await operation.begin({ action: 'upload', slot, body: { filename: draft.file.name, imagePosition: positionValue(positions[slot]) } })) throw new Error('unconfirmed');
+      if (!await operation.begin({ action: 'upload', slot, previousPending: pendingSlots[slot] || null, previousUrl: current[slot]?.url || null,
+        body: { filename: draft.file.name, imagePosition: positionValue(positions[slot]) } })) throw new Error('unconfirmed');
       const response = await axios.post(`/verses/${encodeURIComponent(verseId)}/design/visuals`, form, LOCAL_DESIGN_OUTCOME);
       if (!operation.live()) return;
       if (!(response?.data?.ok || response?.data?.pending || response?.data?.verse)) throw new Error('unconfirmed');
@@ -293,7 +294,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
     } finally {
       setSavingSlot("");
     }
-  }, [applyVerseUpdate, drafts, loadVisuals, positions, savingSlot, uncertainSlots, verseId, operation]);
+  }, [applyVerseUpdate, drafts, loadVisuals, positions, savingSlot, uncertainSlots, verseId, operation, pendingSlots, current]);
 
   const savePosition = async slot => {
     if (savingSlot || operation.current() || !current[slot]?.url) return;
@@ -323,6 +324,21 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       if (visuals && pending.action === 'position' && visuals[`${pending.slot}ImageUrl`] === pending.body.expectedUrl
         && positionValue(parsePosition(visuals[`${pending.slot}ImagePosition`])) === pending.body.imagePosition) {
         await operation.settle(pending.operationId); setNotice({ tone: 'success', message: 'Image position confirmed.' });
+      } else if (visuals && pending.action === 'upload') {
+        const slotState = visuals.pending?.[pending.slot];
+        const liveUrl = visuals[pending.slot === 'search' ? 'browseAnimationUrl' : `${pending.slot}ImageUrl`];
+        const label = pendingLabel(slotState);
+        const changedPending = label && JSON.stringify(slotState) !== JSON.stringify(pending.previousPending);
+        if (changedPending || (liveUrl && liveUrl !== pending.previousUrl)) {
+          await operation.settle(pending.operationId);
+          const localUrl = drafts[pending.slot]?.url;
+          if (localUrl) { URL.revokeObjectURL(localUrl); objectUrlsRef.current.delete(localUrl); }
+          setDrafts(previous => { const next = { ...previous }; delete next[pending.slot]; return next; });
+          setUncertainSlots(previous => { const next = { ...previous }; delete next[pending.slot]; return next; });
+          setNotice({ tone: label === 'Not approved' ? 'error' : 'info', message: changedPending
+            ? `Current image status: ${label}. The existing image stays until a replacement is approved.`
+            : 'The live image changed. Review the current image before making another change.' });
+        } else setNotice({ tone: 'error', message: 'Current images were checked. The previous upload is still unconfirmed; nothing was resent.' });
       } else setNotice({ tone: 'error', message: 'Current images were checked. The previous change is still unconfirmed; nothing was resent.' });
     } finally { setSavingSlot(''); }
   };

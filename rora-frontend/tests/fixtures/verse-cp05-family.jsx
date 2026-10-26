@@ -34,13 +34,17 @@ if (variant === 'pending') { data.pending = wire('resources.list.pending-mine').
 if (variant === 'refused') data.visuals.pending = wire('design.visuals.read.refused').body.pending;
 data.services.available = data.services.available.map(item => ({ ...item, ownerManaged: true, summary: 'Helps staff review concerns.', classLabels: [] }));
 const proof = window.__CP05_FIXTURE__ = { data, requests: [], events: [], operations: () => recoveryStore.entries(account, 'command:') };
+const operationResults = new Map(); let lostOnce = false;
+if (variant === 'unknown-verse-restore') data.archived = [{ verse_id: 71, name: 'Fixture community', status: 'archived' }];
 window.addEventListener('rora:resource-changed', event => proof.events.push(event.detail));
 const manager = ['owner','mod','resourceManager'].includes(tier);
 axios.defaults.adapter = async config => {
   const method = config.method, url = config.url;
   const raw = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
   const body = raw instanceof FormData ? Object.fromEntries([...raw.entries()].map(([key,value]) => [key,value instanceof File ? { name: value.name } : value])) : raw || {};
-  proof.requests.push({ method, url, body, params: config.params });
+  const operationId = config.headers?.get?.('Idempotency-Key');
+  proof.requests.push({ method, url, body, params: config.params, operationId });
+  const lost = () => { lostOnce = true; throw new Error('Synthetic lost reply'); };
   const ok = (body, status = 200) => ({ data: structuredClone(body), status, config });
   const fail = (status, body) => { throw Object.assign(new Error('Synthetic refusal'), { response: { status, data: body } }); };
   const reply = name => { const value = wire(name); if(value.status >= 400) fail(value.status, value.body); return ok(value.body, value.status); };
@@ -55,8 +59,8 @@ axios.defaults.adapter = async config => {
   }
   if (url === '/verses/archived') return ok({ ok: true, verses: data.archived });
   if (url.endsWith('/archive') && !url.includes('/resources/')) { if (tier !== 'owner') return reply('lifecycle.archive.refused-permission'); data.archived = [{ verse_id: 71, name: 'Fixture community', status: 'archived' }]; return ok({ ...wire('lifecycle.archive.confirmed').body, verseId: 71 }); }
-  if (url.endsWith('/restore')) { data.archived = []; return ok({ ...wire('lifecycle.restore.confirmed').body, verseId: 71 }); }
-  if (url.endsWith('/verses/leave')) return reply(variant === 'already-left' ? 'lifecycle.leave.already-left' : 'lifecycle.leave.confirmed');
+  if (url.endsWith('/restore')) { data.archived = []; if (variant === 'unknown-verse-restore' && !lostOnce) lost(); return ok({ ...wire('lifecycle.restore.confirmed').body, verseId: 71 }); }
+  if (url.endsWith('/verses/leave')) { if (variant === 'unknown-leave' && !lostOnce) lost(); return reply(variant === 'already-left' || variant === 'unknown-leave' ? 'lifecycle.leave.already-left' : 'lifecycle.leave.confirmed'); }
   if (url.endsWith('/services')) return ok({ services: data.services });
   if (url.includes('/services/')) {
     if (variant === 'not-offered') return reply('services.attach.not-offered');
@@ -74,7 +78,13 @@ axios.defaults.adapter = async config => {
       data.visuals.showcase[`${body.slot}ImagePosition`] = body.imagePosition;
       return ok({ ok: true, changed: true, slot: body.slot, imagePosition: body.imagePosition });
     }
-    data.visuals.pending[body.slot] = { state: 'pending_review' }; return reply('design.visuals.upload.pending');
+    data.visuals.pending[body.slot] = { admission: { state: 'checking', since: 'new-fixture-time' }, review: { stage: 'automated' } };
+    if (variant === 'unknown-visual' && !lostOnce) lost();
+    return reply('design.visuals.upload.pending');
+  }
+  if (url.includes('/resources/operations/')) {
+    const id = url.split('/').at(-1), resource = operationResults.get(id);
+    return ok({ ok: true, operation: { id, state: resource ? resource.status === 'deleted' ? 'committed_removed' : 'committed' : 'not_found', resource } });
   }
   if (url.endsWith('/resources')) {
     if (method === 'get') {
@@ -84,9 +94,15 @@ axios.defaults.adapter = async config => {
       return ok({ resources: all.slice(start,start + limit), nextCursor: all.length > start + limit ? String(start + limit) : null, pendingMine: data.pending, pendingMineState: 'available', viewer: { canManage: manager, canCreate: manager } });
     }
     if (!manager) fail(403, { code: 'FORBIDDEN' });
-    if (body.file) { const result = wire('resources.create.image.pending-review'); data.pending.push(result.body.resource); return ok(result.body, result.status); }
+    if (variant === 'missing-create' && !lostOnce) lost();
+    if (operationResults.has(operationId)) return ok({ ok: true, replayed: true, resource: operationResults.get(operationId) });
+    if (body.file) { const result = wire('resources.create.image.pending-review'); data.pending.push(result.body.resource); operationResults.set(operationId, result.body.resource);
+      if (variant === 'unknown-create' && !lostOnce) lost(); return ok(result.body, result.status); }
     const resource = { ...template, id: String(100 + data.resources.length), resourceType: body.resource_type, title: body.title, description: body.description, visibility: body.visibility, url: body.url, status: 'active' };
-    data.resources.unshift(resource); return ok({ ok: true, resource, changedScopes: [{ scopeType: 'verse', scopeId: null }] });
+    data.resources.unshift(resource); operationResults.set(operationId, resource);
+    if (variant === 'removed-create') resource.status = 'deleted';
+    if (['unknown-create', 'removed-create'].includes(variant) && !lostOnce) lost();
+    return ok({ ok: true, resource, changedScopes: [{ scopeType: 'verse', scopeId: null }] });
   }
   const resourceId = url.match(/\/resources\/([^/]+)/)?.[1], item = data.resources.find(item => item.id === resourceId);
   if (item) {
@@ -98,9 +114,9 @@ axios.defaults.adapter = async config => {
       if (method === 'post') { const link = { id: 'link-1', scopeType: body.scope_type, scopeId: body.scope_id ?? null }; data.links[resourceId].push(link); return ok({ ok: true, link, changedScopes: [{ scopeType: 'verse', scopeId: null }] }); }
       data.links[resourceId] = []; return ok({ ok: true, changedScopes: [{ scopeType: 'verse', scopeId: null }] });
     }
-    if (method === 'patch') { if (variant === 'narrow') return reply('resources.refused.narrowing'); Object.assign(item, body); }
-    if (method === 'post') item.status = 'archived';
-    if (method === 'delete') { item.status = 'deleted'; return ok({ ...wire('resources.delete.confirmed').body, resource: item }); }
+    if (method === 'patch') { if (variant === 'narrow') return reply('resources.refused.narrowing'); Object.assign(item, body); if (variant === 'unknown-restore' && !lostOnce) lost(); }
+    if (method === 'post') { item.status = 'archived'; if (variant === 'unknown-archive' && !lostOnce) lost(); }
+    if (method === 'delete') { item.status = 'deleted'; if (variant === 'unknown-delete' && !lostOnce) lost(); return ok({ ...wire('resources.delete.confirmed').body, resource: item }); }
     return ok({ ok: true, resource: item, links: data.links[resourceId] || [] });
   }
   fail(404, { code: 'NOT_FOUND' });
@@ -115,8 +131,10 @@ function Fixture() {
   useEffect(() => { const handle = App.addListener('backButton', () => { if (!dismissNativeTop() && !nativeBackGoesBack()) setPage('resources'); }); return () => { void handle.then(value => value.remove()); }; }, []);
   const ResourcePage = q.has('before') ? BeforeResources : Resources;
   return <AuthContext.Provider value={{ user: { id: account } }}><VerseContext.Provider value={{ verseId: 71, verseName: 'Fixture community', verseRuntime: { userId: account }, verseActor: actor, currentUserRole: actor.role, ownerUserId, userSubAccount: { user_id: account, membership: { status: 'active', role: actor.role } }, rawPayload: { verse: { name: 'Fixture community', governance: { roles: custom } } }, routeState: {}, applyVerseUpdate: () => {}, emitIntent: intent => proof.requests.push({ intent }) }}><CommandPageGuard.Provider value={guard}>
-    <div className="cp-review-controls"><details><summary>CP-05 isolated fixture</summary>{['resources','appearance','lifecycle','services','member'].map(value => <button key={value} onClick={() => { if (!guard.current?.()) setPage(value); }}>{value}</button>)}</details></div>
-    <main ref={viewport} className="cp-prototype" data-keyboard={keyboard.keyboardOpen ? 'true' : 'false'} data-recipe={recipe} style={{ fontSize: q.get('scale') === '200' ? 32 : 16 }}>
+    <div className="cp-review-controls"><details><summary>CP-05 isolated fixture</summary>{['resources','appearance','lifecycle','services','member'].map(value => <button key={value} onClick={() => { if (!guard.current?.()) setPage(value); }}>{value}</button>)}
+      {Object.entries({ Reader: '', Hub: 'recipe=hub', Showcase: 'recipe=showcase', 'Large text': 'scale=200', '130% text': 'scale=130', 'Create lost': 'variant=unknown-create', 'Create missing': 'variant=missing-create', 'Create removed': 'variant=removed-create', 'Remove lost': 'variant=unknown-delete', 'Archive lost': 'variant=unknown-archive', 'Restore lost': 'variant=unknown-restore', 'Visual lost': 'page=appearance&variant=unknown-visual', 'Verse Restore lost': 'page=lifecycle&variant=unknown-verse-restore', 'Leave lost': 'page=member&tier=member&variant=unknown-leave', 'CP04 corrections': 'family=cp04' }).map(([label, params]) => <a key={label} style={{ display: 'inline-block', padding: 12 }} href={`?reset=1&${params}`}>{label}</a>)}
+    </details></div>
+    <main ref={viewport} className="cp-prototype" data-keyboard={keyboard.keyboardOpen ? 'true' : 'false'} data-recipe={recipe} style={{ fontSize: q.get('scale') === '200' ? 32 : q.get('scale') === '130' ? 20.8 : 16 }}>
       <header className="cp-prototype-shell"><button aria-label="Back" onClick={() => { if (!guard.current?.()) setPage('resources'); }}>‹</button><strong>Command Panel</strong><span>&gt;_</span></header>
       <div className="cp-prototype-body v-command-panel-body"><p className="cp-prototype-verse">Fixture community</p>
         {page === 'resources' && <ResourcePage attachmentScopes={[{ key: 'verse', label: 'Attach to shared shelf', scopeType: 'verse', target: { kind: 'none' }, transport: 'resource_link' }]} />}

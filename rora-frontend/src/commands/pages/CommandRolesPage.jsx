@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import axios from '../../axios.jsx';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { confirmRora } from '../../platform/confirmRora.js';
@@ -18,6 +18,12 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
   const [draft, setDraft, savedDraft] = useDurableDraft(`verse:${verseId}:role-editor`, null);
   const op = useCommandOperation(`verse:${verseId}:roles`);
   const flight = useRef(false);
+  const outcomeRef = useRef(null);
+  useEffect(() => {
+    if (!notice || busy) return;
+    const frame = requestAnimationFrame(() => outcomeRef.current?.scrollIntoView({ block: 'nearest' }));
+    return () => cancelAnimationFrame(frame);
+  }, [notice, busy]);
   const read = useCommandRead(`verse:${verseId}:roles-editor`, async ({ signal }) => {
     const { data } = await axios.get(base, { signal, roraLocalVerseRead: true });
     if (!Array.isArray(data?.roles) || !Array.isArray(data.grantableCapabilities)) throw new Error('unavailable');
@@ -97,7 +103,7 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
   return <CommandTaskPage title={removing ? 'Remove role?' : editing != null ? (draft?.isNew ? 'New role' : original?.label || 'Edit role') : 'Roles'} onBack={back}
     description={editing == null ? 'Choose a role to change what its members can do.' : undefined}>
     {read.state !== 'ready' && <CommandTaskState state={read.state} title={read.state === 'loading' ? 'Loading roles…' : 'Roles couldn’t be loaded.'} onRetry={read.load} />}
-    {notice && <p role="status">{notice}</p>}{savedDraft.notice && <p role="status">{savedDraft.notice}</p>}
+    {notice && (editing == null || read.state !== 'ready') && <p ref={outcomeRef} role="status">{notice}</p>}{savedDraft.notice && <p role="status">{savedDraft.notice}</p>}
     {op.pending && <button disabled={busy} onClick={recover}>Check saved roles</button>}
     {read.state === 'ready' && editing == null && <>
       {draft && <><CommandTaskRow label="Continue saved draft" onOpen={() => {
@@ -112,6 +118,7 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
     </>}
     {read.state === 'ready' && editing != null && draft && (removing ? <>
       <p>{original?.holderCount == null ? 'The member count is unavailable.' : `${original.holderCount} members hold this role.`} They keep their membership and lose the permissions this role grants.</p>
+      {notice && <p ref={outcomeRef} role="status">{notice}</p>}
       <div className="v-command-panel-control-surface-foot"><button disabled={busy || !!op.pending} onClick={() => save(true)}>Remove role</button><button disabled={busy} onClick={() => setRemoving(false)}>Keep role</button></div>
     </> : <>
       <label>Role name<input value={draft.label || ''} maxLength={40} disabled={busy || !!op.pending} onChange={e => setDraft({ ...draft, label: e.target.value })} /></label>
@@ -122,6 +129,7 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
           setDraft({ ...draft, capabilities: mergeRoleCapabilitySelection(draft, read.data, selected) });
         }} /><span>{option.label}{option.grantedByStanding && <small className="cp-control-help">Every member</small>}</span>
       </label>)}</fieldset>)}
+      {notice && <p ref={outcomeRef} role="status">{notice}</p>}
       <div className="v-command-panel-control-surface-foot"><button className="v-command-panel-control-submit" disabled={busy || !!op.pending || !dirty} onClick={() => save(false)}>{busy ? 'Saving…' : 'Save role'}</button>
         {!draft.isNew && <button disabled={busy || !!op.pending} onClick={() => setRemoving(true)}>Remove role</button>}</div>
     </>)}

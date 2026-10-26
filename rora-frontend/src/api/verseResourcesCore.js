@@ -205,19 +205,26 @@ export function createVerseResourcesClient(axiosClient) {
       return res.data || {};
     },
 
-    async createResource(verseId, payload = {}) {
+    async createResource(verseId, payload = {}, operationId) {
       const res = await axiosClient.post(
         `/verses/${enc(verseId)}/resources`,
         buildCreateResourcePayload(payload),
+        operationId ? { headers: { 'Idempotency-Key': operationId } } : undefined,
       );
       return res.data || {};
     },
 
-    async uploadResource(verseId, payload = {}) {
+    async uploadResource(verseId, payload = {}, operationId) {
       const res = await axiosClient.post(
         `/verses/${enc(verseId)}/resources`,
         buildUploadResourceFormData(payload),
+        operationId ? { headers: { 'Idempotency-Key': operationId } } : undefined,
       );
+      return res.data || {};
+    },
+
+    async getResourceOperation(verseId, operationId) {
+      const res = await axiosClient.get(`/verses/${enc(verseId)}/resources/operations/${enc(operationId)}`);
       return res.data || {};
     },
 

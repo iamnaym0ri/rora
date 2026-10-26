@@ -5,6 +5,7 @@ export function resourceChangeMatches(operation, resource, links = []) {
   if (operation.action === 'edit') return Object.entries(operation.body).every(([key, value]) => resource[key] === value);
   if (operation.action === 'archive') return resource.status === 'archived';
   if (operation.action === 'restore') return resource.status === 'active';
+  if (operation.action === 'delete') return resource.status === 'deleted';
   if (operation.action === 'attach') return links.some(link => (link.scopeType ?? link.scope_type) === operation.body.scopeType
     && String(link.scopeId ?? link.scope_id ?? '') === String(operation.body.scopeId ?? ''));
   if (operation.action === 'detach') return !links.some(link => String(link.id) === String(operation.body.linkId));

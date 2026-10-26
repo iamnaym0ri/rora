@@ -239,32 +239,37 @@ export function CommandPanelAudienceHomeSection({
     [commands],
   );
 
-  const leave = async () => {
-    if (leaving || leaveOperation.current() || leaveUncertain || leaveReceipt || !actor?.hasStanding || actor?.isCanonicalOwner) return;
-    const proceed = await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_LEAVE, { name: facts.name });
+  const leave = async (retry = false) => {
+    const pending = leaveOperation.current();
+    if (leaving || (pending && retry !== true) || leaveReceipt || !actor?.hasStanding || actor?.isCanonicalOwner) return;
+    if (retry === true && !pending) return;
+    const proceed = retry === true || await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_LEAVE, { name: facts.name });
     if (!proceed) {
       onSurfaceResult?.(cancelled({ message: "No change made." }));
       return;
     }
     setLeaving(true);
     try {
-      const body = {
+      const body = pending?.body || {
         verseKey: firstText(userSubAccount?.versetype, recipeKey, "self_verse"),
         verseId: Number(verseId),
         reason: "left_from_command_panel",
       };
-      if (!await leaveOperation.begin({ body })) throw new Error('unconfirmed');
+      if (!pending && !await leaveOperation.begin({ body })) throw new Error('unconfirmed');
+      if (!leaveOperation.live()) return;
       const response = await axios.post("/rora/main/verses/leave", body);
       if (!leaveOperation.live()) return;
       const until = formatDate(response.data?.canRejoinBefore);
       if (!until) throw new Error('unconfirmed');
-      await leaveOperation.settle();
+      await leaveOperation.settle(); setLeaveUncertain(false);
       setLeaveReceipt(`You left ${facts.name}. Rejoin before ${until} to restore your Verse persona.`);
       setLeaving(false);
     } catch (error) {
-      if (error.response?.data?.code === 'VERSE_ALREADY_LEFT') { await leaveOperation.settle(); setLeaveReceipt('You have already left this Verse.'); setLeaving(false); return; }
-      if (commandOutcome({ error }).outcomeState !== 'uncertain') await leaveOperation.settle();
-      if (!error.response || error.response.status >= 500) setLeaveUncertain(true);
+      if (!leaveOperation.live()) return;
+      if (error.response?.data?.code === 'VERSE_ALREADY_LEFT') { await leaveOperation.settle(); setLeaveUncertain(false); setLeaveReceipt('You have already left this Verse.'); setLeaving(false); return; }
+      const uncertain = commandOutcome({ error }).outcomeState === 'uncertain';
+      if (!uncertain) await leaveOperation.settle();
+      setLeaveUncertain(uncertain);
       onSurfaceResult?.(failed(
         COMMAND_REASON.BACKEND_REJECTED,
         error?.response?.data?.message || error?.response?.data?.error || "The membership could not be ended right now.",
@@ -317,7 +322,7 @@ export function CommandPanelAudienceHomeSection({
         </section>
       )}
       {leaveReceipt && <div role="status"><p>{leaveReceipt}</p><button type="button" onClick={onExitVerse}>Return to your Verses</button></div>}
-      {(leaveUncertain || leaveOperation.pending) && <p role="alert">Leaving could not be confirmed. Nothing will be resent. Exit Verse and check your membership from your Verses.</p>}
+      {(leaveUncertain || leaveOperation.pending) && <div role="status"><p>Leaving could not be confirmed. You can retry the same request. If you already left, it will confirm that result.</p><button type="button" disabled={leaving} onClick={() => leave(true)}>Retry leaving</button></div>}
       {tier === "visitor" && (
         <section className="v-command-panel-audience-card" data-role="audience-visitor-state">
           <AudienceCardHeader

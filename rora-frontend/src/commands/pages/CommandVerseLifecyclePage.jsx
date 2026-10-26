@@ -11,6 +11,7 @@ import { CommandTaskPage, CommandTaskGroup, CommandTaskRow, CommandTaskState } f
 export default function CommandVerseLifecyclePage({ verseId, verseName, actor }) {
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [notice, setNotice] = useState('');
   const flight = useRef(false);
+  const [canRetry, setCanRetry] = useState(false);
   const op = useCommandOperation(`verse:${verseId}:lifecycle`);
   const read = useCommandRead(`verse:${verseId}:archived`, async ({ signal }) => {
     const { data } = await axios.get('/verses/archived', { signal, roraLocalVerseRead: true });
@@ -21,18 +22,28 @@ export default function CommandVerseLifecyclePage({ verseId, verseName, actor })
   if (!actor?.isCanonicalOwner) return null;
   const archived = read.data?.verses || [];
   const currentArchived = archived.some(item => String(item.verse_id) === String(verseId));
-  const check = async () => {
+  const check = async (retry = false) => {
     if (flight.current) return;
     const pending = op.current(); if (!pending) return;
-    flight.current = true; setBusy(true);
+    flight.current = true; setBusy(true); setCanRetry(false);
     try {
       const data = await read.load();
       if (!data || !op.live()) { setNotice('Saved status couldn’t be checked. Nothing was resent.'); return; }
       const isArchived = data.verses.some(item => String(item.verse_id) === String(pending.id));
       if (pending.action === 'archive' && isArchived) {
         await op.settle(pending.operationId); setNotice('Archive confirmed. Everything is kept for Restore.');
-      } else setNotice('This list does not confirm the change. Nothing was resent.');
-      // Absence from an archived list is not proof that Restore succeeded.
+      } else if (retry === true) {
+        // Restore absence alone is not a receipt. The same-body repeat returns
+        // active/changed:false when already restored, including after re-entry.
+        const response = pending.action === 'archive'
+          ? await axios.post(`/verses/${encodeURIComponent(String(pending.id))}/archive`, pending.body)
+          : await axios.post(`/verses/${encodeURIComponent(String(pending.id))}/restore`, pending.body);
+        if (!op.live()) return;
+        if (response.data?.ok !== true || response.data.status !== (pending.action === 'archive' ? 'archived' : 'active')) throw new Error('unconfirmed');
+        await op.settle(pending.operationId); await read.load();
+        setNotice(pending.action === 'archive' ? 'Archive confirmed. Everything is kept for Restore.' : 'Restore confirmed. This Verse is active.');
+      } else { setCanRetry(true); setNotice('This list does not confirm the change. You can retry the same change.'); }
+    } catch { setNotice('Saved status couldn’t be confirmed. Check again before retrying.');
     } finally { flight.current = false; setBusy(false); }
   };
   const change = async (action, id, name) => {
@@ -63,7 +74,7 @@ export default function CommandVerseLifecyclePage({ verseId, verseName, actor })
       : <CommandTaskPage title="Danger zone" onBack={() => { if (!busy) setOpen(false); }}>
         <p>Archive hides a Verse from active lists and stops people entering it. Content, members and design are kept for Restore.</p>
         {notice && <p role="status">{notice}</p>}
-        {op.pending && <button disabled={busy} onClick={check}>Check saved status</button>}
+        {op.pending && <><button disabled={busy} onClick={() => check(false)}>Check saved status</button>{canRetry && <button disabled={busy} onClick={() => check(true)}>Retry same change</button>}</>}
         {read.state !== 'ready' ? <CommandTaskState state={read.state} title="Archived Verses couldn’t be loaded." onRetry={read.load} /> : <>
           {!currentArchived && <CommandTaskGroup title="This Verse"><CommandTaskRow label={`Archive ${verseName || 'this Verse'}`} disabled={busy || !!op.pending} onOpen={() => change('archive', verseId, verseName || 'This Verse')} /></CommandTaskGroup>}
           <CommandTaskGroup title="Restore an archived Verse">{archived.length ? archived.map(item => <CommandTaskRow key={item.verse_id} label={item.name || 'Archived Verse'} value="Archived" description="Restore access with its content and members intact." disabled={busy || !!op.pending} onOpen={() => change('restore', item.verse_id, item.name || 'This Verse')} />) : <p>No archived Verses.</p>}</CommandTaskGroup>

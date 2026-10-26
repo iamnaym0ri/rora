@@ -160,8 +160,10 @@ function resourceHarness(answer, { mode = 'file', canCreate = true } = {}) {
     verseResourcesClient: { uploadResource: request, createResource: request, attachDeclaredScope: request },
     selected: { id: 'fixture-resource' }, resourceId: resource => resource.id, lower: value => String(value || '').toLowerCase(),
     setLinks: set('links'),
+    heldFile: { current: null }, draftRecovery: { discard: noop }, setRetryState: noop,
   };
   deps.write = sourceFunction(resourcesPath, 'write', { operation: deps.operation, selectedId: 'fixture-resource', commandOutcome });
+  deps.finishAddition = sourceFunction(resourcesPath, 'finishAddition', deps);
   return { state, deps, run: sourceFunction(resourcesPath, 'onCreate', deps) };
 }
 for (const name of ['resources.create.pdf.pending-review', 'resources.create.image.pending-review']) {
