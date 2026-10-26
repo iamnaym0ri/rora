@@ -357,3 +357,14 @@ The connected five-journey prototype now consumes the exact fb33769f S2-8 deltas
 ### S2-11 successor binding (26 Oct)
 
 P08/P11 prototype now explains review+resolve dependency and finishes conflicting report decisions from the returned report. Channel-access recovery demonstration reads the exact grant, distinguishes active/revoked/none/unknown, and never infers withdrawal from the capped list. Production page wiring remains after the design gate. Directive128 aligns both Hub stats commands and ChannelActivityPage to ANALYTICS_VIEW. [Source/fixture proof and phone disposition](android/cp-inc1-s2-11.md).
+
+
+## CP-04 contract boundary — 26 Oct, after the design gate
+
+Directive133 authorizes CP04 after coordinator-recorded approval of cc688ebc, server#872 and iMac#873. The historical gate-pending notes above retain their original source scope. Current [declaration request and correction report](android/cp04-declaration-request.md) binds latest server55927c6a.
+
+P11/P13: Reader's queue command and both recipes' invite destinations remain absent; Showcase moderation is still declared false and member reporting absent. Request the unresolved CP04-CONTRACT-01 R1/R2 declaration subset and explicit stored-manifest propagation before full-family exposure; no capability bypass. Actual compiler/provider inventory records eight source gaps. HTTP/report/rank/history contracts already supplied are not re-requested.
+
+P13: ChannelAccessPage now handles channel_grants_available:false separately from a known-empty list, retains request visibility, names capped-list limits, and performs exact withdrawal recovery even when the list failed. A partial empty list never establishes global absence. P11 prototype and adapter pass ownerId through decision/recovery/conflict paths. P08 prototype keeps drafts through the existing Rora sheet (C5), with primary Keep editing; full member-page adoption awaits its implementation. Health dates use Sep. C3 and ANALYTICS_VIEW adoption are unchanged, already present on the approved base.
+
+Proof: new baseline3/11pass8fail→11/11;141/141 affected suite,freeze9603,11isolated browsercaptures in three schemes with normal/200%text. This is source/fixture coverage, not a new phone installation or the completed CP04 family. Roster, grouped role editing, history, reports/invites and complete Back/re-entry write chains remain next.

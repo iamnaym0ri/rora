@@ -21,7 +21,8 @@ export default function ChannelAccessPage({ ctx }) {
   const operation = useCommandOperation(`verse:${ctx.verseId}:access`);
   const access = useCommandRead(`verse:${ctx.verseId}:access`, async ({ signal }) => {
     const next = await refreshRecipeState({ quiet: true, propagateError: true, signal });
-    if (!Array.isArray(next?.access_requests) || !Array.isArray(next?.channel_grants)) throw new Error('unavailable');
+    if (!Array.isArray(next?.access_requests)
+      || (next?.channel_grants_available !== false && !Array.isArray(next?.channel_grants))) throw new Error('unavailable');
     const pending = operation.current();
     const recovery = pending?.kind === 'withdraw'
       ? await readGrantWithdrawal(axios, { verseId: ctx.verseId, channelId: pending.channelId, userId: pending.userId, actor: { role: 'owner' }, signal }) : null;
@@ -55,9 +56,10 @@ export default function ChannelAccessPage({ ctx }) {
   if (!ctx.isOwner) return null;
   const channelName = id => verseRooms?.flatMap(room => room.channels || []).find(ch => Number(ch.id) === Number(id))?.name || 'Channel';
   const requests = access.data?.access_requests || [];
-  const grants = access.data?.channel_grants || [];
+  const grantsUnavailable = access.data?.channel_grants_available === false;
+  const grants = grantsUnavailable ? [] : (access.data?.channel_grants || []);
   const run = async (kind, item) => {
-    if (flight.current || operation.current() || access.state !== 'ready') return;
+    if (flight.current || operation.current() || access.state !== 'ready' || (kind === 'withdraw' && grantsUnavailable)) return;
     flight.current = true; setBusy(true);
     const metadata = kind === 'withdraw' ? { kind, channelId: item.channelId, userId: item.userId }
       : { kind: 'request', requestId: item.id, status: kind };
@@ -96,7 +98,10 @@ export default function ChannelAccessPage({ ctx }) {
         </div>}
       </article>)}
       <h3>Who has access</h3>
-      {!grants.length && <p>No individual channel grants.</p>}
+      {grantsUnavailable ? <div role="status"><p>Channel access couldn’t be loaded. Current access is unknown.</p>
+        <button type="button" disabled={busy || access.reading} onClick={access.load}>Try loading access again</button></div>
+        : !grants.length && <p>{access.data.channel_grants_complete === false ? 'No grants in this part of the list.' : 'No individual channel grants.'}</p>}
+      {!grantsUnavailable && access.data.channel_grants_complete === false && <p>Showing the most recent grants. Older grants may not appear here.</p>}
       {grants.map(item => <article key={item.id}>
         <h4>{channelName(item.channelId)}</h4><p className="ch-task-member">{memberName(item)}</p>
         <button type="button" aria-label={`Withdraw channel access for ${memberName(item)}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'withdraw', item })}><UserMinus size={20} /></button>

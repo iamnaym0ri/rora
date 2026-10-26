@@ -2,6 +2,8 @@
 
 ## Android
 
+**Current — 26 Oct CP-04 declaration request and gate corrections:** [report/request](stage2/android/cp04-declaration-request.md), [evidence](stage2/android/cp04-preflight-evidence/). DESIGN GATE passed by directive133; cc688ebc server#872/iMac#873 passes carried. Basecc688ebc/server55927. CP04-GRANTS-UNAVAILABLE-01,RC-CC6-01,C5/Sep source-fixed at scoped consumer/prototype level;141/141,freeze9603,11browsercaptures. Eight compiler/provider gaps remain; request the unresolved O1/O2/O3 declarations and stored-manifest disposition from server before full CP04 family exposure. No new APK/install/phone evidence. MAIN UI TOUCHED:none.
+
 **Current — 26 Oct S2-16 DESIGN GATE successor:** [report](stage2/android/cp-inc1-s2-16.md), [receipt/evidence](stage2/android/cp-inc1-s2-16-evidence/). Productb16802dd/treee829b63a; server55927c6a consumed. RC-REC-01 and prototype CP02-IOS-02 corrected;130/130,freeze9603/9603. OrdinaryAPK962dbcac installed, account30/session/storage/journal preserved. Native first-focus200/edge/dirty/recovery + ordinary single-ring proof. iMac/server delta review and design gate pending. MAIN UI TOUCHED:none.
 
 **Current — 26 Oct recovery successor source checkpoint (CP03-FREEZE-03):** [report](stage2/android/cp-inc1-recovery.md), [proofs/freeze delta](stage2/android/cp-inc1-recovery-evidence/). Base33f64105; RC-S211-01..07 + C1-C4/R2 addressed at source, 119/119 focused, original callback negatives retained, both production mount sites and actual access-page recovery browser-proven. Freeze9602/9603 requires server reconciliation; no build/install or new phone evidence. A16 remains31c82d71 and DESIGN GATE stays pending. MAIN UI TOUCHED:none.

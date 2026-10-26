@@ -16,8 +16,6 @@ body { background: #e4e0d8; font-family: system-ui, sans-serif; }
 .cp-prototype .cp-task-page { --cp-body: 1em; --cp-title: 1.375em; --cp-detail: .9375em; }
 .cp-prototype .cp-task-page h2 { font-weight: 600; }
 .cp-prototype .v-command-panel-insights-subhead { margin-block: 16px; }
-.cp-prototype [role=alertdialog] { border: 2px solid currentColor; background: var(--cmd-panel); padding: 20px; position: sticky; bottom: 0; }
-.cp-prototype [role=alertdialog] button { margin: 8px 8px 0 0; }
 .cp-prototype .v-command-panel-control-surface label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .cp-person { display: flex; align-items: center; gap: 12px; }
 .cp-review-controls { padding-top: env(safe-area-inset-top, 0px); }

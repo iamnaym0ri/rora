@@ -7,7 +7,7 @@ import { CommandTaskState as State } from '../../src/commands/pages/CommandTaskP
 
 // Isolated prototype composition. The imported boundary is production source;
 // the only transport is the prototype's in-memory adapter, never a real account.
-export function FixtureReportDecision({ report, scope, allowed, reviewOnly, onDirtyChange, onFinished }) {
+export function FixtureReportDecision({ report, scope, allowed, reviewOnly, ownerId, onDirtyChange, onFinished }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
@@ -26,7 +26,7 @@ export function FixtureReportDecision({ report, scope, allowed, reviewOnly, onDi
     const submitted = { operationId: crypto.randomUUID(), phase: 'submitting', method: 'patch', url: `/verses/71/moderation/reports/${report.id}`, body: reportChangePayload(report, change) };
     try {
       if (!await operation.begin(submitted)) { setMessage('No request was sent. Try again.'); return; }
-      await apply(await sendReportChange(axios, { verseId: 71, report, change }), submitted.operationId);
+      await apply(await sendReportChange(axios, { verseId: 71, report, change, ownerId }), submitted.operationId);
     } finally { setBusy(false); }
   };
   const recover = async (retry = false) => {
@@ -34,7 +34,7 @@ export function FixtureReportDecision({ report, scope, allowed, reviewOnly, onDi
     if (busy || !submitted) return;
     setBusy(true);
     try {
-      const status = await createControlRecovery(axios, { verseId: 71, actorId: 999071 })(submitted, { retry, live: operation.live });
+      const status = await createControlRecovery(axios, { verseId: 71, actorId: 999071, ownerId })(submitted, { retry, live: operation.live });
       setCanRetry(status.canRetry === true);
       setMessage(status.message);
       if (status.confirmed || status.finished) {

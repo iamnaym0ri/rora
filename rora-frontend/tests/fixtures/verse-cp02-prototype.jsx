@@ -31,6 +31,7 @@ import { FixtureReportDecision, FixtureGrantRecovery } from './verse-cp02-govern
 import { canDecideReport, mergeReportDecision, reportStatusMessage } from '../../src/commands/governanceContract.js';
 import { resolveVerseActor } from '../../src/commands/verseAuthority.js';
 import ChannelAccessPage from '../../src/commands/pages/ChannelAccessPage.jsx';
+import CommandLeaveSheet from '../../src/commands/pages/CommandLeaveSheet.jsx';
 import { FixtureControlRecovery, FixtureReportRecovery } from './verse-cp02-recovery.jsx';
 import conflict from './verse-cp-s2-11/reports.refused.decided-elsewhere.json';
 import revoked from './verse-cp-s2-11/access.grant.status-revoked.json';
@@ -71,9 +72,9 @@ axios.defaults.adapter = async config => {
     const current = stored.recoveryReport || stored.decisions?.[id] || reports.body.reports.find(item => item.id === id);
     const decided = { ...current, status: 'resolved', resolved_by: 999071, resolution_note: body?.resolution_note || null };
     if (config.method === 'get') return { status: 200, data: { available: true, report: current }, config };
-    if (selectedVariant === 'conflict') {
-      stored.decisions = { ...stored.decisions, [id]: conflict.body.report };
-      throw Object.assign(new Error('Fixture concurrent decision'), { response: { status: conflict.status, data: structuredClone(conflict.body) } });
+    if (['conflict', 'ownerConflict'].includes(selectedVariant)) {
+      stored.decisions = { ...stored.decisions, [id]: selectedVariant === 'ownerConflict' ? { ...conflict.body.report, resolved_by: 28 } : conflict.body.report };
+      throw Object.assign(new Error('Fixture concurrent decision'), { response: { status: conflict.status, data: { ...structuredClone(conflict.body), report: stored.decisions[id] } } });
     }
     stored.decisions = { ...stored.decisions, [id]: decided };
     if (selectedVariant === 'unknown') throw new Error('Fixture lost report answer');
@@ -145,7 +146,7 @@ function Prototype() {
   const [roles, setRoles] = useState(null);
   useEffect(() => { if (tier === 'owner') void axios.get('/__cp02/roles').then(answer => setRoles(answer.data)); }, [tier]);
   const [person, setPerson] = useState({ ...members.body.members[2], display_name: 'Jordan Lee' });
-  const [report, setReport] = useState(variant === 'conflict' ? reports.body.reports.find(item => item.id === conflict.body.report.id) : reports.body.reports[0]);
+  const [report, setReport] = useState(['conflict', 'ownerConflict'].includes(variant) ? reports.body.reports.find(item => item.id === conflict.body.report.id) : reports.body.reports[0]);
   const [draft, setDraft] = useState(false);
   const [discard, setDiscard] = useState(false);
   const scroll = useRef(null);
@@ -191,16 +192,17 @@ function Prototype() {
   const action = (label, next, value, description) => <Row key={next} label={label} value={value} description={description} data-target={next} onOpen={() => go(next)} />;
   const blocked = ['denied','unavailable'].includes(variant);
   const title = { overview: operator ? 'Overview' : 'About', members: 'Members', member: personName, role: 'Edit role', reports: 'Reports', report: 'Review report', resource: 'Reading notes', resources: words.resources, edit: 'Edit resource', health: 'Health', technical: 'Technical details', about: 'About', reportForm: 'Report a concern', appearance: 'Appearance in Rora', accessProduction: 'Channel access recovery', access: 'Channel access', recovery: 'Operation recovery' }[page];
+  const rawPayload = { verse: { owner_user_id: 28 } };
   return <AuthContext.Provider value={{ user: { id: 999071 } }}><VerseContext.Provider value={{ verseId: 71, userId: 999071, routeState: {}, recipeState: {},
-    refreshRecipeState: async () => ({ access_requests: [], channel_grants: stored.grant?.status === 'revoked' ? [] : [{ id: 1, channelId: 1004, userId: 11, member: { displayName: 'Jordan' } }] }),
-    verseRooms: [{ channels: [{ id: 1004, name: 'Field notes' }] }], rawPayload: { verse: { owner_user_id: 28 } }, verseManifest: {}, emitIntent: async () => null }}>
+    refreshRecipeState: async () => variant === 'grantsUnavailable' ? { access_requests: [], channel_grants_available: false, channel_grants_complete: false } : ({ access_requests: [], channel_grants_available: true, channel_grants_complete: variant !== 'grantsCapped', channel_grants: variant === 'empty' || stored.grant?.status === 'revoked' ? [] : [{ id: 1, channelId: 1004, userId: 11, member: { displayName: 'Jordan' } }] }),
+    verseRooms: [{ channels: [{ id: 1004, name: 'Field notes' }] }], rawPayload, verseManifest: {}, emitIntent: async () => null }}>
     <div className="cp-review-controls"><details><summary>Prototype review controls</summary>
       <label>Recipe<select value={recipe} onChange={reset(setRecipe)}>{Object.keys(names).map(key => <option key={key} value={key}>{key}</option>)}</select></label>
       <label>Access<select value={tier} onChange={reset(setTier)}>{['owner','moderator','member','visitor'].map(key => <option key={key}>{key}</option>)}</select></label>
       <label>Task<select aria-label="Review task" value={page} onChange={event => { setStack([{ page: 'overview' }, { page: event.target.value }]); setDraft(false); setDiscard(false); }}>
         {['overview','role','report','recovery','reportRecovery','health','accessProduction'].map(key => <option key={key}>{key}</option>)}
       </select></label>
-      <label>Sample<select value={variant} onChange={reset(setVariant)}>{['normal','dense','empty','long','large130','large200','denied','unavailable','unknown','rateLimited','pendingUnavailable','outage','conflict','resolveOnly','reviewOnly','retry','submitting','embedded'].map(key => <option key={key}>{key}</option>)}</select></label>
+      <label>Sample<select value={variant} onChange={reset(setVariant)}>{['normal','dense','empty','long','large130','large200','denied','unavailable','unknown','rateLimited','pendingUnavailable','outage','conflict','ownerConflict','grantsUnavailable','grantsCapped','resolveOnly','reviewOnly','retry','submitting','embedded'].map(key => <option key={key}>{key}</option>)}</select></label>
       <p>Isolated design fixture. No account or network writes. The report decision and role editor are synthetic contract examples.</p>
     </details></div>
     <main className="cp-prototype rora-verse-runtime" ref={viewport} data-recipe={recipe} data-variant={variant} data-keyboard={keyboardOpen} style={{ fontSize: variant === 'large200' ? '32px' : variant === 'large130' ? '20.8px' : '16px' }}>
@@ -217,7 +219,7 @@ function Prototype() {
           {page === 'recovery' && <FixtureControlRecovery variant={variant} />}
           {page === 'reportRecovery' && <FixtureReportRecovery />}
           {page === 'access' && tier === 'owner' && <FixtureGrantRecovery scope={fixtureScope} />}
-          {page === 'report' && <><Group title="Concern"><Row label="Reported content" value={reportTargetLabel(report.target_summary)} /><Row label="Reason" value={reasonLabels[report.reason] || 'Concern'} description={report.details || 'No additional details were supplied.'} /></Group>{result?.finished || stored.confirmedDecisions?.[report.id] ? <><State state="confirmed" title={(result?.conflict || stored.conflicts?.[report.id]) ? reportStatusMessage(report) : (result?.outcome?.message || 'Report decision saved.')}>{report.resolution_note && <span>{result?.conflict || stored.conflicts?.[report.id] ? "Their note: " : "Decision note: "}{report.resolution_note}</span>}</State><button type="button" onClick={back}>Return to Reports</button></> : <FixtureReportDecision report={report} scope={fixtureScope} allowed={canDecideReport(reportActor)} reviewOnly={variant === 'reviewOnly'} onDirtyChange={setDraft} onFinished={answer => { answer = { ...answer, report: mergeReportDecision(report, answer.report) }; stored.reportId = report.id; stored.confirmedDecisions = { ...stored.confirmedDecisions, [report.id]: answer.report }; stored.conflicts = { ...stored.conflicts, [report.id]: answer.conflict }; setReport(answer.report); setDraft(false); setResult(answer); }} />}</>}
+          {page === 'report' && <><Group title="Concern"><Row label="Reported content" value={reportTargetLabel(report.target_summary)} /><Row label="Reason" value={reasonLabels[report.reason] || 'Concern'} description={report.details || 'No additional details were supplied.'} /></Group>{result?.finished || stored.confirmedDecisions?.[report.id] ? <><State state="confirmed" title={(result?.conflict || stored.conflicts?.[report.id]) ? reportStatusMessage(report, { ownerId: rawPayload.verse.owner_user_id, actorId: 999071 }) : (result?.outcome?.message || 'Report decision saved.')}>{report.resolution_note && <span>{result?.conflict || stored.conflicts?.[report.id] ? "Their note: " : "Decision note: "}{report.resolution_note}</span>}</State><button type="button" onClick={back}>Return to Reports</button></> : <FixtureReportDecision ownerId={rawPayload.verse.owner_user_id} report={report} scope={fixtureScope} allowed={canDecideReport(reportActor)} reviewOnly={variant === 'reviewOnly'} onDirtyChange={setDraft} onFinished={answer => { answer = { ...answer, report: mergeReportDecision(report, answer.report) }; stored.reportId = report.id; stored.confirmedDecisions = { ...stored.confirmedDecisions, [report.id]: answer.report }; stored.conflicts = { ...stored.conflicts, [report.id]: answer.conflict }; setReport(answer.report); setDraft(false); setResult(answer); }} />}</>}
           {page === 'resources' && <><Group title={words.resources}>{variant === 'empty' ? <State state="empty" title="Nothing shared yet">Add a link, note or file when you have something to share.</State> : action(stored.resource?.title || 'Reading notes', 'resource', stored.visibility === 'public' ? 'Visible to: anyone with the link' : 'Visible to: members', 'A file in the shared library')}</Group><Group title="Your uploads awaiting review">{variant === 'pendingUnavailable' ? <State state="error" title="Your uploads being checked couldn’t be loaded" onRetry={() => setVariant('normal')}>The shared library is still available.</State> : pending.body.pendingMine.map(item => <Row key={item.id} label={item.title.replace(/^Held.*/, 'Autumn reading list.pdf')} value="Awaiting review by a person" description="Others can’t see this file yet." />)}</Group><p>Work images and Verse artwork are managed where they are used.</p>{action('Appearance in Rora','appearance','Verse artwork')}</>}
           {page === 'resource' && <><Group title="Current access"><Row label="Who can see this" value={stored.visibility === 'public' ? 'Anyone with the link' : 'Members'} description="This file already has a public link. Changing its audience cannot make that link private." /></Group>{action('Edit','edit',stored.resource?.title || 'Reading notes')}</>}
           {page === 'edit' && <FixtureForm kind="resource" onDirtyChange={setDraft} before={params.has('before')} onSaved={answer => { setDraft(false); setResult(answer); }} />}
@@ -226,7 +228,10 @@ function Prototype() {
           {page === 'technical' && <Group title="Monitoring"><p>A check-in shows that monitoring ran. A check tests whether a feature is working.</p><Row label="Check freshness" value="Out of date" description="Newest check: 26 Sep 2026" /><Row label="Last check-in" value="25 Oct 2026, 12:00 UTC" /></Group>}
           {(page === 'about' || page === 'overview' && !operator) && <><p>{recipe === 'reader' ? 'A quiet home for essays, letters and shared reading.' : recipe === 'hub' ? 'A place to share field notes and keep in touch.' : 'Selected work, process notes and materials from the studio.'}</p><Group title="Your access"><Row label="Membership" value={tier === 'visitor' ? 'Visitor · public preview' : tier === 'member' ? 'Member' : tier === 'owner' ? 'Owner' : 'Moderator'} />{tier !== 'visitor' && action('Report a concern','reportForm',null,'Tell the moderators about something in this Verse')}</Group>{tier === 'visitor' && <p>Only the public introduction is available here.</p>}</>}
           {page === 'reportForm' && <><label>What happened?<textarea aria-label="Report reason" onChange={() => setDraft(true)} /></label><p>This is a design preview. A report would go to this Verse’s moderators.</p><button onClick={back}>Cancel</button></>}
-          {discard && <div role="alertdialog" aria-label="Unsaved changes"><strong>Keep editing?</strong><p>Leaving discards edits in these fields. Submitted changes are kept until their status is confirmed.</p><button onClick={() => setDiscard(false)}>Keep editing</button><button onClick={() => { setDiscard(false); setDraft(false); setStack(prior => prior.length > 1 ? prior.slice(0,-1) : [{ page: 'overview' }]); setResult(null); }}>Discard changes</button></div>}
+          <CommandLeaveSheet open={discard} onKeepEditing={() => setDiscard(false)} onDiscard={() => {
+            setDiscard(false); setDraft(false);
+            setStack(prior => prior.length > 1 ? prior.slice(0,-1) : [{ page: 'overview' }]); setResult(null);
+          }} />
         </Page>
       </div>
     </main>

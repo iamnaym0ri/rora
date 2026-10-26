@@ -159,12 +159,12 @@ export function reportChangeResult(reportId, { response, error, ownerId } = {}) 
     report, finished, conflict, target: body.resourceModeration ?? null };
 }
 
-export async function sendReportChange(api, { verseId, report, change }) {
+export async function sendReportChange(api, { verseId, report, change, ownerId }) {
   const body = reportChangePayload(report, change);
   try {
     const response = await api.patch(`/verses/${encodeURIComponent(String(verseId))}/moderation/reports/${encodeURIComponent(String(report.id))}`, body);
-    return reportChangeResult(report.id, { response });
+    return reportChangeResult(report.id, { response, ownerId });
   } catch (error) {
-    return reportChangeResult(report.id, { error });
+    return reportChangeResult(report.id, { error, ownerId });
   }
 }

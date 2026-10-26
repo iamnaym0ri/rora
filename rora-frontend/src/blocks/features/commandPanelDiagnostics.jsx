@@ -676,7 +676,7 @@ export function HealthVerdict({ health }) {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? 'Unknown date' : new Intl.DateTimeFormat('en-GB', {
       day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
-    }).format(date);
+    }).format(date).replace(/\bSept\b/g, 'Sep');
   };
   if (health?.summary) {
     const summary = health.summary;

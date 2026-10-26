@@ -1,0 +1,139 @@
+✖ RC-CC6-01 owner attribution across returned 409 (2.4714ms)
+✖ RC-CC6-01 owner attribution across rejected 409 (0.4224ms)
+✖ CP04-GRANTS-UNAVAILABLE-01 failed grant list retains usable requests, never reports no access (88.0194ms)
+✖ failed grant flag wins even over an inconsistent empty or old populated list (58.9241ms)
+✔ a successful empty grant read is distinct from unknown (54.035ms)
+✖ a capped grant list states its truthful history limit (52.4846ms)
+✖ an unavailable list does not prevent an exact recovery read; 503 keeps outcome unknown (54.7613ms)
+✔ malformed unflagged grant data still fails closed (49.5387ms)
+✔ non-owner receives no access page or enabled read (49.5349ms)
+✖ Health uses Sep consistently, without seconds (70.6279ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 3
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 912.4395
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp04-preflight.test.mjs:9:37
+✖ RC-CC6-01 owner attribution across returned 409 (2.4714ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Already resolved by someone else.'
+  - 'Already resolved by the owner.'
+                         ^
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp04-preflight.test.mjs:14:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Already resolved by someone else.',
+    expected: 'Already resolved by the owner.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp04-preflight.test.mjs:9:37
+✖ RC-CC6-01 owner attribution across rejected 409 (0.4224ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Already resolved by someone else.'
+  - 'Already resolved by the owner.'
+                         ^
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp04-preflight.test.mjs:14:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Already resolved by someone else.',
+    expected: 'Already resolved by the owner.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp04-preflight.test.mjs:36:1
+✖ CP04-GRANTS-UNAVAILABLE-01 failed grant list retains usable requests, never reports no access (88.0194ms)
+  Error: unavailable
+      at Object.eval [as loader] (eval at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:33:10), <anonymous>:14:19)
+      at async TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp04-preflight.test.mjs:39:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp04-preflight.test.mjs:46:1
+✖ failed grant flag wins even over an inconsistent empty or old populated list (58.9241ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Current access is unknown/. Input:
+  
+  '<div class="v-sheet-body ch-tasks" data-role="channel-access-page"><div><h3>Channel access</h3><p>Approve a request to admit that member to its channel. Their membership, role and mute still apply.</p><h3>Requests</h3><p>No access requests yet.</p><h3>Who has access</h3><p>No individual channel grants.</p></div></div>'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp04-preflight.test.mjs:49:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<div class="v-sheet-body ch-tasks" data-role="channel-access-page"><div><h3>Channel access</h3><p>Approve a request to admit that member to its channel. Their membership, role and mute still apply.</p><h3>Requests</h3><p>No access requests yet.</p><h3>Who has access</h3><p>No individual channel grants.</p></div></div>',
+    expected: /Current access is unknown/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp04-preflight.test.mjs:61:1
+✖ a capped grant list states its truthful history limit (52.4846ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Older grants may not appear here/. Input:
+  
+  '<div class="v-sheet-body ch-tasks" data-role="channel-access-page"><div><h3>Channel access</h3><p>Approve a request to admit that member to its channel. Their membership, role and mute still apply.</p><h3>Requests</h3><p>No access requests yet.</p><h3>Who has access</h3><article><h4>Channel</h4><p class="ch-task-member">Jordan</p><button type="button" aria-label="Withdraw channel access for Jordan"></button></article></div></div>'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp04-preflight.test.mjs:63:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<div class="v-sheet-body ch-tasks" data-role="channel-access-page"><div><h3>Channel access</h3><p>Approve a request to admit that member to its channel. Their membership, role and mute still apply.</p><h3>Requests</h3><p>No access requests yet.</p><h3>Who has access</h3><article><h4>Channel</h4><p class="ch-task-member">Jordan</p><button type="button" aria-label="Withdraw channel access for Jordan"></button></article></div></div>',
+    expected: /Older grants may not appear here/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp04-preflight.test.mjs:66:1
+✖ an unavailable list does not prevent an exact recovery read; 503 keeps outcome unknown (54.7613ms)
+  Error: unavailable
+      at Object.eval [as loader] (eval at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:33:10), <anonymous>:14:19)
+      at async TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp04-preflight.test.mjs:74:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp04-preflight.test.mjs:90:1
+✖ Health uses Sep consistently, without seconds (70.6279ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^26 Sep 2026, \d{2}:\d{2}$/. Input:
+  
+  '26 Sept 2026, 02:00'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp04-preflight.test.mjs:92:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '26 Sept 2026, 02:00',
+    expected: /^26 Sep 2026, \d{2}:\d{2}$/,
+    operator: 'match',
+    diff: 'simple'
+  }
