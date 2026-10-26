@@ -4,22 +4,22 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source`, revision 2 turn 10, 2026-10-26. Published `server-source` (report `stage2/server/cp-r2-turn10.md`, contracts S2-10). Earlier: turn 9 round-contract on android `4c74528c` (changes-required, RC-INC1-01..06); `ee289ddc` (#821).
-- **Done this turn:**
-  - **CP04-AUTH-ANALYTICS-01:** `moderationRoutes.canViewAnalytics` gates both analytics summaries on `verse.analytics.view` (403 `ANALYTICS_VIEW_REQUIRED`). No built-in role changes (the every-spelling equality test); custom roles follow their switches. The client half went to android (stats commands and `ChannelActivityPage` still check review).
-  - **CP-09 inventory:** `stage2/server/cp09-write-proof-inventory.md`: 37 SW rows. New I-PG proofs M5–M7, F, C1–C7, P1–P3, S1–S3 (panel-writes 58/58) and P8–P10 (resources 53/53). `pgRestSubset` gained `upsert`.
-  - Tests: whole 2743/2749 (same 6); freeze 9603/9603 on `4c74528c`.
-- **Next steps:**
-  1. The iMac's reviews of `fb33769f` / `ee289ddc` and of this commit; address only their findings.
-  2. android's successor round: re-check RC-INC1-01..06 only.
-  3. With android's CP-04 round: Showcase `moderation: true` (check the recipe-hash effect first) and its freeze delta.
-  4. Named gaps: design-02 upload; design-05/06 route. CP-05 items; assembly.
-- **Open:** E2; the W-2 release smoke; Phase 4 obsolete assertion; S2-SH-CFGCORE-01.
-- **No production reads.** **Blockers:** none.
+- **Last turn:** `server-contract-request` (#841), revision 2 turn 12, 2026-10-26, plus the interrupted address-review (#832/#835). Report `stage2/server/cp-r2-turn12.md`, contracts S2-11.
+- **PUSH PENDING:** after the 26 Oct reboot the SSH agent is down (`~/.ssh/rora-agent.sock` refuses connections). Local commits c5ee6fbc, 5a5167af, 02eac877 and the docs commit are **not on origin**; published `blocked`. On the retry: `git push origin server/verse-b6-s2`, then publish the server-source in the blocked message (if the head is unchanged, repost it).
+- **Done:**
+  - **SR-EE2-01..04:** decisions need review and resolve; compare-and-set decisions (409 REVISION_CONFLICT); the exact grant read plus `channel_grants_complete`; a replay told apart from the target effect.
+  - **SR-C8F-01:** inventory corrected; admin-config route proof 13/13 (design-05/06 closed, search release half, Reader identity); outlet pause/resume.
+  - **CP03-FREEZE-02:** one entry (9603/9603 on android `0973c1d8`).
+- **Next:**
+  1. Push and publish.
+  2. iMac re-review of this delta only.
+  3. With android's round: the C6-S2-DECL deltas (Showcase moderation, LG-C-recipe-05 autoFocus); LG-S-recipe-02 (O13) still to map.
+  4. Gaps: search upload/admission; Reader and Showcase creation on a database.
+- **Open:** E2; the W-2 smoke; Phase 4 assertion; S2-SH-CFGCORE-01. **No production reads.**
 
 ## 2. READ FIRST
 
-1. `stage2/server/cp-r2-turn10.md` + `cp09-write-proof-inventory.md` (turn 10), `round-contract-inc1-4c74528c.md` (turn 9), `docs/reports/verse-batch6/stage2/server/cp-r2-turn8.md` (turn 8), `cp-r2-turn7.md`, `cp-r2-turn6.md`, `stage2/release-proposal-stage2.md` (draft), `cp-r2-turn5.md` (turn 5), `cp-live-facts.md` (O16), `cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
+1. `stage2/server/cp-r2-turn12.md` (turn 12), `cp-r2-turn10.md` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (turn 9), `docs/reports/verse-batch6/stage2/server/cp-r2-turn8.md` (turn 8), `cp-r2-turn7.md`, `cp-r2-turn6.md`, `stage2/release-proposal-stage2.md` (draft), `cp-r2-turn5.md` (turn 5), `cp-live-facts.md` (O16), `cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-9).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -69,15 +69,14 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Route-level pg proofs:** `tests/verseB6S2CommandPanelWritesPgProof.mjs` points `shared/db.js` `supabase.from`/`rpc` at `pgRestSubset` and calls each route's last handler (`router.stack` → `route.stack.at(-1).handle`) with a fixed `req.user`. `pgRestSubset` now does `not.in`, JSON-path `not.is.null`, `range`, many-to-one embeds via the FK, and PostgREST rpc shapes (jsonb args as JSON). Main's card loader (`or()` seat filters) is outside it.
 - **Embedded-postgres proofs** need `LD_LIBRARY_PATH=/tmp/b6-pglib`: link EVERY version prefix (`libssl.so.1`, `libssl.so.1.1`, …) of `node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`.
 - **Never run** `verseInviteLinks.pgproof.mjs` / `verseInviteRoleAuthority.pgproof.mjs`: they target the LIVE database.
-- **Real admission chain in a proof:** `channelHubMultiAttachmentPgProof.mjs` `fnOf()` extracts functions by name from MEDIA_SAFETY 01/04/07, plus the 04 triggers for messages, attachments, admissions and subject state. Reuse it for any held-media proof.
+- **Real admission chain:** `channelHubMultiAttachmentPgProof.mjs` `fnOf()` (MEDIA_SAFETY 01/04/07 functions). W-2 harness there too. O16 method: `stage2/evidence/o16/ro-client.mjs`.
 - **Account purge:** `purge_account_database_v2` refuses (unclassified_account_reference) if ANY FK to `rora` lacks a manifest entry. Every new FK to `rora` needs one in `roraArch/contracts/accountDeletion.js`. Proof pattern: `tests/verseB6S2AccountPurgePgProof.mjs` (runs the live guard text verbatim).
 - **Permission contexts:** `canManageResource(ctx)` re-normalizes. Anything a gate needs must survive `normalizeContext` (now `ownerUserId`, `customRoleId`, `customRoles`).
-- **O16 method** (if ever re-granted): `stage2/evidence/o16/ro-client.mjs` (dotenv.parse into a local object; READ ONLY + check; savepoint per query). Railway: `railway logs <deployment> -d -n 200 --filter '"exact text"'`.
-- **W-2 proof harness:** `tests/channelHubMultiAttachmentPgProof.mjs` loads BASE_SQL (from the reliable-send proof) + r4a + r4a2 + protected v1 + the access target (protected DROP/CREATE, then the MEDIA_SAFETY_04 body). Statements autocommit there: no SAVEPOINT outside a transaction.
 - **Fixture states:** classify every fixture with the `classify()` of `verseB6S2ContractFixtures.test.mjs` (429 = unavailable). Three inherited fixtures name field-level states (known).
 - **Round-contract reviews:** check the client-only delta (`git diff <prev> <round> -- rora-frontend`), the fixture bytes against `shared/contracts/…/fixtures`, and android's own captures (`cp-*-round-evidence/*.png`) for the state you suspect.
-- **`pgRestSubset` upsert** needs `onConflict` (refuses otherwise). Embedded proofs: `LD_LIBRARY_PATH=/tmp/b6-pglib`; check a proof has no DATABASE_URL/dotenv before running it.
-- **Proof counts must survive additive reads:** state invariants ("every list statement carries X"), not exact statement counts.
+- **After a reboot:** /tmp is wiped (recreate /tmp/b6-pglib: link every version prefix of the embedded-postgres libs); the SSH agent socket dies, so the owner must reload it.
+- **Config Core route proofs:** `tests/verseB6S2AdminConfigRoutePgProof.mjs`: `startConfigCorePg({applyPhase3:true})`, a separate pg.Client with PostgREST type parsing (bigint as a number!), `canonicalizeVerse` to seed.
+- **`pgRestSubset` upsert** needs `onConflict` (refuses otherwise); it also has `like`. Embedded proofs: `LD_LIBRARY_PATH=/tmp/b6-pglib`; check a proof has no DATABASE_URL/dotenv before running it.
 - **Facts worth remembering:**
   - An archived Verse can't be entered by anyone: 400 "Invalid verse name" (the slug lookup excludes it). Restore is in Main's Verse settings; a repeated restore is a no-op 200.
   - The `/media` gateway serves a public-bucket resource only while its row is public.
@@ -95,3 +94,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-26 r2 t4–t6: SR-D55-01..04 (migration #2), CP-09 panel-writes I-PG; SR-C00-01..04, W-2 47/47, O16 read (S3 env E1, W-1 holds); work-held, custom roles in Resource Core and packs, S2-DEL-01/02, draft proposal. `eeab1752`, `36899ac8`, `ce9961cd`.
 - 10-26 r2 t7–t9: SR-D55-01 fallback + CP03-FREEZE-01 (`fb33769f`); SR-CE9-01 + android #812 R1–R4, S2-9 (`ee289ddc`, #821); round-contract on `4c74528c`: changes-required (#824).
 - 10-26 r2 turn 10 (`server-continue-after-source`): CP04-AUTH-ANALYTICS-01 (analytics on analytics.view, no built-in change); CP-09 write inventory (37 SW rows; +26 I-PG checks). Published `server-source`.
+- 10-26 r2 turn 12 (`server-contract-request` + the address-review recovery): SR-EE2-01..04, SR-C8F-01, CP03-FREEZE-02; push blocked (SSH agent down after the reboot).
