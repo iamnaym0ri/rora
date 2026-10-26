@@ -4,17 +4,17 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-address-review` + CP-05 readiness, r2 turn 23, 2026-10-26 (iMac #897 on `8952c651`): **server-progress** (no source: android's CP-04 round is on `8952c651`). Report `stage2/server/cp-r2-turn23.md`.
-- **Done, on the branch, unpublished:** W6/W7 `moduleDir` (fileURLToPath), ledger DROP wording (`67bdfec8`). CP-05 (`3c279eef`): O10 packs, section-aware add-on offer, resource restore proven, lifecycle and design fixtures. Contract S2-20; map `stage2/server/cp05-contract-map.md`.
-- **Next:**
-  1. The round-contract on android's CP-04 round: the per-setting proof table, CAS adoption.
-  2. Publish the first CP-05 server-source (this branch). The iMac reviews #897's fixes and S2-20 with it.
-  3. The CP-07 patch with android's CP-07 round.
-- **Open:** SR-PACK-GENERIC-01 (coordinator), SR-ORPHAN-VIS-01, SR-LIFE-CODE-01, SR-TEST-INH-01; E2; the W-2 smoke; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
+- **Last turn:** `server-review-round`, r2 turn 24, 2026-10-26: round-contract on android's CP-04 round `3c2f9194` (#899) → **review-pass** (P3: CP04-CAS-DRAFT-01, CP04-TABLE-01, CP04-FIX-ADAPTER-01). Report `stage2/server/round-contract-cp04-3c2f9194.md`.
+- **Branch, unpublished since `8952c651`:** turn 23 (`67bdfec8`, `3c279eef`, `eacfbbce`): #897 fixes, CP-05 readiness (map `stage2/server/cp05-contract-map.md`, S2-20).
+- **Next (the first CP-05 server-source):**
+  1. **SR-PACK-GENERIC-01, coordinator decision under O10:** narrow `verse-starter-kit` (`resourcePackRegistry.js`) to the recipes whose features it names (co-host, pins). Reader and Showcase keep their own kits. Update the pack tests and the C6-S2-PACKS text.
+  2. Postgres proofs: access approve/decline/withdraw (SR-CP04-PG-ACCESS-01) and the Verse-target report intake (SR-CP04-PG-VREPORT-01).
+  3. Publish one server-source. The iMac reviews #897, S2-20 and these together.
+- **Open:** SR-ORPHAN-VIS-01, SR-LIFE-CODE-01, SR-TEST-INH-01; E2; the W-2 smoke; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `cp05-contract-map.md`, `cp-r2-turn23.md`, `cp-r2-turn22.md`, `cp-r2-turn21.md`, `cp-r2-turn20.md`, `cp-r2-turn19.md`, `round-contract-s2-16-cc688ebc.md` (t18), `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `round-contract-cp04-3c2f9194.md`, `cp05-contract-map.md`, `cp-r2-turn23.md`, `cp-r2-turn22.md`, `cp-r2-turn21.md`, `cp-r2-turn20.md`, `cp-r2-turn19.md`, `round-contract-s2-16-cc688ebc.md` (t18), `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-20).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -55,7 +55,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Never run** `verseInviteLinks.pgproof.mjs` / `verseInviteRoleAuthority.pgproof.mjs` (LIVE database).
 - **Report decisions (t15):** `patchReport` → `decide_verse_moderation_report_v1` (migration #4). In-memory doubles need `tests/helpers/reportDecisionRpc.mjs` (`withReportDecisionRpc(db)`, or `reportDecisionHandler` in memoryTables `rpc`); PG proofs must load #4. `verse_moderation_actions` is append-only for service_role (2026-07-18 closure): never plan a delete there. Pause a write inside a transaction with a test trigger + advisory lock, poll `pg_stat_activity` wait events.
 - **Admission chain:** `channelHubMultiAttachmentPgProof.mjs` `fnOf()`. O16 method: `stage2/evidence/o16/ro-client.mjs`. **Upload → live:** `verseB6S2DesignVisualUploadPgProof.mjs` (storage double, worker, real drainer). Config images are stored canonical: every read must project.
-- **Account purge:** `purge_account_database_v2` refuses (unclassified_account_reference) if ANY FK to `rora` lacks a manifest entry. Every new FK to `rora` needs one in `roraArch/contracts/accountDeletion.js`. Proof pattern: `tests/verseB6S2AccountPurgePgProof.mjs` (runs the live guard text verbatim).
+- **Account purge:** every new FK to `rora` needs a `roraArch/contracts/accountDeletion.js` entry, or every purge refuses (proof: `verseB6S2AccountPurgePgProof.mjs`).
 - **Permission contexts:** `canManageResource(ctx)` re-normalizes; a gate's inputs must survive `normalizeContext`.
 - **Round-contract reviews:** the client-only delta (`git diff <prev> <round> -- rora-frontend`), durable client state (`useCommandOperation`: `action` rows have no TTL), fixture bytes vs `shared/contracts/…/fixtures`, android's captures (`cp-*-round-evidence/*.png`).
 - **After a reboot:** /tmp is wiped (recreate /tmp/b6-pglib); the SSH agent socket dies (owner reloads it).
@@ -64,7 +64,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Facts:** an archived Verse can't be entered (400; restore in Main's settings); `/media` serves a public-bucket resource only while its row is public; every owner `recipeState` read writes a drift audit row.
 - **Fixtures from pg proofs:** capture handler answers, scrub times/uuids/trace ids/media references, compare on every run (LF, UF); run twice to prove stability.
 - **Evidence files are append-only logs** (`s2-cp09-panel-writes-pgproof.txt` etc.): append a dated run block, never overwrite.
-- **Lessons:** verify a premise in source first; base comparison for every claim; after a catalog change, run every count-pinning contract (Phase 4 missed in t19).
+- **Lessons:** verify premises in source; base comparison for every claim; after a catalog change, run every count-pinning contract.
 
 ## 4. TURN LOG
 
@@ -75,3 +75,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-26 r2 t16–t18: round-contracts `33f64105` (changes-required) and `cc688ebc` (pass, DESIGN GATE); CP03-FREEZE-03, SR-S214-01, S2-16.
 - 10-26 r2 t19–t22: CP-04 declarations (S2-17); CP03-FREEZE-04 9813/9813 + scanner truth (S2-18); SR-ROLES-CAS-01 (S2-19); CP03-FREEZE-WIN-01 portable paths.
 - 10-26 r2 t23 (address-review #897 + CP-05 readiness, server-progress): WIN-02, ledger; O10, add-on offer, res restore, lifecycle/design fixtures; S2-20.
+- 10-26 r2 t24 (round-contract CP-04 `3c2f9194`): review-pass; 3 P3 for android; O10 pack decision recorded.
