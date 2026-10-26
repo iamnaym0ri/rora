@@ -121,6 +121,8 @@ Order of operations:
 
 ## iMac
 
+- **26Oct CP02 increment1 #819:** [4c74528c checkpoint](stage2/imac/cp02-4c74528c-review.md), [evidence](stage2/imac/cp02-4c74528c-evidence/). Two signed builds ready,58/58; blocked on actual XCTest passcode prompt before any install/input. New CP02-IOS-01 uncertain-result edit/revert resend reproduced in isolated browser; Android finding. No round-parity/design-gate pass.
+
 26Oct2026UTC **server fb33769f delta reviewed; changes required only for carried SR-CE9-01.** SR-D55-01 now refuses before writes (original late races2/2 pass, base2/2fail; five extra refusal checks). Exact3-entry freeze reconciled9603/9603 for86a; execution remains145/149 with four failures, Phase8408/408; revised assertion negatives/outcomes12/12. O16count clarification closed. [Review](stage2/imac/server-review-fb33769f.md), [evidence](stage2/imac/server-review-fb33769f-evidence/). MAIN UI TOUCHED:none; no phone/production work.
 
 26Oct2026UTC **server ce9961cd delta: changes required.** SR-D55-01 fallback unchanged; NEW SR-CE9-01 baseline invite lookup error logs the credential-bearing relative URL. Author-safe held media, custom-role resource/pack writes and refusals, manifest guard, sensitive migration#3 and Main data seams reviewed in isolation.73/73focused,13additionalpassing after one retained storage-fixture failure, invite negative1FAIL, purgePGlite10/10. No production application or phone change. [Review](stage2/imac/server-review-ce9961cd.md), [evidence](stage2/imac/server-review-ce9961cd-evidence/). Context updated; sourceexactce9961, priorpassescarry. MAIN UI TOUCHED:none.
