@@ -1,0 +1,32 @@
+{
+  "contract": "C6-S2-DESIGN-VISUALS",
+  "route": "GET /verses/:id/design/visuals",
+  "case": "A later upload refused by screening: the live image stays; the slot shows the refusal and its reason.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "showcase": {
+      "heroImageUrl": null,
+      "backgroundImageUrl": null,
+      "browseAnimationUrl": "https://api.rora.test/media/v1/o/<media reference>.png",
+      "heroImagePosition": null,
+      "backgroundImagePosition": null
+    },
+    "pending": {
+      "hero": null,
+      "background": null,
+      "search": {
+        "admission": {
+          "state": "refused",
+          "since": "<time>",
+          "reasonCode": "graphic_violence"
+        },
+        "review": {
+          "stage": "automated"
+        }
+      }
+    },
+    "traceId": "<trace id>"
+  }
+}

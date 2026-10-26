@@ -1,0 +1,22 @@
+{
+  "contract": "C6-S2-DESIGN-VISUALS",
+  "route": "POST /verses/:id/design/visuals",
+  "case": "The owner uploads a search image: 202, stored and being checked; nothing is live yet.",
+  "resultState": "pending_review",
+  "status": 202,
+  "body": {
+    "ok": true,
+    "pending": true,
+    "slot": "search",
+    "_moderation": {
+      "admission": {
+        "state": "checking",
+        "since": "<time>"
+      },
+      "review": {
+        "stage": "automated"
+      }
+    },
+    "traceId": "<trace id>"
+  }
+}

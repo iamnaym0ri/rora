@@ -1,0 +1,23 @@
+{
+  "contract": "C6-S2-LIFE",
+  "route": "GET /verses/archived",
+  "case": "The owner's restorable list while archived.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "verses": [
+      {
+        "verse_id": 81,
+        "slug": "cp09hub",
+        "name": "CP09 Hub",
+        "template_key": "cp09_hub",
+        "visibility": "public",
+        "status": "archived",
+        "tagline": null,
+        "recipe_key": "channel_hub",
+        "author_description": null
+      }
+    ]
+  }
+}

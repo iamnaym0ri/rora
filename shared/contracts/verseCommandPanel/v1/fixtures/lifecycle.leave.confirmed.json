@@ -1,0 +1,14 @@
+{
+  "contract": "C6-S2-LIFE",
+  "route": "POST /rora/main/verses/leave",
+  "case": "A member leaves: purgeAfter/canRejoinBefore are the stored purge_after (30 calendar days); the persona is kept until then.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "message": "Verse left successfully",
+    "verseKey": "cp09_hub",
+    "deactivatedAt": "<time>",
+    "purgeAfter": "<time>",
+    "canRejoinBefore": "<time>"
+  }
+}

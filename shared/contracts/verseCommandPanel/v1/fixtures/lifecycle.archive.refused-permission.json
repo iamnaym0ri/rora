@@ -1,0 +1,12 @@
+{
+  "contract": "C6-S2-LIFE",
+  "route": "POST /verses/:id/archive",
+  "case": "A moderator tries to archive: owner only; nothing written.",
+  "resultState": "refused_permission",
+  "status": 403,
+  "body": {
+    "ok": false,
+    "code": "not_verse_owner",
+    "error": "Only the Verse owner can change its lifecycle state"
+  }
+}

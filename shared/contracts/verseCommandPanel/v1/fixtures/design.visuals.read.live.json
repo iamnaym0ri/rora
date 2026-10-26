@@ -1,0 +1,23 @@
+{
+  "contract": "C6-S2-DESIGN-VISUALS",
+  "route": "GET /verses/:id/design/visuals",
+  "case": "After release: the image is live on the approved media path; nothing pending.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "showcase": {
+      "heroImageUrl": null,
+      "backgroundImageUrl": null,
+      "browseAnimationUrl": "https://api.rora.test/media/v1/o/<media reference>.png",
+      "heroImagePosition": null,
+      "backgroundImagePosition": null
+    },
+    "pending": {
+      "hero": null,
+      "background": null,
+      "search": null
+    },
+    "traceId": "<trace id>"
+  }
+}

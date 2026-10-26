@@ -288,14 +288,18 @@ assert("[compat] collection atlas pack INCOMPATIBLE with showcase_wall", resolve
 // ════════════════════════════════════════════════════════════════════════════
 // List
 // ════════════════════════════════════════════════════════════════════════════
-await assertAsync("[list] manager lists packs; matching pack compatible, mismatching marked incompatible", async () => {
+// VERSE-B6S2 owner O10 (compatible packs only): the list offers only the packs
+// made for this recipe (or recipe-neutral ones) and counts the rest. Before O10
+// it listed every pack and marked the mismatching ones incompatible.
+await assertAsync("[list] manager lists only compatible packs (O10); the others are counted, never offered", async () => {
   const db = seedWorld();
   const r = await packService.listResourcePacks(OWNER_OH, db);
   if (!r.ok) return false;
   const oh = r.packs.find((p) => p.slug === "open-hours-host-kit");
   const hearth = r.packs.find((p) => p.slug === "hearth-room-starter-kit");
   const generic = r.packs.find((p) => p.slug === "verse-starter-kit");
-  return oh.compatible === true && hearth.compatible === false && generic.compatible === true
+  return oh.compatible === true && hearth === undefined && generic.compatible === true
+    && r.packs.every((p) => p.compatible === true) && r.withheldIncompatible > 0
     && oh.itemCount === 5 && oh.alreadyImported === false;
 });
 await assertAsync("[list] member CANNOT list packs (FORBIDDEN)", async () => {
@@ -353,10 +357,17 @@ await assertAsync("[preview] incompatible pack in default mode is NOT importable
   const r = await packService.previewResourcePack(OWNER_OH, "hearth-room-starter-kit", {}, db);
   return r.ok && r.compatible === false && r.canImport === false && !!r.blockedReason;
 });
-await assertAsync("[preview] incompatible pack in library_only mode IS importable", async () => {
+// O10: library_only is no longer an escape for another recipe's kit.
+await assertAsync("[preview] incompatible pack in library_only mode is NOT importable either (O10)", async () => {
   const db = seedWorld();
   const r = await packService.previewResourcePack(OWNER_OH, "hearth-room-starter-kit", { mode: "library_only" }, db);
-  return r.ok && r.compatible === false && r.canImport === true;
+  return r.ok && r.compatible === false && r.canImport === false && !!r.blockedReason;
+});
+await assertAsync("[import] incompatible pack refused in library_only mode too (O10): PACK_INCOMPATIBLE, nothing written", async () => {
+  const db = seedWorld();
+  const before = JSON.stringify(db._tables);
+  const r = await packService.importResourcePack(OWNER_OH, "hearth-room-starter-kit", { mode: "library_only" }, db);
+  return r.ok === false && r.code === "PACK_INCOMPATIBLE" && JSON.stringify(db._tables) === before;
 });
 await assertAsync("[preview] unknown pack rejected", async () => {
   const db = seedWorld();

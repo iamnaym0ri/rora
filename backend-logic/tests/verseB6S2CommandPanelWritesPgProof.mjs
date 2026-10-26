@@ -65,6 +65,8 @@ process.env.RORA_MEDIA_REFERENCE_SECRET ||= "b6s2-pgproof";
 process.env.FRONTEND_URL ||= "https://app.rora.test";
 
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
 import { createPgRestSubset } from "./helpers/pgRestSubset.mjs";
@@ -134,6 +136,14 @@ const client = new pg.Client({
 });
 const log = [];
 const writesIn = (from) => log.slice(from).filter((s) => s.op !== "select");
+// CP-05 readiness (turn 23): the lifecycle answers (owner O6, LG-ALL-LIFE-01,
+// LG-ALL-AUD-04) as contract fixtures, captured from the real handlers on this
+// database. Times and trace ids are scrubbed; UPDATE_CONTRACT_FIXTURES=1 writes.
+const LIFE_FIXTURES = [];
+const lifecycleFixture = (name, route, note, resultState, res) => LIFE_FIXTURES.push({ name, route, note, resultState, res });
+const scrubVolatile = (value) => JSON.parse(JSON.stringify(value)
+  .replace(/"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})"/g, '"<time>"')
+  .replace(/"tr_[^"]*"/g, '"<trace id>"'));
 try {
   await client.connect();
   // SR-AD8-TEST-01: the leave function's 30 days are calendar days in the
@@ -252,7 +262,10 @@ try {
     && JSON.stringify(afterLeave.acc_settings) === JSON.stringify(before.acc_settings));
 
   mark = log.length;
+  lifecycleFixture("lifecycle.leave.refused-owner", "POST /rora/main/verses/leave", "The owner can't leave their own Verse; nothing written.", "refused_permission", ownerLeave);
+  lifecycleFixture("lifecycle.leave.confirmed", "POST /rora/main/verses/leave", "A member leaves: purgeAfter/canRejoinBefore are the stored purge_after (30 calendar days); the persona is kept until then.", "confirmed", left);
   const again = await call(verseHub.leaveVerse, { user: U.MEMBER, body: { verseId: VERSE } });
+  lifecycleFixture("lifecycle.leave.already-left", "POST /rora/main/verses/leave", "Leave again after leaving: refused, nothing written.", "refused_invalid", again);
   check("L5 a second Leave: 400 already deactivated, no write", again.status === 400 && writesIn(mark).length === 0, JSON.stringify(again.body));
 
   // scripts/purgeVerseSubaccounts.js: deactivated, not purged, purge_after < now.
@@ -310,7 +323,12 @@ try {
     && restored.body.status === "active" && restored.body.previousStatus === "archived" && await status() === "active"
     && Number(await verseModel.resolveVerseIdByName(SLUG)) === VERSE, JSON.stringify(restored.body));
   mark = log.length;
+  lifecycleFixture("lifecycle.archive.refused-permission", "POST /verses/:id/archive", "A moderator tries to archive: owner only; nothing written.", "refused_permission", modArchive);
+  lifecycleFixture("lifecycle.archive.confirmed", "POST /verses/:id/archive", "The owner archives: the Verse leaves routing and lists; members can't enter; it can be restored.", "confirmed", archived);
+  lifecycleFixture("lifecycle.archived.list", "GET /verses/archived", "The owner's restorable list while archived.", "confirmed", listOwner);
+  lifecycleFixture("lifecycle.restore.confirmed", "POST /verses/:id/restore", "The owner restores: active again, the slug resolves.", "confirmed", restored);
   const restoreAgain = await call(restore, { user: U.OWNER, params: { id: String(VERSE) } });
+  lifecycleFixture("lifecycle.restore.unchanged", "POST /verses/:id/restore", "Restore again: idempotent (changed:false), nothing written.", "confirmed", restoreAgain);
   check("A9 a repeated restore is idempotent: 200 changed=false, no write, no second audit row", restoreAgain.status === 200
     && restoreAgain.body?.status === "active" && restoreAgain.body.changed === false && writesIn(mark).length === 0
     && (await audits()).filter((a) => a.action_type === "owner.lifecycle.restored").length === 1, JSON.stringify(restoreAgain.body));
@@ -648,6 +666,16 @@ try {
   check("S3 an undeclared task (400 SETUP_TASK_UNKNOWN) and a member (403 NOT_VERSE_OWNER) are refused with no write",
     unknownTask.status === 400 && unknownTask.body.code === "SETUP_TASK_UNKNOWN" && memberTask.status === 403 && memberTask.body.code === "NOT_VERSE_OWNER"
     && writesIn(mark).length === 0 && (await taskRows()).length === 1, JSON.stringify({ unknown: unknownTask.status, member: memberTask.status }));
+  // The lifecycle fixtures, compared with what was just answered.
+  const fixtureDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../shared/contracts/verseCommandPanel/v1/fixtures");
+  const drift = [];
+  for (const { name, route, note, resultState, res } of LIFE_FIXTURES) {
+    const text = `${JSON.stringify(scrubVolatile({ contract: "C6-S2-LIFE", route, case: note, resultState, status: res.status, body: res.body }), null, 2)}\n`;
+    const file = path.join(fixtureDir, `${name}.json`);
+    if (process.env.UPDATE_CONTRACT_FIXTURES === "1") fs.writeFileSync(file, text);
+    if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== text) drift.push(name);
+  }
+  check(`LF the ${LIFE_FIXTURES.length} lifecycle fixtures (C6-S2-LIFE) equal the real handlers' answers on this database`, LIFE_FIXTURES.length === 8 && drift.length === 0, drift.join(", "));
 } catch (error) {
   check("proof ran to the end", false, error?.stack || String(error));
 } finally {

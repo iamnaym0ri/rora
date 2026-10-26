@@ -181,6 +181,19 @@ const CASES = [
     () => request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).send({ resource_type: "text", title: "x", metadata: { body: "x", authority: "channel_hub.profile" } })],
   ["resources.refused.permission", "C6-S2-RS", "refused_permission", "A member tries to remove a library row.",
     () => request(app).delete(`/verses/${VERSE}/resources/${LIB}`).set("x-test-user", MEMBER)],
+  // CP-05 readiness (turn 23): archive is reversible; restore is PATCH {status:"active"}.
+  ["resources.archive.confirmed", "C6-S2-RES-LIFE", "confirmed", "Archive a library row: it leaves the shelves and lists, and can be restored.",
+    () => request(app).post(`/verses/${VERSE}/resources/${LIB}/archive`).set("x-test-user", OWNER)],
+  ["resources.restore.confirmed", "C6-S2-RES-LIFE", "confirmed", "Restore an archived row: PATCH {status:\"active\"}; it is listed again.",
+    async () => {
+      await request(app).post(`/verses/${VERSE}/resources/${LIB}/archive`).set("x-test-user", OWNER);
+      return request(app).patch(`/verses/${VERSE}/resources/${LIB}`).set("x-test-user", OWNER).send({ status: "active" });
+    }],
+  ["resources.list.archived", "C6-S2-RES-LIFE", "confirmed", "The owner's list with includeArchived=true after an archive: the archived row is there with status \"archived\".",
+    async () => {
+      await request(app).post(`/verses/${VERSE}/resources/${LIB}/archive`).set("x-test-user", OWNER);
+      return request(app).get(`/verses/${VERSE}/resources?includeArchived=true`).set("x-test-user", OWNER);
+    }],
   ["resources.not-found.work-gated", "C6-S2-RES-MANAGED", "refused_invalid", "The generic byte route for a Showcase work image: 404, as for a missing row (read it through the Work).",
     () => request(app).get(`/verses/${VERSE}/resources/${WORK}/content`).set("x-test-user", MEMBER)],
 ];

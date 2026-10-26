@@ -1,0 +1,12 @@
+{
+  "contract": "C6-S2-DESIGN-VISUALS",
+  "route": "POST /verses/:id/design/visuals",
+  "case": "Uploads paused by the operator (refuse_new): nothing written; try later.",
+  "resultState": "unavailable",
+  "status": 503,
+  "body": {
+    "code": "media_uploads_paused",
+    "message": "Sending photos and videos is paused for now. Text still works.",
+    "reason": "admission_mode_refuse_new"
+  }
+}

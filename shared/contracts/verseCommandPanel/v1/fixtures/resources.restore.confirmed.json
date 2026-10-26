@@ -1,0 +1,33 @@
+{
+  "contract": "C6-S2-RES-LIFE",
+  "case": "Restore an archived row: PATCH {status:\"active\"}; it is listed again.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "resource": {
+      "id": "00000000-0000-4000-8000-0000000000a1",
+      "verseId": 61,
+      "recipeInstanceId": null,
+      "resourceType": "text",
+      "title": "Community guidelines",
+      "description": null,
+      "url": null,
+      "visibility": "members",
+      "status": "active",
+      "moderationStatus": "clean",
+      "metadata": {
+        "body": "Be kind."
+      },
+      "createdByUserId": 7,
+      "createdBySubaccountId": 9701,
+      "createdAt": "2026-10-20T09:00:00.000Z",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "archivedAt": null,
+      "deletedAt": null,
+      "managedBy": null,
+      "effectiveVisibility": "members",
+      "viewerCanManage": true
+    }
+  }
+}
