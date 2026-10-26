@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [react(), {
     name: 'cp02-isolated-review',
     transformIndexHtml: { order: 'pre', handler: html => html.replace('/src/main.jsx', '/tests/fixtures/verse-cp02-prototype.jsx')
+      .replace('width=device-width, initial-scale=1.0', 'width=device-width, initial-scale=1.0, viewport-fit=cover')
       .replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="connect-src \'self\' ws://127.0.0.1:4197; img-src \'self\' data: blob:; media-src \'none\';">') },
     load(id) {
       if (!id.endsWith('commandPanelControlSurface.jsx?cp02Before')) return;
