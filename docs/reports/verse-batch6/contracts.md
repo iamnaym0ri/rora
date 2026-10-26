@@ -851,10 +851,17 @@ Client: lock the id field after creation; edit the label instead. Before saving 
 
 #### C6-S2-DECL Prepared declaration deltas (applied with android's matching round, not before)
 
-Each changes the recipe declarations that compiled payloads carry (and so the recipe definition hash: one drift entry per affected Verse on its next read, C6-S2-DRIFT). Each gets its freeze delta named when it is applied:
-1. **Showcase moderation** (S2-9): `gallery_showcase` `commandPanelCapabilities.moderation: false → true`.
+**The prepared patch** (S2-12): `stage2/server/decl-deltas/cp07-declarations.patch` (sha256 `02a814ea928776150b0d3f6c90b7b3ec1ca150ca129bb5ddb79b8235e4408d2d`). It is checked, without being applied to the source, by `tests/verseB6S2DeclarationDeltaCheck.mjs` (11/11), which patches a scratch copy and compiles with the real compiler:
+1. **Showcase moderation** (S2-9, owner O1): `gallery_showcase` `commandPanelCapabilities.moderation: false → true`.
 2. **LG-C-recipe-05** (Channel Hub "Content and identity" raises the keyboard): drop `autoFocus: true` from the Create room name field (`diversityCatalog.cjs:1399`) and the Create channel name field (`:1485`). The client half is android's: ignore `autoFocus` on a page that renders several forms.
-3. **LG-S-recipe-02** (O13, Showcase series and featured): **not prepared yet.** It needs the declared panel control mapped onto the wall's own operations (feature is `POST /:id/showcase/works/:workId/feature`; series still to map), with a return to the panel. Named as left (turn 12).
+3. **LG-S-recipe-02** (owner O13): Showcase `operationalControls` gains `wall-identity` (`showcase:edit-statement`, `showcase:share-wall`), `works` "Works, series and featured" (`showcase:open-works`, `showcase:open-sets`) and `materials` (`showcase:open-materials`, `showcase:add-material`). A series is a label on each work, and featuring is the work's own action (`POST …/showcase/works/:workId/feature`), so these are links into the wall's own operations, which return to the panel (android). No second management surface, and no new endpoint.
+
+**Compatibility, measured:**
+- Every patched payload is valid.
+- Reader is unchanged.
+- **The stored recipe hash is unchanged** (`computeCompiledRecipeHash` covers key, variant, mode, starter and structure only), so applying the patch **records no drift**.
+- **Freeze:** 9603/9603 on android `047c0189` with the patch applied (freeze-neutral).
+- **Stored manifests:** the declarations travel in `compiled_payload.manifest.runtime.commandPanel.capabilities`, and the config provider serves a Verse's stored payload while it is valid and revision-matched. So **an existing Verse sees the change only when its projection is next compiled** (any config save); new Verses get it at creation. Reaching every existing Showcase and Hub Verse at once would mean recompiling their stored payloads at release: a row rewrite, **named for the owner's decision** in the release proposal, not done here.
 
 #### C6-S2-GOV-INVITES Invite links (owner O3, LG-ALL-members-11, LG-C-recipe-04)
 

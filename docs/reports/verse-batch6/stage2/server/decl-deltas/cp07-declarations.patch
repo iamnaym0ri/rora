@@ -1,0 +1,44 @@
+--- a/backend-logic/verseArch/templateCompiler/diversityCatalog.cjs	2026-10-25 23:02:07.054721815 -0700
++++ b/backend-logic/verseArch/templateCompiler/diversityCatalog.cjs	2026-10-25 23:02:07.072558764 -0700
+@@ -1396,7 +1396,7 @@
+                   submitLabel: 'Create room',
+                   busyLabel: 'Creating…',
+                   fields: [
+-                    { key: 'name', type: 'text', label: 'Name', maxLength: 40, placeholder: 'general', required: true, autoFocus: true },
++                    { key: 'name', type: 'text', label: 'Name', maxLength: 40, placeholder: 'general', required: true },
+                     { key: 'topic', type: 'text', label: 'Topic', maxLength: 200, placeholder: "What's this room for?" },
+                     { key: 'isPrivate', type: 'toggle', label: 'Private (invite-only)' },
+                   ],
+@@ -1482,7 +1482,7 @@
+                     missing: 'Choose where the new channel should live.',
+                   },
+                   fields: [
+-                    { key: 'name', type: 'text', label: 'Name', maxLength: 40, placeholder: 'general', autoFocus: true, seedFrom: 'command.payload.seed.name' },
++                    { key: 'name', type: 'text', label: 'Name', maxLength: 40, placeholder: 'general', seedFrom: 'command.payload.seed.name' },
+                     {
+                       key: 'slug', type: 'text', label: 'Slug', maxLength: 40, placeholder: 'general',
+                       format: 'slug', deriveFrom: 'name', seedFrom: 'command.payload.seed.slug',
+@@ -2604,7 +2604,7 @@
+           resources: true,
+           recipe: true,
+           owner: true,
+-          moderation: false,
++          moderation: true, // VERSE-B6S2 (S2-9, owner O1): the Showcase report queue
+           support: false,
+           stats: false,
+           design: true,
+@@ -2625,6 +2625,14 @@
+           ],
+           operationalControls: [
+             { key: 'publishing', label: 'Publishing controls', commandIds: ['showcase:new-work'] },
++            // VERSE-B6S2 (LG-S-recipe-02, owner O13): the wall's own operations
++            // reachable from the panel, not only through search. A series is a
++            // label on each work and featuring is a work's own action, so both
++            // are links into the wall (open works, open series) that return to
++            // the panel; no second management surface.
++            { key: 'wall-identity', label: 'Wall identity', commandIds: ['showcase:edit-statement', 'showcase:share-wall'] },
++            { key: 'works', label: 'Works, series and featured', commandIds: ['showcase:open-works', 'showcase:open-sets'] },
++            { key: 'materials', label: 'Materials', commandIds: ['showcase:open-materials', 'showcase:add-material'] },
+           ],
+           healthSignals: [
+             { key: 'publication-writes', label: 'Publishing work', kind: 'write' },
