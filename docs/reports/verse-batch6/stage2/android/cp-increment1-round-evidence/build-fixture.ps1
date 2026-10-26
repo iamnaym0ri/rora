@@ -9,6 +9,7 @@ $env:RORA_APP_BUILD='2'
 $env:RORA_LINK_HOST='rorasocial.com'
 $env:VITE_BACKEND_URL='https://api.rorasocial.com'
 $env:VITE_MOBILE_SITE_ORIGIN='https://app.rorasocial.com'
+$env:VITE_MOBILE_BUNDLED='1'
 Set-Location C:/rw/main-b4/rora-frontend
 node node_modules/vite/bin/vite.js build --mode native-trial --outDir dist-mobile --config tests/fixtures/verse-cp02-prototype.vite.mjs
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
