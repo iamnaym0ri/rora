@@ -1,0 +1,230 @@
+{
+  "source": "b16802ddcc166d87b9437ee0cd01766fa0a7ca68",
+  "base": "715df451082f98d1df033a3bf9fcdecf742c5b4a",
+  "server": "55927c6af32018e247810784ec0489f082b8b906",
+  "sharedClientTree": "e829b63acea4706007b9f7870387cd2aa84dddee",
+  "artifacts": [
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp-inc1-s2-16.apk",
+      "sha256": "962dbcacbe1a902fdbc46dba60d7d52a24356f79f852f3dedca402a902e11153",
+      "bytes": 25116494,
+      "hostname": "localhost",
+      "fixturePresent": false,
+      "publicFiles": 152
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp-inc1-fixture.apk",
+      "sha256": "bd7078f7334cc86dd1c224a4d1b77f7ad75cbba74c500f5b643fd440ade8105a",
+      "bytes": 102073976,
+      "hostname": "b6-reader-fixture.local",
+      "fixturePresent": true,
+      "publicFiles": 96
+    }
+  ],
+  "installed": {
+    "sha256": "962dbcacbe1a902fdbc46dba60d7d52a24356f79f852f3dedca402a902e11153",
+    "lastUpdateTime": "2026-10-26 03:06:01",
+    "signingPreserved": true,
+    "fixtureAbsent": true
+  },
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "rows": 0,
+    "localStorageCount": 16,
+    "localStorageEqual": true,
+    "sessionEqual": true,
+    "pushCookieEqual": true,
+    "route": "/profile/mr.jj",
+    "cookieChanges": [
+      {
+        "host": "api.rorasocial.com",
+        "name": "XSRF-TOKEN"
+      }
+    ]
+  },
+  "nativeProofs": {
+    "recovery": "Real recipe mount: unknown survives hardware Back/re-entry; one POST then one GET; no resend; journal settled.",
+    "attribution": "Actual moderation page: own exact decision, own different note, escalated different note; three exact reads, no report writes.",
+    "focus200": {
+      "field": {
+        "x": 20,
+        "y": 348.8000183105469,
+        "width": 344,
+        "height": 69.42222595214844,
+        "top": 348.8000183105469,
+        "right": 364,
+        "bottom": 418.2222442626953,
+        "left": 20
+      },
+      "visible": 832,
+      "outer": 0,
+      "scroll": 153.24444580078125,
+      "bottom": 474,
+      "cover": "358px"
+    },
+    "dirtyEdge": "Native text HelperX; keyboard Back stays editor; edge Back prompts; Keep editing retains value.",
+    "namedReceipt": "Lost role answer: one PATCH plus one GET; Saved. HelperX can manage shared resources. 3 people have this role.",
+    "reportContext": "Correct report1: final conflict retains Member persona and labels Their note; no second decision. First report7 mismatch is a disclosed harness refusal.",
+    "ordinaryFocus": {
+      "field": "rd-cinput",
+      "rect": {
+        "x": 18.711111068725586,
+        "y": 236.3944549560547,
+        "width": 346.5777893066406,
+        "height": 44.844444274902344,
+        "top": 236.3944549560547,
+        "right": 365.2889003753662,
+        "bottom": 281.23889923095703,
+        "left": 18.711111068725586
+      },
+      "outline": "rgb(239, 220, 174) solid 1.77778px",
+      "shadow": "none",
+      "border": "0.711111px solid rgba(241, 236, 224, 0.09)",
+      "outer": 0,
+      "cover": "358px"
+    }
+  },
+  "fixtureRequests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "post",
+      "url": "/verses/71/rooms",
+      "body": {
+        "name": "Recovery study",
+        "topic": "Original topic"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/rooms"
+    },
+    {
+      "method": "patch",
+      "url": "/__cp02/role",
+      "body": {
+        "name": "HelperX",
+        "resources": true,
+        "reports": false,
+        "decide": false
+      }
+    },
+    {
+      "method": "get",
+      "url": "/__cp02/role"
+    },
+    {
+      "method": "patch",
+      "url": "/verses/71/moderation/reports/7",
+      "body": {
+        "status": "resolved",
+        "resolution_note": ""
+      }
+    },
+    {
+      "method": "patch",
+      "url": "/verses/71/moderation/reports/1",
+      "body": {
+        "status": "resolved",
+        "resolution_note": ""
+      }
+    }
+  ],
+  "fixtureExternal": [],
+  "fixturePendingAtEnd": [],
+  "screenshots": [
+    {
+      "name": "a16-dirty-edge-guard.png",
+      "sha256": "5a787c3b71595dc45cd10baeae5f8fed31cd09d739bae299641e87d2e24378d3"
+    },
+    {
+      "name": "a16-health-human-dates.png",
+      "sha256": "69b9fc50e46b9da0b2a12a76ee0d6e805efd6fe6e7453d301b71cf3bbbed127b"
+    },
+    {
+      "name": "a16-hub-edge-back.png",
+      "sha256": "04b4b3e33e710ab7395626aa208f033178443c81917a2b646199d36c01c6e3a4"
+    },
+    {
+      "name": "a16-hub-large200-first-focus.png",
+      "sha256": "1d8543ee65d876eccc09b2e05c9df8562e2efd0c734bf929b8f3f0622df77ff3"
+    },
+    {
+      "name": "a16-production-recovery-confirmed.png",
+      "sha256": "da2c49a14c1c318984b156b3caa83e5dbbe650874fdebf5b4751d73a37e04cad"
+    },
+    {
+      "name": "a16-production-recovery-unknown.png",
+      "sha256": "87968371ac3b19a70d9bb0f7a794bed64c0b3d8f034e6330fc6a7a6e17d77cce"
+    },
+    {
+      "name": "a16-recovered-named-role.png",
+      "sha256": "4458a013c8f6856f271856226a8efd333f8f5ff40c1e02feadc0c35d6199b615"
+    },
+    {
+      "name": "a16-report-context-preserved.png",
+      "sha256": "e6bf73b8c73878e4d5ff9173c252f99f365b58b6111dc80e7f649aa5bd90ee74"
+    },
+    {
+      "name": "a16-report-escalation-no-author.png",
+      "sha256": "eee7181d5c1596fbb4c3e249a88b267dfd051751406fe36cb872ac9535488624"
+    },
+    {
+      "name": "a16-report-matching-conflict.png",
+      "sha256": "5296ed57fe6c8f2e9b592720a9f609b2632219bf1acafab40852f7183d251c22"
+    },
+    {
+      "name": "a16-report-own-confirmed.png",
+      "sha256": "52cbade4c598cc5aaeb5f8d840992f4b95aa489a822ac36d34071cb81bce7533"
+    },
+    {
+      "name": "a16-report-own-different-note.png",
+      "sha256": "b1c484a98e592b1bbd5e22477e1c1e68c84c0ea4340ff4f083f6cf25263b297a"
+    },
+    {
+      "name": "a16-review-controls-current.png",
+      "sha256": "073b273fa89fa7a6305c100713e84d063326172d0761f97103826801de037483"
+    }
+  ],
+  "final": {
+    "keyboardShown": false,
+    "lock": null,
+    "forwards": null,
+    "route": "/profile/mr.jj"
+  },
+  "limits": [
+    "Android dev source only; not combined release R.",
+    "iPhone delta review and design gate pending.",
+    "200% fixture CSS, not OS text scaling.",
+    "Raw ordinary screenshot and action log kept local; sanitized geometry published."
+  ]
+}

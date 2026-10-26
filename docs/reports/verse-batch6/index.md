@@ -2,7 +2,7 @@
 
 ## Android
 
-**Current — 26 Oct S2-16 DESIGN GATE successor:** [report](stage2/android/cp-inc1-s2-16.md), [delta evidence](stage2/android/cp-inc1-s2-16-evidence/). Server55927c6a consumed; RC-REC-01 attribution and CP02-IOS-02 prototype composition corrected. 130/130 focused, freeze9603/9603. Device receipt appended before handoff; design gate pending. MAIN UI TOUCHED:none.
+**Current — 26 Oct S2-16 DESIGN GATE successor:** [report](stage2/android/cp-inc1-s2-16.md), [receipt/evidence](stage2/android/cp-inc1-s2-16-evidence/). Productb16802dd/treee829b63a; server55927c6a consumed. RC-REC-01 and prototype CP02-IOS-02 corrected;130/130,freeze9603/9603. OrdinaryAPK962dbcac installed, account30/session/storage/journal preserved. Native first-focus200/edge/dirty/recovery + ordinary single-ring proof. iMac/server delta review and design gate pending. MAIN UI TOUCHED:none.
 
 **Current — 26 Oct recovery successor source checkpoint (CP03-FREEZE-03):** [report](stage2/android/cp-inc1-recovery.md), [proofs/freeze delta](stage2/android/cp-inc1-recovery-evidence/). Base33f64105; RC-S211-01..07 + C1-C4/R2 addressed at source, 119/119 focused, original callback negatives retained, both production mount sites and actual access-page recovery browser-proven. Freeze9602/9603 requires server reconciliation; no build/install or new phone evidence. A16 remains31c82d71 and DESIGN GATE stays pending. MAIN UI TOUCHED:none.
 

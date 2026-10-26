@@ -28,4 +28,22 @@ Skills: Impeccable08d5b470 clarify/harden made actor wording projection-based; a
 
 ## Build and device receipt
 
-Pending at product commit; exact-source artifacts and device observations are appended before handoff.
+Both builds bind to product `b16802ddcc166d87b9437ee0cd01766fa0a7ca68`, shared tree `e829b63acea4706007b9f7870387cd2aa84dddee`. Builds and both in-place installs received check_go=true.
+
+- Ordinary APK `C:/rw/verse-s2-out/s2-cp-inc1-s2-16.apk`: **962dbcacbe1a902fdbc46dba60d7d52a24356f79f852f3dedca402a902e11153**. Built in36s; freeze9603, operations18, bundle0 forbidden findings. Installed08:06:01Z; installed APK SHA256 exact,152 packaged public files, fixture marker/routes absent. Original signing digest2883ac87… preserved.
+- Isolated fixture APK **bd7078f7334cc86dd1c224a4d1b77f7ad75cbba74c500f5b643fd440ade8105a** temporarily installed07:56Z, separate b6-reader-fixture.local origin and synthetic account999071. Ordinary restored; fixture artifact is never a release artifact.
+- **P2/I:** native taps on actual ModerationReportsPage: own matching final confirmed; own final different note says by you; escalated different note names no author. Three exact GETs, no report writes for these recovery cases.
+- **P2/I:** real production recipe mount: lost room-create answer → hardware Back → re-entry retains pending original → Check status → confirmed. One POST + one GET, no resend. Role receipt: one fixture PATCH + one GET, names HelperX and resource permission. All operation rows settled; no blocked/external routes.
+- **P2/I:** Hub200% first focus before typing: field348.80..418.22 above keyboard boundary474, outer0; hardware Back hides keyboard and stays in editor. Edge returns to Overview. Native typing then edge opens dirty guard; Keep editing retains HelperX. CSS scaling, not OS settings. CP02-IOS-02 Android-observed; iPhone review required.
+- **P2/I:** matching conflict report1 retains Member persona, says Already resolved by someone else, labels Their note, ends with Return to Reports. Health human dates captured. R2 ordinary Reader identity: native focus, single1.77778px outline, shadow none, outer0, no grey keyboard band. No real text edited or saved.
+- **P2/C preservation:** account30, zero drafts/actions, journal64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23 exact, all16 localStorage entries/session/push cookie equal. Only normal XSRF rotation. Final Profile equals initial route; keyboard closed, lock released, forwards empty. receipt.mjs assertions pass. Named ordinary APK remains installed.
+
+## Independent review, limits and raw failures
+
+Server#866 desk recovery/freeze passes carry; iMac#868 unchanged ordinary navigation and prior operation proofs carry by source equality. **New attribution and fixture composition still need independent review. Owner acceptance: none.** D:none; O:none. No CP04–07 completion.
+
+Harness refusals: first task selector had PowerShell quoting damage; button[type=submit] did not exist (production uses type=button); refused taps left9222, removed only under our lock. Two sample-picker lookups had no matching node; fresh native chooser selection recovered. Early ordinary-menu tap preceded route completion and was refused. No refused action counted as executed. First conflict selected report7 while fixed fixture returned report1: correct generic refusal, retained as a16-report-context-preserved.png despite premature name. Re-selected report1 from actual Reports list; final capture a16-report-matching-conflict.png. No failure renamed PASS.
+
+Raw ordinary screenshot/action transcript stay local; sanitized geometry/navigation committed in ordinary-layout-proof.json. Own Vite4197 stopped. Generated native outputs remain fixture from last build; never install unnamed app-debug.apk. Only named ordinary APK installed/verified.
+
+Source-fixed states now also have scoped Android installed/observed proof; whole families are not reviewed/accepted. Fresh session: docs/batch6/agent-context/android.md at handoff commit.
