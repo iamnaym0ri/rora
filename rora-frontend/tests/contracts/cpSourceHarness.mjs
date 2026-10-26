@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import ts from 'typescript';
 
 // Execute the real callback, not a reimplementation or a source-text assertion.
@@ -7,7 +8,9 @@ import ts from 'typescript';
 // This deliberately does NOT certify React effects, navigation, or physical UI.
 export function sourceFunction(relativePath, name, bindings = {}) {
   const url = new URL(`../../src/${relativePath}`, import.meta.url);
-  const source = readFileSync(url, 'utf8');
+  const source = process.env.CP_TEST_SOURCE_REF
+    ? execFileSync('git', ['show', `${process.env.CP_TEST_SOURCE_REF}:rora-frontend/src/${relativePath}`], { encoding: 'utf8' })
+    : readFileSync(url, 'utf8');
   const tree = ts.createSourceFile(url.pathname, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
   const matches = [];
   function visit(node) {
@@ -39,4 +42,14 @@ export function stateStore(initial = {}) {
   const state = { ...initial };
   const set = key => value => { state[key] = typeof value === 'function' ? value(state[key]) : value; };
   return { state, set };
+}
+
+// Injected operation journal for callback tests. Browser tests use the real hook/store.
+export function operationHarness() {
+  let pending = null;
+  return { current: () => pending, live: () => true,
+    begin: async value => { if (pending) return false; pending = structuredClone(value); return true; },
+    checkpoint: async value => { pending = structuredClone(value); return true; },
+    settle: async () => { pending = null; return true; },
+  };
 }

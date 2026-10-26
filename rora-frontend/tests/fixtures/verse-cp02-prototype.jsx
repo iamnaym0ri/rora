@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ChevronLeft, Terminal } from 'lucide-react';
+import { AuthContext } from '../../src/authContext.js';
+import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
+import { recoveryReady, recoveryStore } from '../../src/platform/browserRecovery.js';
+import { reportTargetLabel, reasonLabels, memberRoleLabel, openReportCount } from './verse-cp02-presentation.js';
 import { VerseContext } from '../../src/verseContext.js';
 import axios from '../../src/axios.jsx';
 import { CommandTaskPage as Page, CommandTaskGroup as Group, CommandTaskRow as Row, CommandTaskState as State } from '../../src/commands/pages/CommandTaskPage.jsx';
@@ -12,7 +16,7 @@ import reports from './verse-cp-v1/fixtures/reports.list.owner.json';
 import resourceSaved from './verse-cp-v1/fixtures/resources.create.text.confirmed.json';
 import pending from './verse-cp-v1/fixtures/resources.list.pending-mine.json';
 import pendingCreate from './verse-cp-v1/fixtures/resources.create.pdf.pending-review.json';
-import rolesEnvelope from './verse-cp-v1/fixtures/roles.removed.confirmed.json';
+import rolesEnvelope from './verse-cp-s2-9/roles.removed.confirmed.json';
 import rankRefusal from './verse-cp-v1/fixtures/members.refused.rank.json';
 import narrowing from './verse-cp-v1/fixtures/resources.refused.narrowing.json';
 import health from './verse-cp-s2-8/health.summary.stale.json';
@@ -28,12 +32,17 @@ import './verse-cp02-prototype.css';
 window.__CP02_FIXTURE__ = { requests: [], blocked: [], source: 'fb33769f; exact deltas in verse-cp-s2-8/provenance.json', stored: {} };
 const proof = window.__CP02_FIXTURE__;
 const stored = proof.stored;
+proof.operationRows = () => recoveryStore.entries(999071, 'command:');
 let selectedVariant = 'normal';
+let fixtureScope = '';
+const roleProjection = { ...rolesEnvelope.body, roles: [...rolesEnvelope.body.roles, { id: 'helper', label: 'Helper', capabilities: [] }] };
+
 axios.defaults.adapter = async config => {
   if (!config.url.startsWith('/__cp02/')) { proof.blocked.push(config.url); throw new Error('No fixture route'); }
   const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
   proof.requests.push({ method: config.method, url: config.url, body });
   const key = config.url.slice('/__cp02/'.length);
+  if (config.method === 'get') return { status: 200, data: key === 'roles' ? structuredClone(roleProjection) : { values: structuredClone(stored[key] || {}) }, config, headers: {} };
   // The role/decision drafts are synthetic; their response envelopes follow
   // GOV-ROLES / GOV-REPORTS. The exact captured refusal/pending samples below
   // are never rewritten. The fixture endpoint is not a proposed HTTP API.
@@ -44,7 +53,8 @@ axios.defaults.adapter = async config => {
   if (key === 'report') sample = { status: 200, body: { available: true, report: { ...reports.body.reports[0], status: 'resolved', resolution_note: body.note || null } } };
   if (selectedVariant === 'pending') sample = pendingCreate;
   if (selectedVariant === 'denied') sample = rankRefusal;
-  if (selectedVariant === 'unknown') throw new Error('Fixture lost answer');
+  if (selectedVariant === 'unknown') { stored[key] = structuredClone(body); throw new Error('Fixture lost answer after commit'); }
+  if (selectedVariant === 'rateLimited') throw Object.assign(new Error('Fixture rate limit'), { response: { status: 429, data: { code: 'INVITE_RATE_LIMIT_ACTOR' }, headers: { 'retry-after': '3600' } } });
   if (selectedVariant === 'unavailable' && proof.requests.filter(item => item.url === config.url).length === 1) sample = { status: 503, body: { code: 'FIXTURE_UNAVAILABLE', error: 'This service is unavailable. Try again later.' } };
   if (key === 'resource' && body?.visibility === 'members' && stored.visibility === 'public') sample = narrowing;
   if (sample.status >= 400) throw Object.assign(new Error(sample.body.error), { response: { status: sample.status, data: structuredClone(sample.body) } });
@@ -54,7 +64,6 @@ axios.defaults.adapter = async config => {
 };
 
 const labels = { reader: { resources: 'References', insights: 'Readership', lead: 'Care for your archive, its readers and the work you publish.' }, hub: { resources: 'Resources', insights: 'Activity', lead: 'Keep your channels welcoming and your community connected.' }, showcase: { resources: 'Studio materials', insights: 'Audience', lead: 'Care for your wall, its visitors and the work you share.' } };
-const roleLabel = item => item.custom_role ? (item.custom_role === 'helper' ? 'Community helper' : item.custom_role === 'curator' ? 'Curator' : 'Custom role') : ({ owner: 'Owner', mod: 'Moderator', member: 'Member' }[item.role] || 'Member');
 const peopleNames = ['Alex Morgan', 'Sam Rivera', 'Jordan Lee', 'Taylor Brooks', 'Casey Chen', 'Morgan Ellis', 'Riley Patel'];
 const names = { reader: 'The Reading Room', hub: 'Field Notes', showcase: 'Studio Meridian' };
 const roleFields = [
@@ -73,8 +82,11 @@ function FixtureForm({ kind, onSaved, onDirtyChange, before = false }) {
   const surface = { fields: fields.map(field => ({ ...field, default: stored[kind]?.[field.key] ?? field.default })),
     submitLabel: kind === 'report' ? 'Resolve report' : 'Save', onSuccess: { message: kind === 'report' ? 'Report resolved. The content remains unchanged.' : 'Saved.' },
     submit: { via: 'http', method: 'PATCH', endpoint: `/__cp02/${kind}`, body: Object.fromEntries(fields.map(field => [field.key, { field: field.key }])) } };
-  return <Component showHeading={false} requireDirty={kind !== 'report'} onDirtyChange={onDirtyChange}
-    successMessage={body => kind === 'role' ? `Saved. ${body.name} can ${body.reports ? 'review reports' : 'use the selected permissions'}. 3 people have this role.` : kind === 'resource' ? `Saved changes to ${body.title}.` : 'Report resolved. The content remains unchanged.'} surface={surface} command={{ id: `fixture:${kind}`, label: kind === 'role' ? 'Role permissions' : kind === 'resource' ? 'Edit resource' : 'Resolve report', enabled: true }}
+  return <Component onRecover={async submitted => {
+    const { data } = await axios.get(`/__cp02/${kind}`);
+    return { confirmed: Object.entries(submitted.body).every(([key, value]) => data.values[key] === value) };
+  }} showHeading={false} requireDirty={kind !== 'report'} onDirtyChange={onDirtyChange}
+    successMessage={body => kind === 'role' ? `Saved. ${body.name} can ${body.reports ? 'review reports' : 'use the selected permissions'}. 3 people have this role.` : kind === 'resource' ? `Saved changes to ${body.title}.` : 'Report resolved. The content remains unchanged.'} surface={surface} command={{ id: `fixture:${fixtureScope}:${kind}`, label: kind === 'role' ? 'Role permissions' : kind === 'resource' ? 'Edit resource' : 'Resolve report', enabled: true }}
     onResult={result => { if (result.outcomeState === 'confirmed') onSaved?.(result); }} />;
 }
 
@@ -85,15 +97,18 @@ function Prototype() {
   const [variant, setVariant] = useState(params.get('variant') || 'normal');
   const [stack, setStack] = useState([{ page: params.get('page') || 'overview' }]);
   const [result, setResult] = useState(null);
+  const [roles, setRoles] = useState(null);
+  useEffect(() => { if (tier === 'owner') void axios.get('/__cp02/roles').then(answer => setRoles(answer.data)); }, [tier]);
   const [person, setPerson] = useState({ ...members.body.members[2], display_name: 'Jordan Lee' });
   const [report, setReport] = useState(reports.body.reports[0]);
   const [draft, setDraft] = useState(false);
   const [discard, setDiscard] = useState(false);
   const scroll = useRef(null);
   const viewport = useRef(null);
-  useKeyboardInset({ targetRef: viewport });
+  const { keyboardOpen } = useKeyboardInset({ targetRef: viewport });
   const page = stack.at(-1).page;
   selectedVariant = variant;
+  fixtureScope = `${recipe}:${tier}:${variant}`;
   stored.visibility ??= 'public';
   const operator = tier === 'owner' || tier === 'moderator';
   const canEditRole = tier === 'owner' && variant !== 'denied';
@@ -125,36 +140,37 @@ function Prototype() {
   const action = (label, next, value, description) => <Row key={next} label={label} value={value} description={description} data-target={next} onOpen={() => go(next)} />;
   const blocked = ['denied','unavailable'].includes(variant);
   const title = { overview: operator ? 'Overview' : 'About', members: 'Members', member: personName, role: 'Edit role', reports: 'Reports', report: 'Review report', resource: 'Reading notes', resources: words.resources, edit: 'Edit resource', health: 'Health', technical: 'Technical details', about: 'About', reportForm: 'Report a concern', appearance: 'Appearance in Rora' }[page];
-  return <VerseContext.Provider value={{ verseId: 71, routeState: {}, recipeState: {}, verseRooms: [], rawPayload: {}, verseManifest: {}, emitIntent: async () => null }}>
+  return <AuthContext.Provider value={{ user: { id: 999071 } }}><VerseContext.Provider value={{ verseId: 71, routeState: {}, recipeState: {}, verseRooms: [], rawPayload: {}, verseManifest: {}, emitIntent: async () => null }}>
     <div className="cp-review-controls"><details><summary>Prototype review controls</summary>
       <label>Recipe<select value={recipe} onChange={reset(setRecipe)}>{Object.keys(names).map(key => <option key={key} value={key}>{key}</option>)}</select></label>
       <label>Access<select value={tier} onChange={reset(setTier)}>{['owner','moderator','member','visitor'].map(key => <option key={key}>{key}</option>)}</select></label>
-      <label>Sample<select value={variant} onChange={reset(setVariant)}>{['normal','dense','empty','long','large130','large200','denied','unavailable','unknown','pendingUnavailable','outage'].map(key => <option key={key}>{key}</option>)}</select></label>
+      <label>Sample<select value={variant} onChange={reset(setVariant)}>{['normal','dense','empty','long','large130','large200','denied','unavailable','unknown','rateLimited','pendingUnavailable','outage'].map(key => <option key={key}>{key}</option>)}</select></label>
       <p>Isolated design fixture. No account or network writes. The report decision and role editor are synthetic contract examples.</p>
     </details></div>
-    <main className="cp-prototype" ref={viewport} data-recipe={recipe} data-variant={variant} style={{ fontSize: variant === 'large200' ? '32px' : variant === 'large130' ? '20.8px' : '16px' }}>
+    <main className="cp-prototype" ref={viewport} data-recipe={recipe} data-variant={variant} data-keyboard={keyboardOpen} style={{ fontSize: variant === 'large200' ? '32px' : variant === 'large130' ? '20.8px' : '16px' }}>
       <div className="cp-prototype-shell"><button type="button" aria-label="Back to previous page" onClick={back}><ChevronLeft size={23} /></button><strong>Command Panel</strong><span className="cp-prototype-command" aria-label="Command Panel open"><Terminal size={21} /></span></div>
       <div className="cp-prototype-body" ref={scroll}>
         <p className="cp-prototype-verse">{names[recipe]}</p>
         <Page title={title} description={page === 'overview' && operator ? words.lead : undefined}>
-          {page === 'overview' && operator && <><Group title="Needs your attention">{action('Reports', 'reports', variant === 'empty' ? 'No open reports' : `${reports.body.reports.length} open`, 'Review concerns from members')}{action('Health', 'health', 'Checks are out of date', 'Newest check: 26 Sep 2026')}</Group><Group title="Manage this Verse">{action('Members','members',`${list.length} members`)}{action(words.resources,'resources',recipe === 'reader' ? 'Sources, reading notes and files' : recipe === 'showcase' ? 'Press notes, process and files' : 'Links, notes and files')}{action('About','about','Visibility: public introduction')}</Group><Row label="Exit Verse" onOpen={() => setStack([{page:'about'}])} /></>}
-          {page === 'members' && <>{blocked ? <State state={variant} title={variant === 'denied' ? 'You no longer have access to members' : 'Members couldn’t be loaded'}>Return to Overview and try again later.</State> : <Group title="People in this Verse">{!list.length && <State state="empty" title="No members yet">People who join will appear here.</State>}{list.map(item => <Row key={item.id} label={<span className="cp-person"><span className="cp-default-avatar" aria-hidden="true" /><span>{variant === 'long' ? personName : item.display_name}</span></span>} value={roleLabel(item)} data-target={`member-${item.id}`} description={item.restriction ? 'Posting is temporarily restricted' : undefined} onOpen={() => { setPerson(item); go('member'); }} />)}</Group>}</>}
-          {page === 'member' && <><Group title="Access">{action('Role','role',stored.role?.name || roleLabel(person),'Choose what this person can do')}{<Row label="Restrictions" value={person.restriction ? 'Posting is temporarily restricted' : 'No current restrictions'} />}</Group>{tier === 'owner' && <Group title="Only you can see this"><Row label="Owner note" value="No note" /></Group>}</>}
-          {page === 'role' && <><p>Renaming keeps everyone in this role. 3 people have this role.</p>{!canEditRole ? <><State state="denied" title="Only the owner can change another moderator’s access.">You can read the current role below.</State><Row label="Role" value={stored.role?.name || 'Community helper'} /><Row label="Manage shared resources" value="Allowed" /><Row label="Review reports" value="Not allowed" /></> : <FixtureForm kind="role" onDirtyChange={setDraft} before={params.has('before')} onSaved={answer => { setDraft(false); setResult(answer); }} />}</>}
-          {page === 'reports' && <Group title="Open reports">{variant === 'empty' ? <State state="empty" title="No open reports">New concerns will appear here.</State> : reports.body.reports.map(item => <Row key={item.id} label={item.target_summary?.title || item.target_summary?.name || 'Reported item'} value={stored.reportId === item.id ? 'Resolved' : 'Needs a decision'} description="Reported by a member" data-target={`report-${item.id}`} onOpen={() => { setReport(item); go('report'); }} />)}</Group>}
-          {page === 'report' && <><Group title="Concern"><Row label="Reported content" value={report.target_summary?.title || report.target_summary?.name || 'Content no longer available'} /><Row label="Reason" value={report.reason === 'other' ? 'Other concern' : report.reason} description={report.details || 'No additional details were supplied.'} /></Group><p>Resolve this report after reviewing the concern. This decision keeps the content unchanged.</p>{result?.outcomeState === 'confirmed' || stored.reportId === report.id ? <State state="confirmed" title="Report resolved. The content remains unchanged.">Return to Reports to review another concern.</State> : <FixtureForm kind="report" onDirtyChange={setDraft} onSaved={answer => { stored.reportId = report.id; setDraft(false); setResult(answer); }} />}</>}
+          {page === 'overview' && operator && <><Group title="Needs your attention">{action('Reports', 'reports', variant === 'empty' ? 'No open reports' : `${openReportCount(reports.body.reports, stored.reportId)} open`, 'Review concerns from members')}{action('Health', 'health', 'Checks are out of date', 'Newest check: 26 Sep 2026')}</Group><Group title="Manage this Verse">{action('Members','members',`${list.length} members`)}{action(words.resources,'resources',recipe === 'reader' ? 'Sources, reading notes and files' : recipe === 'showcase' ? 'Press notes, process and files' : 'Links, notes and files')}{action('About','about','Visibility: public introduction')}</Group><Row label="Exit Verse" onOpen={() => setStack([{page:'about'}])} /></>}
+          {page === 'members' && <>{blocked ? <State state={variant} title={variant === 'denied' ? 'You no longer have access to members' : 'Members couldn’t be loaded'}>Return to Overview and try again later.</State> : <Group title="People in this Verse">{!list.length && <State state="empty" title="No members yet">People who join will appear here.</State>}{list.map(item => <Row key={item.id} label={<span className="cp-person"><span className="cp-default-avatar" aria-hidden="true" /><span>{variant === 'long' ? personName : item.display_name}</span></span>} value={memberRoleLabel(item, roles)} data-target={`member-${item.id}`} description={item.restriction ? 'Posting is temporarily restricted' : undefined} onOpen={() => { setPerson(item); go('member'); }} />)}</Group>}</>}
+          {page === 'member' && <><Group title="Access">{action('Role','role',stored.role?.name || memberRoleLabel(person, roles),'Choose what this person can do')}{<Row label="Restrictions" value={person.restriction ? 'Posting is temporarily restricted' : 'No current restrictions'} />}</Group>{tier === 'owner' && <Group title="Only you can see this"><Row label="Owner note" value="No note" /></Group>}</>}
+          {page === 'role' && <><p>Renaming keeps everyone in this role. 3 people have this role.</p>{!canEditRole ? <><State state="denied" title="Only the owner can change roles.">You can read the current role below.</State><Row label="Role" value={stored.role?.name || 'Community helper'} /><Row label="Manage shared resources" value="Allowed" /><Row label="Review reports" value="Not allowed" /></> : <FixtureForm kind="role" onDirtyChange={setDraft} before={params.has('before')} onSaved={answer => { setDraft(false); setResult(answer); }} />}</>}
+          {page === 'reports' && <Group title="Open reports">{variant === 'empty' ? <State state="empty" title="No open reports">New concerns will appear here.</State> : reports.body.reports.map(item => <Row key={item.id} label={reportTargetLabel(item.target_summary)} value={stored.reportId === item.id ? 'Resolved' : 'Needs a decision'} description="Reported by a member" data-target={`report-${item.id}`} onOpen={() => { setReport(item); go('report'); }} />)}</Group>}
+          {page === 'report' && <><Group title="Concern"><Row label="Reported content" value={reportTargetLabel(report.target_summary)} /><Row label="Reason" value={reasonLabels[report.reason] || 'Concern'} description={report.details || 'No additional details were supplied.'} /></Group>{result?.outcomeState === 'confirmed' || stored.reportId === report.id ? <State state="confirmed" title="Report resolved. The content remains unchanged."><button type="button" onClick={back}>Return to Reports</button></State> : <><p>Resolve this report after reviewing the concern. This decision keeps the content unchanged.</p><FixtureForm kind="report" onDirtyChange={setDraft} onSaved={answer => { stored.reportId = report.id; setDraft(false); setResult(answer); }} /></>}</>}
           {page === 'resources' && <><Group title={words.resources}>{variant === 'empty' ? <State state="empty" title="Nothing shared yet">Add a link, note or file when you have something to share.</State> : action(stored.resource?.title || 'Reading notes', 'resource', stored.visibility === 'public' ? 'Visible to: anyone with the link' : 'Visible to: members', 'A file in the shared library')}</Group><Group title="Your uploads awaiting review">{variant === 'pendingUnavailable' ? <State state="error" title="Your uploads being checked couldn’t be loaded" onRetry={() => setVariant('normal')}>The shared library is still available.</State> : pending.body.pendingMine.map(item => <Row key={item.id} label={item.title.replace(/^Held.*/, 'Autumn reading list.pdf')} value="Awaiting review by a person" description="Others can’t see this file yet." />)}</Group><p>Work images and Verse artwork are managed where they are used.</p>{action('Appearance in Rora','appearance','Verse artwork')}</>}
           {page === 'resource' && <><Group title="Current access"><Row label="Who can see this" value={stored.visibility === 'public' ? 'Anyone with the link' : 'Members'} description="This file already has a public link. Changing its audience cannot make that link private." /></Group>{action('Edit','edit',stored.resource?.title || 'Reading notes')}</>}
           {page === 'edit' && <FixtureForm kind="resource" onDirtyChange={setDraft} before={params.has('before')} onSaved={answer => { setDraft(false); setResult(answer); }} />}
           {page === 'appearance' && <State state="unavailable" title="Artwork is managed in Appearance">This prototype keeps managed images out of the shared library.</State>}
           {page === 'health' && <><HealthVerdict health={variant === 'outage' ? outage.body : health.body} />{action('Technical details','technical','Monitoring and individual checks')}</>}
-          {page === 'technical' && <Group title="Monitoring"><Row label="Check freshness" value="Out of date" description="Newest check: 26 September 2026" /><Row label="Last check-in" value="25 October 2026, 12:00 UTC" /><Row label="Coverage" value="287 of 287 checks set up" description="A check-in says monitoring is running. A check tests a feature. Coverage alone does not show when those checks last ran." /></Group>}
+          {page === 'technical' && <Group title="Monitoring"><Row label="Check freshness" value="Out of date" description="Newest check: 26 September 2026" /><Row label="Last check-in" value="25 October 2026, 12:00 UTC" /></Group>}
           {(page === 'about' || page === 'overview' && !operator) && <><p>{recipe === 'reader' ? 'A quiet home for essays, letters and shared reading.' : recipe === 'hub' ? 'A place to share field notes and keep in touch.' : 'Selected work, process notes and materials from the studio.'}</p><Group title="Your access"><Row label="Membership" value={tier === 'visitor' ? 'Visitor · public preview' : tier === 'member' ? 'Member' : tier === 'owner' ? 'Owner' : 'Moderator'} />{tier !== 'visitor' && action('Report a concern','reportForm',null,'Tell the moderators about something in this Verse')}</Group>{tier === 'visitor' && <p>Only the public introduction is available here.</p>}</>}
           {page === 'reportForm' && <><label>What happened?<textarea aria-label="Report reason" onChange={() => setDraft(true)} /></label><p>This is a design preview. A report would go to this Verse’s moderators.</p><button onClick={back}>Cancel</button></>}
-          {discard && <div role="alertdialog" aria-label="Unsaved changes"><strong>Keep editing?</strong><p>Your changes haven’t been saved.</p><button onClick={() => setDiscard(false)}>Keep editing</button><button onClick={() => { setDiscard(false); setDraft(false); setStack(prior => prior.slice(0,-1)); setResult(null); }}>Discard changes</button></div>}
+          {discard && <div role="alertdialog" aria-label="Unsaved changes"><strong>Keep editing?</strong><p>Leaving discards edits in these fields. Submitted changes are kept until their status is confirmed.</p><button onClick={() => setDiscard(false)}>Keep editing</button><button onClick={() => { setDiscard(false); setDraft(false); setStack(prior => prior.length > 1 ? prior.slice(0,-1) : [{ page: 'overview' }]); setResult(null); }}>Discard changes</button></div>}
         </Page>
       </div>
     </main>
-  </VerseContext.Provider>;
+  </VerseContext.Provider></AuthContext.Provider>;
 }
-createRoot(document.getElementById('root')).render(<Prototype />);
+// Synthetic account boundary on the isolated fixture origin only. Ordinary builds exclude this entry.
+void recoveryReady.then(() => { nativeSessionBoundary.reset(999071, { reason: 'session_start' }); createRoot(document.getElementById('root')).render(<Prototype />); });

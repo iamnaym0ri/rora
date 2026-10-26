@@ -23,3 +23,9 @@ body { background: #e4e0d8; font-family: system-ui, sans-serif; }
 .cp-review-controls { padding-top: env(safe-area-inset-top, 0px); }
 .cp-prototype { height: calc(var(--mobile-visible-height, 100dvh) - 44px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 .cp-default-avatar { display: block; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: #000; }
+
+/* The keyboard already replaces the bottom system area: do not subtract it twice. */
+.cp-prototype[data-keyboard=true] { height: calc(var(--mobile-visible-height, 100dvh) - 44px - env(safe-area-inset-top, 0px)); }
+.cp-prototype-body { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+.cp-prototype[data-keyboard=true] .cp-prototype-body { padding-bottom: 24px; }
+.cp-prototype .cp-task-page :is(input,textarea):focus-visible { box-shadow: none; border-color: transparent; }

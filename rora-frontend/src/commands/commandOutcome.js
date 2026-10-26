@@ -26,7 +26,7 @@ const partialLabels = {
   resource_created: 'Saved in the library', requested_placement_attached: 'Placement not attached',
   removed_role_cleared_from_holders: 'Some member roles still need updating',
 };
-export function commandOutcome({ response, error, navigated = false, message = 'Saved.' } = {}) {
+export function commandOutcome({ response, error, navigated = false, message = 'Saved.', now = Date.now() } = {}) {
   if (navigated) return { ...accepted(), outcomeState: 'navigated' };
   const answer = error?.response || response;
   const body = answer?.data || {};
@@ -57,9 +57,18 @@ export function commandOutcome({ response, error, navigated = false, message = '
   if (status === 409 && staleCodes.has(body.code)) return invalid('stale', 'This changed since you opened it. Reload the current value before saving again.');
   if (status === 401 || status === 403) return invalid('refused_permission', refusalCopy[reason] || body.error || 'You no longer have permission to do this.');
   if ([400, 404, 409, 413, 415, 422].includes(status)) return invalid('refused_invalid', refusalCopy[reason] || body.error || 'This change was not accepted. Check the input before trying again.');
-  if (status === 429 || status === 503 && body.code) return { ...unavailable(reason || 'rate_limited', body.code === 'ROLE_REMOVAL_UNAVAILABLE'
+  if (status === 429) {
+    const header = answer.headers?.get?.('retry-after') ?? answer.headers?.['retry-after'] ?? answer.headers?.['Retry-After'];
+    const seconds = header != null && String(header).trim() !== '' ? Number(header) : NaN;
+    const deadline = Number.isFinite(seconds) ? now + seconds * 1000 : Date.parse(header);
+    // Missing/expired headers never enable an immediate retry. This is a local
+    // minimum, not a claim about the server's hourly allowance.
+    const retryAt = Math.max(now + 1000, Number.isFinite(deadline) ? deadline : now + 60000);
+    return { ...unavailable(reason || 'rate_limited', 'Not saved. Try again later.'), outcomeState: 'unavailable', rateLimited: true, retryAt };
+  }
+  if (status === 503 && body.code) return { ...unavailable(reason || 'rate_limited', body.code === 'ROLE_REMOVAL_UNAVAILABLE'
     ? 'Removing a role that members hold isn’t available yet. Nothing was changed.'
-    : status === 429 ? 'Not saved. Wait a moment before trying again.' : 'Not saved. Try again.'), outcomeState: 'unavailable' };
+    : 'Not saved. Try again.'), outcomeState: 'unavailable' };
   return invalid('uncertain', 'We couldn’t confirm this change. Check its status before trying again.');
 }
 

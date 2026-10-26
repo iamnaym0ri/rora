@@ -10,7 +10,7 @@ import { completeTerminalResult, shouldKeepCommandPanelOpen } from '../../src/co
 import { handlerFor, isPanelExecutable, isRegisteredIntent, resolveConfirmation } from '../../src/commands/commandHandlerRegistry.js';
 import { createVerseResourcesClient, resourceErrorInfo } from '../../src/api/verseResourcesCore.js';
 import { visibleMetricRows } from '../../src/blocks/features/commandPanelMetricGrid.js';
-import { sourceFunction, fixtureRoot, fixture, errorFrom, stateStore } from './cpSourceHarness.mjs';
+import { sourceFunction, fixtureRoot, fixture, errorFrom, stateStore, operationHarness } from './cpSourceHarness.mjs';
 
 // Baseline failures are intentional requirements, NOT test.fails/todo/skip.
 // Exact fixtures: server c00ed655. See README for projected versus wire bodies.
@@ -38,7 +38,7 @@ function controlHarness({ answer, intentResult, intent, transportError } = {}) {
     return { status: answer.status, data: structuredClone(answer.body) };
   };
   const deps = {
-    ...commandResults, commandOutcome, intentOutcome, isSilentCommandOutcome, submissionVersion: { current: 0 }, busy: false, command: { id: 'fixture:action', intent: intent || 'FIXTURE_INTENT' },
+    ...commandResults, operation: operationHarness(), commandOutcome, intentOutcome, isSilentCommandOutcome, submissionVersion: { current: 0 }, busy: false, command: { id: 'fixture:action', intent: intent || 'FIXTURE_INTENT' },
     verseId: 61, subjectState: { id: 'fixture-item', label: 'Fixture item' }, surface: {}, fields: [],
     mounted: { current: true }, confirmDestructive: async () => true,
     bindingValue: value => value, setBusy: set('busy'), setActingRowId: set('acting'), setError: set('error'),
@@ -47,7 +47,7 @@ function controlHarness({ answer, intentResult, intent, transportError } = {}) {
     successMessage: null, savedValues: { current: {} }, dirtyCallback: { current: noop }, effectiveValue: field => field.default,
     emitIntent: async () => intentResult, axios: { post: transport, patch: transport, delete: transport },
   };
-  return { state, run: sourceFunction(controlsPath, 'runSubmit', deps) };
+  return { state, operation: deps.operation, run: sourceFunction(controlsPath, 'runSubmit', deps) };
 }
 const submit = { via: 'http', method: 'POST', endpoint: '/verses/{verseId}/resources', body: {} };
 
@@ -99,7 +99,7 @@ test('CP03 controls stop a late response after unmount', async () => {
   let receipt;
   const mounted = { current: true };
   const run = sourceFunction(controlsPath, 'runSubmit', {
-    ...commandResults, commandOutcome, intentOutcome, isSilentCommandOutcome, submissionVersion: { current: 0 }, mounted, busy: false, command: {}, surface: {},
+    ...commandResults, operation: operationHarness(), commandOutcome, intentOutcome, isSilentCommandOutcome, submissionVersion: { current: 0 }, mounted, busy: false, command: {}, surface: {},
     setBusy: noop, setActingRowId: noop, setError: noop, setReceipt: value => { receipt = value; }, setPartialNotice: noop,
     emitIntent: async () => { mounted.current = false; return commandResults.completed(); },
   });
@@ -122,11 +122,23 @@ test('CP03 a 500 error body cannot conceal an uncertain write outcome', async ()
   assert.equal(h.state.calls.length, 1);
 });
 
+test('CP02-IOS-01: unknown HTTP operation retains its identity and exact body independently of receipt', async () => {
+  const h = controlHarness({ transportError: new Error('Synthetic lost answer') });
+  await h.run(submit);
+  const pending = structuredClone(h.operation.current());
+  assert.equal(pending.phase, 'uncertain');
+  assert.deepEqual(pending.body, h.state.calls[0].body);
+  h.state.receipt = null; h.state.error = ''; // Editing may clear presentation only.
+  await h.run(submit);
+  assert.equal(h.state.calls.length, 1);
+  assert.deepEqual(h.operation.current(), pending);
+});
+
 test('CP03 changing the form subject discards an older operation receipt', async () => {
   let receipt;
   const version = { current: 0 };
   const run = sourceFunction(controlsPath, 'runSubmit', {
-    ...commandResults, commandOutcome, intentOutcome, submissionVersion: version,
+    ...commandResults, operation: operationHarness(), commandOutcome, intentOutcome, submissionVersion: version,
     mounted: { current: true }, busy: false, command: {}, surface: {},
     setBusy: noop, setActingRowId: noop, setError: noop, setReceipt: value => { receipt = value; }, setPartialNotice: noop,
     emitIntent: async () => { version.current++; return commandResults.completed({ message: 'Old subject saved' }); },
@@ -241,7 +253,7 @@ function panelHarness({ embedded = true, response, sections = [] } = {}) {
   const operationView = { current: 0 };
   const command = { id: 'members:report', intent: 'OPEN_REPORT_TARGET_SHEET', label: 'Report', enabled: true };
   const deps = {
-    ...commandResults, commandOutcome, intentOutcome, isSilentCommandOutcome, submissionVersion: { current: 0 }, completeTerminalResult, shouldKeepCommandPanelOpen,
+    ...commandResults, operation: operationHarness(), commandOutcome, intentOutcome, isSilentCommandOutcome, submissionVersion: { current: 0 }, completeTerminalResult, shouldKeepCommandPanelOpen,
     handlerFor, isPanelExecutable, isRegisteredIntent, resolveConfirmation,
     operationView, visibleSections: sections, query: '', captureCommandTrigger: noop, setTerminalResult: set('result'),
     embeddedSurfaceByCommandId: new Map(embedded ? [[command.id, { section: 'moderation' }]] : []),

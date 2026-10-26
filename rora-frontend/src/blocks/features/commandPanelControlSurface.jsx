@@ -23,6 +23,7 @@ import { commandOutcome, intentOutcome } from "../../commands/commandOutcome.js"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import CommandChoice from "../../commands/pages/CommandChoice.jsx";
+import useCommandOperation from "../../commands/pages/useCommandOperation.js";
 import { useVerse } from "../../verseContext.js";
 import { readDeclaredPath, readSurfaceSourceKeys } from "../../commands/commandPanelContract.js";
 import { confirmDestructive } from "../../commands/commandConfirmation.js";
@@ -244,7 +245,7 @@ function useDeclaredSources(sources, { verseId, queryBySource = {} }) {
 
 // ── Fields ─────────────────────────────────────────────────────────────────
 
-function ControlField({ field, value, options, disabled, onChange, invalid, unsaved, savedValue }) {
+function ControlField({ field, value, options, disabled, onChange, invalid, unsaved, savedValue, refusalMessage }) {
   const Wrapper = field.type === 'choice' ? 'div' : 'label';
   const common = {
     disabled,
@@ -300,7 +301,7 @@ function ControlField({ field, value, options, disabled, onChange, invalid, unsa
           {...common}
         />
       )}
-      {unsaved && <span className="cp-control-help" data-role="control-field-unsaved">Not saved. Current value: {options.find(option => String(option.value) === String(savedValue))?.label || String(savedValue || 'Empty')}.</span>}
+      {unsaved && <span className="cp-control-help" role="alert" data-role="control-field-unsaved">Not saved. {refusalMessage} Current value: {options.find(option => String(option.value) === String(savedValue))?.label || String(savedValue || 'Empty')}.</span>}
       {invalid && field.invalidMessage ? (
         <span className="v-command-panel-members-note" data-value-state="unavailable" data-role="control-surface-field-error">
           {field.invalidMessage}
@@ -322,8 +323,11 @@ export function CommandPanelControlSurface({
   requireDirty = false,
   onDirtyChange = null,
   successMessage = null,
+  onRecover = null,
 }) {
   const { verseId, routeState, emitIntent } = useVerse();
+  const operation = useCommandOperation(`verse:${verseId}:control:${command?.id || surface?.key || 'unknown'}`);
+  const pending = operation.pending;
 
   // MEMOIZED, and this is not tidiness. `command?.payload || {}` mints a new
   // object every render, which changes the identity of every dependency array
@@ -349,10 +353,10 @@ export function CommandPanelControlSurface({
       const seeded = resolveSeed(field.seedFrom, { commandPayload, routeState, row: null, subject: null });
       initial[field.key] = seeded != null && seeded !== "" ? seeded : defaultValueFor(field);
     }
-    return initial;
+    return operation.pending?.fields || initial;
   });
   const [touched, setTouched] = useState(() => new Set());
-  const savedValues = useRef(values);
+  const savedValues = useRef(operation.pending?.previousValues || values);
   const dirty = fields.some(field => values[field.key] !== savedValues.current[field.key]);
   const dirtyCallback = useRef(onDirtyChange);
   dirtyCallback.current = onDirtyChange;
@@ -376,6 +380,20 @@ export function CommandPanelControlSurface({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState(null);
+  const [recovering, setRecovering] = useState(false);
+  useEffect(() => {
+    if (pending?.phase !== 'rate_limited') return;
+    let timer;
+    const expire = () => {
+      const remaining = pending.retryAt - Date.now();
+      if (remaining <= 0) void operation.settle(pending.operationId);
+      else timer = setTimeout(expire, Math.min(2147483647, remaining));
+    };
+    expire();
+    return () => clearTimeout(timer);
+  // The journal identity, not the current draft/receipt, owns this deadline.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending?.operationId, pending?.phase, pending?.retryAt]);
   // KEPT SEPARATE FROM `error`, and the sheet's H13 comment says why: a partial
   // application is not a failure, and it must not be cleared by the next
   // successful reload of the list. The operator has to keep seeing it.
@@ -507,7 +525,7 @@ export function CommandPanelControlSurface({
   }, [visibleFields, effectiveValue]);
 
   const submitEnabled = useMemo(() => {
-    if (busy || receipt?.outcomeState === "uncertain") return false;
+    if (busy || pending || receipt?.outcomeState === "uncertain") return false;
     if (requireDirty && !dirty) return false;
     if (invalidFields.size > 0) return false;
     if (subjectState.required && subjectState.id == null) return false;
@@ -517,7 +535,7 @@ export function CommandPanelControlSurface({
       const field = fields.find((candidate) => candidate.key === key);
       return field ? cleanText(String(effectiveValue(field) ?? "")) !== "" : false;
     });
-  }, [busy, receipt, requireDirty, dirty, invalidFields, subjectState, surface, fields, effectiveValue]);
+  }, [busy, pending, receipt, requireDirty, dirty, invalidFields, subjectState, surface, fields, effectiveValue]);
 
   const bindingValue = useCallback((binding, { row }) => {
     if (!binding) return null;
@@ -553,7 +571,7 @@ export function CommandPanelControlSurface({
   }, [fields, effectiveValue, commandPayload, routeState, subjectState.item]);
 
   const runSubmit = useCallback(async (submit, { row = null, confirm = null } = {}) => {
-    if (!submit || busy) return;
+    if (!submit || busy || operation.current()) return;
     const submission = ++submissionVersion.current;
     setReceipt(null);
 
@@ -580,6 +598,7 @@ export function CommandPanelControlSurface({
     setError("");
     setReceipt(null);
     setPartialNotice("");
+    let submittedOperationId = null;
     try {
       if (submit.via === "intent") {
         const payload = {};
@@ -620,9 +639,19 @@ export function CommandPanelControlSurface({
           return;
         }
         const method = submit.method.toLowerCase();
+        const submitted = { operationId: globalThis.crypto.randomUUID(), phase: 'submitting', method, url, body,
+          fields: Object.fromEntries(fields.map(field => [field.key, effectiveValue(field)])), previousValues: { ...savedValues.current } };
+        submittedOperationId = submitted.operationId;
+        if (!await operation.begin(submitted)) {
+          setError('This change could not be saved on this device. No request was sent.');
+          return;
+        }
+        if (!operation.live()) return;
         const response = method === "delete"
           ? await axios.delete(url)
           : await axios[method](url, body);
+        const wireOutcome = commandOutcome({ response });
+        if (wireOutcome.outcomeState !== 'uncertain') await operation.settle(submitted.operationId);
         if (!mounted.current || submission !== submissionVersion.current) return;
 
         // THE THIRD OUTCOME. The primary write landed; the declaration says
@@ -687,8 +716,15 @@ export function CommandPanelControlSurface({
         await reload();
       }
     } catch (caught) {
+      const outcome = commandOutcome({ error: caught });
+      const outstanding = operation.current();
+      if (outstanding?.operationId === submittedOperationId && operation.live()) {
+        if (outcome.rateLimited) await operation.checkpoint({ ...outstanding, phase: 'rate_limited', retryAt: outcome.retryAt });
+        else if (outcome.outcomeState === 'uncertain') await operation.checkpoint({ ...outstanding, phase: 'uncertain' });
+        else await operation.settle(outstanding.operationId);
+      }
       if (!mounted.current || submission !== submissionVersion.current) return;
-      const result = { ...commandOutcome({ error: caught }), commandId: command?.id ?? null, intent: command?.intent ?? null };
+      const result = { ...outcome, commandId: command?.id ?? null, intent: command?.intent ?? null };
       const refusal = caught?.response?.data;
       const declared = refusal?.code && submit.errorMessages?.[refusal.code];
       setError(refusal?.reason || result.outcomeState !== "refused_invalid"
@@ -709,8 +745,28 @@ export function CommandPanelControlSurface({
     // which carries them itself.
   }, [
     busy, command, emitIntent, verseId, subjectState, bindingValue, surface,
-    fields, onResult, onRefresh, reload, successMessage, effectiveValue,
+    fields, onResult, onRefresh, reload, successMessage, effectiveValue, operation,
   ]);
+
+  const recover = async () => {
+    const submitted = operation.current();
+    if (!submitted || !onRecover || recovering || submitted.phase === 'rate_limited') return;
+    setRecovering(true);
+    try {
+      // Page-specific contracts must read status; this boundary never resends.
+      const status = await onRecover(structuredClone(submitted));
+      if (!operation.live() || operation.current()?.operationId !== submitted.operationId) return;
+      if (status?.confirmed === true && await operation.settle(submitted.operationId)) {
+        if (!mounted.current) return;
+        savedValues.current = submitted.fields;
+        setError('');
+        setReceipt({ ...commandOutcome({ response: { status: 200, data: {} }, message: 'The submitted change is confirmed.' }), data: null });
+      } else if (mounted.current) setError('Not confirmed yet. Your submitted change is kept. Check its status again later.');
+    } catch { if (mounted.current) setError('Status couldn’t be loaded. Your submitted change is kept. Try checking again later.'); }
+    finally { if (mounted.current) setRecovering(false); }
+  };
+  const definiteRefusal = ['refused_invalid', 'refused_permission', 'stale', 'unavailable'].includes(receipt?.outcomeState);
+  const fieldRefusal = Boolean(error) && definiteRefusal && visibleFields.some(field => field.type !== 'toggle' && values[field.key] !== savedValues.current[field.key]);
 
   // ── Rows, for queue and read-list surfaces ───────────────────────────────
   const rowState = useMemo(() => {
@@ -819,7 +875,8 @@ export function CommandPanelControlSurface({
               options={field.optionsFrom ? resolve(field.optionsFrom).options : (field.options || [])}
               disabled={busy}
               invalid={invalidFields.has(field.key)}
-              unsaved={Boolean(error) && values[field.key] !== savedValues.current[field.key]}
+              unsaved={Boolean(error) && definiteRefusal && values[field.key] !== savedValues.current[field.key]}
+              refusalMessage={error.replace(/^Not saved\.\s*/i, '')}
               savedValue={savedValues.current[field.key]}
               onChange={(next) => {
                 setReceipt(null);
@@ -885,7 +942,7 @@ export function CommandPanelControlSurface({
                           type="button"
                           className={`v-command-panel-control-row-action tone-${action.tone}`}
                           data-action={action.key}
-                          disabled={busy || actingRowId === row.__id}
+                          disabled={busy || Boolean(pending) || actingRowId === row.__id}
                           onClick={() => { void runSubmit(action.submit, { row, confirm: action.confirm }); }}
                         >
                           {action.label}
@@ -910,7 +967,7 @@ export function CommandPanelControlSurface({
                   className={`v-command-panel-control-row-action tone-${action.tone}`}
                   data-role="control-surface-action"
                   data-action={action.key}
-                  disabled={busy || (subjectState.required && subjectState.id == null)}
+                  disabled={busy || Boolean(pending) || (subjectState.required && subjectState.id == null)}
                   onClick={() => { void runSubmit(action.submit, { confirm: action.confirm }); }}
                 >
                   {action.label}
@@ -933,10 +990,15 @@ export function CommandPanelControlSurface({
         </>
       )}
 
-      {error ? (
+      {pending && pending.phase !== 'rate_limited' && <div className="v-command-panel-insights-note" role="status" aria-live="polite" data-role="control-surface-pending">
+        Not confirmed yet. Your submitted change is kept separately from these fields. {onRecover ? 'Check its status before saving again.' : 'This control stays locked until its status can be checked.'}
+        {onRecover && <div className="v-command-panel-control-surface-foot"><button type="button" className="v-command-panel-control-submit" disabled={busy || recovering} onClick={() => { void recover(); }}>{recovering ? 'Checking status…' : 'Check status'}</button></div>}
+      </div>}
+      {pending?.phase === 'rate_limited' && !receipt?.rateLimited && <div role="status" data-role="control-surface-rate-limit">Not saved. Try again later.</div>}
+      {error && !(pending && receipt?.outcomeState === 'uncertain') && (!fieldRefusal || (receipt?.outcomeState === 'unavailable' && !receipt.rateLimited && receipt.reason !== 'holder_clear_requires_upgrade')) ? (
         <div className="v-command-panel-insights-note is-unavailable" role="alert" data-value-state="unavailable" data-role="control-surface-error">
-          {error}
-          {receipt?.outcomeState === "unavailable" && receipt.reason !== "holder_clear_requires_upgrade" && <button type="button" className="v-command-panel-control-submit" disabled={busy} onClick={() => { void runSubmit(surface.submit, { confirm: surface.confirm }); }}>Try again</button>}
+          {!fieldRefusal && error}
+          {receipt?.outcomeState === "unavailable" && !receipt.rateLimited && receipt.reason !== "holder_clear_requires_upgrade" && <button type="button" className="v-command-panel-control-submit" disabled={busy || Boolean(pending)} onClick={() => { void runSubmit(surface.submit, { confirm: surface.confirm }); }}>Try again</button>}
         </div>
       ) : null}
 
