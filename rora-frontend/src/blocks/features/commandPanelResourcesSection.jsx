@@ -1034,11 +1034,11 @@ export default function CommandPanelResourcesSection({
       data-resource-audience={mineOnly ? "mine" : "verse"}
     >
       <CommandLeaveSheet open={leave} onKeepEditing={() => setLeave(false)} onDiscard={() => { setLeave(false); closePage(); }} />
-      {operation.pending && operation.pending.phase !== 'draft_only' && <div ref={recoveryNotice} role="status"><p>{formError || 'This change is unconfirmed. Check its status before another change.'}</p><button type="button" disabled={busy} onClick={() => checkPending(false)}>Check saved resource</button>
-        {retryState === 'retry' && <button type="button" disabled={busy} onClick={() => checkPending(true)}>Retry same addition</button>}
-        {retryState === 'missing_file' && <button type="button" disabled={busy} onClick={keepRecoveryDraft}>Keep text as a draft</button>}
+      {operation.pending && operation.pending.phase !== 'draft_only' && <div ref={recoveryNotice} role="status"><p>{formError || 'This change is unconfirmed. Check its status before another change.'}</p><button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={() => checkPending(false)}>Check saved resource</button>
+        {retryState === 'retry' && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={() => checkPending(true)}>Retry same addition</button>}
+        {retryState === 'missing_file' && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={keepRecoveryDraft}>Keep text as a draft</button>}
       </div>}
-      {(recoveredDraft || operation.pending?.phase === 'draft_only') && <button type="button" disabled={busy} onClick={async () => {
+      {(!mode && recoveredDraft || operation.pending?.phase === 'draft_only') && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={async () => {
         const body = recoveredDraft || operation.pending.body;
         setRecoveredDraft(body);
         if (operation.pending?.phase === 'draft_only') await operation.settle(operation.pending.operationId);

@@ -27,6 +27,8 @@
 .v-command-panel-resources .cp-task-page .v-command-panel-resource-tags span { border: 0; padding: 0; font-size: .9em; color: var(--cmd-meta-color); }
 .v-command-panel-resources .v-command-panel-resource-type-icon { color: var(--cmd-body-color); background: transparent; border: 0; }
 .v-command-panel-resources :is(.v-command-panel-resource-note,.v-command-panel-resource-warning,.v-command-panel-resource-error) { color: var(--cmd-body-color); font: inherit; white-space: normal; overflow-wrap: anywhere; }
+.v-command-panel-resources .v-command-panel-resource-warning[data-tone] { color: var(--cmd-body-color); background: var(--cmd-panel); border-color: var(--cmd-line); }
+.v-command-panel-resources > button, .v-command-panel-resources > [role=status] button { min-height: 44px; font: inherit; color: var(--cmd-body-color); margin: 4px 8px 4px 0; white-space: normal; }
 .v-command-panel-resources .v-command-panel-resource-field :is(input,textarea):focus-visible { outline: 2px solid var(--cmd-body-color); outline-offset: 3px; }
 .v-command-panel-design .v-command-panel-design-workspace { grid-template-columns: minmax(0,1fr); }
 .v-command-panel-design .v-command-panel-design-form { padding: 0; border: 0; background: transparent; }

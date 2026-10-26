@@ -14,7 +14,7 @@ async page => {
     await page.getByRole('button', { name: 'Create resource', exact: true }).click();
     await check();
     if (variant === 'missing-create') await page.getByRole('button', { name: 'Retry same addition', exact: true }).click();
-    await page.getByRole('status').filter({ hasText: variant === 'removed-create' ? 'then removed' : variant === 'unknown-create' ? 'saved addition is confirmed' : 'Saved in the library' }).first().waitFor();
+    await page.getByText(variant === 'removed-create' ? 'This addition was saved, then removed from the library. Nothing was resent.' : variant === 'unknown-create' ? 'The saved addition is confirmed.' : 'Saved in the library.', { exact: true }).first().waitFor();
     const proof = await page.evaluate(() => window.__CP05_FIXTURE__.requests);
     const writes = proof.filter(r => r.method === 'post');
     if (writes.length !== (variant === 'missing-create' ? 2 : 1)) throw new Error('create resend count');
