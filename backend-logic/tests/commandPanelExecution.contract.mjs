@@ -124,7 +124,11 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   const armWithBoth = surface.arms.find(
     (a) => a.intents.includes("APPROVE_ACCESS_REQUEST") && a.intents.includes("DENY_ACCESS_REQUEST"),
   );
-  t("APPROVE_ACCESS_REQUEST and DENY_ACCESS_REQUEST no longer share an arm", !armWithBoth);
+  // SR-TEST-INH-01 (turn 29), restated with evidence: H09's split guarded
+  // "approval always 409s". Approval was repaired (Stage 1 channel grants,
+  // approve_channel_access_request_v1; proven on postgres:17, panel writes
+  // X4/X5), and both decisions now share ONE arm that sends the decision.
+  t("APPROVE_ACCESS_REQUEST and DENY_ACCESS_REQUEST share one deciding arm (H09 superseded: approval works)", Boolean(armWithBoth));
 
   // H10 — the arm that did not exist.
   t("REFRESH_VERSE_MEMBERS has a handler arm", armIntents.has("REFRESH_VERSE_MEMBERS"));
@@ -258,7 +262,11 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   const reporter = read(FRONTEND("commands/commandResultReporter.jsx"));
   t("the result signal fires after the outcome is known",
     reporter.includes("rora:command-panel:result"));
-  t("attention states do not auto-dismiss", /duration: Infinity/.test(reporter));
+  // SR-TEST-INH-01 (turn 29), restated with evidence: since dfbf64d8 (1 Sep)
+  // toast timing follows Main's global four-second contract, and attention
+  // outcomes travel in the result signal for the mounted surface (Stage 2:
+  // errors in place). The old `duration: Infinity` pin is obsolete.
+  t("attention outcomes are flagged in the result signal for the mounted surface", /needsAttention: resultNeedsAttention\(result\)/.test(reporter));
   t("results are stamped for browser assertion", /data-state=\{result\.state\}/.test(reporter));
 }
 
@@ -370,9 +378,14 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   const controlSurface = read(FRONTEND("blocks/features/commandPanelControlSurface.jsx"));
   const catalog = read(BACKEND("verseArch/templateCompiler/diversityCatalog.cjs"));
   t("H09: the Approve affordance is gone", !sheet.includes("APPROVE_ACCESS_REQUEST"));
-  t("H09: Deny survives", sheet.includes("DENY_ACCESS_REQUEST"));
-  t("H09: the intent refuses locally instead of sending a doomed request",
-    /case "APPROVE_ACCESS_REQUEST": \{\s*\n\s*return unavailable/.test(nav));
+  // SR-TEST-INH-01 (turn 29), restated: decisions moved to the one access tool
+  // (owner O9); approve is no longer doomed, so it is sent, and counts only when
+  // the request reads back approved AND the grant reads back active.
+  const accessOps = read(FRONTEND("commands/pages/channelAccessOperations.js"));
+  t("H09 superseded: an approval counts only when the request is approved and the grant active",
+    /status === 'approved' && \(data\?\.request\?\.status !== 'approved' \|\| data\?\.grant\?\.status !== 'active'\)/.test(accessOps));
+  t("H09 superseded: the panel arm decides through that helper (approved or denied), never a local refusal",
+    /case "DENY_ACCESS_REQUEST": \{[\s\S]{0,600}resolveChannelAccess\(axios, \{[\s\S]{0,200}status: intent\.type === "APPROVE_ACCESS_REQUEST" \? "approved" : "denied"/.test(nav));
 
   // H10 — the roster went stale.
   t("H10: REFRESH_VERSE_MEMBERS refreshes the roster",

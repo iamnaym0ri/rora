@@ -1105,6 +1105,11 @@ await test("[scheduler] start is idempotent, arms one boot sweep and one daily i
   assert.equal(repeats[0].ms, DAY);
   assert.equal(scheduler.isArmed(), true);
   await timers[0].fn();
+  // SR-TEST-INH-01 (turn 29): the boot timer starts the sweep (`void sweep()`),
+  // and since dfbf64d8 (1 Sep) the sweep first awaits the durable operator-pause
+  // read, so the list happens a tick later. Wait for it (bounded) instead of
+  // asserting before the sweep reaches the query.
+  for (let i = 0; i < 200 && calls.length === 0; i += 1) await new Promise((resolve) => setTimeout(resolve, 10));
   assert.deepEqual(calls, ["list"], "the boot sweep listed the bindings");
   scheduler.stop();
   assert.equal(repeats[0].cleared, true);
