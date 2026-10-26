@@ -1,0 +1,30 @@
+✔ room and channel reads compare every submitted field, including a leftover submitting operation (3.291ms)
+✔ room/channel retry reads first, resends exact payload once, and reads after a D conflict (1.6965ms)
+✔ failed status read, changed account and other Verse never resend (0.7117ms)
+✔ archive checks active list; invite creation lists without minting or recovering a secret (0.5266ms)
+✔ an archive still present in the active list is unconfirmed; empty DELETE body is not a match (0.4526ms)
+✔ report recovery distinguishes another actor and never asserts a content effect (0.6087ms)
+✔ report missing is a finished unknown outcome; unavailable 404 is not missing (0.3975ms)
+✔ report status-first explicit retry returns replay or conflict; remove effect stays partial (1.0778ms)
+✔ S2-15 decision null summary preserves the loaded target, status words never invent a role (0.5773ms)
+✔ real surface recovery settles legacy submitting row and uses scoped success copy (117.9077ms)
+✔ real surface legacy unsupported row has an explicit unconfirmed exit, never a false success (41.7773ms)
+✔ RC-REC-01 production recovery: own resolved (143.6221ms)
+✔ RC-REC-01 production recovery: own dismissed (45.0395ms)
+✔ RC-REC-01 production recovery: own final different note (26.5857ms)
+✔ RC-REC-01 production recovery: owner final (23.727ms)
+✔ RC-REC-01 production recovery: other final (25.2758ms)
+✔ RC-REC-01 production recovery: escalation matches (17.4117ms)
+✔ RC-REC-01 production recovery: review matches (18.0983ms)
+✔ RC-REC-01 production recovery: escalation different note (17.224ms)
+✔ RC-REC-01 production recovery: review different note (18.6176ms)
+✔ actor takes precedence when the deciding actor is also the owner; non-final status never attributes (0.4379ms)
+✔ SR-S214-01 exact server refusal is not saved, not an uncertain decision (2.1809ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 744.714

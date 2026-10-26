@@ -2,6 +2,8 @@
 
 ## Android
 
+**Current — 26 Oct S2-16 DESIGN GATE successor:** [report](stage2/android/cp-inc1-s2-16.md), [delta evidence](stage2/android/cp-inc1-s2-16-evidence/). Server55927c6a consumed; RC-REC-01 attribution and CP02-IOS-02 prototype composition corrected. 130/130 focused, freeze9603/9603. Device receipt appended before handoff; design gate pending. MAIN UI TOUCHED:none.
+
 **Current — 26 Oct recovery successor source checkpoint (CP03-FREEZE-03):** [report](stage2/android/cp-inc1-recovery.md), [proofs/freeze delta](stage2/android/cp-inc1-recovery-evidence/). Base33f64105; RC-S211-01..07 + C1-C4/R2 addressed at source, 119/119 focused, original callback negatives retained, both production mount sites and actual access-page recovery browser-proven. Freeze9602/9603 requires server reconciliation; no build/install or new phone evidence. A16 remains31c82d71 and DESIGN GATE stays pending. MAIN UI TOUCHED:none.
 
 **Previous — 26 Oct S2-11 successor client-round:** [source/fixture delta](stage2/android/cp-inc1-s2-11.md), [native receipt/current limits](stage2/android/cp-inc1-s2-11-device.md), [install receipt](stage2/android/cp-inc1-s2-11-device/android-install-receipt.json). Product2d8c2e7c/tree3ebecc58, serverd3a9cf4a, freeze9603,108tests/22browsercaptures carried. A16 ordinary31c82d71 installed, account30/journal/16storage/session/push preserved. Native fixture unknown/conflict/grant/refusal proof; ordinary R2 band absent but double outline reproduced, R4 end clearance12px. SR-EE2-02/03 server limits remain. iMac/server delta review and design gate pending; CP04–07 not started. MAIN UI TOUCHED:none.

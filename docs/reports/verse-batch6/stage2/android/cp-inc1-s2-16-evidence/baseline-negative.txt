@@ -1,0 +1,180 @@
+✖ RC-REC-01 production recovery: own resolved (117.6179ms)
+✖ RC-REC-01 production recovery: own dismissed (37.2403ms)
+✖ RC-REC-01 production recovery: own final different note (28.3978ms)
+✔ RC-REC-01 production recovery: owner final (24.0307ms)
+✔ RC-REC-01 production recovery: other final (28.3406ms)
+✖ RC-REC-01 production recovery: escalation matches (16.6421ms)
+✖ RC-REC-01 production recovery: review matches (19.2925ms)
+✖ RC-REC-01 production recovery: escalation different note (17.5723ms)
+✖ RC-REC-01 production recovery: review different note (20.3921ms)
+✖ actor takes precedence when the deciding actor is also the owner; non-final status never attributes (0.5526ms)
+✔ SR-S214-01 exact server refusal is not saved, not an uncertain decision (2.6965ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 3
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 674.6184
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.s2-16.test.mjs:9:37
+✖ RC-REC-01 production recovery: own resolved (117.6179ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Already resolved by someone else.'
+  - 'Already resolved by you.'
+                         ^
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.s2-16.test.mjs:29:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Already resolved by someone else.',
+    expected: 'Already resolved by you.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.s2-16.test.mjs:9:37
+✖ RC-REC-01 production recovery: own dismissed (37.2403ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Already dismissed by someone else.'
+  - 'Already dismissed by you.'
+                          ^
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.s2-16.test.mjs:29:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Already dismissed by someone else.',
+    expected: 'Already dismissed by you.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.s2-16.test.mjs:9:37
+✖ RC-REC-01 production recovery: own final different note (28.3978ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Already resolved by someone else. Your note has been kept.'
+  - 'Already resolved by you. Your note has been kept.'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.s2-16.test.mjs:27:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Already resolved by someone else. Your note has been kept.',
+    expected: 'Already resolved by you. Your note has been kept.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.s2-16.test.mjs:9:37
+✖ RC-REC-01 production recovery: escalation matches (16.6421ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Already escalated to the owner by someone else. Your note has been kept.'
+  - 'The report’s current decision is confirmed.'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.s2-16.test.mjs:27:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Already escalated to the owner by someone else. Your note has been kept.',
+    expected: 'The report’s current decision is confirmed.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.s2-16.test.mjs:9:37
+✖ RC-REC-01 production recovery: review matches (19.2925ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Already being reviewed by someone else. Your note has been kept.'
+  - 'The report’s current decision is confirmed.'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.s2-16.test.mjs:27:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Already being reviewed by someone else. Your note has been kept.',
+    expected: 'The report’s current decision is confirmed.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.s2-16.test.mjs:9:37
+✖ RC-REC-01 production recovery: escalation different note (17.5723ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Already escalated to the owner by someone else. Your note has been kept.'
+  - 'The report is now escalated to the owner. Your note has been kept.'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.s2-16.test.mjs:27:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Already escalated to the owner by someone else. Your note has been kept.',
+    expected: 'The report is now escalated to the owner. Your note has been kept.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.s2-16.test.mjs:9:37
+✖ RC-REC-01 production recovery: review different note (20.3921ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Already being reviewed by someone else. Your note has been kept.'
+  - 'The report is now being reviewed. Your note has been kept.'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.s2-16.test.mjs:27:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Already being reviewed by someone else. Your note has been kept.',
+    expected: 'The report is now being reviewed. Your note has been kept.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.s2-16.test.mjs:32:1
+✖ actor takes precedence when the deciding actor is also the owner; non-final status never attributes (0.5526ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Already resolved by the owner.'
+  - 'Already resolved by you.'
+                         ^
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.s2-16.test.mjs:33:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Already resolved by the owner.',
+    expected: 'Already resolved by you.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

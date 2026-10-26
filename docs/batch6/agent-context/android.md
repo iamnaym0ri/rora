@@ -4,7 +4,7 @@ Read first. Sole Android context; relay handoff supplies its exact publication c
 
 ## 1 RESUME HERE
 
-**26 Oct: RC-S211 recovery successor SOURCE CHECKPOINT. CP03-FREEZE-03 requires server reconciliation. DESIGN GATE NOT PASSED.**
+**26 Oct: S2-16 DESIGN GATE successor in progress. Server55927c6a merged; RC-REC-01 fixed; prototype field-reveal/edge/Verse route wired (CP02-IOS-02). 130/130, freeze9603/9603. Build/install next. Read cp-inc1-s2-16.md; older checkpoint below is superseded. DESIGN GATE NOT PASSED.**
 
 - Task android-address-contract, execution android-mvowzaw8-coe0i, input server#862 /56721f9e-a6d0-4257-98d3-cf726f673175. Branch android/verse-b6-s2 at C:/rw/main-b4. Base33f64105f47bd1da724fb3c9b5e4a4b1751d117a. Implementation/evidence9dd21b5768968eb12a123d697fefdbf6fab52c0e; finaldocspublicationcommit is in handoff; all work committed/pushed. Nine inherited untracked groups preserved; no other dirty files.
 - Read docs/reports/verse-batch6/stage2/android/cp-inc1-recovery.md and cp-inc1-recovery-evidence/. Product+fixture+source report ready; NO build/install attempted because freeze9602/9603. Publishing changes-required/contract-request bound to latest consumable serverad8a093df89cf2b45cce5ee623f1af63f8e9460d (#856). Review/S2-15 docs fetched80ce6ce44a1e76e17a187da12de7db65dbb845de;3/3 supplied hashes match. Backend on this client remainsd3a9cf4a. Do not merge all later server work just for the gate.

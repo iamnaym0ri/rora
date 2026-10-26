@@ -1,0 +1,9 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/commands/governanceContract.js src/commands/pages/ModerationReportsPage.jsx tests/fixtures/verse-cp02-prototype.jsx tests/fixtures/verse-cp02-recovery.jsx
+
+C:\rw\main-b4\rora-frontend\tests\fixtures\verse-cp02-prototype.jsx
+  123:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+  138:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+✖ 2 problems (0 errors, 2 warnings)
+

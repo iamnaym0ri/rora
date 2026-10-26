@@ -71,11 +71,12 @@ export default function ModerationReportsPage({ actor, initialPage = 'reports' }
     const pending = operation.current(), recovered = queue.data?.recovered;
     if (!busy && queue.state === 'ready' && pending && recovered && JSON.stringify(recovered.pending) === JSON.stringify(pending)) {
       const row = recovered.row;
-      const confirmed = String(row?.resolved_by) === String(userId) && row?.status === pending.status && (row.resolution_note || '').trim() === (pending.resolution_note || '');
+      const final = ['resolved', 'dismissed'].includes(row?.status);
+      const confirmed = (!final || String(row?.resolved_by) === String(userId)) && row?.status === pending.status && (row.resolution_note || '').trim() === (pending.resolution_note || '');
       const message = recovered.missing ? 'This report is no longer available. Your note has been kept.'
         : confirmed ? 'The report’s current decision is confirmed.'
           : row.status === pending.fromStatus ? 'The decision was not applied. Review the report before trying again.'
-            : `${reportStatusMessage(row, { ownerId: rawPayload?.verse?.owner_user_id })} Your note has been kept.`;
+            : `${reportStatusMessage(row, { actorId: userId, ownerId: rawPayload?.verse?.owner_user_id })} Your note has been kept.`;
       void operation.settle().then(ok => { if (ok && operation.live()) {
         setNotice(message);
         if (confirmed) setNotes(prior => { const next = { ...prior }; delete next[pending.id]; return next; });

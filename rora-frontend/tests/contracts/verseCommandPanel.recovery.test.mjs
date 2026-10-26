@@ -101,8 +101,8 @@ test('S2-15 decision null summary preserves the loaded target, status words neve
   const loaded = { id: 1, target_summary: { kind: 'resource', title: 'Reading notes' } };
   const result = mergeReportDecision(loaded, { id: 1, status: 'resolved', target_summary: null });
   assert.deepEqual(result.target_summary, loaded.target_summary);
-  assert.equal(reportStatusMessage({ status: 'reviewing', resolved_by: 3 }), 'Already being reviewed by someone else.');
-  assert.equal(reportStatusMessage({ status: 'escalated', resolved_by: 3 }), 'Already escalated to the owner by someone else.');
+  assert.equal(reportStatusMessage({ status: 'reviewing', resolved_by: 3 }), 'The report is now being reviewed.');
+  assert.equal(reportStatusMessage({ status: 'escalated', resolved_by: 3 }), 'The report is now escalated to the owner.');
   assert.match(reportChangeResult(1, { error: { response: { status: 409, data: { code: 'REVISION_CONFLICT', report: { id: 1, status: 'resolved' } } } } }).outcome.message, /someone else/);
 });
 

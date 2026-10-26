@@ -1,0 +1,14 @@
+{
+  "provenance": "Synthetic RC-REC-01 cases, S2-16 at server 55927c6af32018e247810784ec0489f082b8b906. Actor 30; owner 28. Not captured live data.",
+  "cases": [
+    {"name":"own resolved", "status":"resolved", "resolved_by":30, "note":"Original", "confirmed":true, "message":"Already resolved by you."},
+    {"name":"own dismissed", "status":"dismissed", "resolved_by":30, "note":"Original", "confirmed":true, "message":"Already dismissed by you."},
+    {"name":"own final different note", "status":"resolved", "resolved_by":30, "note":"Changed later", "confirmed":false, "message":"Already resolved by you."},
+    {"name":"owner final", "status":"resolved", "resolved_by":28, "note":"Original", "confirmed":false, "message":"Already resolved by the owner."},
+    {"name":"other final", "status":"dismissed", "resolved_by":29, "note":"Original", "confirmed":false, "message":"Already dismissed by someone else."},
+    {"name":"escalation matches", "status":"escalated", "resolved_by":null, "note":"Original", "confirmed":true, "message":"The report is now escalated to the owner."},
+    {"name":"review matches", "status":"reviewing", "resolved_by":null, "note":"Original", "confirmed":true, "message":"The report is now being reviewed."},
+    {"name":"escalation different note", "status":"escalated", "resolved_by":null, "note":"Changed later", "confirmed":false, "message":"The report is now escalated to the owner."},
+    {"name":"review different note", "status":"reviewing", "resolved_by":null, "note":"Changed later", "confirmed":false, "message":"The report is now being reviewed."}
+  ]
+}

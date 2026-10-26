@@ -131,9 +131,13 @@ export function reportChangePayload(report, { status, note, resolutionAction } =
 
 // Keep the projected report local to the page, separate from the safe receipt.
 // A replay describes the report only. It never proves a target effect.
-export function reportStatusMessage(report, { ownerId } = {}) {
+export function reportStatusMessage(report, { ownerId, actorId } = {}) {
   const status = { resolved: 'resolved', dismissed: 'dismissed', escalated: 'escalated to the owner', reviewing: 'being reviewed' }[report?.status] || 'updated';
-  const person = ownerId != null && String(report?.resolved_by) === String(ownerId) ? 'the owner' : 'someone else';
+  // S2-16: only final decisions project their author. A matching non-final
+  // status can confirm the value, but cannot identify who changed it.
+  if (!['resolved', 'dismissed'].includes(report?.status)) return `The report is now ${status}.`;
+  const person = actorId != null && String(report?.resolved_by) === String(actorId) ? 'you'
+    : ownerId != null && String(report?.resolved_by) === String(ownerId) ? 'the owner' : 'someone else';
   return `Already ${status} by ${person}.`;
 }
 

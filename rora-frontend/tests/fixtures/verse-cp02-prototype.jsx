@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ChevronLeft, Terminal } from 'lucide-react';
 import { AuthContext } from '../../src/authContext.js';
@@ -21,7 +21,9 @@ import rankRefusal from './verse-cp-v1/fixtures/members.refused.rank.json';
 import narrowing from './verse-cp-v1/fixtures/resources.refused.narrowing.json';
 import health from './verse-cp-s2-8/health.summary.stale.json';
 import outage from './verse-cp-s2-8/health.summary.outage.json';
-import { registerNativeDismiss, dismissNativeTop } from '../../src/platform/backStack.js';
+import { registerNativeDismiss, dismissNativeTop, nativeBackGoesBack } from '../../src/platform/backStack.js';
+import useVerseFieldReveal from '../../src/platform/useVerseFieldReveal.js';
+import { useSwipeBack } from '../../src/main/mobile/swipeGestures.js';
 import { App } from '@capacitor/app';
 import useKeyboardInset from '../../src/main/mobile/useKeyboardInset.js';
 import './verse-cp02-prototype.css';
@@ -29,7 +31,7 @@ import { FixtureReportDecision, FixtureGrantRecovery } from './verse-cp02-govern
 import { canDecideReport, mergeReportDecision, reportStatusMessage } from '../../src/commands/governanceContract.js';
 import { resolveVerseActor } from '../../src/commands/verseAuthority.js';
 import ChannelAccessPage from '../../src/commands/pages/ChannelAccessPage.jsx';
-import { FixtureControlRecovery } from './verse-cp02-recovery.jsx';
+import { FixtureControlRecovery, FixtureReportRecovery } from './verse-cp02-recovery.jsx';
 import conflict from './verse-cp-s2-11/reports.refused.decided-elsewhere.json';
 import revoked from './verse-cp-s2-11/access.grant.status-revoked.json';
 import grantUnavailable from './verse-cp-s2-11/access.grant.status-unavailable.json';
@@ -47,6 +49,10 @@ const roleProjection = { ...rolesEnvelope.body, roles: [...rolesEnvelope.body.ro
 
 axios.defaults.adapter = async config => {
   const reportRoute = /^\/verses\/71\/moderation\/reports\/\d+$/.test(config.url);
+  if (config.url === '/verses/71/moderation/reports' && config.method === 'get') {
+    proof.requests.push({ method: config.method, url: config.url });
+    return { status: 200, data: { available: true, reports: [], nextCursor: null }, config };
+  }
   const roomRoute = config.url === '/verses/71/rooms';
   const grantRoute = config.url === '/verses/71/channels/1004/grants/11';
   if (!config.url.startsWith('/__cp02/') && !reportRoute && !grantRoute && !roomRoute) { proof.blocked.push(config.url); throw new Error('No fixture route'); }
@@ -62,9 +68,9 @@ axios.defaults.adapter = async config => {
   }
   if (reportRoute) {
     const id = Number(config.url.split('/').at(-1));
-    const current = stored.decisions?.[id] || reports.body.reports.find(item => item.id === id);
+    const current = stored.recoveryReport || stored.decisions?.[id] || reports.body.reports.find(item => item.id === id);
     const decided = { ...current, status: 'resolved', resolved_by: 999071, resolution_note: body?.resolution_note || null };
-    if (config.method === 'get') return { status: 200, data: { report: current }, config };
+    if (config.method === 'get') return { status: 200, data: { available: true, report: current }, config };
     if (selectedVariant === 'conflict') {
       stored.decisions = { ...stored.decisions, [id]: conflict.body.report };
       throw Object.assign(new Error('Fixture concurrent decision'), { response: { status: conflict.status, data: structuredClone(conflict.body) } });
@@ -145,6 +151,9 @@ function Prototype() {
   const scroll = useRef(null);
   const viewport = useRef(null);
   const { keyboardOpen } = useKeyboardInset({ targetRef: viewport });
+  useVerseFieldReveal(viewport, true);
+  const swipePage = useCallback(() => nativeBackGoesBack() ? viewport.current : null, []);
+  useSwipeBack({ enabled: true, element: swipePage, onBack: dismissNativeTop, stays: () => true });
   const page = stack.at(-1).page;
   selectedVariant = variant;
   fixtureScope = `${recipe}:${tier}:${variant}`;
@@ -168,11 +177,13 @@ function Prototype() {
   }, [stack]);
   const backRef = useRef(back);
   backRef.current = back;
+  const homeRef = useRef(false);
+  homeRef.current = page === 'overview' && !discard;
   useEffect(() => {
     const key = event => { if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('[aria-modal="true"]')) backRef.current(); };
     document.addEventListener('keydown', key); return () => document.removeEventListener('keydown', key);
   }, []);
-  useEffect(() => registerNativeDismiss(() => backRef.current()), []);
+  useEffect(() => registerNativeDismiss(() => backRef.current(), () => homeRef.current), []);
   useEffect(() => { const listener = App.addListener('backButton', () => { dismissNativeTop(); }); return () => { void listener.then(handle => handle.remove()); }; }, []);
   const reset = setter => event => { setter(event.target.value); setStack([{ page: 'overview' }]); setResult(null); setDraft(false); };
   const list = variant === 'empty' ? [] : Array.from({ length: variant === 'dense' ? 35 : members.body.members.length }, (_, i) => ({ ...members.body.members[i % members.body.members.length], id: variant === 'dense' ? i + 100 : members.body.members[i].id, display_name: `${peopleNames[i % peopleNames.length]}${i >= peopleNames.length ? ` ${['Evans', 'Diaz', 'Park', 'Wong'][Math.floor(i / peopleNames.length) - 1]}` : ''}`, role: i === 0 ? 'owner' : i === 1 ? 'mod' : 'member' }));
@@ -182,14 +193,17 @@ function Prototype() {
   const title = { overview: operator ? 'Overview' : 'About', members: 'Members', member: personName, role: 'Edit role', reports: 'Reports', report: 'Review report', resource: 'Reading notes', resources: words.resources, edit: 'Edit resource', health: 'Health', technical: 'Technical details', about: 'About', reportForm: 'Report a concern', appearance: 'Appearance in Rora', accessProduction: 'Channel access recovery', access: 'Channel access', recovery: 'Operation recovery' }[page];
   return <AuthContext.Provider value={{ user: { id: 999071 } }}><VerseContext.Provider value={{ verseId: 71, userId: 999071, routeState: {}, recipeState: {},
     refreshRecipeState: async () => ({ access_requests: [], channel_grants: stored.grant?.status === 'revoked' ? [] : [{ id: 1, channelId: 1004, userId: 11, member: { displayName: 'Jordan' } }] }),
-    verseRooms: [{ channels: [{ id: 1004, name: 'Field notes' }] }], rawPayload: {}, verseManifest: {}, emitIntent: async () => null }}>
+    verseRooms: [{ channels: [{ id: 1004, name: 'Field notes' }] }], rawPayload: { verse: { owner_user_id: 28 } }, verseManifest: {}, emitIntent: async () => null }}>
     <div className="cp-review-controls"><details><summary>Prototype review controls</summary>
       <label>Recipe<select value={recipe} onChange={reset(setRecipe)}>{Object.keys(names).map(key => <option key={key} value={key}>{key}</option>)}</select></label>
       <label>Access<select value={tier} onChange={reset(setTier)}>{['owner','moderator','member','visitor'].map(key => <option key={key}>{key}</option>)}</select></label>
+      <label>Task<select aria-label="Review task" value={page} onChange={event => { setStack([{ page: 'overview' }, { page: event.target.value }]); setDraft(false); setDiscard(false); }}>
+        {['overview','role','report','recovery','reportRecovery','health','accessProduction'].map(key => <option key={key}>{key}</option>)}
+      </select></label>
       <label>Sample<select value={variant} onChange={reset(setVariant)}>{['normal','dense','empty','long','large130','large200','denied','unavailable','unknown','rateLimited','pendingUnavailable','outage','conflict','resolveOnly','reviewOnly','retry','submitting','embedded'].map(key => <option key={key}>{key}</option>)}</select></label>
       <p>Isolated design fixture. No account or network writes. The report decision and role editor are synthetic contract examples.</p>
     </details></div>
-    <main className="cp-prototype" ref={viewport} data-recipe={recipe} data-variant={variant} data-keyboard={keyboardOpen} style={{ fontSize: variant === 'large200' ? '32px' : variant === 'large130' ? '20.8px' : '16px' }}>
+    <main className="cp-prototype rora-verse-runtime" ref={viewport} data-recipe={recipe} data-variant={variant} data-keyboard={keyboardOpen} style={{ fontSize: variant === 'large200' ? '32px' : variant === 'large130' ? '20.8px' : '16px' }}>
       <div className="cp-prototype-shell"><button type="button" aria-label="Back to previous page" onClick={back}><ChevronLeft size={23} /></button><strong>Command Panel</strong><span className="cp-prototype-command" aria-label="Command Panel open"><Terminal size={21} /></span></div>
       <div className="cp-prototype-body" ref={scroll}>
         <p className="cp-prototype-verse">{names[recipe]}</p>
@@ -201,6 +215,7 @@ function Prototype() {
           {page === 'reports' && <Group title="Open reports">{variant === 'empty' ? <State state="empty" title="No open reports">New concerns will appear here.</State> : reports.body.reports.map(item => <Row key={item.id} label={reportTargetLabel(item.target_summary)} value={stored.reportId === item.id ? 'Resolved' : 'Needs a decision'} description="Reported by a member" data-target={`report-${item.id}`} onOpen={() => { setReport(stored.confirmedDecisions?.[item.id] || item); go('report'); }} />)}</Group>}
           {page === 'accessProduction' && <ChannelAccessPage ctx={{ verseId: 71, isOwner: true }} />}
           {page === 'recovery' && <FixtureControlRecovery variant={variant} />}
+          {page === 'reportRecovery' && <FixtureReportRecovery />}
           {page === 'access' && tier === 'owner' && <FixtureGrantRecovery scope={fixtureScope} />}
           {page === 'report' && <><Group title="Concern"><Row label="Reported content" value={reportTargetLabel(report.target_summary)} /><Row label="Reason" value={reasonLabels[report.reason] || 'Concern'} description={report.details || 'No additional details were supplied.'} /></Group>{result?.finished || stored.confirmedDecisions?.[report.id] ? <><State state="confirmed" title={(result?.conflict || stored.conflicts?.[report.id]) ? reportStatusMessage(report) : (result?.outcome?.message || 'Report decision saved.')}>{report.resolution_note && <span>{result?.conflict || stored.conflicts?.[report.id] ? "Their note: " : "Decision note: "}{report.resolution_note}</span>}</State><button type="button" onClick={back}>Return to Reports</button></> : <FixtureReportDecision report={report} scope={fixtureScope} allowed={canDecideReport(reportActor)} reviewOnly={variant === 'reviewOnly'} onDirtyChange={setDraft} onFinished={answer => { answer = { ...answer, report: mergeReportDecision(report, answer.report) }; stored.reportId = report.id; stored.confirmedDecisions = { ...stored.confirmedDecisions, [report.id]: answer.report }; stored.conflicts = { ...stored.conflicts, [report.id]: answer.conflict }; setReport(answer.report); setDraft(false); setResult(answer); }} />}</>}
           {page === 'resources' && <><Group title={words.resources}>{variant === 'empty' ? <State state="empty" title="Nothing shared yet">Add a link, note or file when you have something to share.</State> : action(stored.resource?.title || 'Reading notes', 'resource', stored.visibility === 'public' ? 'Visible to: anyone with the link' : 'Visible to: members', 'A file in the shared library')}</Group><Group title="Your uploads awaiting review">{variant === 'pendingUnavailable' ? <State state="error" title="Your uploads being checked couldn’t be loaded" onRetry={() => setVariant('normal')}>The shared library is still available.</State> : pending.body.pendingMine.map(item => <Row key={item.id} label={item.title.replace(/^Held.*/, 'Autumn reading list.pdf')} value="Awaiting review by a person" description="Others can’t see this file yet." />)}</Group><p>Work images and Verse artwork are managed where they are used.</p>{action('Appearance in Rora','appearance','Verse artwork')}</>}
@@ -219,6 +234,8 @@ function Prototype() {
 }
 // Synthetic account boundary on the isolated fixture origin only. Ordinary builds exclude this entry.
 void recoveryReady.then(async () => { nativeSessionBoundary.reset(999071, { reason: 'session_start' });
+  // Use the native Verse route policy (including iOS outer-scroll hold).
+  if (!location.pathname.startsWith('/verse/')) history.replaceState(history.state, '', `/verse/71${location.search}`);
   const params = new URLSearchParams(location.search);
   if (params.get('page') === 'accessProduction') proof.failNextGrantRead = true;
   if (params.get('page') === 'recovery' && params.get('variant') === 'submitting') {

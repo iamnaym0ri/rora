@@ -1,0 +1,201 @@
+{
+  "checks": [
+    {
+      "sample": "own resolved",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports/1"
+        }
+      ],
+      "operations": [],
+      "blocked": []
+    },
+    {
+      "sample": "own dismissed",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports/1"
+        }
+      ],
+      "operations": [],
+      "blocked": []
+    },
+    {
+      "sample": "own final different note",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports/1"
+        }
+      ],
+      "operations": [],
+      "blocked": []
+    },
+    {
+      "sample": "owner final",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports/1"
+        }
+      ],
+      "operations": [],
+      "blocked": []
+    },
+    {
+      "sample": "other final",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports/1"
+        }
+      ],
+      "operations": [],
+      "blocked": []
+    },
+    {
+      "sample": "escalation matches",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports/1"
+        }
+      ],
+      "operations": [],
+      "blocked": []
+    },
+    {
+      "sample": "review matches",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports/1"
+        }
+      ],
+      "operations": [],
+      "blocked": []
+    },
+    {
+      "sample": "escalation different note",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports/1"
+        }
+      ],
+      "operations": [],
+      "blocked": []
+    },
+    {
+      "sample": "review different note",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports/1"
+        }
+      ],
+      "operations": [],
+      "blocked": []
+    },
+    {
+      "recipe": "reader",
+      "kind": "simulated-keyboard-resize-no-typing",
+      "top": 430.1875,
+      "bottom": 500.1875,
+      "scrollBottom": 508,
+      "outer": 0
+    },
+    {
+      "recipe": "hub",
+      "kind": "simulated-keyboard-resize-no-typing",
+      "top": 430.1875,
+      "bottom": 500.1875,
+      "scrollBottom": 508,
+      "outer": 0
+    },
+    {
+      "recipe": "showcase",
+      "kind": "simulated-keyboard-resize-no-typing",
+      "top": 430.1875,
+      "bottom": 500.1875,
+      "scrollBottom": 508,
+      "outer": 0
+    }
+  ],
+  "errors": [],
+  "external": []
+}
