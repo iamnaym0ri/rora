@@ -1047,6 +1047,59 @@ The owner's Danger zone and a member's Leave use the existing routes. Each was p
 
 Restore belongs in the panel's Danger zone (O6), not only in Main. Leave stays separate from Exit (UX-ALL-LIFE-03).
 
+#### C6-S2-RES-OPS Settling a lost answer (CP05-RECOVERY-01; S2-22)
+
+**The rule** is the same as C6-S2-RS for every write in this family. When an answer is lost (`uncertain`), the client reads first, and resends only what the read proves is safe to resend. It never blind-resends a create.
+
+**Resource create (text, link, upload) gets an operation key, because no read can settle it.** A title isn't unique, and the item may be held, refused or still in flight.
+
+- **Request:** `POST /verses/:id/resources` may carry `Idempotency-Key: <uuid>` (B5's header). The key is journaled with the draft before the first send.
+- **Fingerprint:** the server takes the body, plus the file's name, type, size and sha256. It stores the key and a keyed digest of that fingerprint on the row (migration #5). The key is unique per Verse and creator.
+- **Lookup order:** the server looks the key up **before** any storage write.
+- **Answers:**
+
+| Case | Answer | C6-S2-RS |
+|---|---|---|
+| The same key and the same request, already committed | `200 {ok, replayed:true, resource, permissions, links, changedScopes:[], outcome:{state:"completed", applied:["resource_created"]}}`, plus `pending:true, _moderation` if it is held. **Nothing is uploaded or written again** (`resources.create.replayed`) | confirmed / pending_review |
+| The same key with a different body or file | `409 {code:"idempotency_conflict"}`, nothing written (`resources.create.idempotency-conflict`). Recover the original; don't resend | refused_invalid |
+| The same key, committed then removed | `409 {code:"operation_committed_unavailable", details:{committed:true, resourceId}}` (409, not B5's 410, which C6-S2-RS reads as uncertain) | refused_invalid |
+| A key that isn't a UUID | **ignored**: an unkeyed create, exactly as before (`resources.create.legacy-key`). Since `6beda348`, the shared client has added `Idempotency-Key` to every multipart request, and where `crypto.randomUUID` is missing that key is `client-<time>-<hex>`. Refusing it would break uploads that work today | confirmed |
+| A keyed create before migration #5 is applied | `503 {code:"reliable_operation_unavailable"}`, **before any write**. Today's client keys every multipart upload (above), so **without #5 every resource upload is refused**: #5 must precede the API | unavailable |
+| Two sends of one key racing | one row. The loser's uploaded object is deleted, and it answers the replay (I-PG P11) | confirmed |
+
+- **No key:** the request is unchanged from today (class N: unconfirmed; check the library).
+- **Adoption:** set the header explicitly, with a UUID journaled with the draft. The axios interceptor keeps an explicit key, but its automatic key is per `FormData` object, so a rebuilt form gets a new key and isn't a replay.
+- **The settlement read** refuses a malformed id: `400 invalid_operation_identity`.
+
+**The settlement read:** `GET /verses/:id/resources/operations/:operationId` returns the creator's own operation:
+- `{state:"committed", resource, _moderation?}` (`resources.operation.committed`);
+- `{state:"not_found"}` (`resources.operation.not-found`): nothing committed. Resend **the same key and the same payload**. For a file, that's only while its bytes are still held; otherwise discard with the draft kept;
+- `{state:"committed_removed", resourceId}`.
+
+Another person's key reads `not_found`: it is never theirs to see. The usual Verse access gate applies first.
+
+**Every other write in the family settles with a read, so it needs no key:**
+
+| Write | Settling read | Resend |
+|---|---|---|
+| Remove (`DELETE …/resources/:id`) | `GET …/resources/:id` (the owner): status `deleted` | Safe: a repeat answers `200 {replayed:true, resource, removal}`. The row isn't rewritten, `deleted_at` is unchanged, no event is emitted, and byte cleanup reruns only if it isn't complete (`resources.delete.replayed`) |
+| Archive (`POST …/archive`) | the detail's `status:"archived"` | Safe: a repeat answers `{replayed:true, resource}` with no write |
+| Restore an item (`PATCH {status:"active"}`) | the detail's `status:"active"` | Safe: the same value is written again (the outcome is the same; it isn't a replay) |
+| Visual upload (`POST …/design/visuals`) | `GET …/design/visuals` `pending.<slot>` / the live URL | A resend supersedes the earlier pending image (class U, U8). That is never a duplicate, and the latest one decides |
+| Visual position (`PATCH …/position`) | `GET …/design/visuals` | Idempotent (with `expectedUrl`) |
+| Archive or restore a Verse | `GET /verses/archived` / the Verse | Safe: `changed:false` with nothing written (A9, `lifecycle.restore.unchanged`) |
+| Leave | none needed | Safe: a resend answers `400 VERSE_ALREADY_LEFT` (settled: left), or 200 |
+
+**Proof:** I-PG resource integrity **P11** on postgres:17 covers:
+- the 503 before #5, with no write; #5 applying twice;
+- the keyed create, its replay with no write, and the conflict;
+- the settlement read (committed, `not_found`, and another user's `not_found`);
+- the two-way race, which commits one row;
+- archive and remove repeated with no write;
+- `committed_removed` and the 409 on resend.
+
+The fixtures come from the real controller (`verseB6S2ContractFixtures`). In that test, a keyed PNG sent twice uploads once, and a PNG sent twice under a non-UUID key uploads twice (unkeyed, as before).
+
 #### C6-S2-DESIGN-VISUALS fixtures (S2-20)
 
 The design-visual answers (contract: C6-S2-POS and its URL form, S2-13) were captured from the real handler on a disposable database (`verseB6S2DesignVisualUploadPgProof` UF):
@@ -1083,6 +1136,7 @@ Media references are scrubbed to `<media reference>`. The hero and background sl
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-22 | 2026-10-26 | `961b472f` (`server/verse-b6-s2`; with `9587e45a`) | Revision 2 turn 26 (android #909/#911, CP05-RECOVERY-01): **C6-S2-RES-OPS**. The resource create accepts an optional UUID `Idempotency-Key` (replay, `409 idempotency_conflict`, `409 operation_committed_unavailable`, `503 reliable_operation_unavailable` before migration #5). A non-UUID key (the shared client's automatic multipart fallback) is ignored, so today's uploads are unchanged. New settlement read `GET …/resources/operations/:operationId`. A repeated remove or archive is a replay with no write (additive). Migration #5 is written and proven (P11), not applied. Also: the command freeze reconciled with `6992502c` (CP03-FREEZE-05), and Phase 6 reads the owner-gated Danger zone (CP05-PHASE6-01) |
 | S2-21 | 2026-10-26 | `471d20c6` (`server/verse-b6-s2`) | Revision 2 turn 25 (the CP-05 server-source): C6-S2-PACKS, the Verse Starter Kit is Channel Hub's (SR-PACK-GENERIC-01, O10); C6-S2-LIFE, Leave again carries `code:"VERSE_ALREADY_LEFT"` (SR-LIFE-CODE-01, additive); D links for CP-04 access decisions and Verse-target reports (panel-writes X, V). With S2-20, first published in this source |
 | S2-20 | 2026-10-26 | `3c279eef` (`server/verse-b6-s2`) | Revision 2 turn 23 (CP-05 readiness; iMac #897): C6-S2-RES-LIFE (restore = PATCH status active), C6-S2-PACKS (O10: compatible packs only; library_only no longer imports another recipe's kit; `withheldIncompatible`), C6-S2-SVC-OFFER (S11/O1: add-ons only where the panel declares their section; `409 SERVICE_NOT_OFFERED`), C6-S2-LIFE (archive/restore/leave fixtures from postgres:17), C6-S2-DESIGN-VISUALS fixtures. Map: `stage2/server/cp05-contract-map.md` |
 | S2-19 | 2026-10-26 | `478c6674` (`server/verse-b6-s2`) | Revision 2 turn 21 (SR-ROLES-CAS-01; published in the CP-04 server-source of turn 22, android adopts it in the CP-04 round): C6-S2-GOV-ROLES gains `rolesRevision` and the optional `expectedRolesRevision` (409 `REVISION_CONFLICT`, nothing written; additive). Migration #2 amended before any application (`p_expected_roles`, checked under the row lock; re-hashed). Fixture `roles.refused.revision-conflict`; `roles.removed.confirmed` gains `rolesRevision` |

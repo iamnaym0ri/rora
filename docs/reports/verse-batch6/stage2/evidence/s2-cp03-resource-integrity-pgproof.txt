@@ -160,3 +160,72 @@ PASS  P9 the same report again is the open duplicate: one row  [{"duplicate":tru
 PASS  P10 the moderator resolves with remove_target: the report reads back resolved, the resource removed, and it leaves the member's list  [{"rows":{"report_status":"resolved","resource_status":"removed"}}]
 PASS  P10 the same decision with restore_target: replayed for the report (no new action row), and the resource reads back clean  [{"replayed":true,"status":"clean","actionsBefore":2,"actionsAfter":2}]
 VERSE-B6S2 CP-03 resource integrity pgproof: 53/53 passed
+
+== turn 26 (26 Oct 2026, exec server-mvpphxt6-7jn98, code 9587e45a): P11 operation identity (migration #5)
+PASS  P1 metadata is NOT NULL with default '{}'  [{"is_nullable":"NO","column_default":"'{}'::jsonb"}]
+PASS  P1 a NULL metadata insert is refused (23502)
+PASS  P2 the service guards exactly these authorities
+PASS  P2 NOT (metadata @> {authority}) keeps exactly the library rows  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000007]
+PASS  P2 control: metadata->>'authority' NOT IN (…) also drops every library row (the NULL trap)  [0 rows]
+PASS  P3 owner's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 moderator's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 member's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 every library list statement carries the exclusion in SQL (not only a post-filter)  [6/6 list statements with NOT (metadata @> …)]
+PASS  P4 showcase work image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P5 public → members refused with no write  [RESOURCE_VISIBILITY_NARROWING_REFUSED writes=0]
+PASS  P5 public → owner_only refused with no write  [RESOURCE_VISIBILITY_NARROWING_REFUSED writes=0]
+PASS  P6 an ordinary edit saves
+PASS  P6 an ordinary delete soft-deletes and claims its purge  [[{"kind":"resource","id":"00000000-0000-4000-8000-000000000003"}]]
+PASS  P6 a text resource changes visibility freely
+PASS  P7 a link resource is created: the row reads back, and a member's fresh list shows it  [{"title":"Visitor guide","url":"https://example.org/guide","visibility":"members","status":"active","moderation_status":"clean","created_by_user_i
+PASS  P7 a custom role holding verse.resources.manage creates and edits (S2-7)  [{}]
+PASS  P7 a plain member and a holder of an undefined role are refused 403, with no write statement  [FORBIDDEN/FORBIDDEN writes=0]
+PASS  P8 a member can't archive: 403, no write statement  [FORBIDDEN]
+PASS  P8 the owner archives: the row reads back archived and is gone from the member's fresh list  [{"status":"archived"}]
+PASS  P8b a member can't restore: 403, no write statement  [FORBIDDEN]
+PASS  P8b the owner restores (PATCH status active): the row reads back active, archived_at cleared, and is back in the member's fresh list  [{"row":{"status":"active","archived_at":null}}]
+PASS  P9 a member reports a visible resource: the report reads back open on that resource, with a 'created' action carrying its snapshot title  [{"row":{"id":1,"target_type":"resource","message_id":"00000000-0000-4000-8000-000000000001","st
+PASS  P9 the same report again is the open duplicate: one row  [{"duplicate":true,"reportCount":1}]
+PASS  P10 the moderator resolves with remove_target: the report reads back resolved, the resource removed, and it leaves the member's list  [{"rows":{"report_status":"resolved","resource_status":"removed"}}]
+PASS  P10 the same decision with restore_target: replayed for the report (no new action row), and the resource reads back clean  [{"replayed":true,"status":"clean","actionsBefore":2,"actionsAfter":2}]
+PASS  P11 before migration #5: a keyed create is 503 reliable_operation_unavailable, with no write statement  [reliable_operation_unavailable writes=0]
+PASS  P11 migration #5 applies twice: two nullable columns and a UNIQUE partial index on (verse_id, created_by_user_id, client_operation_id)  [{"cols":[{"column_name":"client_operation_id","is_nullable":"YES"},{"column_name":"client_request
+PASS  P11 a keyed create commits: one row carries the key  [{"rows":[{"id":"9be5ba9b-3549-4b04-9e1a-f7e8f060dab9","status":"active","client_operation_id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01"}]}]
+PASS  P11 the same key and payload again: `replayed` with the same resource; no write statement; still one row  [{"replayed":true,"writes":0}]
+PASS  P11 the same key with a different payload: 409 idempotency_conflict, no write  [idempotency_conflict writes=0]
+PASS  P11 the settlement read: committed with the resource; an unknown key is not_found; another person reading this key gets not_found  [{"settled":"committed","notFound":"not_found","others":"not_found"}]
+PASS  P11 two concurrent sends of one operation commit ONE row; both answers name it (one replayed)  [{"rows":1,"answers":[[true,null,null],[true,true,null]]}]
+PASS  P11 archiving an archived item is `replayed`: no write statement, archived_at unchanged  [{"replayed":true,"writes":0}]
+PASS  P11 removing a removed item is `replayed`: the row isn't rewritten (deleted_at unchanged), the removal is answered again  [{"replayed":true,"removal":{"state":"removed_from_library","resourceRow":"soft_deleted","storedBytes":"cleanup_
+PASS  P11 a removed item's operation reads committed_removed, and its resend is 409 operation_committed_unavailable (committed: true)  [{"read":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed_removed","resourceId":"9be5ba9b-
+VERSE-B6S2 CP-03 resource integrity pgproof: 65/65 passed
+re-run at 961b472f (a non-UUID key ignored on create): VERSE-B6S2 CP-03 resource integrity pgproof: 65/65 passed

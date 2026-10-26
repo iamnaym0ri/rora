@@ -1,0 +1,59 @@
+VERSE-B6S2 r2 server turn 26 (26 Oct 2026), exec server-mvpphxt6-7jn98: test record
+Server commits: 188186c5 (freeze + Phase 6), 9587e45a (recovery contract, migration #5), 961b472f (a non-UUID key is ignored), then docs. Base 000327ca (turn 25 source).
+Android input: #909 (rebound #911), client 6992502cb33135aa6688c98e70d382483ca026fe (product 727e5d6c) on 3c2f9194 + 000327ca.
+Placeholder env; postgres:17 (disposable). No production access, no deploy, no env change.
+
+== 1. CP03-FREEZE-05: freeze reconciled with 6992502c (git archive of the client + this backend/shared)
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+20 values applied (13 comparisons), 0 line-key changes; regenerate.mjs ran in the scratch tree only, nothing regenerated wholesale:
+  11 showcase:add-material destination fields (OPEN_COMMAND_PANEL {initialSection, resourceAction}, embeddedSection resources, Resources shapes/components, confirmDestructive RESOURCE_ARCHIVE/DELETE/DETACH, inlineError+busy, terminalAuthority client-only); capability and role states unchanged
+  1 panel HTTP: sheets.commandPanel.http.direct + GET /verses/archived, PATCH /verses/:x/design/visuals/position, POST /verses/:x/restore
+  1 resource helper inventory: embedded.resources.http.viaImportedHelper + notifyResourceChanged, resourceChangeMatches, resourceRemovalMessage, useCommandOperation, useCommandPageBack
+Command freeze scanner contract: 24 passed, 0 failed
+
+== 2. CP05-PHASE6-01: Phase 6 reads the owner-gated CommandVerseLifecyclePage
+on 6992502c: Command Panel Phase 6 contract — 39/39 passed
+on 3c2f9194: Command Panel Phase 6 contract — 39/39 passed
+negative controls inside the archive check (all must be false): gate removed; gate moved after the render; the read opened to everyone
+member label: ["You & this Verse","Resources"] (O4) or the earlier "Your resources"
+
+== 3. Other source contracts on 6992502c (inherited only)
+Command Panel execution contract (Phase 0) — 146/150 passed (4 inherited: registry APPROVE/DENY arm, attention auto-dismiss, H09 x2)
+Command Panel Phase 4: 17/18 non-fatal (storedBytes, inherited)
+Interpretation layer: 35/36 (inherited)
+Command Panel Phase 8 contract — 408/408 passed
+Verse authority matrix (fast) — 6/6; client/server parity — 7/7
+
+== 4. CP05-RECOVERY-01: resource integrity I-PG (postgres:17), P11 new
+VERSE-B6S2 CP-03 resource integrity pgproof: 65/65 passed (was 55/55; P11 adds 10); again 65/65 at 961b472f
+PASS  P11 before migration #5: a keyed create is 503 reliable_operation_unavailable, with no write statement  [reliable_operation_unavailable writes=0]
+PASS  P11 migration #5 applies twice: two nullable columns and a UNIQUE partial index on (verse_id, created_by_user_id, client_operation_id)  [{"cols":[{"column_name":"client_operation_id","is_nullable":"YES"},{"column_n
+PASS  P11 a keyed create commits: one row carries the key  [{"rows":[{"id":"9be5ba9b-3549-4b04-9e1a-f7e8f060dab9","status":"active","client_operation_id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01"}]}]
+PASS  P11 the same key and payload again: `replayed` with the same resource; no write statement; still one row  [{"replayed":true,"writes":0}]
+PASS  P11 the same key with a different payload: 409 idempotency_conflict, no write  [idempotency_conflict writes=0]
+PASS  P11 the settlement read: committed with the resource; an unknown key is not_found; another person reading this key gets not_found  [{"settled":"committed","notFound":"not_found","others":"not_found"}]
+PASS  P11 two concurrent sends of one operation commit ONE row; both answers name it (one replayed)  [{"rows":1,"answers":[[true,null,null],[true,true,null]]}]
+PASS  P11 archiving an archived item is `replayed`: no write statement, archived_at unchanged  [{"replayed":true,"writes":0}]
+PASS  P11 removing a removed item is `replayed`: the row isn't rewritten (deleted_at unchanged), the removal is answered again  [{"replayed":true,"removal":{"state":"removed_from_library","resourceRow":"soft_deleted","st
+PASS  P11 a removed item's operation reads committed_removed, and its resend is 409 operation_committed_unavailable (committed: true)  [{"read":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed_removed","re
+
+== 5. Contract fixtures and readiness (vitest), at 961b472f
+verseB6S2ContractFixtures + verseB6S2Cp05Readiness: Test Files 2 passed (2), Tests 123 passed (123)
+  (at 9587e45a: 122/122 with resources.create.invalid-key = 400; replaced in 961b472f: the shared client's axios adds Idempotency-Key to every FormData request since 6beda348, client-<time>-<hex> without crypto.randomUUID, so a 400 would refuse uploads that work today)
+  a non-UUID key: ignored, a PNG sent twice uploads twice (unkeyed, as before)
+  fixtures 23/23: new C6-S2-RES-OPS cases resources.create.replayed, .create.idempotency-conflict, .create.legacy-key, resources.operation.committed, .operation.not-found, resources.delete.replayed; a keyed PNG sent twice uploads once (replayed); a different file under the same key is 409 with no upload; no request hash in any fixture
+  readiness: the whole-folder C6-S2-RS check covers the 6 new fixtures
+
+== 6. Whole backend vitest
+at 961b472f: 2884/2890 passed, 6 failed (essentialScheduler, privacyResponse, privilegeStress x2, runtimeControlsRealtime x2)
+at 9587e45a: 2883/2889 passed, 6 failed: the same 6 inherited failures as turns 20-25 (node:test files in vitest dirs counted as failed files are inherited too)
+
+== 7. Legal
+re-bound: backend-logic/verseArch/resources/verseResourceController.js, verseResourceModel.js, verseResourceService.js (service again at 961b472f: aa1d1744...)
+node scripts/checkLegalRelease.mjs: the 4 inherited issues only; activationAllowed=false
+
+== 8. Migration #5 (written + proven, NOT applied)
+B6S2_2026-10-26_verse_resource_operation_identity.sql           sha256 b8214b3a74c2f8e24ecb88922e9745330a7a35aad16e8f8dfdd8703174c28287
+B6S2_2026-10-26_verse_resource_operation_identity.rollback.sql  sha256 6193ade8a8e6008f76dd578b5fed8c7ff83af31bdda90e278dae5f13c39ca065

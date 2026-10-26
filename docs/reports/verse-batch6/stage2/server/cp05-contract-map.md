@@ -1,10 +1,10 @@
-# CP-05 contract map: resources, media, appearance, lifecycle (server, 26 Oct 2026; published in turn 25)
+# CP-05 contract map: resources, media, appearance, lifecycle (server, 26 Oct 2026; published in turn 25, updated in turn 26)
 
 For android's client increment 3 (brief §3 CP-05). It covers every CP-05 register row that depends on the server: its contract, routes, fixtures, proof and state.
 - Contracts are in `docs/reports/verse-batch6/contracts.md`.
 - Fixtures are in `shared/contracts/verseCommandPanel/v1/fixtures/`. Each is a real handler's wire answer, and its `resultState` is checked against C6-S2-RS for every file (`verseB6S2Cp05Readiness`).
 - Proof kinds: **I** (route or service over an in-memory double), **I-PG** (real handlers and models on a disposable postgres:17), **C** (code read).
-- **Published:** the CP-05 server-source of turn 25 on `server/verse-b6-s2`. Its contracts and fixtures are those at code commit **`471d20c6`** (S2-20 + S2-21); the source commit itself adds only documents. Build increment 3 from that source. It supersedes `8952c651`, which android's CP-04 round used.
+- **Published:** the turn-26 server-source on `server/verse-b6-s2`. Its contracts and fixtures are those at code commit **`961b472f`** (S2-20, S2-21, S2-22); the source commit itself adds only documents. Rebase the CP-05 round on it. It supersedes the turn-25 source (`000327ca`, contracts at `471d20c6`), which android's `6992502c` uses.
 
 ## Server dependencies by register row
 
@@ -26,6 +26,7 @@ For android's client increment 3 (brief §3 CP-05). It covers every CP-05 regist
 | LG-S-res-12 (Showcase "Add a material") | client navigation only; the Materials shelf is `verse`/null | C6-S2-RES-SCOPES | as res-03 | none | none | client |
 | **LG-ALL-SVC-01** (add-ons; O1) · UX-ALL-SVC-01 | offered only where the panel hosts them | **C6-S2-SVC-OFFER** (new) | `GET /verses/:id/services`; `POST …/:serviceKey/attach` (+ `pause`, `resume`, `detach` unchanged) | `services.list.showcase`, `services.attach.not-offered` (new) | I `verseB6S2Cp05Readiness`; I-PG `serviceBindingOutletPgProof` 17/17 | **prepared this turn** (server change: section-aware offer and attach gate) |
 | **LG-ALL-LIFE-01** (archive / restore Verse; O6) · LG-ALL-AUD-04 (leave) · UX-ALL-LIFE-01/02 | the Danger zone with Restore; Leave with its window | **C6-S2-LIFE** | `POST /verses/:id/archive`, `POST /verses/:id/restore`, `GET /verses/archived`, `POST /rora/main/verses/leave` | `lifecycle.archive.confirmed`, `.archive.refused-permission`, `.archived.list`, `.restore.confirmed`, `.restore.unchanged`, `.leave.confirmed`, `.leave.refused-owner`, `.leave.already-left` (`code:"VERSE_ALREADY_LEFT"`, S2-21), all from postgres:17 | I-PG panel-writes L1–L7, A1–A9, LF 83/83 | **contracted, with fixtures** (routes unchanged; the Leave-again code is new) |
+| **CP05-RECOVERY-01** (a lost answer on create, upload, remove, visual upload, Restore or Leave) | the read that settles each one; a key only where no read can | **C6-S2-RES-OPS** (S2-22) | `POST …/resources` + `Idempotency-Key`; `GET …/resources/operations/:operationId`; the other writes settle with their existing reads (table in the contract) | `resources.create.replayed`, `.create.idempotency-conflict`, `.create.legacy-key`, `resources.operation.committed`, `.operation.not-found`, `resources.delete.replayed` | I-PG resource integrity **P11** (65/65); fixtures 23/23 | **server source-fixed** (migration #5 written and proven, not applied); client: CP05-RECOVERY-CLIENT-01 |
 | LG-ALL-LIFE-02 (Exit + unsaved guard) | none | none | none | none | none | client |
 | C6-S2-RFAV / C6-S2-RNOTES (S2-R-FAV, S2-R-NOTES; adopted once) | curator favourites saveable; screened notes | C6-S2-RFAV, C6-S2-RNOTES | `PUT …/reader/curator/favourites`, `PATCH …/reader/curator/me`; `PUT …/reader/notes` (`422 content_refused`) | none | I-PG Reader curator 6/6; I | done |
 
@@ -51,6 +52,30 @@ For android's client increment 3 (brief §3 CP-05). It covers every CP-05 regist
    - pending and refused states come from `GET …/design/visuals` `pending.<slot>`;
    - position goes through `PATCH …/position` with `expectedUrl`.
 6. **Reader:** adopt C6-S2-RFAV and C6-S2-RNOTES once (a `422 content_refused` on a note is that note's refusal).
+7. **Recovery (C6-S2-RES-OPS; finding CP05-RECOVERY-CLIENT-01, P2 for completion):**
+   - **create and upload** (`verseResourcesCore`): set `Idempotency-Key` explicitly (a UUID journaled with the draft before the first send). The axios interceptor's automatic multipart key is per `FormData` object, so a rebuilt form is a new operation. On `uncertain`, read `GET …/resources/operations/:key` first, then:
+     - `committed` → settled;
+     - `not_found` → resend the same key and payload (a file only while its bytes are held);
+     - `committed_removed` → settled as removed.
+     - Never send a new key for the same draft;
+   - **remove and archive:** settle with the detail read; a resend is a replay;
+   - **Restore** (the lifecycle page's `check()` settles only archive): settle with `GET /verses/archived` or resend; a repeat is `changed:false`;
+   - **Leave's uncertain branch** must not block: resend the same body. `VERSE_ALREADY_LEFT` means it was left.
+
+## Desk check of the CP-05 adapters (turn 26, client `6992502c`, product `727e5d6c`)
+
+Against this map. **Pass, except CP05-RECOVERY-CLIENT-01 above:**
+- packs: `withheldIncompatible` is used; only the "Library only" mode label remains, and the import hint is gone;
+- add-ons: hosted per `panelSection`, and `SERVICE_NOT_OFFERED` is handled;
+- `pendingMineState`;
+- `changedScopes` refresh;
+- `includeArchived` with Restore;
+- `expectedUrl` / `VISUAL_SLOT_CHANGED`;
+- `content_refused`;
+- `favouriteWorkIds`;
+- `VERSE_ALREADY_LEFT`.
+
+The freeze is reconciled with this client (CP03-FREEZE-05, 9813/9813). Phase 6 reads the owner-gated Danger zone (CP05-PHASE6-01). Report: `stage2/server/cp-r2-turn26.md`.
 
 ## CP-04 rows given their D links in this source (android's proof table, `3c2f9194`)
 
