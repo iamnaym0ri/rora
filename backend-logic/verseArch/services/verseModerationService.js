@@ -536,15 +536,22 @@ async function deleteReportAfterActionFailure({ db, reportId, verseId }) {
   }
 }
 
-async function rollbackReportPatch({ db, existing, reportId, verseId, updateKeys }) {
+async function rollbackReportPatch({ db, existing, reportId, verseId, updateKeys, written = null }) {
   const rollback = {};
   for (const key of updateKeys) rollback[key] = existing[key] ?? null;
   if (Object.keys(rollback).length === 0) return;
   try {
-    const { error } = await db
+    // VERSE-B6S2 (iMac SR-EE2-02): undo only what THIS patch wrote. If another
+    // decision has replaced it since, the compensation matches no row.
+    let query = db
       .from("verse_moderation_reports")
       .update(rollback)
       .eq("id", Number(reportId));
+    if (written) {
+      query = query.eq("status", written.status);
+      if (written.resolved_by != null) query = query.eq("resolved_by", written.resolved_by);
+    }
+    const { error } = await query;
     if (error) {
       logger.error({ err: error, reportId, verseId }, "failed to rollback report after action insert failure");
     }
@@ -1173,6 +1180,7 @@ export async function getReport({ verseId, reportId, db = supabase }) {
   }
 }
 
+const FINAL_REPORT_STATUSES = new Set(["resolved", "dismissed"]);
 const ALLOWED_TRANSITIONS = {
   open:       new Set(["reviewing", "resolved", "dismissed", "escalated"]),
   reviewing:  new Set(["resolved", "dismissed", "escalated"]),
@@ -1261,14 +1269,45 @@ export async function patchReport({
     }
   }
 
-  // VERSE-B6S2 (R1): the status the report already has is not a new
-  // decision. A retry after a lost answer must not rewrite who decided it and
-  // when, or record the decision twice.
+  // VERSE-B6S2 (R1; iMac SR-EE2-02): a decision the report already holds is a
+  // replay only when it IS this decision: the same status, the same note when
+  // one is sent, and the same person who committed it. Another person's
+  // committed decision is a conflict (REVISION_CONFLICT, nothing written),
+  // never a silent success. A target action on a decided report is sent on its
+  // own ({resolution_action}, no status).
+  const committedDecider = async (report) => {
+    if (FINAL_REPORT_STATUSES.has(report.status)) return report.resolved_by == null ? null : Number(report.resolved_by);
+    const { data: last } = await db
+      .from("verse_moderation_actions")
+      .select("actor_user_id, to_status")
+      .eq("report_id", Number(reportId))
+      .order("id", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return last && last.to_status === report.status && last.actor_user_id != null ? Number(last.actor_user_id) : null;
+  };
+  const isThisDecision = async (report) => {
+    if (!nextStatus || report.status !== nextStatus) return false;
+    if (note != null && note !== report.resolution_note) return false;
+    return (await committedDecider(report)) === Number(actorUserId);
+  };
+  const decidedElsewhere = (report) => ({
+    ok: false, code: 409, conflictCode: "REVISION_CONFLICT", reason: "decided_elsewhere",
+    error: "This report was decided by someone else. Reload it to see the decision.",
+    report, available: true,
+  });
+  // The target half of a replay is its own outcome: `resourceModeration`
+  // says whether it changed, was already so, or failed (iMac SR-EE2-04).
+  const replay = async (report) => {
+    const resourceModeration = resolutionAction ? await applyResourceResolution() : null;
+    return { ok: true, report, resourceModeration, available: true, replayed: true };
+  };
+
   const transition = Boolean(nextStatus && nextStatus !== existing.status);
   const updates = {};
   if (transition) {
     updates.status = nextStatus;
-    if (nextStatus === "resolved" || nextStatus === "dismissed") {
+    if (FINAL_REPORT_STATUSES.has(nextStatus)) {
       updates.resolved_at = new Date().toISOString();
       updates.resolved_by = Number(actorUserId);
     }
@@ -1276,30 +1315,51 @@ export async function patchReport({
   if (note != null && note !== existing.resolution_note) updates.resolution_note = note;
 
   if (Object.keys(updates).length === 0) {
-    // No report-field change, but a resource state change may still be requested
-    // (e.g. "remove the resource" without transitioning the report).
+    if (nextStatus) {
+      if (await isThisDecision(existing)) return replay(existing);
+      return decidedElsewhere(existing);
+    }
+    // No status: a target action on its own (e.g. restore the resource of a
+    // decided report). The report is untouched.
     if (resolutionAction) {
       const resourceModeration = await applyResourceResolution();
-      return { ok: true, report: existing, resourceModeration, available: true, replayed: Boolean(nextStatus) };
+      return { ok: true, report: existing, resourceModeration, available: true };
     }
-    return { ok: true, report: existing, available: true, replayed: Boolean(nextStatus || note != null) };
+    return { ok: true, report: existing, available: true, replayed: note != null };
   }
 
+  // Compare-and-set on the status this decision was made against: a decision
+  // committed meanwhile (resolved, dismissed, escalated) makes this write
+  // match no row, so it can't overwrite the winner's fields or history.
   const updateKeys = Object.keys(updates);
   const { data: updated, error: updateErr } = await db
     .from("verse_moderation_reports")
     .update(updates)
     .eq("id", Number(reportId))
+    .eq("status", existing.status)
     .select("*")
     .maybeSingle();
   if (updateErr) {
     logger.error({ err: updateErr, reportId }, "patchReport update failed");
     return { ok: false, code: 500, error: "failed to update report" };
   }
+  if (!updated) {
+    const { data: current, error: rereadErr } = await db
+      .from("verse_moderation_reports")
+      .select("*")
+      .eq("id", Number(reportId))
+      .maybeSingle();
+    if (rereadErr || !current) {
+      logger.error({ err: rereadErr, reportId }, "patchReport conflict re-read failed");
+      return { ok: false, code: 500, error: "lookup failed" };
+    }
+    if (await isThisDecision(current)) return replay(current);
+    return decidedElsewhere(current);
+  }
 
   // Record action + audit. Action type mirrors the requested transition.
   let actionType = "note_added";
-  if (nextStatus && nextStatus !== existing.status) {
+  if (transition) {
     if (nextStatus === "resolved") actionType = "resolved";
     else if (nextStatus === "dismissed") actionType = "dismissed";
     else if (nextStatus === "escalated") actionType = "escalated";
@@ -1320,7 +1380,7 @@ export async function patchReport({
     },
   });
   if (!actionResult.ok) {
-    await rollbackReportPatch({ db, existing, reportId, verseId, updateKeys });
+    await rollbackReportPatch({ db, existing, reportId, verseId, updateKeys, written: updated });
     return actionResult;
   }
 

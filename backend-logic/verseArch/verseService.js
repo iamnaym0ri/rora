@@ -21505,9 +21505,14 @@ export async function getVerseRecipeStateHandler(req, res) {
     }
     // VERSE-B6 C6-CH-GRANT: the owner's active channel grants (who was admitted
     // where), so the panel can show and revoke them. Owner only.
-    if (access.isOwner && typeof verseModel.listVerseChannelGrants === "function") {
+    if (access.isOwner && typeof verseModel.listVerseChannelGrantsBounded === "function") {
       try {
-        out.channel_grants = (await verseModel.listVerseChannelGrants({ verseId })).map((grant) => ({
+        // VERSE-B6S2 (iMac SR-EE2-03): capped at 500; `channel_grants_complete`
+        // says whether the list is whole. An absence from a cut list is unknown:
+        // GET …/channels/:channelId/grants/:userId reads one grant exactly.
+        const bounded = await verseModel.listVerseChannelGrantsBounded({ verseId });
+        out.channel_grants_complete = bounded.complete;
+        out.channel_grants = bounded.grants.map((grant) => ({
           id: String(grant.id),
           channelId: Number(grant.channel_id),
           userId: Number(grant.user_id),
@@ -21908,6 +21913,45 @@ export async function resolveVerseChannelAccessRequestHandler(req, res) {
   } catch (err) {
     logError({ traceId, where: "resolveVerseChannelAccessRequestHandler", req, err });
     return sendError(res, traceId, 500, "Failed to resolve access request");
+  }
+}
+
+// GET /verses/:id/channels/:channelId/grants/:userId   (VERSE-B6S2, iMac SR-EE2-03)
+// One member's grant on one channel, exactly: the recovery read after an
+// uncertain withdrawal. Owner only, like the grant list and the withdrawal.
+export async function readVerseChannelGrantHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    const verseId = Number(req.params.id);
+    const channelId = Number(req.params.channelId);
+    const memberUserId = Number(req.params.userId);
+    if (![verseId, channelId, memberUserId].every((value) => Number.isSafeInteger(value) && value > 0)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+    let read;
+    try {
+      read = await verseModel.readChannelGrantStatus({ verseId, channelId, userId: memberUserId });
+    } catch (readErr) {
+      logError({ traceId, where: "readVerseChannelGrantHandler", req, err: readErr });
+      return res.status(503).json({ error: "Channel access couldn't be read", code: "CHANNEL_GRANT_READ_FAILED", reason: "unavailable", traceId });
+    }
+    return res.json({
+      grant: {
+        channelId,
+        userId: memberUserId,
+        status: read.state,
+        id: read.grant?.id != null ? String(read.grant.id) : null,
+        revokedAt: read.grant?.revoked_at || null,
+      },
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "readVerseChannelGrantHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to read channel access");
   }
 }
 

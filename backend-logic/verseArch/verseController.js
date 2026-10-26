@@ -433,6 +433,8 @@ router.post  ("/:id/channels/:channelId/accessRequests",        requireAuth, ver
 router.patch ("/:id/accessRequests/:requestId",                 requireAuth, verseService.resolveVerseChannelAccessRequestHandler);
 // VERSE-B6 C6-CH-GRANT: the owner withdraws a member's channel grant.
 router.delete("/:id/channels/:channelId/grants/:userId",       requireAuth, verseService.revokeVerseChannelGrantHandler);
+// VERSE-B6S2 (iMac SR-EE2-03): the exact status of that grant.
+router.get   ("/:id/channels/:channelId/grants/:userId",       requireAuth, verseService.readVerseChannelGrantHandler);
 
 // Verse System V2 — Phase C3: Private room member management (owner-only)
 // NOTE: /eligible-members must be declared BEFORE the :userId catch-all

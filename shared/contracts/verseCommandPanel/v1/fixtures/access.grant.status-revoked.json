@@ -1,0 +1,16 @@
+{
+  "contract": "C6-S2-GOV-ACCESS",
+  "case": "After an uncertain withdrawal: the exact read says the grant is withdrawn.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "grant": {
+      "channelId": 1004,
+      "userId": 11,
+      "status": "revoked",
+      "id": "9000",
+      "revokedAt": "2026-10-26T09:00:00.000Z"
+    },
+    "traceId": "<trace id>"
+  }
+}

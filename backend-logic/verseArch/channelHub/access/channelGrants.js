@@ -86,6 +86,48 @@ export async function listVerseChannelGrants({ verseId }, db = supabase) {
 // dock: the member's ACTIVE seat (verse_memberships.subaccount_id) and that
 // seat's own profile (verse_sub_accounts.profiledata). Anyone without an active
 // seat, or whose persona is purged or unnamed, answers no name.
+/**
+ * VERSE-B6S2 (iMac SR-EE2-03): the owner's list with completeness. It reads
+ * one row past the cap, so `complete: false` says the list was cut and an
+ * absence from it proves nothing.
+ */
+export async function listVerseChannelGrantsBounded({ verseId }, db = supabase) {
+  const { data, error } = await db.from(CHANNEL_GRANT_TABLE)
+    .select("id, verse_id, channel_id, user_id, granted_by_user_id, access_request_id, status, created_at, updated_at")
+    .eq("verse_id", Number(verseId))
+    .eq("status", CHANNEL_GRANT_STATUS.ACTIVE)
+    .order("created_at", { ascending: false })
+    .limit(CHANNEL_GRANT_READ_LIMIT + 1);
+  if (error) {
+    if (isMissingChannelGrantSchema(error)) return { grants: [], complete: true };
+    throw error;
+  }
+  const rows = Array.isArray(data) ? data : [];
+  return { grants: rows.slice(0, CHANNEL_GRANT_READ_LIMIT), complete: rows.length <= CHANNEL_GRANT_READ_LIMIT };
+}
+
+/**
+ * VERSE-B6S2 (iMac SR-EE2-03): one member's grant on one channel, exactly:
+ * `active`, `revoked` (the newest row was withdrawn) or `none` (never granted).
+ * The recovery read after an uncertain withdrawal. A failed read throws.
+ */
+export async function readChannelGrantStatus({ verseId, channelId, userId }, db = supabase) {
+  const { data, error } = await db.from(CHANNEL_GRANT_TABLE)
+    .select("id, channel_id, user_id, status, revoked_at, created_at, updated_at")
+    .eq("verse_id", Number(verseId))
+    .eq("channel_id", Number(channelId))
+    .eq("user_id", Number(userId))
+    .order("id", { ascending: false })
+    .limit(1);
+  if (error) {
+    if (isMissingChannelGrantSchema(error)) return { state: "none", grant: null };
+    throw error;
+  }
+  const row = Array.isArray(data) ? data[0] : null;
+  if (!row) return { state: "none", grant: null };
+  return { state: row.status === CHANNEL_GRANT_STATUS.ACTIVE ? "active" : "revoked", grant: row };
+}
+
 export const CHANNEL_ACCESS_MEMBER_NAME_MAX = 96;
 const MEMBER_LOOKUP_CHUNK = 200;
 

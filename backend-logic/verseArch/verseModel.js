@@ -5006,6 +5006,8 @@ export {
   listActiveChannelGrantIds,
   listChannelAccessMembers,
   listVerseChannelGrants,
+  listVerseChannelGrantsBounded,
+  readChannelGrantStatus,
   revokeChannelGrant,
 } from "./channelHub/access/channelGrants.js";
 

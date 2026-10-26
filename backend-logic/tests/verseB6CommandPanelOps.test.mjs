@@ -71,7 +71,12 @@ describe("R1: the queue projection", () => {
     const routes = read("../verseArch/moderationRoutes.js");
     expect(routes).toMatch(/reports: \(result\.reports \|\| \[\]\)\.map\(\(row\) => moderationService\.projectVerseReportForQueue\(row, userId\)\)/);
     expect(routes).toMatch(/report: moderationService\.projectVerseReportForQueue\(result\.report, userId\)/);
-    expect(routes.match(/projectVerseReportForQueue\(/g)).toHaveLength(4);
+    // VERSE-B6S2 (turn 12): restated from "exactly 4 call sites", which the
+    // conflict answer (SR-EE2-02) outgrew. The guarantee is stricter: EVERY
+    // report a route answers with goes through the projection.
+    const reportFields = routes.match(/\breport: [^\n]+/g) || [];
+    expect(reportFields.length).toBeGreaterThanOrEqual(4);
+    for (const field of reportFields) expect(field).toMatch(/^report: moderationService\.projectVerseReportForQueue\(/);
   });
 });
 

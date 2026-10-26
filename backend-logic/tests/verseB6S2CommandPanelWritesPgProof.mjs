@@ -388,10 +388,15 @@ try {
     && decidedRow.status === "resolved" && Number(decidedRow.resolved_by) === U.MOD && decidedRow.resolved_at && decidedRow.resolution_note === "Spoke to them."
     && await actionCount() === 1 && decided.body.replayed === undefined, JSON.stringify({ status: decided.status, row: decidedRow }));
   mark = log.length;
-  const replay = await call(patchReport, { user: U.OWNER, params, body: { status: "resolved", resolution_note: "Spoke to them." } });
-  check("D4 the same decision again (another operator, after a lost answer): 200 replayed, no write; who and when are kept; still one action row",
+  const replay = await call(patchReport, { user: U.MOD, params, body: { status: "resolved", resolution_note: "Spoke to them." } });
+  check("D4 the same decision again by the same moderator (a lost answer): 200 replayed, no write; who and when are kept; still one action row",
     replay.status === 200 && replay.body.replayed === true && writesIn(mark).length === 0 && JSON.stringify(await reportRow()) === JSON.stringify(decidedRow)
     && await actionCount() === 1, JSON.stringify({ status: replay.status, replayed: replay.body.replayed, writes: writesIn(mark).map((w) => w.table) }));
+  mark = log.length;
+  const otherOperator = await call(patchReport, { user: U.OWNER, params, body: { status: "resolved", resolution_note: "Spoke to them." } });
+  check("D4b the same status from another person is not a replay of their decision: 409 REVISION_CONFLICT with the committed report, no write (iMac SR-EE2-02)",
+    otherOperator.status === 409 && otherOperator.body.code === "REVISION_CONFLICT" && Number(otherOperator.body.report?.resolved_by) === U.MOD
+    && writesIn(mark).length === 0 && JSON.stringify(await reportRow()) === JSON.stringify(decidedRow), JSON.stringify({ status: otherOperator.status, code: otherOperator.body.code }));
   const reopened = await call(patchReport, { user: U.MOD, params, body: { status: "reviewing" } });
   check("D5 a resolved report can't be reopened: 409 invalid_transition, the row unchanged", reopened.status === 409
     && reopened.body.reason === "invalid_transition" && (await reportRow()).status === "resolved", JSON.stringify(reopened.body));
@@ -407,6 +412,61 @@ try {
   const modNote = await call(addNote, { user: U.MOD, params: { id: String(VERSE), subaccountId: "722" }, body: { note: "x" } });
   check("D7 notes and history are the owner's: a moderator can't read the history (403) or write a note (403, no write)",
     modHistory.status === 403 && modNote.status === 403 && writesIn(mark).length === 0, JSON.stringify({ history: modHistory.status, note: modNote.status }));
+
+  // D8–D10 (iMac SR-EE2-01/02): the race on real SQL, and the resolve-only refusal.
+  // Pause the delayed request after its report read returned; commit the rival
+  // through the real handler; then let the delayed one write. The compare-and-set
+  // is PostgreSQL's own (UPDATE … WHERE id = $1 AND status = $2).
+  function pauseReportRead(id) {
+    let reached, resume;
+    const seen = new Promise((r) => { reached = r; });
+    const release = new Promise((r) => { resume = r; });
+    const baseFrom = supabase.from;
+    let armed = true;
+    supabase.from = (table) => {
+      const q = baseFrom(table);
+      if (table !== "verse_moderation_reports") return q;
+      let writing = false;
+      for (const verb of ["update", "insert", "delete", "upsert"]) {
+        const original = q[verb]; q[verb] = (...args) => { writing = true; return original(...args); };
+      }
+      const read = q.maybeSingle;
+      q.maybeSingle = async () => {
+        const result = await read();
+        if (!writing && armed && Number(result.data?.id) === Number(id)) { armed = false; reached(); await release; }
+        return result;
+      };
+      return q;
+    };
+    return { seen, resume, restore: () => { supabase.from = baseFrom; } };
+  }
+  for (const delayed of ["resolved", "dismissed"]) {
+    const raceId = (await client.query(`INSERT INTO verse_moderation_reports (verse_id, target_type, reported_user_id, reporter_user_id, reporter_type, reason, status)
+      VALUES ($1, 'user', $2, $3, 'user', 'spam', 'open') RETURNING id`, [VERSE, U.MOD, 25])).rows[0].id;
+    const raceParams = { id: String(VERSE), reportId: String(raceId) };
+    const gate = pauseReportRead(raceId);
+    const late = call(patchReport, { user: U.MOD, params: raceParams, body: { status: delayed } });
+    await gate.seen;
+    let winner;
+    try { winner = await call(patchReport, { user: U.OWNER, params: raceParams, body: { status: "resolved" } }); } finally { gate.resume(); }
+    const lateRes = await late; gate.restore();
+    const raceRow = await one("SELECT status, resolved_by FROM verse_moderation_reports WHERE id = $1", [raceId]);
+    const raceActions = (await client.query("SELECT action, actor_user_id FROM verse_moderation_actions WHERE report_id = $1", [raceId])).rows;
+    check(`D${delayed === "resolved" ? 8 : 9} a delayed '${delayed}' after the owner's committed resolution: 409 REVISION_CONFLICT; the row reads back resolved by the owner with one action`,
+      winner.status === 200 && lateRes.status === 409 && lateRes.body.code === "REVISION_CONFLICT" && raceRow.status === "resolved"
+      && Number(raceRow.resolved_by) === U.OWNER && raceActions.length === 1 && Number(raceActions[0].actor_user_id) === U.OWNER,
+      JSON.stringify({ winner: winner.status, late: lateRes.status, code: lateRes.body.code, row: raceRow, actions: raceActions.length }));
+  }
+  await client.query(`UPDATE verses SET governance = jsonb_set(governance, '{roles}', (governance->'roles') || '[{"id":"decider","label":"Decider","capabilities":["verse.moderation.resolve"]}]'::jsonb) WHERE verse_id = $1`, [VERSE]);
+  await client.query("UPDATE verse_memberships SET metadata = '{\"custom_role\":\"decider\"}' WHERE verse_id = $1 AND user_id = 25", [VERSE]);
+  const openId = (await client.query(`INSERT INTO verse_moderation_reports (verse_id, target_type, reported_user_id, reporter_user_id, reporter_type, reason, status)
+    VALUES ($1, 'user', $2, $3, 'user', 'spam', 'open') RETURNING id`, [VERSE, U.MOD, U.HELPER])).rows[0].id;
+  mark = log.length;
+  const resolveOnly = await call(patchReport, { user: 25, params: { id: String(VERSE), reportId: String(openId) }, body: { status: "resolved" } });
+  check("D10 a resolve-only custom role (no review) can't decide: 403 MODERATION_REVIEW_REQUIRED, no write", resolveOnly.status === 403
+    && resolveOnly.body.code === "MODERATION_REVIEW_REQUIRED" && writesIn(mark).length === 0
+    && (await one("SELECT status FROM verse_moderation_reports WHERE id = $1", [openId])).status === "open", JSON.stringify(resolveOnly.body));
+  await client.query("UPDATE verse_memberships SET metadata = '{\"custom_role\":\"reviewer\"}' WHERE verse_id = $1 AND user_id = 25", [VERSE]);
 
   // ── M: member actions (CP-04, O7) through the moderation function ─────────
   const moderate = (actor, targetSub, body) => verseService.moderateChannelHubMember({ verseId: VERSE, actorUserId: actor, targetSubAccId: targetSub, action: body.action, payload: body });
@@ -436,7 +496,7 @@ try {
   const unmuted = await moderate(U.OWNER, 722, { action: "unmute" });
   const unmutedRow = await membership(U.HELPER);
   check("M5 the owner ends a timeout: muted_until/muted_by/muted_at are gone on a fresh read; the row's other metadata (R5's role history) stays",
-    unmuted.ok !== false && unmutedRow.status === "active" && !("muted_until" in unmutedRow.metadata) && !("muted_by" in unmutedRow.metadata)
+    unmuted.ok !== false && unmutedRow.status === "active" && !("muted_until" in unmutedRow.metadata) && !("muted_by" in unmutedRow.metadata) && !("muted_at" in unmutedRow.metadata)
     && unmutedRow.metadata.custom_role_previous === "helper" && Number(unmutedRow.metadata.role_changed_by) === U.OWNER, JSON.stringify({ code: unmuted.code, metadata: unmutedRow.metadata }));
   const banned = await moderate(U.OWNER, 721, { action: "ban", note: "spam after warnings" });
   const bannedRow = await membership(U.MEMBER);
@@ -456,7 +516,8 @@ try {
   const filedRows = (await client.query(`SELECT id, status, reporter_user_id, reported_user_id, reason, details FROM verse_moderation_reports
     WHERE verse_id = $1 AND reporter_user_id = 25 AND reported_user_id = $2`, [VERSE, U.HELPER])).rows;
   check("F1 a member reports a member: 201; the row reads back open, with the reporter, target, reason and details", filed.status === 201
-    && filedRows.length === 1 && filedRows[0].status === "open" && filedRows[0].reason === "harassment" && Number(filed.body.report?.id) === Number(filedRows[0].id),
+    && filedRows.length === 1 && filedRows[0].status === "open" && filedRows[0].reason === "harassment" && filedRows[0].details === "Repeated insults in #general."
+    && Number(filedRows[0].reporter_user_id) === 25 && Number(filedRows[0].reported_user_id) === U.HELPER && Number(filed.body.report?.id) === Number(filedRows[0].id),
     JSON.stringify({ status: filed.status, rows: filedRows.length }));
   const filedAgain = await call(fileReport, { user: 25, params: { id: String(VERSE) }, body: reportBody });
   const filedAfter = Number((await one(`SELECT count(*)::int n FROM verse_moderation_reports WHERE reporter_user_id = 25 AND reported_user_id = $1`, [U.HELPER])).n);
@@ -472,8 +533,9 @@ try {
     && Number(roomRow?.created_by) === U.OWNER && await auditOf("room.created") === 1, JSON.stringify({ status: madeRoom.status, row: roomRow }));
   const roomId = roomRow?.id;
   const renamed = await call(verseService.patchVerseRoomHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(roomId) }, body: { name: "Gatherings" } });
+  const renamedRow = await one("SELECT name, topic FROM verse_chat_rooms WHERE id = $1", [roomId]);
   check("C2 the owner renames it: 200; the name reads back, the topic is kept", renamed.status === 200
-    && (await one("SELECT name, topic FROM verse_chat_rooms WHERE id = $1", [roomId])).name === "Gatherings", JSON.stringify(renamed.body?.error || null));
+    && renamedRow.name === "Gatherings" && renamedRow.topic === "Meetups and calls", JSON.stringify({ error: renamed.body?.error || null, row: renamedRow }));
   const madeChannel = await call(verseService.createVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(roomId) }, body: { slug: "meetups", name: "Meetups", topic: "Plans" } });
   const channelRow = madeChannel.body?.channel ? await one("SELECT id, room_id, verse_id, slug, name, read_policy, write_policy, posting_mode, status, recipe_instance_id, recipe_origin_kind FROM verse_chat_channels WHERE id = $1", [madeChannel.body.channel.id]) : null;
   const instanceId = (await one("SELECT id FROM verse_recipe_instances WHERE verse_id = $1 AND status = 'active'", [VERSE]))?.id;
@@ -518,7 +580,8 @@ try {
     body: { kind: "note", title: "Welcome", body: "Read the house rules first." } });
   const pinRow = pinned.body?.pin ? await one("SELECT channel_id, verse_id, kind, title, body, pinned_by FROM verse_channel_pins WHERE id = $1", [pinned.body.pin.id]) : null;
   check("P1 the owner pins a note in a channel: 201; the pin reads back (channel, kind, title, body, pinner)", pinned.status === 201
-    && Number(pinRow?.channel_id) === Number(noticeId) && pinRow?.kind === "note" && pinRow?.title === "Welcome" && Number(pinRow?.pinned_by) === U.OWNER,
+    && Number(pinRow?.channel_id) === Number(noticeId) && pinRow?.kind === "note" && pinRow?.title === "Welcome" && pinRow?.body === "Read the house rules first."
+    && Number(pinRow?.verse_id) === VERSE && Number(pinRow?.pinned_by) === U.OWNER,
     JSON.stringify({ status: pinned.status, error: pinned.body?.error, code: pinned.body?.code }));
   mark = log.length;
   const modPin = await call(verseService.createVerseChannelPinHandler, { user: U.MOD, params: { id: String(VERSE), channelId: String(noticeId) }, body: { kind: "note", body: "x" } });

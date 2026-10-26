@@ -81,6 +81,12 @@ const mocks = vi.hoisted(() => {
       state.grants.set(key, grant);
       return { outcome: "approved", grantId: String(grant.id) };
     }),
+    // VERSE-B6S2 (iMac SR-EE2-03): the exact one-grant read, over the same state.
+    readChannelGrantStatus: vi.fn(async ({ channelId, userId }) => {
+      const grant = state.grants.get(grantKey(channelId, userId));
+      if (!grant) return { state: "none", grant: null };
+      return { state: grant.status === "active" ? "active" : "revoked", grant: { ...grant, revoked_at: grant.status === "active" ? null : "2026-10-26T09:00:00.000Z" } };
+    }),
     revokeChannelGrant: vi.fn(async ({ channelId, userId }) => {
       const grant = state.grants.get(grantKey(channelId, userId));
       if (!grant || grant.status !== "active") return null;
@@ -402,6 +408,20 @@ describe("R4: the owner's access decisions, each safe to send again", () => {
     expect(mocks.audit).toHaveBeenCalledTimes(2);
   });
 
+  test("after an uncertain withdrawal, the exact read answers: active before, revoked after, none if never granted; owner only; a failed read is 503", async () => {
+    const status = (userId, member = "11", channelId = "1004") => invoke(service.readVerseChannelGrantHandler, req({ userId, params: { id: "1", channelId, userId: member } }));
+    expect((await status(10, "11")).body.grant).toMatchObject({ status: "none", id: null });
+    await resolve(10, "approved");
+    expect((await status(10)).body.grant).toMatchObject({ channelId: 1004, userId: 11, status: "active" });
+    await invoke(service.revokeVerseChannelGrantHandler, req({ userId: 10, params: { id: "1", channelId: "1004", userId: "11" } }));
+    expect((await status(10)).body.grant).toMatchObject({ status: "revoked", revokedAt: expect.any(String) });
+    expect((await status(12)).statusCode).toBe(403);
+    mocks.model.readChannelGrantStatus.mockImplementationOnce(async () => { throw Object.assign(new Error("x"), { code: "57014" }); });
+    const failed = await status(10);
+    expect(failed.statusCode).toBe(503);
+    expect(failed.body.code).toBe("CHANNEL_GRANT_READ_FAILED");
+  });
+
   describe("fixtures", async () => {
     const fs = await import("node:fs");
     const path = await import("node:path");
@@ -455,6 +475,17 @@ describe("R4: the owner's access decisions, each safe to send again", () => {
     test("access.grant.not-found", async () => {
       check("access.grant.not-found", "refused_invalid", "No active grant (never granted, or already withdrawn): re-read the grants.",
         await invoke(service.revokeVerseChannelGrantHandler, req({ userId: 10, params: { id: "1", channelId: "1004", userId: "11" } })));
+    });
+    test("access.grant.status-revoked", async () => {
+      await resolve(10, "approved");
+      await invoke(service.revokeVerseChannelGrantHandler, req({ userId: 10, params: { id: "1", channelId: "1004", userId: "11" } }));
+      check("access.grant.status-revoked", "confirmed", "After an uncertain withdrawal: the exact read says the grant is withdrawn.",
+        await invoke(service.readVerseChannelGrantHandler, req({ userId: 10, params: { id: "1", channelId: "1004", userId: "11" } })));
+    });
+    test("access.grant.status-unavailable", async () => {
+      mocks.model.readChannelGrantStatus.mockImplementationOnce(async () => { throw Object.assign(new Error("x"), { code: "57014" }); });
+      check("access.grant.status-unavailable", "unavailable", "The exact read failed: the withdrawal's outcome is still unknown.",
+        await invoke(service.readVerseChannelGrantHandler, req({ userId: 10, params: { id: "1", channelId: "1004", userId: "11" } })));
     });
     test("access.refused.owner-only", async () => {
       check("access.refused.owner-only", "refused_permission", "A moderator tries to decide a request.", await resolve(12, "denied"));

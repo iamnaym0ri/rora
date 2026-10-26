@@ -82,13 +82,16 @@ function isOwnerOrMod(access) {
   return can(access?.actor, VERSE_CAPABILITY.MODERATION_REVIEW);
 }
 
-// VERSE-B6S2 (android CP04-CONTRACT-01 R1): READING the queue is
-// `verse.moderation.review`; DECIDING a report is `verse.moderation.resolve`,
-// the capability the role catalog has always declared for it. The PATCH used
-// the review gate, so a custom role granted review only could decide. The
-// built-in moderator holds both, so nothing widens or narrows for it.
-function canResolveReports(access) {
-  return can(access?.actor, VERSE_CAPABILITY.MODERATION_RESOLVE);
+// VERSE-B6S2 (android CP04-CONTRACT-01 R1; iMac SR-EE2-01): READING the
+// queue is `verse.moderation.review`; DECIDING a report needs review AND
+// `verse.moderation.resolve`. The PATCH used the review gate alone, so a
+// review-only custom role could decide; S2-9 then checked resolve alone, so a
+// resolve-only role could decide a report it can't read. Both now need both.
+// The built-in moderator holds both, so nothing changes for it.
+function decisionRefusal(access) {
+  if (!can(access?.actor, VERSE_CAPABILITY.MODERATION_REVIEW)) return "MODERATION_REVIEW_REQUIRED";
+  if (!can(access?.actor, VERSE_CAPABILITY.MODERATION_RESOLVE)) return "MODERATION_RESOLVE_REQUIRED";
+  return null;
 }
 
 // VERSE-B6S2 (CP04-AUTH-ANALYTICS-01, coordinator under O15: each Insights part
@@ -278,8 +281,9 @@ router.patch(
       if (!Number.isFinite(reportId)) return sendError(res, tid, 400, "Invalid report id");
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
-      if (!canResolveReports(access)) {
-        return res.status(403).json({ error: "Only owner or mod can update reports", code: "MODERATION_RESOLVE_REQUIRED", reason: "not_authorized", traceId: tid });
+      const refusedCode = decisionRefusal(access);
+      if (refusedCode) {
+        return res.status(403).json({ error: "Only owner or mod can update reports", code: refusedCode, reason: "not_authorized", traceId: tid });
       }
 
       const result = await moderationService.patchReport({
@@ -293,6 +297,9 @@ router.patch(
         return res.status(result.code || 500).json({
           error: result.error || "Failed to update report",
           reason: reportRefusalReason(result),
+          // VERSE-B6S2 (iMac SR-EE2-02): someone else's committed decision, read
+          // fresh. Nothing was written; the client shows this report.
+          ...(result.conflictCode ? { code: result.conflictCode, report: moderationService.projectVerseReportForQueue(result.report, userId) } : {}),
           available: result.available !== false,
           traceId: tid,
         });
