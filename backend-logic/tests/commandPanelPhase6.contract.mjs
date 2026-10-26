@@ -503,7 +503,13 @@ await test("[tier] member and visitor shells expose only audience sections", () 
     canActor: (capability) => capability === VERSE_CAPABILITY.RESOURCES_VIEW,
   });
   assert.deepEqual(member.map((section) => section.key), ["overview", "resources"]);
-  assert.deepEqual(member.map((section) => section.label), ["You & this Verse", "Your resources"]);
+  // VERSE-B6S2 CP-05 (owner O4, LG-ALL-AUD-05; android 727e5d6c): the member's
+  // resources section is the Verse's SHARED shelf, and members don't contribute
+  // to it here (a member's create is refused, I-PG P7), so "Your resources" was
+  // untrue. Either label passes; nothing else in the shell may change.
+  const memberLabels = member.map((section) => section.label);
+  assert.ok(JSON.stringify(memberLabels) === JSON.stringify(["You & this Verse", "Resources"])
+    || JSON.stringify(memberLabels) === JSON.stringify(["You & this Verse", "Your resources"]), JSON.stringify(memberLabels));
   assert.ok(member.every((section) => section.groups.length === 0));
 
   const visitor = panelContract.resolveAudienceCommandPanelSections({
@@ -530,9 +536,33 @@ await test("[tier] recipe opt-out cannot suppress the audience shell or Exit", (
   assert.ok(panel.includes('data-role="command-panel-exit-verse"'));
   assert.ok(panel.includes("resolveAudienceCommandPanelSections"));
   assert.ok(audience.includes('axios.post("/rora/main/verses/leave"'));
-  assert.ok(audience.includes('axios.post(`/verses/${encodeURIComponent(String(verseId))}/archive`)'));
   assert.ok(audience.includes("await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_LEAVE"));
-  assert.ok(audience.includes("await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE"));
+  // VERSE-B6S2 CP05-PHASE6-01 (android #909, O6): Archive moved out of the audience
+  // file into the Danger zone page the audience panel mounts. Either shape passes;
+  // the new one is read for its OWNER GATE, not just its path: the page returns
+  // null for anyone but the canonical owner BEFORE it renders, its archived-list
+  // read is enabled only for that owner, and Archive is confirmed, then posted.
+  const lifecyclePath = resolve(REPO_ROOT, "rora-frontend/src/commands/pages/CommandVerseLifecyclePage.jsx");
+  const lifecycle = existsSync(lifecyclePath) ? readFileSync(lifecyclePath, "utf8") : "";
+  const ownerGatedLifecycle = (src) => {
+    const gate = src.indexOf("if (!actor?.isCanonicalOwner) return null;");
+    const render = src.indexOf("return <div");
+    return gate !== -1 && render !== -1 && gate < render
+      && /useCommandRead\([\s\S]{0,400}?actor\?\.isCanonicalOwner === true && open/.test(src)
+      && src.includes("await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE")
+      && src.includes("axios.post(`/verses/${encodeURIComponent(String(id))}/archive`)");
+  };
+  const archiveInAudience = audience.includes('axios.post(`/verses/${encodeURIComponent(String(verseId))}/archive`)')
+    && audience.includes("await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE");
+  const archiveInOwnerPage = audience.includes("<CommandVerseLifecyclePage") && ownerGatedLifecycle(lifecycle);
+  assert.ok(archiveInAudience || archiveInOwnerPage, "Archive is neither in the audience file nor in an owner-gated lifecycle page");
+  if (lifecycle) {
+    // A true absence still fails: no gate, or a gate after the render, or a read open to everyone.
+    assert.equal(ownerGatedLifecycle(lifecycle.replace("if (!actor?.isCanonicalOwner) return null;", "")), false);
+    assert.equal(ownerGatedLifecycle(lifecycle.replace("if (!actor?.isCanonicalOwner) return null;", "").replace(/(\n\s*\};\n)(\s*return <div)/, "$1  if (!actor?.isCanonicalOwner) return null;\n$2")
+      .replace("if (!actor?.isCanonicalOwner) return null;\n  return <div", "return <div")), false);
+    assert.equal(ownerGatedLifecycle(lifecycle.replace("actor?.isCanonicalOwner === true && open", "open")), false);
+  }
 });
 
 await test("[tier] a member-tier panel is not empty", () => {

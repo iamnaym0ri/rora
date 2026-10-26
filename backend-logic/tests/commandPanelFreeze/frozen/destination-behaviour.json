@@ -357,8 +357,16 @@
             "url": "/verses/:x/rooms"
           },
           {
+            "method": "GET",
+            "url": "/verses/archived"
+          },
+          {
             "method": "PATCH",
             "url": "/verses/:x/accessRequests/:x"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/design/visuals/position"
           },
           {
             "method": "PATCH",
@@ -379,6 +387,10 @@
           {
             "method": "POST",
             "url": "/verses/:x/operational-telemetry/command-results"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/restore"
           }
         ],
         "viaClient": [],
@@ -627,12 +639,17 @@
           "commandOutcome",
           "confirmDestructive",
           "fileStorageNotice",
+          "notifyResourceChanged",
           "placementLabel",
           "resolveAttachmentScopeTargets",
           "resolveVerseActor",
           "resourceAccessMode",
+          "resourceChangeMatches",
           "resourceErrorInfo",
+          "resourceRemovalMessage",
           "useCallback",
+          "useCommandOperation",
+          "useCommandPageBack",
           "useEffect",
           "useMemo",
           "useRef",

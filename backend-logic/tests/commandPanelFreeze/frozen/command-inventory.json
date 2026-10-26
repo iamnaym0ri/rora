@@ -23306,13 +23306,12 @@
       "requiredCapability": "verse.resources.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "SHOWCASE_RUNTIME_ACTION",
+      "intent": "OPEN_COMMAND_PANEL",
       "payloadShape": {
-        "action": "string",
-        "recipe": "string",
-        "source": "string"
+        "initialSection": "string",
+        "resourceAction": "string"
       },
-      "embeddedSection": null,
+      "embeddedSection": "resources",
       "priority": 50,
       "telemetryKey": "command.showcase.add_material",
       "badge": null,
@@ -23345,24 +23344,81 @@
       "capabilityGate": "resources",
       "intentResolves": true,
       "destinationShapes": [
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
       "verseNavLine": 3785,
-      "handlerBodyHash": "bb5bb9d4c31f40d9",
-      "destinationComponents": [],
-      "destinationHttp": [],
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelResourcesSection",
+          "source": "blocks/features/commandPanelResourcesSection.jsx"
+        }
+      ],
+      "destinationHttp": [
+        {
+          "method": "VIA-CLIENT",
+          "url": "verseResourcesClient.archiveResource"
+        },
+        {
+          "method": "VIA-CLIENT",
+          "url": "verseResourcesClient.attachDeclaredScope"
+        },
+        {
+          "method": "VIA-CLIENT",
+          "url": "verseResourcesClient.createResource"
+        },
+        {
+          "method": "VIA-CLIENT",
+          "url": "verseResourcesClient.deleteResource"
+        },
+        {
+          "method": "VIA-CLIENT",
+          "url": "verseResourcesClient.detachLink"
+        },
+        {
+          "method": "VIA-CLIENT",
+          "url": "verseResourcesClient.getResource"
+        },
+        {
+          "method": "VIA-CLIENT",
+          "url": "verseResourcesClient.getResourceAccess"
+        },
+        {
+          "method": "VIA-CLIENT",
+          "url": "verseResourcesClient.listLinks"
+        },
+        {
+          "method": "VIA-CLIENT",
+          "url": "verseResourcesClient.listResources"
+        },
+        {
+          "method": "VIA-CLIENT",
+          "url": "verseResourcesClient.updateResource"
+        },
+        {
+          "method": "VIA-CLIENT",
+          "url": "verseResourcesClient.uploadResource"
+        }
+      ],
       "panelControlSurface": null,
       "panelControlSection": null,
       "observableResultToCaller": "typed-result",
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
-        "busyState": false
+        "inlineError": true,
+        "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "none",
+        "mechanism": "confirmDestructive",
+        "actions": [
+          "RESOURCE_ARCHIVE",
+          "RESOURCE_DELETE",
+          "RESOURCE_DETACH"
+        ],
         "prompts": []
       },
       "panelDanger": false,
@@ -23370,8 +23426,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "showcaseRuntimeService (on the later submit, not on dispatch)",
-        "enforces": "window CustomEvent with no listener count, acknowledgement or rejection; vanishes when the wall is unmounted"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true

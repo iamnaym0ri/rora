@@ -33,6 +33,7 @@ The owner's words: "for 1, implement the fix ... at release, implement the chang
 | 2 | `B6S2_2026-10-26_verse_custom_role_identity.sql` | `f0b74f2b882cdaa1be906809c990f0021630a457d856c9d1b9dc53f2d3c82fc1` | Role removal and holder clears in one transaction; the assignment RPC refuses an undefined role (RL001); **an optional compare-and-set on the role list (`p_expected_roles`, SR-ROLES-CAS-01, amended 26 Oct before any application)** | **auth semantics: owner-decided (#134 D1): apply.** Token-patches `mutate_self_verse_membership_v1`; one new SECURITY DEFINER function, `service_role` only. No backfill. Drops only this file's own draft 4-argument overload if a draft was applied (never in production) | disposable PG 22/22; route level R1–R8 |
 | 3 | `B6S2_2026-10-26_account_purge_verse_member_records.sql` | `e2fd9245064ce7e200031b2dfcefd51608fdfc60674b52542ca8f717608ddd9d` | S2-DEL-01: when a member's account is purged, a Verse's history keeps the events about them but loses their ids and the owner's note text | **account-deletion semantics: owner-decided (#134 D1/D2): apply with S2-DEL-02.** Token-patches `purge_account_database_v2` (one statement). **Policy (owner-accepted as proposed):** the note text is erased, not kept anonymised. No backfill: members already purged are not revisited | disposable PG 10/10 (D2–D4) |
 | 4 | `B6S2_2026-10-26_moderation_report_decision.sql` | `feaa1fa994f119a6e8d9a94e3a9152941741d222b49d74b3fef5deaec4208991` | SR-EE2-02 (iMac #851): a report decision and its history row in one transaction (`decide_verse_moderation_report_v1`) | additive: one new SECURITY INVOKER function, EXECUTE `service_role` only; no table, column, RLS or existing-grant change; no row rewrite or backfill. It writes moderation history as the API did, atomically. Pre-approved | disposable PG 11/11 with two connections (T1–T6), plus the panel-writes and resource proofs through it (62/62, 53/53) |
+| 5 | `B6S2_2026-10-26_verse_resource_operation_identity.sql` | `b8214b3a74c2f8e24ecb88922e9745330a7a35aad16e8f8dfdd8703174c28287` | CP05-RECOVERY-01: an operation key on resource creates, unique per creator (C6-S2-RES-OPS) | **low, additive:** two nullable columns and a partial unique index on `verse_resources`; no rewrite, no RLS/grant change. New in turn 26, after #134; pre-approved under the 25 Oct standing decision and listed here for the release grant | disposable PG, resource integrity P11 (65/65) |
 
 Rollbacks:
 
@@ -42,12 +43,14 @@ Rollbacks:
 | 2r | `…verse_custom_role_identity.rollback.sql` | `efa74cbafbca9c59178f544b5923bc28ae16a98eba00bc31fa63a0c399df0306` | Holders already cleared keep `custom_role_previous` |
 | 3r | `…account_purge_verse_member_records.rollback.sql` | `043f8a55b0f43985ff0f311e3fd556c4d79bb067fc18facbb4e9c9e05da9324d` | Erasure already done stays done |
 | 4r | `…moderation_report_decision.rollback.sql` | `4ab007f467d1038e073728a0b9ad24c8cc5624d30b96b7ac9e4617bae6b566bd` | Drops the function; decisions made stay. Roll the API back with it (without #4 the API refuses decisions) |
+| 5r | `…verse_resource_operation_identity.rollback.sql` | `6193ade8a8e6008f76dd578b5fed8c7ff83af31bdda90e278dae5f13c39ca065` | Drops the index and the two columns; resources untouched. Roll the API back first (keyed creates need the columns) |
 
 **Order and why:**
-- **Before the API:** #1, #2, #3, then #4, **in that order (owner #134 D1).** **All four precede the API.** *(Corrected 26 Oct, iMac #805/#813, directive #127: the earlier claim that the API "works with or without" each migration, and the later "safe without each, only less capable", are withdrawn.)* If one were missing, the API would refuse rather than write wrongly, and the release would be incomplete:
+- **Before the API:** #1, #2, #3, then #4, **in that order (owner #134 D1)**, then #5 (turn 26). **All five precede the API.** *(Corrected 26 Oct, iMac #805/#813, directive #127: the earlier claim that the API "works with or without" each migration, and the later "safe without each, only less capable", are withdrawn.)* If one were missing, the API would refuse rather than write wrongly, and the release would be incomplete:
   - without #1: a message with two or more attachments is refused (typed 503); single-attachment sends work;
   - without #2: **the owner can't remove a role that members hold** (`503 ROLE_REMOVAL_UNAVAILABLE`, nothing written); other role changes save;
   - without #3: the purge runs as today, and S2-DEL-01 stays open (notes and moderation records about a departing member are not erased);
+  - without #5: **every resource upload is refused** `503 reliable_operation_unavailable` before any write. Today's shared client adds a UUID `Idempotency-Key` to every multipart request (since `6beda348`). Text and link creates without a key are unchanged;
   - without #4: **every Verse report decision is refused** (`503 {code:"MODERATION_DECISION_UNAVAILABLE"}`, nothing written; the panel says "Not saved"); the queue still reads and members can still file reports.
 - **Then the API.**
 - **Then W-2 enabling:** the client's `maxFiles` goes to 5 only after #1's live receipt.
@@ -71,6 +74,7 @@ Rollbacks:
   - before applying, the live `purge_account_database_v2(bigint, uuid, jsonb, text)` holds `PERFORM finalize_deleted_owner_verses(uid);` exactly once;
   - after applying, `target_erased` appears once;
   - EXECUTE is still `service_role` only.
+- **#5:** after applying, `verse_resources.client_operation_id` (uuid) and `client_request_hash` (text) exist and are nullable; `verse_resources_client_operation_key` is a UNIQUE index with `WHERE (client_operation_id IS NOT NULL)`; the D-066 runtime read: `service_role` selects the two columns; RLS on `verse_resources` unchanged.
 - **#4:**
   - before applying, the live `verse_moderation_actions` has the ten columns the function writes (the migration checks this and stops otherwise);
   - after applying, `decide_verse_moderation_report_v1` exists, is not SECURITY DEFINER, and EXECUTE is `service_role` only;
@@ -121,7 +125,7 @@ Rollbacks:
 ## 5. Deploy method and order (at release, in the owner's direct session)
 
 1. **P0, read-only:** `/health` `deployedSha`, the Railway deployment list, and the rollback target. Today the target is `9df352ba`, behind `5a09f517`; re-read at P0. **Never `446995f5`, `79b56524` or `4d2327da`.**
-2. **Migrations #1, #2, #3, #4, in that order** (#134 D1), under the owner's written grant. Each is followed by its owner-run checks; receipts go beside the ledger.
+2. **Migrations #1, #2, #3, #4, in that order** (#134 D1), **then #5**, under the owner's written grant. Each is followed by its owner-run checks; receipts go beside the ledger.
 3. **E1 (operator).**
 4. **API:** Railway, by the guarded GitHub-sourced method, from the exact combined commit R2.
 5. **Verify:**

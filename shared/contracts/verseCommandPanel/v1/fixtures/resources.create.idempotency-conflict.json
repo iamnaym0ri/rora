@@ -1,0 +1,10 @@
+{
+  "contract": "C6-S2-RES-OPS",
+  "case": "The same key with a different payload: refused, nothing written. Recover the original first.",
+  "resultState": "refused_invalid",
+  "status": 409,
+  "body": {
+    "error": "This retry differs from the original submission. Recover the original before sending again.",
+    "code": "idempotency_conflict"
+  }
+}

@@ -15,6 +15,8 @@ import { privateResourceStorageStatus } from "../../shared/resourceStorage.js";
 const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205", "PGRST204"]);
 
 export const VERSE_RESOURCE_TABLES_ABSENT = "VERSE_RESOURCE_TABLES_ABSENT";
+// VERSE-B6S2 CP05-RECOVERY-01: migration #5 (client_operation_id) not applied.
+export const RESOURCE_OPERATION_UNAVAILABLE = "RESOURCE_OPERATION_UNAVAILABLE";
 
 const RESOURCE_COLS =
   "id, verse_id, recipe_instance_id, resource_type, title, description, url, " +
@@ -219,6 +221,34 @@ export async function getResourceStatusSummary({ verseId }, db = supabase) {
       reason: `resource status unavailable: ${err?.message || "unknown"}`,
     };
   }
+}
+
+// ─── Operation identity (VERSE-B6S2 CP05-RECOVERY-01, migration #5) ─────────
+
+function isMissingColumnError(err) {
+  const code = String(err?.code || "").trim();
+  return code === "42703" || code === "PGRST204" || /column .*does not exist/i.test(String(err?.message || ""));
+}
+
+/** The caller's own create committed under this Idempotency-Key, any status. */
+export async function getResourceByOperation({ verseId, userId, operationId }, db = supabase) {
+  const vid = num(verseId);
+  const uid = num(userId);
+  if (vid == null || uid == null || !operationId) return null;
+  const { data, error } = await db
+    .from("verse_resources")
+    .select(`${RESOURCE_COLS}, client_request_hash`)
+    .eq("verse_id", vid)
+    .eq("created_by_user_id", uid)
+    .eq("client_operation_id", String(operationId))
+    .maybeSingle();
+  if (error) {
+    // A missing column is checked first: its message also names the table.
+    if (isMissingColumnError(error)) throw Object.assign(new Error("resource operation identity unavailable"), { code: RESOURCE_OPERATION_UNAVAILABLE });
+    if (isMissingTableError(error)) return null;
+    throw error;
+  }
+  return data || null;
 }
 
 // ─── Resource writes ────────────────────────────────────────────────────────

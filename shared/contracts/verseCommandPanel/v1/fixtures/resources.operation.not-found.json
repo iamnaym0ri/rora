@@ -1,0 +1,13 @@
+{
+  "contract": "C6-S2-RES-OPS",
+  "case": "The settlement read for a key with no committed create (by this person): send the same request again with the same key.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "operation": {
+      "id": "4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01",
+      "state": "not_found"
+    }
+  }
+}

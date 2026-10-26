@@ -26,6 +26,7 @@ import { requireMediaPurgeCheckpoint, runMediaRemovalTask } from '../../mediaArc
 // rows are all `public` and remain openable through their stored public URL.
 
 import crypto from "node:crypto";
+import { verifierDigest, parseVerifier, constantTimeEqual } from "../../shared/protectedData.js";
 
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
@@ -1482,7 +1483,116 @@ async function admitCreatedResource({ resource, loaded, file, storage, db }) {
   }
 }
 
-export async function createResource(ctxInput, rawPayload = {}, file = null, db = supabase, { trustedRepoAsset = null } = {}) {
+// ─── Operation identity (VERSE-B6S2 CP05-RECOVERY-01) ───────────────────────
+// A create whose answer was lost can't be settled by reading the library: the
+// item may be held, refused, or still in flight, and titles aren't unique. The
+// client may send `Idempotency-Key: <uuid>` (B5's header and semantics): the
+// same key and the same payload answer the committed resource as `replayed`
+// with nothing written again; a different payload is 409; and
+// GET …/resources/operations/:operationId reads the outcome without the bytes.
+// Stored on the row (migration #5: client_operation_id, unique per creator).
+const OPERATION_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const RELIABLE_UNAVAILABLE = ["reliable_operation_unavailable", "This change could not be saved reliably right now. Nothing was changed; try again shortly.", 503];
+
+function canonicalValue(value) {
+  if (Array.isArray(value)) return value.map(canonicalValue);
+  if (value && typeof value === "object" && !Buffer.isBuffer(value)) {
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonicalValue(value[key])]));
+  }
+  return value;
+}
+
+/**
+ * Parse the optional key; the request fingerprint covers the body and the file's bytes.
+ * A key that isn't a UUID is ignored (the create is unkeyed, as before): the
+ * shared client has added `Idempotency-Key` to every multipart request since
+ * 6beda348, and where `crypto.randomUUID` is missing that key is
+ * `client-<time>-<hex>`. Refusing it would break uploads that work today.
+ */
+export async function resourceOperationFrom(key, { verseId, userId, payload = {}, file = null }) {
+  if (key == null || String(key) === "") return { ok: true, operation: null };
+  if (!OPERATION_ID_PATTERN.test(String(key))) return { ok: true, operation: null, ignoredKey: "not_uuid" };
+  const id = String(key).toLowerCase();
+  let fileFacts = null;
+  if (file) {
+    const bytes = file.buffer || null;
+    fileFacts = { name: file.originalname || null, type: file.mimetype || null, size: bytes ? bytes.length : (file.size ?? null),
+      sha256: bytes ? crypto.createHash("sha256").update(bytes).digest("hex") : null };
+  }
+  const secret = JSON.stringify(canonicalValue({ kind: "verse_resource", verseId: Number(verseId), body: payload, file: fileFacts }));
+  const context = `${Number(userId)}:verse_resource:${id}`;
+  try {
+    return { ok: true, operation: { id, context, secret, requestHash: verifierDigest({ purpose: "client-operation", context, secret }) } };
+  } catch (err) {
+    logger.warn({ err, verseId }, "resource operation fingerprint unavailable");
+    return fail(...RELIABLE_UNAVAILABLE);
+  }
+}
+
+function sameOperationRequest(stored, operation) {
+  const kid = parseVerifier(stored)?.kid;
+  if (!kid) return false;
+  return constantTimeEqual(stored, verifierDigest({ purpose: "client-operation", context: operation.context, secret: operation.secret, kid }));
+}
+
+async function priorOperationResource({ loaded, operationId, db }) {
+  try {
+    return { ok: true, prior: await model.getResourceByOperation({ verseId: loaded.verseId, userId: loaded.context.userId, operationId }, db) };
+  } catch (err) {
+    if (err?.code === model.RESOURCE_OPERATION_UNAVAILABLE) return fail(...RELIABLE_UNAVAILABLE);
+    throw err;
+  }
+}
+
+async function heldView(resource, db) {
+  if (!isResourcePendingAdmission(resource)) return null;
+  try {
+    return ownerAdmissionView((await latestAdmissions(RESOURCE_SUBJECT, [resource.id], { db })).get(String(resource.id))) || null;
+  } catch (err) {
+    logger.warn({ err, resourceId: resource.id }, "resource operation: admission state unavailable");
+    return null;
+  }
+}
+
+async function replayCreate({ prior, operation, loaded, db }) {
+  if (!sameOperationRequest(prior.client_request_hash, operation)) {
+    return fail("idempotency_conflict", "This retry differs from the original submission. Recover the original before sending again.", 409);
+  }
+  if (String(prior.status) === "deleted") {
+    // 409, not B5's 410: C6-S2-RS classifies it as a definite refusal.
+    return fail("operation_committed_unavailable", "This submission was saved, then removed. It can't be retried.", 409,
+      { committed: true, resourceId: String(prior.id) });
+  }
+  const view = await heldView(prior, db);
+  const links = (await model.listResourceLinks({ resourceId: prior.id, verseId: loaded.verseId }, db).catch(() => [])).map(shapeLink);
+  return {
+    ok: true,
+    replayed: true,
+    resource: shapeResource(prior, { context: loaded.context }),
+    ...(view ? { pending: true, _moderation: view } : {}),
+    permissions: { canManage: true },
+    links,
+    changedScopes: [],
+    outcome: { state: "completed", applied: ["resource_created"], notApplied: [] },
+  };
+}
+
+/** GET …/resources/operations/:operationId: the settlement read for a lost create answer. */
+export async function readResourceOperation(ctxInput, operationId, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!OPERATION_ID_PATTERN.test(String(operationId || ""))) return fail("invalid_operation_identity", "operation id must be a UUID", 400);
+  const id = String(operationId).toLowerCase();
+  const found = await priorOperationResource({ loaded, operationId: id, db });
+  if (!found.ok) return found;
+  const { prior } = found;
+  if (!prior) return { ok: true, operation: { id, state: "not_found" } };
+  if (String(prior.status) === "deleted") return { ok: true, operation: { id, state: "committed_removed", resourceId: String(prior.id) } };
+  const view = await heldView(prior, db);
+  return { ok: true, operation: { id, state: "committed", resource: shapeResource(prior, { context: loaded.context }), ...(view ? { _moderation: view } : {}) } };
+}
+
+export async function createResource(ctxInput, rawPayload = {}, file = null, db = supabase, { trustedRepoAsset = null, operation = null } = {}) {
   const loaded = await loadContext({ ...ctxInput, db });
   if (!loaded.ok) return loaded;
   if (!canCreateResource(loaded.context)) {
@@ -1495,6 +1605,14 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
 
   if (!isKnownResourceType(value.resource_type)) {
     return fail("UNKNOWN_RESOURCE_TYPE", `unknown resource_type "${value.resource_type}"`, 422);
+  }
+
+  // CP05-RECOVERY-01: an operation that already committed is answered before
+  // any storage write; a different payload under the same key is refused.
+  if (operation) {
+    const found = await priorOperationResource({ loaded, operationId: operation.id, db });
+    if (!found.ok) return found;
+    if (found.prior) return replayCreate({ prior: found.prior, operation, loaded, db });
   }
 
   // File-backed types: validate + upload to the bucket dictated by visibility.
@@ -1542,8 +1660,20 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
 
   const built = await buildResourceRow({ loaded, value, storage, trustedRepoAsset: trustedRepoAssetVerified });
   if (!built.ok) return fail(built.code, built.error, 422);
+  if (operation) Object.assign(built.row, { client_operation_id: operation.id, client_request_hash: operation.requestHash });
 
   const result = await model.createResource(built.row, db);
+  if (!result.ok && operation && String(result.code) === "23505") {
+    // The same key committed concurrently: this attempt's stored bytes are
+    // removed, and the committed resource is answered.
+    if (storage?.storage_object_key) {
+      await __deps.deleteResourceObject({ bucket: storage.storage_bucket, objectKey: storage.storage_object_key }).catch((err) => {
+        logger.warn({ err, verseId: loaded.verseId }, "resource operation race: duplicate upload cleanup failed");
+      });
+    }
+    const found = await priorOperationResource({ loaded, operationId: operation.id, db });
+    if (found.ok && found.prior) return replayCreate({ prior: found.prior, operation, loaded, db });
+  }
   if (!result.ok) {
     if (result.code === model.VERSE_RESOURCE_TABLES_ABSENT) {
       return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
@@ -1681,6 +1811,10 @@ export async function archiveResource(ctxInput, resourceId, db = supabase) {
   const existing = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!existing) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
   if (managedResourceAuthority(existing)) return refuseManagedResource(existing);
+  // CP05-RECOVERY-01: archiving an archived item is a replay; nothing is rewritten.
+  if (String(existing.status) === "archived") {
+    return { ok: true, replayed: true, resource: shapeResource(existing, { context: loaded.context }) };
+  }
 
   const updated = await model.archiveResource({ resourceId, verseId: loaded.verseId }, db);
   if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
@@ -1699,14 +1833,23 @@ export async function deleteResource(ctxInput, resourceId, db = supabase) {
   // Before the soft delete and the purge: a managed image's bytes are still shown.
   if (managedResourceAuthority(existing)) return refuseManagedResource(existing);
 
-  const updated = await model.deleteResource({ resourceId, verseId: loaded.verseId }, db);
-  if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
+  // CP05-RECOVERY-01: removing a removed item is a replay. The row isn't
+  // rewritten; an unfinished cleanup is still retried (the documented
+  // `cleanup_retry_required` path); a finished one is answered from the row.
+  const repeat = String(existing.status) === "deleted";
+  let updated = existing;
+  if (!repeat) {
+    updated = await model.deleteResource({ resourceId, verseId: loaded.verseId }, db);
+    if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
+  }
 
-  const cleanup = await runMediaRemovalTask({ kind: 'resource', id: resourceId, db });
+  const cleanup = repeat && existing.metadata?.cleanupStatus === "complete"
+    ? { completed: true }
+    : await runMediaRemovalTask({ kind: 'resource', id: resourceId, db });
   const finalRow = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db) || updated;
-  await emitResourceEvent({ event: RESOURCE_EVENTS.DELETED, verseId: loaded.verseId, context: loaded.context, resource: finalRow });
+  if (!repeat) await emitResourceEvent({ event: RESOURCE_EVENTS.DELETED, verseId: loaded.verseId, context: loaded.context, resource: finalRow });
   return {
-    ok: true, resource: shapeResource(finalRow, { context: loaded.context }),
+    ok: true, ...(repeat ? { replayed: true } : {}), resource: shapeResource(finalRow, { context: loaded.context }),
     removal: { state: "removed_from_library", resourceRow: "soft_deleted",
       storedBytes: cleanup.completed ? (finalRow.metadata?.bytesDisposition === 'retained_current_reference' ? 'retained_current_reference' : 'deleted') : "cleanup_retry_required",
       placementLinks: cleanup.completed ? "deleted" : "cleanup_retry_required", restoreAvailableHere: false },
