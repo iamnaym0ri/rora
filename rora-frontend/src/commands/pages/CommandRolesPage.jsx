@@ -94,7 +94,7 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
   const start = role => { setNotice(''); setEditing(role?.id || ''); setDraft({ ...(role || { id: `role_${crypto.randomUUID().replaceAll('-', '').slice(0,20)}`, label: '', capabilities: [], isNew: true }), expectedRolesRevision: read.data.rolesRevision }); };
   const options = roleCapabilityOptions(read.data);
   const groups = [...new Set(options.map(option => rolePermissionGroup(option.key)))];
-  return <CommandTaskPage title={removing ? 'Remove role?' : editing != null ? (draft?.label || 'New role') : 'Roles'} onBack={back}
+  return <CommandTaskPage title={removing ? 'Remove role?' : editing != null ? (draft?.isNew ? 'New role' : original?.label || 'Edit role') : 'Roles'} onBack={back}
     description={editing == null ? 'Choose a role to change what its members can do.' : undefined}>
     {read.state !== 'ready' && <CommandTaskState state={read.state} title={read.state === 'loading' ? 'Loading roles…' : 'Roles couldn’t be loaded.'} onRetry={read.load} />}
     {notice && <p role="status">{notice}</p>}{savedDraft.notice && <p role="status">{savedDraft.notice}</p>}
