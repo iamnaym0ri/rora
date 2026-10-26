@@ -1,0 +1,187 @@
+{
+  "source": "2d8c2e7c0e664a54f870c98af3f6320429ddde7d",
+  "sharedClientTree": "3ebecc585469afd8adedd5e9d3b1bc5c8ae24b66",
+  "fixtureBuildHead": "f686fa849f27a9601c1bec4be835f0b32f1afe90",
+  "server": "d3a9cf4afc92ea7391dbd2df062e7f040c65a0d8",
+  "ordinary": {
+    "path": "C:/rw/verse-s2-out/s2-cp-inc1-s2-11.apk",
+    "sha256": "31c82d71e293a3bbd687f264802947ee371efdad5d042bfcf8969634e595f292",
+    "installedSha256": "31c82d71e293a3bbd687f264802947ee371efdad5d042bfcf8969634e595f292",
+    "installedAt": "2026-10-26T06:38:59Z",
+    "origin": "https://localhost",
+    "fixtureMarker": false
+  },
+  "fixture": {
+    "path": "C:/rw/verse-s2-out/s2-cp-inc1-fixture.apk",
+    "sha256": "aeac210a635e10971f69a10496bc732b0984db6c185e9bec02fc32a8b7064061",
+    "installedAt": "2026-10-26T06:27:48Z",
+    "origin": "https://b6-reader-fixture.local",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/__cp02/roles"
+      },
+      {
+        "method": "patch",
+        "url": "/__cp02/role",
+        "body": {
+          "name": "HelperX",
+          "resources": true,
+          "reports": false,
+          "decide": false
+        }
+      },
+      {
+        "method": "get",
+        "url": "/__cp02/role"
+      },
+      {
+        "method": "patch",
+        "url": "/verses/71/moderation/reports/1",
+        "body": {
+          "status": "resolved",
+          "resolution_note": ""
+        }
+      },
+      {
+        "method": "delete",
+        "url": "/verses/71/channels/1004/grants/11"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/channels/1004/grants/11"
+      },
+      {
+        "method": "patch",
+        "url": "/__cp02/resource",
+        "body": {
+          "title": "Reading notes",
+          "visibility": "members"
+        }
+      }
+    ],
+    "blocked": [],
+    "pendingAtEnd": []
+  },
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "draftAndActionRows": 0,
+    "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "localStorageCount": 16,
+    "localStorageEqual": true,
+    "sessionEqual": true,
+    "pushCookieEqual": true,
+    "csrf": "Nonpersistent XSRF cookie absent immediately after restart and regenerated during ordinary navigation; final hash differs. Session and push cookies equal.",
+    "routeBefore": "/profile/mr.jj",
+    "routeAfter": "/profile/mr.jj"
+  },
+  "finalStatus": {
+    "at": "2026-10-26T06:45:54.036Z",
+    "keyboardShown": false,
+    "lock": null,
+    "forwards": null
+  },
+  "observations": {
+    "uncertainRole": "Native edit/revert/Back/re-entry retains original payload; one PATCH, one confirming GET, journal settled.",
+    "conflictReport": "Native submit -> returned final decision/note -> Back/re-entry; one PATCH, no resend.",
+    "grant": "Native withdrawal lost response -> unknown -> exact GET -> withdrawn; one DELETE, no list.",
+    "refusal": "Reason and saved audience joined at field; discard returns to unchanged public detail.",
+    "R2": "No blank keyboard band in ordinary Reader identity or Resources search; ordinary fields still have outline plus 3/4px shadow. Product finding retained.",
+    "R4": "Native scroll end: Exit row bottom772, panel bottom784 CSS px; 12px gap above system navigation.",
+    "keyboardBack": "Ordinary first hardware Back hides keyboard and retains editor/panel. Fixture role Back also invoked its dirty guard; fixture-shell behavior, not ordinary certification."
+  },
+  "screenshots": [
+    {
+      "name": "a16-grant-confirmed.png",
+      "sha256": "2d573f0c5711aaade40c008eb57a75d22d7da82c077cfd6a76b53bd37ba5c8e0",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-grant-uncertain.png",
+      "sha256": "9614dcf32c4fb1ab03b7ae9e17db4b693c5352ff9571f106808d991c8d5c05f0",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-health-stale.png",
+      "sha256": "e585b2cc6e1eeefbda51f18dbde3e68234d809360101a41599f80a39827b3892",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-ordinary-panel-bottom.png",
+      "sha256": "84b700eb5e61887090ba6bfa55c0e9219ca591d015af9b2d679559fdfe4c2afc",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-ordinary-resources-keyboard.png",
+      "sha256": "b375f5ec466132621c987f7b8169aabfb2cac5797c75d1e7c3d6a4215dada0a8",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-overview.png",
+      "sha256": "0e13ec531bfb46f69b385461f5f69b0b3ab61a7ddca182a77d6fdd8cfb164251",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-report-conflict-finished.png",
+      "sha256": "56472c68cfce84f05be43dbd8c8e8dc05b59302c9ffdaba99cebeaf2d279bc51",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-resource-refusal.png",
+      "sha256": "e1cfa7b9338affd03cdae4737307d2702db76f00780437476f52a8850a1c0419",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-review-selector.png",
+      "sha256": "f4f97034f9cefa6365a4e4288af50cbd95dfb1edafb1be106e99a9645185d233",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-role-confirmed.png",
+      "sha256": "a1ce282bb2c852231dda6648c39ba54644821c156483be616e97439b3791ff6d",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-role-entry.png",
+      "sha256": "48d190ef83a9d78b88681329b89e26e779905a07979612dc1398946349244422",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-role-keyboard.png",
+      "sha256": "8ddc0fabd4082389aea46a9cd5b52138fa50c286793946011c523cf7667a060c",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-save-above-keyboard.png",
+      "sha256": "efdadd4b41eb6280da3b1e2117dc8d0b41fbe37032491f73ec2b787c7221e18c",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "a16-unknown-back-guard.png",
+      "sha256": "40ee79bd27653538afebce1a4237b8f736d10a483598079b1e00a6f038041045",
+      "publication": "committed fixture or content-free panel capture"
+    },
+    {
+      "name": "ordinary-identity-keyboard.png",
+      "sha256": "ae9d8e158ddd6146325621c1150b5a804d0417036d752b99031ba86f6fa28842",
+      "publication": "local only"
+    },
+    {
+      "name": "ordinary-panel-before-scroll.png",
+      "sha256": "a44042780813a686dffd0991ce06f48cd02705a27ead656073807bb47a2704aa",
+      "publication": "local only"
+    },
+    {
+      "name": "ordinary-panel-bottom.png",
+      "sha256": "84b700eb5e61887090ba6bfa55c0e9219ca591d015af9b2d679559fdfe4c2afc",
+      "publication": "local only"
+    },
+    {
+      "name": "ordinary-resources-keyboard.png",
+      "sha256": "b375f5ec466132621c987f7b8169aabfb2cac5797c75d1e7c3d6a4215dada0a8",
+      "publication": "local only"
+    }
+  ]
+}

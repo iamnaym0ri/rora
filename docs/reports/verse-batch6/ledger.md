@@ -1,5 +1,7 @@
 # VERSE-B6 Stage 1 live ledger
 
+Stage2 26Oct successor: [native receipt](stage2/android/cp-inc1-s2-11-device.md), product2d8c2e7c/serverd3a9cf4a. CP02/03/09/B6-2.08 remain in_progress; ordinary A16 APK31c82d71 installed with account30 preservation and scoped native fixture proof. R2 double outline reproduced; R4 end clearance observed. iMac/server reviews and design gate pending. No Stage1 row or owner-acceptance promotion; canonical Stage2 register remains coordinator-owned.
+
 Stage2 checkpoint26Oct: [S2-9 adapter preparation](stage2/android/cp-s2-9-adoption.md), serveree289ddc;97/97fixtures, unconnected adapters and deferred Showcase declaration. CP04/09 incomplete; no Stage1 row status, review, install or owner-acceptance promotion.
 Current candidate product **d2a386cc1e86b3756e73cd0c338a97115ddad068** (P). Integrated server **8a35c21636cc57000b6c6449eec06c7c839ed00c** (S). Final publication is the docs/evidence commit above P, bound by the relay handoff. Base **dec33f2181d378b97cae4d62e7281a672d27692d** remains ancestral. This table supersedes stale checkpoint status; historical reports and the ledger at43be6ef3 retain the earlier record.
 

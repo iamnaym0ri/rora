@@ -1,5 +1,7 @@
 # Increment-one S2-11 successor (26 Oct 2026)
 
+**Retry a2 update, 06:46Z:** the owner-safe boundary was restored; isolated native checks and ordinary in-place installation are now complete. Product source is unchanged. The [native receipt and current limits](cp-inc1-s2-11-device.md) supersede only the historical phone blocker below. Ordinary APK31c82d71 remains installed; account30 preserved. R2 double outline is an ordinary product finding; keyboard band not reproduced and R4 scroll-end clearance observed. Independent review/design gate remain pending.
+
 Task android-incorporate-server, execution android-mvoujt7s-vvmjw, input #845/e6fd000a-d976-4763-847b-1f69b9e04293. Base client 047c018990dc7cd85c8dac31667fa69e6f9ba056 (product 07ac6a23; freeze-request 0973c1d8). Exact server d3a9cf4afc92ea7391dbd2df062e7f040c65a0d8 fetched and merged. All five supplied artifact hashes match. Six exact source fixtures are pinned in tests/fixtures/verse-cp-s2-11/provenance.json. These contracts are not deployed.
 
 ## Implemented scope
