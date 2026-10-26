@@ -63,7 +63,7 @@ export function createPgRestSubset(client, { log = [] } = {}) {
     const where = [];
     const params = [];
     const orders = [];
-    let op = "select", cols = "*", payload = null, limit = null, offset = 0, returning = false, head = false;
+    let op = "select", cols = "*", payload = null, limit = null, offset = 0, returning = false, head = false, upsertOpts = {};
     const p = (value) => { params.push(asParam(value)); return `$${params.length}`; };
     const q = {
       select(columns = "*", opts = {}) {
@@ -95,11 +95,15 @@ export function createPgRestSubset(client, { log = [] } = {}) {
         return q;
       },
       contains(col, value) { where.push(`${ident(col)} @> ${p(value)}::jsonb`); return q; },
+      like(col, pattern) { where.push(`${filterColumn(col)} LIKE ${p(pattern)}`); return q; },
       or() { throw new Error("pgRestSubset: or() is outside this proof's subset"); },
       order(col, { ascending = true } = {}) { orders.push(`${ident(col)} ${ascending ? "ASC" : "DESC"}`); return q; },
       limit(n) { limit = Math.max(0, Number(n) | 0); return q; },
       range(from, to) { offset = Math.max(0, Number(from) | 0); limit = Math.max(0, (Number(to) | 0) - offset + 1); return q; },
       insert(rows) { op = "insert"; payload = [].concat(rows); return q; },
+      // PostgREST's upsert: ON CONFLICT on the named columns, merging every
+      // other sent column (or DO NOTHING with ignoreDuplicates).
+      upsert(rows, opts = {}) { op = "upsert"; payload = [].concat(rows); upsertOpts = opts || {}; return q; },
       update(patch) { op = "update"; payload = patch; return q; },
       delete() { op = "delete"; return q; },
       async maybeSingle() { const r = await run(); return r.error ? r : { data: (r.data || [])[0] || null, error: null }; },
@@ -133,6 +137,16 @@ export function createPgRestSubset(client, { log = [] } = {}) {
         const keys = [...new Set(payload.flatMap((row) => Object.keys(row)))];
         const values = payload.map((row) => `(${keys.map((key) => (key in row ? p(row[key]) : "DEFAULT")).join(", ")})`);
         sql = `INSERT INTO ${ident(table)} (${keys.map(ident).join(", ")}) VALUES ${values.join(", ")}${returning ? ` RETURNING ${columnList(cols)}` : ""}`;
+      } else if (op === "upsert") {
+        const keys = [...new Set(payload.flatMap((row) => Object.keys(row)))];
+        const values = payload.map((row) => `(${keys.map((key) => (key in row ? p(row[key]) : "DEFAULT")).join(", ")})`);
+        const conflict = String(upsertOpts.onConflict || "").split(",").map((c) => c.trim()).filter(Boolean);
+        if (!conflict.length) throw new Error("pgRestSubset: upsert without onConflict is outside this proof's subset");
+        const merge = keys.filter((key) => !conflict.includes(key));
+        const action = upsertOpts.ignoreDuplicates || !merge.length
+          ? "DO NOTHING" : `DO UPDATE SET ${merge.map((key) => `${ident(key)} = EXCLUDED.${ident(key)}`).join(", ")}`;
+        sql = `INSERT INTO ${ident(table)} (${keys.map(ident).join(", ")}) VALUES ${values.join(", ")} ON CONFLICT (${conflict.map(ident).join(", ")}) ${action}`
+          + `${returning ? ` RETURNING ${columnList(cols)}` : ""}`;
       } else if (op === "delete") {
         sql = `DELETE FROM ${ident(table)}${whereSql}${returning ? ` RETURNING ${columnList(cols)}` : ""}`;
       }

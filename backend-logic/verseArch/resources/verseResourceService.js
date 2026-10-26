@@ -2038,6 +2038,11 @@ export async function moderateResource(
   // the release effect puts it back to `removed` if screening later clears it.
   if (isResourcePendingAdmission(existing) && nextStatus === "removed") {
     const metadata = existing.metadata && typeof existing.metadata === "object" ? existing.metadata : {};
+    // VERSE-B6S2 (iMac SR-EE2-04): already withdrawn by the Verse: the removal
+    // stands, nothing to write, and the answer says so.
+    if (metadata.mediaAdmission?.state === WITHDRAWN_MARKER_STATE) {
+      return { ok: true, changed: false, previousModerationStatus: "pending", newModerationStatus: "removed", resource: shapeResource(existing) };
+    }
     const updated = await model.updateResourceRow({ resourceId, verseId: vid, patch: {
       metadata: { ...metadata, mediaAdmission: { ...(metadata.mediaAdmission || {}), state: WITHDRAWN_MARKER_STATE, withdrawnAt: new Date().toISOString() } },
     } }, db);

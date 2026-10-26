@@ -771,6 +771,7 @@
           "readSurfaceSourceKeys",
           "unavailable",
           "useCallback",
+          "useCommandOperation",
           "useEffect",
           "useMemo",
           "useRef",

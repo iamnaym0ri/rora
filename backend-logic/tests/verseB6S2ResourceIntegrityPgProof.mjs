@@ -21,6 +21,17 @@
 //   P7  (CP-09) create → fresh read; a custom role with verse.resources.manage
 //       creates and edits (S2-7); a member and an undefined role are refused
 //       with no write statement.
+//   P8  (CP-09, LG-ALL-res-06) archive → the row reads back archived and leaves
+//       the member's list; a member can't archive (no write).
+//   P9  (CP-09, LG-ALL-res-09) a member reports a resource through the report
+//       service: the report row and its "created" action (with the resource
+//       snapshot) read back; the same report again is the open duplicate.
+//   P10 (CP-09, LG-C-mod-03) a moderator resolves it with remove_target: the
+//       report reads back resolved and the resource removed (gone from the
+//       member's list); the same decision with restore_target is `replayed`
+//       for the report and restores the resource. The report tables are the
+//       live shape (moderationPlaneHardeningPgProof) plus the repository's
+//       hardening and open-uniqueness migrations.
 //
 // Run: node tests/verseB6S2ResourceIntegrityPgProof.mjs   (docker, postgres:17)
 // Evidence: docs/reports/verse-batch6/stage2/evidence/s2-cp03-resource-integrity-pgproof.txt
@@ -40,6 +51,7 @@ import { createPgRestSubset } from "./helpers/pgRestSubset.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sqlDir = path.join(here, "..", "scripts", "sql");
 const service = await import("../verseArch/resources/verseResourceService.js");
+const { createReport, patchReport } = await import("../verseArch/services/verseModerationService.js");
 
 const results = [];
 const check = (label, ok, detail = "") => { results.push({ label, ok: Boolean(ok), detail }); };
@@ -76,6 +88,13 @@ try {
       LANGUAGE plpgsql AS $$ BEGIN INSERT INTO proof_purge_claims(kind, id) VALUES (p_kind, p_id); RETURN; END $$;
   `);
   for (const file of ["2026-06-20_verse_resources.sql", "2026-06-21_verse_resource_private_storage.sql", "2026-06-23_verse_resource_adapter_scopes.sql"]) {
+    await client.query(fs.readFileSync(path.join(sqlDir, file), "utf8"));
+  }
+  // The report tables: the live shape, then the repository's migrations.
+  const planeProof = fs.readFileSync(path.join(here, "moderationPlaneHardeningPgProof.mjs"), "utf8");
+  const shapeAt = planeProof.indexOf("const LIVE_SHAPE = `") + "const LIVE_SHAPE = `".length;
+  await client.query(planeProof.slice(shapeAt, planeProof.indexOf("`;", shapeAt)));
+  for (const file of ["2026-08-20_moderation_plane_hardening.sql", "VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql"]) {
     await client.query(fs.readFileSync(path.join(sqlDir, file), "utf8"));
   }
 
@@ -221,6 +240,48 @@ try {
     { resource_type: "link", title: "y", url: "https://example.org/y", visibility: "members" }, null, db);
   check("P7 a plain member and a holder of an undefined role are refused 403, with no write statement",
     byMember.httpStatus === 403 && byRetired.httpStatus === 403 && writesIn(writeMark).length === 0, `${byMember.code}/${byRetired.code} writes=${writesIn(writeMark).length}`);
+
+  // P8 (LG-ALL-res-06) — archive, then a fresh read.
+  const archiveMark = log.length;
+  const memberArchive = await service.archiveResource({ verseId: VERSE, userId: MEMBER }, made.resource.id, db);
+  check("P8 a member can't archive: 403, no write statement", memberArchive.httpStatus === 403 && writesIn(archiveMark).length === 0, memberArchive.code);
+  const archived = await service.archiveResource({ verseId: VERSE, userId: OWNER }, made.resource.id, db);
+  const archivedRow = (await client.query(`SELECT status FROM verse_resources WHERE id = $1`, [made.resource.id])).rows[0];
+  const afterArchive = await service.listResources({ verseId: VERSE, userId: MEMBER }, {}, db);
+  check("P8 the owner archives: the row reads back archived and is gone from the member's fresh list", archived.ok && archivedRow?.status === "archived"
+    && !afterArchive.resources?.some((r) => r.id === made.resource.id), JSON.stringify({ code: archived.code, status: archivedRow?.status }));
+
+  // P9 (LG-ALL-res-09) — a member reports a resource.
+  const audit = [];
+  const auditRecorder = async (event) => { audit.push(event); return { recorded: true }; };
+  const reportBody = { target_type: "resource", message_id: ID.LIB, reason: "spam", details: "Link farm in the description." };
+  const filed = await createReport({ verseId: VERSE, reporterUserId: MEMBER, reporterRole: "member", body: reportBody, db, auditRecorder });
+  const reportRow = filed.ok ? (await client.query(`SELECT id, target_type, message_id, status, reporter_user_id FROM verse_moderation_reports WHERE id = $1`, [filed.report.id])).rows[0] : null;
+  const createdAction = filed.ok ? (await client.query(`SELECT action, metadata FROM verse_moderation_actions WHERE report_id = $1 AND action = 'created'`, [filed.report.id])).rows[0] : null;
+  check("P9 a member reports a visible resource: the report reads back open on that resource, with a 'created' action carrying its snapshot title",
+    filed.ok && reportRow?.target_type === "resource" && reportRow?.message_id === ID.LIB && reportRow?.status === "open" && Number(reportRow?.reporter_user_id) === MEMBER
+    && createdAction?.metadata?.resource_snapshot?.title === "House rules", JSON.stringify({ code: filed.code, error: filed.error, row: reportRow, snapshot: createdAction?.metadata?.resource_snapshot?.title }));
+  const filedAgain = await createReport({ verseId: VERSE, reporterUserId: MEMBER, reporterRole: "member", body: reportBody, db, auditRecorder });
+  const reportCount = Number((await client.query(`SELECT count(*)::int n FROM verse_moderation_reports WHERE message_id = $1`, [ID.LIB])).rows[0].n);
+  check("P9 the same report again is the open duplicate: one row", filedAgain.ok && filedAgain.duplicate === true && reportCount === 1, JSON.stringify({ duplicate: filedAgain.duplicate, reportCount }));
+
+  // P10 (LG-C-mod-03) — decide with remove_target, then restore.
+  const removedDecision = await patchReport({ verseId: VERSE, reportId: filed.report?.id, actorUserId: MOD, isOwner: false,
+    body: { status: "resolved", resolution_action: "remove_target" }, db, auditRecorder });
+  const removedRows = (await client.query(`SELECT (SELECT status FROM verse_moderation_reports WHERE id = $1) AS report_status,
+    (SELECT moderation_status FROM verse_resources WHERE id = $2) AS resource_status`, [filed.report?.id, ID.LIB])).rows[0];
+  const memberAfterRemove = await service.listResources({ verseId: VERSE, userId: MEMBER }, {}, db);
+  check("P10 the moderator resolves with remove_target: the report reads back resolved, the resource removed, and it leaves the member's list",
+    removedDecision.ok && removedDecision.resourceModeration?.ok === true && removedRows.report_status === "resolved" && removedRows.resource_status === "removed"
+    && !memberAfterRemove.resources?.some((r) => r.id === ID.LIB), JSON.stringify({ code: removedDecision.code, rows: removedRows, rm: removedDecision.resourceModeration?.code }));
+  const actionsBefore = Number((await client.query(`SELECT count(*)::int n FROM verse_moderation_actions WHERE report_id = $1`, [filed.report?.id])).rows[0].n);
+  const restoredDecision = await patchReport({ verseId: VERSE, reportId: filed.report?.id, actorUserId: MOD, isOwner: false,
+    body: { status: "resolved", resolution_action: "restore_target" }, db, auditRecorder });
+  const restoredRow = (await client.query(`SELECT moderation_status FROM verse_resources WHERE id = $1`, [ID.LIB])).rows[0];
+  const actionsAfter = Number((await client.query(`SELECT count(*)::int n FROM verse_moderation_actions WHERE report_id = $1`, [filed.report?.id])).rows[0].n);
+  check("P10 the same decision with restore_target: replayed for the report (no new action row), and the resource reads back clean",
+    restoredDecision.ok && restoredDecision.replayed === true && restoredDecision.resourceModeration?.ok === true && restoredRow?.moderation_status === "clean"
+    && actionsAfter === actionsBefore, JSON.stringify({ replayed: restoredDecision.replayed, status: restoredRow?.moderation_status, actionsBefore, actionsAfter }));
 } catch (err) {
   check("proof ran to completion", false, err?.stack || String(err));
 } finally {

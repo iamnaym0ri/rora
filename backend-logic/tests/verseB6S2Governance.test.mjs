@@ -768,9 +768,13 @@ describe("R1: reading the queue is review; deciding a report is resolve", () => 
     } finally { vi.useRealTimers(); }
     expect(reportRow(1)).toEqual(decided);
     expect(reportWrites().length).toBe(writes);
-    // Another moderator's retry of the same decision changes nothing either.
-    expect((await decide(U.OWNER, 1, { status: "resolved" })).body.replayed).toBe(true);
-    expect(reportRow(1).resolved_by).toBe(U.MOD);
+    // Another person sending the same status is not a replay of THEIR decision
+    // (iMac SR-EE2-02): 409 REVISION_CONFLICT with the committed report, nothing written.
+    const other = await decide(U.OWNER, 1, { status: "resolved" });
+    expect(other.status).toBe(409);
+    expect(other.body).toMatchObject({ code: "REVISION_CONFLICT", reason: "decided_elsewhere", report: { status: "resolved", resolved_by: U.MOD } });
+    expect(reportRow(1)).toEqual(decided);
+    expect(reportWrites().length).toBe(writes);
   });
 
   test("refusals carry a reason: invalid transition, escalated is the owner's, unknown report", async () => {
@@ -957,6 +961,16 @@ describe("cp-v2 fixtures, CP-04 increment 2 (android #812)", async () => {
     check("reports.refused.review-required", "C6-S2-GOV-REPORTS", "refused_permission", "A member opens the queue.",
       await request(app).get(`/verses/${VERSE}/moderation/reports`).set(as(U.MEMBER)));
   });
+  test("reports.refused.resolve-only", async () => {
+    mocks.memory.tables.verses[0].governance.roles[0].capabilities = ["verse.moderation.resolve"];
+    check("reports.refused.resolve-only", "C6-S2-GOV-REPORTS", "refused_permission", "A custom role that may decide but not read the queue: deciding needs both (SR-EE2-01).",
+      await decide(U.HELPER, 1, { status: "resolved" }));
+  });
+  test("reports.refused.decided-elsewhere", async () => {
+    await decide(U.MOD, 1, { status: "resolved", resolution_note: "Spoke to them." });
+    check("reports.refused.decided-elsewhere", "C6-S2-GOV-REPORTS", "stale", "Someone else already decided it (or decided meanwhile): nothing written; the committed report comes back (SR-EE2-02).",
+      await decide(U.OWNER, 1, { status: "resolved" }));
+  });
   test("reports.refused.transition", async () => {
     await decide(U.MOD, 1, { status: "resolved" });
     check("reports.refused.transition", "C6-S2-GOV-REPORTS", "refused_invalid", "Reopening a resolved report.",
@@ -1020,4 +1034,209 @@ describe("cp-v2 fixtures, CP-04 increment 2 (android #812)", async () => {
     check("invites.refused.permission", "C6-S2-GOV-INVITES", "refused_permission", "A member without `verse.access.manage`.", await create(U.HELPER));
   });
   const create = (actor, body = {}) => request(app).post(`/verses/${VERSE}/invites`).set(as(actor)).send(body);
+});
+
+// ─── VERSE-B6S2 CP04-AUTH-ANALYTICS-01 (coordinator, under O15) ────────────
+// The analytics summaries are gated on `verse.analytics.view`, no longer on the
+// moderation review gate. Built-in roles: unchanged. Custom roles: what their
+// switches say.
+describe("CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view", async () => {
+  const authority = await import("../verseArch/authority/verseAuthority.js");
+  const summary = (user) => request(app).get(`/verses/${VERSE}/analytics/summary`).set(as(user));
+  const channel = (user) => request(app).get(`/verses/${VERSE}/channels/31/analytics`).set(as(user));
+  const withAnalyst = () => {
+    mocks.memory.tables.verses[0].governance.roles.push({ id: "analyst", label: "Analyst", capabilities: ["verse.analytics.view"] });
+    row("MEMBER").metadata = { custom_role: "analyst" };
+  };
+
+  test("every role spelling: the old gate (review) and the new gate (analytics.view) agree for built-in roles", () => {
+    const spellings = [...authority.VERSE_ROLE_KEYS, ...Object.keys(authority.ROLE_ALIASES), ...authority.WITHDRAWN_ROLE_SPELLINGS, "unknown", ""];
+    const rows = [];
+    for (const role of spellings) {
+      for (const status of ["active", "left", "banned"]) {
+        const actor = authority.resolveVerseActor({ viewerUserId: 9, ownerUserId: 7, membership: { user_id: 9, role, status, metadata: {} }, customRoles: null });
+        const before = authority.can(actor, authority.VERSE_CAPABILITY.MODERATION_REVIEW);
+        const after = authority.can(actor, authority.VERSE_CAPABILITY.ANALYTICS_VIEW);
+        rows.push({ role, status, before, after });
+      }
+    }
+    const owner = authority.resolveVerseActor({ viewerUserId: 7, ownerUserId: 7, membership: null });
+    rows.push({ role: "(canonical owner)", status: "-", before: authority.can(owner, authority.VERSE_CAPABILITY.MODERATION_REVIEW), after: authority.can(owner, authority.VERSE_CAPABILITY.ANALYTICS_VIEW) });
+    expect(rows.filter((r) => r.before !== r.after)).toEqual([]);
+    expect(rows.find((r) => r.role === "mod" && r.status === "active")).toMatchObject({ before: true, after: true });
+    expect(rows.find((r) => r.role === "member" && r.status === "active")).toMatchObject({ before: false, after: false });
+  });
+
+  test.each([["reader"], ["channel_hub"], ["showcase_wall"]])("recipe %s, through both real routes: owner and mod 200; member, outsider and a review-only role 403; an analytics-only role 200", async (recipeKey) => {
+    mocks.memory.tables.verses[0].compiled_payload = { manifest: { recipe: { key: recipeKey } } };
+    withAnalyst();
+    const matrix = {};
+    for (const [name, user] of [["owner", U.OWNER], ["mod", U.MOD], ["member", U.CURATOR], ["outsider", 99], ["custom review-only", U.HELPER], ["custom analytics-only", U.MEMBER]]) {
+      matrix[name] = [(await summary(user)).status, (await channel(user)).status];
+    }
+    expect(matrix).toEqual({
+      owner: [200, 200], mod: [200, 200], member: [403, 403], outsider: [403, 403],
+      "custom review-only": [403, 403], "custom analytics-only": [200, 200],
+    });
+    const refused = await summary(U.HELPER);
+    expect(refused.body).toMatchObject({ code: "ANALYTICS_VIEW_REQUIRED", reason: "not_authorized" });
+  });
+
+  test("the review-only role still reads the report queue (its own gate is unchanged)", async () => {
+    expect((await request(app).get(`/verses/${VERSE}/moderation/reports`).set(as(U.HELPER))).status).toBe(200);
+  });
+
+  test("fixture analytics.refused.permission", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const { fileURLToPath } = await import("node:url");
+    const file = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "shared", "contracts", "verseCommandPanel", "v1", "fixtures", "analytics.refused.permission.json");
+    const res = await summary(U.HELPER);
+    const text = `${JSON.stringify(JSON.parse(JSON.stringify({ contract: "C6-S2-GOV-ROLES", case: "A custom role that may review reports but not read analytics opens Insights.", resultState: "refused_permission", status: res.status, body: res.body }, (k, v) => (k === "traceId" ? "<trace id>" : v))), null, 2)}\n`;
+    if (process.env.UPDATE_CONTRACT_FIXTURES === "1") fs.writeFileSync(file, text);
+    expect(fs.readFileSync(file, "utf8")).toBe(text);
+  });
+});
+
+// ─── VERSE-B6S2 iMac SR-EE2-01..04 (#832) ─────────────────────────────────
+// Pause the first report read after it returned (the iMac's interleaving),
+// commit a rival decision, then let the paused request finish.
+function pauseFirstReportRead(reportId) {
+  let reached, resume;
+  const seen = new Promise((r) => { reached = r; });
+  const release = new Promise((r) => { resume = r; });
+  const originalFrom = mocks.memory.client.from;
+  let armed = true;
+  mocks.memory.client.from = (table) => {
+    const q = originalFrom(table);
+    if (table !== "verse_moderation_reports") return q;
+    let writing = false;
+    for (const verb of ["update", "insert", "delete", "upsert"]) {
+      const original = q[verb]; q[verb] = (...args) => { writing = true; return original(...args); };
+    }
+    const read = q.maybeSingle;
+    q.maybeSingle = async () => {
+      const result = await read();
+      if (!writing && armed && result.data?.id === reportId) {
+        armed = false;
+        const snapshot = structuredClone(result);
+        reached(); await release;
+        return snapshot;
+      }
+      return result;
+    };
+    return q;
+  };
+  return { seen, resume, restore: () => { mocks.memory.client.from = originalFrom; } };
+}
+const actionCount = (id) => mocks.memory.tables.verse_moderation_actions.filter((r) => r.report_id === id).length;
+
+describe("SR-EE2-01: deciding a report needs review AND resolve", () => {
+  const saveRoles = (capabilities) => request(app).put(`/verses/${VERSE}/roles`).set(as(U.OWNER))
+    .send({ roles: [{ id: "helper", label: "Helper", capabilities }, ROLES[1]] });
+  test("an owner-saved resolve-only role can neither read nor decide (403 MODERATION_REVIEW_REQUIRED), nothing written", async () => {
+    expect((await saveRoles(["verse.moderation.resolve"])).status).toBe(200);
+    const before = structuredClone(reportRow(1));
+    expect((await request(app).get(`/verses/${VERSE}/moderation/reports`).set(as(U.HELPER))).status).toBe(403);
+    const res = await decide(U.HELPER, 1, { status: "reviewing" });
+    expect(res.status).toBe(403);
+    expect(res.body).toMatchObject({ code: "MODERATION_REVIEW_REQUIRED", reason: "not_authorized" });
+    expect(reportRow(1)).toEqual(before);
+    expect(reportWrites()).toEqual([]);
+  });
+  test("review-only: 403 MODERATION_RESOLVE_REQUIRED; review + resolve: decides", async () => {
+    expect((await saveRoles(["verse.moderation.review"])).status).toBe(200);
+    expect((await decide(U.HELPER, 1, { status: "reviewing" })).body.code).toBe("MODERATION_RESOLVE_REQUIRED");
+    expect((await saveRoles(["verse.moderation.review", "verse.moderation.resolve"])).status).toBe(200);
+    expect((await decide(U.HELPER, 1, { status: "reviewing" })).status).toBe(200);
+  });
+});
+
+describe("SR-EE2-02: a decision committed meanwhile is never overwritten", () => {
+  test.each(["resolved", "dismissed"])("a delayed %s after another person's committed resolution: 409 REVISION_CONFLICT, the winner and its history kept", async (pendingStatus) => {
+    const gate = pauseFirstReportRead(1);
+    const pending = decide(U.MOD, 1, { status: pendingStatus }).then((r) => r); // supertest starts on then()
+    await gate.seen;
+    let committed, snapshot, actions;
+    try {
+      committed = await decide(U.OWNER, 1, { status: "resolved" });
+      snapshot = structuredClone(reportRow(1));
+      actions = actionCount(1);
+    } finally { gate.resume(); }
+    const late = await pending; gate.restore();
+    expect(committed.status).toBe(200);
+    expect(late.status).toBe(409);
+    expect(late.body).toMatchObject({ code: "REVISION_CONFLICT", reason: "decided_elsewhere", report: { status: "resolved", resolved_by: U.OWNER } });
+    expect(reportRow(1)).toEqual(snapshot);
+    expect(actionCount(1)).toBe(actions);
+  });
+
+  test("the same person's own decision in flight twice: the second to finish is answered replayed, one action", async () => {
+    const gate = pauseFirstReportRead(1);
+    const pending = decide(U.MOD, 1, { status: "resolved", resolution_note: "Spoke to them." }).then((r) => r);
+    await gate.seen;
+    let first;
+    try { first = await decide(U.MOD, 1, { status: "resolved", resolution_note: "Spoke to them." }); } finally { gate.resume(); }
+    const late = await pending; gate.restore();
+    expect(first.status).toBe(200);
+    expect(late.status).toBe(200);
+    expect(late.body.replayed).toBe(true);
+    expect(actionCount(1)).toBe(1);
+    expect(reportRow(1)).toMatchObject({ status: "resolved", resolved_by: U.MOD });
+  });
+
+  test("a failed history write undoes only this decision (the compensation is conditional on what it wrote)", async () => {
+    mocks.failures["verse_moderation_actions:insert"] = { message: "fixture outage" };
+    const before = structuredClone(reportRow(1));
+    const res = await decide(U.MOD, 1, { status: "resolved" });
+    expect(res.status).toBeGreaterThanOrEqual(500);
+    expect(reportRow(1)).toMatchObject({ status: before.status, resolved_by: before.resolved_by ?? null });
+  });
+});
+
+describe("SR-EE2-04: a replayed report and its target effect are told apart", () => {
+  test("resolve + remove_target on a held resource, sent again: replayed for the report; the target unchanged and NOT rewritten", async () => {
+    const id = "00000000-0000-4000-8000-000000000001";
+    mocks.memory.tables.verse_resources.push({ id, verse_id: VERSE, resource_type: "text", title: "Held fixture", status: "active", visibility: "members",
+      moderation_status: "removed", metadata: { mediaAdmission: { state: "pending", since: "2026-10-24T00:00:00Z" } } });
+    const body = { status: "resolved", resolution_action: "remove_target" };
+    const first = await decide(U.MOD, 7, body);
+    expect(first.status).toBe(200);
+    expect(first.body.resourceModeration).toMatchObject({ ok: true, changed: true });
+    const before = mocks.memory.writes.length;
+    const again = await decide(U.MOD, 7, body);
+    expect(again.status).toBe(200);
+    expect(again.body.replayed).toBe(true);
+    expect(again.body.resourceModeration).toMatchObject({ ok: true, changed: false });
+    expect(mocks.memory.writes.slice(before)).toEqual([]);
+  });
+  test("a target action on its own (no status) on a decided report: the report untouched, the target's own outcome reported", async () => {
+    mocks.memory.tables.verse_resources.push({ id: "00000000-0000-4000-8000-000000000001", verse_id: VERSE, resource_type: "text", title: "Clean fixture",
+      status: "active", visibility: "members", moderation_status: "clean", metadata: {} });
+    await decide(U.MOD, 7, { status: "resolved" });
+    const decided = structuredClone(reportRow(7));
+    const res = await decide(U.OWNER, 7, { resolution_action: "remove_target" });
+    expect(res.status).toBe(200);
+    expect(res.body.replayed).toBeUndefined();
+    expect(res.body.resourceModeration).toMatchObject({ ok: true, changed: true });
+    expect(reportRow(7)).toEqual(decided);
+  });
+});
+
+describe("SR-EE2-03: a capped grant list proves no absence; the exact read does", async () => {
+  const verseModelLive = await import("../verseArch/verseModel.js");
+  test("501 active grants: the bounded list says complete:false and omits the oldest; the exact read finds it active", async () => {
+    mocks.memory.tables.verse_chat_channel_grants = Array.from({ length: 501 }, (_, i) => ({ id: i + 1, verse_id: VERSE, channel_id: 31, user_id: 1000 + i,
+      status: "active", created_at: new Date(Date.UTC(2026, 9, 1) + i * 60000).toISOString(), revoked_at: null }));
+    const bounded = await verseModelLive.listVerseChannelGrantsBounded({ verseId: VERSE });
+    expect(bounded.complete).toBe(false);
+    expect(bounded.grants.length).toBe(500);
+    expect(bounded.grants.some((g) => g.user_id === 1000)).toBe(false);
+    expect(await verseModelLive.readChannelGrantStatus({ verseId: VERSE, channelId: 31, userId: 1000 })).toMatchObject({ state: "active" });
+    expect(await verseModelLive.readChannelGrantStatus({ verseId: VERSE, channelId: 31, userId: 9 })).toMatchObject({ state: "none" });
+    mocks.memory.tables.verse_chat_channel_grants[0].status = "revoked";
+    expect(await verseModelLive.readChannelGrantStatus({ verseId: VERSE, channelId: 31, userId: 1000 })).toMatchObject({ state: "revoked" });
+    mocks.memory.tables.verse_chat_channel_grants = mocks.memory.tables.verse_chat_channel_grants.slice(0, 3);
+    expect((await verseModelLive.listVerseChannelGrantsBounded({ verseId: VERSE })).complete).toBe(true);
+  });
 });

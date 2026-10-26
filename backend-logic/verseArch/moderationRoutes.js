@@ -76,19 +76,37 @@ async function resolveAccess({ verseId, userId }) {
 // it took `mod | moderator` while the panel ranked five more spellings as
 // moderator-equivalent and enabled rows here that answer 403. `resolveAccess`
 // now carries the resolved actor and this gate is one shared lookup, so the
-// moderation queue and the analytics summary answer exactly what the panel showed.
+// moderation queue answers exactly what the panel showed. (The analytics
+// summaries have their own gate since VERSE-B6S2: `canViewAnalytics` below.)
 function isOwnerOrMod(access) {
   return can(access?.actor, VERSE_CAPABILITY.MODERATION_REVIEW);
 }
 
-// VERSE-B6S2 (android CP04-CONTRACT-01 R1): READING the queue is
-// `verse.moderation.review`; DECIDING a report is `verse.moderation.resolve`,
-// the capability the role catalog has always declared for it. The PATCH used
-// the review gate, so a custom role granted review only could decide. The
-// built-in moderator holds both, so nothing widens or narrows for it.
-function canResolveReports(access) {
-  return can(access?.actor, VERSE_CAPABILITY.MODERATION_RESOLVE);
+// VERSE-B6S2 (android CP04-CONTRACT-01 R1; iMac SR-EE2-01): READING the
+// queue is `verse.moderation.review`; DECIDING a report needs review AND
+// `verse.moderation.resolve`. The PATCH used the review gate alone, so a
+// review-only custom role could decide; S2-9 then checked resolve alone, so a
+// resolve-only role could decide a report it can't read. Both now need both.
+// The built-in moderator holds both, so nothing changes for it.
+function decisionRefusal(access) {
+  if (!can(access?.actor, VERSE_CAPABILITY.MODERATION_REVIEW)) return "MODERATION_REVIEW_REQUIRED";
+  if (!can(access?.actor, VERSE_CAPABILITY.MODERATION_RESOLVE)) return "MODERATION_RESOLVE_REQUIRED";
+  return null;
 }
+
+// VERSE-B6S2 (CP04-AUTH-ANALYTICS-01, coordinator under O15: each Insights part
+// is gated by its own permission). The analytics summaries are
+// `verse.analytics.view`, not the moderation review gate they used to share.
+// Owner and mod hold both, member and guest neither, so no built-in role gains
+// or loses anything; only custom roles now get what their switches say.
+function canViewAnalytics(access) {
+  return can(access?.actor, VERSE_CAPABILITY.ANALYTICS_VIEW);
+}
+const ANALYTICS_REFUSAL = Object.freeze({
+  error: "You don't have permission to read this Verse's analytics",
+  code: "ANALYTICS_VIEW_REQUIRED",
+  reason: "not_authorized",
+});
 
 // A stable `reason` for every refusal the report service returns, so a client
 // words it without reading the English `error`. The service's strings are the
@@ -263,8 +281,9 @@ router.patch(
       if (!Number.isFinite(reportId)) return sendError(res, tid, 400, "Invalid report id");
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
-      if (!canResolveReports(access)) {
-        return res.status(403).json({ error: "Only owner or mod can update reports", code: "MODERATION_RESOLVE_REQUIRED", reason: "not_authorized", traceId: tid });
+      const refusedCode = decisionRefusal(access);
+      if (refusedCode) {
+        return res.status(403).json({ error: "Only owner or mod can update reports", code: refusedCode, reason: "not_authorized", traceId: tid });
       }
 
       const result = await moderationService.patchReport({
@@ -278,6 +297,9 @@ router.patch(
         return res.status(result.code || 500).json({
           error: result.error || "Failed to update report",
           reason: reportRefusalReason(result),
+          // VERSE-B6S2 (iMac SR-EE2-02): someone else's committed decision, read
+          // fresh. Nothing was written; the client shows this report.
+          ...(result.conflictCode ? { code: result.conflictCode, report: moderationService.projectVerseReportForQueue(result.report, userId) } : {}),
           available: result.available !== false,
           traceId: tid,
         });
@@ -500,8 +522,8 @@ router.get(
       const verseId = Number(req.params.id);
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
-      if (!isOwnerOrMod(access)) {
-        return sendError(res, tid, 403, "Only owner or mod can read analytics");
+      if (!canViewAnalytics(access)) {
+        return res.status(403).json({ ...ANALYTICS_REFUSAL, traceId: tid });
       }
       const summary = await analyticsService.getVerseAnalyticsSummary({
         verseId,
@@ -529,8 +551,8 @@ router.get(
       if (!Number.isFinite(channelId)) return sendError(res, tid, 400, "Invalid channel id");
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
-      if (!isOwnerOrMod(access)) {
-        return sendError(res, tid, 403, "Only owner or mod can read analytics");
+      if (!canViewAnalytics(access)) {
+        return res.status(403).json({ ...ANALYTICS_REFUSAL, traceId: tid });
       }
       // Validate channel belongs to this verse.
       const { data: chan } = await supabase

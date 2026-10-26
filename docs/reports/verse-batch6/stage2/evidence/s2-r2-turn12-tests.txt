@@ -1,0 +1,35 @@
+# VERSE-B6S2 revision 2, server turn 12 (2026-10-26): test record
+# Task server-contract-request (#841, android CP03-FREEZE-02) + the interrupted address-review (#835/#832; directives #129/#130).
+# Tree: server/verse-b6-s2 over c8f43b1b; commits c5ee6fbc (SR-EE2-01..04), 5a5167af (CP-09 proofs + inventory), 02eac877 (freeze delta), then docs.
+# Machine after the reboot: / 15% used (818G free), /dev/shm 0%, memory 7.5Gi available, swap unused. /tmp was cleared (base trees and the embedded-postgres soname shim recreated).
+# Labels: I = real handlers/routers over in-memory tables; I-PG = real code on postgres:17 (docker) or embedded Postgres. Nothing here is P2 or production.
+
+## SR-EE2-01..04 (iMac #832)
+tests/verseB6S2Governance.test.mjs (I): 114/114 (97 + 17; includes the iMac's paused-read interleavings, the owner-saved resolve-only role through PUT /roles, the held-resource replay, the 501-grant bounded list and the exact read, 2 fixtures).
+tests/verseB6ChannelHistoryAndGrants.test.mjs (I): 54/54 (51 + exact grant read + 2 fixtures).
+tests/verseB6CommandPanelOps.test.mjs (I): 23/23. One source assertion restated: "exactly 4 projectVerseReportForQueue( calls" became "every report: field a route answers with goes through the projection" (stricter; the conflict answer is the 5th projection). Classified obsolete-exact-count, restated without weakening.
+tests/verseB6S2CommandPanelWritesPgProof.mjs (I-PG, postgres:17): 62/62. D4 (same moderator: replayed, no write), D4b (another person: 409 REVISION_CONFLICT, no write), D8/D9 (a delayed resolved/dismissed after the owner's committed resolution: 409, the row resolved by the owner, one action, PostgreSQL's own UPDATE ... AND status = $2), D10 (resolve-only: 403 MODERATION_REVIEW_REQUIRED, no write).
+Negative control (the same test files on the c8f43b1b code, run before the reboot): vitest 12 failed / 168 (exactly the new behaviours: resolve-only, the interleavings, the in-flight duplicate, the held replay, the bounded list, the exact read and their fixtures); panel-writes 58/62 (D4b, D8, D9, D10).
+tests/verseB6S2ResourceIntegrityPgProof.mjs (I-PG): 53/53 (P10's restore runs on the same moderator's replay path).
+
+## SR-C8F-01 (iMac #835): proofs and the corrected inventory
+tests/verseB6S2AdminConfigRoutePgProof.mjs (I-PG route, embedded Postgres + the repository's Config Core chain; Verses made canonical by canonicalizeVerse; VARIANT_AUTHORITY_AWARE_WRITERS_ENABLED on, as live /health reports): 13/13.
+  D1-D4 design-05/06: customize -> revision 2 (builderSurface.designProfile, projection accent), frozen builder_config untouched, one owner.config.patched; reset -> revision 3, default accent; the same reset with its key -> no new revision; non-owner 403, no write.
+  V1-V3 design-02 release half: the released search admission applied by applyReleasedVerseDesignVisual through the route (revision +1, config and projection carry it); an unverified URL 400 external_media_unverified, no write; a stale slot not overwritten (slot_changed).
+  R1-R2 LG-R-recipe-02: reader.displayName/description -> revision 2, projection archive name, Verse name unchanged (V5); non-owner 403.
+  Harness notes: the bigint type parser as PostgREST; media_admissions from MEDIA_SAFETY 01; media_upload_stages columns from 2026-09-10 without its two FKs; identity screening fails open here (no moderation tables), so the refusal path is the set-1 I test.
+tests/serviceBindingOutletPgProof.mjs (I-PG function): 17/17 (+ a successful pause then resume, each read back from verse_service_bindings, one audit row each).
+tests/helpers/pgRestSubset.mjs: + like().
+
+## CP03-FREEZE-02 (android #834/#841, client 0973c1d8)
+Before: 9602/9603 on 0973c1d8 + this backend (the one entry). The request's "before" = the frozen value; a throwaway regeneration on 0973c1d8 + this backend = its "after"; it is the ONLY differing path in destination-behaviour.json. Applied exactly that entry (json.dumps round-trip verified byte-exact first). After: 9603/9603. The other regenerated files were not applied.
+Consumer check: useCommandOperation = account-scoped recovery journal (no network, no automatic replay); also used by ModerationReportsPage, ChannelAccessPage, useShowcaseRuntime; no admin-portal or iOS consumer.
+
+## Whole backend vitest (placeholder env, --reporter=json)
+after: 2757/2763; failing = the same 6 inherited. c8f43b1b: 2743/2749. +14 = this turn's tests.
+
+## Node contracts
+commandPanelPhase6 39/39; confirmationBoundary 31/31; verseAuthorityContract 51/51; verseAuthorityParity 7/7; verseAuthorityMatrix 6/6; commandPanelOperationsContract 18/18.
+
+## Legal
+re-bound verseService.js (da7d03b9 -> c5dce80e), verseController.js (981104eb -> b522c26e), verseModel.js (147d750a -> 99b6b632), resources/verseResourceService.js (77bdfc44 -> fe46f30f). checkLegalRelease: the 4 inherited issues; activationAllowed=false.
