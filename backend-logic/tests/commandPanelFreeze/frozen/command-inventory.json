@@ -155,7 +155,7 @@
     ],
     "caveat": "The service/authority columns below were traced by the deep recon, not re-executed here. A backend refactor can invalidate them without failing this suite. Named as a gap in the Phase 0a report §F."
   },
-  "commandCount": 202,
+  "commandCount": 207,
   "commands": [
     {
       "id": "access:invite-links",
@@ -193,18 +193,18 @@
       "badge": null,
       "roleStates": {
         "owner": "emitted-enabled",
-        "admin": "emitted-disabled",
-        "cohost": "emitted-disabled",
-        "co_host": "emitted-disabled",
-        "co-host": "emitted-disabled",
-        "host": "emitted-disabled",
-        "steward": "emitted-disabled",
         "mod": "emitted-enabled",
         "moderator": "emitted-enabled",
-        "member": "emitted-disabled",
-        "unknown_string": "emitted-disabled",
+        "admin": "not-emitted",
+        "cohost": "not-emitted",
+        "co_host": "not-emitted",
+        "co-host": "not-emitted",
+        "host": "not-emitted",
+        "steward": "not-emitted",
+        "member": "not-emitted",
         "guest": "not-emitted",
         "visitor": "not-emitted",
+        "unknown_string": "not-emitted",
         "missing": "not-emitted"
       },
       "designAuthorityStates": {
@@ -217,7 +217,7 @@
         "owner_active": "emitted-enabled",
         "owner_drifted": "emitted-enabled"
       },
-      "capabilityGate": "communication",
+      "capabilityGate": null,
       "intentResolves": true,
       "destinationShapes": [
         "embedded"
@@ -269,14 +269,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -614,18 +610,18 @@
       "badge": null,
       "roleStates": {
         "owner": "emitted-enabled",
-        "admin": "emitted-disabled",
-        "cohost": "emitted-disabled",
-        "co_host": "emitted-disabled",
-        "co-host": "emitted-disabled",
-        "host": "emitted-disabled",
-        "steward": "emitted-disabled",
         "mod": "emitted-enabled",
         "moderator": "emitted-enabled",
-        "member": "emitted-disabled",
-        "unknown_string": "emitted-disabled",
+        "admin": "not-emitted",
+        "cohost": "not-emitted",
+        "co_host": "not-emitted",
+        "co-host": "not-emitted",
+        "host": "not-emitted",
+        "steward": "not-emitted",
+        "member": "not-emitted",
         "guest": "not-emitted",
         "visitor": "not-emitted",
+        "unknown_string": "not-emitted",
         "missing": "not-emitted"
       },
       "designAuthorityStates": {
@@ -638,7 +634,7 @@
         "owner_active": "emitted-enabled",
         "owner_drifted": "emitted-enabled"
       },
-      "capabilityGate": "communication",
+      "capabilityGate": null,
       "intentResolves": true,
       "destinationShapes": [
         "embedded"
@@ -690,14 +686,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -745,18 +737,18 @@
       "badge": null,
       "roleStates": {
         "owner": "emitted-enabled",
-        "admin": "emitted-disabled",
-        "cohost": "emitted-disabled",
-        "co_host": "emitted-disabled",
-        "co-host": "emitted-disabled",
-        "host": "emitted-disabled",
-        "steward": "emitted-disabled",
         "mod": "emitted-enabled",
         "moderator": "emitted-enabled",
-        "member": "emitted-disabled",
-        "unknown_string": "emitted-disabled",
+        "admin": "not-emitted",
+        "cohost": "not-emitted",
+        "co_host": "not-emitted",
+        "co-host": "not-emitted",
+        "host": "not-emitted",
+        "steward": "not-emitted",
+        "member": "not-emitted",
         "guest": "not-emitted",
         "visitor": "not-emitted",
+        "unknown_string": "not-emitted",
         "missing": "not-emitted"
       },
       "designAuthorityStates": {
@@ -1009,14 +1001,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -1542,14 +1530,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -1676,14 +1660,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -1807,14 +1787,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -2543,7 +2519,7 @@
         "approve"
       ],
       "requiredRole": null,
-      "requiredCapability": "verse.access.manage",
+      "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
       "intent": "OPEN_COMMAND_PANEL",
@@ -2557,18 +2533,18 @@
       "badge": "<number>",
       "roleStates": {
         "owner": "emitted-enabled",
-        "admin": "emitted-disabled",
-        "cohost": "emitted-disabled",
-        "co_host": "emitted-disabled",
-        "co-host": "emitted-disabled",
-        "host": "emitted-disabled",
-        "steward": "emitted-disabled",
-        "mod": "emitted-enabled",
-        "moderator": "emitted-enabled",
-        "member": "emitted-disabled",
-        "unknown_string": "emitted-disabled",
+        "admin": "not-emitted",
+        "cohost": "not-emitted",
+        "co_host": "not-emitted",
+        "co-host": "not-emitted",
+        "host": "not-emitted",
+        "steward": "not-emitted",
+        "mod": "not-emitted",
+        "moderator": "not-emitted",
+        "member": "not-emitted",
         "guest": "not-emitted",
         "visitor": "not-emitted",
+        "unknown_string": "not-emitted",
         "missing": "not-emitted"
       },
       "designAuthorityStates": {
@@ -3180,7 +3156,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -3331,7 +3307,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -3482,7 +3458,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -3635,7 +3611,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -3786,7 +3762,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -3937,7 +3913,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -4092,7 +4068,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -4245,7 +4221,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -4398,7 +4374,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -5856,7 +5832,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -6007,7 +5983,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -6158,7 +6134,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -6311,7 +6287,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -6462,7 +6438,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -6613,7 +6589,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -6768,7 +6744,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -6921,7 +6897,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -7074,7 +7050,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -8507,14 +8483,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -8641,14 +8613,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -8772,14 +8740,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -8919,7 +8883,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -9070,7 +9034,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -9221,7 +9185,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -9374,7 +9338,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -9525,7 +9489,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -9676,7 +9640,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -9831,7 +9795,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -9984,7 +9948,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -10137,7 +10101,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -10407,7 +10371,7 @@
         "owner_active": "emitted-enabled",
         "owner_drifted": "emitted-enabled"
       },
-      "capabilityGate": "communication",
+      "capabilityGate": null,
       "intentResolves": true,
       "destinationShapes": [
         "embedded"
@@ -10459,14 +10423,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -10739,7 +10699,7 @@
         "owner_active": "emitted-enabled",
         "owner_drifted": "emitted-enabled"
       },
-      "capabilityGate": "communication",
+      "capabilityGate": null,
       "intentResolves": true,
       "destinationShapes": [
         "sheet"
@@ -10981,14 +10941,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -12030,14 +11986,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -12164,14 +12116,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -12295,14 +12243,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -12545,7 +12489,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -12696,7 +12640,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -12847,7 +12791,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -13000,7 +12944,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -13151,7 +13095,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -13302,7 +13246,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -13457,7 +13401,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -13610,7 +13554,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -13763,7 +13707,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -14228,7 +14172,7 @@
         "owner_active": "emitted-enabled",
         "owner_drifted": "emitted-enabled"
       },
-      "capabilityGate": "communication",
+      "capabilityGate": null,
       "intentResolves": true,
       "destinationShapes": [
         "embedded"
@@ -14280,14 +14224,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -14560,7 +14500,7 @@
         "owner_active": "emitted-enabled",
         "owner_drifted": "emitted-enabled"
       },
-      "capabilityGate": "communication",
+      "capabilityGate": null,
       "intentResolves": true,
       "destinationShapes": [
         "sheet"
@@ -14802,14 +14742,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -15224,14 +15160,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -15358,14 +15290,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -15489,14 +15417,10 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -16627,7 +16551,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -16778,7 +16702,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -16929,7 +16853,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -17082,7 +17006,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -17233,7 +17157,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -17384,7 +17308,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -17539,7 +17463,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -17692,7 +17616,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -17845,7 +17769,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -18252,6 +18176,136 @@
       "annotated": true
     },
     {
+      "id": "access:invite-links",
+      "dynamic": false,
+      "recipeKey": "reader",
+      "retired": false,
+      "archetypeKey": "editorial_journal",
+      "provider": "recipe:reader",
+      "source": "recipe",
+      "group": "communication",
+      "section": "members",
+      "label": "Active invite links",
+      "description": "See every invite link this Verse has created, when it expires, and revoke any of them.",
+      "keywords": [
+        "invite",
+        "links",
+        "active",
+        "revoke",
+        "expire",
+        "access",
+        "manage"
+      ],
+      "requiredRole": null,
+      "requiredCapability": "verse.access.manage",
+      "danger": false,
+      "requiresConfirmation": false,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "focusCommandId": "string",
+        "initialSection": "string"
+      },
+      "embeddedSection": "members",
+      "priority": 32,
+      "telemetryKey": "command.reader.invite_links",
+      "badge": null,
+      "roleStates": {
+        "owner": "emitted-enabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
+        "admin": "not-emitted",
+        "cohost": "not-emitted",
+        "co_host": "not-emitted",
+        "co-host": "not-emitted",
+        "host": "not-emitted",
+        "steward": "not-emitted",
+        "member": "not-emitted",
+        "guest": "not-emitted",
+        "visitor": "not-emitted",
+        "unknown_string": "not-emitted",
+        "missing": "not-emitted"
+      },
+      "designAuthorityStates": {
+        "testing": true,
+        "sealed": true,
+        "suspended": true,
+        "absent": true
+      },
+      "ownerMembershipStates": {
+        "owner_active": "emitted-enabled",
+        "owner_drifted": "emitted-enabled"
+      },
+      "capabilityGate": null,
+      "intentResolves": true,
+      "destinationShapes": [
+        "embedded"
+      ],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3585,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelMembersSection",
+          "source": "blocks/features/commandPanelMembersSection.jsx"
+        }
+      ],
+      "destinationHttp": [
+        {
+          "method": "GET",
+          "url": "/verses/:x/audit/events"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/members"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/roles"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/moderate"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/notes"
+        },
+        {
+          "method": "PUT",
+          "url": "/verses/:x/roles"
+        }
+      ],
+      "panelControlSurface": "queue",
+      "panelControlSection": "members",
+      "observableResultToCaller": "typed-result",
+      "outcomeVisibleAtDestination": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      },
+      "confirmationToday": {
+        "mechanism": "reviewStep",
+        "actions": [
+          "setConfirm",
+          "setRemoving"
+        ],
+        "prompts": []
+      },
+      "panelDanger": false,
+      "panelRequiresConfirmation": false,
+      "panelConfirmAction": null,
+      "panelExecutable": true,
+      "terminalAuthority": {
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
+      },
+      "knownDefects": [],
+      "annotated": true
+    },
+    {
       "id": "command:help",
       "dynamic": false,
       "recipeKey": "reader",
@@ -18351,6 +18405,136 @@
       "knownDefects": [
         "H27"
       ],
+      "annotated": true
+    },
+    {
+      "id": "comms:invite",
+      "dynamic": false,
+      "recipeKey": "reader",
+      "retired": false,
+      "archetypeKey": "editorial_journal",
+      "provider": "recipe:reader",
+      "source": "recipe",
+      "group": "communication",
+      "section": "members",
+      "label": "Create invite link",
+      "description": "Create a link to share with someone you want to invite.",
+      "keywords": [
+        "invite",
+        "links",
+        "active",
+        "revoke",
+        "expire",
+        "access",
+        "manage"
+      ],
+      "requiredRole": null,
+      "requiredCapability": "verse.access.manage",
+      "danger": false,
+      "requiresConfirmation": false,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "focusCommandId": "string",
+        "initialSection": "string"
+      },
+      "embeddedSection": "members",
+      "priority": 30,
+      "telemetryKey": "command.reader.invite",
+      "badge": null,
+      "roleStates": {
+        "owner": "emitted-enabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
+        "admin": "not-emitted",
+        "cohost": "not-emitted",
+        "co_host": "not-emitted",
+        "co-host": "not-emitted",
+        "host": "not-emitted",
+        "steward": "not-emitted",
+        "member": "not-emitted",
+        "guest": "not-emitted",
+        "visitor": "not-emitted",
+        "unknown_string": "not-emitted",
+        "missing": "not-emitted"
+      },
+      "designAuthorityStates": {
+        "testing": true,
+        "sealed": true,
+        "suspended": true,
+        "absent": true
+      },
+      "ownerMembershipStates": {
+        "owner_active": "emitted-enabled",
+        "owner_drifted": "emitted-enabled"
+      },
+      "capabilityGate": null,
+      "intentResolves": true,
+      "destinationShapes": [
+        "embedded"
+      ],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3585,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelMembersSection",
+          "source": "blocks/features/commandPanelMembersSection.jsx"
+        }
+      ],
+      "destinationHttp": [
+        {
+          "method": "GET",
+          "url": "/verses/:x/audit/events"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/members"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/roles"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/moderate"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/notes"
+        },
+        {
+          "method": "PUT",
+          "url": "/verses/:x/roles"
+        }
+      ],
+      "panelControlSurface": "form",
+      "panelControlSection": "members",
+      "observableResultToCaller": "typed-result",
+      "outcomeVisibleAtDestination": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      },
+      "confirmationToday": {
+        "mechanism": "reviewStep",
+        "actions": [
+          "setConfirm",
+          "setRemoving"
+        ],
+        "prompts": []
+      },
+      "panelDanger": false,
+      "panelRequiresConfirmation": false,
+      "panelConfirmAction": null,
+      "panelExecutable": true,
+      "terminalAuthority": {
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
+      },
+      "knownDefects": [],
       "annotated": true
     },
     {
@@ -19236,7 +19420,7 @@
         "verse"
       ],
       "requiredRole": null,
-      "requiredCapability": null,
+      "requiredCapability": "verse.moderation.report",
       "danger": false,
       "requiresConfirmation": false,
       "intent": "OPEN_REPORT_TARGET_SHEET",
@@ -19259,10 +19443,10 @@
         "mod": "emitted-enabled",
         "moderator": "emitted-enabled",
         "member": "emitted-enabled",
-        "guest": "emitted-enabled",
-        "visitor": "emitted-enabled",
         "unknown_string": "emitted-enabled",
-        "missing": "emitted-enabled"
+        "guest": "not-emitted",
+        "visitor": "not-emitted",
+        "missing": "not-emitted"
       },
       "designAuthorityStates": {
         "testing": true,
@@ -19734,7 +19918,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -19885,7 +20069,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -20036,7 +20220,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -20189,7 +20373,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -20340,7 +20524,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -20491,7 +20675,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -20646,7 +20830,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -20799,7 +20983,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -20952,7 +21136,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -21163,6 +21347,136 @@
       "annotated": true
     },
     {
+      "id": "access:invite-links",
+      "dynamic": false,
+      "recipeKey": "showcase_wall",
+      "retired": false,
+      "archetypeKey": "gallery_showcase",
+      "provider": "recipe:showcase_wall",
+      "source": "recipe",
+      "group": "communication",
+      "section": "members",
+      "label": "Active invite links",
+      "description": "See every invite link this Verse has created, when it expires, and revoke any of them.",
+      "keywords": [
+        "invite",
+        "links",
+        "active",
+        "revoke",
+        "expire",
+        "access",
+        "manage"
+      ],
+      "requiredRole": null,
+      "requiredCapability": "verse.access.manage",
+      "danger": false,
+      "requiresConfirmation": false,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "focusCommandId": "string",
+        "initialSection": "string"
+      },
+      "embeddedSection": "members",
+      "priority": 32,
+      "telemetryKey": "command.showcase_wall.invite_links",
+      "badge": null,
+      "roleStates": {
+        "owner": "emitted-enabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
+        "admin": "not-emitted",
+        "cohost": "not-emitted",
+        "co_host": "not-emitted",
+        "co-host": "not-emitted",
+        "host": "not-emitted",
+        "steward": "not-emitted",
+        "member": "not-emitted",
+        "guest": "not-emitted",
+        "visitor": "not-emitted",
+        "unknown_string": "not-emitted",
+        "missing": "not-emitted"
+      },
+      "designAuthorityStates": {
+        "testing": true,
+        "sealed": true,
+        "suspended": true,
+        "absent": true
+      },
+      "ownerMembershipStates": {
+        "owner_active": "emitted-enabled",
+        "owner_drifted": "emitted-enabled"
+      },
+      "capabilityGate": null,
+      "intentResolves": true,
+      "destinationShapes": [
+        "embedded"
+      ],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3585,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelMembersSection",
+          "source": "blocks/features/commandPanelMembersSection.jsx"
+        }
+      ],
+      "destinationHttp": [
+        {
+          "method": "GET",
+          "url": "/verses/:x/audit/events"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/members"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/roles"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/moderate"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/notes"
+        },
+        {
+          "method": "PUT",
+          "url": "/verses/:x/roles"
+        }
+      ],
+      "panelControlSurface": "queue",
+      "panelControlSection": "members",
+      "observableResultToCaller": "typed-result",
+      "outcomeVisibleAtDestination": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      },
+      "confirmationToday": {
+        "mechanism": "reviewStep",
+        "actions": [
+          "setConfirm",
+          "setRemoving"
+        ],
+        "prompts": []
+      },
+      "panelDanger": false,
+      "panelRequiresConfirmation": false,
+      "panelConfirmAction": null,
+      "panelExecutable": true,
+      "terminalAuthority": {
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
+      },
+      "knownDefects": [],
+      "annotated": true
+    },
+    {
       "id": "command:help",
       "dynamic": false,
       "recipeKey": "showcase_wall",
@@ -21262,6 +21576,136 @@
       "knownDefects": [
         "H27"
       ],
+      "annotated": true
+    },
+    {
+      "id": "comms:invite",
+      "dynamic": false,
+      "recipeKey": "showcase_wall",
+      "retired": false,
+      "archetypeKey": "gallery_showcase",
+      "provider": "recipe:showcase_wall",
+      "source": "recipe",
+      "group": "communication",
+      "section": "members",
+      "label": "Create invite link",
+      "description": "Create a link to share with someone you want to invite.",
+      "keywords": [
+        "invite",
+        "links",
+        "active",
+        "revoke",
+        "expire",
+        "access",
+        "manage"
+      ],
+      "requiredRole": null,
+      "requiredCapability": "verse.access.manage",
+      "danger": false,
+      "requiresConfirmation": false,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "focusCommandId": "string",
+        "initialSection": "string"
+      },
+      "embeddedSection": "members",
+      "priority": 30,
+      "telemetryKey": "command.showcase_wall.invite",
+      "badge": null,
+      "roleStates": {
+        "owner": "emitted-enabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
+        "admin": "not-emitted",
+        "cohost": "not-emitted",
+        "co_host": "not-emitted",
+        "co-host": "not-emitted",
+        "host": "not-emitted",
+        "steward": "not-emitted",
+        "member": "not-emitted",
+        "guest": "not-emitted",
+        "visitor": "not-emitted",
+        "unknown_string": "not-emitted",
+        "missing": "not-emitted"
+      },
+      "designAuthorityStates": {
+        "testing": true,
+        "sealed": true,
+        "suspended": true,
+        "absent": true
+      },
+      "ownerMembershipStates": {
+        "owner_active": "emitted-enabled",
+        "owner_drifted": "emitted-enabled"
+      },
+      "capabilityGate": null,
+      "intentResolves": true,
+      "destinationShapes": [
+        "embedded"
+      ],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3585,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelMembersSection",
+          "source": "blocks/features/commandPanelMembersSection.jsx"
+        }
+      ],
+      "destinationHttp": [
+        {
+          "method": "GET",
+          "url": "/verses/:x/audit/events"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/members"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/roles"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/moderate"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/notes"
+        },
+        {
+          "method": "PUT",
+          "url": "/verses/:x/roles"
+        }
+      ],
+      "panelControlSurface": "form",
+      "panelControlSection": "members",
+      "observableResultToCaller": "typed-result",
+      "outcomeVisibleAtDestination": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      },
+      "confirmationToday": {
+        "mechanism": "reviewStep",
+        "actions": [
+          "setConfirm",
+          "setRemoving"
+        ],
+        "prompts": []
+      },
+      "panelDanger": false,
+      "panelRequiresConfirmation": false,
+      "panelConfirmAction": null,
+      "panelExecutable": true,
+      "terminalAuthority": {
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
+      },
+      "knownDefects": [],
       "annotated": true
     },
     {
@@ -21495,7 +21939,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -21646,7 +22090,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -21797,7 +22241,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -21950,7 +22394,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -22101,7 +22545,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -22252,7 +22696,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -22407,7 +22851,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -22560,7 +23004,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -22713,7 +23157,7 @@
       "outcomeVisibleAtDestination": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       },
       "confirmationToday": {
@@ -23400,6 +23844,109 @@
       "terminalAuthority": {
         "service": "showcaseRuntimeService (on the later submit, not on dispatch)",
         "enforces": "window CustomEvent with no listener count, acknowledgement or rejection; vanishes when the wall is unmounted"
+      },
+      "knownDefects": [],
+      "annotated": true
+    },
+    {
+      "id": "showcase:report-wall",
+      "dynamic": false,
+      "recipeKey": "showcase_wall",
+      "retired": false,
+      "archetypeKey": "gallery_showcase",
+      "provider": "recipe:showcase_wall",
+      "source": "recipe",
+      "group": "moderation",
+      "section": "moderation",
+      "label": "Report this wall",
+      "description": null,
+      "keywords": [
+        "report",
+        "flag",
+        "wall",
+        "verse"
+      ],
+      "requiredRole": null,
+      "requiredCapability": "verse.moderation.report",
+      "danger": false,
+      "requiresConfirmation": false,
+      "intent": "OPEN_REPORT_TARGET_SHEET",
+      "payloadShape": {
+        "contextLabel": "string",
+        "target_type": "string"
+      },
+      "embeddedSection": null,
+      "priority": 40,
+      "telemetryKey": "command.showcase.report_wall",
+      "badge": null,
+      "roleStates": {
+        "owner": "emitted-enabled",
+        "admin": "emitted-enabled",
+        "cohost": "emitted-enabled",
+        "co_host": "emitted-enabled",
+        "co-host": "emitted-enabled",
+        "host": "emitted-enabled",
+        "steward": "emitted-enabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
+        "member": "emitted-enabled",
+        "unknown_string": "emitted-enabled",
+        "guest": "not-emitted",
+        "visitor": "not-emitted",
+        "missing": "not-emitted"
+      },
+      "designAuthorityStates": {
+        "testing": true,
+        "sealed": true,
+        "suspended": true,
+        "absent": true
+      },
+      "ownerMembershipStates": {
+        "owner_active": "emitted-enabled",
+        "owner_drifted": "emitted-enabled"
+      },
+      "capabilityGate": "moderation",
+      "intentResolves": true,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "destinationSheets": [
+        "reportTarget"
+      ],
+      "verseNavLine": 4192,
+      "handlerBodyHash": "f07503223384fd14",
+      "destinationComponents": [
+        {
+          "component": "ReportTargetSheet",
+          "source": "blocks/features/actionSheetBlock.jsx"
+        }
+      ],
+      "destinationHttp": [
+        {
+          "method": "POST",
+          "url": "/verses/:x/moderation/reports"
+        }
+      ],
+      "panelControlSurface": "form",
+      "panelControlSection": "moderation",
+      "observableResultToCaller": "typed-result",
+      "outcomeVisibleAtDestination": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      },
+      "confirmationToday": {
+        "mechanism": "none",
+        "prompts": []
+      },
+      "panelDanger": false,
+      "panelRequiresConfirmation": false,
+      "panelConfirmAction": null,
+      "panelExecutable": true,
+      "terminalAuthority": {
+        "service": "verseModerationService.createReport",
+        "enforces": "active membership or canonical owner; 10/hour rate limit"
       },
       "knownDefects": [],
       "annotated": true

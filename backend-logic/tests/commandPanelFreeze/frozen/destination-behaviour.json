@@ -222,7 +222,20 @@
       "component": "AccessRequestsSheet",
       "source": "blocks/features/actionSheetBlock.jsx",
       "http": {
-        "direct": [],
+        "direct": [
+          {
+            "method": "DELETE",
+            "url": "/verses/:x/channels/:x/grants/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/:x/grants/:x"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/accessRequests/:x"
+          }
+        ],
         "viaClient": [],
         "viaImportedHelper": []
       },
@@ -235,7 +248,7 @@
         "toastSuccess": false,
         "toastError": false,
         "inlineError": false,
-        "busyState": false
+        "busyState": true
       }
     },
     "pinnedPanel": {
@@ -304,13 +317,74 @@
       "http": {
         "direct": [
           {
+            "method": "DELETE",
+            "url": "/verses/:x/channels/:x/grants/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/:x/analytics"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/:x/grants/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/restricted"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/design/visuals"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/invites"
+          },
+          {
             "method": "GET",
             "url": "/verses/:x/members"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/moderation/reports"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/moderation/reports/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/rooms"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/accessRequests/:x"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/moderation/reports/:x"
+          },
+          {
+            "method": "POST",
+            "url": "/rora/main/verses/leave"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/archive"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/design/visuals"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/operational-telemetry/command-results"
           }
         ],
         "viaClient": [],
         "viaImportedHelper": [
           "accepted",
+          "adaptGovernanceControls",
           "authorizeRequiredRole",
           "can",
           "cancelled",
@@ -318,6 +392,7 @@
           "clearCommandTrigger",
           "completeTerminalResult",
           "confirmDestructive",
+          "declaresReports",
           "emitCommandResultTelemetry",
           "emitResultSignal",
           "failed",
@@ -372,7 +447,7 @@
       "outcome": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       }
     },
@@ -495,25 +570,28 @@
         "viaClient": [],
         "viaImportedHelper": [
           "can",
-          "confirmDestructive",
+          "commandOutcome",
+          "confirmRora",
+          "memberActions",
+          "memberLinks",
+          "memberRefusal",
+          "readMemberHistoryPage",
           "resolveVerseActor",
-          "useCallback",
+          "useCommandOperation",
+          "useCommandPageBack",
+          "useCommandRead",
+          "useDurableDraft",
           "useEffect",
-          "useMemo",
           "useRef",
           "useState",
           "useVerse"
         ]
       },
       "confirmation": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -574,7 +652,7 @@
       "outcome": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       }
     },
@@ -646,7 +724,16 @@
       "component": "CommandPanelRecipeControlsSection",
       "source": "blocks/features/commandPanelOperationalSections.jsx",
       "http": {
-        "direct": [],
+        "direct": [
+          {
+            "method": "GET",
+            "url": "/verses/:x/invites"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/rooms"
+          }
+        ],
         "viaClient": [],
         "viaImportedHelper": [
           "createControlRecovery",
@@ -819,8 +906,8 @@
       "outcome": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
-        "busyState": false
+        "inlineError": true,
+        "busyState": true
       }
     }
   }
