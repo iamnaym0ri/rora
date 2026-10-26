@@ -21515,16 +21515,25 @@ export async function getVerseRecipeStateHandler(req, res) {
         // VERSE-B6S2 (iMac SR-EE2-03): capped at 500; `channel_grants_complete`
         // says whether the list is whole. An absence from a cut list is unknown:
         // GET …/channels/:channelId/grants/:userId reads one grant exactly.
+        // An unreadable list (#851) is `channel_grants_available: false` with
+        // no `channel_grants`, never an empty complete one.
         const bounded = await verseModel.listVerseChannelGrantsBounded({ verseId });
-        out.channel_grants_complete = bounded.complete;
-        out.channel_grants = bounded.grants.map((grant) => ({
-          id: String(grant.id),
-          channelId: Number(grant.channel_id),
-          userId: Number(grant.user_id),
-          accessRequestId: grant.access_request_id == null ? null : Number(grant.access_request_id),
-          grantedAt: grant.created_at,
-        }));
-      } catch (e) { logger.warn({ err: e, verseId, where: "recipeState.channelGrants" }); }
+        out.channel_grants_complete = bounded.complete === true;
+        out.channel_grants_available = bounded.available !== false;
+        if (out.channel_grants_available) {
+          out.channel_grants = bounded.grants.map((grant) => ({
+            id: String(grant.id),
+            channelId: Number(grant.channel_id),
+            userId: Number(grant.user_id),
+            accessRequestId: grant.access_request_id == null ? null : Number(grant.access_request_id),
+            grantedAt: grant.created_at,
+          }));
+        }
+      } catch (e) {
+        logger.warn({ err: e, verseId, where: "recipeState.channelGrants" });
+        out.channel_grants_complete = false;
+        out.channel_grants_available = false;
+      }
     }
     // VERSE-B6 S-GRANT-NAME: the owner's access lists name each member by their
     // persona in THIS Verse (never the Main profile). Additive and owner-only:

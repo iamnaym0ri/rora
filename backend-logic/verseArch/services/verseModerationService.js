@@ -536,28 +536,16 @@ async function deleteReportAfterActionFailure({ db, reportId, verseId }) {
   }
 }
 
-async function rollbackReportPatch({ db, existing, reportId, verseId, updateKeys, written = null }) {
-  const rollback = {};
-  for (const key of updateKeys) rollback[key] = existing[key] ?? null;
-  if (Object.keys(rollback).length === 0) return;
-  try {
-    // VERSE-B6S2 (iMac SR-EE2-02): undo only what THIS patch wrote. If another
-    // decision has replaced it since, the compensation matches no row.
-    let query = db
-      .from("verse_moderation_reports")
-      .update(rollback)
-      .eq("id", Number(reportId));
-    if (written) {
-      query = query.eq("status", written.status);
-      if (written.resolved_by != null) query = query.eq("resolved_by", written.resolved_by);
-    }
-    const { error } = await query;
-    if (error) {
-      logger.error({ err: error, reportId, verseId }, "failed to rollback report after action insert failure");
-    }
-  } catch (err) {
-    logger.error({ err, reportId, verseId }, "rollbackReportPatch threw");
-  }
+// VERSE-B6S2 migration #4 (iMac SR-EE2-02, #851): a report decision and its
+// history row commit in ONE transaction, so nothing is ever compensated: a
+// failure writes neither, and a report row that shows a decision is final.
+export const REPORT_DECISION_RPC = "decide_verse_moderation_report_v1";
+
+function isMissingDecisionFunction(error) {
+  const code = String(error?.code || "").trim();
+  if (code === "PGRST202" || code === "42883") return true;
+  const msg = String(error?.message || "").toLowerCase();
+  return msg.includes(REPORT_DECISION_RPC) && (msg.includes("does not exist") || msg.includes("could not find"));
 }
 
 function auditEventTypeForAction(actionType) {
@@ -1328,21 +1316,43 @@ export async function patchReport({
     return { ok: true, report: existing, available: true, replayed: note != null };
   }
 
-  // Compare-and-set on the status this decision was made against: a decision
-  // committed meanwhile (resolved, dismissed, escalated) makes this write
-  // match no row, so it can't overwrite the winner's fields or history.
-  const updateKeys = Object.keys(updates);
-  const { data: updated, error: updateErr } = await db
-    .from("verse_moderation_reports")
-    .update(updates)
-    .eq("id", Number(reportId))
-    .eq("status", existing.status)
-    .select("*")
-    .maybeSingle();
-  if (updateErr) {
-    logger.error({ err: updateErr, reportId }, "patchReport update failed");
+  // Record action + audit. Action type mirrors the requested transition.
+  let actionType = "note_added";
+  if (transition) {
+    if (nextStatus === "resolved") actionType = "resolved";
+    else if (nextStatus === "dismissed") actionType = "dismissed";
+    else if (nextStatus === "escalated") actionType = "escalated";
+    else actionType = "status_changed";
+  }
+
+  // Compare-and-set on the status this decision was made against, and the
+  // history row, in one transaction (migration #4): a decision committed
+  // meanwhile makes it match no row, so it can't overwrite the winner's fields
+  // or history; a failed history write leaves the report untouched.
+  const { data: decided, error: decideErr } = await db.rpc(REPORT_DECISION_RPC, {
+    p_report_id: Number(reportId),
+    p_verse_id: Number(verseId),
+    p_expected_status: existing.status,
+    p_updates: updates,
+    p_action: withActorIdentity({
+      actor_user_id: Number(actorUserId),
+      action: actionType,
+      from_status: existing.status,
+      to_status: nextStatus || existing.status,
+      note,
+      metadata: resolutionAction ? { resolution_action: resolutionAction } : {},
+    }),
+  });
+  if (decideErr) {
+    if (isMissingDecisionFunction(decideErr) || isMissingTable(decideErr)) {
+      // Until migration #4 is applied, decisions are refused (nothing written).
+      logger.error({ err: decideErr, verseId, reportId }, "patchReport decision function unavailable");
+      return { ok: false, code: 503, error: "moderation backend not available", available: false };
+    }
+    logger.error({ err: decideErr, reportId }, "patchReport decision failed");
     return { ok: false, code: 500, error: "failed to update report" };
   }
+  const updated = decided?.outcome === "committed" ? decided.report || null : null;
   if (!updated) {
     const { data: current, error: rereadErr } = await db
       .from("verse_moderation_reports")
@@ -1355,33 +1365,6 @@ export async function patchReport({
     }
     if (await isThisDecision(current)) return replay(current);
     return decidedElsewhere(current);
-  }
-
-  // Record action + audit. Action type mirrors the requested transition.
-  let actionType = "note_added";
-  if (transition) {
-    if (nextStatus === "resolved") actionType = "resolved";
-    else if (nextStatus === "dismissed") actionType = "dismissed";
-    else if (nextStatus === "escalated") actionType = "escalated";
-    else actionType = "status_changed";
-  }
-
-  const actionResult = await insertModerationAction({
-    db,
-    row: {
-      report_id: Number(reportId),
-      verse_id: Number(verseId),
-      actor_user_id: Number(actorUserId),
-      action: actionType,
-      from_status: existing.status,
-      to_status: nextStatus || existing.status,
-      note,
-      metadata: resolutionAction ? { resolution_action: resolutionAction } : {},
-    },
-  });
-  if (!actionResult.ok) {
-    await rollbackReportPatch({ db, existing, reportId, verseId, updateKeys, written: updated });
-    return actionResult;
   }
 
   // R4 — apply the resource state change after the report transition is durable.
@@ -1398,7 +1381,7 @@ export async function patchReport({
     targetType: existing.target_type || null,
     reason: existing.reason || null,
     severity: existing.severity || null,
-    actionId: actionResult.action?.id || null,
+    actionId: decided.actionId || null,
   });
 
   return { ok: true, report: updated, resourceModeration, available: true };
