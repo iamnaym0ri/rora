@@ -4,17 +4,17 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source`, r2 turn 21, 2026-10-26: **informational** (no source, per the coordinator: android's CP-04 round is bound to `7f8e1121`). Report `stage2/server/cp-r2-turn21.md`.
-- **Done, on the branch, unpublished:** SR-ROLES-CAS-01 at `478c6674`: `rolesRevision` on GET/PUT `/roles`; optional `expectedRolesRevision` → 409 `REVISION_CONFLICT`; migration #2 amended (`p_expected_roles`, re-hashed `f0b74f2b…`, rollback `efa74cba…`). Proofs 22/22, 64/64 (negative 62/64 on `7f8e1121`). S2-19. `verseModel.js` re-bound.
+- **Last turn:** `server-contract-request`, r2 turn 22, 2026-10-26 (android #892 CP03-FREEZE-WIN-01, client `b396a8ab`): **server-source**. Report `stage2/server/cp-r2-turn22.md`.
+- **Done:** portable freeze paths (`commandPanelFreeze/paths.mjs`; destinations + intentSurface); file-URL imports in Phase 4/6/Execution; scanner contract 21/21 (W1–W6). Freeze 9813/9813 on `aa9a7b8a`, `b396a8ab`, CRLF copy. SR-ROLES-CAS-01 (S2-19, `478c6674`) shipped for the CP-04 round. SR-FREEZE04-MIX-01 annotated.
 - **Next:**
-  1. The round-contract on android's CP-04 round: check its per-setting proof table, CP04-ROLES-COPY-01, and that the round sits on `7f8e1121`.
-  2. The first CP-05 server-source: it must name SR-ROLES-CAS-01 and the migration #2 delta for the iMac's review, plus CP-05 work as android needs it.
+  1. The round-contract on android's CP-04 round: the per-setting proof table, the CAS adoption, CP04-ROLES-COPY-01 (39/39 on `b396a8ab`).
+  2. CP-05 server work as android needs it.
   3. The CP-07 patch with android's CP-07 round.
 - **Open:** E2; the W-2 smoke; S2-SH-CFGCORE-01; SR-TEST-INH-01. **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn21.md`, `cp-r2-turn20.md`, `cp-r2-turn19.md`, `round-contract-s2-16-cc688ebc.md` (t18), `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn22.md`, `cp-r2-turn21.md`, `cp-r2-turn20.md`, `cp-r2-turn19.md`, `round-contract-s2-16-cc688ebc.md` (t18), `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-19).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -33,6 +33,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Proof time zones:** DB interval math is calendar time in the session zone; assert the rule in SQL, never fixed hours (`PROOF_SESSION_TZ` in the panel proof).
 - **Freeze deltas:** compare each entry's before/proposed with my frozen value and a scratch regeneration; never apply line numbers (`line`, `verseNavLine`, `sourceLine`).
 - **Freeze reconcile:** `git archive <android commit> | tar -x -C /tmp/b6-freeze-<sha>`, rsync my `backend-logic/`+`shared/` over it (exclude node_modules, .env), symlink node_modules; run `test:command-panel-phase2`; run `regenerate.mjs` there and copy `frozen/*.json` out; classify every non-line path (`evidence/cp03-freeze-04/classify.py`), apply only classified values (`json.dumps(indent=2, ensure_ascii=False)+"\n"`; take regen's whole `roleStates` when equal: key order). Prove scanner corrections on the previous client (new scanner alone).
+- **Windows:** android's gated build runs the freeze on Windows. Use `commandPanelFreeze/paths.mjs` for any source path, `pathToFileURL` for every dynamic import (W6 guards both); check CRLF by converting a scratch tree.
 - **Source contracts that read client files** (not in the freeze chain): Execution, Phase 4 (stops at its first failure: run a non-fatal scratch copy to list all), Phase 6, Interpretation, Phase 8. Run them on the combined tree every client round. Inherited red: Execution 4, Phase 4 `storedBytes`, Interpretation 1 (SR-TEST-INH-01).
 - **Whole backend vitest:**
   - Run with `SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key npx vitest run --reporter=json --outputFile=…`.
@@ -70,9 +71,8 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-22 to 10-26 r2 t1–t3: set 1 (pushed), CP-01 facts, CP-03 guard, bundle cp-v1; CP-04/06 server halves; CP-05/06 and W-2. `a18d52ad`, `d55c902b`, `c00ed655`.
 - 10-26 r2 t4–t9: migration #2, panel-writes I-PG, W-2 47/47, O16 read, S2-DEL-01/02, draft proposal; SR-D55/CE9 fixes, S2-9; round-contract on `4c74528c`: changes-required (#824).
 - 10-26 r2 t10–t15: analytics gate; CP-09 inventory; SR-EE2-01..04 (#845); O13 prepared; design-02 30/30 + GET fix; migration #4 (#856).
-- 10-26 r2 t16 (round-contract `33f64105`): changes-required RC-S211-01..03 (+P3); S2-15 docs.
-- 10-26 r2 t17 (contract-request #864, server-source): CP03-FREEZE-03; recovery desk check; SR-S214-01; SR-AD8-TEST-01; S2-16.
-- 10-26 r2 t18 (round-contract `cc688ebc`): review-pass; DESIGN GATE label check passes; P3 RC-CC6-01.
+- 10-26 r2 t16–t18: round-contracts `33f64105` (changes-required) and `cc688ebc` (pass, DESIGN GATE); CP03-FREEZE-03, SR-S214-01, S2-16.
 - 10-26 r2 t19 (contract-request #875, server-source): CP-04 declarations; item-14 propagation; S2-17.
 - 10-26 r2 t20 (contract-request #881, server-source): CP03-FREEZE-04 9813/9813; scanner truth; CP-04 desk check; #134 in proposal; S2-18.
 - 10-26 r2 t21 (continue-after-source, informational): SR-ROLES-CAS-01 prepared at 478c6674 (unpublished until CP-05); S2-19.
+- 10-26 r2 t22 (contract-request #892, server-source): CP03-FREEZE-WIN-01 portable paths; CAS shipped; MIX-01 annotated.
