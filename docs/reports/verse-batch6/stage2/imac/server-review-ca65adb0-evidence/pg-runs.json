@@ -1,0 +1,11 @@
+[
+  {
+    "label": "resources-pg",
+    "exit": 0,
+    "args": [
+      "--loader",
+      "./tests/helpers/imac-pg-loader.mjs",
+      "tests/verseB6S2ResourceIntegrityPgProof.mjs"
+    ]
+  }
+]

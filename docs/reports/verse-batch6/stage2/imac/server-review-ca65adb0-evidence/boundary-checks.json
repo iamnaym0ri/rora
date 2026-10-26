@@ -1,0 +1,86 @@
+{
+  "source": "ca65adb0097007a05613f67f26c7d18d42aa09a6",
+  "base": "e0854ff535a69717833ab50153142b5e11b187fe",
+  "legalDiff": [
+    {
+      "path": "/sourceBindings/backend-logic/shared/resourceStorage.js",
+      "before": "dede35d262621ba6d84d9c43d01613a2a9d563a842cfcbc9a27b861f26d11502",
+      "after": "c0d960b5e48bb0e8c2b735b520af130c13c724c43dfbbdf1d39a6230ad8e6b46"
+    },
+    {
+      "path": "/sourceBindings/backend-logic/verseArch/resources/verseResourceModel.js",
+      "before": "09fb0feb4aee8605dba32870f5433b30bd2499185ce2ee53eea76b59ed64901e",
+      "after": "6ec6c2c35537060edf5bbb4f1382ae785672220847d68812a447f0eceb01fe24"
+    },
+    {
+      "path": "/sourceBindings/backend-logic/verseArch/resources/verseResourceService.js",
+      "before": "aa1d174420dc37b4dca13f079166281d0361aed1adbd7de6ed8dd5c92999db62",
+      "after": "d6c16670869fafde23919bf554290af2be5e63b0773970eca95fb132b574f45f"
+    }
+  ],
+  "activationAllowed": false,
+  "frozenDelta": {
+    "backend-logic/tests/commandPanelFreeze/frozen/command-inventory.json": [],
+    "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json": [
+      {
+        "path": "/embedded/resources/http/viaImportedHelper",
+        "before": [
+          "buildResourceReportPayload",
+          "can",
+          "commandOutcome",
+          "confirmDestructive",
+          "fileStorageNotice",
+          "notifyResourceChanged",
+          "placementLabel",
+          "resolveAttachmentScopeTargets",
+          "resolveVerseActor",
+          "resourceAccessMode",
+          "resourceChangeMatches",
+          "resourceErrorInfo",
+          "resourceRemovalMessage",
+          "useCallback",
+          "useCommandOperation",
+          "useCommandPageBack",
+          "useEffect",
+          "useMemo",
+          "useRef",
+          "useState",
+          "useVerse"
+        ],
+        "after": [
+          "buildResourceReportPayload",
+          "can",
+          "commandOutcome",
+          "confirmDestructive",
+          "fileStorageNotice",
+          "notifyResourceChanged",
+          "placementLabel",
+          "recoverResourceAddition",
+          "resolveAttachmentScopeTargets",
+          "resolveVerseActor",
+          "resourceAccessMode",
+          "resourceChangeMatches",
+          "resourceErrorInfo",
+          "resourceRemovalMessage",
+          "useCallback",
+          "useCommandOperation",
+          "useCommandPageBack",
+          "useDurableDraft",
+          "useEffect",
+          "useMemo",
+          "useRef",
+          "useState",
+          "useVerse"
+        ]
+      }
+    ]
+  },
+  "snapshotOriginalFilesChecked": 4477,
+  "snapshotMismatches": [],
+  "archiveTransforms": [
+    {
+      "path": "rora-frontend/android/gradlew.bat",
+      "reason": "git archive EOL conversion; LF-normalized bytes equal"
+    }
+  ]
+}
