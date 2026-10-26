@@ -1,5 +1,5 @@
---- a/backend-logic/verseArch/templateCompiler/diversityCatalog.cjs	2026-10-25 23:02:07.054721815 -0700
-+++ b/backend-logic/verseArch/templateCompiler/diversityCatalog.cjs	2026-10-25 23:02:07.072558764 -0700
+--- a/backend-logic/verseArch/templateCompiler/diversityCatalog.cjs	2026-10-26 09:53:26.312242801 -0700
++++ b/backend-logic/verseArch/templateCompiler/diversityCatalog.cjs	2026-10-26 09:53:26.329258050 -0700
 @@ -1396,7 +1396,7 @@
                    submitLabel: 'Create room',
                    busyLabel: 'Creating…',
@@ -18,17 +18,8 @@
                      {
                        key: 'slug', type: 'text', label: 'Slug', maxLength: 40, placeholder: 'general',
                        format: 'slug', deriveFrom: 'name', seedFrom: 'command.payload.seed.slug',
-@@ -2604,7 +2604,7 @@
-           resources: true,
-           recipe: true,
-           owner: true,
--          moderation: false,
-+          moderation: true, // VERSE-B6S2 (S2-9, owner O1): the Showcase report queue
-           support: false,
-           stats: false,
-           design: true,
-@@ -2625,6 +2625,14 @@
-           ],
+@@ -2635,6 +2635,14 @@
+           optionSources: [INVITE_LINKS_SOURCE],
            operationalControls: [
              { key: 'publishing', label: 'Publishing controls', commandIds: ['showcase:new-work'] },
 +            // VERSE-B6S2 (LG-S-recipe-02, owner O13): the wall's own operations
@@ -39,6 +30,6 @@
 +            { key: 'wall-identity', label: 'Wall identity', commandIds: ['showcase:edit-statement', 'showcase:share-wall'] },
 +            { key: 'works', label: 'Works, series and featured', commandIds: ['showcase:open-works', 'showcase:open-sets'] },
 +            { key: 'materials', label: 'Materials', commandIds: ['showcase:open-materials', 'showcase:add-material'] },
-           ],
-           healthSignals: [
-             { key: 'publication-writes', label: 'Publishing work', kind: 'write' },
+             // VERSE-B6S2 CP-04 (owner O3/O9, android CP04-DECL-01): the shared
+             // invite mint and ledger, as in Reader. No invite setup step.
+             { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite', 'access:invite-links'], surfaces: [inviteSurface(null), INVITE_LINKS_SURFACE] },

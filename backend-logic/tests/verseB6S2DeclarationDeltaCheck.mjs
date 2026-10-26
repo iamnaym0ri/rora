@@ -5,7 +5,8 @@
 // compiles a Showcase, a Channel Hub and a Reader Verse from both copies:
 //   - every payload stays valid;
 //   - Showcase gains the O13 controls (wall identity; works, series and
-//     featured; materials) and `moderation: true`;
+//     featured; materials). Its `moderation: true` is no longer in the patch:
+//     it was applied to the source with CP-04 (S2-17, android CP04-DECL-01);
 //   - Channel Hub's two name fields lose `autoFocus` (LG-C-recipe-05);
 //   - Reader is unchanged;
 //   - the stored recipe hash (computeCompiledRecipeHash) is unchanged, so
@@ -50,10 +51,10 @@ const after = compileWith(scratch);
 const caps = (p) => p?.manifest?.runtime?.commandPanel?.capabilities || {};
 const autoFocusCount = (p) => (JSON.stringify(p).match(/"autoFocus":true/g) || []).length;
 for (const recipe of Object.keys(after)) check(`${recipe}: the patched payload is valid`, after[recipe].valid && before[recipe].valid);
-check("Showcase gains the O13 controls (wall identity; works, series and featured; materials)",
-  JSON.stringify(caps(after.showcase_wall.payload).operationalControls?.map((c) => c.key)) === JSON.stringify(["publishing", "wall-identity", "works", "materials"]),
+check("Showcase gains the O13 controls (wall identity; works, series and featured; materials), before the CP-04 access and report groups",
+  JSON.stringify(caps(after.showcase_wall.payload).operationalControls?.map((c) => c.key)) === JSON.stringify(["publishing", "wall-identity", "works", "materials", "access", "reporting"]),
   JSON.stringify(caps(after.showcase_wall.payload).operationalControls?.map((c) => [c.key, c.commandIds])));
-check("Showcase moderation: false -> true", caps(before.showcase_wall.payload).moderation === false && caps(after.showcase_wall.payload).moderation === true);
+check("Showcase moderation is already true in the source (applied with CP-04, S2-17); the patch leaves it", caps(before.showcase_wall.payload).moderation === true && caps(after.showcase_wall.payload).moderation === true);
 check("Channel Hub: autoFocus declarations removed (LG-C-recipe-05)", autoFocusCount(before.channel_hub.payload) > 0 && autoFocusCount(after.channel_hub.payload) === 0,
   `${autoFocusCount(before.channel_hub.payload)} -> ${autoFocusCount(after.channel_hub.payload)}`);
 check("Reader is unchanged", JSON.stringify(before.reader.payload) === JSON.stringify(after.reader.payload));

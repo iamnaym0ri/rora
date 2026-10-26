@@ -4,16 +4,16 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-contract-request`, revision 2 turn 17, 2026-10-26 (android #864, client `715df451`): **server-source**. Report `stage2/server/cp-r2-turn17.md`.
-- **Done:** CP03-FREEZE-03 (one entry; 9603/9603 on `715df451`); desk check of `createControlRecovery` (pass per C6-OPS; RC-REC-01 P2 to android: attribution for non-final / own decisions); SR-S214-01 (`MODERATION_DECISION_UNAVAILABLE` + fixture); SR-AD8-TEST-01 (L3 calendar days; `PROOF_SESSION_TZ`). Contract S2-16. Vitest 2762/2768 (6 inherited). iMac #860 passed `ad8a093d`.
+- **Last turn:** `server-contract-request`, revision 2 turn 19, 2026-10-26 (android #875 CP04-DECL-01, client `be8ec9bf`): **server-source**. Report `stage2/server/cp-r2-turn19.md`.
+- **Done:** CP-04 declarations in `diversityCatalog.cjs` (Reader/Showcase `access` group in Members; Showcase moderation true + `showcase:report-wall`); applied change recorded as `decl-deltas/cp04-declarations.applied.patch`; prepared CP-07 patch rebuilt (O13 + autoFocus only). `verseB6S2Cp04Declarations.contract` 17/17; fixture `cp04.manifest-capabilities.json`; governance 120/120. Contract S2-17; release proposal §4 item-14 owner decision (refresh script, never run here).
 - **Next:**
-  1. The successor client-round's delta re-check (RC-S211-01..03 already desk-checked; RC-REC-01 + anything new).
-  2. Apply C6-S2-DECL with android's CP-07 round; name the stored-manifest recompile for the owner.
-- **Open:** CP04-GRANTS-UNAVAILABLE-01 (android, first CP-04 round); E2; the W-2 smoke; Phase 4 assertion; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
+  1. Android's CP-04 round: round-contract delta + CP03-FREEZE-04 (their commands for the 5 ids) via the reconcile path.
+  2. Apply the CP-07 patch with android's CP-07 round.
+- **Open:** E2; the W-2 smoke; Phase 4 assertion; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn19.md`, `round-contract-s2-16-cc688ebc.md` (t18), `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-9).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -28,6 +28,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 ## 3. KNOW-HOW
 
 - **SSH:** `.git/config` `core.sshCommand` uses `IdentityAgent=~/.ssh/rora-agent.sock`. Check with `SSH_AUTH_SOCK=~/.ssh/rora-agent.sock ssh-add -l`. If it is empty: do the work, commit locally, then publish `blocked` with the role brief's ssh-add command; the retry only pushes.
+- **Declarations vs client supply:** `commandPanelOperationsContract` (combined tree) refuses a declared control the client doesn't build (`DECLARED_CONTROL_UNSUPPLIED`); at runtime it's just not rendered. Record applied catalog changes as a patch and reverse-apply in a scratch copy for the "before".
 - **Proof time zones:** DB interval math is calendar time in the session zone; assert the rule in SQL, never fixed hours (`PROOF_SESSION_TZ` in the panel proof).
 - **Freeze deltas:** compare each requested entry's "before" with my frozen value and "proposed" with a throwaway-tree regeneration; apply ONLY those `http` values (json.dumps indent=2). Regenerate also rewrites source line numbers (`verseNavLine`, `line`): never apply them.
 - **Freeze reconcile:**
@@ -41,11 +42,8 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
   - The 6 inherited failures: essentialScheduler, privacyResponse, privilegeStress ×2, runtimeControlsRealtime ×2.
   - `legalRelease.test.mjs` fails only on an archive (ENOENT).
   - `legalArtifactGuard.test.mjs` is node:test: run it with `node --test --test-reporter=tap`.
-- **Resource Core tests:** six node contract scripts with their own fake db (`not(col,"cs",json)` supported). Baselines: R1 129/131, private storage 30/33, packs 56/56, file-backed 29/32, Discovery Loop 24/29, Collection Atlas 20/24. Moderation contracts' inherited failures (t15): E2E 1, resource moderation 8/26, Hub moderation 2/8.
-- **Route-level tests:**
-  - Mount `verseResourceRoutes` on express with `vi.mock("../middlewares/requireAuth.js")` (reads `x-test-user`) and `vi.mock("../shared/db.js")` delegating to `memoryTables`.
-  - Doubles: storage via `service.__deps`; purge via `vi.mock("../mediaArch/mediaInvalidation.js")`; bytes via `vi.mock("../mediaArch/storageObjectStream.js")`.
-  - Seed `rpc.lifecycle_hidden_subjects`.
+- **Inherited contract failures:** Resource Core R1 129/131, storage 30/33, file-backed 29/32, Discovery 24/29, Atlas 20/24; moderation E2E 1, resource moderation 8/26, Hub moderation 2/8.
+- **Route-level tests:** express + `vi.mock` of requireAuth (`x-test-user`) and `shared/db.js` → `memoryTables`; storage via `service.__deps`; purge/bytes mocked; seed `rpc.lifecycle_hidden_subjects`.
 - **Contract fixtures:**
   - `tests/verseB6S2ContractFixtures.test.mjs`; refresh with `UPDATE_CONTRACT_FIXTURES=1`.
   - The clock is frozen with `vi.useFakeTimers({toFake:["Date"]})`; `memoryTables` triggers set ids and `admitted_at`.
@@ -79,9 +77,8 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-20 to 10-22, Stage 1 (VERSE-B6): sets 1–21, assembly, deploy verification and the final report. Batch-verified for R `9a2ca7cc`.
 - 10-22 to 10-26 r2 t1–t3: set 1 (pushed), CP-01 facts, CP-03 guard, bundle cp-v1; CP-04/06 server halves; CP-05/06 and W-2. `a18d52ad`, `d55c902b`, `c00ed655`.
 - 10-26 r2 t4–t9: migration #2, panel-writes I-PG, W-2 47/47, O16 read, S2-DEL-01/02, draft proposal; SR-D55/CE9 fixes, S2-9; round-contract on `4c74528c`: changes-required (#824).
-- 10-26 r2 t10: CP04-AUTH-ANALYTICS-01; CP-09 write inventory. server-source.
-- 10-26 r2 t12–t13: SR-EE2-01..04, SR-C8F-01, CP03-FREEZE-02 (#845); O13 declaration prepared; creation on postgres:17.
-- 10-26 r2 t14 (server-progress): design-02 upload→live 30/30 + GET projection fix `74f50e47`; curator write 6/6.
-- 10-26 r2 t15 (address-review #851, server-source): migration #4 atomic decisions; grant reads fail as unknown; S2-14.
+- 10-26 r2 t10–t15: analytics gate; CP-09 inventory; SR-EE2-01..04 (#845); O13 prepared; design-02 30/30 + GET fix; migration #4 (#856).
 - 10-26 r2 t16 (round-contract `33f64105`): changes-required RC-S211-01..03 (+P3); S2-15 docs.
 - 10-26 r2 t17 (contract-request #864, server-source): CP03-FREEZE-03; recovery desk check; SR-S214-01; SR-AD8-TEST-01; S2-16.
+- 10-26 r2 t18 (round-contract `cc688ebc`): review-pass; DESIGN GATE label check passes; P3 RC-CC6-01.
+- 10-26 r2 t19 (contract-request #875, server-source): CP-04 declarations; item-14 propagation; S2-17.

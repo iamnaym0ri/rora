@@ -2351,9 +2351,17 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           attachmentScopes: [
             { key: 'verse', label: 'Attach Verse', scopeType: 'verse', target: { kind: 'none' }, transport: 'resource_link' },
           ],
+          // The invite ledger reads this source (CP-04, owner O3/O9).
+          optionSources: [INVITE_LINKS_SOURCE],
           operationalControls: [
             { key: 'publishing', label: 'Publishing controls', commandIds: ['reader:new-work'] },
             { key: 'identity', label: 'Archive identity', commandIds: ['reader:edit-profile', 'reader:edit-curator'] },
+            // VERSE-B6S2 CP-04 (owner O3/O9, android CP04-DECL-01): the shared
+            // invite mint and ledger, the same surfaces and command ids as the
+            // recipes with chat. Members section, gated by verse.access.manage
+            // (owner-exclusive); no rooms or chat. Reader has no invite setup
+            // step, so creating a link completes none.
+            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite', 'access:invite-links'], surfaces: [inviteSurface(null), INVITE_LINKS_SURFACE] },
             // SHEET ELIMINATION #7 — this recipe's only sheet-backed row apart
             // from stats and design, both of which are handled elsewhere.
             { key: 'reporting', label: 'Report', section: 'moderation', commandIds: ['reader:report-archive'], surfaces: [reportSurface('reader:report-archive')] },
@@ -2604,7 +2612,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           resources: true,
           recipe: true,
           owner: true,
-          moderation: false,
+          moderation: true, // VERSE-B6S2 (S2-9, owner O1): the Showcase report queue
           support: false,
           stats: false,
           design: true,
@@ -2623,8 +2631,17 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           attachmentScopes: [
             { key: 'verse', label: 'Attach Verse', scopeType: 'verse', target: { kind: 'none' }, transport: 'resource_link' },
           ],
+          // The invite ledger reads this source (CP-04, owner O3/O9).
+          optionSources: [INVITE_LINKS_SOURCE],
           operationalControls: [
             { key: 'publishing', label: 'Publishing controls', commandIds: ['showcase:new-work'] },
+            // VERSE-B6S2 CP-04 (owner O3/O9, android CP04-DECL-01): the shared
+            // invite mint and ledger, as in Reader. No invite setup step.
+            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite', 'access:invite-links'], surfaces: [inviteSurface(null), INVITE_LINKS_SURFACE] },
+            // VERSE-B6S2 CP-04 (owner O1): a member reports the wall through
+            // the shared report intake (POST /verses/:id/moderation/reports,
+            // target_type from the command payload: verse).
+            { key: 'reporting', label: 'Report', section: 'moderation', commandIds: ['showcase:report-wall'], surfaces: [reportSurface('showcase:report-wall')] },
           ],
           healthSignals: [
             { key: 'publication-writes', label: 'Publishing work', kind: 'write' },

@@ -872,6 +872,37 @@ describe("R3: one member's history, owner-only notes, rank on a fresh read", () 
   });
 });
 
+// VERSE-B6S2 CP-04 (S2-17; owner O1/O3/O9): the Reader and Showcase panels now
+// declare invites, a Showcase report entry and the Showcase queue. The HTTP side is
+// the same for every recipe: these run the real handlers on a Verse whose stored
+// manifest is a real Reader or Showcase compile.
+describe("CP-04 (S2-17): a Reader or Showcase Verse uses the same invite, report and queue handlers", async () => {
+  const { createRequire } = await import("node:module");
+  const tc = createRequire(import.meta.url)("../verseArch/templateCompiler/index.cjs");
+  const compiled = (archetype, recipe) => {
+    const r = tc.resolveRecipeSelection({ archetype, recipe }).resolved;
+    const cfg = { tone: "expressive", privacy: "public", hero: { type: "palette", value: "#7c5cff" }, name: "Another Lay", slug: "another-lay",
+      archetype: r.archetype, recipe: r.recipe, variant: r.variant, mode: r.mode, recipeStarter: r.starter };
+    return tc.validateCompiledPayload("aesthetic_club", tc.compileVersePayload("aesthetic_club", cfg, { verseId: VERSE }).payload).payload;
+  };
+  test.each([["editorial_journal", "reader"], ["gallery_showcase", "showcase_wall"]])("%s/%s: the owner mints and lists an invite; a member is refused; a member reports the Verse; a moderator reads it in the queue", async (archetype, recipe) => {
+    const manifest = compiled(archetype, recipe);
+    expect(manifest.manifest.recipe.key).toBe(recipe);
+    Object.assign(mocks.memory.tables.verses[0], { template_key: "aesthetic_club", compiled_payload: manifest });
+    const made = await request(app).post(`/verses/${VERSE}/invites`).set(as(U.OWNER)).send({});
+    expect(made.status).toBe(201);
+    const list = await request(app).get(`/verses/${VERSE}/invites`).set(as(U.OWNER));
+    expect(list.body.invites[0]).toMatchObject({ id: made.body.id, status: "active" });
+    expect((await request(app).post(`/verses/${VERSE}/invites`).set(as(U.MEMBER)).send({})).status).toBe(403);
+    // The seed's member already has an open report of this Verse (report 6), so another member files it.
+    const report = await request(app).post(`/verses/${VERSE}/moderation/reports`).set(as(U.CURATOR)).send({ target_type: "verse", reason: "spam" });
+    expect(report.status).toBe(201);
+    const queue = await request(app).get(`/verses/${VERSE}/moderation/reports`).set(as(U.MOD));
+    expect(queue.status).toBe(200);
+    expect(queue.body.reports.some((row) => String(row.id) === String(report.body.report.id) && row.target_type === "verse")).toBe(true);
+  });
+});
+
 describe("R2: invites (creation is not delivery; tokens only in the create answer)", () => {
   const create = (actor, body = {}) => request(app).post(`/verses/${VERSE}/invites`).set(as(actor)).send(body);
 
