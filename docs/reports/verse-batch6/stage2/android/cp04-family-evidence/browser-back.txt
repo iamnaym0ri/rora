@@ -1,0 +1,23 @@
+### Result
+{"memberId":"9","query":"Member persona","focused":"9","requests":[{"url":"/verses/71/members","method":"get","params":{"include_historical":"true"}},{"url":"/verses/71/roles","method":"get"}],"errors":[]}
+### Ran Playwright code
+```js
+await (async(page)=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:4197/?reset=1');
+ await page.getByLabel('Search members',{exact:true}).fill('Member persona');
+ const row=page.getByRole('button',{name:'Member persona Member',exact:true});
+ await row.waitFor();const memberId=await row.getAttribute('data-member-id');
+ await row.click();await page.locator('[data-role="command-panel-member-preview"]').getByRole('button',{name:'Back',exact:true}).click();
+ await page.waitForFunction(id=>document.activeElement?.dataset.memberId===id,memberId);
+ const query=await page.getByLabel('Search members',{exact:true}).inputValue();
+ if(query!=='Member persona')throw new Error('Search lost on return');
+ return {memberId,query,focused:await page.evaluate(()=>document.activeElement.dataset.memberId),requests:await page.evaluate(()=>window.__CP04_FIXTURE__.requests),errors};
+}
+)(page);
+```
+### Page
+- Page URL: http://127.0.0.1:4197/?reset=1
+- Page Title: Rora
+### Events
+- New console entries: .playwright-cli\console-2026-10-26T17-45-01-893Z.log#L2

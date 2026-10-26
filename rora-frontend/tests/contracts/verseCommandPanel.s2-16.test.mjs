@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sourceFunction, operationHarness } from './cpSourceHarness.mjs';
-import { reportStatusMessage } from '../../src/commands/governanceContract.js';
+import { reportStatusMessage, canDecideReport } from '../../src/commands/governanceContract.js';
 import { commandOutcome } from '../../src/commands/commandOutcome.js';
 
 const fixture = JSON.parse(readFileSync(new URL('../fixtures/verse-cp-s2-16/report-recovery.json', import.meta.url)));
@@ -17,14 +17,14 @@ for (const sample of fixture.cases) test(`RC-REC-01 production recovery: ${sampl
     useVerse: () => ({ verseId: 71, userId: 30, rawPayload: { verse: { owner_user_id: 28 } } }),
     VERSE_ROLE: { OWNER: 'owner' }, VERSE_CAPABILITY: {}, can: () => false,
     useState: initial => { const index = states.push(initial) - 1; return [initial, value => { states[index] = value; }]; },
-    useRef: current => ({ current }), useEffect: fn => effects.push(fn), useCommandDecision: () => {},
+    useRef: current => ({ current }), useEffect: fn => effects.push(fn), useCommandDecision: () => {}, useCommandPageBack: () => {}, canDecideReport,
     useDurableDraft: () => [notes, fn => { notes = fn(notes); }, {}], useCommandOperation: () => journal,
     useCommandRead: () => ({ state: 'ready', data: { recovered: { pending, row } } }), reportStatusMessage,
   });
   assert.equal(Page({ actor: { role: 'mod' } }), null);
   effects.at(-1)(); await Promise.resolve(); await Promise.resolve();
   assert.equal(journal.current(), null);
-  assert.equal(states[3], sample.confirmed ? 'The report’s current decision is confirmed.' : `${sample.message} Your note has been kept.`);
+  assert.equal(states[5], sample.confirmed ? 'The report’s current decision is confirmed.' : `${sample.message} Your note has been kept.`);
   assert.deepEqual(notes, sample.confirmed ? {} : { 1: 'Original' });
   assert.equal(reportStatusMessage(row, { actorId: 30, ownerId: 28 }), sample.message);
 });

@@ -41,11 +41,13 @@ export function createControlRecovery(api, { verseId, actorId, ownerId }) {
         const final = ['resolved', 'dismissed'].includes(report.status);
         const own = actorId != null && String(report.resolved_by) === String(actorId);
         const same = matches(report, submitted.body);
-        if (final && !own) return { ...stopped(reportStatusMessage(report, { ownerId })
+        if (final && !own && (!submitted.body?.resolution_action || submitted.body?.status)) return { ...stopped(reportStatusMessage(report, { ownerId })
           + (submitted.body?.resolution_action ? ' The content change is not confirmed. Check the content before another action.' : '')), report, conflict: true };
         if (same && !submitted.body?.resolution_action) return { ...ready(own
           ? 'Your report decision is confirmed.' : 'The report has the requested status. Who made the change is not confirmed.'), report };
-        if (!retry) return { ...unknown('The report was checked. Your decision is not confirmed. You can retry the same decision.'), canRetry: true };
+        if (!retry) return { ...unknown(submitted.body?.resolution_action
+          ? 'The report was checked. The content change is not confirmed. You can retry the same content change.'
+          : 'The report was checked. Your decision is not confirmed. You can retry the same decision.'), canRetry: true };
         const answer = await request();
         if (!answer) return unknown('The account changed. Check again before continuing.');
         const result = reportChangeResult(report.id, { ...answer, ownerId });

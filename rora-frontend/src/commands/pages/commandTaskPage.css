@@ -37,3 +37,13 @@
 .cp-task-page .v-command-panel-health-verdict { display: grid; gap: 12px; padding-block: 20px; }
 .cp-task-page :is(.v-command-panel-insights-subhead,details summary) { font-size: var(--cp-detail); font-weight: 600; }
 .cp-task-page details summary { min-height: 44px; padding-block: 12px; cursor: pointer; }
+.cp-task-page .cp-permissions { border: 0; padding: 0; margin: 24px 0; min-width: 0; }
+.cp-task-page .cp-permissions legend { font-weight: 600; margin-bottom: 8px; }
+.cp-task-page .cp-permissions label { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 12px 0; margin: 0; border-bottom: 1px solid var(--cmd-line); }
+.cp-task-page .cp-permissions label span { min-width: 0; overflow-wrap: anywhere; }
+.cp-task-page .cp-permissions input:checked { flex-shrink: 0; }
+.cp-task-page .cp-task-row-label { font-family: var(--font-native, system-ui), sans-serif; }
+.cp-task-page[data-persona-heading] .cp-task-heading h2 { font-family: system-ui, sans-serif; }
+.cp-task-page .cp-member-avatar { border-radius: 50%; object-fit: cover; }
+.cp-task-page .ch-tasks p { font-size: 1em; }
+.cp-task-page .ch-tasks h4 { font-size: 1.1em; }

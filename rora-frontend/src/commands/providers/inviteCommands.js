@@ -21,6 +21,22 @@
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
 import { VERSE_CAPABILITY } from "../verseAuthority.js";
+import { declaresControl } from '../governanceDeclaration.js';
+
+export function buildDeclaredInviteCommands(ctx) {
+  const permitted = ctx.actorCapabilities?.includes?.(VERSE_CAPABILITY.ACCESS_MANAGE)
+    || ctx.actorCapabilities?.has?.(VERSE_CAPABILITY.ACCESS_MANAGE);
+  if (!permitted) return [];
+  const commands = [
+    { ...buildInviteLinksCommand({ canManageAccess: true, recipeKey: ctx.recipeKey }),
+      id: 'comms:invite', label: 'Create invite link', priority: 30,
+      payload: { initialSection: 'members', focusCommandId: 'comms:invite' },
+      description: 'Create a link to share with someone you want to invite.',
+      telemetryKey: `command.${ctx.recipeKey}.invite` },
+    buildInviteLinksCommand({ canManageAccess: true, recipeKey: ctx.recipeKey }),
+  ];
+  return commands.filter(command => declaresControl(ctx.capabilities, command.id));
+}
 
 /**
  * @param {object} options

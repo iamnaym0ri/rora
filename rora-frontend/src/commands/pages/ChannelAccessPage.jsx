@@ -93,8 +93,8 @@ export default function ChannelAccessPage({ ctx }) {
         <h4>{channelName(item.channel_id)}</h4><p className="ch-task-member">{memberName(item)}</p>
         {item.note && <p>{item.note}</p>}<p>{item.status || 'pending'}</p>
         {(item.status || 'pending') === 'pending' && <div className="ch-task-actions">
-          <button type="button" aria-label={`Approve request ${item.id}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'approved', item })}><Check size={20} /></button>
-          <button type="button" aria-label={`Deny request ${item.id}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'denied', item })}><X size={20} /></button>
+          <button type="button" aria-label={`Approve request ${item.id}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'approved', item })}><Check size={20} aria-hidden="true" /> Approve</button>
+          <button type="button" aria-label={`Deny request ${item.id}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'denied', item })}><X size={20} aria-hidden="true" /> Decline</button>
         </div>}
       </article>)}
       <h3>Who has access</h3>
@@ -104,7 +104,7 @@ export default function ChannelAccessPage({ ctx }) {
       {!grantsUnavailable && access.data.channel_grants_complete === false && <p>Showing the most recent grants. Older grants may not appear here.</p>}
       {grants.map(item => <article key={item.id}>
         <h4>{channelName(item.channelId)}</h4><p className="ch-task-member">{memberName(item)}</p>
-        <button type="button" aria-label={`Withdraw channel access for ${memberName(item)}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'withdraw', item })}><UserMinus size={20} /></button>
+        <button type="button" aria-label={`Withdraw channel access for ${memberName(item)}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'withdraw', item })}><UserMinus size={20} aria-hidden="true" /> Withdraw access</button>
       </article>)}
       </>}
     </div>

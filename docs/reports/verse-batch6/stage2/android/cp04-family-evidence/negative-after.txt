@@ -1,0 +1,12 @@
+✔ CP04 negative before: reader supplies exact declared invite ids (79.2682ms)
+✔ CP04 negative before: showcase_wall supplies exact declared invite ids (17.4215ms)
+✔ CP04 negative before: Showcase member has declared report intake (12.4458ms)
+✔ CP04 negative before: visitor cannot report Reader (16.1873ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 472.3433

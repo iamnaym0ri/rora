@@ -151,7 +151,11 @@ export function filterByCapabilities(commands, capabilities) {
   return commands.filter((cmd) => {
     if (!cmd) return false;
     const cap = capabilities[cmd.group];
-    if (cap === false) return false;
+    // CP-04 invite declarations intentionally do not enable communication/chat.
+    // An explicit control is narrower than its legacy family switch.
+    const declared = ['comms:invite', 'access:invite-links'].includes(cmd.id)
+      && (capabilities.operationalControls || []).some(group => (group.commandIds || []).includes(cmd.id));
+    if (cap === false && !declared) return false;
     return true;
   });
 }

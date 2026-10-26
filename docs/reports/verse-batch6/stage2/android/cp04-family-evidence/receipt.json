@@ -1,0 +1,265 @@
+{
+  "source": "174f0b6a3b2d4ec0e696ac98736472eac7d8b261",
+  "base": "be8ec9bf4de71ce2c5e3f7ef3ccbc9c416255dc1",
+  "inputs": [
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/cp-r2-turn19.md",
+      "sha256": "8c464e3a18f2eb17b44ac1937c736090ecdd456c519eb7a69894aebaeb5fc4f5",
+      "expected": "8c464e3a18f2eb17b44ac1937c736090ecdd456c519eb7a69894aebaeb5fc4f5"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn19-tests.txt",
+      "sha256": "39415382ef7b4113608b4c9a48ab2dfd832a024e915b7c6d34b1e61897e84cf2",
+      "expected": "39415382ef7b4113608b4c9a48ab2dfd832a024e915b7c6d34b1e61897e84cf2"
+    },
+    {
+      "path": "backend-logic/verseArch/templateCompiler/diversityCatalog.cjs",
+      "sha256": "02c3f9ec61be3bcec497535549392672110a0632cd9b9a5b562df9bad58f51e8",
+      "expected": "02c3f9ec61be3bcec497535549392672110a0632cd9b9a5b562df9bad58f51e8"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/cp04.manifest-capabilities.json",
+      "sha256": "0ba7d4e23531b08f25b81f574adc9909bab06386f7f33e17b36a87e600da5659",
+      "expected": "0ba7d4e23531b08f25b81f574adc9909bab06386f7f33e17b36a87e600da5659"
+    },
+    {
+      "path": "backend-logic/tests/verseB6S2Cp04Declarations.contract.mjs",
+      "sha256": "db6822be8359beffe7504cd1008f56d3769d90530077c663b25805d2c09b502c",
+      "expected": "db6822be8359beffe7504cd1008f56d3769d90530077c663b25805d2c09b502c"
+    },
+    {
+      "path": "docs/reports/verse-batch6/contracts.md",
+      "sha256": "317bdf9b5edf5da6a537781661496693f15712823f00fe03d90705cb7e6e47ce",
+      "expected": "317bdf9b5edf5da6a537781661496693f15712823f00fe03d90705cb7e6e47ce"
+    },
+    {
+      "path": "docs/batch6/agent-context/server.md",
+      "sha256": "9fd53087b6a12c1e1d4a35378667d28f635da30ee34798ad5bb8b4a0700d5a1a",
+      "expected": "9fd53087b6a12c1e1d4a35378667d28f635da30ee34798ad5bb8b4a0700d5a1a"
+    }
+  ],
+  "browser": [
+    {
+      "name": "browser",
+      "errors": [],
+      "captures": 15,
+      "overflows": 0
+    },
+    {
+      "name": "browser-states",
+      "errors": [],
+      "captures": 17,
+      "overflows": 0
+    },
+    {
+      "name": "browser-extra",
+      "errors": [],
+      "captures": 0,
+      "overflows": 0
+    },
+    {
+      "name": "browser-back",
+      "errors": [],
+      "captures": 0,
+      "overflows": 0,
+      "returnedMember": "9",
+      "retainedQuery": "Member persona"
+    },
+    {
+      "name": "browser-save",
+      "errors": [],
+      "captures": 3,
+      "overflows": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "channel_hub-assigned.png",
+      "sha256": "36f57bdca89741ea283797ddaf15b038da1bf0fb40d3fe4c40350649568420c2"
+    },
+    {
+      "name": "channel_hub-dirty-200.png",
+      "sha256": "971dbd28d205fd3ca71bf5d1eb1048ab27346a7eb5678cfe6ef122503f8393a7"
+    },
+    {
+      "name": "channel_hub-member.png",
+      "sha256": "b8138a7c480a51dd69990b8254bf8f4ea8638dc73254a14b706dd72a0906b09e"
+    },
+    {
+      "name": "channel_hub-role.png",
+      "sha256": "064ec9bd45f4785a25b694cb50d054dd726c5940d8402f3a4ff7f99f2ae324a8"
+    },
+    {
+      "name": "channel_hub-roster.png",
+      "sha256": "c1f8a0762c97a0c0a06f7d83c793948aaf482a81b0835c1b8fe11fb07ce0ec0d"
+    },
+    {
+      "name": "channel_hub-save-200-final.png",
+      "sha256": "87fd92af54dbc959777b885080a84ee06d7435487a7d8bfc2238403373316ae0"
+    },
+    {
+      "name": "channel_hub-save-200.png",
+      "sha256": "645399ceb7070fb3da40db8294777fc817d532cf2aa06460100fb51745d88e06"
+    },
+    {
+      "name": "invite-created.png",
+      "sha256": "2dacd4d26b94c379259484c751afea3e9fbed8ca24ecae7f2c659b0ecc30078f"
+    },
+    {
+      "name": "invite-ledger.png",
+      "sha256": "1be2a8b7e97c0cc538a569ebc7dadab5d49d43aa48e019d90afe1da11e44d9d4"
+    },
+    {
+      "name": "member-report-entry.png",
+      "sha256": "3c34c7cd5da037d812e834ae25363973c83976e699334535419df338a05f3ea6"
+    },
+    {
+      "name": "members-denied.png",
+      "sha256": "035410db14b58d140b72a22680220bf84c33d58be416c9db3ef24ff5115c6eb9"
+    },
+    {
+      "name": "members-dense.png",
+      "sha256": "a6bc879955935b39959672cedaafdca5f5a91075de15061d1147bc8b7f9e7753"
+    },
+    {
+      "name": "members-empty.png",
+      "sha256": "5a2040ce1d30a5d5adc698d4e57c8bb5a5f3dae899589d9f63818856885280ab"
+    },
+    {
+      "name": "members-long.png",
+      "sha256": "e0151496fae641ccbbcc80d975a376d28d2ed8d1485c4c649c73b1efc24766ad"
+    },
+    {
+      "name": "members-unavailable.png",
+      "sha256": "cffaf3d608c01d402268417915a07d8a186b59dc8aecafc4e6a577f38280bafb"
+    },
+    {
+      "name": "moderator-custom-peer.png",
+      "sha256": "4a0d9c57245f0380bce24cf948fd0af743ebb1a7e01ecbd3c2138d1e06a27e35"
+    },
+    {
+      "name": "owner-history-fresh-read.png",
+      "sha256": "e33d7041612660c85768696f05426c4fa516b2d6f12d781293c8e7a890ecda45"
+    },
+    {
+      "name": "reader-assigned.png",
+      "sha256": "910273f7a8c5fb61a5b58eb38ef00c295384beef866c5588ae4fad78ebfda4f1"
+    },
+    {
+      "name": "reader-dirty-200.png",
+      "sha256": "9210f9f48beac9450d7c510967b46b681ce705922c28085e348d0e460ee0163a"
+    },
+    {
+      "name": "reader-member.png",
+      "sha256": "b2a8bbc539971d020a4b8d7903a35de445bae4492a1ccd2115e3e56a5b26448b"
+    },
+    {
+      "name": "reader-role.png",
+      "sha256": "41a6c4f2912c33aede3a567ec2c1be55dc00bdac1ca7283534986d8b2ed7b441"
+    },
+    {
+      "name": "reader-roster.png",
+      "sha256": "f91b206cb939cfe33578380063292ec9206d195e28c6f83df2c0b20d719b7f7a"
+    },
+    {
+      "name": "reader-save-200-final.png",
+      "sha256": "fe8a36978ebe3fba175fd1cdbe76757b0e73d6810a925e3b95af13b1434fe5fb"
+    },
+    {
+      "name": "reader-save-200.png",
+      "sha256": "e5541e6fac4a84e05afcb7976da799f6b3b624f084a0033c6da30999c1a19e74"
+    },
+    {
+      "name": "report-resource.png",
+      "sha256": "a4592148c7ef71d2d5389d18a2975369b054985d91ff5f0c60db32fc1f5ac37f"
+    },
+    {
+      "name": "report-unknown-recovered.png",
+      "sha256": "6e5730cf0bff84d54be5642c822117a7ab8f0864888f26e7bb014de8e7410fae"
+    },
+    {
+      "name": "reports-list.png",
+      "sha256": "991d528e4b1c07e6ffd9d4e36ded582c63c5021ca183b73945087ac53888e6b7"
+    },
+    {
+      "name": "resource-removed.png",
+      "sha256": "8cdcacf0ef175129727889910e695778d19ed436d333f6c10de7ffc026efe512"
+    },
+    {
+      "name": "review-only-report.png",
+      "sha256": "d9e1b25cb998a1b7ba38e8a81364a2eef8ba01a49defb5e5a10f4ee7797b3621"
+    },
+    {
+      "name": "role-removal-confirm.png",
+      "sha256": "7efaf144297d92e1a272dcef6ec6ebdf5b98059d0eb11e8890c0f1074bbed575"
+    },
+    {
+      "name": "role-unknown-recovered.png",
+      "sha256": "839e9ff62a06a0dce4f9fe4d39f2886b3d8f8fba52effe7b12ba0efb19b42bc6"
+    },
+    {
+      "name": "showcase_wall-assigned.png",
+      "sha256": "3c70788c670908d1d4ba8fee7336f2b861db7cc34345bf928815aa6058d28dbd"
+    },
+    {
+      "name": "showcase_wall-dirty-200.png",
+      "sha256": "24e7a67afd12be6371ac5aee74362d9e49427171b0a99443cc44ddc71ce7bb68"
+    },
+    {
+      "name": "showcase_wall-member.png",
+      "sha256": "47b400aa8bdfe9823e6310a7270921425b85e209396078b596ee6e839e064c87"
+    },
+    {
+      "name": "showcase_wall-role.png",
+      "sha256": "537f0eb6526fe26791c3754f50ac2d92f7a52e7409a0c3680f86d8af8b51a77f"
+    },
+    {
+      "name": "showcase_wall-roster.png",
+      "sha256": "51d67865a21003cb697c369685806151643d1114af369fed5b9cc62b04b974a0"
+    },
+    {
+      "name": "showcase_wall-save-200-final.png",
+      "sha256": "6ffafe71d5f83a293d509d0c6a6611839d4827071492331e1ef435a78897f5c8"
+    },
+    {
+      "name": "showcase_wall-save-200.png",
+      "sha256": "77381769eaa3836e9a170b7a55eb130f47f41ac13629617aff93734163cdecb2"
+    },
+    {
+      "name": "stored-showcase-no-invites.png",
+      "sha256": "2eddf0d23d9393f3b98627a113e4013f6181a096c5dfaefa4c9765bf8bdfa47a"
+    }
+  ],
+  "supersededImages": [
+    "reader-save-200.png",
+    "channel_hub-save-200.png",
+    "showcase_wall-save-200.png"
+  ],
+  "changedProductFiles": [
+    "rora-frontend/src/blocks/features/commandPanelBlock.jsx",
+    "rora-frontend/src/blocks/features/commandPanelMembersSection.jsx",
+    "rora-frontend/src/commands/commandNormalize.js",
+    "rora-frontend/src/commands/commandRegistry.js",
+    "rora-frontend/src/commands/controlRecovery.js",
+    "rora-frontend/src/commands/governanceDeclaration.js",
+    "rora-frontend/src/commands/memberGovernance.js",
+    "rora-frontend/src/commands/pages/ChannelAccessPage.jsx",
+    "rora-frontend/src/commands/pages/CommandRolesPage.jsx",
+    "rora-frontend/src/commands/pages/CommandTaskPage.jsx",
+    "rora-frontend/src/commands/pages/ModerationReportsPage.jsx",
+    "rora-frontend/src/commands/pages/commandPageGuard.js",
+    "rora-frontend/src/commands/pages/commandTaskPage.css",
+    "rora-frontend/src/commands/providers/channelHubCommands.js",
+    "rora-frontend/src/commands/providers/inviteCommands.js",
+    "rora-frontend/src/commands/providers/readerCommands.js",
+    "rora-frontend/src/commands/providers/showcaseCommands.js"
+  ],
+  "legal": {
+    "activationAllowed": false,
+    "changedFilesWithExistingBindings": []
+  },
+  "untouched": {
+    "main": "",
+    "backendAndContracts": ""
+  }
+}

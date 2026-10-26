@@ -15,6 +15,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { CommandPanelAnalyticsSection, CommandPanelDiagnosticsSection } from "./commandPanelTelemetrySections.jsx";
 import { CommandPageGuard } from "../../commands/pages/commandPageGuard.js";
+import { adaptGovernanceControls, declaresReports } from '../../commands/governanceDeclaration.js';
+import CommandLeaveSheet from '../../commands/pages/CommandLeaveSheet.jsx';
 import ModerationReportsPage from "../../commands/pages/ModerationReportsPage.jsx";
 import ChannelActivityPage from "../../commands/pages/ChannelActivityPage.jsx";
 import ChannelAccessPage from "../../commands/pages/ChannelAccessPage.jsx";
@@ -80,7 +82,7 @@ import {
   terminalSuggestions,
 } from "../../commands/commandTerminal.js";
 import CommandTerminalResult from "../../commands/commandTerminalResult.jsx";
-import { confirmDestructive, CONSENT_ACTION } from "../../commands/commandConfirmation.js";
+import { confirmDestructive } from "../../commands/commandConfirmation.js";
 import ConfirmDestructiveDialog from "../../commands/ConfirmDestructiveDialog.jsx";
 import {
   PANEL_TIER,
@@ -212,9 +214,11 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const [phoneSection, setPhoneSection] = useState(Boolean(payload?.initialSection || payload?.initialQuery));
   const editedRef = useRef(false);
   const decisionGuardRef = useRef(null);
+  const [leavePage, setLeavePage] = useState(false);
+  const leaveAction = useRef(null);
   const guardPage = useCallback(async (proceed) => {
     if (decisionGuardRef.current?.()) return;
-    if (phonePage && editedRef.current && !(await confirmDestructive(CONSENT_ACTION.PANEL_LEAVE))) return;
+    if (phonePage && editedRef.current) { leaveAction.current = proceed; setLeavePage(true); return; }
     editedRef.current = false;
     proceed();
   }, [phonePage]);
@@ -365,6 +369,10 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
         tier: panelTier,
         canActor: (capability) => can(actor, capability),
       });
+    if (panelTier === PANEL_TIER.MEMBER && can(actor, VERSE_CAPABILITY.MODERATION_REPORT)
+      && allCommands.some(command => command.intent === 'OPEN_REPORT_TARGET_SHEET' && command.enabled !== false)) {
+      resolved.push({ key: 'moderation', label: 'Report', groups: ['moderation'], supply: 'commands', status: 'available' });
+    }
     if (!nativeDesignAllowed) return resolved;
 
     const nativeDesign = {
@@ -440,7 +448,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   // command list. We swap in the in-panel directory when it's the active
   // section and there's no global command query (global search still spans all
   // sections, including the member workflow commands).
-  const showMembersDirectory = !query.trim() && effectiveActiveSection === "members";
+  const showMembersDirectory = !query.trim() && effectiveActiveSection === "members" && !activeSectionPayload?.focusCommandId;
   const showResourceLibrary = !query.trim() && effectiveActiveSection === "resources";
   const showVerseHome = !query.trim() && effectiveActiveSection === "overview";
   const showAudienceVerseHome = showVerseHome && panelTier !== PANEL_TIER.OPERATOR;
@@ -451,7 +459,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   // recipe — the compiler already derived that into `sections[].supply` — so
   // the panel renders the control surface there instead of a list of rows that
   // hand off. A recipe declaring no sectioned control reaches none of this.
-  const declaredControls = useMemo(() => readOperationalControls(verseManifest), [verseManifest]);
+  const declaredControls = useMemo(() => adaptGovernanceControls(readOperationalControls(verseManifest)), [verseManifest]);
   const declaredOptionSources = useMemo(() => readOptionSources(verseManifest), [verseManifest]);
   const embeddedSurfaceByCommandId = useMemo(() => {
     const destinations = new Map();
@@ -474,10 +482,11 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     ),
     [declaredControls],
   );
-  const showSectionControls = panelTier === PANEL_TIER.OPERATOR
+  const showSectionControls = (panelTier === PANEL_TIER.OPERATOR || can(actor, VERSE_CAPABILITY.MODERATION_REPORT))
     && !query.trim()
     && effectiveActiveSection !== "recipe"
-    && surfacedSections.has(effectiveActiveSection);
+    && surfacedSections.has(effectiveActiveSection)
+    && (effectiveActiveSection !== 'moderation' || activeSectionPayload?.focusCommandId);
   // SHEET ELIMINATION — the two section flips. Neither carries a
   // declaration: the components are Phase 4's and Phase 7's already, and
   // only their host was a sheet.
@@ -490,6 +499,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const showModerationServices = !query.trim()
     && effectiveActiveSection === "moderation"
     && panelTier === PANEL_TIER.OPERATOR;
+  const reportsAvailable = declaresReports(verseManifest?.runtime?.commandPanel?.capabilities)
+    && can(actor, VERSE_CAPABILITY.MODERATION_REVIEW);
   // Owner-only Insights overview (salvaged owner-panel surface). Defensive
   // role gate in addition to hiding the nav button for non-owners.
   const showInsights = !query.trim() && effectiveActiveSection === "insights" && can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
@@ -846,7 +857,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   }, [flat, activeIndex, runCommand, runTerminalInput, goBack, showDataSection, query, selectionExplicit]);
 
   const phoneTaskPage = phonePage && phoneSection && (
-    (showModerationServices && allCommands.some(command => command.payload?.moderationPage))
+    (showModerationServices && reportsAvailable)
     || (showAnalytics && Boolean(activeSectionPayload?.channelId))
   );
 
@@ -1057,7 +1068,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             <CommandPanelMembersSection
               initialMemberId={activeSectionPayload?.initialMemberId ?? null}
               initialMemberQuery={activeSectionPayload?.initialMemberQuery || ""}
-              inviteAvailable={allCommands.some((command) => command?.id === "comms:invite")}
+              inviteAvailable={allCommands.some((command) => command?.id === "comms:invite" && command.enabled !== false)}
+              reportAvailable={declaresReports(verseManifest?.runtime?.commandPanel?.capabilities)}
               onOpenInvite={() => {
                 const inviteCommand = allCommands.find((command) => command?.id === "comms:invite") || null;
                 if (inviteCommand) void runCommand(inviteCommand, { terminalInput: inviteCommand.label });
@@ -1074,10 +1086,11 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             <CommandPanelDesignSection commands={allCommands} onRunCommand={runCommand} />
           )}
           {showModerationServices && <CommandPanelServicesForSection section="moderation" />}
-          {showModerationServices && allCommands.some(command => command.payload?.moderationPage) && (
+          {showModerationServices && reportsAvailable && !activeSectionPayload?.focusCommandId && (
             activeSectionPayload?.moderationPage === 'access'
               ? <ChannelAccessPage key={verseId} ctx={{ verseId, isOwner: actor.role === 'owner' }} />
-              : <ModerationReportsPage key={verseId} actor={actor} initialPage={activeSectionPayload?.moderationPage} />
+              : <ModerationReportsPage key={verseId} actor={actor} initialPage={activeSectionPayload?.moderationPage}
+                allowRestricted={allCommands.some(command => command.payload?.moderationPage === 'restricted' && command.enabled !== false)} />
           )}
           {showResourceLibrary && (
             <CommandPanelResourcesSection
@@ -1235,6 +1248,9 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       */}
       <ConfirmDestructiveDialog />
     </div>
+    <CommandLeaveSheet open={leavePage} onKeepEditing={() => { leaveAction.current = null; setLeavePage(false); }} onDiscard={() => {
+      const proceed = leaveAction.current; leaveAction.current = null; editedRef.current = false; setLeavePage(false); proceed?.();
+    }} />
     </CommandPageGuard.Provider>
   );
 }

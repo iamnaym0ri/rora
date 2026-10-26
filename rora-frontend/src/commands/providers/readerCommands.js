@@ -16,7 +16,9 @@
 
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
-import { VERSE_CAPABILITY } from "../verseAuthority.js";
+import { VERSE_CAPABILITY, can } from "../verseAuthority.js";
+import { declaresControl } from '../governanceDeclaration.js';
+import { buildDeclaredInviteCommands } from './inviteCommands.js';
 import { isLegacyRecipeDesignRetired } from "../../main/utils/channelHubDesignAuthority.js";
 
 // Archive actions handled by the active Reader Runtime Model.
@@ -213,8 +215,9 @@ export function buildCommands(ctx) {
     });
   }
 
-  // ── Moderation (member-available report) ────────────────────────────────
-  out.push({
+  out.push(...buildDeclaredInviteCommands(ctx));
+  // Stored declarations and the actor must both permit this intake.
+  if (declaresControl(caps, 'reader:report-archive') && can(ctx.actor, VERSE_CAPABILITY.MODERATION_REPORT)) out.push({
     id: "reader:report-archive",
     label: "Report this archive",
     group: GROUP_KEYS.MODERATION,
@@ -222,6 +225,7 @@ export function buildCommands(ctx) {
     intent: "OPEN_REPORT_TARGET_SHEET",
     payload: { target_type: "verse", contextLabel: "this archive" },
     enabled: true,
+    requiredCapability: VERSE_CAPABILITY.MODERATION_REPORT,
     source: COMMAND_SOURCE.RECIPE,
     priority: 40,
     telemetryKey: "command.reader.report_archive",

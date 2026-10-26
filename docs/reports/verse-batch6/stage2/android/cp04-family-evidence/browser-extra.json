@@ -1,0 +1,196 @@
+{
+  "results": [
+    {
+      "roleRequests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "put",
+          "body": {
+            "roles": [
+              {
+                "id": "curator",
+                "label": "Curator",
+                "capabilities": [
+                  "verse.resources.manage",
+                  "verse.resources.view"
+                ]
+              },
+              {
+                "id": "helper",
+                "label": "Helper",
+                "capabilities": [
+                  "verse.members.moderate",
+                  "verse.members.view"
+                ]
+              },
+              {
+                "id": "role_45b65dcf81a44725ac3c",
+                "label": "Archivist",
+                "capabilities": [
+                  "verse.resources.manage"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "put",
+          "body": {
+            "roles": [
+              {
+                "id": "curator",
+                "label": "Curator",
+                "capabilities": [
+                  "verse.resources.manage",
+                  "verse.resources.view"
+                ]
+              },
+              {
+                "id": "helper",
+                "label": "Helper",
+                "capabilities": [
+                  "verse.members.moderate",
+                  "verse.members.view"
+                ]
+              }
+            ],
+            "removeRoleIds": [
+              "role_45b65dcf81a44725ac3c"
+            ]
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        }
+      ],
+      "created": {
+        "id": "role_45b65dcf81a44725ac3c",
+        "label": "Archivist",
+        "capabilities": [
+          "verse.resources.manage"
+        ],
+        "holderCount": 1
+      }
+    },
+    {
+      "memberRequests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "intent": "OPEN_REPORT_TARGET_SHEET",
+          "payload": {
+            "target_type": "user",
+            "reported_user_id": 9,
+            "contextLabel": "Member persona"
+          }
+        }
+      ]
+    },
+    {
+      "reportRecovery": [
+        {
+          "url": "/verses/71/moderation/reports",
+          "method": "get",
+          "params": {
+            "status": "open",
+            "limit": 25
+          }
+        },
+        {
+          "url": "/verses/71/moderation/reports",
+          "method": "get",
+          "params": {
+            "status": "open",
+            "limit": 25
+          }
+        },
+        {
+          "url": "/verses/71/moderation/reports/7",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/moderation/reports/7",
+          "method": "patch",
+          "body": {
+            "status": "resolved"
+          }
+        },
+        {
+          "url": "/verses/71/moderation/reports",
+          "method": "get",
+          "params": {
+            "status": "open",
+            "limit": 25
+          }
+        },
+        {
+          "url": "/verses/71/moderation/reports/7",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/moderation/reports/7",
+          "method": "get"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "inviteReads": [
+        {
+          "url": "/verses/71/invites",
+          "method": "get"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

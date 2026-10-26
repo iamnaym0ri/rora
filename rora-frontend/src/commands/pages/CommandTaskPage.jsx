@@ -4,11 +4,11 @@ import './commandTaskPage.css';
 
 // Page primitives inherit the active Verse's tokens. They own no authority,
 // network, route or mutation; callers supply only values they may disclose.
-export function CommandTaskPage({ title, description, onBack, children, actions }) {
+export function CommandTaskPage({ title, description, onBack, children, actions, ...props }) {
   const heading = useRef(null);
   const id = useId();
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [title]);
-  return <section className="cp-task-page" aria-labelledby={id}>
+  return <section className="cp-task-page" aria-labelledby={id} {...props}>
     <header className="cp-task-heading">
       {onBack && <button type="button" className="cp-task-icon" aria-label="Back" onClick={onBack}><ChevronLeft size={22} aria-hidden="true" /></button>}
       <h2 id={id} ref={heading} tabIndex={-1}>{title}</h2>
